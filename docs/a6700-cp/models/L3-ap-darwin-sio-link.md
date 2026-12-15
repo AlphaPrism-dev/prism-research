@@ -16,6 +16,7 @@ Index: [INVENTORY.md](../INVENTORY.md), section 5. Row text moved here unchanged
 
 - Status (the contract as a whole): A12 opt-in and X1 model, so **opt-in** for the contract.
 - Options: `darwin-link=<chardev>` [harness] (A12 side); `darwin-mfs3-i2c`, `darwin-i2c-0x6b` (X1 side, default on); `board-power-on` (X1 side, default on, `=off` = the values before T.1).
+- Plan U.1/U.2: `sio-boundary-apply` [model] on the AP (A12) and Darwin (X1), must match, default on, needs `darwin-link` and `timebase-quantum-ns`; `=off` is the on-arrival exchange (HELLO version 1). `sio-vclock-offset-ns` [harness] on Darwin, set by the launcher while Darwin is paused (phase-1 offset).
 
 ## Sources audited
 
@@ -27,6 +28,10 @@ Index: [INVENTORY.md](../INVENTORY.md), section 5. Row text moved here unchanged
 | --- | --- | --- | --- | --- |
 | Reply carries the board pin bits (+0x18) | X1 0xD1F2, reply frame | AP loader psw_off | yes | [O] board defaults (T.1); value 0x4A09 seen in run x-gates (E6700033, E6700034) |
 | Reply carries battery and AC adapter ADC bytes (+0x30, +0x31) | X1 ADC 0x5DB2..0x5E22 | AP loader lowbatt | yes | [A] values 0xB00 and 0x000 |
+| Stamped link: HELLO version 2; XFER {u32 seq, u64 stamp (AP guest ns), n bytes}; XFER_RESP {u32 seq, n bytes} | hw/misc/a6700-sio.h wire, a6700-sio.c sio_exchange, sony-a6700-darwin.c dw_link_frame | AP START, Darwin link read | yes | [I] stamp = the START's guest ns; [A] one binary on both ends; default on, off = version 1 and on arrival |
+| Darwin answers from its paused TX FIFO (first n bytes, not popped; 0xFF past the FIFO or slave off) and applies the frame at stamp + offset: RX gets the AP bytes, n TX bytes are popped and must equal the answer, else stop `sio-stale-answer` | sony-a6700-darwin.c dw_sio_receive, dw_sio_apply, dw_sio_drain | AP XFER, Darwin MFS5 slave | yes | [I] the FIFO is unchanged between the boundary and the stamp (checked by the compare, not assumed silently) |
+| Epoch order and cut: AP first; each AP cut stop (250 us after the stamp) followed by Darwin to the same stop; drains; quantum 250 us while SIO runs | tools/research/a6700.py ap_epoch, sio_follow, drain_sio, sio_quantum_ns | launcher lockstep | yes | [O] phase-1 offset 112000000 ns from the gate; [I] one frame per epoch (plan U notes 3); default on |
+| XFER #1 (InitCom) held in Darwin's RX FIFO without consumption | E6700034 run x-gates (Darwin icount ~2.1M) | AP InitCom | no | [U] cause; acceptance gate set in gates-u3-dw.txt (coordinator run) |
 
 ## Code
 
@@ -35,10 +40,12 @@ Index: [INVENTORY.md](../INVENTORY.md), section 5. Row text moved here unchanged
 ## Open
 
 - Function rows of the AP-Darwin SIO link are not audited yet; A12 and X1 link here.
-- Delivery on arrival, not deterministic while SIO traffic runs (F32-H14); Darwin underruns on XFER #2..#15 [U] (F32-H9, F32-H15).
+- Delivery is stamped with `sio-boundary-apply` on (plan U.1); determinism and the absence of overruns and underruns are for the acceptance run (gates-u3-dw.txt, coordinator). The `=off` control keeps on-arrival delivery (F32-H14). Darwin underruns on XFER #2..#15 [U] (F32-H9, F32-H15) until that run shows otherwise.
+- The XCS line (AP P4.2 to a Darwin pin) is not on the wire; its edges are not sent (plan U.3.2, [U] pin).
 - The board values in the reply are [A] until measured (X1 Open).
 
 ## Records
 
 - E6700033 (reply inputs and board defaults); E6700034 (run x-gates: 208 Darwin XFERs, 20 TX-underrun lines, on-arrival delivery, no repeat).
 - None recorded in the old row otherwise.
+- plan U (2026-12-15): stamped deterministic SIO link and launcher epoch order (emulators qemu-a6700 plan U.1/U.2 commit, prism-research commit of this plan); the run receipts are the coordinator's gates-u3-dw.txt and acceptance runs.

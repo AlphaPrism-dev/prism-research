@@ -695,7 +695,7 @@ class _Member:
     writes per epoch from epoch ``writes_from`` on; they reach the CP's received counter one per CP boundary read
     (``stuck``: never)."""
 
-    def __init__(self, name, trace, *, pcie=None, prsnt_from=None, power_gate=False, mem_window=None):
+    def __init__(self, name, trace, *, pcie=None, prsnt_from=None, power_gate=False, mem_window=None, sio=False):
         self.name, self.trace = name, trace
         self.pcie, self.prsnt_from, self.power_gate, self.mem_window = pcie, prsnt_from, power_gate, mem_window
         self.peer = None
@@ -704,6 +704,14 @@ class _Member:
         self.cont_with_writes_in_flight = []
         self.quantum = a6700.QUANTUM_NS
         self._epoch, self._vclock, self._stops, self._running = 0, 0, 0, False
+        # plan U: SIO cut stops and the stamped link's counters (fake): the AP cuts cut_budget stops per epoch; Darwin
+        # (follow = the AP) runs the same cut stops; sio=True reports the queue keys of the stamped link.
+        self.cut_budget, self.cut_left, self.last_cut = 0, 0, False
+        self.follow, self.sio_peer, self.sio = None, None, sio
+        self.sio_tx = self.sio_rx = self.sio_queued = self.sio_applied = 0
+        self.runs, self.exit_on_run, self.offset = 0, None, None
+        # a cut advances the clock inside the epoch; the full stop then lands on the boundary (start + quantum)
+        self._cut_adv, self.fixed_quantum, self.requested_quantum = 0, False, None
 
     def epoch(self):
         return self._epoch
@@ -718,10 +726,37 @@ class _Member:
         if not self._running:
             return
         self._running = False
-        self._epoch += 1
-        self._vclock += self.quantum
+        self.runs += 1
+        if self.exit_on_run == self.runs:
+            raise a6700.MachineExit(f"{self.name} exited (fake) on its run {self.runs}")
         self._stops += 1
+        if self.follow is not None:
+            cut = self.follow.last_cut               # Darwin runs the same cut stops as the AP (plan U.2)
+        else:
+            cut = self.cut_left > 0 and self.quantum > a6700.Q_SIO_NS
+            self.cut_left -= 1 if cut else 0
+        self.last_cut = cut
+        if cut:
+            self._vclock += a6700.Q_SIO_NS
+            self._cut_adv += a6700.Q_SIO_NS
+            self.trace.append(("cut", self.name))
+            if self.sio_peer is not None:            # the AP's XFER: received and answered by Darwin at once
+                self.sio_tx += 1
+                self.sio_rx += 1
+                self.sio_applied += 1
+                self.sio_peer.sio_rx += 1
+                self.sio_peer.sio_tx += 1
+                self.sio_peer.sio_queued += 1
+            elif self.follow is not None:            # Darwin applies that frame at its stamp
+                self.sio_queued -= 1
+                self.sio_applied += 1
+            return
+        self._epoch += 1
+        self._vclock += self.quantum - self._cut_adv
+        self._cut_adv = 0
         self.trace.append(("run", self.name))
+        if self.name == "ap":
+            self.cut_left = self.cut_budget
         if self.writes and self._epoch >= self.writes_from:
             self.pcie["wr_tx"] += self.writes
             self.peer.in_flight += self.writes
@@ -742,8 +777,14 @@ class _Member:
             return {}
         if name == "query-status":
             return {"status": self.status()}
+        if name == "qom-set" and args["property"] == "sio-vclock-offset-ns":
+            self.offset = args["value"]
+            return {}
         if name == "qom-set" and args["property"] == "timebase-quantum-ns":
-            self.quantum = args["value"]
+            if self.fixed_quantum:                   # the cut tests keep the epoch length and record the request
+                self.requested_quantum = args["value"]
+            else:
+                self.quantum = args["value"]
             return {}
         if name == "qom-get" and args == a6700.BOUNDARY_GET:
             return self._sample()
@@ -755,12 +796,18 @@ class _Member:
             self.cont_with_writes_in_flight.append(self._epoch)
         self._running = True
 
+    def _sio_sample(self):
+        if not self.sio:
+            return {"tx": 0, "rx": 0}
+        return {"tx": self.sio_tx, "rx": self.sio_rx, "queued": self.sio_queued, "applied": self.sio_applied}
+
     def _sample(self):
         if self.name == "cp" and self.in_flight and not self.stuck:
             self.in_flight -= 1
             self.pcie["wr_rx"] += 1
         sample = {"status": self.status(), "vclock_ns": self._vclock, "icount": 0, "link": None,
-                  "spi0": {"tx": 0, "rx": 0, "queued": 0, "pending": 0}, "sio": {"tx": 0, "rx": 0}}
+                  "spi0": {"tx": 0, "rx": 0, "queued": 0, "pending": 0},
+                  "sio": self._sio_sample()}
         if self.power_gate:
             sample["power_gate"] = {"state": 1, "seton": True}
         if self.pcie is not None:
@@ -828,19 +875,15 @@ class StaggeredLockstepTest(unittest.TestCase):
 
     @staticmethod
     def _expected(boundaries: int, switch) -> list:
-        """The cont and run order of the whole run: the phase-1 gate and the phase-2 start, then parallel epochs (Darwin,
-        CP, AP) up to the switch; from the switch on Darwin and the AP run, the CP runs after the drain."""
-        out = [("cont", "dw"), ("run", "dw"), ("cont", "dw"), ("cont", "cp"), ("cont", "ap")]
+        """The cont and run order of the whole run without SIO cuts (plan U.2): the phase-1 gate, then per epoch the AP
+        first; before the switch the CP runs alongside the AP; Darwin runs after the AP to the boundary; from the switch
+        on the CP runs last, after the AP and Darwin (the drain)."""
+        out = [("cont", "dw"), ("run", "dw")]
         for epoch in range(1, boundaries + 1):
             if switch is not None and epoch > switch:
-                out += [("run", "dw"), ("run", "ap"), ("cont", "cp"), ("run", "cp")]
+                out += [("cont", "ap"), ("run", "ap"), ("cont", "dw"), ("run", "dw"), ("cont", "cp"), ("run", "cp")]
             else:
-                out += [("run", "dw"), ("run", "cp"), ("run", "ap")]
-            if epoch < boundaries:
-                if switch is not None and epoch >= switch:
-                    out += [("cont", "dw"), ("cont", "ap")]
-                else:
-                    out += [("cont", "dw"), ("cont", "cp"), ("cont", "ap")]
+                out += [("cont", "ap"), ("cont", "cp"), ("run", "ap"), ("run", "cp"), ("cont", "dw"), ("run", "dw")]
         return out
 
     def test_a_binary_without_the_keys_keeps_the_parallel_epochs(self):
@@ -875,7 +918,7 @@ class StaggeredLockstepTest(unittest.TestCase):
         self.assertEqual(result["reason"], "link-drain-timeout")
         self.assertIn("not drained", result["detail"])
         self.assertEqual(result["boundaries"], self.SWITCH)
-        self.assertEqual(trace[-1], ("run", "ap"))     # the CP was not continued in the staggered epoch
+        self.assertEqual(trace[-1], ("run", "dw"))     # the AP and Darwin reached the boundary; the CP was not continued
 
     def test_a_pcie_mem_stop_line_in_the_ap_log_names_the_stop(self):
         timeout = ("a6700-spi0 (AP master): pcie-mem-timeout: the CP did not answer a load within 10 s "
@@ -886,6 +929,160 @@ class StaggeredLockstepTest(unittest.TestCase):
             with self.subTest(reason=reason):
                 result, _, _ = self._lockstep(pcie=False, ap_log="boot\n" + line + "\n")
                 self.assertEqual((result["reason"], result["detail"]), (reason, line))
+
+
+class _SioEnd:
+    """A fake end whose boundary sample carries one fixed sio pair (plan U.1 counters)."""
+
+    def __init__(self, pair):
+        self.pair = pair
+
+    def command(self, name, args=None):
+        assert name == "qom-get", name
+        return json.dumps({"sio": dict(self.pair)})
+
+
+class SioDrainTest(unittest.TestCase):
+    """Plan U.1/U.2: the sio counters, the policy from them, the pre and post drain predicates (fake ends)."""
+
+    @staticmethod
+    def _pair(tx=0, rx=0, queued=0, applied=0):
+        return {"tx": tx, "rx": rx, "queued": queued, "applied": applied}
+
+    def test_the_sample_reads_the_queue_keys_or_reports_none(self):
+        full = json.dumps({"sio": self._pair(1, 1, 0, 1)})
+        self.assertEqual(a6700.sio_counts(full), self._pair(1, 1, 0, 1))
+        self.assertIsNone(a6700.sio_counts(json.dumps({"sio": {"tx": 1, "rx": 1}})))
+
+    def test_the_policy_is_the_binary_option_and_a_half_pair_is_a_fault(self):
+        on = json.dumps({"sio": self._pair()})
+        off = json.dumps({"sio": {"tx": 0, "rx": 0}})
+        self.assertEqual(a6700.sio_policy({"ap": on, "dw": on}), "boundary-apply")
+        self.assertEqual(a6700.sio_policy({"ap": off, "dw": off}), "on-arrival")
+        with self.assertRaises(a6700.TimebaseError):
+            a6700.sio_policy({"ap": on, "dw": off})
+
+    def test_the_pre_drain_needs_every_xfer_received_and_the_post_drain_no_held_frame(self):
+        received = {"ap": self._pair(tx=2), "dw": self._pair(rx=2, queued=1)}
+        self.assertTrue(a6700.sio_received(received))
+        self.assertFalse(a6700.sio_drained(received))                    # Darwin still holds a frame
+        self.assertFalse(a6700.sio_received({"ap": self._pair(tx=2), "dw": self._pair(rx=1)}))
+        self.assertTrue(a6700.sio_drained({"ap": self._pair(tx=2), "dw": self._pair(rx=2, queued=0)}))
+
+    def test_pre_drain_passes_at_once_and_the_post_drain_waits_for_the_apply(self):
+        ends = {"ap": _SioEnd(self._pair(tx=1, rx=1)), "dw": _SioEnd(self._pair(rx=1, queued=1))}
+        pre = a6700.drain_sio(ends, pre=True, budget_s=5)
+        self.assertFalse(pre["timed_out"])
+        self.assertEqual(pre["polls"], 1)
+        post = a6700.drain_sio(ends, pre=False, budget_s=0.02)
+        self.assertTrue(post["timed_out"])
+        self.assertEqual(post["counts"]["dw"]["queued"], 1)
+
+    def test_a_frame_that_never_arrives_is_a_drain_timeout_at_the_pre_drain(self):
+        ends = {"ap": _SioEnd(self._pair(tx=1)), "dw": _SioEnd(self._pair(rx=0))}
+        self.assertTrue(a6700.drain_sio(ends, pre=True, budget_s=0.02)["timed_out"])
+
+
+class SioQuantumTest(unittest.TestCase):
+    """Plan U.2.2: SPI0 traffic wins (Q_SPI_NS); SIO traffic within SIO_RECENT_NS holds Q_SIO_NS; otherwise the quantum
+    doubles up to the maximum."""
+
+    def test_spi0_traffic_wins_over_sio(self):
+        self.assertEqual(a6700.sio_quantum_ns(a6700.Q_SIO_NS, True, True, a6700.Q_MAX_NS), a6700.Q_SPI_NS)
+
+    def test_sio_recent_holds_the_fixed_sio_quantum_without_doubling(self):
+        self.assertEqual(a6700.sio_quantum_ns(a6700.QUANTUM_NS, False, True, a6700.Q_MAX_NS), a6700.Q_SIO_NS)
+        self.assertEqual(a6700.sio_quantum_ns(a6700.Q_SIO_NS, False, True, a6700.Q_MAX_NS), a6700.Q_SIO_NS)
+
+    def test_quiet_epochs_double_from_the_sio_quantum_up_to_the_maximum(self):
+        quantum, seen = a6700.Q_SIO_NS, []
+        for _ in range(12):
+            quantum = a6700.sio_quantum_ns(quantum, False, False, a6700.Q_MAX_NS)
+            seen.append(quantum)
+        self.assertEqual(seen[:3], [500_000, 1_000_000, 2_000_000])
+        self.assertEqual(seen[-1], a6700.Q_MAX_NS)
+
+
+class SioBoundaryStopTest(unittest.TestCase):
+    """Plan U.1.2 / U.2: Darwin's named fail-stops in dw.log; other Darwin refusals and the AP's lines are not these."""
+
+    def test_names_the_darwin_sio_stops_and_nothing_else(self):
+        stale = ("sony-a6700-darwin: REFUSE sio-stale-answer: XFER seq 7 (stamp 1 ns) answered 00, the TX FIFO shifted "
+                 "01 at its stamp (the answer and the applied bytes differ) (icount 3); stopping the run")
+        other = "sony-a6700-darwin: REFUSE mfs0: UART transmit data 0x41 is not modelled (icount 3); stopping the run"
+        ap = "a6700-sio: SIO-PEER-CLOSED: the Darwin side closed the link"
+        with tempfile.TemporaryDirectory() as tmp:
+            run = Path(tmp)
+            self.assertIsNone(a6700.sio_boundary_stop(run))            # no dw.log yet
+            (run / "dw.log").write_text("boot\n" + other + "\n" + ap + "\n", encoding="utf-8")
+            self.assertIsNone(a6700.sio_boundary_stop(run))
+            (run / "dw.log").write_text("boot\n" + other + "\n" + stale + "\n", encoding="utf-8")
+            self.assertEqual(a6700.sio_boundary_stop(run), ("sio-stale-answer", stale))
+
+
+class SioCutLockstepTest(unittest.TestCase):
+    """Plan U.2 on fake members: the AP's SIO cut stops, each followed by Darwin to the same stop, the sub-epochs, the
+    drains, the offset set while paused, and the fail-stops named by Darwin's log."""
+
+    CUTS = 1
+
+    def _lockstep(self, *, cuts=CUTS, budget_ns=3_000_000, exit_on_dw_run=None, dw_log=""):
+        trace = []
+        dw = _Member("dw", trace, power_gate=True, sio=True)
+        cp = _Member("cp", trace)
+        ap = _Member("ap", trace, sio=True)
+        ap.cut_budget, ap.cut_left = cuts, cuts
+        ap.sio_peer, dw.follow = dw, ap
+        for member in (dw, cp, ap):                # the fake keeps the epoch length; the launcher's request is recorded
+            member.fixed_quantum = True
+        dw.exit_on_run = exit_on_dw_run
+        clients = {"dw": dw, "cp": cp, "ap": ap}
+        procs = {name: _FakeProc() for name in clients}
+        with tempfile.TemporaryDirectory() as tmp:
+            run = Path(tmp)
+            (run / "dw.log").write_text(dw_log, encoding="utf-8")
+            with contextlib.redirect_stderr(io.StringIO()):
+                result = a6700.lockstep(clients, procs, budget_ns, time.monotonic() + 60, {"signal": False}, run)
+        return result, trace, clients
+
+    @staticmethod
+    def _expected(boundaries: int) -> list:
+        """One cut in every epoch: the AP runs to its cut, Darwin runs to the same stop, the AP runs on to the boundary,
+        the CP runs, then Darwin runs to the boundary."""
+        out = [("cont", "dw"), ("run", "dw")]
+        for _ in range(boundaries):
+            out += [("cont", "ap"), ("cont", "cp"), ("cut", "ap"), ("cont", "dw"), ("cut", "dw"),
+                    ("cont", "ap"), ("run", "ap"), ("run", "cp"), ("cont", "dw"), ("run", "dw")]
+        return out
+
+    def test_each_ap_cut_is_followed_by_darwin_to_the_same_stop_before_the_ap_goes_on(self):
+        result, trace, clients = self._lockstep()
+        self.assertEqual(result["reason"], "budget")
+        self.assertEqual(result["sio_policy"], "boundary-apply")
+        self.assertEqual(clients["dw"].offset, a6700.QUANTUM_NS)          # the phase-1 offset, set while paused
+        self.assertEqual(trace, self._expected(result["boundaries"]))
+        self.assertEqual(result["sio_cuts"], result["boundaries"])        # one frame per epoch, one cut each
+        self.assertEqual(result["quantum_ns"], a6700.Q_SIO_NS)            # SIO traffic holds the SIO quantum
+        self.assertEqual(clients["ap"].requested_quantum, a6700.Q_SIO_NS)  # and the members are set to it
+        self.assertEqual(result["sio_counters"]["dw"]["queued"], 0)
+
+    def test_a_darwin_refusal_in_its_log_is_the_stop_reason(self):
+        line = ("sony-a6700-darwin: REFUSE sio-unstaggered: XFER seq 1 arrived while Darwin runs (the epoch is not "
+                "staggered, plan U.2) (icount 9); stopping the run")
+        result, _, _ = self._lockstep(exit_on_dw_run=2, dw_log="boot\n" + line + "\n")
+        self.assertEqual((result["reason"], result["detail"]), ("sio-unstaggered", line))
+
+    def test_an_undrained_cut_is_a_drain_timeout_and_nothing_follows_it(self):
+        timed_out = {"polls": 1, "host_s": 10.0, "timed_out": True, "counts": {}}
+        with mock.patch.object(a6700, "drain_sio", return_value=timed_out):
+            result, trace, _ = self._lockstep()
+        self.assertEqual(result["reason"], "link-drain-timeout")
+        self.assertEqual(trace[-1], ("cut", "ap"))                        # Darwin was not run to the cut
+
+    def test_the_stamped_link_without_cuts_is_the_epoch_order_of_the_parallel_runs(self):
+        result, trace, _ = self._lockstep(cuts=0)
+        self.assertEqual(result["sio_cuts"], 0)
+        self.assertEqual(trace, StaggeredLockstepTest._expected(result["boundaries"], None))
 
 
 if __name__ == "__main__":

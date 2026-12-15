@@ -34,6 +34,7 @@ Index: [INVENTORY.md](../INVENTORY.md), section 4. Row text moved here unchanged
 ## Status and options
 
 - Status (as recorded): **model**: separate machine `sony-a6700-darwin` running the unmodified `darwin_core.bin`, linked by `darwin-link` (opt-in); MFS3 I2C master `darwin-mfs3-i2c` (model) with the 0x6B stand-in `darwin-i2c-0x6b` [A] (default on, ACKs writes); the MFS5 slave answers by its enable state; the power word `0x200026D4` gates AP and CP power-up (Seton, [A]) (E6700023).
+- Options (plan U.1/U.2): `sio-boundary-apply` [model], default on, needs `darwin-link` and timebase-quantum-ns (must match the AP); `sio-vclock-offset-ns` [harness], set by the launcher while paused. Darwin's stop is cut to the AP's cut (250 us after each stamped XFER).
 - Options (plan T.1): `board-power-on` [model], default on; `=off` restores the values before T.1 (P5B high, battery 0x800, ladder 0xE00, no other pin set). `darwin-adc` and `darwin-pins` [param] override per channel and per pin on top of the board inputs (an override of one input keeps the others).
 
 ## Sources audited
@@ -61,6 +62,10 @@ Checked items (the audit as a whole is not complete):
 | Pin -> ext-int routing through EPFR and PFR | 0x5668, 0x53BA, EPFR06 | ext-int 6 (P2A), 17, 19, 9, 25 | no | [U] decode open (blocks T.2) |
 | Deep standby (DSRAMR retention, WIER/WILVR wake, reset type 3) | E6700011 (storage only) | after power-off | no | [O] storage only; next plan (T.3) |
 | Debounce timing of P2A | none | P2A ext-int | no | [U] |
+| MFS5 CSIO slave: 128-byte RX and TX FIFOs, ORE (SSR bit 3) on RX overflow, TX underrun shifts 0xFF, RX and TX IRQs 21/22 from RDRF and TDRE, SMR 0x41 / SCR 0x5B arming by SioStart 0xBA04 | [O] darwin.lst (SioStart 0xBA04 -> 0xB658, RX ISR 0xBB46, TX ISR 0xBBF2, completion 0xBAD4); [I] FM3 MFS CSIO registers | AP SIO XFER (L3) | yes | [O] protocol, [I] register semantics, [A] TX underrun 0xFF; the answer and the delivery use the slave-enable FIFO rules |
+| MFS5 XFER answered from the paused TX FIFO and applied at the stamp (`sio-boundary-apply`, plan U.1) | sony-a6700-darwin.c dw_sio_receive, dw_sio_apply | AP START | yes | [I] FIFO unchanged between boundary and stamp, enforced by the stale-answer compare; default on, =off (dw_serve_xfer) answers and applies at arrival |
+| CSIO chip-select error (+0x20 bit 11) and the +0x20 / +0x24 control words | darwin.lst [I] FM3 CSIO layout | not read on the DwnCom path | no | [U] meaning; plain storage; the AP's XCS (P4.2) never reaches the slave, so the bit is not driven (plan U.3.2) |
+| XCS chip select: AP P4.2 edges to Darwin pin SCS5 | AP side only (A12, Backup map A [O]) | not seen by Darwin | no | [U] the Darwin pin is not decoded; no LINE frames are added (plan U.3.2) |
 
 ## Code
 
@@ -74,9 +79,11 @@ Checked items (the audit as a whole is not complete):
 - EXTI: register model and pin routing not built. The routing through EPFR/PFR and the EPFR bit that selects each INT pin are not decoded; the firmware's pin table 0x39240 is only its own view [U].
 - Vector base: the comment-numbered IRQs (DTIM 14, ADC 25) and the EXTI stubs match a handler table at 0x42FC (IRQ n at 0x433C + 4n). The model starts VTOR = 0x4200 (IRQ n at 0x4240 + 4n), where IRQ 14 and IRQ 25 read 0x7227 [U]. Check with an observer-free run before any NVIC claim.
 - Deep standby, wake and reset type 3 not modelled (T.3).
-- the supply-enable signal the Seton gate stands for [U] (F32-H8); the 0x6B device identity [U]; TX underruns on XFER #2..#15 on the ROM path [U] (F32-H9, F32-H15); the SIO exchange is on arrival, not deterministic (F32-H14).
+- the supply-enable signal the Seton gate stands for [U] (F32-H8); the 0x6B device identity [U]; TX underruns on XFER #2..#15 on the ROM path [U] (F32-H9, F32-H15); the SIO exchange is stamped and applied at the stamp with `sio-boundary-apply` on (plan U.1), its determinism and the overrun and underrun counts are for the acceptance run (gates-u3-dw.txt, coordinator).
+- XFER #1 (InitCom) held unconsumed in the RX FIFO for about 2.1M Darwin instructions (broken run): cause [U] (plan U.3.3).
 
 ## Records
 
 - R3, E6700011, E6700022, E6700023, E6700028, E6700032 (lowbatt and psw_off inputs), E6700033 (reply inputs, board defaults, EXTI facts), E6700034 (run x-gates)
 - plan T (2026-12-15): board inputs as machine defaults; EXTI and routing not built (see Open).
+- plan U (2026-12-15): stamped SIO slave (answer from the paused TX FIFO, apply at the stamp, stale-answer stop), `sio-vclock-offset-ns`; XCS and the U.3.1 transfer-time check (not evidenced) recorded in the Function coverage rows of A12 and here.

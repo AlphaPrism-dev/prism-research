@@ -1,7 +1,7 @@
 # A12 SIO ch0..2
 
 Status: opt-in
-Audit: not audited
+Audit: partial
 
 Index: [INVENTORY.md](../INVENTORY.md), section 1. Row text moved here unchanged on 2026-12-15 (plan S); the index keeps one compact row.
 
@@ -15,17 +15,21 @@ Index: [INVENTORY.md](../INVENTORY.md), section 1. Row text moved here unchanged
 
 ## Status and options
 
-- Status (as recorded): ch0: **opt-in** `a6700-sio` link master to the Darwin machine (X1); the START no longer blocks the process, a host-side 10 s budget stops the VM as `sio-timeout` (fail-closed); ch1/ch2 **missing**
-- Options (`=off` controls; opt-in; names checked against a6700_options.json): `darwin-link=<chardev>` [harness]
+- Status (as recorded): ch0: **opt-in** `a6700-sio` link master to the Darwin machine (X1); the START no longer blocks the process, a host-side 10 s budget stops the VM as `sio-timeout` (fail-closed); ch1/ch2 **missing**. Plan U.1 (2026-12-15): with `sio-boundary-apply` (default on, [model]) the START sends a stamped XFER and asks for a stop 250 us later; the answer comes from Darwin's paused state and the frame is applied by Darwin at its stamp (L3).
+- Options (`=off` controls; names checked against a6700_options.json): `darwin-link=<chardev>` [harness]; `sio-boundary-apply` [model], default on, needs `darwin-link` and timebase-quantum-ns; `=off` is the on-arrival exchange (HELLO version 1)
 
 ## Sources audited
 
-- None (not audited).
+- Checked items (the audit as a whole is not complete): the SIO channel table in the GPL tree (`drivers/udif/mach-cxd900xx/platform.c`: base `0xF1005000 + 0x1000 n`, IRQ `261 + n`, no clock or rate descriptor); the AP master register contract in `hw/misc/a6700-sio.c` against the loader's Darwin primitive 0xFE04DD3C (plan U.3.1, 2026-12-15); the chip-select path in the loader's Backup writes (plan U.3.2).
 
 ## Function coverage
 
 | Function | Evidence | Used by | Modelled | Label |
 | --- | --- | --- | --- | --- |
+| START as the transaction: one XFER of LEN+1 bytes, answered before the write returns (BQL held, 10 s host budget) | a6700-sio.c sio_start / sio_exchange; loader Darwin primitive 0xFE04DD3C (CTRL bit 29, poll to 0) | AP eMMC loader DwnCom and the Darwin primitives | yes | [O] register contract, [A] START as the transaction, [I] bit 29 self-clears; with sio-boundary-apply=off the answer is on arrival |
+| Stamped XFER {seq, u64 guest ns, n bytes} and the stop cut 250 us after the stamp (plan U.1, U.1.2) | a6700-sio.c sio_exchange, a6700-timebase.h a6700_timebase_cut | DwnCom:SndBkup frames (about 1117 us apart) | yes | [I] stamp = AP guest ns at START; [A] the cut keeps one frame per epoch (L3, plan U notes 3); default on |
+| Transfer time: BUSY for 128 x 8 bit times, DONE IRQ (SPI 0xE5) at the end | GPL udif platform.c SIO entry has no clock or rate descriptor; no SIO rate or clock meaning in the GPL tree or the records (U.3.1 check, 2026-12-15); the sio.ko driver is not in the GPL tree | AP loader wait for BUSY clear | no | [U] rate and clock source; evidence gap, instant completion kept (plan U.3.1) |
+| Chip select XCS (P4.2, loader Backup 0xF900B1/0xF9006D, WDATA_CLR/SET around the transfer) | loader Backup map A [O] | DwnCom frame | no | [U] the Darwin pin (SCS5) is not decoded; not on the wire, no edges sent (plan U.3.2) |
 
 ## Code
 
@@ -33,8 +37,13 @@ Index: [INVENTORY.md](../INVENTORY.md), section 1. Row text moved here unchanged
 
 ## Open
 
-- bit 29 self-clearing [W] vs latch [A]; AP-16; delivery on arrival, so not deterministic while SIO traffic runs (F32-H14); Darwin underruns on XFER #2..#15 [U] (F32-H9, F32-H15)
+- bit 29 self-clearing [W] vs latch [A]; AP-16
+- Delivery is stamped and applied by Darwin at its stamp with `sio-boundary-apply` on (plan U.1); the acceptance run (gates-u3-dw.txt, coordinator) decides whether the overruns and underruns are gone (F32-H14, F32-H9, F32-H15).
+- Transfer time (U.3.1): not evidenced; instant completion kept [U].
+- XCS chip select: the Darwin pin is [U]; no edges are sent (U.3.2).
+- XFER #1 (InitCom) stays unconsumed in Darwin's RX FIFO for about 2.1M Darwin instructions in the broken run; cause [U] (U.3.3 gates on Darwin 0xB658, 0xBB46, 0xBBF2, 0xBAD4).
 
 ## Records
 
 - E6700006, E6700011, E6700022, E6700028
+- plan U (2026-12-15): stamped SIO master, stop cut, launcher epoch order (emulators commit and prism-research commit of plan U); U.3.1 evidence check negative.

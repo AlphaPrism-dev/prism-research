@@ -32,7 +32,7 @@ One row per hardware block, per side (AP, CP, Adam, aux MCU), with its **current
 | A9 | PBL ADC | model | not audited | [A9](models/A9-pbl-adc.md) |
 | A10 | WDT (timer ch16) | missing | not audited | [A10](models/A10-wdt.md) |
 | A11 | GPIO ports 0..18 | model | partial | [A11](models/A11-gpio.md) |
-| A12 | SIO ch0..2 | opt-in | not audited | [A12](models/A12-sio.md) |
+| A12 | SIO ch0..2 | opt-in | partial | [A12](models/A12-sio.md) |
 | A13 | LDEC (LZ77 decoder) | model | not audited | [A13](models/A13-ldec.md) |
 | A14 | Memory Stick | missing | not audited | [A14](models/A14-memory-stick.md) |
 | A15 | SDIF0/1, MMC | opt-in | not audited | [A15](models/A15-sdif-mmc.md) |

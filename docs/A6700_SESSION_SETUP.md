@@ -2425,6 +2425,8 @@ ROM-path options (all default on, `=off` restores the earlier behaviour; the mac
 | `pcie-prsnt-net` | `sony-a6700` and `sony-a6700-cp` | model [A] | PRSNT board net (plan R.1, non-inverted with a board pull-down): the CP's P0.21 net is its WDATA level while DIR is set and 0 otherwise (not the idle-1 drive line); it reaches the AP's P17.7 without an inverter, so the AP reads 0 until the CP drives P0.21 high after its Init-Dev success; needs `spi0-boundary-apply`; `=off` keeps today's pad input (plan Q.1, net contract R.1) |
 | `cp-pcie-b-alias` | `sony-a6700-cp` | model [I] | CP RAM below 4 GiB aliased at `0xB_0000_0000` + base (lowest priority; MMIO stays unmapped [U]); `=off` keeps the external abort (plan Q.2) |
 | `pcie-mem-link` | `sony-a6700` and `sony-a6700-cp` (must match) | model | AP->CP PCIe memory link on the SPI0 chardev (MEM_WR, MEM_RD, MEM_RD_RESP); needs `pcie-ob-aperture` on the AP and `cp-pcie-b-alias` on the CP; `=off` keeps MEM accesses unsupported requests (plan Q.3) |
+| `sio-boundary-apply` | `sony-a6700` and `sony-a6700-darwin` (must match) | model | AP<->Darwin SIO link stamped (plan U.1): the START sends `{seq, u64 guest ns, n bytes}` (HELLO version 2); Darwin answers from its paused TX FIFO without popping, keeps the answer with the seq, and applies the frame at its stamp plus `sio-vclock-offset-ns` (a mismatch between answer and applied bytes stops the run as `sio-stale-answer`); both ends cut their stop 250 us after each frame (plan U.1.2); needs `darwin-link` and `timebase-quantum-ns`; `=off` keeps the on-arrival exchange (HELLO version 1; the peers must agree) |
+| `sio-vclock-offset-ns` | `sony-a6700-darwin` | harness | Darwin's virtual clock minus the AP's at the same instant; the launcher sets it while Darwin is paused, from the phase-1 gate (`darwin_ns_at_ap_power_on`, 112000000 ns on the power-on run); needed before the first stamped XFER, never inferred (plan U.2) |
 | `ddrc-cmd` | `sony-a6700` (AP DDRC only) | model [O]/[I]/[A] | command-driven DDRC (plan R.2, R2): a WRMODE EXEC (`+0x2C4` bit 25) completes after T_MRW = 10 ns of virtual time [O LPDDR4 tMRW] and then sets INTSTAT `+0x44C` bit 26 until INTACK `+0x454` (write-1-to-clear); LPCMD `+0x248` ENTER with SREF (command 0x31 with MCKG, [O] regs-ddrc.h) sets both CS of the channel to SREF and latches INTSTAT bit 5 at once until INTACK (bit 5 cleared by write-1); LPSTATE_CS0/CS1 (`+0x270` bits 30:24, `+0x274` bits 6:0) are read-only: 0 before START, IDLE 0x40 after START [I], SREF 0x44 after ENTER+SREF [A; real value [U]]; other LP commands (EXIT, DPD, unknown) are logged once and leave the state (not modelled); the AP PHY `+0x050` write that only clears bit 4 does not re-run the trigger rule (plan R2.2); register names from the GPL `regs-ddrc.h` [O]; replaces the forced INTSTAT bits 26 and 5; saved in the top-level `a6700-ddrc-cmd` section (version 2, minimum 1) only when non-reset; `=off` keeps the forced bits, plain storage and the PHY trigger rule (plan R.2, R2) |
 
 The default-on tests (`tests/test_a6700_default_on.py`) classify the AP options of this table (`gpio-rom-reset` and
@@ -2447,22 +2449,38 @@ Summary fields the launcher writes (names as in `tools/research/a6700.py`):
   boundary, so it cannot carry the policy). `timebase` adds `spi0_policy` (`boundary-apply` or `on-arrival`), `q_spi_ns`
   (1000 ns for the epoch after a boundary at which SPI0 counters moved; SIO traffic gives 1 ms; a quiet stretch doubles
   from the current quantum up to 100 ms), `apply_iterations_total` and `apply_iterations_max_per_boundary` (passes that wrote an `spi0-apply`), and
-  `drain_host_s_max` (the slowest boundary's drain, host seconds). `delivery` is `boundary-apply (SPI0), on-arrival (SIO)`
-  in that case: SPI0 is deterministic, SIO is still on-arrival (open, separate plan), so runs are not bit-identical
-  while SIO traffic runs. The run ends with a `wall:` line (host seconds, boundaries, `spi0_policy`,
+  `drain_host_s_max` (the slowest boundary's drain, host seconds). `delivery` is `boundary-apply (SPI0), stamped
+  boundary-apply (SIO)` when the SIO policy is `boundary-apply` (plan U), else `boundary-apply (SPI0), on-arrival (SIO)`. The run ends with a `wall:` line (host seconds, boundaries, `spi0_policy`,
   `apply_iterations_total`); the same host seconds are `wall_host_s` at the top level of `summary.json`.
 - Staggered epochs (plan Q.4, AP<->CP PCIe memory link; trigger plan R.1): from the first boundary at which the CP's boundary
   JSON reports `"prsnt": 1` (CP drives P0.21 high: endpoint ready; `0` while pulled down), and only when both ends carry the
   `pcie_mem` counters, every epoch runs in this order:
-  (a) Darwin and the AP continue and are waited for at the boundary; (b) the AP's posted writes drain at the CP (the
+  (a) the AP runs to the boundary, each of its SIO cut stops followed by Darwin to the same stop (plan U.2), then Darwin
+  runs to the boundary; (b) the AP's posted writes drain at the CP (the
   AP's `wr_tx` equals the CP's `wr_rx`; host-time limit 10 s, stop reason `link-drain-timeout`); (c) the CP continues and
   is waited for; (d) the SPI0 apply and the quantum decision as above. The AP's MEM loads are answered by the paused CP
-  during (a). The epochs before the switch are parallel as before, and a binary without `prsnt` or `pcie_mem` (or with
+  during (a). Before the switch the AP and CP run together and Darwin follows the AP to the boundary (plan U.2: Darwin
+  never runs while the AP runs), and a binary without `prsnt` or `pcie_mem` (or with
   `pcie-mem-link=off`) never staggers. The switch prints `a6700 power-on: staggered epochs from boundary N` on stderr.
   `timebase` adds `stagger` (`from_epoch`: the AP's epoch at the switch; `epochs`: staggered epochs since then; both
   `null` and `0` when the run stayed parallel) and `pcie_mem`: `prsnt` and `mem_window` at the stop, the `ap` counters
   (`wr_tx`, `rd`), the `cp` counters (`wr_rx`, `wr_applied`, `wr_pending`, `rd`) and `drain_host_s_max`. The wall line is
   unchanged.
+- Stamped SIO link (plan U, `sio-boundary-apply` on the AP and Darwin; `sio_policy` `boundary-apply` when both boundary
+  samples carry `queued` and `applied` in their `sio` pair): the launcher sets Darwin's `sio-vclock-offset-ns` to the
+  phase-1 offset while Darwin is paused, then every epoch runs the AP first; each AP SIO cut stop (one per frame, 250 us
+  after its stamp) is followed by a pre-drain (every AP XFER received by Darwin: `ap.tx == dw.rx`, host-time limit 10 s,
+  `link-drain-timeout`), Darwin's run to that stop, a post-drain (`dw.queued == 0`) and a check that the epochs and clocks
+  agree within the icount grain (`skew`). Darwin never runs while the AP runs. At the full boundary the SIO queue is
+  drained again. The quantum: SPI0 traffic gives `Q_SPI_NS`; SIO traffic within 5 ms of guest time gives `Q_SIO_NS`
+  (250 us, fixed, no doubling); otherwise the quantum doubles up to 100 ms. `timebase.sio` carries `policy`, `cut_ns`,
+  `recent_ns`, `cut_stops`, `counters_at_stop`, `drain_host_s_max`, `stale_answer_stops` (expected 0) and `invariant`
+  (the epoch holds one frame; a boundary falls between Darwin's re-arm and the next frame; a violation is
+  `sio-stale-answer`). Darwin's own fail-stops are named in `dw.log` (`REFUSE sio-stale-answer`,
+  `sio-pending-at-answer`, `sio-unstaggered`, `sio-offset-unset`) and end the run with that `stop.reason`. The option must
+  be the same on `ap` and `dw` (refused before the run). With `sio-boundary-apply=off` there are no cut stops and no
+  `sio_policy` `boundary-apply`: the epoch order (Darwin after the AP) is unchanged, the quantum is the plan P policy
+  (SIO traffic gives 1 ms, a quiet stretch doubles), and the answer is delivered on arrival (plan U `=off` control).
 - `power_on`: `order`, `gate` (`darwin power state 0x200026D4 >= 1 (Seton) [A]`), `darwin_ns_at_ap_power_on`,
   `darwin_epochs_phase1`, `gate_window_ns` (`[T_d - Q_PRE, T_d]`), `quantum_ns`, `power_gate` (`{state, seton}`),
   `darwin_vclock_ns`, `mfs5_first_enable` (the Darwin line at the first MFS5 slave enable) and `i2c_lines` (the 0x6B and

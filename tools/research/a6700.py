@@ -41,15 +41,17 @@ QUANTUM_NS = 1_000_000
 Q_MAX_NS = 100_000_000
 #: Plan P.2.3: the quantum after an SPI0 frame epoch, one 16-bit word at the 16 MHz SCK (E6700006 Init SPI).
 Q_SPI_NS = 1_000
+#: Plan U.2.2: the quantum while SIO traffic runs, fixed (no doubling). Equals the emulator's A6700_SIO_CUT_NS
+#: (hw/misc/a6700-sio.h): one epoch then holds one frame and a boundary falls between two frames.
+Q_SIO_NS = 250_000
+#: Plan U.2.2: SIO traffic within this much guest time (the AP's clock) keeps the SIO quantum.
+SIO_RECENT_NS = 5_000_000
 #: Plan P.2.1: host-time limit of one boundary's apply loop (stop reason "link-drain-timeout") and the host pause
 #: between two counter reads while a frame is still on its way to the peer's socket.
 DRAIN_HOST_S = 10.0
 DRAIN_POLL_S = 0.001
 #: The two SPI0 ends (AP and CP). Darwin carries no SPI0 end (plan P.1.7), so the drain reads only these two.
 SPI0_ENDS = ("ap", "cp")
-#: Plan Q.4.1: in a staggered epoch Darwin and the AP run first (the CP stays paused; its chardev still answers the AP's
-#: MEM loads), the AP's posted writes drain at the CP, then the CP runs (staggered_wait).
-STAGGER_FIRST = ("dw", "ap")
 #: Start order: Darwin (SIO chardev server), CP (SPI0 chardev server), then the AP (chardev clients).
 MACHINES = ("dw", "cp", "ap")
 #: The lockstep barrier covers all three machines (J.3). The AP's SIO master answers only when Darwin has
@@ -445,6 +447,91 @@ def spi0_quantum_ns(current_ns: int, spi0_moved: bool, sio_moved: bool, q_min_ns
     return next_quantum_ns(current_ns, sio_moved, q_min_ns, q_max_ns)
 
 
+def sio_counts(text: str) -> dict | None:
+    """Plan U.1 counters of one timebase-boundary sample: the sio pair {"tx", "rx", "queued", "applied"}, or None when the
+    pair has no queue keys (a binary before the stamped link, or sio-boundary-apply=off)."""
+    pair = json.loads(text).get("sio")
+    if not (isinstance(pair, dict) and all(key in pair for key in ("tx", "rx", "queued", "applied"))):
+        return None
+    return {key: int(pair[key]) for key in ("tx", "rx", "queued", "applied")}
+
+
+def sio_policy(samples: dict[str, str]) -> str:
+    """Plan U.2: "boundary-apply" when the AP and Darwin both report the queue keys; "on-arrival" when neither does. One
+    end only is a machine fault: the two ends must run the same option."""
+    has = {name: sio_counts(text) is not None for name, text in samples.items()}
+    if all(has.values()):
+        return "boundary-apply"
+    if not any(has.values()):
+        return "on-arrival"
+    raise TimebaseError(f"sio queue counters on {sorted(n for n, v in has.items() if v)} only: "
+                        "sio-boundary-apply differs between ap and dw")
+
+
+def sio_received(counts: dict) -> bool:
+    """Plan U.2 pre-check (AP and Darwin paused, before Darwin's part of a cut stop): every XFER the AP sent has reached
+    Darwin's chardev (ap.tx == dw.rx). Darwin's frames are not applied yet; that is its part."""
+    return counts["ap"]["tx"] == counts["dw"]["rx"]
+
+
+def sio_drained(counts: dict) -> bool:
+    """Plan U.2 post-check (after Darwin's part, before the AP continues or the boundary): all frames have arrived and
+    Darwin holds none unapplied (dw.queued == 0)."""
+    return sio_received(counts) and counts["dw"]["queued"] == 0
+
+
+def sio_quantum_ns(current_ns: int, spi0_moved: bool, sio_recent: bool, q_max_ns: int) -> int:
+    """Plan U.2.2 with the stamped SIO link: SPI0 traffic in the epoch just run -> Q_SPI_NS (wins); SIO traffic within
+    SIO_RECENT_NS of guest time -> Q_SIO_NS (fixed); otherwise the quantum doubles up to q_max_ns."""
+    if spi0_moved:
+        return Q_SPI_NS
+    if sio_recent:
+        return Q_SIO_NS
+    return next_quantum_ns(current_ns, False, Q_SIO_NS, q_max_ns)
+
+
+#: Plan U.1.2 / U.2: the stamped SIO link's Darwin-side fail-stops (hw/arm/sony-a6700-darwin.c dw_refuse). The AP's own SIO
+#: stops are SIO_STOP_RE.
+SIO_BOUNDARY_STOP_RE = re.compile(
+    r"^sony-a6700-darwin: REFUSE (sio-(?:stale-answer|pending-at-answer|unstaggered|offset-unset)): .*$", re.MULTILINE)
+
+
+#: Plan U notes 3: the invariant the stamped link relies on (summary.json "sio" invariant, a6700-sio.c comment).
+SIO_INVARIANT = ("at most one AP frame per AP epoch (the AP's cut at the frame's stamp plus Q_SIO_NS); a boundary falls "
+                 "after Darwin's re-arm (<= ~707 us after a frame) and before the next frame (~1117 us later); its violation "
+                 "is visible as sio-stale-answer")
+
+
+def sio_boundary_stop(run: Path) -> tuple[str, str] | None:
+    """The first Darwin SIO fail-stop line in dw.log as (stop reason, line), or None."""
+    try:
+        text = (run / "dw.log").read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return None
+    match = SIO_BOUNDARY_STOP_RE.search(text)
+    return (match.group(1), match.group(0)) if match else None
+
+
+def drain_sio(clients: dict, budget_s: float = DRAIN_HOST_S, *, pre: bool) -> dict:
+    """Plan U.2 drain of the stamped SIO link with the AP and Darwin paused: pre (before Darwin's part of a cut stop)
+    waits for sio_received, the post check (after Darwin's part) for sio_drained. Returns {"polls", "host_s", "timed_out",
+    "counts"}; timed_out once budget_s of host time has passed (the run stops as link-drain-timeout)."""
+    start = time.monotonic()
+    polls = 0
+    while True:
+        samples = {n: clients[n].command("qom-get", BOUNDARY_GET) for n in ("ap", "dw")}
+        counts = {n: sio_counts(text) for n, text in samples.items()}
+        if None in counts.values():
+            raise TimebaseError("sio boundary sample has no queue counters during the drain")
+        polls += 1
+        elapsed = time.monotonic() - start
+        if (sio_received(counts) if pre else sio_drained(counts)):
+            return {"polls": polls, "host_s": elapsed, "timed_out": False, "counts": counts}
+        if elapsed >= budget_s:
+            return {"polls": polls, "host_s": elapsed, "timed_out": True, "counts": counts}
+        time.sleep(DRAIN_POLL_S)
+
+
 def drain_spi0(clients: dict, budget_s: float = DRAIN_HOST_S) -> dict:
     """P.2.1 apply loop at one boundary, after both SPI0 ends are paused: read their counters; while the link is not
     drained, write spi0-apply on every end with queued frames. Each write flushes that end's TX FIFO before it
@@ -699,12 +786,70 @@ def darwin_power_gate(clients: dict, procs: dict, end_wall: float, flags: dict, 
         client.send_requests([("cont", None)], expect_reply=False)
 
 
-def staggered_wait(clients: dict, procs: dict, last_epoch: int, result: dict) -> bool:
-    """Plan Q.4.1 (a)-(c) at the top of a staggered epoch; the bottom of the previous boundary continued Darwin and the
-    AP only. (a) wait for both at the boundary; (b) drain the AP's posted writes at the CP while the CP is paused; (c)
-    cont the CP and wait for it. Returns False when the drain timed out (result then holds link-drain-timeout)."""
-    for name in STAGGER_FIRST:
-        wait_stop(clients[name], procs[name], name, time.monotonic() + STALL_S)
+def sio_follow(clients: dict, procs: dict, gate: dict, result: dict) -> bool:
+    """Plan U.2 at one SIO cut stop of the AP (its epoch goes on, no boundary): the AP's XFERs must have reached Darwin
+    (pre drain); Darwin then runs to the same stop (it cuts its own stop at the frame's stamp plus the offset); its
+    frames must all be applied (post drain); and its epoch and clock must match the AP's (the phase-1 offset frame).
+    Returns False when result holds the stop."""
+    pre = drain_sio(clients, pre=True)
+    result["sio_drain_host_s_max"] = max(result["sio_drain_host_s_max"], pre["host_s"])
+    if pre["timed_out"]:
+        result["reason"] = "link-drain-timeout"
+        result["detail"] = (f"AP XFERs not received by Darwin within {DRAIN_HOST_S:.0f} s host time at an SIO cut: "
+                            f"counts {pre['counts']}")
+        return False
+    clients["dw"].send_requests([("cont", None)], expect_reply=False)
+    wait_stop(clients["dw"], procs["dw"], "dw", time.monotonic() + STALL_S)
+    post = drain_sio(clients, pre=False)
+    result["sio_drain_host_s_max"] = max(result["sio_drain_host_s_max"], post["host_s"])
+    result["sio_counters"] = post["counts"]
+    if post["timed_out"]:
+        result["reason"] = "link-drain-timeout"
+        result["detail"] = (f"Darwin holds unapplied SIO frames {DRAIN_HOST_S:.0f} s after an SIO cut: "
+                            f"counts {post['counts']}")
+        return False
+    seen = {n: (clients[n].epoch(), clients[n].vclock_ns()) for n in ("ap", "dw")}
+    epochs, vclocks = power_on_offsets({n: v[0] for n, v in seen.items()}, {n: v[1] for n, v in seen.items()}, gate)
+    if len(set(epochs.values())) != 1:
+        result["reason"], result["detail"] = "skew", f"epochs differ at an SIO cut: {epochs}"
+        return False
+    if not within_stop_grain(vclocks):
+        result["reason"], result["detail"] = "skew", f"virtual clocks differ at an SIO cut: {vclocks}"
+        return False
+    result["sio_cuts"] += 1
+    return True
+
+
+def ap_epoch(clients: dict, procs: dict, gate: dict, result: dict, *, cp_parallel: bool) -> bool:
+    """Plan U.2 (reviewer rounds 1 and 2): one epoch from the AP's stop to the next full boundary. The AP runs alone; each
+    of its SIO cut stops is followed by sio_follow (Darwin runs to that same stop) before the AP continues, so Darwin
+    never runs while the AP runs. At the full boundary Darwin runs to its boundary too. cp_parallel (before the PRSNT
+    switch) runs the CP alongside the AP from the epoch's start; the CP is waited at the boundary. Returns False when
+    result holds the stop."""
+    cont = [("cont", None)]
+    ap = clients["ap"]
+    start = ap.epoch()
+    ap.send_requests(cont, expect_reply=False)
+    if cp_parallel:
+        clients["cp"].send_requests(cont, expect_reply=False)
+    while True:
+        wait_stop(ap, procs["ap"], "ap", time.monotonic() + STALL_S)
+        if ap.epoch() != start:
+            break
+        if not sio_follow(clients, procs, gate, result):
+            return False
+        ap.send_requests(cont, expect_reply=False)
+    if cp_parallel:
+        wait_stop(clients["cp"], procs["cp"], "cp", time.monotonic() + STALL_S)
+    clients["dw"].send_requests(cont, expect_reply=False)
+    wait_stop(clients["dw"], procs["dw"], "dw", time.monotonic() + STALL_S)
+    return True
+
+
+def staggered_tail(clients: dict, procs: dict, last_epoch: int, result: dict) -> bool:
+    """Plan Q.4.1 (b)-(c) at the boundary of a staggered epoch, after ap_epoch brought the AP and Darwin there: drain the
+    AP's posted writes at the CP while the CP is paused; then cont the CP and wait for it. Returns False when the drain
+    timed out (result then holds link-drain-timeout)."""
     drained = drain_pcie(clients)
     result["pcie_drain_host_s_max"] = max(result["pcie_drain_host_s_max"], drained["host_s"])
     if drained["timed_out"]:
@@ -737,7 +882,10 @@ def lockstep(clients: dict, procs: dict, budget_ns: int, end_wall: float, flags:
     Plan P.2: with the boundary apply (spi0_policy "boundary-apply") each boundary first drains the SPI0 link
     (drain_spi0), and the SPI0 quantum is Q_SPI_NS (spi0_quantum_ns).
     Plan Q.4 (trigger: prsnt 1, plan R.1): at the first boundary where the CP reports prsnt 1 (stagger_due) the epochs are staggered from then on:
-    staggered_wait runs AP and Darwin, drains the AP's posted writes, then runs the CP; the SPI0 apply and the quantum
+    Plan U.2: every epoch runs the AP first and Darwin after it (ap_epoch); an SIO cut stop of the AP is followed by Darwin
+    to the same stop (sio_follow), so Darwin never runs while the AP runs. Stamped SIO link (sio-boundary-apply): the
+    quantum is Q_SIO_NS during SIO traffic (sio_quantum_ns). Staggered: staggered_tail drains the AP's posted writes, then
+    runs the CP; the SPI0 apply and the quantum
     decision stay at the boundary. Before that the epochs are parallel. A stop line of the AP's PCIe MEM link ends the
     run as pcie-mem-timeout or pcie-mem-unstaggered (pcie_mem_stop)."""
     names = list(LOCKSTEP)
@@ -745,8 +893,10 @@ def lockstep(clients: dict, procs: dict, budget_ns: int, end_wall: float, flags:
               "vclock_ns": {}, "history": [], "drift_policy": "adaptive", "quantum_ns": QUANTUM_NS,
               "epochs_by_quantum": {}, "frame_counts": {}, "power_on": {}, "spi0_policy": None,
               "apply_total": 0, "apply_max": 0, "drain_host_s_max": 0.0,
-              "stagger": None, "pcie_mem": {}, "pcie_drain_host_s_max": 0.0}
+              "stagger": None, "pcie_mem": {}, "pcie_drain_host_s_max": 0.0,
+              "sio_policy": None, "sio_cuts": 0, "sio_drain_host_s_max": 0.0, "sio_counters": {}}
     quantum = QUANTUM_NS
+    last_sio_ns = None
     last_epoch = 0
     last_counts = {n: dict(ZERO_COUNTS) for n in names}  # the counters start at zero with the processes
     try:
@@ -754,11 +904,14 @@ def lockstep(clients: dict, procs: dict, budget_ns: int, end_wall: float, flags:
         if result["reason"] is not None:
             return result
         gate = result["power_on"]
-        for name in names:                 # phase 2: AP and CP start at Darwin's gate boundary (T_d)
+        for name in names:                 # phase 2: AP, CP and Darwin start at Darwin's gate boundary (T_d), paused
             clients[name].pump()
             clients[name].take_events("STOP")
-        for name in names:
-            clients[name].command("cont")
+        result["sio_policy"] = sio_policy({n: clients[n].command("qom-get", BOUNDARY_GET) for n in ("ap", "dw")})
+        if result["sio_policy"] == "boundary-apply":
+            # Plan U.2: Darwin's clock is the AP's plus the phase-1 offset (the gate's nominal Darwin time); set while paused.
+            clients["dw"].command("qom-set", {"path": "/machine", "property": "sio-vclock-offset-ns",
+                                              "value": gate["darwin_ns_at_ap_power_on"]})
         while True:
             if flags["signal"]:
                 result["reason"] = "signal"
@@ -768,9 +921,11 @@ def lockstep(clients: dict, procs: dict, budget_ns: int, end_wall: float, flags:
                 break
             running = running_members(True)
             if result["stagger"] is None:
-                for name in running:
-                    wait_stop(clients[name], procs[name], name, time.monotonic() + STALL_S)
-            elif not staggered_wait(clients, procs, last_epoch, result):
+                ok = ap_epoch(clients, procs, gate, result, cp_parallel=True)
+            else:
+                ok = ap_epoch(clients, procs, gate, result, cp_parallel=False) and \
+                    staggered_tail(clients, procs, last_epoch, result)
+            if not ok:
                 break
             seen = {n: (clients[n].epoch(), clients[n].vclock_ns(), clients[n].status()) for n in names}
             raw_epochs = {n: v[0] for n, v in seen.items()}
@@ -811,6 +966,15 @@ def lockstep(clients: dict, procs: dict, budget_ns: int, end_wall: float, flags:
                     result["detail"] = (f"SPI0 link not drained within {DRAIN_HOST_S:.0f} s host time at boundary "
                                         f"{epochs['ap']}: counts {drained['counts']}")
                     break
+            if result["sio_policy"] == "boundary-apply":      # plan U.2: at a full boundary Darwin holds no frame
+                drained = drain_sio(clients, pre=False)
+                result["sio_drain_host_s_max"] = max(result["sio_drain_host_s_max"], drained["host_s"])
+                result["sio_counters"] = drained["counts"]
+                if drained["timed_out"]:
+                    result["reason"] = "link-drain-timeout"
+                    result["detail"] = (f"SIO link not drained within {DRAIN_HOST_S:.0f} s host time at boundary "
+                                        f"{epochs['ap']}: counts {drained['counts']}")
+                    break
             result["boundaries"] = epochs["ap"]
             by_quantum = result["epochs_by_quantum"]
             by_quantum[str(quantum)] = by_quantum.get(str(quantum), 0) + epochs["ap"] - last_epoch
@@ -839,8 +1003,14 @@ def lockstep(clients: dict, procs: dict, budget_ns: int, end_wall: float, flags:
                                             f"J.2): the fixed quantum {QUANTUM_NS} ns is kept")
                 else:
                     result["frame_counts"] = counts
-                    if result["spi0_policy"] == "boundary-apply":
-                        nxt = spi0_quantum_ns(quantum, *link_kinds_crossed(last_counts, counts), QUANTUM_NS, Q_MAX_NS)
+                    spi0_moved, sio_moved = link_kinds_crossed(last_counts, counts)
+                    if sio_moved:
+                        last_sio_ns = vclocks["ap"]
+                    sio_recent = last_sio_ns is not None and vclocks["ap"] - last_sio_ns <= SIO_RECENT_NS
+                    if result["sio_policy"] == "boundary-apply":      # plan U.2.2
+                        nxt = sio_quantum_ns(quantum, spi0_moved, sio_recent, Q_MAX_NS)
+                    elif result["spi0_policy"] == "boundary-apply":
+                        nxt = spi0_quantum_ns(quantum, spi0_moved, sio_moved, QUANTUM_NS, Q_MAX_NS)
                     else:
                         nxt = next_quantum_ns(quantum, link_crossed(last_counts, counts), QUANTUM_NS, Q_MAX_NS)
                     last_counts = counts
@@ -850,15 +1020,17 @@ def lockstep(clients: dict, procs: dict, budget_ns: int, end_wall: float, flags:
                                                               "property": "timebase-quantum-ns", "value": nxt})
                         quantum = nxt
                         result["quantum_ns"] = quantum
-            # Plan Q.4.1 (a): in a staggered epoch only Darwin and the AP are continued; the CP is continued at the top
-            for name in (STAGGER_FIRST if result["stagger"] is not None else names):
-                clients[name].send_requests([("cont", None)], expect_reply=False)
+            # Plan U.2: the next epoch's continues are issued by ap_epoch (the AP first, Darwin after it, the CP as staggered)
     except (TimebaseError, QmpClosed, MachineExit, OSError) as exc:
         result["reason"], result["detail"] = "machine", str(exc)
         # J.2: the AP's SIO master stops the VM on a link failure; its log names the stop, so it is not a
         # timebase or machine fault.
+        # Plan U.1.2 / U.2: Darwin names its own stamped-link stop (sio-stale-answer, ...); the AP then sees its peer close.
+        boundary_stop = sio_boundary_stop(run)
         sio_line = sio_stop_line(ap_log_text(run))
-        if sio_line:
+        if boundary_stop is not None:
+            result["reason"], result["detail"] = boundary_stop
+        elif sio_line:
             result["reason"], result["detail"] = "sio-timeout", sio_line
     # Plan Q.3.2 / Q.4: the AP's PCIe MEM fail-stops name themselves in its log (the stop, not a timebase fault).
     pcie_stop = pcie_mem_stop(ap_log_text(run))
@@ -1017,6 +1189,10 @@ def cmd_power_on(args: argparse.Namespace) -> int:
         print("a6700 power-on: refused: spi0-boundary-apply must be the same on ap and cp (the SPI0 link is "
               "applied at the boundary on both ends or on neither)", file=sys.stderr)
         return 2
+    if props["ap"].get("sio-boundary-apply") != props["dw"].get("sio-boundary-apply"):
+        print("a6700 power-on: refused: sio-boundary-apply must be the same on ap and dw (the SIO link is stamped on both "
+              "ends or on neither; HELLO version 2 vs 1)", file=sys.stderr)
+        return 2
     head = binary["emulators_commit"]
     c12 = head[:12] + ("-dirty" if binary["emulators_dirty"] else "")
     build_id = binary["build_id"] or f"dev-override:{binary['sha256'][:8]}"
@@ -1118,12 +1294,13 @@ def cmd_power_on(args: argparse.Namespace) -> int:
                            "apply_iterations_total": result.get("apply_total", 0),
                            "apply_iterations_max_per_boundary": result.get("apply_max", 0),
                            "drain_host_s_max": round(result.get("drain_host_s_max", 0.0), 6),
-                           "delivery": "boundary-apply (SPI0), on-arrival (SIO)" if boundary_apply else "on-arrival",
+                           "delivery": ("boundary-apply (SPI0), stamped boundary-apply (SIO)"
+                                        if boundary_apply and result.get("sio_policy") == "boundary-apply" else
+                                        "boundary-apply (SPI0), on-arrival (SIO)" if boundary_apply else "on-arrival"),
                            "delivery_note": ("SPI0 frames are applied only at the shared timebase boundaries "
                                              "(spi0-apply drain, plan P): SPI0 is deterministic across host loads. "
-                                             "SIO frames are still applied in the receiver's chardev read handler "
-                                             "on arrival (open, separate plan), so runs are not bit-identical while "
-                                             "SIO traffic runs.")
+                                             "SIO frames are stamped (plan U.1): the AP stops at an SIO cut and Darwin "
+                                             "applies each frame at its stamp, so the SIO path is paused-time too.")
                            if boundary_apply else
                            "frames are applied in the receiver's chardev read handler on arrival, "
                            "so the application time depends on host scheduling; runs are not "
@@ -1138,6 +1315,13 @@ def cmd_power_on(args: argparse.Namespace) -> int:
                                         "drain_host_s_max": round(result.get("pcie_drain_host_s_max", 0.0), 6)}}
     if "drift_note" in result:
         summary["timebase"]["drift_note"] = result["drift_note"]
+    # Plan U: the stamped SIO link. stale-answer stops are expected to be 0; the invariant is stated in the code comment too.
+    summary["timebase"]["sio"] = {"policy": result.get("sio_policy"), "cut_ns": Q_SIO_NS, "recent_ns": SIO_RECENT_NS,
+                                  "cut_stops": result.get("sio_cuts", 0),
+                                  "counters_at_stop": result.get("sio_counters", {}),
+                                  "drain_host_s_max": round(result.get("sio_drain_host_s_max", 0.0), 6),
+                                  "stale_answer_stops": 1 if result.get("reason") == "sio-stale-answer" else 0,
+                                  "invariant": SIO_INVARIANT}
     summary["stop"] = {"reason": result.get("reason"), "detail": result.get("detail", ""),
                        "history": result.get("history", []),
                        "ap_guest_ns": ap_ns, "vclock_ns": result.get("vclock_ns", {}),
