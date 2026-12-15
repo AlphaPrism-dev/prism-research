@@ -244,8 +244,10 @@ def rom_props(paths: dict[str, str]) -> dict[str, dict[str, str]]:
     }
 
 
-def machine_argv(binary: str, name: str, run: Path, props: dict[str, str]) -> list[str]:
-    """The QEMU argv of one machine. Chardev servers use server=on,wait=off; the AP connects as client."""
+def machine_argv(binary: str, name: str, run: Path, props: dict[str, str],
+                 window_trace: str | None = None) -> list[str]:
+    """The QEMU argv of one machine. Chardev servers use server=on,wait=off; the AP connects as client.
+    window_trace is the -plugin value of the log-only window_trace plugin (None: no plugin, argv unchanged)."""
     for key, value in props.items():
         if "," in value or "=" in value:
             raise PowerOnError(f"{name}: option {key}={value!r} cannot be passed on the -M line")
@@ -268,7 +270,74 @@ def machine_argv(binary: str, name: str, run: Path, props: dict[str, str]) -> li
     argv += chardev + extra + ["-icount", ICOUNT[name]]
     if name != "dw":
         argv += ["-rtc", RTC]
+    if window_trace is not None:
+        argv += ["-plugin", window_trace]
     return argv
+
+
+#: The log-only window_trace plugin file names (Linux, macOS); a6700_trace builds the same names.
+WINDOW_TRACE_LIBS = ("libwindow_trace.so", "libwindow_trace.dylib")
+
+
+def window_trace_specs(args: argparse.Namespace) -> dict[str, str]:
+    """Plugin ARGS per traced machine. --window-trace-{ap,cp,dw} replaces --window-trace for that machine only."""
+    specs: dict[str, str] = {}
+    for name in MACHINES:
+        own = getattr(args, f"window_trace_{name}")
+        chosen = own if own is not None else args.window_trace
+        if chosen is not None:
+            specs[name] = chosen
+    return specs
+
+
+def window_trace_lib(explicit: str | None) -> Path:
+    """The window_trace plugin: --window-trace-lib PATH, else the file a6700_trace uses (A6700_TRACE_PLUGIN or
+    plugins/trace-<sha>/). The launcher never builds it: a missing plugin is a refusal that names the build."""
+    if explicit is not None:
+        lib = Path(explicit).expanduser()
+        if not lib.is_file():
+            raise PowerOnError(f"--window-trace-lib {lib} is not a file")
+    else:
+        from tools.research import a6700_trace
+        try:
+            lib = a6700_trace.plugin_path(build=False)
+        except a6700_trace.TraceError as exc:
+            raise PowerOnError(str(exc)) from None
+        if not lib.is_file():
+            raise PowerOnError(f"window_trace plugin {lib} is not built (run python -m tools.research.a6700_trace "
+                               "setup, or pass --window-trace-lib PATH)")
+    if lib.name not in WINDOW_TRACE_LIBS:
+        raise PowerOnError(f"window_trace plugin {lib}: the file name must be libwindow_trace.so or .dylib")
+    if "," in str(lib):
+        raise PowerOnError(f"a comma in the plugin path would split the -plugin option: {lib}")
+    return lib.resolve()
+
+
+def window_trace_plugins(specs: dict[str, str], lib: Path, run: Path) -> dict[str, str]:
+    """The -plugin value per traced machine: <lib>,ARGS. Unless ARGS names its own out=, the machine writes to
+    <run>/window-trace/<machine>; an explicit out= is used as given and no two machines may share it."""
+    plugins: dict[str, str] = {}
+    explicit: dict[str, str] = {}
+    for name, text in specs.items():
+        items = text.split(",") if text else []
+        if any(not item for item in items):
+            raise PowerOnError(f"--window-trace-{name}: empty item in {text!r}")
+        outs = [item[len("out="):] for item in items if item.startswith("out=")]
+        if len(outs) > 1:
+            raise PowerOnError(f"--window-trace-{name}: out= is given more than once")
+        if outs:
+            if not outs[0]:
+                raise PowerOnError(f"--window-trace-{name}: out= is empty")
+            if outs[0] in explicit.values():
+                raise PowerOnError(f"out={outs[0]} is given for two machines; each traced machine needs its own out=")
+            explicit[name] = outs[0]
+        else:
+            out = run / "window-trace" / name
+            if "," in out.as_posix():
+                raise PowerOnError(f"a comma in the run directory would split the -plugin option: {out}")
+            items.append(f"out={out.as_posix()}")
+        plugins[name] = ",".join([lib.as_posix(), *items])
+    return plugins
 
 
 def parse_sets(items: list[str]) -> list[tuple[str, str, str]]:
@@ -1204,6 +1273,18 @@ def cmd_power_on(args: argparse.Namespace) -> int:
         print("a6700 power-on: refused: sio-boundary-apply must be the same on ap and dw (the SIO link is stamped on both "
               "ends or on neither; HELLO version 2 vs 1)", file=sys.stderr)
         return 2
+    specs = window_trace_specs(args)
+    window: dict[str, str] = {}
+    window_lib = None
+    if specs or args.window_trace_lib is not None:
+        try:
+            if not specs:
+                raise PowerOnError("--window-trace-lib needs --window-trace or --window-trace-{ap,cp,dw}")
+            window_lib = window_trace_lib(args.window_trace_lib)
+            window = window_trace_plugins(specs, window_lib, run)
+        except PowerOnError as exc:
+            print(f"a6700 power-on: refused: {exc}", file=sys.stderr)
+            return 2
     head = binary["emulators_commit"]
     c12 = head[:12] + ("-dirty" if binary["emulators_dirty"] else "")
     build_id = binary["build_id"] or f"dev-override:{binary['sha256'][:8]}"
@@ -1223,7 +1304,7 @@ def cmd_power_on(args: argparse.Namespace) -> int:
     subprocess.run(["qemu-img", "create", "-q", "-f", "qcow2", "-b", str(run / "emmc.vmdk"),
                     "-F", "vmdk", str(run / "emmc.qcow2")], check=True)
 
-    argv = {name: machine_argv(binary["path"], name, run, props[name]) for name in MACHINES}
+    argv = {name: machine_argv(binary["path"], name, run, props[name], window.get(name)) for name in MACHINES}
     summary = {"schema": SCHEMA, "started_utc": started, "run_dir": str(run), "host": platform.platform(),
                "budget_s": args.budget, "max_wall_s": args.max_wall, "overrides": overrides,
                "input_overrides": input_overrides,
@@ -1231,6 +1312,8 @@ def cmd_power_on(args: argparse.Namespace) -> int:
                                                                             "(accepted for now)"],
                "inputs": [{k: (str(v) if k == "abs" else v) for k, v in item.items()} for item in inputs],
                "machines": {}, "errors": []}
+    if window:
+        summary["window_trace"] = {"lib": str(window_lib), "sha256": sha256_file(window_lib), "plugin": window}
     errors: list[str] = summary["errors"]
     procs: dict[str, subprocess.Popen] = {}
     logs: dict[str, object] = {}
@@ -1415,6 +1498,17 @@ def build_parser() -> argparse.ArgumentParser:
                     help=f"wall-clock backstop in seconds (default {DEFAULT_MAX_WALL_S})")
     po.add_argument("--set", action="append", default=[], metavar="{ap,cp,dw}:OPT=VAL",
                     help="override one option of a machine's ROM path (repeatable)")
+    po.add_argument("--window-trace", metavar="ARGS", default=None,
+                    help="load the log-only window_trace plugin on all three machines with these plugin arguments "
+                         "(e.g. side=cp,insn=...; the plugin defaults to side=cp, so use --window-trace-ap and "
+                         "--window-trace-dw with side=ap and side=darwin). Each machine writes "
+                         "<run>/window-trace/<machine> unless ARGS has out=")
+    for name, label in (("ap", "AP"), ("cp", "CP"), ("dw", "Darwin")):
+        po.add_argument(f"--window-trace-{name}", metavar="ARGS", default=None,
+                        help=f"window_trace arguments for the {label} only (replaces --window-trace for that machine)")
+    po.add_argument("--window-trace-lib", metavar="PATH", default=None,
+                    help="the window_trace plugin (libwindow_trace.so or .dylib); default: the file "
+                         "python -m tools.research.a6700_trace setup builds (A6700_TRACE_PLUGIN overrides it)")
     po.set_defaults(func=cmd_power_on)
     return ap
 

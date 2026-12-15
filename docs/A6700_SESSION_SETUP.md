@@ -2414,6 +2414,14 @@ seconds (default 1800), `--set {ap,cp,dw}:OPT=VAL` one machine option (repeatabl
 AP and CP then start at Darwin's nominal gate boundary. The start line ends with `order=darwin->ap+cp`, and
 `summary.json` `power_on.order` repeats it.
 
+Window trace (plan PO.0, opt-in; off unless given, and the argv is then unchanged): `--window-trace ARGS` loads the
+log-only `libwindow_trace` plugin on all three machines with the plugin arguments ARGS (`-plugin <lib>,ARGS` appended to
+each argv); `--window-trace-{ap,cp,dw} ARGS` gives one machine its own ARGS and replaces `--window-trace` for it; the
+plugin defaults to `side=cp`, so AP and Darwin need `side=ap` and `side=darwin`. The library is `--window-trace-lib PATH`,
+else the file `python -m tools.research.a6700_trace setup` builds (`A6700_TRACE_PLUGIN` overrides it). Each machine writes
+`<run>/window-trace/<machine>/` unless its ARGS has `out=` (then that path is used; two machines may not share one).
+`summary.json` `window_trace` records the library, its SHA-256 and the `-plugin` value per machine.
+
 ROM-path options (all default on, `=off` restores the earlier behaviour; the machine is `sony-a6700` unless noted):
 
 | Option | Machine | Group (manifest) | Effect |

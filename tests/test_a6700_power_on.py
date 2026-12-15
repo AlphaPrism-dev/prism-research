@@ -7,6 +7,7 @@ and the ROM input set of tools/research/a6700_inputs.py on constructed files und
 temporary root. Plan Q.4 (staggered epochs) runs lockstep on fake members, with the order of every cont and run.
 """
 
+import argparse
 import contextlib
 import hashlib
 import io
@@ -18,7 +19,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from tools.research import a6700, a6700_inputs
+from tools.research import a6700, a6700_inputs, a6700_trace
 
 
 def _manifest(root: Path, payload: bytes) -> dict:
@@ -143,6 +144,102 @@ class RomArgvTest(unittest.TestCase):
             a6700.parse_sets(["xp:ddr-phy=off"])
         with self.assertRaises(a6700.PowerOnError):
             a6700.parse_sets(["ap:ddr-phy=off,cp-loader=on"])
+
+
+class WindowTraceArgvTest(unittest.TestCase):
+    """--window-trace and --window-trace-{ap,cp,dw} (plan PO.0): the -plugin argv per machine, the per-machine
+    precedence, the library lookup, and an unchanged argv without the flags. No QEMU and no real plugin."""
+    PATHS = {"ap_bootrom": "/i/mira.bin", "cp_bootrom": "/i/cetus.bin", "darwin_fw": "/i/darwin.bin"}
+    ROOT = Path(__file__).resolve().parents[1] / "artifacts" / "tests" / "a6700_power_on_window"
+    LIB = ROOT / "libwindow_trace.so"
+    RUN = Path("/r")
+    SIDE = {"ap": "ap", "cp": "cp", "dw": "darwin"}
+
+    @classmethod
+    def setUpClass(cls):
+        cls.ROOT.mkdir(parents=True, exist_ok=True)
+        cls.LIB.write_bytes(b"")          # a stand-in: the launcher checks the file name and that the file exists
+
+    def lib(self) -> Path:
+        return Path("/i/libwindow_trace.so")
+
+    def ns(self, **flags) -> argparse.Namespace:
+        base = {"window_trace": None, "window_trace_ap": None, "window_trace_cp": None, "window_trace_dw": None,
+                "window_trace_lib": None}
+        base.update(flags)
+        return argparse.Namespace(**base)
+
+    def test_every_machine_gets_the_plugin_as_the_last_argv_pair(self):
+        specs = {name: f"side={self.SIDE[name]},insn=0-1000" for name in a6700.MACHINES}
+        plugins = a6700.window_trace_plugins(specs, self.lib(), self.RUN)
+        props = a6700.rom_props(self.PATHS)
+        for name in a6700.MACHINES:
+            argv = a6700.machine_argv("/bin/qemu", name, self.RUN, props[name], plugins[name])
+            self.assertEqual(argv[-2:], ["-plugin", plugins[name]], name)
+            self.assertEqual(argv.count("-plugin"), 1, name)
+            self.assertEqual(plugins[name], f"/i/libwindow_trace.so,side={self.SIDE[name]},insn=0-1000,"
+                                            f"out=/r/window-trace/{name}")
+
+    def test_per_machine_flag_replaces_the_common_one_for_that_machine(self):
+        # --window-trace applies to all three machines; the AP flag replaces it for the AP only
+        specs = a6700.window_trace_specs(self.ns(window_trace="side=cp,insn=0-10", window_trace_ap="side=ap,insn=0-20"))
+        self.assertEqual(specs, {"ap": "side=ap,insn=0-20", "cp": "side=cp,insn=0-10", "dw": "side=cp,insn=0-10"})
+        plugins = a6700.window_trace_plugins(specs, self.lib(), self.RUN)
+        self.assertNotIn("insn=0-10", plugins["ap"])          # replaced, not merged
+        self.assertIn("insn=0-10", plugins["cp"])
+        only_dw = a6700.window_trace_specs(self.ns(window_trace_dw="side=darwin"))
+        self.assertEqual(only_dw, {"dw": "side=darwin"})      # a per-machine flag alone traces that machine only
+        self.assertEqual(a6700.window_trace_specs(self.ns(window_trace_cp="side=cp")), {"cp": "side=cp"})
+
+    def test_absent_flags_leave_every_argv_unchanged(self):
+        specs = a6700.window_trace_specs(self.ns())
+        self.assertEqual(specs, {})
+        self.assertEqual(a6700.window_trace_plugins(specs, self.lib(), self.RUN), {})
+        props = a6700.rom_props(self.PATHS)
+        for name in a6700.MACHINES:
+            base = a6700.machine_argv("/bin/qemu", name, self.RUN, props[name])
+            self.assertNotIn("-plugin", base, name)
+            self.assertEqual(a6700.machine_argv("/bin/qemu", name, self.RUN, props[name], None), base, name)
+
+    def test_explicit_out_is_kept_and_two_machines_may_not_share_it(self):
+        plugins = a6700.window_trace_plugins({"ap": "side=ap,out=/x/ap"}, self.lib(), self.RUN)
+        self.assertEqual(plugins, {"ap": "/i/libwindow_trace.so,side=ap,out=/x/ap"})
+        with self.assertRaises(a6700.PowerOnError):
+            a6700.window_trace_plugins({"ap": "side=ap,out=/x/t", "cp": "side=cp,out=/x/t"}, self.lib(), self.RUN)
+        with self.assertRaises(a6700.PowerOnError):
+            a6700.window_trace_plugins({"ap": "side=ap,out=/a,out=/b"}, self.lib(), self.RUN)
+        with self.assertRaises(a6700.PowerOnError):
+            a6700.window_trace_plugins({"ap": "side=ap,,insn=1"}, self.lib(), self.RUN)
+
+    def test_library_flag_must_exist_and_be_the_window_trace_plugin(self):
+        self.assertEqual(a6700.window_trace_lib(str(self.LIB)), self.LIB.resolve())
+        with self.assertRaises(a6700.PowerOnError) as cm:
+            a6700.window_trace_lib(str(self.ROOT / "missing" / "libwindow_trace.so"))
+        self.assertIn("is not a file", str(cm.exception))
+        other = self.ROOT / "libpc_gate_trace.so"
+        other.write_bytes(b"")
+        with self.assertRaises(a6700.PowerOnError):
+            a6700.window_trace_lib(str(other))
+
+    def test_default_library_is_the_a6700_trace_plugin_and_missing_is_named(self):
+        with mock.patch.object(a6700_trace, "plugin_path", return_value=self.LIB):
+            self.assertEqual(a6700.window_trace_lib(None), self.LIB.resolve())
+        missing = self.ROOT / "trace-000000000000" / "libwindow_trace.so"
+        with mock.patch.object(a6700_trace, "plugin_path", return_value=missing):
+            with self.assertRaises(a6700.PowerOnError) as cm:
+                a6700.window_trace_lib(None)
+        self.assertIn("a6700_trace setup", str(cm.exception))
+        with mock.patch.object(a6700_trace, "plugin_path", side_effect=a6700_trace.TraceError("no emulators")):
+            with self.assertRaises(a6700.PowerOnError):
+                a6700.window_trace_lib(None)
+
+    def test_flags_parse_into_the_power_on_namespace(self):
+        with mock.patch.object(a6700, "cmd_power_on", return_value=0) as cmd:
+            a6700.main(["power-on", "--window-trace", "side=cp", "--window-trace-dw", "side=darwin",
+                        "--window-trace-lib", str(self.LIB)])
+        ns = cmd.call_args[0][0]
+        self.assertEqual(a6700.window_trace_specs(ns), {"ap": "side=cp", "cp": "side=cp", "dw": "side=darwin"})
+        self.assertEqual(ns.window_trace_lib, str(self.LIB))
 
 
 class PowerOnGateTest(unittest.TestCase):
