@@ -2358,17 +2358,24 @@ Two QEMU processes: the Darwin sub-MCU runs the unmodified `darwin_core.bin` on 
 | `darwin-link=<chardev id>` | `sony-a6700` | harness | creates the AP SIO ch0 model `a6700-sio` at `0xF1005000` (SPI 0xE5) as link master; unset = the catch-all as before |
 | `darwin-image=<file>` | `sony-a6700-darwin` | param | `darwin_core.bin` (required) |
 | `darwin-link=<chardev id>` | `sony-a6700-darwin` | harness | slave end of the link (socket server); empty = Darwin alone |
-| `darwin-adc=U.C:V/...` | `sony-a6700-darwin` | param | ADC inputs [A]; a conversion without a value refuses |
-| `darwin-pins=PXY:L/...` | `sony-a6700-darwin` | param | input pin levels; others read their pull-up enable |
+| `board-power-on=on\|off` | `sony-a6700-darwin` | model | physical board inputs of the last real boot (plan T.1): power switch ON, battery/adapter ADC, pin levels; default on; `off` = the values before T.1 (P5B high, battery 0x800, ladder 0xE00) |
+| `darwin-adc=U.C:V/...` | `sony-a6700-darwin` | param | ADC inputs [A], overriding the board inputs per channel; a conversion without a value refuses |
+| `darwin-pins=PXY:L/...` | `sony-a6700-darwin` | param | input pin levels, overriding the board inputs per pin (P5B:1 = XPWR_OFF high [I]) |
 
-Run values of E6700011 [A]: `darwin-adc=0.0:0x800/0.1:0x800/0.2:0x800/0.3:0x800/1.4:0xE00,darwin-pins=P5B:1` (`/`
+Board inputs (plan T.1, default on; the machine's defaults, the launcher passes none): pins P2A 0 (power switch ON [I]),
+P2B 1, P30 1, P33 0, P32 1, P3F 1, P3D 1, P3E 0, P62 1, P0D 1 (power-source wait enable [I]), P63 1 (no AC adapter [I]),
+P59 1, P5D 0, P5B 1; ADC unit 0 ch 0 (battery) 0xB00 [A], unit 0 ch 1 (adapter) 0x000 [A], unit 0 ch 2/3 0x800 [A],
+unit 1 ch 4 (power-switch ladder) 0xE00 [A]. Levels are backup-derived [O]; pin meanings other than P2A/P63/P0D are [U].
+Open items: [X1-darwin.md](a6700-cp/models/X1-darwin.md).
+
+Run values of E6700011 before T.1 (`board-power-on=off`) [A]: `darwin-adc=0.0:0x800/0.1:0x800/0.2:0x800/0.3:0x800/1.4:0xE00,darwin-pins=P5B:1` (`/`
 separates entries because `-M` splits on `,`). `darwin_core.bin` is the `firmware.tar` member `0640_darwin/`, copy in
 `artifacts/a6700-boot/analysis/notes/ilce7m4re-audit-20261213/docs-work/0640_darwin/` (sha256 `e4b4b5f1…ad27`).
 Start Darwin first; the AP connects as client:
 
 ```sh
 D=artifacts/a6700-boot/analysis/notes/ilce7m4re-audit-20261213/docs-work/0640_darwin/darwin_core.bin
-$QBIN -M sony-a6700-darwin,darwin-image=$D,darwin-link=dw,darwin-adc=0.0:0x800/0.1:0x800/0.2:0x800/0.3:0x800/1.4:0xE00,darwin-pins=P5B:1 \
+$QBIN -M sony-a6700-darwin,darwin-image=$D,darwin-link=dw \
   -icount shift=5,sleep=off -display none -nodefaults -no-reboot -chardev socket,id=dw,path=$RUN/dw.sock,server=on,wait=off &
 $QBIN -M sony-a6700,ap-rom-boot=on,emmc-rom-warm=on,ap-bootrom=<Mira ROM>,emmc-boot-size=4194304,spacc-id=on,log-level=full,darwin-link=dw \
   -chardev socket,id=dw,path=$RUN/dw.sock ...   # rest as section 3.7

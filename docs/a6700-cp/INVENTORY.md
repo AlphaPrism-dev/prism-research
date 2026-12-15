@@ -117,7 +117,7 @@ Adam is modelled only from the CP side; the model text moved to [AD1](models/AD1
 
 | # | Block | Status | Audit | Model file |
 | --- | --- | --- | --- | --- |
-| X1 | Darwin power IC, Cortex-M3 | model | not audited | [X1](models/X1-darwin.md) |
+| X1 | Darwin power IC, Cortex-M3 | model | partial | [X1](models/X1-darwin.md) |
 | X2 | Bonobo IS/lens MCU, Renesas H8 | stand-in | not audited | [X2](models/X2-bonobo.md) |
 | X3 | Two ST QFNs | missing | not audited | [X3](models/X3-st-qfns.md) |
 | X4 | Wi-Fi/BT module Type1DR (Murata) | missing | not audited | [X4](models/X4-wifi-bt.md) |
@@ -136,7 +136,7 @@ during the live dumps was mode dial A, ring on Photo, power on (archive section 
 | M4 | CP SPI boot flash | opt-in | not audited | [M4](models/M4-cp-spi-boot-flash.md) |
 | L1 | AP to CP PCIe (iATU, 0xB_ window, MEM link, PRSNT) | opt-in | partial | [L1](models/L1-ap-cp-pcie.md) |
 | L2 | SPI0 boot link (AP PL022 master, CP PL022 slave) | opt-in | partial | [L2](models/L2-spi0-boot-link.md) |
-| L3 | AP to Darwin SIO link | opt-in | not audited | [L3](models/L3-ap-darwin-sio-link.md) |
+| L3 | AP to Darwin SIO link | opt-in | partial | [L3](models/L3-ap-darwin-sio-link.md) |
 
 ## 6. Counts (2026-12-15, the first bold status word of each row; the test recounts them from the table above)
 
