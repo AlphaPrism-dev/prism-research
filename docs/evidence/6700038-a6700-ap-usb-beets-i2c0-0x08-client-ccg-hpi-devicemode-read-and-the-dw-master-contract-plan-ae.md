@@ -47,8 +47,17 @@ Labels: [O] observed in a log, a run summary, bytes or decoded code (source give
 - `ap-ccg-hpi` (`a6700-ccg-hpi`, I2C slave at i2c0 0x08): HPI semantics of the Darwin model. DEVICE_MODE 0x0000 = 0x01 (FW1) [A]; everything else 0; INTR stays 0 (the AP INT pin is not decoded [U]). Default on; `=off` leaves 0x08 unpopulated.
 - Darwin's CCG DEVICE_MODE reset changes from 0 to 0x01 [A] (one line).
 
-## 7 Open
+## 7 Acceptance run ae-accept (2026-12-16) [O]
 
-- The acceptance power-on run (plan AE): usb_beets at 0xFFFFFF8000BC8130 must see x0 == x20 == 2 and klog must show no "nobody cared" and no "controller timed out" for f1012000 [U until run].
-- A second timeout at 3.66 s in ad-long is [U]: the decode names one transfer per resume, so a second caller (the 0x858 connect-event path, or another i2c0 user) would be the cause. Any timeout left in the acceptance klog is investigated, not hidden.
+- Run `artifacts/a6700-runs/ae-accept`: build 1ba448246499-7e25b641 (emulators 2725f65 + manifest 1ba4482), ROM-only power-on, budget 5 s (AP guest 5.08 s), stop=budget, wall 426 s. AP-only log-only pc_gate_trace gates on `i2c_transfer`, `i2c_dw_xfer` and usb_beets +0x6130.
+- Three i2c0 transfers, all from usb_beets (x30 = 0xFFFFFF8000BC8130), all to 0x08, all complete:
+  1. num 2, msgs[0] {0x08, write, len 2} = DEVICE_MODE read: returns 2 (x0 == x20 == 2).
+  2. num 2, msgs[0] {0x08, write, len 2}: returns 2.
+  3. num 1, msgs[0] {0x08, write, len 6} (16-bit register + 4 data bytes): returns 1.
+- klog (156 lines, last `Restarting tasks ... done.` at 1.583 s): no `irq 248: nobody cared`, no `controller timed out`. Against ad-long the only difference is these 10 lines gone.
+- So the second ad-long timeout (3.66 s) was a later usb_beets transfer that failed only because IRQ 248 had been disabled; no other i2c0 client ran.
+- At the stop all four AP CPUs are at cpu_do_idle+8 (0xFFFFFF8008097988, after `wfi`).
+
+## 8 Open
+
 - DEVICE_MODE value 0x01 and the same-chip question are [A] and [U].

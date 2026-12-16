@@ -49,9 +49,10 @@ Master path (plan AE): the controller owns an I2CBus. A transfer opens with `i2c
 ## Open
 
 - decode the users `ioexp.ko`, `indctr.ko` only if a wait shows up
-- the acceptance run (plan AE) is not yet recorded: the klog must show no "nobody cared" and no "controller timed out" for f1012000 [U until run]
 
 ## Records
+
+- E6700038 section 7: acceptance run ae-accept, three usb_beets transfers to 0x08 complete, no "nobody cared", no timeout [O]
 
 - E6700019
 - E6700038 (plan AE: the usb_beets client decode and the master contract)
