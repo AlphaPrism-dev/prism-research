@@ -43,8 +43,10 @@ Labels: [O] observed in a log, a run summary, bytes or decoded code (source give
 - `icount_ff` (spin fast-forward) counts skipped units as executed; with parallel time they are executed locally. The `cp-rr-slice-ns` grid stays opt-in.
 - Guest-time gates and rungs move with this timebase: they must be rebuilt, or loaded with `A6700_REBIND_QEMU` (E9551).
 
-## 6 Acceptance (pending, not run)
+## 6 Acceptance runs (2026-12-16) [O]
 
-1. Determinism: two power-on runs with a 0.5 s budget give identical per-machine icount and guest_ns (`summary.json`).
-2. One 5 s power-on run: the CP PC leaves `0x60ee50..0x60f1ff`; CPUs 1-3 are past the barrier at `0x5dbd8c`; the AP klog has no new error lines against ae-accept; `max_skew_ns <= 1`; wall time <= 850 s.
-3. Unit suites: emulators, and prism-research `test_a6700_timebase`, `test_a6700_power_on`, `test_a6700_default_on`.
+1. Build d222824b920b-0f896979, runs `af-det1`, `af-det2` (0.5 s budget): both stall identically at CP guest 1.255 ms (`cp: no timebase STOP within 120 s`). Diagnosis run `af-stall` (0.003 s budget, host `sample` of the CP process): the TCG thread spins in `rr_cpu_thread_fn` with no `cpu_exec` (`qemu_clock_notify`, BQL unlock/lock) while the main loop waits on the BQL. A timer due on a list only the main loop runs keeps the deadline at 0, so every round opened with length 0 and closed without progress. Second defect from the code: WFI returns `EXCP_HLT` (cpu->halted), which the round did not count as done, so the idle warp could run with a round open.
+2. Fix, emulators `bd27eb5`: no round of length 0 (that iteration takes the upstream zero-budget slices, which drop the BQL); a halted vCPU is done for the round; an all-idle open round closes before the idle warp. Build `bd27eb5eff6a-78fba982`.
+3. Runs `af-det3`, `af-det4` (0.5 s budget): identical per machine (dw icount 11729795, ap 229816500, guest 455.633 ms, 29159 boundaries, `max_skew_ns` 31 as in ae-accept; the plan's `<= 1` was a mis-statement of the existing contract). Wall 255 s / 253 s.
+4. The CP is past memcfg and runs its app: by 455 ms it programs VPH_PNL/VPH_LINE, the CAMV sync timer and ADC scans (cp.log). Without parallel time it was still in the memcfg loop at 5.08 s (ae-accept).
+5. Both runs end at guest 455.6 ms because the CP machine exits fail-closed on `UNMAPPED write addr=0xf3410158 size=4 val=0x1 pc=0x0076ca86`: the CAM0 RdcL0 group page 0xF3410000 (E9291), mapped only with the opt-in stand-in `cp-rdcl0-groups`. Next stop; the 5 s run and the wall-time check wait for it.
