@@ -9849,7 +9849,10 @@
         "C6700024",
         "C6700029",
         "C6700034",
-        "C6700035"
+        "C6700035",
+        "C6700037",
+        "C6700038",
+        "C6700039"
       ],
       "inactive_claims": []
     },
@@ -43284,6 +43287,29 @@
         "file": "6700034-a6700-rom-power-on-reaches-the-cp-second-loader-run-x-gates-cp-jump-and-open-blockers-frontier-f32.md"
       }
     ],
+    "E6700036": [
+      {
+        "area": "qemu-a6700",
+        "kind": "claim",
+        "id": "C6700037",
+        "file": "6700036-a6700-darwin-generic-mfs-core-i2c-bus-and-devices-and-mfs2-wire-plan-z.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6700",
+        "kind": "claim",
+        "id": "C6700038",
+        "file": "6700036-a6700-darwin-generic-mfs-core-i2c-bus-and-devices-and-mfs2-wire-plan-z.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6700",
+        "kind": "claim",
+        "id": "C6700039",
+        "file": "6700036-a6700-darwin-generic-mfs-core-i2c-bus-and-devices-and-mfs2-wire-plan-z.md",
+        "status": "open"
+      }
+    ],
     "E7000": [
       {
         "area": "qemu-a6400",
@@ -70726,6 +70752,9 @@
     "6700035-a6700-cp-ddrc-and-ddr-phy-as-the-ap-command-model-dgu-restore-path-and-the-cp-ddrc-cmd-option-plan-w.md": [
       "qemu-a6700"
     ],
+    "6700036-a6700-darwin-generic-mfs-core-i2c-bus-and-devices-and-mfs2-wire-plan-z.md": [
+      "qemu-a6700"
+    ],
     "7000-avcam-leaf-function-contracts-batch-3.md": [
       "qemu-a6400"
     ],
@@ -73711,6 +73740,10 @@
       "status": "current"
     },
     "6700035-a6700-cp-ddrc-and-ddr-phy-as-the-ap-command-model-dgu-restore-path-and-the-cp-ddrc-cmd-option-plan-w.md": {
+      "area": "qemu-a6700",
+      "status": "current"
+    },
+    "6700036-a6700-darwin-generic-mfs-core-i2c-bus-and-devices-and-mfs2-wire-plan-z.md": {
       "area": "qemu-a6700",
       "status": "current"
     },

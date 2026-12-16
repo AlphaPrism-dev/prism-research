@@ -3,7 +3,7 @@
 Status: model
 Audit: partial
 
-Index: [INVENTORY.md](../INVENTORY.md), section 4. Row text moved here unchanged on 2026-12-15 (plan S); the index keeps one compact row. Board inputs added 2026-12-15 (plan T); the index row stays because Status and Audit did not change. The MFS5 CSIO rules, the EXTI register model with its pin routing, and the IRQ batch block were added 2026-12-15 (plan X, emulators commit 58574a1); the index row stays because Status and Audit did not change.
+Index: [INVENTORY.md](../INVENTORY.md), section 4. Row text moved here unchanged on 2026-12-15 (plan S); the index keeps one compact row. Board inputs added 2026-12-15 (plan T); the index row stays because Status and Audit did not change. The MFS5 CSIO rules, the EXTI register model with its pin routing, and the IRQ batch block were added 2026-12-15 (plan X, emulators commit 58574a1); the index row stays because Status and Audit did not change. Plan Z (2026-12-16, E6700036) adds the generic MFS core for all eight channels, the I2C bus and its devices, and the MFS2 wire: [X6](X6-darwin-mfs.md) to [X13](X13-mfs2-peer.md); the index row stays because Status and Audit did not change.
 
 ## Identity
 
@@ -33,10 +33,11 @@ Index: [INVENTORY.md](../INVENTORY.md), section 4. Row text moved here unchanged
 
 ## Status and options
 
-- Status (as recorded): **model**: separate machine `sony-a6700-darwin` running the unmodified `darwin_core.bin`, linked by `darwin-link` (opt-in); MFS3 I2C master `darwin-mfs3-i2c` (model) with the 0x6B stand-in `darwin-i2c-0x6b` [A] (default on, ACKs writes); the MFS5 slave answers by its enable state; the power word `0x200026D4` gates AP and CP power-up (Seton, [A]) (E6700023).
+- Status (as recorded): **model**: separate machine `sony-a6700-darwin` running the unmodified `darwin_core.bin`, linked by `darwin-link` (opt-in); MFS3 I2C master `darwin-mfs3-i2c` (model) with its devices (plan Z, [X7](X7-darwin-i2c-bus.md) to [X12](X12-pwrmon.md)); the MFS5 slave answers by its enable state; the power word `0x200026D4` gates AP and CP power-up (Seton, [A]) (E6700023).
 - Options (plan U.1/U.2): `sio-boundary-apply` [model], default on, needs `darwin-link` and timebase-quantum-ns (must match the AP); `sio-vclock-offset-ns` [harness], set by the launcher while paused. Darwin's stop is cut to the AP's cut (250 us after each stamped XFER).
 - Options (plan T.1): `board-power-on` [model], default on; `=off` restores the values before T.1 (P5B high, battery 0x800, ladder 0xE00, no other pin set). `darwin-adc` and `darwin-pins` [param] override per channel and per pin on top of the board inputs (an override of one input keeps the others).
 - Options (plan X.1/X.2): `darwin-mfs-fm3` [model], default on; `=off` is the pre-X.1 slave (ORE is cleared by SCR bit 2, UPCL and REC do nothing, the ORE lock of run uv-gates). `darwin-exti-fm3` [model], default on; `=off` stores the EXTI and IRQ batch registers only (pre-X.2). `board-pin` [harness] sets a pad level at run time (`board-pin=P2A=1`, values `P<port><pin>=<0|1>` separated by `/`).
+- Options (plan Z, 2026-12-16): `darwin-mfs-fm3` now covers all eight channels ([X6](X6-darwin-mfs.md)); its `=off` gives the pre-Z.1 behaviour for every channel (plan R4), which supersedes the pre-X.1 wording above for the generic core. The I2C devices and the MFS2 wire have their own options in [X7](X7-darwin-i2c-bus.md) to [X13](X13-mfs2-peer.md): `darwin-mfs3-i2c`, `darwin-i2c-0x6b`, `darwin-pmbus-rails`, `darwin-pmbus-nvm`, `darwin-pmic`, `darwin-pmic-addr`, `darwin-pd-ccg`, `darwin-pwrmon`, `darwin-pwrmon-shunt-uv`, `darwin-mfs2-wire`, `darwin-mfs2-wiring` and `darwin-mfs2-pull`.
 
 ## Sources audited
 
@@ -85,7 +86,7 @@ Checked items (the audit as a whole is not complete):
 ## Code
 
 - hw/arm/sony-a6700-darwin.c (Darwin machine). Pure block `darwin-fm3-core` (MFS5 CSIO register rules, csio_shift, EXTI register rules, pin table) between the `test-block-begin/end` markers, board block `dw_board_pins` / `dw_board_adc`, options `board-power-on`, `darwin-mfs-fm3`, `darwin-exti-fm3`, `board-pin`, IRQ batch block `irqmon_*`, EXTI glue `dw_exti_update`.
-- tests/test_a6700_darwin_fm3.py (emulators checkout): compiles the pure block alone and checks the CM and MP rules and the EXTI routing; 12 cases (no QEMU build).
+- tests/test_a6700_darwin_fm3.py (emulators checkout): compiles the pure block alone and checks the CM and MP rules and the EXTI routing; 17 cases (no QEMU build). Plan Z tests: tests/test_a6700_darwin_mfs.py (7 cases) and tests/test_a6700_darwin_i2c_devices.py (5 cases), listed in [X6](X6-darwin-mfs.md) to [X13](X13-mfs2-peer.md).
 
 ## Open
 
@@ -101,7 +102,7 @@ Checked items (the audit as a whole is not complete):
 - FIFO contents on UPCL: the CM does not say whether they are cleared; kept [W not stated, A].
 - Vector base: the model starts VTOR = 0x4200; the firmware's dispatch words are at 0x433C + 4n (flash table, read through 0x7226) [O]. The NVIC number of a line is the hardware line; no run has yet shown the reset IRQCMODE of the camera [U].
 - Deep standby, wake and reset type 3 not modelled (T.3).
-- the supply-enable signal the Seton gate stands for [U] (F32-H8); the 0x6B device identity [U]; TX underruns on XFER #2..#15 on the ROM path [U] (F32-H9, F32-H15); the SIO exchange is stamped and applied at the stamp with `sio-boundary-apply` on (plan U.1), its determinism and the overrun and underrun counts are for the acceptance run (gates-u3-dw.txt, coordinator).
+- the supply-enable signal the Seton gate stands for [U] (F32-H8); the 0x6B device identity (BQ25703A by register layout [I], [X10](X10-charger-bq25703a.md)); TX underruns on XFER #2..#15 on the ROM path [U] (F32-H9, F32-H15); the SIO exchange is stamped and applied at the stamp with `sio-boundary-apply` on (plan U.1), its determinism and the overrun and underrun counts are for the acceptance run (gates-u3-dw.txt, coordinator).
 - XFER #1 (InitCom) held unconsumed in the RX FIFO for about 2.1M Darwin instructions (broken run): cause [U] (plan U.3.3). Plan X: the overrun at XFER #2 is the FIFO2 rule (CM p.119); the acceptance gates (gates-x-dw.txt) show whether the firmware's ISRs and completion explain the XFER #1 stay.
 
 ## Records
@@ -111,3 +112,4 @@ Checked items (the audit as a whole is not complete):
 - plan U (2026-12-15): stamped SIO slave (answer from the paused TX FIFO, apply at the stamp, stale-answer stop), `sio-vclock-offset-ns`; XCS and the U.3.1 transfer-time check (not evidenced) recorded in the Function coverage rows of A12 and here.
 - plan X (2026-12-15, emulators commits 58574a1 and 6c3cda5): MFS5 CSIO per CM (UPCL, REC/ORE, FIFO2 overrun, FRIIE idle detection, FDRQ), one shared shift for answer and apply, `darwin-mfs-fm3`; EXTI per MP ch.8 with the EPFR routing (alternative 0 pins from the EPFR setup list 0x369DC and table 0x39240), IRQCMODE / RCINTSEL / IRQ batch registers, `darwin-exti-fm3`, `board-pin`; the layout conflict is in Open. 6c3cda5 corrects the pin map (the first draft missed the setup list).
 - plan Y (2026-12-15, emulators commit of plan Y): per-character apply of the stamped XFER (csio_char_start / csio_char_end, TBI after the last bit, FCR1 FDRQ rule), the TX event before the RX event of each character; the two-flag completion test in test_a6700_darwin_fm3 (equal-priority tie). Acceptance run: coordinator.
+- plan Z (2026-12-16, E6700036): the generic MFS core (emulators commit 304a34b), the I2C devices (097a57f) and the MFS2 wire (23e5300, 7076141, a48b2cd) are in X6 to X13. The MFS5 rules are unchanged. Acceptance run z-accept2 is recorded in E6700036.

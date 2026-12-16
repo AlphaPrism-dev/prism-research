@@ -711,6 +711,8 @@ records = [
   "E6700030-E6700034",
   # E6700035 (2026-12-15): CP DDRC and PHY restore path decoded from nor_ldr.img (DGU sub 0x5B, four MRW per channel); shared DDRC command model per side, PHY +0x9F0 status, cp-ddrc-cmd (plan W).
   "E6700035",
+  # E6700036 (2026-12-16): Darwin generic FM3 MFS core ch0..7, the MFS3 I2C bus with its six devices, and the MFS2 wire stand-in (plan Z; emulators 304a34b, 097a57f, 23e5300, 7076141, a48b2cd); acceptance run z-accept2.
+  "E6700036",
 ]
 
 [[entity]]
@@ -7908,6 +7910,27 @@ status = "verified-offline"
 text = "E6700034 [O run x-gates (build 5c310caf920a-83e6bc9f): the AP pushes the CP block and writes 2ND! (push 0xFE05DA28 at AP icount 37,044,636, w_2nd 0xFE05D9F8 at 37,408,621); the CP sees the flag at 0xFE0A7784 (CP icount 51,111,678) and jumps to 0xFE049000 (51,196,325); cp_exc_e has 0 hits; the AP is in a 1,000,000 us udelay at its stop, its DDR! read 0xFE05DC7C is not reached, and kernel_log is empty]: the ROM power-on reaches the CP 2nd loader in the emulator and the CP runs the pushed block; the AP's DDR! wait, the kernel start and the SELFREF path are not reached in this run."
 evidence = ["E6700034"]
 
+[[claim]]
+id = "C6700037"
+entities = ["qemu.a6700-darwin"]
+status = "verified-offline"
+text = "E6700036 [O run z-accept2 (build a48b2cd7b880-71aabb12), dw.log exit summary: 0x60 44 transactions, 0x68 44, 0x6B 19, 0x77 21, all ACK, no NACK, no REFUSE; Darwin SRAM at the stop: variant byte 0x95 = 3, fault counter 0x20000779 = 0]: the Darwin I2C devices of plan Z (the PMBus rail controllers, the PMIC at 0x77 and the 0x6B charger) answer the default power-on run without a NACK, and the PMIC address follows variant 3; the device contents and the firmware's verify outcome are [U]."
+evidence = ["E6700036"]
+
+[[claim]]
+id = "C6700038"
+entities = ["qemu.a6700-darwin"]
+status = "verified-offline"
+text = "E6700036 [O run z-accept2: no REFUSE, so the MFS2 close routine's SCR read at 0x40038201 (PC 0x1B618) is served; I the MFS2 wire is a labelled stand-in with the peer absent [U] and the single-wire inversion and the pull level [A]]: the MFS2 close path no longer stops the default run; the stand-in does not model a real peer's reply."
+evidence = ["E6700036"]
+
+[[claim]]
+id = "C6700039"
+entities = ["qemu.a6700-darwin"]
+status = "open"
+text = "E6700036 [I static decode (facts Z7.2): a silent or inverted MFS2 line fails the reply parser, so the firmware retries and then resets the port; O the run stopped at the AP stop 0xFE05F124 and the CP stop 0xFE059C00 before this was observed; O no 0x08 transaction in the run, so the CCG service loop 0x19AC8 had not run]: the firmware's reaction to the absent MFS2 peer, and whether the CCG interrupt on P06 is serviced, are open (next stop, plan AA)."
+evidence = ["E6700036"]
+
 # ---------------------------------------------------------------- record status layer
 # Owner decision 2026-12-14 (consolidation phase 2): the evidence records are immutable; their
 # status lives here (docs/map/README.md "Record status"; checked by knowledge_map check, rendered in
@@ -7933,7 +7956,7 @@ current = [
   "E9767-E9768", "E9770-E9772", "E9797", "E9804-E9805", "E9808:a6700", "E9813-E9816", "E9819-E9823",
   "E9836-E9840", "E9846:a6700", "E9848:a6700", "E9855:a6700", "E9861-E9868", "E9870:a6700", "E9872-E9873",
   "E9876-E9877", "E9880:a6700", "E9882-E9883", "E6700001-E6700019", "E6700020-E6700025", "E6700026-E6700029",
-  "E6700030-E6700034", "E6700035",
+  "E6700030-E6700034", "E6700035", "E6700036",
 ]
 historical = [
   "E9200-E9201", "E9205-E9207", "E9209-E9210", "E9213-E9216", "E9218-E9221", "E9223-E9227", "E9229", "E9233",

@@ -68,7 +68,7 @@ Measured 2026-12-09: ad-hoc image scanners 1-7 s per call, `a6700_disasm xrefs` 
 - Numbering: ids are never reused. Take the number in the `Next free id` line below, write the
   entry, and increase that line by one in the same edit; re-check just before writing.
 
-Next free id: F-318
+Next free id: F-322
 
 Entry format:
 
@@ -930,3 +930,35 @@ Count occurrences per entry (a bullet that names several runs or tasks counts ea
 - Occurrences:
   - 2026-12-15 E6700028 (persister): the fact sheet put "XFERs #2..#15 underrun" in the power-on paragraph; the counts come from `m3-klog` (ROM path before the boundary apply), while the P runs carry one SIO frame each way at the stop. Checked against the run summaries and stated per run in E6700028 section 6.
 - Idea (optional): each fact names its run (run name and build), and the persister checks it against `summary.json` before recording.
+
+### F-318 window_trace parses a watch length as decimal unless it is written with 0x
+- Type: bug
+- Category: tooling
+- Status: open
+- Occurrences:
+  - 2026-12-15 plan Z.0.4 (run z0-variant, build 61368839e75e-f645cfa0): the watch length was parsed as decimal, so the watch did not cover the backup bytes 0xED..0xEF and they were not observed in that run. They were read later from run z0-gates (plan Z R3.2).
+- Idea: accept hex and decimal explicitly, or print the parsed length in the run header so a wrong base shows at once.
+
+### F-319 a6700_refs decodes the AP eSRAM loader as Thumb
+- Type: bug
+- Category: tooling
+- Status: open
+- Occurrences:
+  - 2026-12-15 plan Z.0 (reported by the coordinator; the persister did not re-check it): `a6700_refs` decoded the AP eSRAM loader as Thumb. Callers and switch tables read from that decode may be wrong; check the instruction set of the loader before reading its refs.
+- Idea: take the instruction set from the image's entry point or the mode bits, not from a default.
+
+### F-320 a6700_trace setup needs A6700_PLUGIN_INCLUDE because the plugin header is under src/q11.1.4-<id>/
+- Type: improvement
+- Category: tooling
+- Status: open
+- Occurrences:
+  - 2026-12-15 plan Z.0 (reported by the coordinator). The code confirms the rule: `tools/research/a6700_trace.py` (about line 134) takes the directory of qemu-plugin.h from A6700_PLUGIN_INCLUDE, else from the QEMU tree named by QBIN.
+- Idea: with QBIN set, search `src/q11.1.4-*/` for qemu-plugin.h and name the path in the error, so the variable is not needed.
+
+### F-321 a6700-build refuses a tree with untracked .DS_Store files
+- Type: improvement
+- Category: build
+- Status: open
+- Occurrences:
+  - 2026-12-16 persister: `emulators/qemu-a6700/a6700-build` (line 54) refuses any uncommitted or untracked change under the emulator path (`git status --porcelain`, exit 2). A Finder `.DS_Store` in that tree stops the build until it is deleted.
+- Idea: exclude `.DS_Store` from the check, or add it to the emulators `.gitignore` (a change in the emulators repo; not made here).

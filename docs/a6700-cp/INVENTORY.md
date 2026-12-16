@@ -122,6 +122,14 @@ Adam is modelled only from the CP side; the model text moved to [AD1](models/AD1
 | X3 | Two ST QFNs | missing | not audited | [X3](models/X3-st-qfns.md) |
 | X4 | Wi-Fi/BT module Type1DR (Murata) | missing | not audited | [X4](models/X4-wifi-bt.md) |
 | X5 | I/O expander behind ioexp.ko | missing | not audited | [X5](models/X5-io-expander.md) |
+| X6 | Darwin FM3 MFS core, channels 0..7 (UART, CSIO master and slave, I2C mode) | model | partial | [X6](models/X6-darwin-mfs.md) |
+| X7 | Darwin I2C bus (MFS3 master) and device table | model | partial | [X7](models/X7-darwin-i2c-bus.md) |
+| X8 | PMBus rail controllers 0x60 and 0x68 (4 pages, PEC, NVM image) | model | partial | [X8](models/X8-pmbus-rails.md) |
+| X9 | Darwin PMIC at the variant address (0x77 on this board) | model | partial | [X9](models/X9-pmic.md) |
+| X10 | Charger 0x6B ("Borscht", BQ25703A by register layout) | model | partial | [X10](models/X10-charger-bq25703a.md) |
+| X11 | USB-PD controller 0x08 (Cypress CCG over HPI) | model | partial | [X11](models/X11-pd-ccg.md) |
+| X12 | Power monitor 0x40 (INA226 register map) | model | partial | [X12](models/X12-pwrmon.md) |
+| X13 | Darwin MFS2 wire and absent peer | stand-in | partial | [X13](models/X13-mfs2-peer.md) |
 
 Physical controls (owner reference, 2026-12-10): no hardware path for the Photo/Video/S&Q ring is mapped; control state
 during the live dumps was mode dial A, ring on Photo, power on (archive section 4).
@@ -138,13 +146,13 @@ during the live dumps was mode dial A, ring on Photo, power on (archive section 
 | L2 | SPI0 boot link (AP PL022 master, CP PL022 slave) | opt-in | partial | [L2](models/L2-spi0-boot-link.md) |
 | L3 | AP to Darwin SIO link | opt-in | partial | [L3](models/L3-ap-darwin-sio-link.md) |
 
-## 6. Counts (2026-12-15, the first bold status word of each row; the test recounts them from the table above)
+## 6. Counts (2026-12-16, the first bold status word of each row; the test recounts them from the table above)
 
 | Side | model | stand-in | opt-in | stub | missing | rows |
 | --- | --- | --- | --- | --- | --- | --- |
 | AP (A1-A39) | 20 | 2 | 4 | 3 | 10 | 39 |
 | CP (C1-C33) | 20 | 0 | 5 | 4 | 4 | 33 |
 | Adam (AD1-AD4) | 0 | 0 | 3 | 0 | 1 | 4 |
-| Aux (X1-X5) | 1 | 1 | 0 | 0 | 3 | 5 |
+| Aux (X1-X13) | 8 | 2 | 0 | 0 | 3 | 13 |
 | Memory (M1-M4) | 3 | 0 | 1 | 0 | 0 | 4 |
 | Shared links (L1-L3) | 0 | 0 | 3 | 0 | 0 | 3 |
