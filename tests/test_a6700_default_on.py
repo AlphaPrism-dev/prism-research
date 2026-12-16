@@ -80,6 +80,8 @@ CP_HW_ON = {
     # 2026-12-13 backlog session (CP items): live MMU window attributes
     "cp-live-windows": "cp_live_windows",      # CP-02: 0xC0000000..0xD3FFFFFF live windows
     "cp-memcfg4-device": "cp_memcfg4_device",  # CP-03: memcfg4 is Device live, not RAM
+    # plan AI: pl330 pair default on; cp-dma-window is its =off fallback
+    "cp-dma330": "dma330",
 }
 # Default-on CP models kept in a file-scope variable (layout-neutral): property name -> its initialiser.
 CP_HW_ON_FILE_SCOPE = {
@@ -96,6 +98,7 @@ CP_HW_ON_FILE_SCOPE = {
     "cp-pcie-b-alias": "static bool cp_pcie_b_alias = true;",     # plan Q.2: CPU-only view with the 0xB_ RAM alias
     "cp-tlb-retention": "static bool cp_tlb_retention = true;",   # plan V: retained stage-1 translations, AArch64 walks only
     "cp-camcore": "static bool cp_camcore = true;",                 # plan AG: CamCore register space, 45 pages + L2 +0x810
+    "adam": "static bool cp_adam_model = true;",                     # plan AI: real Adam cores, needs cp-ospi-model and -icount
 }
 # Everything else stays opt-in.  Reason classes: stand-in (host-made reply or input), probe, debug,
 # alternative (mutually exclusive or boot mode), input-bound (needs a host file/drive), harness-managed.
@@ -155,7 +158,7 @@ CP_FRONTIER_ON = {"cp-sio-window": "cp_sio_window", "cp-sio-xfer": "cp_sio_xfer"
 AP_UNCHANGED_ON = {"scanout-console"}
 CP_OPT_IN = {
     "cp-loader": "alternative", "cp-loader-exec": "alternative", "mmio-stop": "alternative",
-    "mmio-trace": "debug", "cp-dma330": "alternative", "adam-stub": "alternative",
+    "mmio-trace": "debug", "adam-stub": "alternative",
     "cp-idt-sa": "stand-in",        # E9870 IDT SA null-SA job completion (fabricates a completion, unconfirmed IRQ)
     "cp-ospi-flash": "input-bound", "cp-pc-sample": "debug", "cp-link-snap": "harness-managed", "standin-wake-rewind": "stand-in",
     "cp-ospi-nor": "alternative",   # E6700002 NOR boot mode for the mask ROM (needs cp-ospi-flash, excludes adam-stub)
@@ -247,7 +250,7 @@ class ClassificationTests(unittest.TestCase):
             with self.subTest(prop):
                 self.assertNotRegex(body, rf"\)->{field} = true;")
         self.assertIn("->mmio_stop = true;", body)       # the fail-closed guard is untouched
-        self.assertNotRegex(body, r"\)->(dma330|adam_stub|pcie_ep|rdcl0_groups) = (true|[1-9])")
+        self.assertNotRegex(body, r"\)->(adam_stub|pcie_ep|rdcl0_groups) = (true|[1-9])")
 
 
 class DependencyTests(unittest.TestCase):

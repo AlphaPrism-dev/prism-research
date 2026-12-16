@@ -1,6 +1,6 @@
 # C15 CP DMA330 x2 (PL330)
 
-Status: opt-in
+Status: model
 Audit: not audited
 
 Index: [INVENTORY.md](../INVENTORY.md), section 2. Row text moved here unchanged on 2026-12-15 (plan S); the index keeps one compact row.
@@ -14,8 +14,8 @@ Index: [INVENTORY.md](../INVENTORY.md), section 2. Row text moved here unchanged
 
 ## Status and options
 
-- Status (as recorded): **opt-in** (alternative to the storage-only `cp-dma-window`, default-on)
-- Options (`=off` controls; opt-in; names checked against a6700_options.json): opt-in `cp-dma330`; `cp-dma-window`
+- Status (as recorded): **model**, default on since E6700042 (plan AI): the QEMU pl330 pair is the CP's DMA master in the CP address space, so loader DMA reaches Adam through the window 0xD4000000. Storage-only `cp-dma-window` is the =off fallback.
+- Options (`=off` controls; names checked against a6700_options.json): `cp-dma330` (default on); `cp-dma-window` (default on, used when cp-dma330 is off)
 
 ## Sources audited
 
@@ -28,12 +28,12 @@ Index: [INVENTORY.md](../INVENTORY.md), section 2. Row text moved here unchanged
 
 ## Code
 
-- hw/arm/sony-a6700-cp.c (CP machine); function names not recorded in the old row (file level).
+- hw/arm/sony-a6700-cp.c: cp_create_dma330, the cp-dma330 branch of the CP machine init.
 
 ## Open
 
-- other CP users of the pl330 unchecked
+- Other CP users of the pl330 unchecked. The G5 loader transfer is unverified until the plan AI acceptance run.
 
 ## Records
 
-- E9428
+- E9428, E6700042

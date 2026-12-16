@@ -82,7 +82,7 @@ the boot ([R5](research/R5-ldec-and-missing-modules.md) section 1).
 | C12 | CP loader exec (AArch64 EL3 stage) | opt-in | not audited | [C12](models/C12-cp-loader-exec.md) |
 | C13 | CP SIO | model | not audited | [C13](models/C13-cp-sio.md) |
 | C14 | CP view of the AP file service | missing | not audited | [C14](models/C14-cp-file-service.md) |
-| C15 | CP DMA330 x2 (PL330) | opt-in | not audited | [C15](models/C15-cp-dma330.md) |
+| C15 | CP DMA330 x2 (PL330) | model | not audited | [C15](models/C15-cp-dma330.md) |
 | C16 | CP PBL ADC | model | not audited | [C16](models/C16-cp-pbl-adc.md) |
 | C17 | CP GPIO key/eye pins | missing | not audited | [C17](models/C17-cp-gpio-keys.md) |
 | C18 | CP to AP key path | missing | not audited | [C18](models/C18-cp-key-path.md) |
@@ -106,13 +106,13 @@ the boot ([R5](research/R5-ldec-and-missing-modules.md) section 1).
 
 ## 3. Adam (AI unit, booted by the CP over OSPI)
 
-Adam is modelled only from the CP side; the model text moved to [AD1](models/AD1-adam-core.md) on 2026-12-15.
+Adam is a model from plan AI phase 1 (E6700042, owner decision 2026-12-16, default on): two cortex-a7 cores, the register page and the boot GPIOs. The model text is in [AD1](models/AD1-adam-core.md) to [AD4](models/AD4-adam-ddr-phy.md).
 
 | # | Block | Status | Audit | Model file |
 | --- | --- | --- | --- | --- |
-| AD1 | Adam core, INTROM, NPU | opt-in | not audited | [AD1](models/AD1-adam-core.md) |
-| AD2 | Adam boot GPIOs P8.4 / P9.7 / P9.4 | opt-in | not audited | [AD2](models/AD2-adam-boot-gpios.md) |
-| AD3 | Adam register page and status word | opt-in | not audited | [AD3](models/AD3-adam-register-page.md) |
+| AD1 | Adam core, INTROM, NPU | model | not audited | [AD1](models/AD1-adam-core.md) |
+| AD2 | Adam boot GPIOs P8.4 / P9.7 / P9.4 | model | not audited | [AD2](models/AD2-adam-boot-gpios.md) |
+| AD3 | Adam register page and status word | model | not audited | [AD3](models/AD3-adam-register-page.md) |
 | AD4 | Adam DDR and Synopsys DDR PHY | missing | not audited | [AD4](models/AD4-adam-ddr-phy.md) |
 
 ## 4. Aux MCUs and modules
@@ -153,8 +153,8 @@ during the live dumps was mode dial A, ring on Photo, power on (archive section 
 | Side | model | stand-in | opt-in | stub | missing | rows |
 | --- | --- | --- | --- | --- | --- | --- |
 | AP (A1-A39) | 20 | 2 | 4 | 3 | 10 | 39 |
-| CP (C1-C35) | 22 | 0 | 5 | 4 | 4 | 35 |
-| Adam (AD1-AD4) | 0 | 0 | 3 | 0 | 1 | 4 |
+| CP (C1-C35) | 23 | 0 | 4 | 4 | 4 | 35 |
+| Adam (AD1-AD4) | 3 | 0 | 0 | 0 | 1 | 4 |
 | Aux (X1-X13) | 8 | 2 | 0 | 0 | 3 | 13 |
 | Memory (M1-M4) | 3 | 0 | 1 | 0 | 0 | 4 |
 | Shared links (L1-L3) | 0 | 0 | 3 | 0 | 0 | 3 |
