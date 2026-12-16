@@ -70821,6 +70821,9 @@
     "6700044-a6700-adam-loader-devices.md": [
       "qemu-a6700"
     ],
+    "6700045-a6700-cp-stp-camcore-cam2.md": [
+      "qemu-a6700"
+    ],
     "7000-avcam-leaf-function-contracts-batch-3.md": [
       "qemu-a6400"
     ],
@@ -73842,6 +73845,10 @@
       "status": "current"
     },
     "6700044-a6700-adam-loader-devices.md": {
+      "area": "qemu-a6700",
+      "status": "current"
+    },
+    "6700045-a6700-cp-stp-camcore-cam2.md": {
       "area": "qemu-a6700",
       "status": "current"
     },

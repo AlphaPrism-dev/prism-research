@@ -97,7 +97,8 @@ CP_HW_ON_FILE_SCOPE = {
     "pcie-mem-link": "static bool cp_pcie_mem_link = true;",      # plan Q.3, inert without the link or cp-pcie-b-alias
     "cp-pcie-b-alias": "static bool cp_pcie_b_alias = true;",     # plan Q.2: CPU-only view with the 0xB_ RAM alias
     "cp-tlb-retention": "static bool cp_tlb_retention = true;",   # plan V: retained stage-1 translations, AArch64 walks only
-    "cp-camcore": "static bool cp_camcore = true;",                 # plan AG: CamCore register space, 45 pages + L2 +0x810
+    "cp-camcore": "static bool cp_camcore = true;",                 # plan AG: CamCore register space, 64 pages + L2 +0x810
+    "cp-stp": "static bool cp_stp = true;",                         # plan AJ: STP block, seven 0x2000 windows at 0xF4030000 + n*0x100000
     "adam": "static bool cp_adam_model = true;",                     # plan AI: real Adam cores, needs cp-ospi-model and -icount
 }
 # Everything else stays opt-in.  Reason classes: stand-in (host-made reply or input), probe, debug,
