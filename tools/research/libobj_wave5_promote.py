@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""E9903 (Wave 5): Live im.elf snapshot vtable/container/callback replay + parallel
+"""E2400002 (Wave 5): Live im.elf snapshot vtable/container/callback replay + parallel
 recursive-descent CFG + strict bottom-up Tarjan SCC closure for libObj.so exports and
 .ARM.exidx functions.
 
-Strictly fail-closed under E0886/E9892/E9903:
+Strictly fail-closed under E0886/E9892/E2400002:
   - Zero fabricated returns for libObj.so code; zero faking of threads/locks/files/sockets.
   - Unconditionally rejects U (unbound import), V (ABI violation), S (disallowed SVC/ioctl),
     NULL-guard-only baselines (profile indices 0..2), and POSIX_IO_BLOCKED_PLT on BOTH
@@ -42,7 +42,7 @@ from tools.research import libmpr_qemu_live_promote as qprom
 from tools.research import libmpr_symbolic_dag as dag
 from tools.research import libmpr_vtable_cfg_promote as vprom
 
-EVIDENCE = "E9903"
+EVIDENCE = "E2400002"
 LIBRARY = "libobj"
 IMAGE_NAME = "libObj.so"
 MAP_DIR = ROOT / "docs" / "libobj-map"
@@ -446,7 +446,7 @@ def classify_libobj_wave5(
     has_blocked_plt: bool = False,
     has_valid_cfg: bool = True,
 ) -> tuple[str, str]:
-    """Fail-closed E0886/E9903 classification: unconditionally rejects POSIX_IO_BLOCKED_PLT,
+    """Fail-closed E0886/E2400002 classification: unconditionally rejects POSIX_IO_BLOCKED_PLT,
     U/V/S, and NULL-guard-only baselines (indices 0..2)."""
     if has_blocked_plt or hit_unbound or "U" in outcomes or "V" in outcomes or "S" in outcomes:
         return ("L", "STATIC_CFG_LOCATED") if has_valid_cfg else ("U", "NONE")
@@ -573,7 +573,7 @@ def compute_exact_libobj_shard_counts(
 
 
 def verify_wave5_ledger(map_dir: Path = MAP_DIR, shards_dir: Path = SHARDS_DIR) -> dict[str, Any]:
-    """Fail-closed offline verification of E9903 Wave 5 ledger, hashes, chunk sizes, and
+    """Fail-closed offline verification of E2400002 Wave 5 ledger, hashes, chunk sizes, and
     strict zero-leak invariants (runs without firmware image in CI)."""
     idx_path = map_dir / WAVE5_INDEX_NAME
     if not idx_path.is_file():
@@ -937,7 +937,7 @@ def run_promotion(
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="E9903 Wave 5 libObj.so functions/exports promoter")
+    parser = argparse.ArgumentParser(description="E2400002 Wave 5 libObj.so functions/exports promoter")
     parser.add_argument("--tree", type=Path, default=None, help="Path to 0700_part_image/dev")
     parser.add_argument("--snapshot-dir", type=Path, default=None, help="Path to im_snapshot dir")
     parser.add_argument("--jobs", type=int, default=8, help="Worker process count")

@@ -730,7 +730,7 @@ def compute(
         )
         out["curated_overall"] = curated_overall
         out["curated_metrics"] = curated_metrics
-        ev_label = curation.get("evidence", "E9668")
+        ev_label = curation.get("evidence", "E3600008")
         cur_info: dict = {
             "evidence": ev_label,
             "manifest": CURATION_FILENAME,
@@ -741,7 +741,7 @@ def compute(
             "excluded_functions_by_state": dict(by_state),
         }
         if string_curation is not None:
-            str_ev = string_curation.get("evidence", "E9895")
+            str_ev = string_curation.get("evidence", "E3600013")
             cur_info["evidence"] = f"{ev_label} + {str_ev}"
             cur_info["string_evidence"] = str_ev
             cur_info["string_manifest"] = STRING_CURATION_FILENAME

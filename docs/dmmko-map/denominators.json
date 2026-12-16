@@ -1,0 +1,76 @@
+{
+  "schema": "dmmko-denominators-v1",
+  "image_sha256": "c5cb62579f4719bed9248b8e3dabe4d95c6fa57481e07908f10b68098e54a74f",
+  "image_bytes": 84896,
+  "contracts_count": 18,
+  "functions_count": 195,
+  "objects_count": 17,
+  "imports_count": 56,
+  "strings_count": 145,
+  "domains": {
+    "K1A": {
+      "filename": "K1A_module_config_abi.json",
+      "contracts": 4,
+      "functions": 19,
+      "objects": 10,
+      "imports": 21,
+      "strings": 8
+    },
+    "K1B": {
+      "filename": "K1B_extent_allocator.json",
+      "contracts": 3,
+      "functions": 38,
+      "objects": 1,
+      "imports": 8,
+      "strings": 8
+    },
+    "K1C": {
+      "filename": "K1C_unit_table.json",
+      "contracts": 2,
+      "functions": 29,
+      "objects": 1,
+      "imports": 0,
+      "strings": 17
+    },
+    "K2A": {
+      "filename": "K2A_ctrl_fsm.json",
+      "contracts": 3,
+      "functions": 43,
+      "objects": 1,
+      "imports": 16,
+      "strings": 15
+    },
+    "K2B": {
+      "filename": "K2B_uipc_senser_ipc.json",
+      "contracts": 2,
+      "functions": 16,
+      "objects": 0,
+      "imports": 5,
+      "strings": 13
+    },
+    "K2C": {
+      "filename": "K2C_memplug_pm_timer.json",
+      "contracts": 2,
+      "functions": 16,
+      "objects": 1,
+      "imports": 0,
+      "strings": 23
+    },
+    "K2D": {
+      "filename": "K2D_procfs_logging.json",
+      "contracts": 2,
+      "functions": 34,
+      "objects": 3,
+      "imports": 6,
+      "strings": 61
+    },
+    "K9R": {
+      "filename": "K9R_residue.json",
+      "contracts": 0,
+      "functions": 0,
+      "objects": 0,
+      "imports": 0,
+      "strings": 0
+    }
+  }
+}

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""E9898: Phase-2 fail-closed full-record parser, byte-exact round-trip serializer,
+"""E3500004: Phase-2 fail-closed full-record parser, byte-exact round-trip serializer,
 live Unicorn 2.1.4 verifier, and shard promoter for #uxcscn Phase 2
 (X2A 24 + X2B 21 + X2C 117 + X9R 21 = 183 scene containers, plus X1A WidgetLayouter::sys_initialize).
 
@@ -69,7 +69,7 @@ if str(ROOT) not in sys.path:
 from tools.research import uxcscn_dashboard as dashboard
 from tools.research import uxcscn_phase1_verify as p1
 
-EVIDENCE_ID = "E9898"
+EVIDENCE_ID = "E3500004"
 LIBOBJ_SHA256 = p1.LIBOBJ_SHA256
 DEFAULT_MAP_DIR = ROOT / "docs" / "uxcscn-map"
 DEFAULT_RECEIPT = ROOT / "artifacts" / "analysis" / "uxcscn" / "phase2_e9898_receipt.json"
@@ -985,7 +985,7 @@ def run_all(
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="E9898 #uxcscn Phase-2 verifier and promoter")
+    ap = argparse.ArgumentParser(description="E3500004 #uxcscn Phase-2 verifier and promoter")
     ap.add_argument("--verify", action="store_true", help="Verify without modifying shards")
     ap.add_argument("--promote", action="store_true", help="Verify and promote X1A/X2A/X2B/X2C/X9R")
     ap.add_argument("--map-dir", type=Path, default=DEFAULT_MAP_DIR)
@@ -997,7 +997,7 @@ def main(argv: list[str] | None = None) -> int:
     receipt = run_all(promote=args.promote, map_dir=args.map_dir, receipt_path=args.receipt)
     t = receipt["scenes"]["totals"]
     print(
-        f"E9898 OK: X1A sys_init={receipt['x1a_phase2']['widget_layouter_sys_initialize_live_ok']}; "
+        f"E3500004 OK: X1A sys_init={receipt['x1a_phase2']['widget_layouter_sys_initialize_live_ok']}; "
         f"scenes={receipt['scenes']['container_count']}/183 "
         f"(records={t['records']}, nodes={t['nodes']}, rects={t['rects']}, "
         f"sec2_nonempty={t['sec2_nonempty_records']}, sec2_groups={t['sec2_groups']}, "

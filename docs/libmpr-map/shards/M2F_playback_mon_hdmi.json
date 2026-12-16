@@ -125,7 +125,6 @@
       "cpp_class": "Dubbing",
       "state": "SPEC_READY",
       "evidence": [
-        "E2956",
         "E0875",
         "E0882",
         "E0886",
@@ -139,7 +138,6 @@
       "cpp_class": "Dubbing",
       "state": "SPEC_READY",
       "evidence": [
-        "E2956",
         "E0875",
         "E0882",
         "E0886",
@@ -153,7 +151,6 @@
       "cpp_class": "Dubbing",
       "state": "SPEC_READY",
       "evidence": [
-        "E2956",
         "E0875",
         "E0882",
         "E0886",
@@ -797,7 +794,6 @@
       "cpp_class": "PlayStill",
       "state": "SPEC_READY",
       "evidence": [
-        "E2948",
         "E0875",
         "E0882",
         "E0886",
@@ -811,7 +807,6 @@
       "cpp_class": "PlayStill",
       "state": "SPEC_READY",
       "evidence": [
-        "E2948",
         "E0875",
         "E0882",
         "E0886",
@@ -825,7 +820,6 @@
       "cpp_class": "PlayStill",
       "state": "SPEC_READY",
       "evidence": [
-        "E2948",
         "E0875",
         "E0882",
         "E0886",

@@ -29,7 +29,7 @@ records = [
   "E9564",
   "E9565",
 
-  "E9653:a6700-cp",
+  "E1200001:a6700-cp",
 ]
 deep_reviewed = [
   "E9510",
@@ -345,5 +345,5 @@ evidence = ["E9524", "E9525", "E9526"]
 id = "A6700CP_ISP_PIPE_WORKPACK"
 entities = ["cpapp-b.bin", "cpmap.shard-map"]
 status = "verified-offline"
-text = "ILCE-6700 cpapp-b.bin is absent on this host; ISP and PIPE shard denominators and next-session Ghidra staging commands are recorded in E9653 without fabricated decodes."
-evidence = ["E9653:a6700-cp"]
+text = "ILCE-6700 cpapp-b.bin is absent on this host; ISP and PIPE shard denominators and next-session Ghidra staging commands are recorded in E1200001 without fabricated decodes."
+evidence = ["E1200001:a6700-cp"]

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""E9904: Live Unicorn 2.1.4 verification and promotion for libObj.so ABI, imports, and [TAG] subsystems.
+"""E2400003: Live Unicorn 2.1.4 verification and promotion for libObj.so ABI, imports, and [TAG] subsystems.
 
-Strictly disjoint from E9903 (exports/functions):
+Strictly disjoint from E2400002 (exports/functions):
   - Modifies ONLY ``abi_items``, ``imports``, and ``tags`` in ``docs/libobj-map/shards/*.json``.
   - Asserts ``exports`` and ``functions`` remain 100% identical in every shard.
   - Strictly fail-closed (zero fabricated returns, zero fabricated providers, zero rubber-stamping).
@@ -62,7 +62,7 @@ if str(ROOT) not in sys.path:
 from tools.research import libobj_dashboard as dashboard
 from tools.research import libobj_domains as domains
 
-EVIDENCE = "E9904"
+EVIDENCE = "E2400003"
 LIBOBJ_SHA256 = "60ffd2b0f31f4bc139a7c13a4f62c25cdeb6a531ad5ef35df48471e6e36e88b1"
 VU2_SHA256 = "1e2867b6bff2d4fd4d3b93bacf8c7da0b9a86f266b4ba1763230e33badb6e7f2"
 LD_SHA256 = "7c215cee6c4175079d69cb1433c6be90189e793f6e44f068ed6ac97621dd7a2c"
@@ -82,7 +82,7 @@ EXTRA_GLOBAL_PROVIDERS = (
 
 
 class PromoteError(RuntimeError):
-    """Fail-closed error for E9904 verification/promotion."""
+    """Fail-closed error for E2400003 verification/promotion."""
 
 
 def _align(value: int, size: int = PAGE) -> int:
@@ -1244,7 +1244,7 @@ def build_tracked_summary(
 
 
 def check_shards_against_summary(map_dir: Path, summary_path: Path) -> dict[str, Any]:
-    """Fail-closed offline parity check of shards vs tracked E9904 summary."""
+    """Fail-closed offline parity check of shards vs tracked E2400003 summary."""
     if not summary_path.is_file():
         raise PromoteError(f"missing tracked summary {summary_path}")
     tracked = json.loads(summary_path.read_text(encoding="utf-8"))
@@ -1268,7 +1268,7 @@ def check_shards_against_summary(map_dir: Path, summary_path: Path) -> dict[str,
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="E9904 libObj.so ABI, imports, and [TAG] live verifier/promoter.")
+    ap = argparse.ArgumentParser(description="E2400003 libObj.so ABI, imports, and [TAG] live verifier/promoter.")
     ap.add_argument("--map-dir", default=str(DEFAULT_MAP_DIR))
     ap.add_argument("--summary", default=str(DEFAULT_SUMMARY_PATH))
     ap.add_argument("--receipt", default=str(DEFAULT_RECEIPT_PATH))
@@ -1276,7 +1276,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--sqlite", default=None)
     ap.add_argument("--write", action="store_true", help="Run live Unicorn verification and update shards/summary.")
     ap.add_argument("--write-receipt", action="store_true", help="Write full deterministic receipt JSON.")
-    ap.add_argument("--check", action="store_true", help="Verify shard parity against tracked E9904 summary.")
+    ap.add_argument("--check", action="store_true", help="Verify shard parity against tracked E2400003 summary.")
     ap.add_argument("--live", action="store_true", help="With --check, also re-run live Unicorn verification.")
     args = ap.parse_args(argv)
 
@@ -1287,7 +1287,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.check and not args.live:
         dash = check_shards_against_summary(map_dir, summary_path)
         print(
-            f"E9904 check OK: ABI={dash['metrics']['abi']['maturity_pct']:.2f}% "
+            f"E2400003 check OK: ABI={dash['metrics']['abi']['maturity_pct']:.2f}% "
             f"IMP={dash['metrics']['imports']['maturity_pct']:.2f}% "
             f"TAG={dash['metrics']['tags']['maturity_pct']:.2f}% "
             f"(overall={dash['overall_pct']:.2f}%)"
@@ -1306,7 +1306,7 @@ def main(argv: list[str] | None = None) -> int:
         dash = dashboard.write(map_dir)
         tracked = build_tracked_summary(abi_res, imp_res, tag_res, dash)
         _write_lf(summary_path, json.dumps(tracked, indent=2, sort_keys=True) + "\n")
-        print(f"E9904 applied: {changed}")
+        print(f"E2400003 applied: {changed}")
     else:
         dash = dashboard.compute_summary(map_dir)
         tracked = build_tracked_summary(abi_res, imp_res, tag_res, dash)
@@ -1326,7 +1326,7 @@ def main(argv: list[str] | None = None) -> int:
         check_shards_against_summary(map_dir, summary_path)
 
     print(
-        f"E9904 LIVE OK: ABI={abi_res['spec_ready']}/{abi_res['total']} ({dash['metrics']['abi']['maturity_pct']:.2f}%), "
+        f"E2400003 LIVE OK: ABI={abi_res['spec_ready']}/{abi_res['total']} ({dash['metrics']['abi']['maturity_pct']:.2f}%), "
         f"IMP={imp_res['spec_ready']}/{imp_res['total']} SPEC_READY + {imp_res['decompiled']} DECOMPILED "
         f"({dash['metrics']['imports']['maturity_pct']:.2f}%), "
         f"TAG={tag_res['spec_ready']}/{tag_res['total']} SPEC_READY + {tag_res['decompiled']} DECOMPILED "

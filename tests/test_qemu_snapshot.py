@@ -233,7 +233,7 @@ class QemuSnapshotUnitTests(unittest.TestCase):
         )
         self.assertIn("-rtc base=2026-12-12T00:00:00", env["QEMU_EXTRA"])
         no_rtc = _build_env(inputs=None, run_dir=Path("/tmp/run"), qmp_sock=Path("/tmp/q.sock"),
-                            serial_sock=Path("/tmp/s.sock"), machine_env={})
+                            serial_sock=Path("/tmp/s.sock"), machine_env={}, rtc_base=None)
         self.assertNotIn("-rtc", no_rtc["QEMU_EXTRA"])
 
     def test_tree_sha256_is_order_independent_and_content_sensitive(self):

@@ -303,6 +303,8 @@ def apply_grade(map_dir: Path = scope.MAP) -> int:
     shard_path = map_dir / 'shards' / bounded.SHARD
     shard = json.loads(shard_path.read_bytes())
     counts = shard['functions']
+    if (map_dir / 'linked-internal-wave3-index.json').is_file() and grade_is_applied(map_dir, historical, counts):
+        return 0
     if not ob.has_current_m9r_amendment(map_dir, historical, counts):
         raise ValueError(f'{EVIDENCE}: the exact E9844 grades must be applied first')
     if function_grade(map_dir, historical) is None:

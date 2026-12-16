@@ -550,8 +550,8 @@
     "total": 167,
     "unmapped": 0,
     "located": 0,
-    "decompiled": 88,
-    "spec_ready": 79,
+    "decompiled": 49,
+    "spec_ready": 118,
     "entry_points": [
       "0x63951bf6",
       "0x63b3756c",
@@ -573,6 +573,7 @@
     "E4006 proves 16 additional S2B hardware MMIO pages (0xfc00a000, 0xfc016000, 0xfc01e000, 0xfc020000, 0xfc02b000, 0xfc02d000, 0xfc02e000, 0xfc038000, 0xfc080000, 0xfc098000, 0xfc0a3000..0xfc0a7000, 0xfc0f0000 -> SPEC_READY, 38/51 total), 2 S2B tags (SENSER, idt_SetAF_sync -> SPEC_READY), and 14 S2B functions (0x6377dc08, 0x6377ddfa, 0x63780bd8, 0x63780cd4, 0x63780d54, 0x63780dc8, 0x63783ee8, 0x63784764, 0x63784f4a, 0x63786fd0, 0x6378a3a8, 0x6378a3e0, 0x63951742, 0x63951bf6 -> SPEC_READY, spec_ready=32; plus 0x639a79c8 -> DECOMPILED) via 4-binary linked Unicorn replay (stub_hits == []) in tests/test_avcam_s2_s2b_liro_linked_mmio_and_tags.py.",
     "E4007 closes the final 13 S2B hardware MMIO pages (0xf3020000, 0xf3021000, 0xfc001000, 0xfc01c000, 0xfc02a000, 0xfc02c000, 0xfc030000, 0xfc033000, 0xfc036000, 0xfc03b000, 0xfc099000, 0xfc09a000, 0xfc0a0000 -> SPEC_READY, 51/51 = 100.00% S2B MMIO!), promotes GENLOCK to SPEC_READY and SENS & NSX_OPD to DECOMPILED, and advances 36 S2B functions (16 -> SPEC_READY, spec_ready=48; 20 -> DECOMPILED, decompiled=23) in tests/test_avcam_s2_s2b_final_mmio_and_tags.py.",
     "E4009 promotes SENS to SPEC_READY (514/514 instructions across all 7 [MC][SENS] functions in the 6-binary DMM-linked VM with real unit-0x3a1 DMM buffers, stub_hits == []), promotes IDT (385/391 strings resolved + 54 S2B [IDT] functions replayed) from LOCATED to DECOMPILED, completes 10/10 NSX_OPD function replays, promotes 16 S2B functions to SPEC_READY (incl. 0x637688ac & 0x63775c10; spec_ready: 48 -> 64), and promotes 48 S2B functions to DECOMPILED (decompiled: 23 -> 69, unmapped: 95 -> 33) in tests/test_avcam_s2_s2b_sens_idt_and_linked_contracts.py.",
-    "E4011 eliminates all remaining S2B UNMAPPED (33 -> 0) and LOCATED (1 -> 0) functions so 167/167 (100.00%) of S2B functions are replayed in Unicorn (stub_hits == []), promoting 15 functions to SPEC_READY (64 -> 79: LinkedHarnessV4 0x63780ed4, 0x63782a9a, 0x63b2b678, 0x63b34c1c, 0x63b39b78, 0x63b39cbc, 0x63b3d43c, 0x63b3df8e, 0x63b3f340 plus DFE/vtable 0x63780910, 0x637829cc, 0x63782a10, 0x63782a50, 0x6378332c, 0x63783540) and 29 functions to DECOMPILED (69 -> 88: 24 LinkedHarnessV4 rows + 0x637836d0, 0x63b28224, 0x63b38fd0, 0x63b3a380, 0x63b415f8 in the 6-binary DMM VM) in tests/test_avcam_s2_s2b_100pct_replayed_closure.py."
+    "E4011 eliminates all remaining S2B UNMAPPED (33 -> 0) and LOCATED (1 -> 0) functions so 167/167 (100.00%) of S2B functions are replayed in Unicorn (stub_hits == []), promoting 15 functions to SPEC_READY (64 -> 79: LinkedHarnessV4 0x63780ed4, 0x63782a9a, 0x63b2b678, 0x63b34c1c, 0x63b39b78, 0x63b39cbc, 0x63b3d43c, 0x63b3df8e, 0x63b3f340 plus DFE/vtable 0x63780910, 0x637829cc, 0x63782a10, 0x63782a50, 0x6378332c, 0x63783540) and 29 functions to DECOMPILED (69 -> 88: 24 LinkedHarnessV4 rows + 0x637836d0, 0x63b28224, 0x63b38fd0, 0x63b3a380, 0x63b415f8 in the 6-binary DMM VM) in tests/test_avcam_s2_s2b_100pct_replayed_closure.py.",
+    "E1300002: engine v16 (tools/research/avcam_concolic_v16_specs.py) promotes 39 2B functions DECOMPILED -> SPEC_READY (docs/avcam-map/concolic-v16-s2b-upgrades-1.jsonl; decompiled 88 -> 49, spec_ready 79 -> 118). The open rows are the 88 functions of docs/avcam-map/function-owners.tsv that the E4008/E4009/E4011/E4012 test lists do not grade SPEC_READY. Every row records the inputs of its clean runs and replays from them in fresh processes with 0 differences, no stub hits, every local instruction and branch side, and no instruction left out by the emulator."
   ]
 }

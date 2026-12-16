@@ -236,7 +236,7 @@ def compute_summary(out_dir: Path) -> dict:
             }
 
         curation_summary = {
-            "evidence": curation_data.get("evidence", "E9659"),
+            "evidence": curation_data.get("evidence", "E2300005"),
             "manifest": curation_path.name,
             "manifest_sha256": hashlib.sha256(curation_bytes).hexdigest(),
             "excluded_imports": len(excl_imps),

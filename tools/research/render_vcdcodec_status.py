@@ -65,7 +65,7 @@ def render_block(map_dir: Path = DEFAULT_MAP_DIR) -> str:
                 f"**Phase-0 maturity: {result['overall'] * 100:.2f} % raw / "
                 f"{result['curated_overall'] * 100:.2f} % curated active** "
                 f"(raw {cur['raw_functions']:,} functions / {cur['raw_strings']:,} strings; "
-                f"curated active {cur['active_functions']:,} true functions [-{cur['excluded_functions_total']:,} per E9668] "
+                f"curated active {cur['active_functions']:,} true functions [-{cur['excluded_functions_total']:,} per E3600008] "
                 f"/ {cur['active_strings']:,} active strings [-{cur['excluded_strings_total']:,} unreferenced duplicate/.text "
                 f"artifacts per {cur['string_evidence']}])"
             )

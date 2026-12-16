@@ -1,4 +1,4 @@
-"""Unit tests for E9903 Wave 5 libObj.so functions/exports live vtable + Tarjan SCC promotion."""
+"""Unit tests for E2400002 Wave 5 libObj.so functions/exports live vtable + Tarjan SCC promotion."""
 from __future__ import annotations
 
 import unittest

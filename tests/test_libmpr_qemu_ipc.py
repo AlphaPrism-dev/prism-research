@@ -1,4 +1,4 @@
-"""Tests for tools.research.libmpr_qemu_ipc_trace (E9657)."""
+"""Tests for tools.research.libmpr_qemu_ipc_trace (E2300003)."""
 from __future__ import annotations
 
 import unittest
@@ -12,6 +12,14 @@ from tools.research.libmpr_qemu_ipc_trace import (
 )
 
 
+try:
+    resolve_firmware_root(ROOT)
+    _HAS_FIRMWARE = True
+except FileNotFoundError:
+    _HAS_FIRMWARE = False
+
+
+@unittest.skipUnless(_HAS_FIRMWARE, "ILCE-6400 2.00 unpacked firmware not present")
 class LibmprQemuIpcTests(unittest.TestCase):
     def test_qemu_readiness_fails_closed_when_boot_inputs_missing(self) -> None:
         probe = probe_qemu_live_readiness(ROOT)

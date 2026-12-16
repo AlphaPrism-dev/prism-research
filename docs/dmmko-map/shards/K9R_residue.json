@@ -1,0 +1,14 @@
+{
+  "schema": "dmmko-shard-v1",
+  "domain": "K9R",
+  "phase": 2,
+  "milestone": "none",
+  "title": "Residue: unclassified dmm.ko symbols & strings",
+  "description": "Items not yet attributed to a specific dmm.ko subsystem.",
+  "image_sha256": "c5cb62579f4719bed9248b8e3dabe4d95c6fa57481e07908f10b68098e54a74f",
+  "contracts": [],
+  "functions": [],
+  "objects": [],
+  "imports": [],
+  "strings": []
+}

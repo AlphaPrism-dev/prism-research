@@ -1,0 +1,885 @@
+{
+  "schema": "dmmko-shard-v1",
+  "domain": "K2D",
+  "phase": 2,
+  "milestone": "K2",
+  "title": "Procfs diagnostics & ring logging (dmm_udm/log)",
+  "description": "dmm_udm_* (19), dmm_log_* (14), and proc_write: /proc/dmm/* readers (Info, Extents, Units, Units2, Reserve, LocalQue, GlobalQue, Timer, Log).",
+  "image_sha256": "c5cb62579f4719bed9248b8e3dabe4d95c6fa57481e07908f10b68098e54a74f",
+  "contracts": [
+    {
+      "id": "dmm-procfs-read-schema",
+      "description": "Exact output formats of /proc/dmm/{Info,Extents,Units,Units2,Reserve,LocalQue,GlobalQue}",
+      "state": "SPEC_READY",
+      "evidence": [
+        "E0146",
+        "E0148"
+      ]
+    },
+    {
+      "id": "dmm-procfs-write-commands",
+      "description": "Supported debug/control commands parsed by proc_write in dmm.ko",
+      "state": "UNMAPPED",
+      "evidence": []
+    }
+  ],
+  "functions": [
+    {
+      "name": "dmm_udm_procfs_ReadReserve",
+      "section": ".text",
+      "offset": "0x003cc",
+      "size": 84,
+      "global": false,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_udm_procfs_ReadInfo",
+      "section": ".text",
+      "offset": "0x00420",
+      "size": 500,
+      "global": false,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_udm_procfs_ReadLocalQue",
+      "section": ".text",
+      "offset": "0x00614",
+      "size": 396,
+      "global": false,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_udm_procfs_ReadTimer",
+      "section": ".text",
+      "offset": "0x007a0",
+      "size": 548,
+      "global": false,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_udm_procfs_ReadRule",
+      "section": ".text",
+      "offset": "0x009c4",
+      "size": 456,
+      "global": false,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_udm_procfs_ReadUnits",
+      "section": ".text",
+      "offset": "0x00b8c",
+      "size": 1088,
+      "global": false,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_udm_procfs_ReadUnits2",
+      "section": ".text",
+      "offset": "0x00fcc",
+      "size": 820,
+      "global": false,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_udm_procfs_ReadExtents",
+      "section": ".text",
+      "offset": "0x01300",
+      "size": 820,
+      "global": false,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "proc_write",
+      "section": ".text",
+      "offset": "0x01634",
+      "size": 336,
+      "global": false,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_udm_procfs_ReadPowerSave",
+      "section": ".text",
+      "offset": "0x01784",
+      "size": 1172,
+      "global": false,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_udm_procfs_ReadGlobalQue",
+      "section": ".text",
+      "offset": "0x01c18",
+      "size": 408,
+      "global": false,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_udm_procfs_ReadLog",
+      "section": ".text",
+      "offset": "0x0295c",
+      "size": 2296,
+      "global": false,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_udm_procfs_CreateProcfs",
+      "section": ".text",
+      "offset": "0x03254",
+      "size": 752,
+      "global": true,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_udm_procfs_RemoveProcfs",
+      "section": ".text",
+      "offset": "0x03544",
+      "size": 688,
+      "global": true,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_udm_slock_spin_lock_init",
+      "section": ".text",
+      "offset": "0x037f4",
+      "size": 36,
+      "global": true,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_udm_slock_spin_lock",
+      "section": ".text",
+      "offset": "0x03818",
+      "size": 64,
+      "global": true,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_udm_slock_spin_unlock",
+      "section": ".text",
+      "offset": "0x03858",
+      "size": 32,
+      "global": true,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_udm_slock_spin_lock_irqsave",
+      "section": ".text",
+      "offset": "0x03878",
+      "size": 40,
+      "global": true,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_udm_slock_spin_unlock_irqrestore",
+      "section": ".text",
+      "offset": "0x038a0",
+      "size": 40,
+      "global": true,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_udm_slock_gettime",
+      "section": ".text",
+      "offset": "0x038c8",
+      "size": 36,
+      "global": true,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_log_lkm_CreateArea",
+      "section": ".text",
+      "offset": "0x039ac",
+      "size": 132,
+      "global": true,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_log_lkm_RemoveArea",
+      "section": ".text",
+      "offset": "0x03a30",
+      "size": 72,
+      "global": true,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_log_lkm_SetLoadTime",
+      "section": ".text",
+      "offset": "0x03a78",
+      "size": 32,
+      "global": true,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_log_lkm_GetLoadTime",
+      "section": ".text",
+      "offset": "0x03a98",
+      "size": 32,
+      "global": true,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_log_lkm_Put",
+      "section": ".text",
+      "offset": "0x03ab8",
+      "size": 404,
+      "global": true,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_log_lkm_SetOutputLog",
+      "section": ".text",
+      "offset": "0x03c4c",
+      "size": 32,
+      "global": true,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_log_lkm_ClearOutputLog",
+      "section": ".text",
+      "offset": "0x03c6c",
+      "size": 96,
+      "global": true,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_log_lkm_GetErrInfoUnits",
+      "section": ".text",
+      "offset": "0x03ccc",
+      "size": 24,
+      "global": true,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_log_lkm_GetErrInfoExtents",
+      "section": ".text",
+      "offset": "0x03ce4",
+      "size": 28,
+      "global": true,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_log_lkm_GetErrInfoTime",
+      "section": ".text",
+      "offset": "0x03d00",
+      "size": 32,
+      "global": true,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_log_lkm_SetErrDetectLimit",
+      "section": ".text",
+      "offset": "0x03d20",
+      "size": 44,
+      "global": true,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_log_lkm_ReadUnits2",
+      "section": ".text",
+      "offset": "0x03d4c",
+      "size": 204,
+      "global": true,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_log_lkm_GetErrorLogStatus",
+      "section": ".text",
+      "offset": "0x03e18",
+      "size": 40,
+      "global": true,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_log_Put",
+      "section": ".text",
+      "offset": "0x07ab0",
+      "size": 528,
+      "global": true,
+      "state": "UNMAPPED",
+      "evidence": []
+    }
+  ],
+  "objects": [
+    {
+      "name": "c_dmm_log_dir",
+      "kind": "elf-object",
+      "section": ".data",
+      "offset": "0x001d0",
+      "size": 4,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "c_dmm_log_file",
+      "kind": "elf-object",
+      "section": ".data",
+      "offset": "0x001a8",
+      "size": 40,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "c_dmm_log_title",
+      "kind": "elf-object",
+      "section": ".data",
+      "offset": "0x00180",
+      "size": 40,
+      "state": "UNMAPPED",
+      "evidence": []
+    }
+  ],
+  "imports": [
+    {
+      "symbol": "printk",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "symbol": "scnprintf",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "symbol": "snprintf",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "symbol": "udif_create_proc",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "symbol": "udif_km_debug",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "symbol": "udif_remove_proc",
+      "state": "UNMAPPED",
+      "evidence": []
+    }
+  ],
+  "strings": [
+    {
+      "id": ".rodata.str1.1:0x003b",
+      "section": ".rodata.str1.1",
+      "offset": "0x003b",
+      "keyword": "rodata",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x005b",
+      "section": ".rodata.str1.1",
+      "offset": "0x005b",
+      "keyword": "rodata",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x0072",
+      "section": ".rodata.str1.1",
+      "offset": "0x0072",
+      "keyword": "dmm is active",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x01b9",
+      "section": ".rodata.str1.1",
+      "offset": "0x01b9",
+      "keyword": "rodata",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x01da",
+      "section": ".rodata.str1.1",
+      "offset": "0x01da",
+      "keyword": "rodata",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x01e0",
+      "section": ".rodata.str1.1",
+      "offset": "0x01e0",
+      "keyword": "rodata",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x0300",
+      "section": ".rodata.str1.1",
+      "offset": "0x0300",
+      "keyword": "rodata",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x0341",
+      "section": ".rodata.str1.1",
+      "offset": "0x0341",
+      "keyword": "rodata",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x0352",
+      "section": ".rodata.str1.1",
+      "offset": "0x0352",
+      "keyword": "rodata",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x03cc",
+      "section": ".rodata.str1.1",
+      "offset": "0x03cc",
+      "keyword": "rodata",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x043e",
+      "section": ".rodata.str1.1",
+      "offset": "0x043e",
+      "keyword": "rodata",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x0462",
+      "section": ".rodata.str1.1",
+      "offset": "0x0462",
+      "keyword": "rodata",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x0493",
+      "section": ".rodata.str1.1",
+      "offset": "0x0493",
+      "keyword": "rodata",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x04ed",
+      "section": ".rodata.str1.1",
+      "offset": "0x04ed",
+      "keyword": "rodata",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x05d3",
+      "section": ".rodata.str1.1",
+      "offset": "0x05d3",
+      "keyword": "rodata",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x061c",
+      "section": ".rodata.str1.1",
+      "offset": "0x061c",
+      "keyword": "rodata",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x066b",
+      "section": ".rodata.str1.1",
+      "offset": "0x066b",
+      "keyword": "proc",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x0698",
+      "section": ".rodata.str1.1",
+      "offset": "0x0698",
+      "keyword": "rodata",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x07a2",
+      "section": ".rodata.str1.1",
+      "offset": "0x07a2",
+      "keyword": "rodata",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x07a8",
+      "section": ".rodata.str1.1",
+      "offset": "0x07a8",
+      "keyword": "rodata",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x0897",
+      "section": ".rodata.str1.1",
+      "offset": "0x0897",
+      "keyword": "rodata",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x08e5",
+      "section": ".rodata.str1.1",
+      "offset": "0x08e5",
+      "keyword": "rodata",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x08eb",
+      "section": ".rodata.str1.1",
+      "offset": "0x08eb",
+      "keyword": "log",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x0909",
+      "section": ".rodata.str1.1",
+      "offset": "0x0909",
+      "keyword": "Info",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x0922",
+      "section": ".rodata.str1.1",
+      "offset": "0x0922",
+      "keyword": "Log",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x09d2",
+      "section": ".rodata.str1.1",
+      "offset": "0x09d2",
+      "keyword": "rodata",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x09ee",
+      "section": ".rodata.str1.1",
+      "offset": "0x09ee",
+      "keyword": "rodata",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x0a0a",
+      "section": ".rodata.str1.1",
+      "offset": "0x0a0a",
+      "keyword": "rodata",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x0a26",
+      "section": ".rodata.str1.1",
+      "offset": "0x0a26",
+      "keyword": "rodata",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x0a71",
+      "section": ".rodata.str1.1",
+      "offset": "0x0a71",
+      "keyword": "rodata",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x0a95",
+      "section": ".rodata.str1.1",
+      "offset": "0x0a95",
+      "keyword": "rodata",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x0abc",
+      "section": ".rodata.str1.1",
+      "offset": "0x0abc",
+      "keyword": "rodata",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x0b23",
+      "section": ".rodata.str1.1",
+      "offset": "0x0b23",
+      "keyword": "rodata",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x0b2d",
+      "section": ".rodata.str1.1",
+      "offset": "0x0b2d",
+      "keyword": "proc",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x0b3f",
+      "section": ".rodata.str1.1",
+      "offset": "0x0b3f",
+      "keyword": "proc",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x0b6f",
+      "section": ".rodata.str1.1",
+      "offset": "0x0b6f",
+      "keyword": "proc",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x0b81",
+      "section": ".rodata.str1.1",
+      "offset": "0x0b81",
+      "keyword": "proc",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x0ba2",
+      "section": ".rodata.str1.1",
+      "offset": "0x0ba2",
+      "keyword": "log",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x0bea",
+      "section": ".rodata.str1.1",
+      "offset": "0x0bea",
+      "keyword": "rodata",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x0bf8",
+      "section": ".rodata.str1.1",
+      "offset": "0x0bf8",
+      "keyword": "info",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x0c01",
+      "section": ".rodata.str1.1",
+      "offset": "0x0c01",
+      "keyword": "rodata",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x0c1c",
+      "section": ".rodata.str1.1",
+      "offset": "0x0c1c",
+      "keyword": "rodata",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x0c22",
+      "section": ".rodata.str1.1",
+      "offset": "0x0c22",
+      "keyword": "rodata",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x0c28",
+      "section": ".rodata.str1.1",
+      "offset": "0x0c28",
+      "keyword": "rodata",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x0c48",
+      "section": ".rodata.str1.1",
+      "offset": "0x0c48",
+      "keyword": "log",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x0c50",
+      "section": ".rodata.str1.1",
+      "offset": "0x0c50",
+      "keyword": "rodata",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x0c57",
+      "section": ".rodata.str1.1",
+      "offset": "0x0c57",
+      "keyword": "rodata",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x0c5f",
+      "section": ".rodata.str1.1",
+      "offset": "0x0c5f",
+      "keyword": "rodata",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x0c8b",
+      "section": ".rodata.str1.1",
+      "offset": "0x0c8b",
+      "keyword": "rodata",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x0c9a",
+      "section": ".rodata.str1.1",
+      "offset": "0x0c9a",
+      "keyword": "Log",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x0ca7",
+      "section": ".rodata.str1.1",
+      "offset": "0x0ca7",
+      "keyword": "proc",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x0cb1",
+      "section": ".rodata.str1.1",
+      "offset": "0x0cb1",
+      "keyword": "proc",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x0cc4",
+      "section": ".rodata.str1.1",
+      "offset": "0x0cc4",
+      "keyword": "proc",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x0cdc",
+      "section": ".rodata.str1.1",
+      "offset": "0x0cdc",
+      "keyword": "proc",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x0d82",
+      "section": ".rodata.str1.1",
+      "offset": "0x0d82",
+      "keyword": "proc",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x0da8",
+      "section": ".rodata.str1.1",
+      "offset": "0x0da8",
+      "keyword": "proc",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x0dce",
+      "section": ".rodata.str1.1",
+      "offset": "0x0dce",
+      "keyword": "proc",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x0f4f",
+      "section": ".rodata.str1.1",
+      "offset": "0x0f4f",
+      "keyword": "rodata",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x0f93",
+      "section": ".rodata.str1.1",
+      "offset": "0x0f93",
+      "keyword": "rodata",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x0fa0",
+      "section": ".rodata.str1.1",
+      "offset": "0x0fa0",
+      "keyword": "Log",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x0fad",
+      "section": ".rodata.str1.1",
+      "offset": "0x0fad",
+      "keyword": "rodata",
+      "state": "UNMAPPED",
+      "evidence": []
+    }
+  ]
+}

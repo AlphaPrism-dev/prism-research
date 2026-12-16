@@ -1,0 +1,641 @@
+{
+  "schema": "dmmko-shard-v1",
+  "domain": "K2A",
+  "phase": 2,
+  "milestone": "K2",
+  "title": "Core DMM controller & reservation FSM (dmm_ctrl_*)",
+  "description": "dmm_ctrl_* (43 functions): reserve/acquire/release/share/access state machine, reference counting, conflict rules, and local/global request queues.",
+  "image_sha256": "c5cb62579f4719bed9248b8e3dabe4d95c6fa57481e07908f10b68098e54a74f",
+  "contracts": [
+    {
+      "id": "dmm-ctrl-queue-arbitration",
+      "description": "LocalQue vs GlobalQue request scheduling, priority, and timeout handling",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": "dmm-ctrl-refcount-and-leak",
+      "description": "Reference-count invariants and error rollback paths on failed allocation",
+      "state": "SPEC_READY",
+      "evidence": [
+        "E0148",
+        "E0532:a6400a"
+      ]
+    },
+    {
+      "id": "dmm-ctrl-reserve-acquire-fsm",
+      "description": "dmm_ctrl_* state machine for Reserve, Acquire, Share, Access, and Release",
+      "state": "SPEC_READY",
+      "evidence": [
+        "E0047",
+        "E0148",
+        "E0532:a6400a",
+        "E1600002"
+      ]
+    }
+  ],
+  "functions": [
+    {
+      "name": "dmm_ctrl_UnsupportedSyncEventHdlr",
+      "section": ".text",
+      "offset": "0x05284",
+      "size": 72,
+      "global": false,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_ctrl_InvMsgHdlr",
+      "section": ".text",
+      "offset": "0x052cc",
+      "size": 92,
+      "global": false,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_ctrl_MsgEventDummy",
+      "section": ".text",
+      "offset": "0x05328",
+      "size": 64,
+      "global": false,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_ctrl_PoweronUnitHdlr",
+      "section": ".text",
+      "offset": "0x05494",
+      "size": 64,
+      "global": false,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_ctrl_GetUnitHandleHdlr",
+      "section": ".text",
+      "offset": "0x054d4",
+      "size": 84,
+      "global": false,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_ctrl_GetUnitMaxAllocHdlr",
+      "section": ".text",
+      "offset": "0x05528",
+      "size": 76,
+      "global": false,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_ctrl_GetUnitSizeHdlr",
+      "section": ".text",
+      "offset": "0x05574",
+      "size": 68,
+      "global": false,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_ctrl_LoadExtraMapHdlr",
+      "section": ".text",
+      "offset": "0x055b8",
+      "size": 88,
+      "global": false,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_ctrl_HotremoveHdlr",
+      "section": ".text",
+      "offset": "0x05610",
+      "size": 160,
+      "global": false,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_ctrl_HotplugHdlr",
+      "section": ".text",
+      "offset": "0x056fc",
+      "size": 340,
+      "global": false,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_ctrl_OpenUnitHdlr",
+      "section": ".text",
+      "offset": "0x05850",
+      "size": 184,
+      "global": false,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_ctrl_SetAllocRuleHdlr",
+      "section": ".text",
+      "offset": "0x05908",
+      "size": 84,
+      "global": false,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_ctrl_GetUnitInfoHdlr",
+      "section": ".text",
+      "offset": "0x0595c",
+      "size": 124,
+      "global": false,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_ctrl_CloseUnitHdlr",
+      "section": ".text",
+      "offset": "0x059d8",
+      "size": 108,
+      "global": false,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_ctrl_FreeUnitHdlr",
+      "section": ".text",
+      "offset": "0x05a44",
+      "size": 152,
+      "global": false,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_ctrl_FreeUnitRendzvosHdlr",
+      "section": ".text",
+      "offset": "0x05bb0",
+      "size": 292,
+      "global": false,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_ctrl_AllocUnitRendezvousHdlr",
+      "section": ".text",
+      "offset": "0x05fac",
+      "size": 484,
+      "global": false,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_ctrl_AllocUnitShareHdlr",
+      "section": ".text",
+      "offset": "0x06190",
+      "size": 192,
+      "global": false,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_ctrl_AllocUnitNewHdlr",
+      "section": ".text",
+      "offset": "0x06308",
+      "size": 600,
+      "global": false,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_ctrl_AllocUnitReuseHdlr",
+      "section": ".text",
+      "offset": "0x06560",
+      "size": 648,
+      "global": false,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_ctrl_Init",
+      "section": ".text",
+      "offset": "0x067e8",
+      "size": 596,
+      "global": true,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_ctrl_GetUlogioExtentBuf",
+      "section": ".text",
+      "offset": "0x06a3c",
+      "size": 28,
+      "global": true,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_ctrl_CmdEnqueue",
+      "section": ".text",
+      "offset": "0x06a58",
+      "size": 200,
+      "global": true,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_ctrl_CmdDequeue",
+      "section": ".text",
+      "offset": "0x06c98",
+      "size": 104,
+      "global": true,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_ctrl_GetCmdQueueNum",
+      "section": ".text",
+      "offset": "0x06d00",
+      "size": 32,
+      "global": true,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_ctrl_SyncMsg",
+      "section": ".text",
+      "offset": "0x06d20",
+      "size": 696,
+      "global": true,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_ctrl_Main",
+      "section": ".text",
+      "offset": "0x06ffc",
+      "size": 632,
+      "global": true,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_ctrl_RemoveBootUnit",
+      "section": ".text",
+      "offset": "0x07274",
+      "size": 160,
+      "global": true,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_ctrl_InternalCtrlHdlr",
+      "section": ".text",
+      "offset": "0x07314",
+      "size": 1052,
+      "global": false,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_ctrl_RemovePwrDwnUnit",
+      "section": ".text",
+      "offset": "0x07730",
+      "size": 152,
+      "global": true,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_ctrl_HotPlugPwrDwnUnit",
+      "section": ".text",
+      "offset": "0x077c8",
+      "size": 140,
+      "global": true,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_ctrl_MaxSpinlockGetTime",
+      "section": ".text",
+      "offset": "0x07854",
+      "size": 56,
+      "global": true,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_ctrl_MaxSpinlockTime",
+      "section": ".text",
+      "offset": "0x0788c",
+      "size": 40,
+      "global": true,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_ctrl_MaxSpinlockSubID",
+      "section": ".text",
+      "offset": "0x078b4",
+      "size": 40,
+      "global": true,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_ctrl_MaxSpinlockMsgID",
+      "section": ".text",
+      "offset": "0x078dc",
+      "size": 40,
+      "global": true,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_ctrl_MaxSpinlockUnitType",
+      "section": ".text",
+      "offset": "0x07904",
+      "size": 40,
+      "global": true,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_ctrl_MaxSyncSpinlockGetTime",
+      "section": ".text",
+      "offset": "0x0792c",
+      "size": 56,
+      "global": true,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_ctrl_MaxSyncSpinlockTime",
+      "section": ".text",
+      "offset": "0x07964",
+      "size": 40,
+      "global": true,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_ctrl_MaxSyncSpinlockSubID",
+      "section": ".text",
+      "offset": "0x0798c",
+      "size": 40,
+      "global": true,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_ctrl_MaxSyncSpinlockMsgID",
+      "section": ".text",
+      "offset": "0x079b4",
+      "size": 40,
+      "global": true,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_ctrl_MaxSyncSpinlockUnitType",
+      "section": ".text",
+      "offset": "0x079dc",
+      "size": 40,
+      "global": true,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_ctrl_GetSsbiUnit",
+      "section": ".text",
+      "offset": "0x07a04",
+      "size": 64,
+      "global": true,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_ctrl_SetPowerSaveInfoForUlogio",
+      "section": ".text",
+      "offset": "0x07a44",
+      "size": 108,
+      "global": true,
+      "state": "UNMAPPED",
+      "evidence": []
+    }
+  ],
+  "objects": [
+    {
+      "name": "local_que_exec_tim_tbl",
+      "kind": "elf-object",
+      "section": ".rodata",
+      "offset": "0x00168",
+      "size": 3136,
+      "state": "UNMAPPED",
+      "evidence": []
+    }
+  ],
+  "imports": [
+    {
+      "symbol": "_raw_spin_lock",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "symbol": "_raw_spin_lock_irqsave",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "symbol": "_raw_spin_unlock",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "symbol": "_raw_spin_unlock_irqrestore",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "symbol": "osal_create_waitable_thread",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "symbol": "osal_dynamic_id",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "symbol": "osal_exit_thread",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "symbol": "osal_free_msg",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "symbol": "osal_msg_size",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "symbol": "osal_rcv_msg_tmo",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "symbol": "osal_set_msg_pri",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "symbol": "osal_sig_sem",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "symbol": "osal_snd_msg",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "symbol": "osal_valloc_msg_wait",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "symbol": "osal_wai_sem_tmo",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "symbol": "osal_wait_thread_exit",
+      "state": "UNMAPPED",
+      "evidence": []
+    }
+  ],
+  "strings": [
+    {
+      "id": ".rodata.str1.1:0x0042",
+      "section": ".rodata.str1.1",
+      "offset": "0x0042",
+      "keyword": "reserve",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x00ee",
+      "section": ".rodata.str1.1",
+      "offset": "0x00ee",
+      "keyword": "Localque",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x0119",
+      "section": ".rodata.str1.1",
+      "offset": "0x0119",
+      "keyword": "localque",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x0145",
+      "section": ".rodata.str1.1",
+      "offset": "0x0145",
+      "keyword": "Que(",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x01bf",
+      "section": ".rodata.str1.1",
+      "offset": "0x01bf",
+      "keyword": "Alloc",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x0bcb",
+      "section": ".rodata.str1.1",
+      "offset": "0x0bcb",
+      "keyword": "rule",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x0bd4",
+      "section": ".rodata.str1.1",
+      "offset": "0x0bd4",
+      "keyword": "reserve",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x0d2d",
+      "section": ".rodata.str1.1",
+      "offset": "0x0d2d",
+      "keyword": "reserve",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x0d43",
+      "section": ".rodata.str1.1",
+      "offset": "0x0d43",
+      "keyword": "rule",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x0e66",
+      "section": ".rodata.str1.1",
+      "offset": "0x0e66",
+      "keyword": "reserve",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x0e8c",
+      "section": ".rodata.str1.1",
+      "offset": "0x0e8c",
+      "keyword": "rule",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x0efe",
+      "section": ".rodata.str1.1",
+      "offset": "0x0efe",
+      "keyword": "alloc",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x0f6b",
+      "section": ".rodata.str1.1",
+      "offset": "0x0f6b",
+      "keyword": "free",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x0fd1",
+      "section": ".rodata.str1.1",
+      "offset": "0x0fd1",
+      "keyword": "free",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x103c",
+      "section": ".rodata.str1.1",
+      "offset": "0x103c",
+      "keyword": "alloc",
+      "state": "UNMAPPED",
+      "evidence": []
+    }
+  ]
+}

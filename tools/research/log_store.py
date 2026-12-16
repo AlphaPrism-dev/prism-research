@@ -136,36 +136,97 @@ def _sha256_gz(path: Path) -> tuple[str, int]:
 
 
 # --------------------------------------------------------------------------- open-file check
+def _open_by_process_windows(path: Path) -> list[int] | None:
+    """Detect open handles on Windows via Restart Manager, with CreateFileW fallback."""
+    import ctypes
+    from ctypes import wintypes
+
+    target = str(Path(path).resolve())
+
+    # 1. Try Windows Restart Manager (rstrtmgr.dll) for exact holder PIDs.
+    try:
+        rstrtmgr = ctypes.WinDLL("rstrtmgr", use_last_error=True)
+
+        class _FILETIME(ctypes.Structure):
+            _fields_ = [("dwLowDateTime", wintypes.DWORD), ("dwHighDateTime", wintypes.DWORD)]
+
+        class _RM_UNIQUE_PROCESS(ctypes.Structure):
+            _fields_ = [("dwProcessId", wintypes.DWORD), ("ProcessStartTime", _FILETIME)]
+
+        class _RM_PROCESS_INFO(ctypes.Structure):
+            _fields_ = [
+                ("Process", _RM_UNIQUE_PROCESS),
+                ("strAppName", wintypes.WCHAR * 256),
+                ("strServiceShortName", wintypes.WCHAR * 64),
+                ("ApplicationType", wintypes.DWORD),
+                ("AppStatus", wintypes.ULONG),
+                ("TSSessionId", wintypes.DWORD),
+                ("bRestartable", wintypes.BOOL),
+            ]
+
+        session_handle = wintypes.DWORD(0)
+        session_key = ctypes.create_unicode_buffer(64)
+        if rstrtmgr.RmStartSession(ctypes.byref(session_handle), 0, session_key) == 0:
+            try:
+                res_arr = (wintypes.LPCWSTR * 1)(target)
+                if rstrtmgr.RmRegisterResources(session_handle, 1, res_arr, 0, None, 0, None) == 0:
+                    needed = wintypes.UINT(0)
+                    count = wintypes.UINT(0)
+                    reasons = wintypes.DWORD(0)
+                    err = rstrtmgr.RmGetList(
+                        session_handle, ctypes.byref(needed), ctypes.byref(count), None, ctypes.byref(reasons)
+                    )
+                    if err == 0 and needed.value == 0:
+                        pass  # Fall through to CreateFileW check for non-RM handles
+                    elif err == 234 and needed.value > 0:  # ERROR_MORE_DATA
+                        buf = (_RM_PROCESS_INFO * needed.value)()
+                        count.value = needed.value
+                        err2 = rstrtmgr.RmGetList(
+                            session_handle, ctypes.byref(needed), ctypes.byref(count), buf, ctypes.byref(reasons)
+                        )
+                        if err2 == 0 and count.value > 0:
+                            return sorted({int(buf[i].Process.dwProcessId) for i in range(count.value)})
+            finally:
+                rstrtmgr.RmEndSession(session_handle)
+    except OSError:
+        pass
+
+    return _windows_open_holders(Path(path))
+
+
 def _windows_open_holders(path: Path) -> list[int] | None:
     """Exclusive-open probe: [] when free, [UNKNOWN_HOLDER] when open, None when unprobeable."""
     try:
         import ctypes
         from ctypes import wintypes
-    except ImportError:  # not a real Windows host (ctypes always ships with CPython)
+    except ImportError:
         return None
     generic_read, open_existing, sharing_violation, file_not_found = 0x80000000, 3, 32, 2
-    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
-    kernel32.CreateFileW.restype = wintypes.HANDLE
-    kernel32.CreateFileW.argtypes = (wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD,
-                                     wintypes.LPVOID, wintypes.DWORD, wintypes.DWORD,
-                                     wintypes.HANDLE)
-    invalid = wintypes.HANDLE(-1).value
-    handle = kernel32.CreateFileW(str(path), generic_read, 0, None, open_existing, 0, None)
-    if handle == invalid:
-        err = ctypes.get_last_error()
-        if err == sharing_violation:
-            return [UNKNOWN_HOLDER]
-        if err == file_not_found:
-            return []
+    try:
+        kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        kernel32.CreateFileW.restype = wintypes.HANDLE
+        kernel32.CreateFileW.argtypes = (wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD,
+                                         wintypes.LPVOID, wintypes.DWORD, wintypes.DWORD,
+                                         wintypes.HANDLE)
+        invalid = wintypes.HANDLE(-1).value
+        handle = kernel32.CreateFileW(str(path), generic_read, 0, None, open_existing, 0, None)
+        if handle == invalid:
+            err = ctypes.get_last_error()
+            if err == sharing_violation:
+                return [UNKNOWN_HOLDER]
+            if err == file_not_found:
+                return []
+            return None
+        kernel32.CloseHandle(handle)
+        return []
+    except OSError:
         return None
-    kernel32.CloseHandle(handle)
-    return []
 
 
 def open_by_process(path: Path) -> list[int] | None:
     """PIDs that hold ``path`` open; [] if none; None if the check cannot run on this host."""
     if os.name == "nt":
-        return _windows_open_holders(Path(path))
+        return _open_by_process_windows(Path(path))
     if shutil.which("lsof"):
         r = subprocess.run(["lsof", "-t", "--", str(path)], capture_output=True, text=True)
         return [int(x) for x in r.stdout.split() if x.isdigit()]

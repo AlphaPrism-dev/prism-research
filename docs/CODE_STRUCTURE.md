@@ -229,7 +229,7 @@ progress dashboards and JSONL ledgers. The generated SQLite databases live under
 
 | Subject | Hub doc | Data / ledgers | Tool prefix | Test prefix |
 | --- | --- | --- | --- | --- |
-| `av-cam.bin` (ILCE-6400) | `docs/AVCAM_RESEARCH_MAP.md` | `docs/avcam-map/` (10 shards, 202 JSONL) | `avcam_` | `test_avcam_` |
+| `av-cam.bin` (ILCE-6400) | `docs/AVCAM_RESEARCH_MAP.md` | `docs/avcam-map/` (10 shards, 208 JSONL) | `avcam_` | `test_avcam_` |
 | `av-cam.bin` (ILCE-7M3 4.04) | - (progress files in dir) | `docs/avcam-map-a7m3/` (10 shards, 3 JSONL) | `avcam_a7m3_` | `test_avcam_a7m3_` |
 | DFE output path | `docs/DFEOUT_RESEARCH_MAP.md` | `docs/dfeout-map/` (9 shards, 1 JSONL) | `dfeout_` | `test_dfeout_` |
 | `vcd_firmware.bin` (`#vcdcodec`) | `docs/VCDCODEC_RESEARCH_MAP.md` | `docs/vcdcodec-map/` (9 shards, 1 JSONL) | `vcdcodec_` | `test_vcdcodec_` |
@@ -250,7 +250,7 @@ Cross-track planning, strict-bar calibration, and delivery ledgers: `docs/mass_r
 Inside each data dir: `shards/` (one editable JSON per analysis shard),
 `denominators.json`, `*_progress.json` + `*_progress.md` (fail-closed dashboards),
 and per-topic `*.jsonl` ledgers (function specs, site ledgers, consumers, MIPS/Unicorn replays).
-Across the 11 map dirs there are **353 JSONL ledgers** (concentrated in `docs/avcam-map/` `202`,
+Across the 11 map dirs there are **359 JSONL ledgers** (concentrated in `docs/avcam-map/` `208`,
 `docs/libmpr-map/` `75`, `docs/libobj-map/` `70`, `docs/avcam-map-a7m3/` `3`, and 1 each in
 `dfeout-map`, `vcdcodec-map`, `viewunified2-map`). The `denominators.json` +
 `*_progress.json` pair is the dashboard input; the JSONL files are the auditable detail.
@@ -393,7 +393,7 @@ One-purpose research, analysis, probe and replay modules. Family prefixes:
 | `a6400a_` | ILCE-6400A acquisition, Jiritsu/Senser, MSC/read-only transports. |
 | `a6700_` | ILCE-6700 AP/CP: env, run, snapshots, state compare, disassembly, link harness, address map, strmap, verdict, preflight. |
 | `cp_`, `cpmap_` | CP image/volume parsing and static census (indexer, domains, shards, dashboard, query, fieldscan, reach). |
-| `avcam_` | av-cam.bin indexing, shards, domains, xrefs, spec engines (`linked_v12..v14`), dashboard, Ghidra import, cross-build translation. |
+| `avcam_` | av-cam.bin indexing, shards, domains, xrefs, spec engines (`linked_v12..v15`, `concolic_v16`), dashboard, Ghidra import, cross-build translation. |
 | `dfeout_` | DFE output-path indexing, shards, domains, scans, dashboard. |
 | `dmm_`, `idt_`, `idtdmm_` | `idt_cam.bin` container decode, `DmmConfig` multi-body budgets (`dmm_bodies`), DMM unit consumer scans, dashboard. |
 | `spica_`, `uxcscn_`, `uxc_`, `vcdcodec_` | SPICA/CCNR, `.uxc`/`.uxd` scene containers & native widget overlay probes (`uxc_overlay_probe.py`, `E9905`), film-texture DSP calibration (`film_texture_dsp.py`), and MIPS32LE VCD codec indexers/replays/dashboards. |

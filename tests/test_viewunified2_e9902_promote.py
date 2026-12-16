@@ -1,4 +1,4 @@
-"""Tests for E9902 Wave 5 viewUnified2.so LiveSnapshotMachine + REC_DAG_CLOSED promotion."""
+"""Tests for E3700001 Wave 5 viewUnified2.so LiveSnapshotMachine + REC_DAG_CLOSED promotion."""
 from __future__ import annotations
 
 import contextlib

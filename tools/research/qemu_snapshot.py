@@ -24,6 +24,13 @@ from tools.research.qemu_boot_probe import (
     guest_statuses,
     serial_readiness,
 )
+from tools.research.qemu_host import (
+    DEFAULT_RTC_BASE,
+    inputs_fingerprint,
+    resolve_qemu_machine_dir,
+    runtime_socket_base,
+    validate_qemu_binary,
+)
 from tools.research.qemu_runtime import (
     check_qemu_abi,
     require_qemu_run_script,
@@ -162,6 +169,9 @@ def check_manifest(
     *,
     tag: str | None = None,
     expected_env: dict[str, str] | None = None,
+    expected_qemu_sha256: str | None = None,
+    expected_rtc_base: str | None = None,
+    expected_inputs_digest: str | None = None,
     skip_hash_check: bool = False,
 ) -> tuple[dict, Path, str]:
     """Load and validate a snapshot bundle manifest fail-closed."""
@@ -186,6 +196,25 @@ def check_manifest(
                     f"Snapshot machine option mismatch for {key}: "
                     f"recorded={recorded_env[key]!r}, requested={value!r}"
                 )
+
+    if expected_qemu_sha256:
+        rec_qsha = manifest.get("qemu_binary_sha256") or ""
+        if rec_qsha and rec_qsha != expected_qemu_sha256:
+            raise ValueError(
+                f"Snapshot QEMU binary SHA-256 mismatch: recorded={rec_qsha}, current={expected_qemu_sha256}"
+            )
+    if expected_rtc_base:
+        rec_rtc = manifest.get("rtc_base") or ""
+        if rec_rtc and rec_rtc != expected_rtc_base:
+            raise ValueError(
+                f"Snapshot rtc_base mismatch: recorded={rec_rtc!r}, requested={expected_rtc_base!r}"
+            )
+    if expected_inputs_digest:
+        rec_in = (manifest.get("inputs_fingerprint") or {}).get("digest", "")
+        if rec_in and rec_in != expected_inputs_digest:
+            raise ValueError(
+                f"Snapshot inputs digest mismatch: recorded={rec_in}, current={expected_inputs_digest}"
+            )
 
     if not skip_hash_check:
         expected_sha = manifest.get("snapshot_qcow2_sha256")
@@ -275,15 +304,15 @@ def _build_env(
     machine_env: dict[str, str],
     snapshot_qcow: Path | None = None,
     loadvm_tag: str | None = None,
-    rtc_base: str | None = None,
+    rtc_base: str | None = DEFAULT_RTC_BASE,
 ) -> dict[str, str]:
     env = dict(os.environ)
     env["RUN_DIR"] = str(run_dir)
     env["TIMEOUT"] = "0"
     env["SERIAL"] = f"unix:{serial_sock},server=on,wait=off"
     timing = env.get("A6400_TIMING", "-icount shift=0,sleep=on")
-    rtc = f" -rtc base={rtc_base}" if rtc_base else ""
-    env["QEMU_EXTRA"] = f"{timing}{rtc} -qmp unix:{qmp_sock},server=on,wait=off"
+    rtc_opt = f" -rtc base={rtc_base},clock=vm" if rtc_base else ""
+    env["QEMU_EXTRA"] = f"{timing}{rtc_opt} -qmp unix:{qmp_sock},server=on,wait=off"
     if inputs is not None:
         env["A6400_QEMU_DATA_DIR"] = str(inputs)
     for key, value in machine_env.items():
@@ -335,11 +364,19 @@ def create_snapshot_bundle(args: argparse.Namespace) -> dict:
         machine_env["SUBMICRO_FRAMES_SHA"] = args.submicro_frames_sha
     machine_env.update(parse_env_overrides(getattr(args, "env", None)))
 
-    run_script = require_qemu_run_script()
-    qemu_bin = require_qemu_build()
-    rtc_base = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S")
+    run_script = resolve_qemu_machine_dir(
+        "a6400", emulators_dir=getattr(args, "emulators_dir", None)
+    ) / "run.sh"
+    qemu_dir = Path(getattr(args, "qemu_dir", None) or default_qemu_dir())
+    qemu_bin = qemu_dir / "build" / "qemu-system-arm"
+    if not getattr(args, "skip_abi_check", False) and qemu_bin.is_file():
+        validate_qemu_binary(qemu_bin, expected_version_prefix="11.1.")
+    rtc_base = getattr(args, "rtc_base", DEFAULT_RTC_BASE)
     inputs_path = args.inputs.resolve() if args.inputs else None
-    with socket_tempdir("a6400-snap-create") as tmp_path:
+    sock_base = runtime_socket_base()
+    sock_base.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="a6400-snap-create-", dir=str(sock_base)) as tmp:
+        tmp_path = Path(tmp)
         run_dir = tmp_path / "run"
         qmp_sock = tmp_path / "qmp.sock"
         serial_sock = tmp_path / "serial.sock"
@@ -412,6 +449,9 @@ def create_snapshot_bundle(args: argparse.Namespace) -> dict:
         "rtc_base": rtc_base,
         "qemu_binary": str(qemu_bin),
         "qemu_binary_sha256": sha256_file(qemu_bin) if qemu_bin.is_file() else "",
+        "rtc_base": rtc_base,
+        "icount_timing": os.environ.get("A6400_TIMING", "-icount shift=0,sleep=on"),
+        "inputs_fingerprint": inputs_fingerprint(args.inputs.resolve()) if args.inputs else None,
         "machine_env": machine_env,
         "wait_for": args.wait_for,
         "guest_statuses": statuses,
@@ -432,19 +472,39 @@ def resume_snapshot_bundle(args: argparse.Namespace) -> dict:
         raise FileExistsError(f"Refusing to overwrite non-empty report dir: {report_dir}")
     report_dir.mkdir(parents=True, exist_ok=True)
 
+    qemu_dir = Path(getattr(args, "qemu_dir", None) or default_qemu_dir())
+    qemu_bin = qemu_dir / "build" / "qemu-system-arm"
+    expected_qsha = None
+    if not args.skip_hash_check and qemu_bin.is_file():
+        if not getattr(args, "skip_abi_check", False):
+            qinfo = validate_qemu_binary(qemu_bin, expected_version_prefix="11.1.")
+            expected_qsha = str(qinfo["sha256"])
+        else:
+            expected_qsha = sha256_file(qemu_bin)
+    rtc_base = getattr(args, "rtc_base", None)
     manifest, qcow_path, tag = check_manifest(
         args.bundle_dir.resolve(),
         tag=args.tag,
+        expected_qemu_sha256=expected_qsha,
+        expected_rtc_base=rtc_base,
         skip_hash_check=args.skip_hash_check,
     )
     machine_env = dict(manifest.get("machine_env", {}))
     inputs_str = manifest.get("inputs_dir") or ""
     inputs_path = Path(inputs_str) if inputs_str else None
-    run_script = require_qemu_run_script()
-    qemu_bin = require_qemu_build()
-    check_snapshot_identity(manifest, qemu_bin, inputs_path, skip=args.skip_identity_check)
+    resolved_rtc = rtc_base if rtc_base is not None else manifest.get("rtc_base", DEFAULT_RTC_BASE)
+    run_script = resolve_qemu_machine_dir(
+        "a6400", emulators_dir=getattr(args, "emulators_dir", None)
+    ) / "run.sh"
+    qemu_dir = Path(getattr(args, "qemu_dir", None) or default_qemu_dir())
+    qemu_bin = qemu_dir / "build" / "qemu-system-arm"
+    if qemu_bin.is_file():
+        check_snapshot_identity(manifest, qemu_bin, inputs_path, skip=getattr(args, "skip_identity_check", False))
 
-    with socket_tempdir("a6400-snap-resume") as tmp_path:
+    sock_base = runtime_socket_base()
+    sock_base.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="a6400-snap-resume-", dir=str(sock_base)) as tmp:
+        tmp_path = Path(tmp)
         run_dir = tmp_path / "run"
         qmp_sock = tmp_path / "qmp.sock"
         serial_sock = tmp_path / "serial.sock"
@@ -457,7 +517,7 @@ def resume_snapshot_bundle(args: argparse.Namespace) -> dict:
             machine_env=machine_env,
             snapshot_qcow=qcow_path,
             loadvm_tag=tag,
-            rtc_base=manifest.get("rtc_base"),
+            rtc_base=resolved_rtc,
         )
         t0 = time.monotonic()
         with resume_log.open("wb") as log_f:
@@ -511,13 +571,17 @@ def main(argv: list[str] | None = None) -> int:
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     c = sub.add_parser("create", help="Boot QEMU to a checkpoint and capture a snapshot bundle")
-    c.add_argument("--inputs", type=Path, default=None, help="Prepared inputs directory")
+    c.add_argument("--inputs", "--data-dir", dest="inputs", type=Path, default=None, help="Prepared inputs directory")
     c.add_argument("--bundle-dir", type=Path, required=True, help="New output directory")
     c.add_argument("--tag", default="ready", help="Snapshot tag (default: ready)")
     c.add_argument("--wait-for", default=None, help="Serial marker to wait for before saving")
     c.add_argument("--wait-for-log", default=None, help="Boot log marker to wait for before saving")
     c.add_argument("--seconds", "--timeout", dest="seconds", type=float, default=180.0,
                    help="Timeout in seconds (alias: --timeout)")
+    c.add_argument("--emulators-dir", type=Path, default=None, help="Override AlphaPrism-dev/emulators checkout")
+    c.add_argument("--qemu-dir", type=Path, default=None, help="Override QEMU build directory")
+    c.add_argument("--rtc-base", default=DEFAULT_RTC_BASE, help="Pinned -rtc base ISO timestamp")
+    c.add_argument("--skip-abi-check", action="store_true", help="Skip upfront QEMU binary version/ABI check")
     c.add_argument("--rear-controls", action="store_true")
     c.add_argument("--liveview-source", default="")
     c.add_argument("--evsel-late-us", type=int, default=0)
@@ -535,13 +599,17 @@ def main(argv: list[str] | None = None) -> int:
 
     r = sub.add_parser("resume", help="Instant-resume from a snapshot bundle")
     r.add_argument("--bundle-dir", type=Path, required=True)
-    r.add_argument("--report-dir", type=Path, required=True)
+    r.add_argument("--report-dir", "--out-dir", dest="report_dir", type=Path, required=True)
     r.add_argument("--tag", default=None)
     r.add_argument("--seconds", "--timeout", dest="seconds", type=float, default=60.0,
                    help="Timeout in seconds (alias: --timeout)")
     r.add_argument("--guest-command", action="append", default=[])
     r.add_argument("--screendump", action="store_true")
     r.add_argument("--skip-hash-check", action="store_true")
+    r.add_argument("--emulators-dir", type=Path, default=None)
+    r.add_argument("--qemu-dir", type=Path, default=None)
+    r.add_argument("--rtc-base", default=None)
+    r.add_argument("--skip-abi-check", action="store_true")
     r.add_argument("--skip-identity-check", action="store_true",
                    help="do not compare the QEMU binary and inputs against the bundle manifest")
 

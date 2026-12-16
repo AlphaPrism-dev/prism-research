@@ -18,7 +18,7 @@ records = [
   "E9401:viewunified2",
   "E9558:viewunified2",
   "E9560:viewunified2",
-  "E9902:viewunified2",
+  "E3700001:viewunified2",
 ]
 deep_reviewed = [
   "E0860",
@@ -29,7 +29,7 @@ deep_reviewed = [
   "E9401:viewunified2",
   "E9558:viewunified2",
   "E9560:viewunified2",
-  "E9902:viewunified2",
+  "E3700001:viewunified2",
 ]
 
 [[entity]]
@@ -128,4 +128,4 @@ id = "VWU08"
 entities = ["viewunified2.shard-map", "viewunified2.so"]
 status = "verified-offline"
 text = "Live im.elf snapshot replay in Unicorn 2.1.4 (55 im_snapshot SOs + CautionConfig.so @ 0x12000000 + viewUnified2.so @ 0x10000000, 249,474 R_ARM_ABS32 with addends + 87,693 PLT/GLOB_DAT relocs; unmodified warmup of 269/269 libObj.so .init_array + 5/5 libObj.so subsystem initializers + 1,427/1,429 viewUnified2.so .init_array; 4,821 real .rel.dyn vtables across 10 fail-closed profiles rejecting U/V/S, NULL-guard-only baselines, POSIX_IO_BLOCKED_PLT, and insns==0) plus recursive-descent ARM/Thumb-2 CFG and strict Tarjan SCC REC_DAG_CLOSED prove 26,001 SPEC_READY functions (17,346 LIVE_VTABLE_REPLAY + 8,655 REC_DAG_CLOSED) and +1,023 SPEC_READY exports across V1A-V9R, lifting viewUnified2.so from 85.31 % to 97.33 % overall (exports 96.41 % [1,777 S / 173 D / 1 L], functions 93.49 % [26,006 S / 5,056 D]; V2F 100.00 %)."
-evidence = ["E9902:viewunified2"]
+evidence = ["E3700001:viewunified2"]

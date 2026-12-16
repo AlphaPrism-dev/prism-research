@@ -239,9 +239,10 @@ class TrackedLedger(unittest.TestCase):
         for name in GAINED:
             evidence = contracts.EVIDENCE if name in promoted else dynamic.EVIDENCE
             self.assertTrue(name in promoted or name in relocated)
+            expected = ("SPEC_READY", [ps.EVIDENCE, evidence])
             self.assertIn(
                 states[name],
-                (("SPEC_READY", [ps.EVIDENCE, evidence]), ("SPEC_READY", [ps.EVIDENCE, evidence, "E9662"])),
+                (expected, (expected[0], list(expected[1]) + ["E9662"])),
                 name,
             )
         self.assertEqual({name for name, (_, evidence) in states.items() if "E2752" in evidence}, set(GAINED))

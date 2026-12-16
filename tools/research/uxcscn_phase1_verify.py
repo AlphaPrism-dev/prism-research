@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""E9896: Phase-1 fail-closed parser, live Unicorn 2.1.4 verifier, and shard promoter
+"""E3500003: Phase-1 fail-closed parser, live Unicorn 2.1.4 verifier, and shard promoter
 for #uxcscn shards X1A (12 anchors), X1B (37 tables), and X1C (8 uxd\x07 atlases).
 
 Strictly fail-closed under AGENTS.md / docs/uxcscn-map/PROMPT.txt:
@@ -52,7 +52,7 @@ from tools.research import libmpr_qemu_ipc_trace as ipc_mod
 from tools.research import uxcscn_dashboard as dashboard
 from tools.research import uxcscn_indexer as indexer
 
-EVIDENCE_ID = "E9896"
+EVIDENCE_ID = "E3500003"
 LIBOBJ_SHA256 = indexer.LIBOBJ_SHA256
 VIEWUNIFIED2_SHA256 = indexer.VIEWUNIFIED2_SHA256
 
@@ -1341,7 +1341,7 @@ def run_all(
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="E9896 #uxcscn Phase-1 verifier and promoter")
+    ap = argparse.ArgumentParser(description="E3500003 #uxcscn Phase-1 verifier and promoter")
     ap.add_argument("--verify", action="store_true", help="Run full verification without editing shards")
     ap.add_argument("--promote", action="store_true", help="Verify and update X1A/X1B/X1C shard JSONs")
     ap.add_argument("--map-dir", type=Path, default=DEFAULT_MAP_DIR)
@@ -1352,7 +1352,7 @@ def main(argv: list[str] | None = None) -> int:
 
     receipt = run_all(promote=args.promote, map_dir=args.map_dir, receipt_path=args.receipt)
     print(
-        f"E9896 OK: X1A live={receipt['x1a']['offset_table_parser_live_ok']}/"
+        f"E3500003 OK: X1A live={receipt['x1a']['offset_table_parser_live_ok']}/"
         f"{receipt['x1a']['magic_branch_live_ok']}/"
         f"{receipt['x1a']['view_setting_menu_factory_live_ok']}; "
         f"X1B={receipt['x1b']['container_count']}/37 "

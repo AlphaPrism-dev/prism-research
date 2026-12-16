@@ -579,6 +579,17 @@ def decompiled_overlay_count(map_dir: Path, historical: list[list],
     amendment = alternate_flow.read_update(map_dir, historical, earlier, original_located)
     available = original_located - amendment.promoted - amendment.owners
     later_count = 0
+    # E2961 covers anonymous entry points. Historical maps omit the cohort.
+    entries = {"0x00837bc4", "0x00838fd8", "0x00839068"}
+    shard_path = map_dir / "shards" / "M9R_residue.json"
+    states = json.loads(shard_path.read_bytes())["functions"]["states"]
+    recorded = {va for va, row in states.items() if "E2961" in row["evidence"]}
+    if recorded:
+        if recorded != entries or any(states[va]["state"] != "DECOMPILED" for va in entries):
+            raise ValueError("E2961: incomplete or inconsistent M9R cohort")
+        if later and "E2961" in later:
+            raise ValueError("E2961: duplicate overlay")
+        later = {"E2961": entries, **(later or {})}
     if later:
         available -= (tables.withdrawn_addresses(map_dir, "E9827") | tables.withdrawn_addresses(map_dir, "E9828")
                       | typed.withdrawn_addresses(map_dir, "E9827"))

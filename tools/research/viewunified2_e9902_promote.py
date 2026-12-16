@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""E9902 (Wave 5): Live im.elf snapshot + libObj/viewUnified2 .init_array warmup +
+"""E3700001 (Wave 5): Live im.elf snapshot + libObj/viewUnified2 .init_array warmup +
 multi-level real .rel.dyn vtable replay + recursive-descent CFG & strict Tarjan SCC
 closure (REC_DAG_CLOSED) for viewUnified2.so (ILCE-6400 2.00).
 
@@ -80,7 +80,7 @@ from tools.research import libmpr_vtable_cfg_promote as vprom
 from tools.research import render_viewunified2_status as vu_renderer
 from tools.research import viewunified2_dashboard as vu_dashboard
 
-EVIDENCE = "E9902"
+EVIDENCE = "E3700001"
 VU_SHA256 = "1e2867b6bff2d4fd4d3b93bacf8c7da0b9a86f266b4ba1763230e33badb6e7f2"
 VU_BYTES = 11530552
 MAP_DIR = ROOT / "docs" / "viewunified2-map"
@@ -1151,7 +1151,7 @@ def classify_vu2_target(
     rec_dag_closed_vas: set[int],
     has_blocked_plt: bool = False,
 ) -> tuple[str, str]:
-    """Fail-closed E0886/E9902 classification: rejects U/V/S, NULL-guard-only, and POSIX_IO_BLOCKED_PLT."""
+    """Fail-closed E0886/E3700001 classification: rejects U/V/S, NULL-guard-only, and POSIX_IO_BLOCKED_PLT."""
     if has_blocked_plt or hit_unbound or "U" in outcomes or "V" in outcomes or "S" in outcomes:
         return ("D", "NONE")
     clean = outcomes.count("R")
@@ -1229,10 +1229,10 @@ def read_e9902_ledger(map_dir: Path = MAP_DIR) -> tuple[dict[str, Any], list[lis
 
 
 def check_e9902_artifacts(map_dir: Path = MAP_DIR) -> dict[str, Any]:
-    """Fail-closed offline verification of E9902 ledgers, shards, dashboard, and invariants."""
+    """Fail-closed offline verification of E3700001 ledgers, shards, dashboard, and invariants."""
     idx, rows = read_e9902_ledger(map_dir)
     if idx.get("image_sha256") != VU_SHA256:
-        raise RuntimeError("image_sha256 mismatch in E9902 index")
+        raise RuntimeError("image_sha256 mismatch in E3700001 index")
 
     seen_vas: set[int] = set()
     spec_vas: set[int] = set()
@@ -1240,13 +1240,13 @@ def check_e9902_artifacts(map_dir: Path = MAP_DIR) -> dict[str, Any]:
     for r in rows:
         va = int(r[0], 16)
         if va in seen_vas:
-            raise RuntimeError(f"duplicate VA 0x{va:08x} in E9902 ledger")
+            raise RuntimeError(f"duplicate VA 0x{va:08x} in E3700001 ledger")
         seen_vas.add(va)
         st, pcls, outs = r[1], r[2], r[6]
         if st != "S":
-            raise RuntimeError(f"non-S row in E9902 ledger: {r[0]} {st}")
+            raise RuntimeError(f"non-S row in E3700001 ledger: {r[0]} {st}")
         if int(r[4]) <= 0:
-            raise RuntimeError(f"zero-instruction row in E9902 ledger: {r[0]}")
+            raise RuntimeError(f"zero-instruction row in E3700001 ledger: {r[0]}")
         if "U" in outs or "V" in outs or "S" in outs:
             raise RuntimeError(f"disallowed outcome U/V/S in {r[0]}: {outs}")
         if pcls == "LIVE_VTABLE_REPLAY":
@@ -1285,7 +1285,7 @@ def check_e9902_artifacts(map_dir: Path = MAP_DIR) -> dict[str, Any]:
     if v9r["functions"]["spec_ready"] < v9r_ledger_spec:
         raise RuntimeError(f"V9R spec_ready ({v9r['functions']['spec_ready']}) < ledger ({v9r_ledger_spec})")
     if int(idx.get("v9r_spec_ready_total", -1)) != int(v9r["functions"]["spec_ready"]):
-        raise RuntimeError("V9R spec_ready mismatch with E9902 index")
+        raise RuntimeError("V9R spec_ready mismatch with E3700001 index")
 
     return {
         "ledger_rows": len(rows),
@@ -1530,12 +1530,12 @@ def run_promotion(
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="E9902 Wave 5 viewUnified2.so LiveSnapshotMachine + REC_DAG_CLOSED promoter")
+    ap = argparse.ArgumentParser(description="E3700001 Wave 5 viewUnified2.so LiveSnapshotMachine + REC_DAG_CLOSED promoter")
     ap.add_argument("--tree", type=Path, default=None)
     ap.add_argument("--snapshot-dir", type=Path, default=None)
     ap.add_argument("--jobs", type=int, default=min(12, max(1, os.cpu_count() or 8)))
     ap.add_argument("--limit", type=int, default=None)
-    ap.add_argument("--check", action="store_true", help="verify committed E9902 ledgers and shard parity offline")
+    ap.add_argument("--check", action="store_true", help="verify committed E3700001 ledgers and shard parity offline")
     ap.add_argument("--no-write", action="store_true")
     args = ap.parse_args(argv)
     if args.check:

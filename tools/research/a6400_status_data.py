@@ -219,20 +219,20 @@ class StatusSnapshot:
 
 STATUS_SNAPSHOT = StatusSnapshot(
     schema_version=1,
-    as_of="2026-12-13",
+    as_of="2026-12-14",
     latest=EvidenceRef(
-        evidence_id="E9905",
-        path="docs/evidence/9905-uxc-runtime-loading-and-native-widget-contracts.md",
-        date="2026-12-13",
-        title="UXC runtime loading, 8-slot LRU cache, and cross-body native widget contracts",
+        evidence_id="E3800001",
+        path="docs/evidence/3800001-ilce-6400-8260-wbi-coverage-and-boot-loader-reload-of-av-cam.md",
+        date="2026-12-14",
+        title="Warm-boot image coverage and the boot loader's av-cam reload",
         demonstrated=(
-            "Verifies ResourceManager::setDatabase (global.xdb, 189 entries) and libra::getArchive 8-slot LRU caching (+0x4a0/+0x4a8), "
-            "pins cross-body WidgetLayouter::getWidget(grp, lay, wgt, &err_out), GEN_Panel (0x43c8f9bb), and GEN_Label (0x76f0b37a, +0x1d8) contracts, "
-            "and pairs them with MlBusApi (BUS1, CTX_VERSION 7) zero-collision mod coexistence and declarative .uxc/.uxd HUD patching."
+            "On one owner's ILCE-6400 2.00 (8.2.6.0) dump the nflasha5 warm-boot image saves 78.48 MiB of Linux low memory and 60.04 MiB at 0x20021000..0x24000000, and no section covers the av-cam image at 0x035C6000..0x048C6000 or the 0x80000000 bank. "
+            "The EXBL loader reads its file table from backup item 0x00FA0080; boot modes 10 to 12 load only av-cam.bin, idt_cam.bin and bonobo.bin, the table's files the image does not hold. "
+            "liro.ko saves the av-cam service table and data range only for a pm state 4 suspend and restores them only after DRAM loss."
         ),
         boundary=(
-            "Offline static disassembly and Unicorn 2.1.4 replay across ILCE-6400 and ILCE-7C 2.03; "
-            "no physical camera write or live hardware test run."
+            "Static analysis of one body's flash dump (REA/Ghidra decompiles of liro.ko and the EXBL loader, WBI and BK4 parsing); no camera, USB, SD or /dev/mem access and no QEMU run. "
+            "That a battery pull reverts av-cam patches while a power-switch OFF keeps them is inferred; which boot mode each power event produces was not traced."
         ),
         tier="OFFLINE STATIC ANALYSIS",
     ),

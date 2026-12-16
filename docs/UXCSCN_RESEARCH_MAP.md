@@ -20,7 +20,8 @@ This page is the working map of the **228** `.uxc` / `.uxd` UI container files u
 - [E9572](evidence/9572-uxcscn-movie-scene-record-locations.md) — mode-0 scene record locations for movie focus magnification, exposure mode, and preview.
 
 - [E9573](evidence/9573-uxcscn-three-shard-mode0-lookup.md) — X1A wrapper control flow and original-code mode-0 lookup for X2B/X2C scenes.
-- [E9645](evidence/9645-uxcscn-scene-body-section-and-node-headers.md) — Scene-body section word (`[u8 A][u8 B][u16 C]`) and the 20-byte node header at `C` across 1,539 `0x7e` records; child stream, rectangle semantics and cross-body comparison remain open.
+- [E3500001](evidence/3500001-uxcscn-scene-body-section-and-node-headers.md) — Scene-body section word (`[u8 A][u8 B][u16 C]`) and the 20-byte node header at `C` across 1,539 `0x7e` records; child stream, rectangle semantics and cross-body comparison remain open.
+- [E3500006](evidence/3500006-uxcscn-x2c-movie-rec-display-scene-records.md) — original-code mode-0 lookup for five X2C recording-display scenes (`viewStlrec`, `viewMoviePb`, `viewPictureProfile`, `viewCustomZebra`, `viewFocusMagnification`) and `ViewStlrecToInstance`.
 
 ## 2. Commands
 

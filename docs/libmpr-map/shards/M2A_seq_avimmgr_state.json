@@ -763,6 +763,7 @@
       "cpp_class": "AviMMgr",
       "state": "SPEC_READY",
       "evidence": [
+        "E2964",
         "E0875",
         "E0882",
         "E0886",
@@ -776,6 +777,7 @@
       "cpp_class": "AviMMgr",
       "state": "SPEC_READY",
       "evidence": [
+        "E2964",
         "E0875",
         "E0882",
         "E0886",
@@ -2975,7 +2977,6 @@
       "cpp_class": "AviMMgrIf",
       "state": "SPEC_READY",
       "evidence": [
-        "E2949",
         "E0875",
         "E0882",
         "E0886",
@@ -2989,7 +2990,6 @@
       "cpp_class": "AviMMgrIf",
       "state": "SPEC_READY",
       "evidence": [
-        "E2949",
         "E0875",
         "E0882",
         "E0886",
@@ -3003,7 +3003,6 @@
       "cpp_class": "AviMMgrIf",
       "state": "SPEC_READY",
       "evidence": [
-        "E2949",
         "E0875",
         "E0882",
         "E0886",
@@ -3267,7 +3266,6 @@
       "cpp_class": "AviMMgrIf",
       "state": "SPEC_READY",
       "evidence": [
-        "E2954",
         "E0875",
         "E0882",
         "E0886",
@@ -3281,7 +3279,6 @@
       "cpp_class": "AviMMgrIf",
       "state": "SPEC_READY",
       "evidence": [
-        "E2954",
         "E2909",
         "E0875",
         "E0882",
@@ -3296,7 +3293,6 @@
       "cpp_class": "AviMMgrIf",
       "state": "SPEC_READY",
       "evidence": [
-        "E2954",
         "E0875",
         "E0882",
         "E0886",
@@ -3388,6 +3384,7 @@
       "cpp_class": "AviMMgrIf",
       "state": "SPEC_READY",
       "evidence": [
+        "E2964",
         "E0875",
         "E0882",
         "E0886",
@@ -3401,6 +3398,7 @@
       "cpp_class": "AviMMgrIf",
       "state": "SPEC_READY",
       "evidence": [
+        "E2964",
         "E0875",
         "E0882",
         "E0886",
@@ -3685,6 +3683,7 @@
       "cpp_class": "AviMMgr",
       "state": "SPEC_READY",
       "evidence": [
+        "E2964",
         "E0875",
         "E0882",
         "E0886",

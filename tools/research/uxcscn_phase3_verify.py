@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""E9899: Phase-3 live Unicorn 2.1.4 verification and hard-boundary audit of the
+"""E3500005: Phase-3 live Unicorn 2.1.4 verification and hard-boundary audit of the
 remaining 8 DECOMPILED X1A runtime-manager anchors in unmodified libObj.so
 (60ffd2b0...) and viewUnified2.so (1e2867b6...).
 
@@ -57,7 +57,7 @@ if str(ROOT) not in sys.path:
 from tools.research import uxcscn_dashboard as dashboard
 from tools.research import uxcscn_phase1_verify as p1
 
-EVIDENCE_ID = "E9899"
+EVIDENCE_ID = "E3500005"
 LIBOBJ_SHA256 = p1.LIBOBJ_SHA256
 VIEWUNIFIED2_SHA256 = p1.VIEWUNIFIED2_SHA256
 DEFAULT_MAP_DIR = ROOT / "docs" / "uxcscn-map"
@@ -560,7 +560,7 @@ def promote_x1a_phase3(map_dir: Path, audit: dict[str, Any]) -> dict[str, Any]:
         "uxc.viewunified2.view_setting_menu_action1": (
             "DECOMPILED",
             "Decompiled state machine on [this+0x14c] (1..2 -> widget 0xa056f604, 3..4 -> widget "
-            "0xdabd8bcb; guard states 0/5 live-verified in E9896); active states 1..4 hit hard "
+            "0xdabd8bcb; guard states 0/5 live-verified in E3500003); active states 1..4 hit hard "
             "external-DSO wall at _ZN8ViewBase9getWidgetEj (libAppFw.so).",
         ),
     }
@@ -612,7 +612,7 @@ def run_all(
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="E9899 #uxcscn Phase-3 X1A runtime-anchor audit")
+    ap = argparse.ArgumentParser(description="E3500005 #uxcscn Phase-3 X1A runtime-anchor audit")
     ap.add_argument("--verify", action="store_true", help="Run audit without modifying X1A shard")
     ap.add_argument("--promote", action="store_true", help="Audit and update X1A shard")
     ap.add_argument("--map-dir", type=Path, default=DEFAULT_MAP_DIR)
@@ -624,7 +624,7 @@ def main(argv: list[str] | None = None) -> int:
     receipt = run_all(promote=args.promote, map_dir=args.map_dir, receipt_path=args.receipt)
     a = receipt["x1a_final8_audit"]
     print(
-        f"E9899 OK: promoted={a['promoted_spec_ready']}; "
+        f"E3500005 OK: promoted={a['promoted_spec_ready']}; "
         f"retained_decompiled={len(a['retained_decompiled'])} "
         f"(getWidget err 0x{a['layout_converter_get_widget']['pre_group_err']:x}"
         f"->0x{a['layout_converter_get_widget']['post_group_err']:x})"

@@ -1,4 +1,4 @@
-"""Tests for E9904 libObj.so ABI, external UND imports, and [TAG] subsystem verification."""
+"""Tests for E2400003 libObj.so ABI, external UND imports, and [TAG] subsystem verification."""
 from __future__ import annotations
 
 import json
@@ -20,7 +20,7 @@ class TestLibobjE9904Promote(unittest.TestCase):
     def test_tracked_summary_and_shard_parity(self) -> None:
         self.assertTrue(SUMMARY_PATH.is_file())
         tracked = json.loads(SUMMARY_PATH.read_text(encoding="utf-8"))
-        self.assertEqual(tracked["evidence"], "E9904")
+        self.assertEqual(tracked["evidence"], "E2400003")
         self.assertEqual(tracked["image_sha256"], e9904.LIBOBJ_SHA256)
         self.assertEqual(tracked["abi"]["spec_ready"], 10)
         self.assertEqual(tracked["abi"]["total"], 10)
@@ -39,24 +39,24 @@ class TestLibobjE9904Promote(unittest.TestCase):
         o9r = json.loads((MAP_DIR / "shards" / "O9R_residue.json").read_text(encoding="utf-8"))
         ap = next(x for x in o9r["imports"] if x["symbol"] == "arch_phys_to_cache")
         self.assertEqual(ap["state"], "DECOMPILED")
-        self.assertIn("E9904", ap["evidence"])
+        self.assertIn("E2400003", ap["evidence"])
 
         o2c = json.loads((MAP_DIR / "shards" / "O2C_effect_decoder_still.json").read_text(encoding="utf-8"))
         for tg in ("StillAspect", "StillSize"):
             item = next(x for x in o2c["tags"] if x["tag"] == tg)
             self.assertEqual(item["state"], "DECOMPILED")
-            self.assertIn("E9904", item["evidence"])
+            self.assertIn("E2400003", item["evidence"])
 
     def test_cli_check_passes(self) -> None:
         rc = e9904.main(["--check", "--map-dir", str(MAP_DIR), "--summary", str(SUMMARY_PATH)])
         self.assertEqual(rc, 0)
 
     def test_disjoint_from_exports_and_functions_vs_base_if_available(self) -> None:
-        # Verify E9904 evidence tag never leaked into any export entry
+        # Verify E2400003 evidence tag never leaked into any export entry
         for d in domains.DOMAINS:
             shard = json.loads((MAP_DIR / "shards" / d.filename).read_text(encoding="utf-8"))
             for exp in shard.get("exports", []):
-                self.assertNotIn("E9904", exp.get("evidence", []))
+                self.assertNotIn("E2400003", exp.get("evidence", []))
 
     def test_live_unicorn_spot_replay_if_firmware_present(self) -> None:
         try:

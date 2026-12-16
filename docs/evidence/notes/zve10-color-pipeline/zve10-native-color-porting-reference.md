@@ -41,6 +41,8 @@ Source edits required a style switch to regenerate the grid in the documented ex
 | Packed-grid adapter | `0x8264A8` | `0x63DEC4A8` | `grid_adapter_entry(dest, compact)` |
 | Shared EC Gamma selection | `0x61A182` | `0x63BE0182` | `ec_gamma_entry` |
 | EC Gamma return | `0x61A598` | `0x63BE0598` | `ec_gamma_return` |
+| Movie Gamma submission (primary, v0.4.2+) | `0x8549B2` | `0x63E1A9B2` | `movie_gamma_submit` |
+| Movie Gamma submission (secondary, v0.4.2+) | `0x854AAA` | `0x63E1AAAA` | `movie_gamma_submit_alt` |
 | Working style copy | `0xB990` | `0x635D1990` | `style_copy_entry` |
 
 The build script enables dynamic chroma. The installer selects the coordinator entry and reader detour under that configuration. It also defines a legacy coordinator site at runtime `0x63DE876E` for an alternate build path. The site table and address constants take precedence over comments when interpreting the tagged implementation.
@@ -53,7 +55,7 @@ The build script enables dynamic chroma. The installer selects the coordinator e
 
 ## Shared EC Gamma selection and buffer lifetime
 
-The tagged implementation selects a custom curve inside the native EC Gamma routine used by live view, still capture and movie. The entry hook changes the selected record pointer in the existing native frame. It allocates no extra stack space and makes no firmware calls. The continuation reconstructs the native settings read and condition flags. Native processing and the original return sequence remain in use.
+The tagged v0.3.3 implementation selected a custom curve inside the native EC Gamma routine for live view, still capture and movie. Real-hardware testing on ZV-E10 FW 2.02/2.03 later showed that relying solely on the upstream `EC_Gamma` hook can silently fall back to the stock curve in **Movie mode** (due to upstream mode/table gating or downstream stock overwrite), leaving only saturation active. In **v0.4.2**, still capture and live view remain on `EC_Gamma` (`0x63BE0182`), while Movie mode restores submission-layer 96-point resampling at `0x63E1A9B2` and `0x63E1AAAA` onto the final 9-knot axis supplied by the stock buffer (still stepping aside cleanly when LUT is Off or Picture Profile / Picture Effect is active). The entry hook changes the selected record pointer in the existing native frame. It allocates no extra stack space and makes no firmware calls. The continuation reconstructs the native settings read and condition flags. Native processing and the original return sequence remain in use.
 
 The control path prepares Standard and G0S1 records before publishing a slot. Each record contains 96 curve values and nine exponent words. The control path resamples the G0S1 curve ahead of time. The runtime segment order used for that resampling is `0,1,3,2,5,4,7,6,8`. At selection, a generation check and reader-count increment are performed together. The return path releases the pin for the record consumed by the native routine. A writer skips pinned slots, and a stale selection cannot pin a recycled slot. Unsupported selections pass through to the native path.
 
