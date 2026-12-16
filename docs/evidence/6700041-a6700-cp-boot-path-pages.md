@@ -59,10 +59,12 @@ The run that follows will show the first UNMAPPED stop after these pages, or the
 - [U] the PBL bit meanings, F101C000, and the ISR-driven waits outside the walker's reach.
 - **Rung note:** the new `cp-regs` snapshot sections (one per new base, plus F3590/F3591 when cp-idt-sa is off) change the layout identity of the CP machine. Older CP and pair rungs load only with `A6700_REBIND_QEMU=<rung qemu sha256>`, then save and re-pin (`emulators/qemu-a6700/AGENTS.md` section 10). One rebuild covers AF, AG and AH (BUILD_ID `ce78732dcadc-c8cbc6c8`).
 
-## 8 Acceptance [pending]
+## 8 Acceptance run ah-accept (2026-12-16) [O]
 
-- Not run. The acceptance is one power-on run (5 s budget, max-wall 900 s): the CP passes Init_Detect with no UNMAPPED stop on the pages above; record the next stop or wait (CP PCs, cp.log tail, the GPE unit-1 sync); AP klog against ae-accept shows no new errors; the plan AF wall check (<= 850 s) if the run reaches 5 s.
-- Unit suites: emulators (138 run, OK), and prism-research `tests.test_a6700_default_on`, `tests.test_a6700_power_on`, `tests.test_a6700_model_inventory` (see §9).
+- Run `artifacts/a6700-runs/ah-accept`, build ce78732dcadc-c8cbc6c8, budget 5 s.
+- The CP passes Init_Detect: no UNMAPPED stop on the PBL, IDT SA or TPU pages. It then runs CP SIO channel 4 block transfers to the SIO peer (frames 0..30, INTID 448) and GPE (690 a6700-cpgpe lines).
+- Next stop at CP guest about 463.3 ms (epoch 29160, wall 236 s): `UNMAPPED read addr=0xf1054018 size=4 pc=0x0015f958`. That page is not on the census-2 path (the walker does not follow vcalls or tasks through objects).
+- The plan AF 5 s wall check is still open (the run stopped before 5 s).
 
 ## 9 Checks
 
