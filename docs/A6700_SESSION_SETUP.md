@@ -1834,6 +1834,18 @@ Rules from the friction log:
   change keep their `(expected 0)` rows; `a6700_timebase.recheck_run RUN` re-judges the sample stream
   and `a6700_layout bind` / the sidecar writer treat those rows as superseded only when every sample
   passes the contract.
+- **Parallel virtual time (plan AF, E6700039).** The round-robin icount used to share one clock between the
+  vCPUs, so virtual time was the sum of their instructions (CP memcfg loop: 3.86 ms of guest time per MiB against
+  under 1 ms of CPU time on the camera). With machine property `parallel-time` (default on, `=off` is the upstream
+  shared clock) each vCPU keeps its own clock in a round. A round opens after the deadlines have run and lasts
+  `pt_target = min(next deadline, PT_ROUND_NS)` with PT_ROUND_NS = 10 us of guest time (10000 ns in icount units,
+  `icount_round`). A vCPU runs until its share is used up or it halts; a halted vCPU woken by another vCPU runs
+  again from the waker's time; an early exit keeps the same vCPU as the pass cursor; a stop breaks the pass at the
+  cursor and the round resumes there. The round closes at `qemu_icount = pt_base + max(pt_local)`. A timer armed
+  inside a round fires at the next round open (lateness at most one round); lockstep boundaries are deadlines, so
+  a round ends on them. Guest-time gates and rungs move with this timebase: rebuild them, or load them with
+  `A6700_REBIND_QEMU` as in E9551. The round state is the vmstate subsection `a6700-tcg-rr-pt`, written only while
+  a round is open.
 - **Harness verdict in the gate report (F-160).** `run_verdict` (reached, idle, fault: the guest
   outcome) and the receipt `verdict` (pass/fail: the harness's own checks) are different fields. The
   report line reads `reached (HARNESS VERDICT FAIL, N failures)` with the first three failure rows when

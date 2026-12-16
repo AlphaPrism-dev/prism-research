@@ -30,7 +30,8 @@ CP = (emulator_dir("qemu-a6700") / "hw/arm/sony-a6700-cp.c").read_text(encoding=
 
 # --- classification -----------------------------------------------------------------------------
 AP_HW_ON = {
-    "gpe-execute", "sfifo-complete", "gpe-draw", "gpe-draw-spc", "hwtimer-irq", "adc-complete", "sysv-clock",
+    "parallel-time",   # plan AF: per-vCPU clocks in a round-robin round (patch_rr_parallel_time.py), =off upstream
+    "gpe-execute","sfifo-complete", "gpe-draw", "gpe-draw-spc", "hwtimer-irq", "adc-complete", "sysv-clock",
     "gpio-model", "ldec", "crypt-window-wait", "pl330-dmaend-flush", "pcie-ep", "pciedma",
     "pciedma-irq-mask", "pciedma-strict", "cp-link-bell", "cp-link-pull", "cp-link-pull-defer", "cp-link-pull-slots",
     "cp-link-defer-all", "cp-link-bell-latch", "cp-link-bell-pulse", "cp-link-bell-ch1-pin",
@@ -87,6 +88,7 @@ CP_HW_ON_FILE_SCOPE = {
     "cp-scu-straps": "static bool cp_scu_straps = true;",               # E6700005
     "cp-ddr-phy": "static bool cp_ddr_phy = true;",                     # 2026-12-14 DDR PHY/eFuse/DDRC
     "cp-ddrc-cmd": "static bool cp_ddrc_cmd = true;",                   # plan W.1: CP DDRC command model, needs cp-ddr-phy
+    "parallel-time": "static bool cp_parallel_time = true;",   # plan AF: per-vCPU clocks in a round-robin round
     "cp-reset-hold": "static bool cp_reset_hold = true;",               # E6700003 CP_RESET holds the cores only
     "spi0-boundary-apply": "static bool cp_spi0_boundary_apply = true;",  # plan P.1, inert without cp-spi0-link
     "pcie-prsnt-net": "static bool cp_pcie_prsnt_net = true;",    # plan Q.1, inert without cp-spi0-link
