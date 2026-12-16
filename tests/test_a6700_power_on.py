@@ -604,6 +604,16 @@ class DriftGuardTest(unittest.TestCase):
         self.assertEqual(a6700.next_quantum_ns(self.LO, a6700.link_crossed(quiet, dict(quiet)),
                                                self.LO, self.HI), 2 * self.LO)
 
+    def test_pcie_mem_traffic_counts_like_sio_and_never_selects_the_spi0_quantum(self):
+        """Plan AC.2: MEM_WR or MEM_RD movement returns the quantum to the floor of its link, never Q_SPI_NS."""
+        quiet = {"wr_tx": 4, "rd": 2}
+        self.assertTrue(a6700.mem_crossed(quiet, {"wr_tx": 5, "rd": 2}))
+        self.assertTrue(a6700.mem_crossed(quiet, {"wr_tx": 4, "rd": 3}))
+        self.assertFalse(a6700.mem_crossed(quiet, dict(quiet)))
+        self.assertFalse(a6700.mem_crossed(quiet, None))
+        self.assertEqual(a6700.spi0_quantum_ns(self.HI, False, False, self.LO, self.HI, True), self.LO)
+        self.assertEqual(a6700.sio_quantum_ns(self.HI, False, False, self.HI, True), a6700.Q_SIO_NS)
+
     def test_boundary_sample_reads_the_spi0_and_sio_counters_or_reports_none(self):
         sample = ('{"status":"paused","vclock_ns":0,"icount":0,"link":null,"spi0":{"tx":3,"rx":7},'
                   '"sio":{"tx":2,"rx":1}}')

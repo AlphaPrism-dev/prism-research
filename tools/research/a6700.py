@@ -480,6 +480,12 @@ def link_kinds_crossed(previous: dict, current: dict) -> tuple[bool, bool]:
     return spi0, sio
 
 
+def mem_crossed(previous: dict, current: dict | None) -> bool:
+    """Plan AC.2: the AP's PCIe MEM counters (pcie_mem wr_tx, rd) moved since the previous boundary; False when the
+    binary has no PCIe MEM counters (current None)."""
+    return current is not None and any(previous[key] != current[key] for key in ("wr_tx", "rd"))
+
+
 def spi0_drain_counts(text: str) -> dict | None:
     """The spi0 pair {"tx", "rx", "queued"} of one timebase-boundary sample, or None when the pair has no "queued"
     counter (a binary before the boundary apply, or spi0-boundary-apply=off)."""
@@ -515,12 +521,13 @@ def link_drained(counts: dict) -> bool:
     return ap["tx"] == cp["rx"] + cp["queued"] and cp["tx"] == ap["rx"] + ap["queued"]
 
 
-def spi0_quantum_ns(current_ns: int, spi0_moved: bool, sio_moved: bool, q_min_ns: int, q_max_ns: int) -> int:
+def spi0_quantum_ns(current_ns: int, spi0_moved: bool, sio_moved: bool, q_min_ns: int, q_max_ns: int,
+                    mem_moved: bool = False) -> int:
     """P.2.3 with the boundary apply: SPI0 counters moved in the epoch just run -> Q_SPI_NS; otherwise today's policy
-    (SIO traffic -> q_min_ns; a quiet epoch doubles up to q_max_ns)."""
+    (SIO or PCIe MEM traffic -> q_min_ns; a quiet epoch doubles up to q_max_ns)."""
     if spi0_moved:
         return Q_SPI_NS
-    return next_quantum_ns(current_ns, sio_moved, q_min_ns, q_max_ns)
+    return next_quantum_ns(current_ns, sio_moved or mem_moved, q_min_ns, q_max_ns)
 
 
 def sio_counts(text: str) -> dict | None:
@@ -564,14 +571,16 @@ def sio_drained(counts: dict) -> bool:
     return sio_received(counts) and counts["dw"]["due"] == 0
 
 
-def sio_quantum_ns(current_ns: int, spi0_moved: bool, sio_recent: bool, q_max_ns: int) -> int:
+def sio_quantum_ns(current_ns: int, spi0_moved: bool, sio_recent: bool, q_max_ns: int,
+                   mem_moved: bool = False) -> int:
     """Plan U.2.2 with the stamped SIO link: SPI0 traffic in the epoch just run -> Q_SPI_NS (wins); SIO traffic within
-    SIO_RECENT_NS of guest time -> Q_SIO_NS (fixed); otherwise the quantum doubles up to q_max_ns."""
+    SIO_RECENT_NS of guest time -> Q_SIO_NS (fixed); PCIe MEM traffic (plan AC.2) -> Q_SIO_NS; otherwise the quantum
+    doubles up to q_max_ns."""
     if spi0_moved:
         return Q_SPI_NS
     if sio_recent:
         return Q_SIO_NS
-    return next_quantum_ns(current_ns, False, Q_SIO_NS, q_max_ns)
+    return next_quantum_ns(current_ns, mem_moved, Q_SIO_NS, q_max_ns)
 
 
 #: Plan U.1.2 / U.2 / Y.1: the stamped SIO link's Darwin-side fail-stops (hw/arm/sony-a6700-darwin.c dw_refuse; plan Y.1
@@ -984,6 +993,7 @@ def lockstep(clients: dict, procs: dict, budget_ns: int, end_wall: float, flags:
               "sio_policy": None, "sio_cuts": 0, "sio_drain_host_s_max": 0.0, "sio_counters": {}}
     quantum = QUANTUM_NS
     last_sio_ns = None
+    last_mem = {"wr_tx": 0, "rd": 0}  # plan AC.2: the AP's PCIe MEM counters start at zero with the process
     last_epoch = 0
     last_counts = {n: dict(ZERO_COUNTS) for n in names}  # the counters start at zero with the processes
     try:
@@ -1094,10 +1104,12 @@ def lockstep(clients: dict, procs: dict, budget_ns: int, end_wall: float, flags:
                     if sio_moved:
                         last_sio_ns = vclocks["ap"]
                     sio_recent = last_sio_ns is not None and vclocks["ap"] - last_sio_ns <= SIO_RECENT_NS
+                    mem_moved = mem_crossed(last_mem, pcie["ap"])                # plan AC.2
+                    last_mem = pcie["ap"] or last_mem
                     if result["sio_policy"] == "boundary-apply":      # plan U.2.2
-                        nxt = sio_quantum_ns(quantum, spi0_moved, sio_recent, Q_MAX_NS)
+                        nxt = sio_quantum_ns(quantum, spi0_moved, sio_recent, Q_MAX_NS, mem_moved)
                     elif result["spi0_policy"] == "boundary-apply":
-                        nxt = spi0_quantum_ns(quantum, spi0_moved, sio_moved, QUANTUM_NS, Q_MAX_NS)
+                        nxt = spi0_quantum_ns(quantum, spi0_moved, sio_moved, QUANTUM_NS, Q_MAX_NS, mem_moved)
                     else:
                         nxt = next_quantum_ns(quantum, link_crossed(last_counts, counts), QUANTUM_NS, Q_MAX_NS)
                     last_counts = counts
