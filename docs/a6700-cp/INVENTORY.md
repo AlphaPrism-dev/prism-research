@@ -106,14 +106,15 @@ the boot ([R5](research/R5-ldec-and-missing-modules.md) section 1).
 
 ## 3. Adam (AI unit, booted by the CP over OSPI)
 
-Adam is a model from plan AI phase 1 (E6700042, owner decision 2026-12-16, default on): two cortex-a7 cores, the register page and the boot GPIOs. The model text is in [AD1](models/AD1-adam-core.md) to [AD4](models/AD4-adam-ddr-phy.md).
+Adam is a model from plan AI phase 1 (E6700042, owner decision 2026-12-16, default on): two cortex-a7 cores, the register page and the boot GPIOs. Plan AI2 (E6700044, default on under `adam`) adds the devices the loader needs: GIC, timers, UART, copy engine, DDR, DDR controller, PHY and the CP 0xF8 RAM. The model text is in [AD1](models/AD1-adam-core.md) to [AD5](models/AD5-adam-peripherals.md).
 
 | # | Block | Status | Audit | Model file |
 | --- | --- | --- | --- | --- |
 | AD1 | Adam core, INTROM, NPU | model | not audited | [AD1](models/AD1-adam-core.md) |
 | AD2 | Adam boot GPIOs P8.4 / P9.7 / P9.4 | model | not audited | [AD2](models/AD2-adam-boot-gpios.md) |
 | AD3 | Adam register page and status word | model | not audited | [AD3](models/AD3-adam-register-page.md) |
-| AD4 | Adam DDR and Synopsys DDR PHY | missing | not audited | [AD4](models/AD4-adam-ddr-phy.md) |
+| AD4 | Adam DDR, DDR controller and DWC PHY | model | not audited | [AD4](models/AD4-adam-ddr-phy.md) |
+| AD5 | Adam GIC, timers, UART, copy engine and clock/GPIO pages | model | not audited | [AD5](models/AD5-adam-peripherals.md) |
 
 ## 4. Aux MCUs and modules
 
@@ -154,7 +155,7 @@ during the live dumps was mode dial A, ring on Photo, power on (archive section 
 | --- | --- | --- | --- | --- | --- | --- |
 | AP (A1-A39) | 20 | 2 | 4 | 3 | 10 | 39 |
 | CP (C1-C35) | 23 | 0 | 4 | 4 | 4 | 35 |
-| Adam (AD1-AD4) | 3 | 0 | 0 | 0 | 1 | 4 |
+| Adam (AD1-AD5) | 5 | 0 | 0 | 0 | 0 | 5 |
 | Aux (X1-X13) | 8 | 2 | 0 | 0 | 3 | 13 |
 | Memory (M1-M4) | 3 | 0 | 1 | 0 | 0 | 4 |
 | Shared links (L1-L3) | 0 | 0 | 3 | 0 | 0 | 3 |

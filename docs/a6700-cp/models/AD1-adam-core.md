@@ -28,14 +28,15 @@ Index: [INVENTORY.md](../INVENTORY.md), section 3. Row text moved here unchanged
 
 ## Code
 
-- hw/arm/sony-a6700-cp.c: cp_adam_cpus_create, cp_adam_real_create, cp_adam_release_work, cp_adam_unmapped (catch-all "adam: UNMAPPED").
+- hw/arm/sony-a6700-cp.c: cp_adam_cpus_create, cp_adam_real_create, cp_adam_release_work, cp_adam_unmapped (catch-all "adam: UNMAPPED"), cp_adam_real_reg_write (INTROM store at boot request 1), cp_adam_devices_create (GIC wiring of both cores).
 
 ## Open
 
-- Phase 2 (census of the loader and app): CRG, DDR controller and PHY, mailbox, GIC and timer bases, HIF, Adam DMA330, SPI, NPU.
-- CPU1 release mechanism (phase 2) and the G8 AP file service for adam_app.bin.
-- Acceptance run of plan AI: pending (no power-on run was made for it).
+- Phase 2 of plan AI2 (E6700044) models the loader's devices: GIC, timers, CRG, DDR controller and PHY (AD4, AD5). Still open: HIF, Adam DMA330, SPI, NPU, the app's peripherals [U].
+- CPU1 release mechanism [U] and the G8 AP file service for adam_app.bin.
+- INTROM: boot request 1 stores 1 at SRAM 0x0FE00100 (AD1 model of the handoff flag [I], E6700044 section 2).
+- Acceptance run of plan AI2: pending (no power-on run was made for it).
 
 ## Records
 
-- E9409, E9423, E9428, E6700042
+- E9409, E9423, E9428, E6700042, E6700044
