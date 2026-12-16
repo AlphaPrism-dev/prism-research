@@ -715,6 +715,8 @@ records = [
   "E6700036",
   # E6700037 (2026-12-16): AP DW eDMA v0 model into CP DRAM over the PCIe MEM link (plan AA; emulators ce4719d, 509bef3, 404df8e); CP GPIOINT block and three plain pages (plan AB; 0b95848); PCIe MEM back-pressure and quantum rule (plan AC; 4001f3c, prism-research b5157fd71); runs aa-accept4, ab-accept, ac-accept.
   "E6700037",
+  # E6700038 (2026-12-16): AP i2c0 client usb_beets (CCG HPI DEVICE_MODE read at 0x08) and the DW_apb_i2c master contract per the GPL driver; ap-ccg-hpi (plan AE; emulators 2725f65).
+  "E6700038",
 ]
 
 [[entity]]
@@ -7993,7 +7995,7 @@ current = [
   "E9767-E9768", "E9770-E9772", "E9797", "E9804-E9805", "E9808:a6700", "E9813-E9816", "E9819-E9823",
   "E9836-E9840", "E9846:a6700", "E9848:a6700", "E9855:a6700", "E9861-E9868", "E9870:a6700", "E9872-E9873",
   "E9876-E9877", "E9880:a6700", "E9882-E9883", "E6700001-E6700019", "E6700020-E6700025", "E6700026-E6700029",
-  "E6700030-E6700034", "E6700035", "E6700036", "E6700037",
+  "E6700030-E6700034", "E6700035", "E6700036", "E6700037", "E6700038",
 ]
 historical = [
   "E9200-E9201", "E9205-E9207", "E9209-E9210", "E9213-E9216", "E9218-E9221", "E9223-E9227", "E9229", "E9233",

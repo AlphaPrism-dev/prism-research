@@ -144,6 +144,7 @@ AP_FRONTIER_ON = {
     "pcie-mem-link": "pcie_mem_link",               # plan Q.3: AP -> CP MEM link, drops without spi0-boundary-apply or pcie-ob-aperture
     "sio-boundary-apply": "sio_boundary_apply",     # plan U.1: stamped AP<->Darwin SIO link, drops without darwin-link or timebase-quantum-ns
     "sio-xfer-time": "sio_xfer_time",               # plan Y.1: AP SIO BUSY for the frame time, drops without darwin-link or sio-boundary-apply
+    "ap-ccg-hpi": "ap_ccg_hpi",                     # plan AE: CCG HPI target at i2c0 0x08, drops without i2c-designware
 }
 CP_FRONTIER_ON = {"cp-sio-window": "cp_sio_window", "cp-sio-xfer": "cp_sio_xfer",
                   "cp-sio-peer-bonobo": "cp_sio_peer_bonobo"}

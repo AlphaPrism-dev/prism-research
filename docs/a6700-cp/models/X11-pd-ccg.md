@@ -17,6 +17,17 @@ Index: [INVENTORY.md](../INVENTORY.md), section 4. Added 2026-12-16 (plan Z.2 it
 
 - Status: **model**.
 - Options: `darwin-pd-ccg` [model], default on. `=off` makes 0x08 absent (NACK and one log line). It needs `darwin-mfs-fm3` and `darwin-mfs3-i2c` on (plan R4).
+- AP instance (plan AE, emulators commit 2725f65): `ap-ccg-hpi` [model], default on. A separate HPI target at 0x08 on the AP's i2c0 (`i2c-designware`), `=off` leaves 0x08 unpopulated (NACK). It needs `i2c-designware` on.
+
+## AP instance (plan AE)
+
+- Client [O, E6700038]: `usb_beets.ko` (rootfs) on resume does one `i2c_transfer` on adapter 0: write `00 00` to 0x08, then read 1 byte (DEVICE_MODE 0x0000). The value is `byte & 3`; 0..2 are accepted, 3 is coerced to 0, NACK logs and continues with mode 0. Boot does not wait on it [I].
+- Same HPI semantics as the Darwin model: 16-bit address, low byte first; the address count resets on START_SEND; reads use the current address; both auto-increment. Read-only set identical to `dw_ccg_ro`; INTR 0x0006 write-1-to-clear.
+- Reset: DEVICE_MODE 0x0000 = 0x01 (FW1) [A]: the driver accepts 0..2 and the value is not in any capture; FW1 vs FW2 [U]. Everything else 0. INTR stays 0: the AP's INT pin (Backup 0xF908AF/B0) is not decoded [U] and not wired.
+- Darwin's DEVICE_MODE reset changes from 0 to the same 0x01 [A] (one line; the Darwin boot path does not read it [O, Z3]).
+- Same chip as Darwin's CCG or a second one: [U]. The AP runs in its own QEMU process, so this is a separate instance with its own register file.
+- Not on i2c1; nothing at 0x30 (usb_portMonitor is not on the boot path).
+- Code: `hw/arm/sony-a6700.c` `a6700-ccg-hpi` (`TYPE_A6700_CCG_HPI`, after the `a6700-i2c` block).
 
 ## Sources audited
 
@@ -36,14 +47,14 @@ Checked items (the audit as a whole is not complete):
 | P06 (HPI INT, active low): low while any INTR bit is set, high when all are clear | firmware PDIR read and boot loop [O]; active low [I] | poll task and boot loop | yes | [O] pin; [I] level |
 | EVENT_MASK 0x1024 (4 bytes) written at reset-complete | write 0x1946A [O]; bytes from [0x197B4] [O] | start-up | yes | [O] write; value [I] |
 | PDO and RDO 0x1010 and 0x1014, event data 0x1400, status 0x1040, 0x1041, 0x1042 | firmware reads [O] | event decode | partial | [A] no USB partner, so no events and no PDO or RDO |
-| DEVICE_MODE 0x0000 and SILICON_ID 0x0002 | not defined by the header, so zero [A, code comment]; DEVICE_MODE read only by the AP debug path [O] | AP debug | partial | [A] zero |
+| DEVICE_MODE 0x0000 and SILICON_ID 0x0002 | DEVICE_MODE 0x01 [A] (plan AE; the AP instance is read by usb_beets [O, E6700038]); SILICON_ID zero [A] | AP boot path, AP debug | partial | [A] 0x01 / zero |
 | Writes 0x1800 = 0x00 and 0x1006 = 0xA2 | firmware 0x1996C [O] | caller 0x13838 | yes | [O] write; storage |
 | Other registers: stored bytes, zero at reset | model rule | any | yes | [A] |
 | USB-PD protocol, partner attach and port state | none | none | no | [A] no partner |
 
 ## Code
 
-- `hw/arm/sony-a6700-darwin.c` (emulators checkout): the CCG comment and register constants (about line 1183), `dw_ccg_mem` (sections, parts and 256 bytes each), `dw_ccg_reset` (about line 1255: RESPONSE 0x80 and INTR bit 0, DEVICE_MODE and SILICON_ID zero), the option `darwin-pd-ccg` (about line 1200), the bus ops `dw_ccg_ops`.
+- `hw/arm/sony-a6700-darwin.c` (emulators checkout): the CCG comment and register constants (about line 1183), `dw_ccg_mem` (sections, parts and 256 bytes each), `dw_ccg_reset` (about line 1255: RESPONSE 0x80 and INTR bit 0, DEVICE_MODE 0x01 [A], SILICON_ID zero), the option `darwin-pd-ccg` (about line 1200), the bus ops `dw_ccg_ops`.
 - Tests (`tests/test_a6700_darwin_i2c_devices.py`): `test_ccg_reset_complete_drives_p06_low_until_intr_is_cleared` (P06 low after reset, high after the W1C write).
 - Not tested yet (plan R5): the PDO and RDO path, EVENT_MASK, DEVICE_MODE zero, and the `darwin-pd-ccg=off` path.
 
@@ -51,10 +62,11 @@ Checked items (the audit as a whole is not complete):
 
 - The boot service loop 0x19AC8 did not run before the stop of z-accept2 (no 0x08 transaction in the log) [I]. The model drives P06 low after reset, so the loop should run at its next call. This is not verified; the next stop decides it [U].
 - The part marking of the controller is [I]; the identity of the HPI register map is inferred from the header set, not from a device read.
-- DEVICE_MODE and SILICON_ID values are [A] zero. The AP debug path reads DEVICE_MODE only.
+- DEVICE_MODE is 0x01 [A] (plan AE, both instances; was zero). SILICON_ID is [A] zero. The AP boot path reads DEVICE_MODE (the usb_beets client, AP instance); the Darwin path reads it only on the AP debug path [O].
 - Event decode and USB partner behaviour are not modelled [A].
 - The real P06 level at power-on is [U].
 
 ## Records
 
 - E6700036 (plan Z.2 item 4, R2, Z3).
+- E6700038 (plan AE: the AP instance, usb_beets client decode).

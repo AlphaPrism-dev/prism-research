@@ -26,7 +26,7 @@ One row per hardware block, per side (AP, CP, Adam, aux MCU), with its **current
 | A3 | PMU | missing | not audited | [A3](models/A3-pmu.md) |
 | A4 | UART0..4 (PL011) | model | not audited | [A4](models/A4-uart-pl011.md) |
 | A5 | SPI0..4 (PL022) | opt-in | not audited | [A5](models/A5-spi0-pl022.md) |
-| A6 | I2C0/1 (DesignWare) | model | not audited | [A6](models/A6-i2c-designware.md) |
+| A6 | I2C0/1 (DesignWare): master per the GPL driver (plan AE), `ap-ccg-hpi` target at 0x08 on i2c0 | model | not audited | [A6](models/A6-i2c-designware.md) |
 | A7 | SCU (clock, reset, OCTRL, WDT_MISC) | model | partial | [A7](models/A7-scu.md) |
 | A8 | PBL hwtimer ch0..3 | model | not audited | [A8](models/A8-pbl-hwtimer.md) |
 | A9 | PBL ADC | model | not audited | [A9](models/A9-pbl-adc.md) |
@@ -128,7 +128,7 @@ Adam is modelled only from the CP side; the model text moved to [AD1](models/AD1
 | X8 | PMBus rail controllers 0x60 and 0x68 (4 pages, PEC, NVM image) | model | partial | [X8](models/X8-pmbus-rails.md) |
 | X9 | Darwin PMIC at the variant address (0x77 on this board) | model | partial | [X9](models/X9-pmic.md) |
 | X10 | Charger 0x6B ("Borscht", BQ25703A by register layout) | model | partial | [X10](models/X10-charger-bq25703a.md) |
-| X11 | USB-PD controller 0x08 (Cypress CCG over HPI) | model | partial | [X11](models/X11-pd-ccg.md) |
+| X11 | USB-PD controller 0x08 (Cypress CCG over HPI); Darwin instance and AP instance on i2c0 (`ap-ccg-hpi`, plan AE) | model | partial | [X11](models/X11-pd-ccg.md) |
 | X12 | Power monitor 0x40 (INA226 register map) | model | partial | [X12](models/X12-pwrmon.md) |
 | X13 | Darwin MFS2 wire and absent peer | stand-in | partial | [X13](models/X13-mfs2-peer.md) |
 
