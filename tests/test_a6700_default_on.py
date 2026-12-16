@@ -114,6 +114,7 @@ AP_OPT_IN = {
 # Owner decision 2026-12-13: the frontier options are default-on as well (stand-ins included); each is dropped
 # (inert) by a6700_defon_resolve when its prerequisite is absent and it was not set explicitly.
 AP_FRONTIER_ON = {
+    "pciedma-dw": "pciedma_dw", "pcie-mem-cp-map": "pcie_mem_cp_map",    # plan AA (DEFON2 bits 51, 52)
     "cp-stub": "cp_stub", "cp-peer": "cp_peer", "display-scanout": "display_scanout",
     "pcie-rtsta-w1c": "pcie_rtsta_w1c", "pcie-link-gen3": "pcie_link_gen3", "cp-opt-reply": "cp_opt_reply",
     "cp-capid-reply": "cp_capid_reply", "cp-capidtbl-reply": "cp_capidtbl_reply", "cp-seq-reply": "cp_seq_reply",
