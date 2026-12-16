@@ -61,8 +61,19 @@ Offsets are from `0xF1280000`.
 
 ## 7 Acceptance and the next stop
 
-- Acceptance (one default power-on, budget 5 s): **pending**. The run was not made in this session.
-- Pass criterion: no stop in `0xF128xxxx..0xF129xxxx`, `0xF12C0000` or `0xF1348000`. The next stop is recorded in this section when the run is made.
+- Pass criterion: no stop in `0xF128xxxx..0xF129xxxx`, `0xF12C0000` or `0xF1348000`.
+- Acceptance run `al-acc` (default power-on, budget 5 s, build `43c838d1f332-ac9eeb12`): **passed**.
+  - [O] `stop=budget` at AP guest 5.08 s. The CP log has no `UNMAPPED` line, so this is the first default ROM power-on that
+    runs its whole budget without a fail-closed stop. Wall time 70.7 s, with boundary channel `ctl`.
+  - [O] End state from `cp-regs.txt`:
+    - Adam CPU#4 waits in the boot-2 `wfi` loop, pc `0x0FEC5F1C`, r4 = r5 = `0x0101B000` (G11 reached).
+    - CP CPUs 0, 2 and 3 are in the idle loop at pc `0x005E94F8`.
+    - CP CPU1 is at pc `0x006C874C`, in a straight-line halfword copy, not a poll.
+  - [O] AP kernel log: 156 lines, the last is `[1.592721] Restarting tasks ... done.`
+- Next blocker [I]: there is no unmapped stop now. The open items are waits:
+  - Adam waits for boot 2, which needs `adam_app.bin` through the AP file service (gate G8).
+  - The AP is idle after its resume.
+  The missing-model check (SOLVER_PLAYBOOK 2d) decides the next model.
 
 ## 8 Device completeness
 
