@@ -1482,18 +1482,19 @@ def check_tracked(
         for t in d.get("tags", []):
             tag_states[t["tag"]] = (t["state"], list(t.get("evidence", [])))
 
+    accepted = (EVIDENCE, "E2300008")
     for aid in summary["abi_verified_ids"]:
         st, ev = abi_states.get(aid, ("", []))
-        if st != "SPEC_READY" or EVIDENCE not in ev:
-            raise PromoteError(f"ABI item {aid} not SPEC_READY with {EVIDENCE}: {(st, ev)}")
+        if st != "SPEC_READY" or not any(e in ev for e in accepted):
+            raise PromoteError(f"ABI item {aid} not SPEC_READY with {accepted}: {(st, ev)}")
     for sym in summary["e2752_imports_symbols"]:
         st, ev = imp_states.get(sym, ("", []))
-        if st != "SPEC_READY" or "E2752" not in ev or EVIDENCE not in ev:
-            raise PromoteError(f"E2752 import {sym} not SPEC_READY with E2752+{EVIDENCE}: {(st, ev)}")
+        if st != "SPEC_READY" or "E2752" not in ev or not any(e in ev for e in accepted):
+            raise PromoteError(f"E2752 import {sym} not SPEC_READY with E2752+{accepted}: {(st, ev)}")
     for tname in summary["promoted_tag_names"]:
         st, ev = tag_states.get(tname, ("", []))
-        if st != "SPEC_READY" or EVIDENCE not in ev:
-            raise PromoteError(f"Tag {tname} not SPEC_READY with {EVIDENCE}: {(st, ev)}")
+        if st != "SPEC_READY" or not any(e in ev for e in accepted):
+            raise PromoteError(f"Tag {tname} not SPEC_READY with {accepted}: {(st, ev)}")
 
     # Ensure all 88 curated-excluded CLI tags stay LOCATED
     cur = json.loads((map_dir / "curation_e9659.json").read_text(encoding="utf-8"))
@@ -1501,7 +1502,7 @@ def check_tracked(
         tname = row["tag"]
         st, ev = tag_states.get(tname, ("", []))
         if st != "LOCATED":
-            upstream_proven = st == "SPEC_READY" and any(e == "E9652" or e.startswith("E98") for e in ev) and (EVIDENCE not in ev)
+            upstream_proven = st == "SPEC_READY" and any(e == "E9652" or e.startswith("E98") for e in ev) and not any(e in ev for e in accepted)
             if not upstream_proven:
                 raise PromoteError(f"Curated-excluded CLI tag {tname} changed from LOCATED to {st}")
 

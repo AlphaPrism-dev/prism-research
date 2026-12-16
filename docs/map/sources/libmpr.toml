@@ -2320,3 +2320,11 @@ entities = ["libmpr.so", "libmpr.shard-map", "libmpr.function-rows", "libmpr.m9r
 status = "verified-offline"
 text = "Wave 3 fail-closed Unicorn replay (LiveSnapshotMachineV4: 1+2+3-hop ConStream warmup 156/266 + .init_array 711/711 -> R, 25 profiles combining zero-member & 1-level split-vtable arenas, small-size/index argument tuples, 3rd Fea-MMgr real-vtable chain via 0x00a5bb18 slot +0x18, 4 additional clean 254-282 slot .rel.dyn vtables 0x00a0c9a0/0x009efcb0/0x009f0170/0x00b80a80, and 2/3-level real mp4lib_io_ops B 0x007e8bac callback tables with strict U/V/S/NULL-guard/POSIX_IO_BLOCKED_PLT rejection and 150k budget) plus strict Tarjan SCC closure (linked-internal-wave3-index.json, 548 rows, LF sha256:fae0ff54...) promote 35 exports (22 LIVE_VTABLE_V4_REPLAY, 13 REC_DAG_CLOSED_V4; 98.24% -> 98.70%, 2,922/3,020 SPEC_READY), 528 M9R functions (323 D->S, 205 L->S; +20 L->D), and 35 export-synced M1B..M2F functions to SPEC_READY (functions 96.56% -> 97.21%, 35,194/37,576 SPEC_READY; overall raw & curated 98.62% -> 98.90%), preserving exact VA-by-VA M9R shard parity and honestly retaining pthread_create/pthread_join, MprEvent::Wait, dead cca*/ff4_l_* imports, and POSIX/SVC functions."
 evidence = ["E2300011"]
+
+[[claim]]
+id = "MPR224"
+entities = ["libmpr.so"]
+status = "verified-offline"
+text = "Unicorn Thumb-2 replay of libmpr.so +0x86F1EC serializes big-endian avc1 (3240, 2160) and (1620, 1080) cleanly; +0x87F6AC returns (1, 720, 480) for enum=5 and (0, 0, 0) for enum=13."
+evidence = ["E2300001"]
+

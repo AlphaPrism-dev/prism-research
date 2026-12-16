@@ -166,7 +166,7 @@
     "uxcscn": {
       "title": "BIONZ X .uxc/.uxd UI containers, offset-table parser, and scene records",
       "doc": "docs/map/uxcscn.md",
-      "reviewed": "2026-12-07",
+      "reviewed": "2026-12-13",
       "evidence_span": "see record index"
     },
     "vcdcodec": {
@@ -4721,7 +4721,8 @@
         "MPR220",
         "MPR221",
         "MPR222",
-        "MPR223"
+        "MPR223",
+        "MPR224"
       ],
       "inactive_claims": [
         "MPR38",
@@ -32901,6 +32902,13 @@
         "area": "libmpr",
         "kind": "claim",
         "id": "MPR213",
+        "file": "2300001-libmpr-f02-non169-mp4-and-f05-cross-body-gates.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR224",
         "file": "2300001-libmpr-f02-non169-mp4-and-f05-cross-body-gates.md",
         "status": "verified-offline"
       }

@@ -109,6 +109,23 @@ def load_areas(sources_dir: Path = SOURCES_DIR) -> dict[str, dict]:
     return areas
 
 
+def _slug_matches_stem(slug: str, num: str, stem: str) -> bool:
+    """Match a ``:slug`` qualifier as contiguous dash-separated tokens after ``{num}-``."""
+    prefix = f"{num.lower()}-"
+    lower = stem.lower()
+    if not lower.startswith(prefix):
+        return False
+    rest_tokens = [tok for tok in lower[len(prefix):].split("-") if tok]
+    needle_tokens = [tok for tok in slug.lower().split("-") if tok]
+    if not needle_tokens or len(needle_tokens) > len(rest_tokens):
+        return False
+    span = len(needle_tokens)
+    return any(
+        rest_tokens[i : i + span] == needle_tokens
+        for i in range(len(rest_tokens) - span + 1)
+    )
+
+
 def _matching_evidence_paths(evidence_id: str, evidence_dir: Path = EVIDENCE_DIR) -> list[Path]:
     match = EVIDENCE_RE.match(evidence_id)
     if match is None:
@@ -116,8 +133,7 @@ def _matching_evidence_paths(evidence_id: str, evidence_dir: Path = EVIDENCE_DIR
     num, slug = match.group(1), match.group(2)
     paths = sorted(evidence_dir.glob(f"{num}-*.md"))
     if slug is not None:
-        needle = slug.lower()
-        paths = [p for p in paths if needle in p.stem.lower()]
+        paths = [p for p in paths if _slug_matches_stem(slug, num, p.stem)]
     return paths
 
 

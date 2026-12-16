@@ -12,7 +12,7 @@ points, and ViewSettingMenu layout bindings. Not covered: CmnViewSettingNode tre
 inside CautionConfig.so (separate menu-logic layer) or full Sugilite P3D/PPF GPU
 shader execution."""
 evidence_span = "see record index"
-reviewed = "2026-12-07"
+reviewed = "2026-12-13"
 records = [
   "E0511",
   "E0513",
@@ -31,7 +31,8 @@ records = [
   "E3500006",
   "E3500007",
   "E3500008",
- "E9905"]
+  "E9905",
+]
 deep_reviewed = [
   "E0511",
   "E0513",
@@ -43,6 +44,11 @@ deep_reviewed = [
   "E9573",
   "E9632:uxcscn",
   "E3500001",
+  "E3500002:uxcscn",
+  "E3500003",
+  "E3500004",
+  "E3500005",
+  "E9905",
 ]
 
 [[entity]]

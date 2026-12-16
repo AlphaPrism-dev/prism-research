@@ -26,7 +26,7 @@
       "state": "SPEC_READY",
       "evidence": [
         "E8530",
-        "E9903"
+        "E2400002"
       ]
     },
     {
@@ -37,7 +37,7 @@
       "state": "SPEC_READY",
       "evidence": [
         "E8530",
-        "E9903"
+        "E2400002"
       ]
     },
     {
@@ -48,7 +48,7 @@
       "state": "SPEC_READY",
       "evidence": [
         "E0795:O2B:entry",
-        "E9903"
+        "E2400002"
       ]
     },
     {
@@ -59,7 +59,7 @@
       "state": "SPEC_READY",
       "evidence": [
         "E8530",
-        "E9903"
+        "E2400002"
       ]
     },
     {
@@ -80,7 +80,7 @@
       "state": "SPEC_READY",
       "evidence": [
         "E8530",
-        "E9903"
+        "E2400002"
       ]
     },
     {
@@ -91,7 +91,7 @@
       "state": "SPEC_READY",
       "evidence": [
         "E8530",
-        "E9903"
+        "E2400002"
       ]
     },
     {
@@ -102,7 +102,7 @@
       "state": "SPEC_READY",
       "evidence": [
         "E8530",
-        "E9903"
+        "E2400002"
       ]
     },
     {
@@ -113,7 +113,7 @@
       "state": "SPEC_READY",
       "evidence": [
         "E0795:O2B:entry",
-        "E9903"
+        "E2400002"
       ]
     },
     {
@@ -124,7 +124,7 @@
       "state": "SPEC_READY",
       "evidence": [
         "E8530",
-        "E9903"
+        "E2400002"
       ]
     },
     {
@@ -135,7 +135,7 @@
       "state": "SPEC_READY",
       "evidence": [
         "E8530",
-        "E9903"
+        "E2400002"
       ]
     },
     {
@@ -146,7 +146,7 @@
       "state": "SPEC_READY",
       "evidence": [
         "E2749",
-        "E9903"
+        "E2400002"
       ]
     },
     {
@@ -157,7 +157,7 @@
       "state": "SPEC_READY",
       "evidence": [
         "E2749",
-        "E9903"
+        "E2400002"
       ]
     },
     {
@@ -168,7 +168,7 @@
       "state": "SPEC_READY",
       "evidence": [
         "E2749",
-        "E9903"
+        "E2400002"
       ]
     }
   ],

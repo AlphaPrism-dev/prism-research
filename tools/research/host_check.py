@@ -223,7 +223,6 @@ def collect(root=PROJECT_ROOT) -> dict:
             "qemu_build": path_state(config["qemu_build"], expect_dir=True),
             "emulators": path_state(config["emulators"], expect_dir=True),
         },
-        "qemu_doctor": qemu_doctor(config),
         "processes": processes,
         "ghidra_port_free": port_is_free(GHIDRA_TCP_PORT),
         "qemu_doctor": qemu_doctor(root, config=config),
