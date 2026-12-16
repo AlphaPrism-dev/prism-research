@@ -713,6 +713,8 @@ records = [
   "E6700035",
   # E6700036 (2026-12-16): Darwin generic FM3 MFS core ch0..7, the MFS3 I2C bus with its six devices, and the MFS2 wire stand-in (plan Z; emulators 304a34b, 097a57f, 23e5300, 7076141, a48b2cd); acceptance run z-accept2.
   "E6700036",
+  # E6700037 (2026-12-16): AP DW eDMA v0 model into CP DRAM over the PCIe MEM link (plan AA; emulators ce4719d, 509bef3, 404df8e); CP GPIOINT block and three plain pages (plan AB; 0b95848); PCIe MEM back-pressure and quantum rule (plan AC; 4001f3c, prism-research b5157fd71); runs aa-accept4, ab-accept, ac-accept.
+  "E6700037",
 ]
 
 [[entity]]
@@ -7931,6 +7933,41 @@ status = "open"
 text = "E6700036 [I static decode (facts Z7.2): a silent or inverted MFS2 line fails the reply parser, so the firmware retries and then resets the port; O the run stopped at the AP stop 0xFE05F124 and the CP stop 0xFE059C00 before this was observed; O no 0x08 transaction in the run, so the CCG service loop 0x19AC8 had not run]: the firmware's reaction to the absent MFS2 peer, and whether the CCG interrupt on P06 is serviced, are open (next stop, plan AA)."
 evidence = ["E6700036"]
 
+[[claim]]
+id = "C6700040"
+entities = ["qemu.a6700-pciedma"]
+status = "verified-offline"
+text = "E6700037 [O GPL pcidma.h PCIDMA_CH_MAX 8 and the loader's use of DMA_CTRL: 8 write and 8 read channels; O run aa-accept4 (build eb19c29c9201-fa09c884): the loader's 1,417,177-byte single-block transfer completes with its done bit, after the modelled time]: the DW eDMA v0 model (pciedma-dw) gives the loader its channel counts, done bit and bytes; I the register layout on silicon."
+evidence = ["E6700037"]
+
+[[claim]]
+id = "C6700041"
+entities = ["qemu.a6700-pcie-mem-link"]
+status = "verified-offline"
+text = "E6700037 [O run aa-accept4 (build eb19c29c9201-fa09c884): the AP source 0x4_040E_4000 and the CP applied range [0x04000000, 0x04159FD9) both have length 0x159FD9 and crc32 0x2431a626; the CRC lines were a one-off instrument (commit eb19c29, removed in 8bf012c)]: the 1.4 MB transfer lands byte-exact at CP DRAM 0x0400_0000 over the MEM link; I the offset rule CP PA = bus & 0xFFFFFFFF on the hardware side."
+evidence = ["E6700037"]
+
+[[claim]]
+id = "C6700042"
+entities = ["qemu.a6700-cp-pages"]
+status = "verified-offline"
+text = "E6700037 [O run ab-accept (build 0b958482f51d-1698c1b4): the CP applies all 481 Ld Config REG records of block 1 of Backup.bin, five of them GPIOINT stores at 0xF1030000 and six at the plain pages 0xF138E000, 0xF1393000 and 0xF1394000, and reaches step 18 Wait for KERNEL]: the CP 2nd loader passes step 13 with the gpioint block and the three pages; I the GPIOINT register map from GPL; [U] the page semantics."
+evidence = ["E6700037"]
+
+[[claim]]
+id = "C6700043"
+entities = ["qemu.a6700-pcie-mem-link"]
+status = "verified-offline"
+text = "E6700037 [O run ab-accept: pcie-mem-overflow at epoch 28367 with the quantum at 100 ms, 80,129 posted records flushed, cap 65,536 records; O run ac-accept (build 4001f3c4bf8e-9d149887): budget stop at AP 679.6 ms, five DW issues, no overflow]: the quantum rule that counts MEM traffic (b5157fd71) and the DW back-pressure (4001f3c) keep the posted-store queue below its cap in the run; I the back-pressure is a flow-control stall, as on silicon."
+evidence = ["E6700037"]
+
+[[claim]]
+id = "C6700044"
+entities = ["qemu.a6700-cp-machine"]
+status = "open"
+text = "E6700037 [O run ac-accept: the AP is in its loader at PC 0xFE05B15C; the CP has left its 2nd loader and runs the CP application (AArch32, PC 0x0060E760)]: the next stop, the AP loader at 0xFE05B15C with the CP application running, is not analysed [U]."
+evidence = ["E6700037"]
+
 # ---------------------------------------------------------------- record status layer
 # Owner decision 2026-12-14 (consolidation phase 2): the evidence records are immutable; their
 # status lives here (docs/map/README.md "Record status"; checked by knowledge_map check, rendered in
@@ -7956,7 +7993,7 @@ current = [
   "E9767-E9768", "E9770-E9772", "E9797", "E9804-E9805", "E9808:a6700", "E9813-E9816", "E9819-E9823",
   "E9836-E9840", "E9846:a6700", "E9848:a6700", "E9855:a6700", "E9861-E9868", "E9870:a6700", "E9872-E9873",
   "E9876-E9877", "E9880:a6700", "E9882-E9883", "E6700001-E6700019", "E6700020-E6700025", "E6700026-E6700029",
-  "E6700030-E6700034", "E6700035", "E6700036",
+  "E6700030-E6700034", "E6700035", "E6700036", "E6700037",
 ]
 historical = [
   "E9200-E9201", "E9205-E9207", "E9209-E9210", "E9213-E9216", "E9218-E9221", "E9223-E9227", "E9229", "E9233",

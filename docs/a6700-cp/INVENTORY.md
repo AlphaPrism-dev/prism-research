@@ -45,7 +45,7 @@ One row per hardware block, per side (AP, CP, Adam, aux MCU), with its **current
 | A22 | FUSB OTG | missing | not audited | [A22](models/A22-fusb-otg.md) |
 | A23 | PCIe pcie_i (RC) | model | not audited | [A23](models/A23-pcie-rc.md) |
 | A24 | PCIe pcie_m0/m1/c/n | missing | not audited | [A24](models/A24-pcie-m-c-n.md) |
-| A25 | PCIe eDMA channel 0 | model | not audited | [A25](models/A25-pcie-edma.md) |
+| A25 | PCIe eDMA channel 0 | model | partial | [A25](models/A25-pcie-edma.md) |
 | A26 | SPAcc crypto | missing | not audited | [A26](models/A26-spacc.md) |
 | A27 | FEC | missing | not audited | [A27](models/A27-fec.md) |
 | A28 | eSRAM | model | not audited | [A28](models/A28-esram.md) |
@@ -74,7 +74,7 @@ the boot ([R5](research/R5-ldec-and-missing-modules.md) section 1).
 | C4 | SCU, clock, pipeline, WDT, HS/Bonobo, misc pages | stub | not audited | [C4](models/C4-scu-clock-pipeline.md) |
 | C5 | PBL timer compare IRQ | model | not audited | [C5](models/C5-pbl-timer-irq.md) |
 | C6 | CP PCIe DMAC | model | not audited | [C6](models/C6-cp-pcie-dmac.md) |
-| C7 | CP PCIe endpoint | opt-in | not audited | [C7](models/C7-cp-pcie-endpoint.md) |
+| C7 | CP PCIe endpoint | opt-in | partial | [C7](models/C7-cp-pcie-endpoint.md) |
 | C8 | OctalSPI controller (to Adam) | model | not audited | [C8](models/C8-ospi-controller.md) |
 | C9 | AIF/AIC, CAMTDL, F348, RDCL, ZPD, VPH windows | stub | not audited | [C9](models/C9-aif-f348-vph-windows.md) |
 | C10 | CP link endpoint | model | not audited | [C10](models/C10-cp-link-endpoint.md) |
@@ -101,6 +101,7 @@ the boot ([R5](research/R5-ldec-and-missing-modules.md) section 1).
 | C31 | CP lens detect | model | not audited | [C31](models/C31-cp-lens-detect.md) |
 | C32 | CP SPI0 (PL022) slave and GPIO REQ/ACK | opt-in | not audited | [C32](models/C32-cp-spi0-slave.md) |
 | C33 | CP eFuse block and DDR controller/PHY after it | model | partial | [C33](models/C33-cp-efuse-ddr.md) |
+| C34 | CP FUSB GPIO-interrupt block (GPIOINT, 0xF1030000) | model | partial | [C34](models/C34-cp-gpioint.md) |
 
 ## 3. Adam (AI unit, booted by the CP over OSPI)
 
@@ -151,7 +152,7 @@ during the live dumps was mode dial A, ring on Photo, power on (archive section 
 | Side | model | stand-in | opt-in | stub | missing | rows |
 | --- | --- | --- | --- | --- | --- | --- |
 | AP (A1-A39) | 20 | 2 | 4 | 3 | 10 | 39 |
-| CP (C1-C33) | 20 | 0 | 5 | 4 | 4 | 33 |
+| CP (C1-C34) | 21 | 0 | 5 | 4 | 4 | 34 |
 | Adam (AD1-AD4) | 0 | 0 | 3 | 0 | 1 | 4 |
 | Aux (X1-X13) | 8 | 2 | 0 | 0 | 3 | 13 |
 | Memory (M1-M4) | 3 | 0 | 1 | 0 | 0 | 4 |

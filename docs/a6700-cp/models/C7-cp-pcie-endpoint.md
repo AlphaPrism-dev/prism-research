@@ -1,7 +1,7 @@
 # C7 CP PCIe endpoint
 
 Status: opt-in
-Audit: not audited
+Audit: partial
 
 Index: [INVENTORY.md](../INVENTORY.md), section 2. Row text moved here unchanged on 2026-12-15 (plan S); the index keeps one compact row.
 
@@ -20,12 +20,13 @@ Index: [INVENTORY.md](../INVENTORY.md), section 2. Row text moved here unchanged
 
 ## Sources audited
 
-- None (not audited).
+- E6700037: the inbound offset rule, from the aa-accept4 CRC proof (CP applied 0x0400_0000 for bus 0x8_0400_0000) and the AP MEM route (sony-a6700.c 14718, 18486-18501). The rule is in [L1](L1-ap-cp-pcie.md).
 
 ## Function coverage
 
 | Function | Evidence | Used by | Modelled | Label |
 | --- | --- | --- | --- | --- |
+| Inbound offset rule: an AP write to bus 0x8_ or 0xB_ lands at CP PA = bus & 0xFFFFFFFF (CP DRAM); no BAR or iATU translation is modelled | E6700037 (reviewer F1); aa-accept4 CRC | AP DMA data and mailbox stores (0x8_0400_0000, 0x8_0010_7F10..7F30) | partial | [I] hardware; [O] run: 0x8_0400_0000 landed at CP PA 0x0400_0000 |
 
 ## Code
 
@@ -33,8 +34,8 @@ Index: [INVENTORY.md](../INVENTORY.md), section 2. Row text moved here unchanged
 
 ## Open
 
-- BAR2 size (needs a BAR write); the inbound window for the AP's writes to the `0xB_` range is not modelled (F32-H13, E6700029)
+- BAR2 (64-bit) size needs a BAR write [U]; the inbound translation for the AP's writes, including the 0xB_ range, is not modelled (F32-H13, E6700013, E6700029). The offset rule above is a model convention [O]; the hardware behaviour is [I] (E6700037).
 
 ## Records
 
-- E9222, E6700013, E6700019, E6700029
+- E9222, E6700013, E6700019, E6700029, E6700037

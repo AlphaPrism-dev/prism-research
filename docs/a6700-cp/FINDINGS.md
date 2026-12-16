@@ -25,7 +25,7 @@ are generated; edit `summary.toml`, the frontier table or the map, not the block
 
 <!-- generated:a6700-update -->
 <!-- Rendered by `python -m tools.research.a6700_summaries --write` from the records and the map; edit the sources, not this block. -->
-**Update 2026-12-16 (E6700001-E6700036; map claims C6700001-C6700039; C6700002 retracted (superseded by C6700006)), current frontier:**
+**Update 2026-12-16 (E6700001-E6700037; map claims C6700001-C6700044; C6700002 retracted (superseded by C6700006)), current frontier:**
 
 - **F31 (open):** Live-view path. The first co-sim frame is reached (E6700001: 25 non-clear OSD draws after the single OSD post and GO). Open: what the AP waits for after the GO and who issues the GPE commands (F31-H38), and the CP late-dispatch polling driver (F31-H37). Facts: E9552, E9594, E9644, E9646, note:E9649, note:E9650, E9661, E9663, E9664, E9665, E9666, E9667, E9668, E9669, E9670, E9671, E9750, E9755, E9767, E9768, E9769, E9770, E9771, E9772, E9865, E9866, E9867, E9868, E9870, E9873, E9876. Hypotheses ([table](frontier/F31.toml), updated 2026-12-12):
   - Decided rows (statements in the table): implausible F31-H11; refuted F31-H2, F31-H3, F31-H9, F31-H10, F31-H29; supported F31-H1, F31-H4, F31-H5, F31-H6, F31-H8, F31-H12, F31-H13, F31-H14, F31-H15, F31-H16, F31-H17, F31-H18, F31-H19, F31-H20, F31-H21, F31-H22, F31-H23, F31-H24, F31-H26, F31-H27, F31-H30, F31-H32, F31-H34, F31-H35, F31-H36.
@@ -91,6 +91,7 @@ Records in this batch (titles from the records):
 - [E6700034](../evidence/6700034-a6700-rom-power-on-reaches-the-cp-second-loader-run-x-gates-cp-jump-and-open-blockers-frontier-f32.md) ILCE-6700 ROM power-on reaches the CP 2nd loader: run x-gates on build 5c310caf920a-83e6bc9f (plans Q, R, R2, T.1); the AP is in a 1 s udelay and the CP runs the pushed block; open blockers (frontier F32)
 - [E6700035](../evidence/6700035-a6700-cp-ddrc-and-ddr-phy-as-the-ap-command-model-dgu-restore-path-and-the-cp-ddrc-cmd-option-plan-w.md) ILCE-6700 CP DDRC and DDR PHY: the DGU restore path drives the same controller as the AP; the CP instance of the command model (cp-ddrc-cmd) and PHY +0x9F0 status (plan W)
 - [E6700036](../evidence/6700036-a6700-darwin-generic-mfs-core-i2c-bus-and-devices-and-mfs2-wire-plan-z.md) ILCE-6700 Darwin generic MFS core (ch0..7), the MFS3 I2C bus with its devices, and the MFS2 wire: decode, models and the acceptance run z-accept2 (plan Z)
+- [E6700037](../evidence/6700037-a6700-ap-dw-edma-cp-dram-write-cp-gpioint-and-pcie-mem-back-pressure-plans-aa-ab-ac.md) ILCE-6700 AP DW eDMA into CP DRAM over the PCIe MEM link, the CP gpioint block and PCIe back-pressure: runs aa-accept4, ab-accept and ac-accept (plans AA, AB, AC)
 <!-- /generated:a6700-update -->
 
 ## 2. Platform facts
@@ -156,6 +157,7 @@ Two read-only capture sessions, both owner-authorised; captures are git-ignored.
 | --- | --- | --- |
 | **Frame path, co-sim (F31, open)** | First co-sim frame: from rung `e9883c-e32000` the scanout tap shows 25 non-clear firmware draws on two OSD surfaces after the single OSD post `0xBA525A` and GO `0xB44A36`; the AP `sequence_display_setup::run()` completes on the mode-0 property-update path; `set_lcd_brightness` and `vdf_update_yuv` stay 0. Open: F31-H38 and F31-H37 (section 1). | [E6700001](../evidence/6700001-a6700-cp-first-cosim-frame-scanout-draws-follow-the-single-osd-post-and-go.md), [E9883](../evidence/9883-a6700-cp-video-output-units-0xf1246000-7000-poll-a-ready-bit-cp-vout-ready-lets-the-first-osd-post-and-go-run.md) |
 | **CP boot track** | Booting both chips the camera's way; separate from the frame path (the co-sim still preloads the CP). AP ROM boot with `darwin-link` stops in "Wake DDR" polling the DDR PHY `0xF105E400`/`0xF105F400`. The CP SPI push stops fail-closed at the eFuse block `0xF13B8000`. Raw boot0 boots through the Mira ROM [W] on both eMMC paths; the fastboot payload's DWC3 session gets no reply [U]. Both tracks stop before DDR [O]. | [E6700011](../evidence/6700011-a6700-ap-darwin-sio-link-and-darwin-m3-machine.md), [E6700003](../evidence/6700003-a6700-ap-cp-spi0-link-pl022-slave-rom-monitor-harness.md), [E6700010](../evidence/6700010-a6700-ap-rom-uart-boot-spacc-engine-and-emmc-boot-operation.md), [E6700006](../evidence/6700006-a6700-ap-cp-spi0-boot-path-darwin-and-sio-static-decode.md), [E6700007](../evidence/6700007-a6700-bodydata-updater-body-spicom-cp-spi-boot.md) |
+| **AP-to-CP data path (F32, plans AA to AC, E6700037)** | The AP DW eDMA moves the 1,417,177-byte Backup block to CP DRAM 0x0400_0000 over the PCIe MEM link, byte-exact (crc32 0x2431a626 at both ends, run aa-accept4) [O]. The CP applies all 481 `Ld Config REG` records, the GPIOINT block at 0xF1030000 included (`cp-gpioint`), and reaches "Wait for KERNEL" (run ab-accept) [O]. The posted-store overflow is gone with the MEM quantum rule and the DW back-pressure (run ac-accept, budget stop at AP 679.6 ms, no overflow, five DW transfers) [O]. Next stop: the AP loader at PC 0xFE05B15C, with the CP application running [O, not analysed]. | [E6700037](../evidence/6700037-a6700-ap-dw-edma-cp-dram-write-cp-gpioint-and-pcie-mem-back-pressure-plans-aa-ab-ac.md) |
 | M9 first content frame | AP-only lookahead probe: first non-clear OSD frame with stand-in replies ([E9444](../evidence/9444-a6700-m0-cycle11-gpe-draw-spc-first-non-clear-osd-frame.md), [E9445](../evidence/9445-a6700-m0-cycle12-decoded-blend-glyphs-presented-osd-buffer.md)). Co-sim resume path with keys: 1452 accepted draws with the probe token ([E9838](../evidence/9838-a6700-the-scanout-tap-measures-the-true-co-sim-draw-count-1452-accepted-draws-and-captures-the-pixel-content-the-passive-tap-jitters-epoch-counts-by-about-1.md)); 1177 accepted draws with `gpe-draw-spc` default-on ([E9846](../evidence/9846-a6700-the-gpe-draw-spc-default-on-promotion-moves-the-co-sim-draw-lever-without-the-token-1177-accepted-draws-and-1208-spc-draws.md)). Co-sim cold path with `cp-vout-ready`: the first frame above ([E6700001](../evidence/6700001-a6700-cp-first-cosim-frame-scanout-draws-follow-the-single-osd-post-and-go.md)). | as listed |
 | M7 snapshots | Done: AP-only rungs exact; co-sim pair snapshots identical to the cold run at epoch 6000. | [E9396](../evidence/9396-a6700-ap-savevm-loadvm-identity-snapshot-ladder-and-auto-start.md), [E9413](../evidence/9413-a6700-cosim-pair-snapshot-quiescent-lockstep-boundary-save-load-identical-to-epoch-6000.md) |
 | M6 parity | Started: the first real CP replies have byte values; the real CP values behind each stand-in are [U] until compared one by one. | [E9446](../evidence/9446-a6700-m6f-m6i-request-a-and-cmd-4-answered-by-the-real-cp-lif-needs-lens-data-area-and-blob-0x01250005.md) |
@@ -224,7 +226,7 @@ INVENTORY row or an open frontier row). All other records: the record index of
 [qemu-a6700.md](../map/qemu-a6700.md).
 
 <!-- generated:a6700-index -->
-153 records with status `current`:
+154 records with status `current`:
 
 E9202, E9208, E9211, E9212, E9228, E9231, E9239, E9245, E9247, E9283, E9311, E9344, E9349, E9351, E9358, E9359,
 E9362, E9364, E9365, E9393, E9395, E9396, E9397, E9398, E9399, E9406, E9409, E9410, E9411, E9412, E9413, E9417,
@@ -235,5 +237,5 @@ E9797, E9804, E9805, E9808, E9813, E9814, E9815, E9816, E9819, E9820, E9821, E98
 E9839, E9840, E9846, E9848, E9855, E9861, E9862, E9863, E9864, E9865, E9866, E9867, E9868, E9870, E9872, E9873,
 E9876, E9877, E9880, E9882, E9883, E6700001, E6700002, E6700003, E6700004, E6700005, E6700006, E6700007, E6700008, E6700009, E6700010, E6700011,
 E6700012, E6700013, E6700014, E6700015, E6700016, E6700017, E6700018, E6700019, E6700020, E6700021, E6700022, E6700023, E6700024, E6700025, E6700026, E6700027,
-E6700028, E6700029, E6700030, E6700031, E6700032, E6700033, E6700034, E6700035, E6700036.
+E6700028, E6700029, E6700030, E6700031, E6700032, E6700033, E6700034, E6700035, E6700036, E6700037.
 <!-- /generated:a6700-index -->
