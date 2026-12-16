@@ -2428,6 +2428,20 @@ seconds (default 1800), `--set {ap,cp,dw}:OPT=VAL` one machine option (repeatabl
 AP and CP then start at Darwin's nominal gate boundary. The start line ends with `order=darwin->ap+cp`, and
 `summary.json` `power_on.order` repeats it.
 
+Boundary channel and run speed (E6700043): `--boundary-channel ctl` (default) drives the lockstep over each machine's
+`timebase-ctl` channel (emulators `hw/arm/a6700-tbctl.h`): the launcher listens on `<run>/ctl.sock`, sets
+`timebase-ctl=connect:<run>/ctl.sock` on every machine over QMP while they are paused, and then sends the boundary
+sample, the epoch/vclock/state read, `spi0-apply`, the quantum set and `cont` on that socket; each request runs the
+function the QMP command runs, so the guest sees the same sequence. QMP keeps setup, the stop collection and `quit`.
+`--boundary-channel qmp` is the `=off` control (everything over QMP); a binary without the property falls back to QMP
+and says so, any other channel failure refuses the run. The stderr line `a6700 power-on: boundary channel ctl|qmp` and
+`summary.json` `boundary_channel` (`mode`, `socket` or `reason`) record it. Receipts: `sp-q45` (qmp) and `sp-c45` (ctl)
+are identical in every deterministic field, log and dump; the 0.46 s ROM power-on takes about 25 s instead of 255 s.
+The AP's `-d unimp` log keeps the first 64 `pl330-reg: exec` lines per (pc, opcode) and ends with
+`a6700-log: summary site=pl330-exec total=N shown=M suppressed=K` in `ap.log`; `--set ap:log-level=full` writes every
+exec line (a full run then writes about 8.5 M lines and 320 MB again). A power-on cannot resume from a checkpoint yet:
+the ROM path's migration blockers and the gaps are listed in E6700043 section 5.
+
 Window trace (plan PO.0, opt-in; off unless given, and the argv is then unchanged): `--window-trace ARGS` loads the
 log-only `libwindow_trace` plugin on all three machines with the plugin arguments ARGS (`-plugin <lib>,ARGS` appended to
 each argv); `--window-trace-{ap,cp,dw} ARGS` gives one machine its own ARGS and replaces `--window-trace` for it; the

@@ -725,6 +725,8 @@ records = [
   "E6700041",
   # E6700042 (2026-12-16): Adam as a real processor, phase 1: CS1 OSPI slave, two cortex-a7 cores in an own cluster, boot release on the CP boot request, catch-all; cp-dma330 default on (plan AI; emulators fa6c866; BUILD_ID fa6c866e1e38-62766aff); acceptance pending
   "E6700042",
+  # E6700043 (2026-12-16): power-on run speed: timebase-ctl boundary channel (emulators 253717e, prism-research b08109cc4) and the DMA330 exec-line limit (emulators 329b7e7); 0.46 s ROM power-on 255 s -> 25 s, runs identical (sp-q45/sp-c45, sp-b1/sp-n5); checkpoint-resume evaluated, not implementable under the ROM-path snapshot guards
+  "E6700043",
 ]
 
 [[entity]]
@@ -8004,6 +8006,7 @@ current = [
   "E9836-E9840", "E9846:a6700", "E9848:a6700", "E9855:a6700", "E9861-E9868", "E9870:a6700", "E9872-E9873",
   "E9876-E9877", "E9880:a6700", "E9882-E9883", "E6700001-E6700019", "E6700020-E6700025", "E6700026-E6700029",
   "E6700030-E6700034", "E6700035", "E6700036", "E6700037", "E6700038", "E6700039", "E6700040", "E6700041", "E6700042",
+  "E6700043",
 ]
 historical = [
   "E9200-E9201", "E9205-E9207", "E9209-E9210", "E9213-E9216", "E9218-E9221", "E9223-E9227", "E9229", "E9233",
