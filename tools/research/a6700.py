@@ -526,10 +526,24 @@ def link_kinds_crossed(previous: dict, current: dict) -> tuple[bool, bool]:
     return spi0, sio
 
 
+#: Plan AM: the PCIe MEM counters of each end that carry traffic: the forward pair (wr_tx, wr_rx, rd) and the reverse
+#: pair (rev_wr_tx, rev_wr_rx, rev_rd); the doorbell pulses (ids 3..6) are counted with the stores in wr_*/rev_wr_*.
+MEM_PAIR_KEYS = ("wr_tx", "wr_rx", "rd", "rev_wr_tx", "rev_wr_rx", "rev_rd")
+
+
+def mem_counts(boundary: dict) -> dict | None:
+    """Plan AM: the MEM traffic counters of one boundary as {"ap.wr_tx": n, "cp.wr_rx": n, ...} (both ends, both pairs),
+    None when neither end reports pcie_mem (a binary without PCIe MEM counters)."""
+    if boundary["ap"] is None and boundary["cp"] is None:
+        return None
+    return {f"{end}.{key}": int(value) for end in ("ap", "cp") for key, value in (boundary[end] or {}).items()
+            if key in MEM_PAIR_KEYS}
+
+
 def mem_crossed(previous: dict, current: dict | None) -> bool:
-    """Plan AC.2: the AP's PCIe MEM counters (pcie_mem wr_tx, rd) moved since the previous boundary; False when the
-    binary has no PCIe MEM counters (current None)."""
-    return current is not None and any(previous[key] != current[key] for key in ("wr_tx", "rd"))
+    """Plan AC.2 / AM: a PCIe MEM counter moved since the previous boundary (any key of current, a mem_counts dict:
+    the forward and the reverse pair of both ends); False when the binary has no PCIe MEM counters (current None)."""
+    return current is not None and any(previous.get(key, 0) != value for key, value in current.items())
 
 
 def spi0_drain_counts(text: str) -> dict | None:
@@ -715,16 +729,17 @@ def sio_stop_line(text: str) -> str | None:
 #: Plan Q.3.2 / Q.4: the AP's PCIe MEM fail-stops. The emulator's exact text is not fixed in plan Q; the stop lines
 #: start with "pcie-mem:" and name TIMEOUT (pcie-mem-timeout) or UNSTAGGERED (pcie-mem-unstaggered). Other "pcie-mem:"
 #: lines (non-fatal completions, logs) carry neither token and are not stops.
-# The emulator prints "a6700-spi0 (<side>): pcie-mem-timeout|pcie-mem-unstaggered: <what>; the VM is stopped"
+# The emulator prints "a6700-spi0 (<side>): pcie-mem-<reason>: <what>; the VM is stopped"
 # (hw/misc/a6700-spi0.c spi0_mem_stop); the CP prints the unstaggered stop for a posted store, the AP the others.
-PCIE_MEM_STOP_RE = re.compile(r"^a6700-spi0 \([^)]*\): (pcie-mem-timeout|pcie-mem-unstaggered): .*$", re.MULTILINE)
-PCIE_MEM_REASON = {"pcie-mem-timeout": "pcie-mem-timeout", "pcie-mem-unstaggered": "pcie-mem-unstaggered"}
+#: The named PCIe MEM fail-stops of the SPI0 endpoint (a6700-spi0.c spi0_mem_stop): the forward ones (timeout,
+#: unstaggered) and, plan AM, the reverse ones (reverse, reverse-address, line, ...), each a named stop of the VM.
+PCIE_MEM_STOP_RE = re.compile(r"^a6700-spi0 \([^)]*\): (pcie-mem-[a-z-]+): .*$", re.MULTILINE)
 
 
 def pcie_mem_stop(text: str) -> tuple[str, str] | None:
     """The first PCIe MEM fail-stop line of an AP log as (stop reason, line), or None."""
     match = PCIE_MEM_STOP_RE.search(text)
-    return (PCIE_MEM_REASON[match.group(1)], match.group(0)) if match else None
+    return (match.group(1), match.group(0)) if match else None
 
 
 def pcie_counters(obj) -> dict | None:
@@ -749,9 +764,23 @@ def stagger_due(boundary: dict) -> bool:
     return boundary["prsnt"] == 1 and boundary["ap"] is not None and boundary["cp"] is not None
 
 
+def pcie_counters_complete(boundary: dict) -> bool:
+    """Plan AM: both ends report the forward and the reverse pair (a binary before plan AM lacks the reverse keys)."""
+    ap, cp = boundary["ap"], boundary["cp"]
+    return ap is not None and cp is not None and all(key in ap for key in ("wr_tx", "rev_wr_rx")) and \
+        all(key in cp for key in ("wr_rx", "rev_wr_tx"))
+
+
 def pcie_drained(boundary: dict) -> bool:
-    """Plan Q.4.1 (b) predicate: every posted write the AP sent has arrived at the CP (AP wr_tx == CP wr_rx)."""
-    return boundary["ap"]["wr_tx"] == boundary["cp"]["wr_rx"]
+    """Plan Q.4.1 (b) / AM predicate: every posted write and doorbell pulse the AP sent has arrived at the CP (AP wr_tx ==
+    CP wr_rx), and every reverse one the CP sent has arrived at the AP (CP rev_wr_tx == AP rev_wr_rx)."""
+    return boundary["ap"]["wr_tx"] == boundary["cp"]["wr_rx"] and \
+        boundary["cp"]["rev_wr_tx"] == boundary["ap"]["rev_wr_rx"]
+
+
+def reverse_applied(boundary: dict) -> bool:
+    """Plan AM: the AP has applied every reverse record that arrived (none pending; the apply runs at its boundary)."""
+    return boundary["ap"]["rev_pending"] == 0 and boundary["cp"]["rev_wr_tx"] == boundary["ap"]["rev_wr_rx"]
 
 
 def drain_pcie(clients: dict, budget_s: float = DRAIN_HOST_S) -> dict:
@@ -764,7 +793,7 @@ def drain_pcie(clients: dict, budget_s: float = DRAIN_HOST_S) -> dict:
         samples = read_boundaries(clients, ("ap", "cp"))
         boundary = pcie_boundary(samples["ap"], samples["cp"])
         polls += 1
-        if not (boundary["ap"] and boundary["cp"] and "wr_tx" in boundary["ap"] and "wr_rx" in boundary["cp"]):
+        if not pcie_counters_complete(boundary):
             raise TimebaseError("pcie_mem counters missing during the staggered drain")
         elapsed = time.monotonic() - start
         counts = {"ap": boundary["ap"], "cp": boundary["cp"]}
@@ -773,6 +802,31 @@ def drain_pcie(clients: dict, budget_s: float = DRAIN_HOST_S) -> dict:
         if elapsed >= budget_s:
             return {"polls": polls, "host_s": elapsed, "timed_out": True, "counts": counts}
         time.sleep(DRAIN_POLL_S)
+
+
+def drain_rev(clients: dict, budget_s: float = DRAIN_HOST_S) -> dict:
+    """Plan AM at one staggered boundary, after the CP's epoch with the AP paused: the CP's reverse posted writes and
+    doorbell pulses are received by the AP's chardev handler; once they all have arrived, spi0-apply on the AP applies
+    them at its boundary, in stamp order (the start of the AP's next epoch). Returns {"polls", "host_s", "timed_out",
+    "counts"}; timed_out once budget_s of host time has passed (link-drain-timeout)."""
+    start = time.monotonic()
+    polls = 0
+    while True:
+        samples = read_boundaries(clients, ("ap", "cp"))
+        boundary = pcie_boundary(samples["ap"], samples["cp"])
+        polls += 1
+        if not pcie_counters_complete(boundary):
+            raise TimebaseError("pcie_mem counters missing during the reverse drain")
+        elapsed = time.monotonic() - start
+        counts = {"ap": boundary["ap"], "cp": boundary["cp"]}
+        if reverse_applied(boundary):
+            return {"polls": polls, "host_s": elapsed, "timed_out": False, "counts": counts}
+        if elapsed >= budget_s:
+            return {"polls": polls, "host_s": elapsed, "timed_out": True, "counts": counts}
+        if boundary["cp"]["rev_wr_tx"] == boundary["ap"]["rev_wr_rx"]:
+            clients["ap"].command("qom-set", {"path": "/machine", "property": "spi0-apply", "value": True})
+        else:
+            time.sleep(DRAIN_POLL_S)
 
 
 # ---- binary and inputs -----------------------------------------------------------------------------
@@ -996,7 +1050,8 @@ def ap_epoch(clients: dict, procs: dict, gate: dict, result: dict, *, cp_paralle
 def staggered_tail(clients: dict, procs: dict, last_epoch: int, result: dict) -> bool:
     """Plan Q.4.1 (b)-(c) at the boundary of a staggered epoch, after ap_epoch brought the AP and Darwin there: drain the
     AP's posted writes at the CP while the CP is paused; then cont the CP and wait for it. Returns False when the drain
-    timed out (result then holds link-drain-timeout)."""
+    timed out (result then holds link-drain-timeout). Plan AM: after the CP's epoch, the AP applies the CP's reverse posted
+    writes and pulses at its next boundary (drain_rev)."""
     drained = drain_pcie(clients)
     result["pcie_drain_host_s_max"] = max(result["pcie_drain_host_s_max"], drained["host_s"])
     if drained["timed_out"]:
@@ -1006,6 +1061,14 @@ def staggered_tail(clients: dict, procs: dict, last_epoch: int, result: dict) ->
         return False
     clients["cp"].send_requests([("cont", None)], expect_reply=False)
     wait_stop(clients["cp"], procs["cp"], "cp", time.monotonic() + STALL_S)
+    # Plan AM: the CP's epoch posted reverse writes and pulses; the AP (paused) applies them at its next boundary.
+    reverse = drain_rev(clients)
+    result["pcie_drain_host_s_max"] = max(result["pcie_drain_host_s_max"], reverse["host_s"])
+    if reverse["timed_out"]:
+        result["reason"] = "link-drain-timeout"
+        result["detail"] = (f"CP reverse posted writes not applied at the AP within {DRAIN_HOST_S:.0f} s host time after "
+                            f"the CP epoch of boundary {last_epoch}: counts {reverse['counts']}")
+        return False
     return True
 
 
@@ -1044,7 +1107,7 @@ def lockstep(clients: dict, procs: dict, budget_ns: int, end_wall: float, flags:
               "sio_policy": None, "sio_cuts": 0, "sio_drain_host_s_max": 0.0, "sio_counters": {}}
     quantum = QUANTUM_NS
     last_sio_ns = None
-    last_mem = {"wr_tx": 0, "rd": 0}  # plan AC.2: the AP's PCIe MEM counters start at zero with the process
+    last_mem = {}  # plan AC.2 / AM: the PCIe MEM counters start at zero with the processes (missing keys read 0)
     last_epoch = 0
     last_counts = {n: dict(ZERO_COUNTS) for n in names}  # the counters start at zero with the processes
     try:
@@ -1161,8 +1224,9 @@ def lockstep(clients: dict, procs: dict, budget_ns: int, end_wall: float, flags:
                     if sio_moved:
                         last_sio_ns = vclocks["ap"]
                     sio_recent = last_sio_ns is not None and vclocks["ap"] - last_sio_ns <= SIO_RECENT_NS
-                    mem_moved = mem_crossed(last_mem, pcie["ap"])                # plan AC.2
-                    last_mem = pcie["ap"] or last_mem
+                    mem_now = mem_counts(pcie)                                   # plan AC.2 / AM: both ends, both pairs
+                    mem_moved = mem_crossed(last_mem, mem_now)
+                    last_mem = mem_now or last_mem
                     if result["sio_policy"] == "boundary-apply":      # plan U.2.2
                         nxt = sio_quantum_ns(quantum, spi0_moved, sio_recent, Q_MAX_NS, mem_moved)
                     elif result["spi0_policy"] == "boundary-apply":

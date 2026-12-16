@@ -611,6 +611,10 @@ class DriftGuardTest(unittest.TestCase):
         self.assertTrue(a6700.mem_crossed(quiet, {"wr_tx": 4, "rd": 3}))
         self.assertFalse(a6700.mem_crossed(quiet, dict(quiet)))
         self.assertFalse(a6700.mem_crossed(quiet, None))
+        # plan AM: a reverse store or a doorbell pulse of the CP crosses the link too (the quantum drops to the floor)
+        both = {"ap.wr_tx": 4, "ap.rd": 2, "cp.wr_rx": 4, "cp.rev_wr_tx": 0}
+        self.assertTrue(a6700.mem_crossed(both, {**both, "cp.rev_wr_tx": 1}))
+        self.assertFalse(a6700.mem_crossed(both, dict(both)))
         self.assertEqual(a6700.spi0_quantum_ns(self.HI, False, False, self.LO, self.HI, True), self.LO)
         self.assertEqual(a6700.sio_quantum_ns(self.HI, False, False, self.HI, True), a6700.Q_SIO_NS)
 
@@ -757,13 +761,21 @@ def _boundary_json(**extra) -> str:
     return json.dumps({"status": "paused", **extra})
 
 
+#: plan AM: the PCIe MEM counters of each end as the boundary JSON reports them (both pairs, every key on both ends)
+_AP_PCIE = {"wr_tx": 0, "wr_rx": 0, "wr_applied": 0, "wr_pending": 0, "rd": 0,
+            "rev_wr_tx": 0, "rev_wr_rx": 0, "rev_applied": 0, "rev_pending": 0, "rev_rd": 0}
+_CP_PCIE = {"wr_tx": 0, "wr_rx": 0, "wr_applied": 0, "wr_pending": 0, "rd": 0,
+            "rev_wr_tx": 0, "rev_wr_rx": 0, "rev_applied": 0, "rev_pending": 0, "rev_rd": 0}
+
+
 class PcieMemHelpersTest(unittest.TestCase):
     """Plan Q.4 pure helpers: the boundary's PRSNT level and MEM counters, the switch, the drain predicate, stop lines."""
 
     @staticmethod
     def _boundary(tx, rx, prsnt=0):
-        return {"prsnt": prsnt, "ap": {"wr_tx": tx, "rd": 0},
-                "cp": {"wr_rx": rx, "wr_applied": 0, "wr_pending": 0, "rd": 0}, "mem_window": True}
+        return {"prsnt": prsnt, "ap": {"wr_tx": tx, "rd": 0, "rev_wr_rx": 0, "rev_pending": 0, "rev_rd": 0},
+                "cp": {"wr_rx": rx, "wr_applied": 0, "wr_pending": 0, "rd": 0, "rev_wr_tx": 0, "rev_rd": 0},
+                "mem_window": True}
 
     def test_boundary_reads_prsnt_and_the_counters_of_both_ends_or_none(self):
         ap = _boundary_json(mem_window=True, pcie_mem={"wr_tx": 4, "rd": 1})
@@ -784,6 +796,35 @@ class PcieMemHelpersTest(unittest.TestCase):
     def test_drained_means_every_posted_write_has_arrived(self):
         self.assertTrue(a6700.pcie_drained(self._boundary(2, 2)))
         self.assertFalse(a6700.pcie_drained(self._boundary(2, 1)))   # one write still on the link
+        # plan AM: a reverse store or pulse the CP sent is part of the drain too
+        reverse = self._boundary(2, 2)
+        reverse["cp"]["rev_wr_tx"] = 1
+        self.assertFalse(a6700.pcie_drained(reverse))
+        reverse["ap"]["rev_wr_rx"] = 1
+        self.assertTrue(a6700.pcie_drained(reverse))
+
+    def test_reverse_applied_means_nothing_pending_at_the_ap(self):
+        boundary = self._boundary(0, 0)
+        boundary["cp"]["rev_wr_tx"], boundary["ap"]["rev_wr_rx"], boundary["ap"]["rev_pending"] = 2, 2, 2
+        self.assertFalse(a6700.reverse_applied(boundary))
+        boundary["ap"]["rev_pending"] = 0
+        self.assertTrue(a6700.reverse_applied(boundary))
+        boundary["ap"]["rev_wr_rx"] = 1                               # one CP record has not arrived yet
+        self.assertFalse(a6700.reverse_applied(boundary))
+
+    def test_mem_counts_flatten_both_ends_and_both_pairs(self):
+        boundary = a6700.pcie_boundary(
+            _boundary_json(pcie_mem={"wr_tx": 3, "wr_rx": 0, "rd": 1, "rev_wr_tx": 0, "rev_wr_rx": 2, "rev_rd": 0,
+                                     "wr_applied": 0, "wr_pending": 0, "rev_applied": 1, "rev_pending": 0}),
+            _boundary_json(prsnt=1, pcie_mem={"wr_tx": 0, "wr_rx": 3, "rd": 0, "rev_wr_tx": 2, "rev_wr_rx": 0,
+                                              "rev_rd": 1, "wr_applied": 3, "wr_pending": 0, "rev_applied": 0,
+                                              "rev_pending": 0}))
+        counts = a6700.mem_counts(boundary)
+        self.assertEqual(counts["ap.wr_tx"], 3)
+        self.assertEqual(counts["cp.rev_wr_tx"], 2)
+        self.assertEqual(counts["ap.rev_wr_rx"], 2)
+        self.assertNotIn("ap.rev_applied", counts)                     # applied and pending are not traffic
+        self.assertIsNone(a6700.mem_counts({"ap": None, "cp": None}))
 
     def test_stop_lines_name_the_two_fail_stops_and_nothing_else(self):
         timeout = ("a6700-spi0 (AP master): pcie-mem-timeout: the CP did not answer a load within 10 s "
@@ -791,7 +832,10 @@ class PcieMemHelpersTest(unittest.TestCase):
         unstaggered = ("a6700-spi0 (CP slave): pcie-mem-unstaggered: posted store arrived while the CP runs "
                        "(plan Q.4); the VM is stopped")
         completion = "pcie-mem: MEM load at 0xb0fe0a000 to a CP MMIO address: completion UR (all ones), logged"
+        reverse = ("a6700-spi0 (AP master): pcie-mem-reverse-address: store of 4 byte(s) at 0x100000000 from CP pc "
+                   "0x1234: bus high word is not 0x8; the VM is stopped")
         self.assertEqual(a6700.pcie_mem_stop(timeout), ("pcie-mem-timeout", timeout))
+        self.assertEqual(a6700.pcie_mem_stop(reverse), ("pcie-mem-reverse-address", reverse))   # plan AM: named reverse stop
         self.assertEqual(a6700.pcie_mem_stop("boot\n" + unstaggered + "\n"), ("pcie-mem-unstaggered", unstaggered))
         self.assertIsNone(a6700.pcie_mem_stop(completion + "\n"))
         self.assertIsNone(a6700.pcie_mem_stop("a6700-sio: SIO-TIMEOUT: Darwin did not answer XFER #4\n"))
@@ -816,6 +860,7 @@ class _Member:
         self.peer = None
         self.writes, self.writes_from = 0, 0
         self.in_flight, self.stuck = 0, False
+        self.rev_in_flight, self.rev_stuck = 0, False      # plan AM: the CP's reverse writes on the link (to the AP)
         self.cont_with_writes_in_flight = []
         self.quantum = a6700.QUANTUM_NS
         self._epoch, self._vclock, self._stops, self._running = 0, 0, 0, False
@@ -895,6 +940,10 @@ class _Member:
         if name == "qom-set" and args["property"] == "sio-vclock-offset-ns":
             self.offset = args["value"]
             return {}
+        if name == "qom-set" and args["property"] == "spi0-apply":      # plan AM: the AP applies at its boundary
+            self.pcie["rev_applied"] += self.pcie["rev_pending"]
+            self.pcie["rev_pending"] = 0
+            return {}
         if name == "qom-set" and args["property"] == "timebase-quantum-ns":
             if self.fixed_quantum:                   # the cut tests keep the epoch length and record the request
                 self.requested_quantum = args["value"]
@@ -920,6 +969,10 @@ class _Member:
         if self.name == "cp" and self.in_flight and not self.stuck:
             self.in_flight -= 1
             self.pcie["wr_rx"] += 1
+        if self.name == "ap" and self.rev_in_flight and not self.rev_stuck:     # plan AM: one reverse write arrives
+            self.rev_in_flight -= 1
+            self.pcie["rev_wr_rx"] += 1
+            self.pcie["rev_pending"] += 1
         sample = {"status": self.status(), "vclock_ns": self._vclock, "icount": 0, "link": None,
                   "spi0": {"tx": 0, "rx": 0, "queued": 0, "pending": 0},
                   "sio": self._sio_sample()}
@@ -934,14 +987,46 @@ class _Member:
         return json.dumps(sample)
 
 
+class ReverseDrainTest(unittest.TestCase):
+    """Plan AM: the AP applies the CP's reverse records at its boundary; drain_rev polls until they have all arrived and
+    issues spi0-apply on the AP (fake ends, no QEMU)."""
+
+    @staticmethod
+    def _ends(rev_writes=0, stuck=False):
+        trace = []
+        ap = _Member("ap", trace, pcie=dict(_AP_PCIE))
+        cp = _Member("cp", trace, pcie=dict(_CP_PCIE))
+        cp.pcie["rev_wr_tx"] = rev_writes          # the CP sent them in its epoch; the AP's chardev receives them
+        ap.rev_in_flight, ap.rev_stuck = rev_writes, stuck
+        return {"ap": ap, "cp": cp}
+
+    def test_the_drain_applies_every_reverse_record_at_the_ap_boundary(self):
+        clients = self._ends(rev_writes=2)
+        drained = a6700.drain_rev(clients, budget_s=5)
+        self.assertFalse(drained["timed_out"])
+        self.assertEqual(drained["counts"]["ap"]["rev_wr_rx"], 2)
+        self.assertEqual(drained["counts"]["ap"]["rev_pending"], 0)
+        self.assertEqual(drained["counts"]["ap"]["rev_applied"], 2)
+
+    def test_nothing_to_apply_returns_at_once(self):
+        drained = a6700.drain_rev(self._ends(rev_writes=0), budget_s=5)
+        self.assertFalse(drained["timed_out"])
+        self.assertEqual(drained["polls"], 1)
+
+    def test_reverse_records_that_never_arrive_are_a_drain_timeout(self):
+        drained = a6700.drain_rev(self._ends(rev_writes=1, stuck=True), budget_s=0.02)
+        self.assertTrue(drained["timed_out"])
+        self.assertEqual(drained["counts"]["ap"]["rev_wr_rx"], 0)
+
+
 class PcieDrainTest(unittest.TestCase):
     """Plan Q.4.1 (b): the drain polls the AP's and the CP's MEM counters while the CP is paused (fake ends)."""
 
     @staticmethod
     def _ends(in_flight=0, stuck=False, cp_counters=True):
         trace = []
-        ap = _Member("ap", trace, pcie={"wr_tx": in_flight, "rd": 0})
-        cp = _Member("cp", trace, pcie={"wr_rx": 0, "wr_applied": 0, "wr_pending": 0, "rd": 0} if cp_counters else None)
+        ap = _Member("ap", trace, pcie={**_AP_PCIE, "wr_tx": in_flight})
+        cp = _Member("cp", trace, pcie=dict(_CP_PCIE) if cp_counters else None)
         cp.in_flight, cp.stuck = in_flight, stuck
         return {"ap": ap, "cp": cp}
 
@@ -971,8 +1056,8 @@ class StaggeredLockstepTest(unittest.TestCase):
 
     def _lockstep(self, *, prsnt_from=None, pcie=True, budget_ns=20_000_000, ap_log=""):
         trace = []
-        cp_pcie = {"wr_rx": 0, "wr_applied": 0, "wr_pending": 0, "rd": 0} if pcie else None
-        ap_pcie = {"wr_tx": 0, "rd": 0} if pcie else None
+        cp_pcie = dict(_CP_PCIE) if pcie else None
+        ap_pcie = dict(_AP_PCIE) if pcie else None
         dw = _Member("dw", trace, power_gate=True)
         cp = _Member("cp", trace, pcie=cp_pcie, prsnt_from=prsnt_from)
         ap = _Member("ap", trace, pcie=ap_pcie, mem_window=True if pcie else None)
