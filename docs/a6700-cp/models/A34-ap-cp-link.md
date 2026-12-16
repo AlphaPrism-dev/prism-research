@@ -17,6 +17,13 @@ Index: [INVENTORY.md](../INVENTORY.md), section 1. Row text moved here unchanged
 - Status (as recorded): **model** + **stand-in**: link endpoint, bells (one CP bell = one P17.4 edge), latch, pulses, Icdt DMA, CP pull service
 - Options (`=off` controls; opt-in; names checked against a6700_options.json): `cp-stub`, `cp-link-bell`, `cp-link-bell-latch`, `cp-link-bell-pulse`, `cp-link-bell-ch1-pin`, `cp-link-bell-line`, `cp-link-icdt-dma`, `cp-link-serve-pull`, `cp-link-serve-pull-split`; `cp-link=<chardev>` [runner]; `cp-link-snap` [harness]
 
+## Plan AM status (E6700048)
+
+- Power-on path: **partial**. The AP-CP link (the `spi0` chardev, HELLO v4) carries forward and reverse MEM and doorbell lines 3..6 under the existing `pcie-mem-link` (default on; no new option). The CP DMAC and the AP GPL slot route onto it.
+- Acceptance run am-b3 (build `9b4a3ed205a2-e1f7ec36`): the CP fills the AP ring (61 messages), the AP consumes 8 and stops; no `First Event From Front`.
+- Known differences [A]: reverse stores and pulses apply at the AP's next boundary; CP loads are answered by the paused AP (both within one quantum); the doorbell wire and 0-1-0 pulse stage (E9864 H7).
+- Open [U]: why the AP consumer stops after 8 messages; BAR2 sizing and MSI config (plan AM hand-off c, not done); the CP outbound translation beyond the ring pages.
+
 ## Sources audited
 
 - None (not audited).
@@ -36,4 +43,4 @@ Index: [INVENTORY.md](../INVENTORY.md), section 1. Row text moved here unchanged
 
 ## Records
 
-- E9412, E9413, E9424, E9580, E9864, E6700027
+- E9412, E9413, E9424, E9580, E9864, E6700027, E6700048
