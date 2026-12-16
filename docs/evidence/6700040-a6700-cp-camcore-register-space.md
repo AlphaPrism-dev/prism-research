@@ -52,10 +52,12 @@ Labels: [O] observed in a log, a run summary, bytes or decoded code (source give
 - Build `a6700-build` at emulators `397df2c`: rc 0, `BUILD_ID=397df2c32401-2155aeae`, binary under `artifacts/toolchains/qemu-a6700-build/bins/397df2c32401-2155aeae/`. The one compiler warning is in unchanged code (`sony-a6700-cp.c` line 9469, the `CP_DMAC_PEER_SIZE` format, also present at `bd27eb5`); none in the added lines.
 - prism-research unit tests: `tests.test_a6700_default_on` (`cp-camcore` added to `CP_HW_ON_FILE_SCOPE`) and `tests.test_a6700_power_on`: 108 tests run, OK. `tests.test_a6700_model_inventory`: 8 of 9 pass; the one failure is in `docs/a6700-cp/models/A6-i2c-designware.md` (a table cell with a `|` inside backticks; the file is not touched by this round, and it is not in the C35 change).
 
-## 8 Acceptance [pending]
+## 8 Acceptance run ag-accept (2026-12-16) [O]
 
-- One power-on run, 5 s guest budget, max-wall 900 s, not started. Pass: the CP passes CamCore construction (no UNMAPPED stop for 0xF3xxxxxx, no wedge at 0x262EA8; CP PCs at the stop outside `FUN_00262E34`). Record the next stop or wait (CP PC, cp.log tail) and the AP klog against `ae-accept` (no new errors). Wall check: at most 850 s for the 5 s guest, as E6700039 §2.
-- No `cp-camcore=off` control run is started: its head is the known `F3410158 pc 0x76CA86` of `af-det3`/`af-det4` (E6700039 §6). The `=off` path is verified by the inert log line and by unit tests only.
+- Run `artifacts/a6700-runs/ag-accept`, build 397df2c32401-2155aeae (cp-camcore on, parallel-time on), budget 5 s.
+- The CP passes CamCore construction: no UNMAPPED stop in the 0xF34/0xF35/0xF38/0xF39/0xF3C ranges and no wedge in FUN_00262E34. It then enables the CP GPE units (583 a6700-cpgpe lines).
+- Next stop at CP guest about 459.6 ms (epoch 29160, wall 233 s): `UNMAPPED read addr=0xf30024a4 size=4 pc=0x00b44bfa`. That is the F3000000 page the census (section 6) listed as outside CamCore and as the next census item.
+- The plan AF 5 s wall check (<= 850 s) is still open: the run stopped before 5 s.
 
 ## 9 Open [U]
 
