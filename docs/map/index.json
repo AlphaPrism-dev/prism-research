@@ -70806,6 +70806,9 @@
     "6700039-a6700-parallel-virtual-time-for-the-round-robin-icount-plan-af.md": [
       "qemu-a6700"
     ],
+    "6700040-a6700-cp-camcore-register-space.md": [
+      "qemu-a6700"
+    ],
     "7000-avcam-leaf-function-contracts-batch-3.md": [
       "qemu-a6400"
     ],
@@ -73807,6 +73810,10 @@
       "status": "current"
     },
     "6700039-a6700-parallel-virtual-time-for-the-round-robin-icount-plan-af.md": {
+      "area": "qemu-a6700",
+      "status": "current"
+    },
+    "6700040-a6700-cp-camcore-register-space.md": {
       "area": "qemu-a6700",
       "status": "current"
     },

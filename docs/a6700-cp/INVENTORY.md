@@ -102,6 +102,7 @@ the boot ([R5](research/R5-ldec-and-missing-modules.md) section 1).
 | C32 | CP SPI0 (PL022) slave and GPIO REQ/ACK | opt-in | not audited | [C32](models/C32-cp-spi0-slave.md) |
 | C33 | CP eFuse block and DDR controller/PHY after it | model | partial | [C33](models/C33-cp-efuse-ddr.md) |
 | C34 | CP FUSB GPIO-interrupt block (GPIOINT, 0xF1030000) | model | partial | [C34](models/C34-cp-gpioint.md) |
+| C35 | CP CamCore register space (CAM0, CAM1, CLV containers, 45 pages; L2 +0x810 pinned) | model | partial | [C35](models/C35-cp-camcore.md) |
 
 ## 3. Adam (AI unit, booted by the CP over OSPI)
 
@@ -152,7 +153,7 @@ during the live dumps was mode dial A, ring on Photo, power on (archive section 
 | Side | model | stand-in | opt-in | stub | missing | rows |
 | --- | --- | --- | --- | --- | --- | --- |
 | AP (A1-A39) | 20 | 2 | 4 | 3 | 10 | 39 |
-| CP (C1-C34) | 21 | 0 | 5 | 4 | 4 | 34 |
+| CP (C1-C35) | 22 | 0 | 5 | 4 | 4 | 35 |
 | Adam (AD1-AD4) | 0 | 0 | 3 | 0 | 1 | 4 |
 | Aux (X1-X13) | 8 | 2 | 0 | 0 | 3 | 13 |
 | Memory (M1-M4) | 3 | 0 | 1 | 0 | 0 | 4 |

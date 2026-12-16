@@ -95,6 +95,7 @@ CP_HW_ON_FILE_SCOPE = {
     "pcie-mem-link": "static bool cp_pcie_mem_link = true;",      # plan Q.3, inert without the link or cp-pcie-b-alias
     "cp-pcie-b-alias": "static bool cp_pcie_b_alias = true;",     # plan Q.2: CPU-only view with the 0xB_ RAM alias
     "cp-tlb-retention": "static bool cp_tlb_retention = true;",   # plan V: retained stage-1 translations, AArch64 walks only
+    "cp-camcore": "static bool cp_camcore = true;",                 # plan AG: CamCore register space, 45 pages + L2 +0x810
 }
 # Everything else stays opt-in.  Reason classes: stand-in (host-made reply or input), probe, debug,
 # alternative (mutually exclusive or boot mode), input-bound (needs a host file/drive), harness-managed.

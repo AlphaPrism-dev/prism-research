@@ -1,0 +1,95 @@
+# C35 CP CamCore register space (CAM0, CAM1, CLV containers, 45 pages)
+
+Status: model
+Audit: partial
+
+Index: [INVENTORY.md](../INVENTORY.md), section 2. Added 2026-12-16 by E6700040 (plan AG); the index keeps one compact row.
+
+## Identity
+
+- Side: CP (Cetus, AArch32).
+- Units: three CamCore containers, each with an L0 group (CamHead, CTRL-L0, 3x RdcL0), an L1 group (CamArc, CamCas, CamCtrl, RdcL1), an L2 group (CamNrs, CamSig, CamLrc, CamDev, CamCtrl, RdcL2), the 0x773BD0 sub-blocks, and the CLV aux page and FOPD page.
+  - CAM0: L0 `0xF3410000`, L1 `0xF3820000`, L2 `0xF3830000`.
+  - CAM1: L0 `0xF3510000`, L1 `0xF3920000`, L2 `0xF3930000`.
+  - CLV: L0 `0xF3C10000`, L1 `0xF3C20000`, L2 `0xF3C30000`, aux `0xF3C00000`; FOPD `0xF3581000`.
+- Construction: `FUN_0077311A` (ctx CAM0 +0x0, CAM1 +0xB70, CLV +0x16E0), from `FUN_00760B70` <- `Liro_Start` 0x4AAF3C.
+- Stop it replaces (af-det3, af-det4, build bd27eb5): `UNMAPPED write addr=0xf3410158 val=0x1 pc=0x0076ca86`, the last store of the CamHead constructor `FUN_0076CA60` (`str.w r5,[r4,#0x158]`).
+- Clocks, resets, interrupt sources and nets: [U]. Interrupt ids enabled without a source: 0x30..0x34, 0xBC, 0x68..0x6B [O enable calls, I no boot wait].
+
+## Status and options
+
+- Status (as recorded): **model** (`cp-camcore`, default on; `=off` leaves all 45 pages unmapped, the state of the stop above).
+- Options (`=off` control, default on; names checked against a6700_options.json): `cp-camcore`.
+- `cp-rdcl0-groups` (opt-in, E9291) is ignored with one log line while `cp-camcore=on`; its two pages per group are in this family.
+- Layout: a file-scope static (`cp_camcore`) and a file-scope hook; no struct field, no qdev property change beyond the bool, no VMSTATE change (`check-source --base HEAD`: layout-neutral).
+
+## Sources audited
+
+- Static census `cp-camcore-census.md` (plan AG, scratchpad of the session, method in E6700040 section 2): sections 2.1-2.4 (39 pages unmapped by default) and section 4 (same-unit pages).
+- Constant-propagation walk over `artifacts/dumps/a6700-ram-20261213/cp_ram_va0_512MiB.bin`; first-touch order equals the measured prefix of cp-run-251 (E9281 §12) [O].
+- `cp-rdcl0-contract.md` for the L0 group (CamHead, CTRL-L0, RdcL0 offsets) [O decode].
+- E9291 §4.5 corrected: +0x158 belongs to the CamHead constructor, not to RdcL0 [O].
+
+## Page table
+
+The 45 pages are a static table (`cp_camcore_pages`, sony-a6700-cp.c) of plain 4 KiB 32-bit register files: reset 0, reads return the last write, byte and half writes merge (the `cp_create_regs` plain storage).
+
+| Group | Pages | Labels |
+| --- | --- | --- |
+| CAM0 L0 | F3410000 F3412000 F3413000 F3414000 F3415000 F3416000 | [O] F3410000, F3412000 (run-251); [I] F3413000 (RdcL0 slot 8), F3414000, F3415000 (CUC/VATR reads), F3416000 |
+| CAM0 L1 | F3820000 F3823000 F382C000 | [O] (run-251 / cp-run-224) |
+| CAM0 L2 | F3830000 F3833000 F3837000 F3839000 F383A000 F383B000 | [O] F3830000 (+0x810 pinned), F3833000; [I] the rest |
+| CAM1 L0 | F3510000 F3512000 F3513000 F3514000 F3515000 F3516000 | [O] F3510000, F3512000; [I] the rest |
+| CAM1 L1 | F3920000 F3923000 F392C000 | [I] |
+| CAM1 L2 | F3930000 F3933000 F3937000 F3939000 F393A000 F393B000 | [I] F3930000 (+0x810 pinned) and the rest |
+| CLV | F3C00000 F3C10000 F3C12000 F3C13000 F3C14000 F3C15000 F3C16000 F3C20000 F3C30000 F3C33000 F3C37000 F3C39000 F3C3A000 F3C3B000 | [I] all; F3C30000 (+0x810 pinned) |
+| FOPD | F3581000 | [I] FUN_0076E540 (the F3580000 object's +0x1400 register, E9280 W25) |
+
+Total 45 = 39 census pages unmapped by default (sections 2.1-2.4) + 6 same-unit pages of section 4 (B+0x3000 and B+0x5000 of the three L0 groups). F3C13000 is [I] by analogy with F3413000 and F3513000 (not in census section 4).
+
+Units already mapped and outside this family: B+0x1000 of each L0 group (F3411000, F3511000, F3C11000) and the other port pages of `cp-aif-window`, `cp-aif-window2`, `cp-aif-family`, `cp-f348-window`, `cp-camtdl-window`, `cp-tdlaif-ports`, `cp-camtdl-ports`. The family never maps B+0x1000.
+
+## Pinned word
+
+The L2 +0x810 word of F3830000, F3930000 and F3C30000 is the only non-storage word.
+
+- `FUN_00262E34` (0x262E9A..0x262EB2) sets bit 0 (`orr #1`, 0x262E9E), spins at 0x262EA8 while bit 0 is set, then spins at 0x262EB2 while bit 16 is set [O code, I semantics].
+- Plain storage would keep bit 0 set and the CAM_INIT thread would wedge at 0x262EA8 with no UNMAPPED line.
+- Model: `cp_camcore_written` (called from `cp_regs_write` after the store) clears bits 0 and 16 of the stored word. Both read 0; the operation completes at once [A: no timing known].
+- +0x808 (RMW, `|=1`/`&=~1`) and +0x800, +0x880 stay storage.
+
+## Function coverage
+
+| Function | Evidence | Used by | Modelled | Label |
+| --- | --- | --- | --- | --- |
+| FUN_0077311A construction of CAM0, CAM1, CLV (L0/L1/L2 writes, RMW reads) | census §2; run-251 prefix | Liro_Start (boot path) | yes | [O] for the measured pages, [I] for the rest |
+| FUN_00262E34 poll of L2 +0x810 | census §3.1; disassembly | CAM_INIT | yes | [O code, I semantics] |
+| CamHead +0x410 (slot 4 sets bit 0, slot 5 reads bit 0, slot 6 reads bit 16; stop loop 0x76CACA..0x76CAD4) | cp-rdcl0-contract §2/§3 | CamHead stop, later | yes | [O] storage, not pinned: the stop loop exits on reset 0 (bit 16 never set) |
+| +0x41C / +0x420 (debug dump FUN_0025CE64 only) | cp-rdcl0-contract §2 | debug only | yes | [O] storage, reads 0 |
+| RdcL0 slot 8 writes (+0x3900/+0x3904/+0x3F08..+0x3F14) | cp-rdcl0-contract §2 | later | yes | [I] storage, F3413000 |
+| CUC/VATR reads (+0x5808..+0x582C, FUN_00ABD714) | census §4 | later | yes | [I] storage, F3415000 |
+| 0x773BD0 sub-blocks (FUN_002634A4, 00263654, 00263600, 00263140) | census §2.1 | construction, parameter-dependent | yes | [I] storage (census §3 item 7) |
+| Interrupt output of any CamCore block | enables only | — | no | [U] |
+| F3C24000 (census §4, probably literal-pool constants) | census §4 | — | no | [U] |
+| F3000000, F3010000, F341A000 (census §6) | low confidence, not CamCore | Liro_Start late inits | no | [I] not part of this model |
+
+## Code
+
+- hw/arm/sony-a6700-cp.c: the page table `cp_camcore_pages` and its comment block (after `cp_rdcl0_group_bases`), the hook `cp_camcore_written` (before `cp_regs_read`), the call in `cp_regs_write`, the family creation after the RdcL0 loop in `sony_a6700_cp_init_body`, the property (`cp_get_cp_camcore`/`cp_set_cp_camcore` and the `cp-camcore` registration) in the class init.
+
+## Not modelled
+
+- Interrupt sources (INTIDs listed above): no boot-path wait is known [I]; whether the first front-media notify needs one is [U] (not traced).
+- Hardware meaning of every word: the RdcL0 kick at +0x2004 (self-clear [U]), the `+0x158/+0x15C`, `+0x104/+0x154` and `+0x100/+0x150` pairs (W1C-style [I], no reader found), `0x80000000` and `0xFED` values.
+- DMA, transfer, clock gating, status bits: none found in the construction chain [O/I].
+- F3C24000 [U]; F3000000, F3010000, F341A000 (census §6, low confidence).
+
+## Open
+
+- Acceptance: pending (one power-on run, E6700040 section 5). The `=off` path is verified by the inert log line and unit tests only (no control run started).
+- Who calls CamHead slots 2..6 and RdcL0 slots 3/4/8, and when [U].
+- Parameter-dependence of the 0x773BD0 sub-blocks (census §3 item 7) [U].
+
+## Records
+
+- E6700040
