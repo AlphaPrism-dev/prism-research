@@ -19,6 +19,7 @@ import platform
 import re
 import select
 import signal
+import socket
 import struct
 import subprocess
 import sys
@@ -27,7 +28,7 @@ from pathlib import Path
 
 from project_paths import PROJECT_ROOT, emulator_dir
 from tools.research import a6700_inputs, a6700_run
-from tools.research.a6700_timebase import QmpClient, QmpClosed, TimebaseError
+from tools.research.a6700_timebase import CtlClient, QmpClient, QmpClosed, TimebaseError
 
 SCHEMA = "a6700-power-on/1"
 DEFAULT_BUDGET_S = 120
@@ -444,6 +445,51 @@ def first_failure(lines: list[str], steps: list[dict]) -> dict | None:
 BOUNDARY_GET = {"path": "/machine", "property": "timebase-boundary"}
 
 
+def read_boundaries(clients: dict, names) -> dict[str, str]:
+    """The timebase-boundary sample of each named (paused) machine. Over the boundary control channel every request
+    goes out before the first reply is read, so the machines answer in parallel; over QMP the reads run in turn,
+    as before. The values are the same either way: each sample is one machine's own getter, and every decision
+    that depends on link arrival re-reads until its counters agree (link_drained, sio_drained, pcie_drained)."""
+    names = list(names)
+    if all(isinstance(clients[n], CtlClient) for n in names):
+        for n in names:
+            clients[n].request("S")
+        return {n: clients[n].reply("qom-get") for n in names}
+    return {n: clients[n].command("qom-get", BOUNDARY_GET) for n in names}
+
+
+def read_states(clients: dict, names) -> dict[str, tuple[int, int, str]]:
+    """(timebase-epoch, vclock-ns, run state) of each named machine; in parallel over the control channel."""
+    names = list(names)
+    if all(isinstance(clients[n], CtlClient) for n in names):
+        for n in names:
+            clients[n].request("T")
+        return {n: clients[n].tb_state_reply() for n in names}
+    return {n: (clients[n].epoch(), clients[n].vclock_ns(), clients[n].status()) for n in names}
+
+
+def stop_epoch(client) -> int:
+    """The machine's epoch while it is paused: over the control channel the epoch of its last P line (read right
+    after that stop; a paused machine's epoch cannot change), else (no stop yet, or QMP) a timebase-epoch read."""
+    if isinstance(client, CtlClient) and client.last_stop is not None:
+        return client.last_stop[0]
+    return client.epoch()
+
+
+def set_quantum(clients: dict, names, value: int) -> None:
+    """timebase-quantum-ns on each named (paused) machine; in parallel over the control channel."""
+    names = list(names)
+    args = {"path": "/machine", "property": "timebase-quantum-ns", "value": value}
+    if all(isinstance(clients[n], CtlClient) for n in names):
+        for n in names:
+            clients[n].request(f"Q {value}")
+        for n in names:
+            clients[n].reply("qom-set")
+        return
+    for n in names:
+        clients[n].command("qom-set", args)
+
+
 def next_quantum_ns(current_ns: int, traffic: bool, q_min_ns: int, q_max_ns: int) -> int:
     """The quantum of the epoch after a boundary: traffic in the epoch just run returns to q_min_ns, a quiet
     epoch doubles the quantum up to q_max_ns."""
@@ -607,14 +653,16 @@ def sio_boundary_stop(run: Path) -> tuple[str, str] | None:
     return (match.group(1), match.group(0)) if match else None
 
 
-def drain_sio(clients: dict, budget_s: float = DRAIN_HOST_S, *, pre: bool) -> dict:
+def drain_sio(clients: dict, budget_s: float = DRAIN_HOST_S, *, pre: bool, first: dict | None = None) -> dict:
     """Plan U.2 drain of the stamped SIO link with the AP and Darwin paused: pre (before Darwin's part of a cut stop)
     waits for sio_received, the post check (after Darwin's part) for sio_drained. Returns {"polls", "host_s", "timed_out",
-    "counts"}; timed_out once budget_s of host time has passed (the run stops as link-drain-timeout)."""
+    "counts"}; timed_out once budget_s of host time has passed (the run stops as link-drain-timeout). first: boundary
+    samples taken just before (they serve as the first poll)."""
     start = time.monotonic()
     polls = 0
     while True:
-        samples = {n: clients[n].command("qom-get", BOUNDARY_GET) for n in ("ap", "dw")}
+        samples = ({n: first[n] for n in ("ap", "dw")} if (first is not None and polls == 0)
+                   else read_boundaries(clients, ("ap", "dw")))
         counts = {n: sio_counts(text) for n, text in samples.items()}
         if None in counts.values():
             raise TimebaseError("sio boundary sample has no queue counters during the drain")
@@ -635,7 +683,7 @@ def drain_spi0(clients: dict, budget_s: float = DRAIN_HOST_S) -> dict:
     start = time.monotonic()
     iterations = 0
     while True:
-        counts = {n: spi0_drain_counts(clients[n].command("qom-get", BOUNDARY_GET)) for n in SPI0_ENDS}
+        counts = {n: spi0_drain_counts(text) for n, text in read_boundaries(clients, SPI0_ENDS).items()}
         if None in counts.values():
             raise TimebaseError("spi0 boundary sample has no queued counter during the apply loop")
         elapsed = time.monotonic() - start
@@ -713,8 +761,8 @@ def drain_pcie(clients: dict, budget_s: float = DRAIN_HOST_S) -> dict:
     start = time.monotonic()
     polls = 0
     while True:
-        boundary = pcie_boundary(clients["ap"].command("qom-get", BOUNDARY_GET),
-                                 clients["cp"].command("qom-get", BOUNDARY_GET))
+        samples = read_boundaries(clients, ("ap", "cp"))
+        boundary = pcie_boundary(samples["ap"], samples["cp"])
         polls += 1
         if not (boundary["ap"] and boundary["cp"] and "wr_tx" in boundary["ap"] and "wr_rx" in boundary["cp"]):
             raise TimebaseError("pcie_mem counters missing during the staggered drain")
@@ -804,7 +852,7 @@ def make_run_dir(arg: str | None) -> Path:
     if len(os.fsencode(str(run))) >= RUN_PATH_MAX:
         raise PowerOnError(f"run directory path is {len(os.fsencode(str(run)))} bytes (limit {RUN_PATH_MAX}); "
                            "pass a shorter --run-dir")
-    for sock in ("qmp-dw.sock", "qmp-cp.sock", "qmp-ap.sock", "dw.sock", "spi0.sock"):
+    for sock in ("qmp-dw.sock", "qmp-cp.sock", "qmp-ap.sock", "dw.sock", "spi0.sock", CTL_SOCK):
         if len(os.fsencode(f"{run}/{sock}")) >= SOCK_PATH_MAX:
             raise PowerOnError(f"socket path {run}/{sock} exceeds {SOCK_PATH_MAX} bytes; pass a shorter --run-dir")
     run.mkdir(parents=True)
@@ -820,7 +868,10 @@ def wait_stop(client: QmpClient, proc: subprocess.Popen, name: str, end: float) 
             raise MachineExit(f"{name} exited with status {proc.returncode} before its next boundary")
         if time.monotonic() > end:
             raise TimebaseError(f"{name}: no timebase STOP within {STALL_S:.0f} s (stall)")
-        select.select([client.fileno()], [], [], 0.2)
+        if isinstance(client, CtlClient):
+            client.wait(0.2)
+        else:
+            select.select([client.fileno()], [], [], 0.2)
 
 
 def stop_machine(proc: subprocess.Popen) -> None:
@@ -904,7 +955,7 @@ def sio_follow(clients: dict, procs: dict, gate: dict, result: dict) -> bool:
         result["detail"] = (f"Darwin holds SIO frame events due before its clock {DRAIN_HOST_S:.0f} s after an SIO cut: "
                             f"counts {post['counts']}")
         return False
-    seen = {n: (clients[n].epoch(), clients[n].vclock_ns()) for n in ("ap", "dw")}
+    seen = {n: state[:2] for n, state in read_states(clients, ("ap", "dw")).items()}
     epochs, vclocks = power_on_offsets({n: v[0] for n, v in seen.items()}, {n: v[1] for n, v in seen.items()}, gate)
     if len(set(epochs.values())) != 1:
         result["reason"], result["detail"] = "skew", f"epochs differ at an SIO cut: {epochs}"
@@ -924,13 +975,13 @@ def ap_epoch(clients: dict, procs: dict, gate: dict, result: dict, *, cp_paralle
     result holds the stop."""
     cont = [("cont", None)]
     ap = clients["ap"]
-    start = ap.epoch()
+    start = stop_epoch(ap)
     ap.send_requests(cont, expect_reply=False)
     if cp_parallel:
         clients["cp"].send_requests(cont, expect_reply=False)
     while True:
         wait_stop(ap, procs["ap"], "ap", time.monotonic() + STALL_S)
-        if ap.epoch() != start:
+        if stop_epoch(ap) != start:
             break
         if not sio_follow(clients, procs, gate, result):
             return False
@@ -1004,7 +1055,7 @@ def lockstep(clients: dict, procs: dict, budget_ns: int, end_wall: float, flags:
         for name in names:                 # phase 2: AP, CP and Darwin start at Darwin's gate boundary (T_d), paused
             clients[name].pump()
             clients[name].take_events("STOP")
-        result["sio_policy"] = sio_policy({n: clients[n].command("qom-get", BOUNDARY_GET) for n in ("ap", "dw")})
+        result["sio_policy"] = sio_policy(read_boundaries(clients, ("ap", "dw")))
         if result["sio_policy"] == "boundary-apply":
             # Plan U.2: Darwin's clock is the AP's plus the phase-1 offset (the gate's nominal Darwin time); set while paused.
             clients["dw"].command("qom-set", {"path": "/machine", "property": "sio-vclock-offset-ns",
@@ -1024,7 +1075,7 @@ def lockstep(clients: dict, procs: dict, budget_ns: int, end_wall: float, flags:
                     staggered_tail(clients, procs, last_epoch, result)
             if not ok:
                 break
-            seen = {n: (clients[n].epoch(), clients[n].vclock_ns(), clients[n].status()) for n in names}
+            seen = read_states(clients, names)
             raw_epochs = {n: v[0] for n, v in seen.items()}
             raw_vclocks = {n: v[1] for n, v in seen.items()}
             epochs, vclocks = power_on_offsets(raw_epochs, raw_vclocks, gate)
@@ -1045,8 +1096,7 @@ def lockstep(clients: dict, procs: dict, budget_ns: int, end_wall: float, flags:
                 result["reason"], result["detail"] = "status", f"not paused at a boundary: {paused}"
                 break
             if result["spi0_policy"] is None:      # P.2.2: the binary decides once, at the first boundary
-                result["spi0_policy"] = spi0_policy({n: clients[n].command("qom-get", BOUNDARY_GET)
-                                                     for n in SPI0_ENDS})
+                result["spi0_policy"] = spi0_policy(read_boundaries(clients, SPI0_ENDS))
                 print(f"a6700 power-on: spi0 policy {result['spi0_policy']} "
                       + ("(boundary JSON has the queued counter: SPI0 frames apply at the boundary)"
                          if result["spi0_policy"] == "boundary-apply"
@@ -1063,8 +1113,15 @@ def lockstep(clients: dict, procs: dict, budget_ns: int, end_wall: float, flags:
                     result["detail"] = (f"SPI0 link not drained within {DRAIN_HOST_S:.0f} s host time at boundary "
                                         f"{epochs['ap']}: counts {drained['counts']}")
                     break
+            # With both links applied at the boundary, nothing is in flight once the SPI0 drain is done and the SIO
+            # drain passes (the AP issues PCIe MEM traffic only while it runs), so one sample per machine serves the SIO
+            # check, the PCIe read and the frame counters; a SIO drain that needs a second poll reads afresh below.
+            merged = (read_boundaries(clients, names)
+                      if result["spi0_policy"] == "boundary-apply" and result["sio_policy"] == "boundary-apply" else None)
             if result["sio_policy"] == "boundary-apply":      # plan U.2 / Y follow-up: no frame event is due before the boundary
-                drained = drain_sio(clients, pre=False)
+                drained = drain_sio(clients, pre=False, first=merged)
+                if drained["polls"] > 1:
+                    merged = None
                 result["sio_drain_host_s_max"] = max(result["sio_drain_host_s_max"], drained["host_s"])
                 result["sio_counters"] = drained["counts"]
                 if drained["timed_out"]:
@@ -1076,8 +1133,8 @@ def lockstep(clients: dict, procs: dict, budget_ns: int, end_wall: float, flags:
             by_quantum = result["epochs_by_quantum"]
             by_quantum[str(quantum)] = by_quantum.get(str(quantum), 0) + epochs["ap"] - last_epoch
             last_epoch = epochs["ap"]
-            pcie = pcie_boundary(clients["ap"].command("qom-get", BOUNDARY_GET),
-                                 clients["cp"].command("qom-get", BOUNDARY_GET))
+            samples = merged or read_boundaries(clients, ("ap", "cp"))
+            pcie = pcie_boundary(samples["ap"], samples["cp"])
             result["pcie_mem"] = pcie
             if result["stagger"] is None and stagger_due(pcie):
                 result["stagger"] = {"from_epoch": epochs["ap"], "epochs": 0}
@@ -1092,8 +1149,8 @@ def lockstep(clients: dict, procs: dict, budget_ns: int, end_wall: float, flags:
             if result["drift_policy"] == "adaptive":
                 # All machines are paused here, so the new quantum is set before cont and applies from the
                 # next epoch (a6700-timebase.h, timebase-quantum-ns setter).
-                counts = {n: frame_counts_from_boundary(clients[n].command("qom-get", BOUNDARY_GET))
-                          for n in names}
+                counts = {n: frame_counts_from_boundary(text)
+                          for n, text in (merged or read_boundaries(clients, names)).items()}
                 if None in counts.values():
                     result["drift_policy"] = "fixed-fallback"
                     result["drift_note"] = ("timebase-boundary has no spi0/sio counters (a binary before "
@@ -1114,9 +1171,7 @@ def lockstep(clients: dict, procs: dict, budget_ns: int, end_wall: float, flags:
                         nxt = next_quantum_ns(quantum, link_crossed(last_counts, counts), QUANTUM_NS, Q_MAX_NS)
                     last_counts = counts
                     if nxt != quantum:
-                        for name in names:
-                            clients[name].command("qom-set", {"path": "/machine",
-                                                              "property": "timebase-quantum-ns", "value": nxt})
+                        set_quantum(clients, names, nxt)
                         quantum = nxt
                         result["quantum_ns"] = quantum
             # Plan U.2: the next epoch's continues are issued by ap_epoch (the AP first, Darwin after it, the CP as staggered)
@@ -1257,6 +1312,44 @@ def now_utc() -> str:
     return dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
 
 
+# ---- boundary control channel ---------------------------------------------------------------------
+
+#: The launcher's listening socket for the machines' boundary control channels (emulators a6700-tbctl.h).
+CTL_SOCK = "ctl.sock"
+BOUNDARY_CHANNELS = ("ctl", "qmp")
+
+
+def arm_boundary_channel(qmp: dict, run: Path, mode: str) -> tuple[dict, dict, socket.socket | None]:
+    """The clients the lockstep drives and the channel record. mode "ctl" (default): every machine connects its
+    timebase-ctl to <run>/ctl.sock while paused, and the boundary requests use that channel; a binary without the
+    property keeps QMP (recorded with the reason). Any other failure (a refused property, no connection, a wrong
+    hello) is a refusal, never a silent fallback. mode "qmp" is the =off control: QMP only, as before."""
+    if mode == "qmp":
+        return dict(qmp), {"mode": "qmp", "reason": "--boundary-channel qmp"}, None
+    path = run / CTL_SOCK
+    listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    listener.bind(str(path))
+    listener.listen(len(MACHINES))
+    clients: dict = {}
+    try:
+        for name in MACHINES:
+            try:
+                qmp[name].command("qom-set", {"path": "/machine", "property": "timebase-ctl",
+                                              "value": f"connect:{path}"})
+            except TimebaseError as exc:
+                if not clients and "timebase-ctl" in str(exc) and "not found" in str(exc):
+                    listener.close()
+                    return dict(qmp), {"mode": "qmp", "reason": "the binary has no timebase-ctl"}, None
+                raise
+            clients[name] = CtlClient.accept(listener, qmp[name], name, f"{MACHINE_TYPE[name]}-machine")
+    except BaseException:
+        for client in clients.values():
+            client.close()
+        listener.close()
+        raise
+    return clients, {"mode": "ctl", "socket": str(path)}, listener
+
+
 # ---- command ---------------------------------------------------------------------------------------
 
 def cmd_power_on(args: argparse.Namespace) -> int:
@@ -1336,7 +1429,9 @@ def cmd_power_on(args: argparse.Namespace) -> int:
     errors: list[str] = summary["errors"]
     procs: dict[str, subprocess.Popen] = {}
     logs: dict[str, object] = {}
-    clients: dict[str, QmpClient] = {}
+    qmp: dict[str, QmpClient] = {}
+    clients: dict = {}           # the drive clients: CtlClient (boundary control channel) or the QmpClient
+    listener = None
     flags = {"signal": False}
 
     def on_signal(signum, _frame):
@@ -1356,8 +1451,12 @@ def cmd_power_on(args: argparse.Namespace) -> int:
             procs[name] = subprocess.Popen(argv[name], stdin=subprocess.DEVNULL, stdout=logs[name],
                                            stderr=subprocess.STDOUT, **a6700_run._detach_kwargs())
         for name in MACHINES:
-            clients[name] = QmpClient(run / f"qmp-{name}.sock", name)
-            clients[name].connect(time.monotonic() + CONNECT_S)
+            qmp[name] = QmpClient(run / f"qmp-{name}.sock", name)
+            qmp[name].connect(time.monotonic() + CONNECT_S)
+        clients, summary["boundary_channel"], listener = arm_boundary_channel(qmp, run, args.boundary_channel)
+        print(f"a6700 power-on: boundary channel {summary['boundary_channel']['mode']}"
+              + ("" if summary["boundary_channel"]["mode"] == "ctl" else f" ({summary['boundary_channel']['reason']})"),
+              file=sys.stderr, flush=True)
         end_wall = time.monotonic() + args.max_wall
         result = lockstep(clients, procs, int(args.budget * 1_000_000_000), end_wall, flags, run)
         print(f"lockstep: reason={result['reason']} epoch={result.get('epoch')} "
@@ -1366,18 +1465,18 @@ def cmd_power_on(args: argparse.Namespace) -> int:
         to_stop = () if result["reason"] == "budget" else MACHINES
         for name in to_stop:
             try:
-                clients[name].command("stop")
+                qmp[name].command("stop")
             except (TimebaseError, QmpClosed, OSError) as exc:
                 errors.append(f"{name} stop: {exc}")
-        state = collect_stop(clients, run, errors)
+        state = collect_stop(qmp, run, errors)
     except (TimebaseError, QmpClosed, MachineExit, OSError) as exc:
         result["reason"] = result.get("reason") or "machine"
         errors.append(f"startup or drive: {exc}")
     finally:
         for name in MACHINES:
-            if name in clients and clients[name].sock is not None:
+            if name in qmp and qmp[name].sock is not None:
                 try:
-                    clients[name].command("quit")
+                    qmp[name].command("quit")
                 except (TimebaseError, QmpClosed, OSError):
                     pass
         for name in MACHINES:
@@ -1385,6 +1484,12 @@ def cmd_power_on(args: argparse.Namespace) -> int:
                 stop_machine(procs[name])
             if name in logs:
                 logs[name].close()
+        # The control channels close after the machines are gone: an EOF while a machine runs would log a line.
+        for client in clients.values():
+            if isinstance(client, CtlClient):
+                client.close()
+        if listener is not None:
+            listener.close()
         for s, handler in old.items():
             signal.signal(s, handler)
 
@@ -1515,6 +1620,9 @@ def build_parser() -> argparse.ArgumentParser:
                     help=f"AP guest seconds before the stop (default {DEFAULT_BUDGET_S})")
     po.add_argument("--max-wall", type=float, default=DEFAULT_MAX_WALL_S,
                     help=f"wall-clock backstop in seconds (default {DEFAULT_MAX_WALL_S})")
+    po.add_argument("--boundary-channel", choices=BOUNDARY_CHANNELS, default="ctl",
+                    help="lockstep boundary transport: ctl (default; the machines' timebase-ctl channel, QMP for a "
+                         "binary without it) or qmp (the =off control: every boundary request over QMP)")
     po.add_argument("--set", action="append", default=[], metavar="{ap,cp,dw}:OPT=VAL",
                     help="override one option of a machine's ROM path (repeatable)")
     po.add_argument("--window-trace", metavar="ARGS", default=None,
