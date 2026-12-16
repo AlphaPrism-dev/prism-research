@@ -44,6 +44,7 @@ Addresses are Adam addresses. Write->poll pairs are the loader's own, cited by l
 
 - Revision 1 proposed `0x03207800 bit 0 = NOT bit 16 of the last 0x03207548 write`. The third pair (0x2638 writes 0x80010000; 0x2654 polls 1) contradicts it: the poll at 0x2654 runs only when the flag at 0x0FEDAE30 is 1, and that flag is set to 1 unconditionally at +0x1180 (called from the DDR init at +0x1310 with r0 != 0). The same written value (0x80010000) is polled as 0 at 0x1AD8. The contradiction stopped the implementation before any code was written.
 - Revision 2 (XOR with bit 31 of 0x03207504) satisfies all three pairs, using the write history above. It is fitted, not derived: the meaning of the bit is [U].
+- Revision 3 (E6700046, section 4): **Revision 2 is superseded.** Its premise is wrong: 0x03207504 is set at 0x27A4 before the 0x2638 write, not cleared before the poll. Pairs (a) and (c) have identical state at their polls, so no stateless rule exists. The rule is now the DFI init handshake (bit 0 reads 0 for 1 us of virtual time after a 0x03207548 write takes bit 16 from 0 to 1, reset 1).
 
 ## 5 Acceptance and the next stop
 
@@ -70,3 +71,9 @@ Addresses are Adam addresses. Write->poll pairs are the loader's own, cited by l
 - Default run `ai2-acc` (build `1d18512c5e3a`): the CP passed the F801 ring buffer, then stopped at `UNMAPPED write 0xf4431028 val=0xffff00ef pc=0x00b8d966` about 0.7 ms after P8.4 and before BOOT_RDY. The stop is the STP block (unit 4 at F4430000), not the Adam devices; the next record (E6700045) models that block and the CAM2 and LUT pages of the PQD default look.
 - Diagnostic run `ai2-look` (mmio-stop=off, 5 s): BOOT_RDY, RDSR, and the RDID sweep passed (ID `0x003A80C2` from delay `0x20`), but the run never reached G6 or G7.
 - Adam phase-2 devices (the loader's GIC, timers, UART, copy engine, DDR and PHY) are not yet exercised in a default run: the default run stops in the CP before the loader starts. Acceptance of this record remains pending until a default run reaches the loader.
+
+## 9 Note (2026-12-16, after E6700046)
+
+- The revision-2 0x03207800 rule of section 3 and section 4 is superseded by E6700046 (the DFI init handshake). The XOR code is removed.
+- Census corrections: (1) the PHY window is 8 MiB (0x02000000..0x027FFFFF), four 2 MiB instances selected by id bits 21:20 [O]; the mailbox and PMU are at instance 0 only. (2) The 0x14000-byte DDR memcpy from 0x0FF00000 runs when `[r6+1] != 0` (code 0x5FE8 beq 0x60C8), not when it is zero.
+- Acceptance: `aj-acc` (E6700045 section 9) reached BOOT_RDY and stopped at F48A3C14; `aj-look` got as far as the 0x03207800 poll (E6700046). The default run has not yet reached G11; acceptance of this record stays pending until the Adam path of E6700046 is run.

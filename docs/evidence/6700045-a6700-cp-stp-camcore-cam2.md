@@ -55,13 +55,18 @@ Done on `hw/arm/sony-a6700-cp.c` (every `cp_create_regs` base and size, the base
 
 ## 7 Acceptance and the next stop
 
-- Acceptance (one default power-on, budget 5 s, about 30 s wall): **pending**. Pass criterion: no stop at F443xxxx, F361xxxx or F3C17xxx. The next stop (or G6, G7, BOOT_RDY reached) is recorded here when the run is made.
+- Acceptance (one default power-on, budget 5 s, about 30 s wall): run `aj-acc` (section 9). Pass criterion met: no stop at F443xxxx, F361xxxx or F3C17xxx. The next stop is `UNMAPPED write 0xf48a3c14 val=0x1 pc=0x00b46c5c` (the F48A block, E6700046).
 - Expected [I]: the STP ctor 0xB8EEDC returns, the PQD default-look copy at 0xAB4A16 completes for ch2 and ch3, and the CP proceeds to the next boot-init stage (0x66DF42).
 
 ## 8 Refused
 
 - IRQ generation for STP, any +0x1400/+0x1404 behaviour, the +0x102C W1C semantics: no evidence that the boot path depends on them.
 - Mapping the +0x8000 pages.
+
+## 9 Acceptance (2026-12-16)
+
+- [O] Default run `aj-acc` (build `fc4aca5c53d0-dfcc4ae6`, 27 s wall): the CP passes STP (F443xxxx) and the PQD and CAM2 pages (no stop at F443, F361 or F3C17), reaches BOOT_RDY, and stops at `UNMAPPED write 0xf48a3c14 val=0x1 pc=0x00b46c5c`. The F48A block is the next blocker; section 2 of E6700046 models it. Whether the STP ctor's next boot-init stage (0x66DF42) runs is not checked here [U].
+- [O] Diagnostic run `aj-look` (mmio-stop=off, 5 s, not an observer-free stop claim): the Adam loader is written, the four security words pass, boot 1, and two PHY training runs complete (E6700046 labels them 1D and 2D [I]). The run then hangs in the DDRC poll at 0x0FEC1404 (`0x03207800`, r4 = 1). That poll is handled by E6700046 (the DFI init handshake rule).
 
 ## Deviations from the plan [O]
 
