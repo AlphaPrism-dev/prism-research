@@ -1,6 +1,6 @@
 # E6700047 - ILCE-6700 CP HDMI TX block 0xF1280000..0xF129FFFF as one device (cp-hdmitx, plan AL)
 
-**Date:** 2026-12-16 (session) · **Round:** E6700047 · **Type:** device model (default on, plain storage over the device's window extent) and the plan for the next stop. Follows E6700046. Emulators commit `43c838d1f332ba606c03f959fd677a7252dae53b` (`hw/arm/sony-a6700-cp.c`, `a6700_options.json`). Build `BUILD_ID=43c838d1f332-ac9eeb12` (section 6). No power-on run was made for this record; acceptance is pending.
+**Date:** 2026-12-16 (session) · **Round:** E6700047 · **Type:** device model (default on, plain storage over the device's window extent) and the plan for the next stop. Follows E6700046. Emulators commit `43c838d1f332ba606c03f959fd677a7252dae53b` (`hw/arm/sony-a6700-cp.c`, `a6700_options.json`). Build `BUILD_ID=43c838d1f332-ac9eeb12` (section 6). Acceptance run `al-acc` passed (section 7).
 
 Labels: [O] observed (disassembly, bytes, loader strings, run log line), [I] inferred, [A] assumed, [U] unknown, [W] upstream lead.
 
