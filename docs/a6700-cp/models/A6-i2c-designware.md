@@ -1,7 +1,7 @@
 # A6 I2C0/1 (DesignWare)
 
 Status: model
-Audit: not audited
+Audit: partial
 
 Index: [INVENTORY.md](../INVENTORY.md), section 1. Row text moved here unchanged on 2026-12-15 (plan S); the index keeps one compact row.
 

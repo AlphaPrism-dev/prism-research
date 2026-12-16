@@ -26,7 +26,7 @@ One row per hardware block, per side (AP, CP, Adam, aux MCU), with its **current
 | A3 | PMU | missing | not audited | [A3](models/A3-pmu.md) |
 | A4 | UART0..4 (PL011) | model | not audited | [A4](models/A4-uart-pl011.md) |
 | A5 | SPI0..4 (PL022) | opt-in | not audited | [A5](models/A5-spi0-pl022.md) |
-| A6 | I2C0/1 (DesignWare): master per the GPL driver (plan AE), `ap-ccg-hpi` target at 0x08 on i2c0 | model | not audited | [A6](models/A6-i2c-designware.md) |
+| A6 | I2C0/1 (DesignWare): master per the GPL driver (plan AE), `ap-ccg-hpi` target at 0x08 on i2c0 | model | partial | [A6](models/A6-i2c-designware.md) |
 | A7 | SCU (clock, reset, OCTRL, WDT_MISC) | model | partial | [A7](models/A7-scu.md) |
 | A8 | PBL hwtimer ch0..3 | model | not audited | [A8](models/A8-pbl-hwtimer.md) |
 | A9 | PBL ADC | model | not audited | [A9](models/A9-pbl-adc.md) |
