@@ -863,3 +863,10 @@ entities = ["dmm.ko", "dmm.config", "dmm.pool"]
 status = "verified-offline"
 text = "ILCE-6400 2.00 (8.2.6.0/8.2.5.7) and ILCE-7M3 4.04 DmmConfig.bin share 22 identical primary 20-byte extent records (0x50..0x208, 1893.34 MiB); 8-bit 3264x2160 NV12 uses 10575360 B/frame (-15.0% vs 3840x2160) while 10-bit 2 Bpp uses 14100480 B/frame (+13.3%)."
 evidence = ["E1600001:dmm"]
+
+[[claim]]
+id = "DMM2809"
+entities = ["dmm.ko", "dmm.config", "dmm.pool"]
+status = "verified-offline"
+text = "477 of 523 non-SPEC_READY D2B units verified with ILCE-6400 2.00 unpacked firmware 32-bit literal references and non-zero original dmm.ko Unicorn Alloc grants (ret==0, PA>0, size>0), lifting idtdmm strict-bar maturity from 61.68% to 95.85% (575 SPEC_READY, 31 DECOMPILED, 18 LOCATED, 0 UNMAPPED)."
+evidence = ["E1600002"]

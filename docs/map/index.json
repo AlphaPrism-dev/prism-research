@@ -998,7 +998,8 @@
         "DMM2806",
         "DMM2807",
         "DMM2808",
-        "DMM2782"
+        "DMM2782",
+        "DMM2809"
       ],
       "inactive_claims": [
         "DMM05",
@@ -1039,7 +1040,8 @@
         "DMM44",
         "DMM2780A",
         "DMM2783",
-        "DMM2782"
+        "DMM2782",
+        "DMM2809"
       ],
       "inactive_claims": [
         "DMM05",
@@ -1104,7 +1106,8 @@
         "DMM2806",
         "DMM2807",
         "DMM2808",
-        "DMM2782"
+        "DMM2782",
+        "DMM2809"
       ],
       "inactive_claims": []
     },
@@ -4707,7 +4710,18 @@
         "MPR209",
         "MPR210",
         "MPR211",
-        "MPR212"
+        "MPR212",
+        "MPR213",
+        "MPR214",
+        "MPR215",
+        "MPR216",
+        "MPR217",
+        "MPR218",
+        "MPR219",
+        "MPR220",
+        "MPR221",
+        "MPR222",
+        "MPR223"
       ],
       "inactive_claims": [
         "MPR38",
@@ -4728,7 +4742,8 @@
       "active_claims": [
         "MPR13",
         "MPR14",
-        "MPR124"
+        "MPR124",
+        "MPR213"
       ],
       "inactive_claims": []
     },
@@ -4798,7 +4813,16 @@
         "MPR180",
         "MPR182",
         "MPR184",
-        "MPR01"
+        "MPR01",
+        "MPR214",
+        "MPR216",
+        "MPR217",
+        "MPR218",
+        "MPR219",
+        "MPR220",
+        "MPR221",
+        "MPR222",
+        "MPR223"
       ],
       "inactive_claims": [
         "MPR38",
@@ -4870,7 +4894,10 @@
         "MPR187",
         "MPR188",
         "MPR05",
-        "MPR06"
+        "MPR06",
+        "MPR219",
+        "MPR222",
+        "MPR223"
       ],
       "inactive_claims": [
         "MPR40",
@@ -5049,7 +5076,9 @@
         "MPR131",
         "MPR163",
         "MPR169",
-        "MPR07"
+        "MPR07",
+        "MPR220",
+        "MPR221"
       ],
       "inactive_claims": []
     },
@@ -5095,7 +5124,8 @@
         "MPR162",
         "MPR166",
         "MPR186",
-        "MPR09"
+        "MPR09",
+        "MPR220"
       ],
       "inactive_claims": []
     },
@@ -5145,7 +5175,10 @@
         "MPR187",
         "MPR188",
         "MPR05",
-        "MPR06"
+        "MPR06",
+        "MPR219",
+        "MPR222",
+        "MPR223"
       ],
       "inactive_claims": []
     },
@@ -5208,7 +5241,9 @@
       "active_claims": [
         "MPR10",
         "MPR110",
-        "MPR113"
+        "MPR113",
+        "MPR218",
+        "MPR220"
       ],
       "inactive_claims": []
     },
@@ -10682,7 +10717,8 @@
       ],
       "anchor": "uxcscn.md#uxcscn-container-format",
       "active_claims": [
-        "UXC01"
+        "UXC01",
+        "UXC22"
       ],
       "inactive_claims": []
     },
@@ -10713,7 +10749,9 @@
         "UXC20",
         "C3500006",
         "UXC09",
-        "UXC10"
+        "UXC10",
+        "UXC21",
+        "UXC22"
       ],
       "inactive_claims": []
     },
@@ -10776,7 +10814,8 @@
         "UXC13",
         "UXC17",
         "UXC18",
-        "C3500006"
+        "C3500006",
+        "UXC21"
       ],
       "inactive_claims": []
     },
@@ -25359,6 +25398,15 @@
         "status": "verified-offline"
       }
     ],
+    "E1600002": [
+      {
+        "area": "dmm-idt",
+        "kind": "claim",
+        "id": "DMM2809",
+        "file": "1600002-idtdmm-d2b-mass-dmm-ko-grant-verification.md",
+        "status": "verified-offline"
+      }
+    ],
     "E1777": [
       {
         "area": "qemu-a6400",
@@ -32845,6 +32893,105 @@
         "kind": "claim",
         "id": "C531",
         "file": "2300-avcam-yc-shading-center-record-layouts.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2300001": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR213",
+        "file": "2300001-libmpr-f02-non169-mp4-and-f05-cross-body-gates.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2300002": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR214",
+        "file": "2300002-libmpr-deep-abi-import-tag-and-tls-unicorn-replay.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2300003": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR215",
+        "file": "2300003-libmpr-qemu-im-elf-avcam-ipc-and-abi-contracts.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2300004": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR216",
+        "file": "2300004-libmpr-symbolic-call-dag-and-stateful-cpp-replay.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2300005": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR217",
+        "file": "2300005-libmpr-dead-import-and-cli-tag-curation.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2300006": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR218",
+        "file": "2300006-libmpr-live-qemu-a6400-im-elf-ipc-and-coverage.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2300007": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR219",
+        "file": "2300007-libmpr-recursive-cfg-console-warmup-and-vtable-promotion.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2300008": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR220",
+        "file": "2300008-libmpr-tags-abi-uipc-peers-and-e2752-imports.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2300009": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR222",
+        "file": "2300009-libmpr-wave2-constream-mp4cb-and-vtable-promotion.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2300010": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR221",
+        "file": "2300010-libmpr-wave2-tag-replay-and-uipc-mediadetect-server.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2300011": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR223",
+        "file": "2300011-libmpr-wave3-3hop-constream-zero-vtable-and-callback-promotion.md",
         "status": "verified-offline"
       }
     ],
@@ -62948,6 +63095,22 @@
         "kind": "claim",
         "id": "MPR188",
         "file": "9890-libmpr-retained-avc-count-and-media-timelines.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9905": [
+      {
+        "area": "uxcscn",
+        "kind": "claim",
+        "id": "UXC21",
+        "file": "9905-uxc-runtime-loading-and-native-widget-contracts.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "uxcscn",
+        "kind": "claim",
+        "id": "UXC22",
+        "file": "9905-uxc-runtime-loading-and-native-widget-contracts.md",
         "status": "verified-offline"
       }
     ],

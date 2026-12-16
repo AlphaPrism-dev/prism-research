@@ -48,7 +48,7 @@ OUTCOME_KEYS = (
 )
 ID_RE = re.compile(r"^U-[0-9]{2}$")
 # Legacy four-digit ids and seven-digit lane ids (tools/research/record_ids.py).
-EVIDENCE_RE = re.compile(r"^E([1-9][0-9]{6}|[0-9]{4})(?::[A-Za-z0-9._-]+)?$")
+EVIDENCE_RE = re.compile(r"^E([1-9][0-9]{6}|[0-9]{4})(?::([A-Za-z0-9._-]+))?$")
 SECTION_21_RE = re.compile(r"(?ms)^###\s+2\.1\b.*?(?=^###\s|\Z)")
 EXPECTED_OUTCOME_IDS = tuple(f"U-{index:02d}" for index in range(1, 15))
 
@@ -109,20 +109,26 @@ def load_areas(sources_dir: Path = SOURCES_DIR) -> dict[str, dict]:
     return areas
 
 
-def evidence_resolves(evidence_id: str, evidence_dir: Path = EVIDENCE_DIR) -> bool:
-    """Resolve ``E0815`` or ``E0815:slug`` to ``docs/evidence/0815-*.md``."""
+def _matching_evidence_paths(evidence_id: str, evidence_dir: Path = EVIDENCE_DIR) -> list[Path]:
     match = EVIDENCE_RE.match(evidence_id)
     if match is None:
-        return False
-    return any(evidence_dir.glob(f"{match.group(1)}-*.md"))
+        return []
+    num, slug = match.group(1), match.group(2)
+    paths = sorted(evidence_dir.glob(f"{num}-*.md"))
+    if slug is not None:
+        needle = slug.lower()
+        paths = [p for p in paths if needle in p.stem.lower()]
+    return paths
+
+
+def evidence_resolves(evidence_id: str, evidence_dir: Path = EVIDENCE_DIR) -> bool:
+    """Resolve ``E0815`` or ``E0815:slug`` to ``docs/evidence/0815-*.md`` (matching optional slug)."""
+    return bool(_matching_evidence_paths(evidence_id, evidence_dir))
 
 
 def evidence_is_probe(evidence_id: str, evidence_dir: Path = EVIDENCE_DIR) -> bool:
     """R10 (Rec 4): whether the record carries the probe stamp (a forced what-if run)."""
-    match = EVIDENCE_RE.match(evidence_id)
-    if match is None:
-        return False
-    for path in evidence_dir.glob(f"{match.group(1)}-*.md"):
+    for path in _matching_evidence_paths(evidence_id, evidence_dir):
         try:
             if PROBE_STAMP in path.read_text(encoding="utf-8", errors="replace"):
                 return True
@@ -133,10 +139,7 @@ def evidence_is_probe(evidence_id: str, evidence_dir: Path = EVIDENCE_DIR) -> bo
 
 def evidence_is_lead(evidence_id: str, evidence_dir: Path = EVIDENCE_DIR) -> bool:
     """Gap 8: whether the record carries the a6700_symreach lead stamp."""
-    match = EVIDENCE_RE.match(evidence_id)
-    if match is None:
-        return False
-    for path in evidence_dir.glob(f"{match.group(1)}-*.md"):
+    for path in _matching_evidence_paths(evidence_id, evidence_dir):
         try:
             if LEAD_STAMP in path.read_text(encoding="utf-8", errors="replace"):
                 return True

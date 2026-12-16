@@ -2243,3 +2243,80 @@ entities = ["libmpr.so"]
 status = "verified-offline"
 text = "With host-supplied 1920x1280 and 3840x2560 geometry, the updater recorder projection preserves coded and display dimensions, its width check admits both inputs, and separate original sample-table and track-header writers emit matching dimensions. Substituting the firmware-generated avc1 entry into the corresponding one-frame host MP4 preserves the decoded frame."
 evidence = ["E2300021"]
+
+[[claim]]
+id = "MPR213"
+entities = ["libmpr.so", "libmpr.camera-build"]
+status = "verified-offline"
+text = "PIC signature scan across 4 bodies shows ILCE-6400 8.2.5.7 libmpr.so is byte-identical to 8.2.6.0, ILCE-7M3 4.04 matches all 4 anchors (0x85d798/0x26d8c8/0x84d130/0x817914), and ILCE-7C 2.03 matches avc1/tkhd (0x893490/0x85d2c4)."
+evidence = ["E2300001"]
+
+[[claim]]
+id = "MPR214"
+entities = ["libmpr.so", "libmpr.shard-map"]
+status = "verified-offline"
+text = "Deep offline verification promoted 279 firmware-.so-resolved UND imports to SPEC_READY (18 E2752 out-of-process imports kept LOCATED), tkhd-stsd-writer-abi to SPEC_READY, 904 .rel.dyn subsystem tags to DECOMPILED, 663 exports to SPEC_READY, and 3171 M9R LOCATED functions to DECOMPILED via fixed TPIDRURO=0x08068800, lifting libmpr strict-bar maturity from 52.65% to 64.65%."
+evidence = ["E2300002"]
+
+[[claim]]
+id = "MPR215"
+entities = ["libmpr.so"]
+status = "verified-offline"
+text = "Cross-binary Unicorn IPC replay (libmpr.so + 16 DT_NEEDED + libosal_uipc.so + libosal_utm.so + av-cam.bin @ 0x635C6000) resolved 14/14 osal_* imports, executed /dev/uipc ioctls 0x80000006/0x80000007 and av-cam.bin UpmCtrl 0x00920277, and recorded live_qemu_bootable=false fail-closed on this host."
+evidence = ["E2300003"]
+
+[[claim]]
+id = "MPR216"
+entities = ["libmpr.so", "libmpr.shard-map"]
+status = "verified-offline"
+text = "Bottom-up symbolic call-DAG closure and stateful C++ object-graph Unicorn replay (linked-internal-dag-index.json) promoted 145 DECOMPILED exports and 12,570 M9R functions (11,567 D->S, 1,003 L->S) to SPEC_READY plus 97 M9R LOCATED->DECOMPILED."
+evidence = ["E2300004"]
+
+[[claim]]
+id = "MPR217"
+entities = ["libmpr.so", "libmpr.shard-map"]
+status = "verified-offline"
+text = "SHA-256-pinned curation manifest curation_e9659.json separates 289 dead/absent-provider UND imports and 88 non-subsystem CLI/punctuation tags from the active denominator (preserving 18 E2752 imports) and promotes 411 Unicorn-verified tag consumers to SPEC_READY (raw 71.83%, curated 76.05%)."
+evidence = ["E2300005"]
+
+[[claim]]
+id = "MPR218"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.im-elf-scope"]
+status = "verified-offline"
+text = "Live sony-a6400 QEMU TCG coverage across boot_probe plus 4 scenarios (movie/still/playback/menu; 12,856 unique ASLR-normalized rel_pcs, 27,999 avcam_ipc + 1 avcam_upm hits), im.elf /proc/<pid>/maps + RW/heap snapshots, LiveSnapshotMachine replay, and bottom-up Tarjan SCC LIVE_DAG_CLOSED closure (linked-internal-qemu-index.json) promote 3 ABI items, 475 exports, 237 tags, and 10,574 M9R functions to SPEC_READY (preserving 18 E2752 imports LOCATED; raw 71.83% -> 81.76%, curated 76.05% -> 86.12%)."
+evidence = ["E2300006"]
+
+[[claim]]
+id = "MPR219"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.function-rows", "libmpr.m9r"]
+status = "verified-offline"
+text = "Recursive-descent CFG disassembly across all 37,576 libmpr.so functions (eliminating linear-sweep literal-pool SVC/indirect-branch false positives such as 0x0093aaa0), full im_snapshot overlay (exact rw-p 0x079be000, .bss 0x079e6000, im_heap_live, and 272 im_extra_pages runs), unmodified ConsoleLog::Init (0x007cbd80) + ConsoleLog::GlobalInit (0x007cc8ac) + 98/155 zero-arg ConStream initializers, verified libosal_uipc.so /dev/uipc ioctls (0x80000000..0x8000000f), 2-level real .rel.dyn vtable object-graph replay (731 vtables), and strict Tarjan SCC REC_DAG_CLOSED closure rejecting U/V/S and POSIX/device/thread I/O PLT callees (linked-internal-vtable-index.json) promote 935 unique export VAs (939 export rows; 84.26% -> 96.70%) and 5,381 M9R functions (+221 L->D) plus 2,000 M1A..M2F export-synced functions to SPEC_READY (78.02% -> 90.49%; overall raw 81.76% -> 87.99%, curated 86.12% -> 92.35%)."
+evidence = ["E2300007"]
+
+[[claim]]
+id = "MPR220"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.osal-uipc", "libmpr.wfs-fileif", "libmpr.im-elf-scope"]
+status = "verified-offline"
+text = "Cross-library Unicorn replay (libmpr.so + 16 DT_NEEDED + 4 E2752 process-scope libraries + real 0x7ccf68 print ringbuffer) promotes 220 remaining DECOMPILED [TAG] subsystems (45 ringbuf-emitted, 11 0x259718 table-returned, 47 table-consumer, 117 non-NULL direct-consumer; 42 honestly retained DECOMPILED, 88 CLI tokens preserved LOCATED), closes the 3 remaining DECOMPILED ABI items (M1C wfs-fsys-io-contract, M2B xavc-multiplex-abi, M2E ifo-metadata-abi -> 12/12 SPEC_READY), attributes 14/16 E2747 UIPC queues to exact firmware servers (incl. av-cam.bin 0x00930101 SacLib, dmm.ko 0x0061003c, upm.ko 0x00920277, udate.ko 0x0090013d, utimer.ko 0x00910040..42, osal_ulogio.ko 0x008f013a/313/139, libObj.so GPS, libInfraMetaSupplier.so, libmpr.so CodecRcv), verifies all 18 E2752 imports inside their real provider ELFs (SPEC_READY, 297/297 = 100.00% curated imports), and re-confirms 0 providers across 273 .so libraries for all 289 dead imports."
+evidence = ["E2300008"]
+
+[[claim]]
+id = "MPR221"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.osal-uipc"]
+status = "verified-offline"
+text = "Wave 2 Unicorn 2.1.4 replay (4 MiB object arena + real .rel.dyn vtables + authentic CLI (argc, argv) + /etc/localtime UTC fallback + LiveSnapshotMachineV2) promotes 34 of the remaining 42 DECOMPILED [TAG] subsystems to SPEC_READY (5 ringbuf-emitted incl. MODE and VIEW_0..3, 21 cross-lib consumers incl. EXT_MS and msec, 8 live-vtable replay incl. RECBUF and MMgrMbpAcsr; 902/910 active = 99.65% curated on Wave-1 baseline, merging into 998/998 = 100.00% combined with upstream E98xx; 8 honestly retained DECOMPILED incl. mbpMemMgr unbound import; 88 CLI tokens preserved) and attributes UIPC queue 0x00af816f (15/16 [O]) to libInfraMediaDetect.so (_ZN16InfraMediaDetectC2Ev 0x7f64 -> libMWF.so EventWrapper::RegisterCallBack 0x1d958 -> osal_reg_sync_msg_queue_cb), while exhaustively auditing 0x0055001f (CodecSnd/AVBBC) as 0 static server sites [U]."
+evidence = ["E2300010"]
+
+[[claim]]
+id = "MPR222"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.function-rows", "libmpr.m9r"]
+status = "verified-offline"
+text = "Wave 2 fail-closed Unicorn replay (LiveSnapshotMachineV3: 1+2-hop ConStream warmup 142/231 + .init_array 711/711 -> R, 16 profiles combining acyclic split-vtable arenas, enum/size argument tuples, 3-level Fea-MMgr real-vtable chains via 0x00a5b6a0/0x00a5b898 slot +0x18, and real mp4lib_io_ops B 0x007e8bac callback tables with strict U/V/S/NULL-guard/POSIX-I/O rejection) plus strict Tarjan SCC closure (linked-internal-wave2-index.json, 2,788 rows, LF sha256:523894c3...) promote 116 exports (95 LIVE_VTABLE_V3_REPLAY, 21 REC_DAG_CLOSED_V3; 96.70% -> 98.24%, 2,887/3,020 SPEC_READY), 2,570 M9R functions (954 D->S, 1,616 L->S; +218 L->D), and 112 export-synced M1A..M2F functions to SPEC_READY."
+evidence = ["E2300009"]
+
+[[claim]]
+id = "MPR223"
+entities = ["libmpr.so", "libmpr.shard-map", "libmpr.function-rows", "libmpr.m9r"]
+status = "verified-offline"
+text = "Wave 3 fail-closed Unicorn replay (LiveSnapshotMachineV4: 1+2+3-hop ConStream warmup 156/266 + .init_array 711/711 -> R, 25 profiles combining zero-member & 1-level split-vtable arenas, small-size/index argument tuples, 3rd Fea-MMgr real-vtable chain via 0x00a5bb18 slot +0x18, 4 additional clean 254-282 slot .rel.dyn vtables 0x00a0c9a0/0x009efcb0/0x009f0170/0x00b80a80, and 2/3-level real mp4lib_io_ops B 0x007e8bac callback tables with strict U/V/S/NULL-guard/POSIX_IO_BLOCKED_PLT rejection and 150k budget) plus strict Tarjan SCC closure (linked-internal-wave3-index.json, 548 rows, LF sha256:fae0ff54...) promote 35 exports (22 LIVE_VTABLE_V4_REPLAY, 13 REC_DAG_CLOSED_V4; 98.24% -> 98.70%, 2,922/3,020 SPEC_READY), 528 M9R functions (323 D->S, 205 L->S; +20 L->D), and 35 export-synced M1B..M2F functions to SPEC_READY (functions 96.56% -> 97.21%, 35,194/37,576 SPEC_READY; overall raw & curated 98.62% -> 98.90%), preserving exact VA-by-VA M9R shard parity and honestly retaining pthread_create/pthread_join, MprEvent::Wait, dead cca*/ff4_l_* imports, and POSIX/SVC functions."
+evidence = ["E2300011"]
