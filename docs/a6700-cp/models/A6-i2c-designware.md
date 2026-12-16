@@ -27,7 +27,7 @@ Index: [INVENTORY.md](../INVENTORY.md), section 1. Row text moved here unchanged
 | Function | Evidence | Used by | Modelled | Label |
 | --- | --- | --- | --- | --- |
 | IC_ENABLE 0x6C: read back as written; disable flushes the RX FIFO, ends the transfer, clears TX_ABRT and the latched bits | GPL `i2c_dw_isr` returns IRQ_NONE while `readl(IC_ENABLE)` is 0 [O]; `i2c_dw_xfer_init` / `__i2c_dw_enable_and_wait` poll ENABLE_STATUS [O] | xfer_init, xfer teardown | yes | [O] driver read; [I] flush |
-| DATA_CMD 0x10 write: bit 8 read, bit 9 STOP, bit 10 RESTART (on msg index > 0 with RESTART_EN); the command runs at once | `i2c_dw_xfer_msg` [O] (`cmd \| 0x100`, BIT(9) on the last byte) | xfer_msg | yes | [O] encoding; [A] no bus timing |
+| DATA_CMD 0x10 write: bit 8 read, bit 9 STOP, bit 10 RESTART (on msg index > 0 with RESTART_EN); the command runs at once | `i2c_dw_xfer_msg` [O] (read command = cmd OR 0x100, BIT(9) on the last byte) | xfer_msg | yes | [O] encoding; [A] no bus timing |
 | DATA_CMD 0x10 read: pop RX FIFO (depth 16); empty latches RX_UNDER | `i2c_dw_read` reads RXFLR then DATA_CMD [O] | isr | yes | [I] |
 | TX_ABRT 0x40 with IC_TX_ABRT_SOURCE: ABRT_7B_ADDR_NOACK (bit 0), ABRT_TXDATA_NOACK (bit 3); STOP_DET follows | `handle_tx_abort` NOACK bits [O]; DW databook [I] | isr, completion | yes | [I] source bits; [A] no other abort source |
 | IC_CLR_* reads (CLR_INTR 0x40 clears every latched bit and TX_ABRT with its source; CLR_TX_ABRT reads source first) | `i2c_dw_isr` reads TX_ABRT_SOURCE before CLR_TX_ABRT [O] | isr | yes | [O] use; [I] CLR_INTR scope |
