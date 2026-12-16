@@ -76,6 +76,12 @@ class CtlClientTest(unittest.TestCase):
         with self.assertRaises(TimebaseError):
             self.client.pump()
 
+    def test_a_failed_fire_and_forget_cont_stops_at_once(self):
+        self.client.send_requests([("cont", None)], expect_reply=False)
+        self.machine_says("E Resetting the Virtual Machine is required")
+        with self.assertRaises(TimebaseError):
+            self.client.pump()
+
     def test_a_machine_error_is_a_timebase_error_in_the_qmp_shape(self):
         self.machine_says("E timebase-quantum-ns: refused while the VM runs (set it while paused)")
         with self.assertRaises(TimebaseError) as caught:

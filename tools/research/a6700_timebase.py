@@ -337,8 +337,7 @@ class CtlClient:
         self.buf = b""
         self.stops = 0            # P lines not taken yet (take_events("STOP"))
         self.conts = 0            # cont requests whose P has not arrived
-        self.pending_replies = 0  # replies of fire-and-forget requests, read and dropped
-        self.deferred_errors: list = []
+        self.pending_replies = 0  # replies of fire-and-forget requests, read and dropped (an error raises)
         self.last_stop: Optional[Tuple[int, str]] = None
         sock.setblocking(False)
 
@@ -424,7 +423,9 @@ class CtlClient:
             if self.pending_replies > 0 and line[:1] in ("R", "E"):
                 self.pending_replies -= 1
                 if line.startswith("E"):
-                    self.deferred_errors.append(line[2:])
+                    # a fire-and-forget cont that failed: no stop will follow, so stop now instead of at the stall guard
+                    error = {"class": "GenericError", "desc": line[2:]}
+                    raise TimebaseError(f"{self.name}: QMP cont failed: {error}")
                 continue
             return line
         return None
