@@ -1,6 +1,6 @@
 # E6700046 - ILCE-6700 F48A census pages, Adam DDR PHY (4 instances) and the DFI init handshake of DDRC 0x03207800 (plan AK)
 
-**Date:** 2026-12-16 (session) · **Round:** E6700046 · **Type:** device models (default on, plain storage and the Adam DDRC rule), static decode of the Adam loader DDR path, and the plan for the next stop. Follows E6700045. Emulators commit `fc8fc8276491d6d2d50af3688643d6129b9361d9` (`hw/arm/sony-a6700-cp.c`; `a6700_options.json` unchanged). Build `BUILD_ID=fc8fc8276491-2d1dad68` (section 6). No power-on run was made for this record; acceptance is pending.
+**Date:** 2026-12-16 (session) · **Round:** E6700046 · **Type:** device models (default on, plain storage and the Adam DDRC rule), static decode of the Adam loader DDR path, and the plan for the next stop. Follows E6700045. Emulators commit `fc8fc8276491d6d2d50af3688643d6129b9361d9` (`hw/arm/sony-a6700-cp.c`; `a6700_options.json` unchanged). Build `BUILD_ID=fc8fc8276491-2d1dad68` (section 6). The acceptance run is recorded in section 7.
 
 Labels: [O] observed (disassembly, bytes, loader strings, run log line), [I] inferred, [A] assumed, [U] unknown, [W] upstream lead.
 
@@ -63,8 +63,9 @@ After 0x2654 the loader clears start (0x2670), returns to main, copies 0x14000 b
 
 ## 7 Acceptance and the next stop
 
-- Acceptance (one default power-on, budget 5 s): **pending**. The run was not made in this session.
-- Pass criterion: no stop at F48A (the census pages are storage), Adam passes 0x2654 (the loader returns from the DDR init and the poll at 0x0FEC1404 completes), and the G11 handshake is reached (a write to 0x0101B000 in the CP log, or the CP's next gate). The next stop is recorded in this section when the run is made.
+- Acceptance run (default run `ak-acc`, build `fc8fc8276491-2d1dad68`, 27 s wall): **passed** for F48A. No stop at F48A; Adam's two PHY training runs ran. The next stop is `UNMAPPED read addr=0xf1280400 size=4 val=0x0 pc=0x00bef630` (the HDMI TX block, modelled in E6700047).
+- Diagnostic `ak-look` (mmio-stop=off): Adam is at the G11 wait. CPU#4 is at pc `0x0FEC5F1C` with r4 = r5 = `0x0101B000`, the boot-2 `wfi` loop. So the DFI handshake rule passed the 0x2654 poll [O].
+- Pass criterion (as planned): no stop at F48A (the census pages are storage), Adam passes 0x2654 (the loader returns from the DDR init and the poll at 0x0FEC1404 completes), and the G11 handshake is reached. The F48A and 0x2654 parts pass; the G11 wait is reached as above.
 
 ## 8 Refused
 
@@ -82,6 +83,7 @@ After 0x2654 the loader clears start (0x2670), returns to main, copies 0x14000 b
 
 ## Records
 
+- E6700047 (the next stop, `0xF1280400`: the HDMI TX block, cp-hdmitx).
 - E6700044 (the revision-2 XOR rule is superseded by section 4 here; see that record's section 9).
 - E6700045 (the STP and CAM2 pages whose acceptance run is `aj-acc`, section 7 of that record).
 - E9870 (the `cp-reg-store` page list).

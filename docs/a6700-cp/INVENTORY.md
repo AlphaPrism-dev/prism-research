@@ -104,6 +104,7 @@ the boot ([R5](research/R5-ldec-and-missing-modules.md) section 1).
 | C34 | CP FUSB GPIO-interrupt block (GPIOINT, 0xF1030000) | model | partial | [C34](models/C34-cp-gpioint.md) |
 | C35 | CP CamCore register space (CAM0, CAM1, CAM2, CLV containers, 64 pages; L2 +0x810 pinned) | model | partial | [C35](models/C35-cp-camcore.md) |
 | C36 | CP STP block (PBL STP engine, 7 units at 0xF4030000 + n*0x100000; unit 4 on the boot path) | model | partial | [C36](models/C36-cp-stp.md) |
+| C37 | CP HDMI TX block (0xF1280000..0xF129FFFF as one device, cp-hdmitx; 0xF12C0000 and 0xF1348000 owner [U]) | model | partial | [C37](models/C37-cp-hdmitx.md) |
 
 ## 3. Adam (AI unit, booted by the CP over OSPI)
 
@@ -155,7 +156,7 @@ during the live dumps was mode dial A, ring on Photo, power on (archive section 
 | Side | model | stand-in | opt-in | stub | missing | rows |
 | --- | --- | --- | --- | --- | --- | --- |
 | AP (A1-A39) | 20 | 2 | 4 | 3 | 10 | 39 |
-| CP (C1-C36) | 24 | 0 | 4 | 4 | 4 | 36 |
+| CP (C1-C37) | 25 | 0 | 4 | 4 | 4 | 37 |
 | Adam (AD1-AD5) | 5 | 0 | 0 | 0 | 0 | 5 |
 | Aux (X1-X13) | 8 | 2 | 0 | 0 | 3 | 13 |
 | Memory (M1-M4) | 3 | 0 | 1 | 0 | 0 | 4 |
