@@ -14,7 +14,7 @@ Index: [INVENTORY.md](../INVENTORY.md), section 2. Row text moved here unchanged
 
 ## Status and options
 
-- Status (as recorded): **opt-in** stand-in (null-SA job completion, fabricated)
+- Status (as recorded): **opt-in** stand-in (null-SA job completion, fabricated). With `cp-idt-sa` off (the default, E6700041) `0xF3590000` and `0xF3591000` are plain storage from `cp-reg-store`: no job is started or completed, no interrupt is raised.
 - Options (`=off` controls; opt-in; names checked against a6700_options.json): opt-in `cp-idt-sa`
 
 ## Sources audited
@@ -36,4 +36,4 @@ Index: [INVENTORY.md](../INVENTORY.md), section 2. Row text moved here unchanged
 
 ## Records
 
-- E9870
+- E9870, E6700041

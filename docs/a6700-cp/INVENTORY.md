@@ -90,10 +90,10 @@ the boot ([R5](research/R5-ldec-and-missing-modules.md) section 1).
 | C20 | CP GPE, 2 units x 2 cores | model | not audited | [C20](models/C20-cp-gpe.md) |
 | C21 | CP MTG sync channel RECV | model | not audited | [C21](models/C21-cp-mtg-recv.md) |
 | C22 | CP MTG reference V | model | not audited | [C22](models/C22-cp-mtg-ref-v.md) |
-| C23 | CP PBL TPU counters | model | not audited | [C23](models/C23-cp-pbl-tpu.md) |
+| C23 | CP PBL TPU counters (units 3..6) | model | not audited | [C23](models/C23-cp-pbl-tpu.md) |
 | C24 | CP event-router unit 1 | model | not audited | [C24](models/C24-cp-event-router-u1.md) |
-| C25 | CP IDT SA (seven interrupt banks) | opt-in | not audited | [C25](models/C25-cp-idt-sa.md) |
-| C26 | CP model-less register pages | stub | not audited | [C26](models/C26-cp-model-less-pages.md) |
+| C25 | CP IDT SA (seven interrupt banks; off = plain storage) | opt-in | not audited | [C25](models/C25-cp-idt-sa.md) |
+| C26 | CP model-less register pages (PBL arbiter F3000000..F3002FFF, E6700041) | stub | not audited | [C26](models/C26-cp-model-less-pages.md) |
 | C27 | CP VPH and unit-2 sync/timer chain | model | not audited | [C27](models/C27-cp-vph-u2-sync.md) |
 | C28 | CP CetusSlvsecMphy (SLVS-EC M-PHY) | missing | not audited | [C28](models/C28-cp-slvsec-mphy.md) |
 | C29 | CP video output units | model | not audited | [C29](models/C29-cp-video-output.md) |

@@ -9,7 +9,7 @@ Index: [INVENTORY.md](../INVENTORY.md), section 2. Row text moved here unchanged
 
 - Side: CP (Cetus, AArch32).
 - Block: CP PBL TPU counters.
-- Base / IRQ (as recorded): `0xF100F000`, `0xF1010000`.
+- Base / IRQ (as recorded): `0xF100F000`, `0xF1010000`. E6700041 adds units 3 and 6, `0xF100E000` and `0xF1011000` (conditional paths [I-low]); units 3..6 are the mapped range, units 7 and up collide with cp-i2c (`0xF1012000`) and SPI0 (`0xF1017000`).
 - Clocks, resets and nets: not recorded in the old row; [U] until a stop names them.
 
 ## Status and options
@@ -36,4 +36,4 @@ Index: [INVENTORY.md](../INVENTORY.md), section 2. Row text moved here unchanged
 
 ## Records
 
-- E9870
+- E9870, E6700041

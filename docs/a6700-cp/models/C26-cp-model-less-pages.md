@@ -10,6 +10,7 @@ Index: [INVENTORY.md](../INVENTORY.md), section 2. Row text moved here unchanged
 - Side: CP (Cetus, AArch32).
 - Block: CP model-less register pages.
 - Base / IRQ (as recorded): `0xF4810000`, `0xF48A0000..`, `0xF5412000`, `0xF1250000`, ...; plain-storage pages `0xF138E000`, `0xF1393000`, `0xF1394000` added by E6700037 ([U] semantics).
+- E6700041 adds the PBL AIC port arbiter `0xF3000000`, `0xF3001000`, `0xF3002000` ([O] identity, [U] meaning of the bits), the PBL port pages `0xF3010000`, `0xF3015000` ([I]) and `0xF500E000` (owner unknown, [A]) as plain storage. `0xF3003000` was already there. With `cp-idt-sa` off (its default), `0xF3590000` and `0xF3591000` are plain storage from this list too (E6700041).
 - Clocks, resets and nets: not recorded in the old row; [U] until a stop names them.
 
 ## Status and options
@@ -34,7 +35,9 @@ Index: [INVENTORY.md](../INVENTORY.md), section 2. Row text moved here unchanged
 
 - name each block when a path depends on it
 - `0xF138E000`, `0xF1393000`, `0xF1394000` (E6700037): plain-storage stand-ins [U]. Each receives two records of the CP 2nd loader "Ld Config REG" (+0x000 = 0x10, +0x100 = 0x05040100); nothing else is documented. A polled bit in them would be a missing model.
+- `0xF3000000..0xF3002FFF` (E6700041): the PBL arbiter of the AIC ports, three 253-entry word tables. The setters read, modify and write, then read back into a debug word; no bit is branched on. Reset 0 is enough for the boot path. Hardware meaning of the bits [U].
+- `0xF3010000`, `0xF3015000`, `0xF500E000` (E6700041): stores of constants from task 0x54F828 via 0xBA9332 [I]; F500E000 has no known owner [U].
 
 ## Records
 
-- E9870, E9882, E6700037
+- E9870, E9882, E6700037, E6700041

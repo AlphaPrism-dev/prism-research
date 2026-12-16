@@ -70809,6 +70809,9 @@
     "6700040-a6700-cp-camcore-register-space.md": [
       "qemu-a6700"
     ],
+    "6700041-a6700-cp-boot-path-pages.md": [
+      "qemu-a6700"
+    ],
     "7000-avcam-leaf-function-contracts-batch-3.md": [
       "qemu-a6400"
     ],
@@ -73814,6 +73817,10 @@
       "status": "current"
     },
     "6700040-a6700-cp-camcore-register-space.md": {
+      "area": "qemu-a6700",
+      "status": "current"
+    },
+    "6700041-a6700-cp-boot-path-pages.md": {
       "area": "qemu-a6700",
       "status": "current"
     },
