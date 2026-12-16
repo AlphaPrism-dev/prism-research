@@ -46,6 +46,12 @@ timeline and `sample` stacks at 100, 200 and 238 s (`sp-b2`).
 | `sp-q45` (build `329b7e7c5661-855c489a`, `--boundary-channel qmp`) vs `sp-c45` (same build, ctl), budget 0.45 | `stop` (reason, detail, AP guest ns 451,883,000, vclocks, icount dw 11,487,608 / cp 225,430,001 / ap 225,941,500, history), `timebase` (29155 boundaries, epochs by quantum, frame counts, stagger from 28194, pcie_mem, sio), `power_on`, `loader`, `kernel_log`, machine states, exit status and option lines; `ap.log`, `cp.log`, `dw.log`, `ap-unimp.log`, UART logs, loader log; `ap-esram-end.bin`, `ap-klog.bin`, `dw-sram.bin` | all identical |
 | `sp-b1` (baseline build, QMP) vs `sp-n1` and `sp-n5` (new build, ctl), budget 0.5 | the same fields and files | all identical except the intended log change: `ap.log` gains the one `pl330-exec` summary line, and `ap-unimp.log` equals the baseline with every exec line after the 64th per (pc, opcode) removed (sha256 of the filtered baseline = the new file) |
 
+Review follow-ups: emulators `916e831` (the P bottom half runs on the iohandler context, where the requests are
+served, so P leaves after `do_vm_stop()` returns; a hello that was not sent sets the error) and prism-research
+`354c9242f` (a failed fire-and-forget cont stops the run at once instead of at the 120 s stall guard). Receipts on
+build `916e8310b8fc-1db7a8f5`: `sp-c45b` (ctl, budget 0.45) is identical to `sp-q45`, and `sp-n6` (ctl, budget 0.5,
+26.0 s) is identical to `sp-n5`.
+
 `apply_iterations_total` (51155) is also equal, although it is a host-timing count. Method: the deterministic fields
 above compared as JSON, the logs and dumps by sha256 with the run-directory path replaced in every line; host fields
 (wall, drain host seconds, apply iteration counts) left out.
