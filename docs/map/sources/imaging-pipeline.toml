@@ -11,6 +11,7 @@ evidence_span = "see record index"
 reviewed = "2026-12-01"
 records = [
   "E0898:a6400",
+  "external-zve10-raw-usb3/README.md",
   "E0897:a6400",
   "E0896:a6400",
   "E0895:a6400",
@@ -4079,6 +4080,13 @@ entities = ["img.opengate-user-space-gates", "img.recording-paths"]
 status = "verified-offline"
 text = "Offline audit (docs/avcam-map/og-4k-mode15-and-rsz-audit.md) proved that both 5.1K-Safe v2 (Stage 3 +0x00B38=753 > +0x00B34=660) and v3 (Stage 2 +0x00938=1567/+0x0093C=1549 > +0x00934=1353) violated the same HD_sync < x_end hardware invariant -> Lost CAMOUT_V (0x63907D00 -> latch 0x644B02B9:=1) -> 5-frame S-Ele Refresh (0x639077DC, 4.8 fps), ruled out Mode 15 (dual-stripe 4896x2760, overflows 16-bit RSZ6K +0x11218 on both L and R) and pre-RSZ6K DFE/Ifmt0 shifts (CamPig +0x00300 has 0 MMIO writes in 4K 24p), and established K1's 1-site post-RSZ6K SyncRCCalc tbb[0] 3:2 crop (docs/avcam-map/og-4k-camcore-3to2-spec.md: U16 0x0392F5AA on dd8f8d0c / 0x0392085A on 90d515cf, 0x1612 -> 0x160C, 0 bytes in fe_rec_0a/fe_rec_19). Verified via Unicorn across all 7 aspect cases (0..6) on both builds and full-system QEMU 4K 24p TCG MMIO (RSZ6K and CamCore 100% bit-identical to stock; RC0_H 0xF3883000 1924x2376 and RC1_H 0xF3983000 1916x2376 auto-switch to h_step_q12=3521, v_step_q12=5818, RC0_H h_start=304.650391 px, RC1_H h_start=14.557617 px on stripe_origin=1944.0 px -> 0.0000000000 px L/R seam error, 5062.8x3376 3:2 FOV, Lost CAMOUT_V=0, LiveView 98.92%). Rebuilt OpenGate.mod (OG_PATCH_COUNT=277, 4K_5K1=1, compute_want_mask() masking OG_GRP_HD_SYNCRCCALC OFF whenever OG_GRP_4K_5K1 is active, 8,464 B, a667caf9... for 8.2.6.0 / 0f4234a6... for 8.2.5.7, reloc_words=1) passed 68/68 unit/Unicorn tests, kit selftest, and full-system QEMU MLv2 SMNU live tier switching (0xb4 [23] -> 0xb5 [230] -> 0x96 [23, HD_SYNCRCCALC OFF] -> 0x82 [3] -> OFF STOCK, x=0 all transitions); supervised physical 2.5s motion test on ILCE-6400 awaits explicit user GO."
 evidence = ["E0898:a6400", "E0897:a6400"]
+
+[[claim]]
+id = "cxd90045-isp0-aif3-camhead-stage0-stage1"
+entities = ["img.dfe-sgc0-syncseq", "img.recording-paths"]
+status = "verified-physical"
+text = "On ZV-E10 2.03 (CXD90045/CXD90057 family, shared fe_aif 0xf3002000..2480 and AIC DIC arbiter 0xf2804xxx/0xf2807xxx layout with ILCE-6400; ILCE-6400 hardware untested), Stage 0 ISP0_AIF3 (0xf3002380) verified 0xf3000008=8->0xf3000000=8 gating, 64 B-aligned SIZE, CTRL[2:1]=1, CLR_FIFO recovery, and 4-slot REPEAT auto-cycling; Stage 1 CamHead/HEAD0 (0xf3000400, 0xf3000478[0]) established a 2016x1134 (4,572,288 B, loop0=1133) W0 output window vs 1122-line ARC0/DEV0 crop, isolated 0xf312047c IIF3 bof=1 stalls to IIF3->HEAD0->ISP0_AIF3->DDR with ARC0/CAS0/DEV0/E00 stopped, and observed AIF3 arbiter registers (0xf2804114/0xf2807064) at 0x00000477 vs 0x40000470 on active DDR AIF1/AIF5."
+evidence = ["doc:external-zve10-raw-usb3/README.md"]
 
 [[frontier]]
 id = "F01"

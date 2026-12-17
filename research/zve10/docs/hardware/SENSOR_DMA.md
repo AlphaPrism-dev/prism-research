@@ -301,3 +301,72 @@ Original-instruction execution of `dma330.ko` (SHA-256 `a86794fb8ab97fb27adac21b
 - **Mapped registers:** `dma330_probe` populates 60 32-bit MMIO pointers from `0xf0030000`, matching `dma330_read_proc`: 9 global registers (`DSR +0x000`, `DPC +0x004`, `INTEN +0x020`, `INT_EVENT_RIS +0x024`, `INTMIS +0x028`, `INTCLR +0x02c`, `FSRD +0x030`, `FSRC +0x034`, `FTRD +0x038`), 32 per-channel registers across `ch=0..3` (`FTR +0x040 + 4*ch`, `CSR +0x100 + 8*ch`, `CPC +0x104 + 8*ch`, `SAR +0x400 + 0x20*ch`, `DAR +0x404 + 0x20*ch`, `CCR +0x408 + 0x20*ch`, `LC0 +0x40c + 0x20*ch`, `LC1 +0x410 + 0x20*ch`), 4 debug registers (`DBGSTATUS +0xd00`, `DBGCMD +0xd04`, `DBGINST0 +0xd08`, `DBGINST1 +0xd0c`), 7 config registers (`CR[0..4] +0xe00..+0xe10`, `CRD +0xe14`, `WD +0xe80`) and 8 ID registers (`PERIPH_ID[0..3] +0xfe0..+0xfec`, `PCELL_ID[0..3] +0xff0..+0xffc`).
 - **Debug-port commands:** `intclr(ch)` writes `1 << ch` to `INTCLR` (`0xf003002c`, channels `0..4`). `dmakill(ch)` clears `INTCLR`, checks `DBGSTATUS` bit 0 (`0xf0030d00`), and writes `DBGINST0 = 0x00010001 | ((ch & 7) << 8)`, `DBGINST1 = 0`, `DBGCMD = 0` (retrying via `osal_snd_sync_direct` up to 2 waits before returning `-5` if `DBGSTATUS` stays busy). `dmago(ch, prog_pa)` requires `DBGSTATUS` bit 0 clear (else immediate `-5`), RMW-sets `INTEN |= 0x10 | (1 << ch)`, writes `DPC = prog_pa`, writes manager-thread `DBGINST0 = (0xa2 << 16) | (ch << 24) | ((ch & 7) << 8)` and `DBGINST1` from the 32-bit PC at bytes `2..5` of the `DMAGO` buffer, then triggers `DBGCMD = 0`.
 - **Microcode templates & coherency:** `dma330_probe` copies four preassembled `.data` template arrays per channel (`0xc440` bytes/channel: `array_type 0..3` with channel strides `0x4510`, `0x3510`, `0x2910`, `0x2110` and up to `256` segments at strides `0x45`, `0x35`, `0x29`, `0x21`, terminated by `DMAWMB`/`DMASEV`/`DMAEND` `13 34 00...`). `dma330_mem_transfer_async` accepts `ch=0..3`, `num=1..256` and `area_info` entries of `(size, src_pa, dst_pa)` (12 bytes each). The driver maps its microcode buffer via `arch_phys_to_noncache` and guards MMIO with `DSB SY` + `outer_cache + 0x1c`, but does **not** flush or invalidate caller data buffers.
+
+## ISP0_AIF3 & CamHead live Bayer hardware contract (ZV-E10 fw 2.03)
+
+These runs characterize a LiveView Bayer tap through ISP0_AIF3 and the observed refresh behavior. The location of the multi-frame stop is unresolved.
+
+### Stage 0: `ISP0_AIF3` (`0xf3002380`) DDR writer
+
+Verified against `av-cam.bin` (`pbl_aif_*` at `0x639e1f98..0x639e3a36`, `ip_to_ddr_repeat` at `0x639e2d98`, `pbl_aif_set_repeat` at `0x639e218c`) and live hardware run `stage0-aif3-verify-01` (DMM type `0x347`, 48 MiB extent at `0x0e000000`, all subtests T0–T7 passing):
+
+- **Clock and functional gating (`0xf3000000..0x000c`, W1S/W1C):** Enabling port 3 requires writing `0x08` to `0xf3000008` (clock/power W1S) before `0x08` to `0xf3000000` (functional W1S); disable via `0xf3000004 = 0x08` and `0xf300000c = 0x08`. When `0xf3000000` bit 3 is clear, arming `ISP0_AIF3` clears `CTRL[0]` without starting DMA (`0` bytes written).
+- **Port MMIO layout (`0xf3002380`):**
+  - `+0x00 CTRL`: bit `0` = `en` (self-clearing SOF trigger), bits `[2:1]` = mode (must be `1`, i.e., `0x02`; `0x06`/`0x07` fails to trigger), bit `3` = sub-mode, bit `4` = `REPEAT_EN` (`0x10`, verified via `0x12 -> 0x13`), bit `5` = external control, bit `11` = `IIB_EN` (`0` = DDR destination, `1` = IIB stream with `STARTADRS=0xff000000` as used by `ISP0_AIF4`).
+  - `+0x04 STAT`: bit `31` = `RUN` (`1` while transferring), bit `30` = `STOP` (write `1` to abort), bit `0` = `stat_repeat` (`1` when `REPEAT` active), bits `[9:8]` = current repeat slot index (`0` -> `1` verified across slots 4–5).
+  - `+0x08 FIFO`: bits `[4:0]` = `fifo`, bits `[19:16]` = `fifo_req`, bit `31` = `CLR_FIFO` (essential after an aborted/stalled run before re-arming).
+  - `+0x10 CUR`: current/last write physical address cursor (`0e000000 + bytes - 128` at completion).
+  - `+0x1c CAP`: reads `0x00001c0b` (write channel; bit `14 = 0` enforces 8-byte alignment on addresses and spans).
+  - `+0x20 STARTADRS`, `+0x24 SIZE` (exact line byte count, verified down to a hard 64-byte slice in T4), `+0x28 OFS0` (inter-row byte gap), `+0x2c LOOP0` (row count minus one).
+  - `+0x50 REPEAT` (`bits[1:0]` = repeat count `0..3` for 1–4 buffers; `bits[5:4]` set via `0x639e218c`), `+0x54..+0x5c` = `rptadrs1..rptadrs3`.
+- **Interrupts (`0xf3002000` W1C / `0xf3002008` enable, boot `0x00111111`):** Each ISP0 AIF port owns a 4-bit nibble; port 3 occupies `[15:12]` (`0x1000` asserts on transfer completion).
+- **Hardware 4-buffer `REPEAT` verification (`stage1-eof` `E2`):** Programming `CTRL = 0x12 -> 0x13`, `+0x50 = 3`, `STARTADRS` = slot 4 (`0x0f200000`), and `rptadrs1..3` = slots 5–7 auto-advanced hardware output across buffers without CPU re-arming (`E0: st=0x00000001 cur=0x0f650700` in slot 4 → `E1: st=0x00000101 cur=0x0fad0700` in slot 5, overwriting 256/256 header canary bytes in both slots).
+
+### Stage 1: `ISP0` (`0xf3000000`) & `CamHead` (`0xf3000400`) live Bayer tap
+
+See the [Stage 1 field map and measured TPG equation](STAGE1_ISP0.md). The summary below combines firmware access patterns with observations from specific capture modes.
+
+Firmware accessors and local LiveView traces identify the following registers. A firmware field width describes the software interface. Unmeasured hardware semantics remain open.
+
+- **`ISP0` top clock & functional gate map (`0xf3000000..0x000c`, W1S/W1C; LiveView `0x00003ff2` / `0x00007fff`):**
+
+| Gate bit (`mask`) | Firmware accessor | Sub-block / registers covered |
+| --- | --- | --- |
+| bit `3` (`0x0008`) | `pbl_aif_*` | `ISP0_AIF3` (`0xf3002380`, W0 DDR writer) |
+| bit `6` (`0x0040`) | `0x63d0b956` | `CamHead` (`0xf3000400..0x048c`) |
+| bit `7` (`0x0080`) | `0x63d0d83a` | `0x0118` / `0x011c` sub-block |
+| bit `8` (`0x0100`) | `0x63d0aab2` | `0x0800` sub-block (`0x0120/0124/0180/01c4`) |
+| bit `9` (`0x0200`) | `0x63d0acae` | `0x0900` sub-block (`[r4, #0x10]` in `CamHead_SetOut`: `0x0128/012c/0188/01c8`, `0x0900..0x093c`, `0xf3012084`) |
+| bit `10` (`0x0400`) | `0x63d0afb8` | `0x0e00` / `0x0f00` sub-block (`[r4, #0x14]`: `0x0148/014c/01a8/01d8`, `0x0e00..0x0f40`, `0xf3012080`) |
+| bit `11` (`0x0800`) | `0x63d0d03a` | `0x0130/0134/0150/0190/0080` sub-block |
+| bit `12` (`0x1000`) | `0x63d0e2e8` | `0x0138/013c/0158/015c/0198/0088` sub-block |
+| bit `13` (`0x2000`) | `0x63d0b4be` | `0x0c00` / `0x0d00` (`CamDev_HW1`: `0x0140/0144/01a0/01d4`, `0x0c00..0x0d10`) |
+
+- **`CamHead` & sibling Stage 1 register observations (`0xf3000000 + off`):**
+
+| Register (`0xf3000000 + off`) | Accessor in `av-cam.bin` | Verified function & LiveView (`2016 × 1122`) value |
+| --- | --- | --- |
+| `0x0090` | `0x63d0b96e` | 3-byte sync/mode (`0x00000000` in LiveView; setting `1` or `2` prevents `ISP0_AIF3` from triggering) |
+| `0x0010..0x0054` | `0x63d0f7d2..f89c` | Top-level control/IRQ (`0010/14` W1S/W1C `3`; `0018/1c` bank-0 IRQ status/clr; `0020/24` masks `0x161`/`0x3299f`; `0038` routing `0x00000101`->`0x00010101` when live `AIF4` runs; `0040/44` `0x1ef`/`0xfff`; `0048/4c/54` `0`; `0050` flags `0x0c000000`) |
+| `0x0100`, `0x0104` | `0x63d0b97c..bc`, `0x63d0cf0e..4e` | `CamHead` sub-block W1S/W1C enables (`0x01d4` live = bits `{2,4,6,7,8}`; bit `0` selects TPG at `0xf3003300..0x332c`). Other enable pairs require independent verification. |
+| `0x01c0` | `0x63d0b9c8..ba1a` | 12 individual 1-bit bypass switches (`bits {2,3,4,5,7,8,9,10,11,12,13,14}`; `0x000068b4` LiveView vs `0x00007fbc` full RAW bypass; bit `12` toggled via `0x63d0b9c8`; leaving `0x68b4` untouched still feeds `ISP0_AIF3`) |
+| `0x0400`, `0x0408`, `0x040c`, `0x0410` | `0x63d0ba1c..bafe`, `0x63d0bfc8..c03c` | LiveView `0400=1`. SetOut writes `(040c,0408[0])` as `(3,1)` for r1=0, otherwise `(1,0)` for r2=0 or `(2,0)` for r2 nonzero, then packs three channels into `0478`. Start writes `0410=1+(flag<<8)`. Separate getters read bits 0 and 16. Status `0x10000` alone cannot distinguish healthy idle from post-F0 freeze. [Offline replay and paired MIF flags](../../research/device/zve10_ram_boot/BAYER_HANDOFF.md#17-december-2026--paired-start-commands-offline-only) |
+| `0x0420`, `0x0428..0x045c` | `0x63d0bb00..bc92` | Pair getters extract bits 13:0 and 29:16 at selected offsets. Sampled `0420=0x0208048d` and `042c=0x01f80489`. See the field map for the exact offsets and exceptions. |
+| `0x0478` | `0x63d0bc94..bcae` | 3-channel output gate (`bit 0` = W0 / `ISP0_AIF3`, `bit 8` = ch1, `bit 16` = ch2; LiveView `0x00010100`, RAW tap `0x00010101`, pure W0 `0x00000001`) |
+| `0x0900..0x093c` | `0x63d0acea..ae38` | `[r4, #0x10]` block: `0900` en (`1`), `0904[9:8]` mode (`1`=off, `2`=on, `0`=alt; `0x00000100` live, coupled to `0478[0]` in `0x63d08b20..8a`), `0910` status (`0x00000000 <-> 0x00010000` normal; `0x00000001` with `ch1`/`ch2` off; `0x00010001` when deadlocked) |
+| `0x0c00..0x0d10` | `0x63d0b4e4..b580` | `CamDev_HW1` crop/scaling (`0c30=0x000c0006`, `0c34=0x07d70467` = `1122` lines) before `ISP0_AIF4` (`0xf3002400`: `CTRL=0x0802`, `STARTADRS=0xff000000`, `SIZE=0x0f98`, `LOOP0=0x0461`) |
+
+- **Minimal live-Bayer tap & verified geometry (`stage1-pic-02`, `stage1-stream-01`, `stage1-camout-01`, `stage1-lines-01`):**
+  - Setting `0xf3000478 = 0x00000001` (`ch1`/`ch2` OFF) or `0x00010101` captures a complete, zero-wrap **2016 × 1122** 16-bit little-endian **RGGB** Bayer frame (`4,523,904` bytes; `SIZE = 0x0fc0`, `OFS0 = 0`, `LOOP0 = 0x0461`), with active image in columns `0..1995` (black level ≈ `512`), margin data in columns `1996..2015`, and trailing dark rows `1118..1121`.
+  - **True `HEAD0 W0` vertical window (`stage1-w0-drain-01`, `stage1-inspect-04`, `stage1-probe-01`, `stage1-probe-02`):** `IIF3` (`0xf3120438 = 0x0001001c`, `043c = 0x01f80489`) and `HEAD0` (`0xf300042c = 0x01f80489`, `0430 = 0x0001001c`, `0458 = 0x0001001c`, `045c = 0x01f50489`) output **`2016 × 1134`** (`4,572,288` bytes, `LOOP0 = 1133`), while downstream `ARC0`/`DEV0` (`0xf300082c = 0x01f5046d`, `0c34 = 0x07d70467`) crop to `1,122` lines. At `LOOP0 = 1133`, `stage1-probe-01` and `stage1-probe-02` drained `max_off = 4,572,288` (`cur = 0x0c65c400`) cleanly when flushed across F0+F1.
+  - Pure W0 (`0xf3000478 = 0x00000001`, `stage1-remap-01`, `stage1-r2-cont-01`) eliminates the `ISP0_AIF4` deadlock (`ISP0_AIF4 st = 0x00000000`) and drops `ISP0_AIF3` transfer duration from `33.56 ms` (`0x00010101`) to **`13.07–13.52 ms`** (native sensor readout speed, matching `ISP0_AIF4`'s `13.14 ms`).
+- **Observed LiveView cadence and firmware recovery during tap tests**
+  - Stock LiveView runs `ISP0_AIF4` (`0xf3002400`) at `dt_us = 33,366 µs` (`29.97 fps`), `xfer_us = 13,141 µs`.
+  - In the sampled LiveView runs, setting `0478[0]` coincided with missed AIF4 output. In `stage1-iso` I2 a refresh occurred even with AIF3 idle. The precise latch edge is unknown.
+  - Core 1 (`liro-kliro_101`, `ImagingMain.cpp`) detects `Lost CAMOUT_V` (`0x6392633e`), sets `force_refresh_flag = 1` (`0x63926010`, VA `0x6451f964` / PA `0x0451f964`), and triggers `FW: S-Ele Refresh!` (`0x63925c78` → `0x6395a770`) — a ~133 ms (4-frame) reset yielding `1 captured + 4 reset frames = 166.8 ms` (`~6.0 fps`).
+  - Each refresh increments counter VA `0x643d6c7c` / PA `0x043d6c7c` (`reset` only after `>20` clean frames at `0x63925d80`). At `0x63925cf6`, `cmp r3, #0xa` (`> 10`) triggers `FW: S-Ele Refresh ng force exception` (`0x63925d0c: str r7, [r7]`, `r7 = 0`). Byte `[0x643bf438 + 0xee]` (`VA 0x643bf526` / `PA 0x043bf526`) **bit 1** (`0x00020000` at `PA 0x043bf524`) suppresses `S-Ele Refresh!` completely (`sele = 0 -> 0` verified in `stage2-30fps-01`), and **bit 6** suppresses the `> 10` exception.
+  - Suppressing `S-Ele Refresh!` with pure W0 (`0478 = 0x00000001`), ACKing port-3 IRQ (`T1`), and manual single-shot re-arming (`T2`) in `stage1-r2-cont-01` still captures only `F0`: `T3_TRACE` (`120 ms` / `27` events) proved upstream `DFE SGC1/SGC2` (`0xfc0a1210`/`1310`) keep pulsing at approximately **`29.97 Hz` (`33,367 µs`)**, while `MIF_000` (`0xf3120410`) and `CamHead` (`0xf3000410`) freeze at `0x00010000`.
+  - `stage1-tpg-01` captured synthetic data (`10002000:10002000`, 13,508 µs) once. A synthetic pixel source does not establish independence from upstream timing, handshakes or firmware.
+  - **`IIF3` buffer overflow (`0xf312047c` `bof=1`) & AIC bus arbiter baseline (`stage1-probe-02`, `stage1-probe-03b`):**
+    - `stage1-probe-02` `Case D` (`0xf3000478 = 0x00000001` with `ARC0/CAS0/DEV0/E00` `0x0800/0900/0c00/0e00` forced to `0`) proved `IIF3 bof=1` still fires mid-frame (`+3,094 us`, stalling at `hqvq = 0x00000486`, `aif3_st = 0x80000001`, `aif3_fifo = 0x00010000`), isolating the stall to `IIF3 -> HEAD0 -> ISP0_AIF3 -> DDR` independent of downstream `ARC0/DEV0`.
+    - Offline disassembly of `av-cam.bin` (`0x63d08c88 -> 0x63d0a998 -> 0x63da2358 -> 0x63da22b4 -> 0x639e2414/269c`) and `stage1-probe-03b` passive baseline showed `ISP0_AIF3` AIC bus arbiter registers `0xf2804114` and `0xf2807064` sit at **`0x00000477`** (lowest priority `pri0=7`, bit 30 clear), whereas active DDR channels `AIF1` (`0xf2804008`) and `AIF5` (`0xf280411c`) run at **`0x40000470`** (`pri0=0`, highest). Writing `0x40000476` read back `0x40000477` and still hit `bof=1`; testing `0x40000470` (`stage1-probe-04`) remains open. Keep the refresh guard at PA `0x043d6c7c` (< 4).

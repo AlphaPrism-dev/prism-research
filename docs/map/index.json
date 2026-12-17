@@ -3032,6 +3032,7 @@
         "C0896",
         "C0897",
         "C0898",
+        "cxd90045-isp0-aif3-camhead-stage0-stage1",
         "C5003",
         "C5006",
         "C5008",
@@ -3150,6 +3151,7 @@
         "C23",
         "C24",
         "C0896",
+        "cxd90045-isp0-aif3-camhead-stage0-stage1",
         "C495",
         "C8100",
         "C8101",
@@ -62332,6 +62334,13 @@
         "file": "external-smaph-s30-driver-map-retail-200/README.md"
       },
       {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "cxd90045-isp0-aif3-camhead-stage0-stage1",
+        "file": "external-zve10-raw-usb3/README.md",
+        "status": "verified-physical"
+      },
+      {
         "area": "menu-touch-ui",
         "kind": "claim",
         "id": "C18",
@@ -72632,6 +72641,7 @@
       "mods"
     ],
     "external-zve10-raw-usb3/README.md": [
+      "imaging-pipeline",
       "usb-composite"
     ],
     "manifests/0110-local-evidence-inventory.json": [

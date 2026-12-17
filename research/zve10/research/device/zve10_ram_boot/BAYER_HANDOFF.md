@@ -2,6 +2,7 @@
 
 ## Latest status
 
+- **Stage 0 (`ISP0_AIF3`) & Stage 1 (`CamHead → ISP0_AIF3`) single-frame mapping verified, continuous capture open (17 December 2026):** LiveView Bayer tap via `0xf3000478 |= 1` (`0xf30001c0` untouched at `0x68b4`) + `ISP0_AIF3` (`0xf3002380`) captured real, sharp **2016 × 1122** 16-bit LE RGGB Bayer frames (`4,523,904` B, `33.5 ms` transfer) and verified hardware 4-buffer `REPEAT` (`CTRL=0x13`, `+0x50=3`, Slot 4 → Slot 5). Every simultaneous LiveView tap suppresses that frame's `ISP0_AIF4` output (`13.1 ms -> 0`), causing Core 1's `Lost CAMOUT_V` / `S-Ele Refresh!` (~133 ms 4-frame reset -> 6 fps ceiling and intentional panic at `PA 0x043d6c7c > 10`). Paired starts and MIF 047c acknowledgement did not restore continuous capture. See the 17 December hardware results below. See [ISP0_AIF3 & CamHead contract](../../../docs/hardware/SENSOR_DMA.md#isp0_aif3--camhead-live-bayer-hardware-contract-zv-e10-fw-203) and [section 16](#16-stage-0-isp0_aif3--stage-1-camhead--isp0_aif3-bottom-up-verification).
 - Sony's factory still command produced a real 6048 × 4024 Bayer frame with 16-bit little-endian samples. The measured path writes through ISP0 AIF3, reads through ISP1 AIF6, then publishes a retained DMM extent.
 - ZVOS boots and reaches BayerRAW on hardware. Its first full still-readout attempt timed out, and LCD corruption obscured the other diagnostics. The next build preserves the receiver and DMA state before cleanup and was accepted by the RAM loader. A working standalone sensor readout remains unverified.
 - PR #160's SYSV model gives a candidate source for the primary sync edge required by `DrvSGC0` mode 1. A ZV-E10 stock startup trace saw SYSV counters moving before SGC0 activated and SLVS-EC locked. The two-bit field at `0xf3402100[5:4]` read zero throughout that successful run. The standalone cold timing route remains open. [SYSV topology and captured values](../../../docs/hardware/SENSOR_PIPELINE.md#210-upstream-sysv-and-dfe-interrupt-routing)
@@ -914,3 +915,256 @@ the link formatter reported bit 16 set at 0xfc0a1310.
 
 The lease-only and full logs are in `.local/out/bayer-dma-hold/log.txt`.
 No standalone Bayer frame was verified.
+
+### 11. Mode-1 Ofmt/Mwrap to ISP0 comparison
+
+The four `bayer-test-mwrap-isp0*` runs reached the receive formatter,
+but ISP0 AIF3 never reported busy or advanced the DMA cursor. In the last
+run SGC0 advanced, all seven sensor SPI bursts completed, and SLVS-EC
+locked. The receive formatter became active before the link formatter
+latched `bof`. An earlier `bayer-test-0x2f-psave2` run did see writer busy
+with the direct RAW route, but also had zero DMA progress. Treat these
+as different failure signatures for the two routes.
+
+The `full` runner now records Mwrap counters, the IIF enables and requests,
+both MIF configurations, and ISP0 writer state before arm, on the first
+observed receive activity, and at the end of polling. `report.json`
+stores the snapshots as `mode1_route`, keyed by phase and register address.
+
+The archived `bayer-ifmt-iif-compare-01` already has a paired preview
+comparison. Stock advanced four frames, Mwrap `tcnt0` moved, and `bof`
+stayed clear. The older standalone probe advanced one frame with no Mwrap
+movement and latched `bof`. `bayer-ifmt-iif-enable-01` reproduced the stall
+with all 15 IIF words matching stock. The newer `bayer-test-mwrap-isp0-4`
+logged the bridge gates at `0x11` before arm but did not record the Mwrap
+port enable or counters at first receive. The stock `normal-shutter-isp-01`
+snapshot labelled `writer_busy` caught FOPD W0/W2 with ISP0 AIF3 idle; it
+does not supply the successful ISP0 handoff state. The verified RAW file
+in `factory-bayer-fresh-08` remains the stock pixel reference.
+
+Rizin `pdg` distinguishes the Mwrap force method `0x637a2598`, which
+writes both local control words, from the regular start `0x637a24d4`,
+which selects the local control by sub-ID. The `0xfc0a7004` probe can
+show the actual state at first receive, but the force method alone
+does not justify enabling both on the Mode-1 route.
+
+The same decompilation exposed an IIF startup mismatch. Native start
+`0x637767c0` enables SGC2 and SGC3 through `0x63d0f33c` and
+`0x63d0f442` (`0xf3120300` and `0xf3120400`). Native stop setup
+`0x6377684c` issues the requests at `0xf3120310` and `0xf3120410`.
+The standalone full path now enables SGC2/3 before arming ISP0 and
+leaves the stop-request words alone during formatter start and cleanup.
+The receive-only comparison retains its opt-in IIF enable. This fixes
+the observed startup mismatch. It does not establish DMA progress.
+
+`bayer-mode1-iif-native-start-01` verified the corrected start on the
+camera. SGC2/3 enables read one and both stop requests stayed zero.
+SGC0 ran, all seven SPI bursts completed, and SLVS-EC locked. The receive
+frame count advanced once (`0x15` to `0x16`), Mwrap `tcnt0` advanced
+from zero to `0x45f26`, and `bof` was never observed. Mwrap `+0x04`
+stayed zero throughout, so it was not required for that counter to move.
+ISP0 AIF3 stayed armed (`control=3`) with busy clear and cursor zero;
+neither sampled MIF configuration changed. No Bayer frame was produced.
+The runner reported `CLEANED_IDLE` and freed the owned DMM extent.
+
+### 12. Direct RdcW0 with the corrected IIF startup
+
+The Mwrap output routes to a MIPI transmitter. An ISP0 memory writer
+armed on the CPU side is insufficient to establish an input route from
+that output. `full-rdcw0` instead selects the native `0x2f` crossbar
+route from Ifmt to RdcW0, keeps the corrected IIF startup, and uses the
+same owned DMM extent and completion checks.
+
+`bayer-mode1-direct-rdcw0-native-iif-01` advanced from receive frame
+`0x16` to `0x17`. RdcW0 went busy and latched the owned address, but
+`bof` followed 10 timer ticks later. The cursor stayed at the initial
+address, and RdcW0 error bit 16 latched again with the five FIFO error
+bits clear. Stop did not establish idle, so the runner skipped readback
+and retained the extent. Power-cycle before further camera tests.
+
+### 13. Native encoding and Mode-1 link timing
+
+The direct writer's DMA descriptor used two bytes per sample while its
+formatter was in the mode selected for encodings 2 and 7. The native
+encoding-0 setup uses both bypass enables and clears the low two bits of
+`0xfc0a8014`. The runner now follows that setup and omits a transfer-count
+write absent from the native encoding-0 sequence.
+
+`bayer-mode1-direct-rdcw0-encoding0-01` confirmed the formatter register
+change on a fresh boot. The cursor still stayed at the initial address,
+`bof` again followed busy by 10 timer ticks, and stop still left the
+writer pending. The run retained the DMM extent.
+
+Replay of the original Mode-1 sensor parameter builder and DFE resource
+`0x2f` (`drive 0x15`) with the runner's `2016/1996/1122` destination
+fixture then exposed a separate timing mismatch: the final native
+`0xfc0a13d0` write is `0x06720000`. The runner had overridden it with
+`0x08c00000` from the Mode-5 RAW script. Native Mode-1 also confirms the
+two inactive windows and the same four DMA geometry words. The direct
+path now keeps the Mode-1 timing. Live verification requires a fresh
+boot after the pending writer from the encoding-0 trial.
+
+`bayer-mode1-direct-rdcw0-native-timing-01` ran the combined correction
+after reconnect. Receive advanced once (`0xca` to `0xcb`), and RdcW0
+went busy, but the DMA cursor stayed at the buffer base. `bof` still
+latched, the runner could not establish writer idle, and no Bayer data
+was saved. The DMM extent was retained again. Matching the native
+formatter encoding and Mode-1 link timing was insufficient to start
+the first DMA transfer.
+
+### 14. Packed RdcW0 candidate
+
+Native formatter replay shows that encoding 0 disables all three
+RdcW0 formatter sub-blocks, whereas encoding 3 selects
+`0xfc0a8900`, enables the `0x100` route, and programs a block geometry.
+The `full-rdcw0-packed` trial uses that path with a 2016 × 1122 test
+rectangle. The width describes 126 complete 16-pixel blocks on both
+sides of the DMA. Replaying native setup with this fixture gives
+`0xfc0a8910 = 0x007d0461`, 3024 bytes per line, zero line gap, and
+3,392,928 bytes per frame at the validated DMM address.
+
+The runner requires advancement through the declared span, observed
+completion, writer idle, and nonzero data before dumping the packed
+bytes. The host checks the exact length and saves the bytes without
+interpreting their pixel packing. The test rectangle is a fixture;
+the physical RdcW0 input geometry and packing are still unverified.
+
+The ARM runner builds. Senser and Windows USB enumeration both saw no
+camera when Linux reboot was requested, so the command could not be
+sent and the packed trial has not run on hardware.
+
+`bayer-mode1-direct-rdcw0-packed-01` subsequently ran on a fresh boot.
+The camera read back formatter mode 3, block word `0x007d0461`, and
+3024 bytes per line. Receive advanced one frame (`0xce` to `0xcf`).
+RdcW0 went busy and latched the destination, but wrote zero bytes.
+`bof` followed busy by 19 timer ticks. Stop left the writer pending
+and the buffer was retained. Senser could no longer see the camera
+for Linux reboot after the run.
+
+`pdg` of native `CamAif` stop at `0x63d23408` shows it disables the
+formatter through `0x63d252a2` before requesting AIF stop. The runner
+now follows that order for either direct mode. This cleanup change
+does not address the observed zero-byte transfer. The fresh-boot run
+`bayer-mode1-direct-rdcw0-packed-native-stop-01` verified the changed
+cleanup order was insufficient: RdcW0 started, transferred zero bytes,
+and remained busy after stop. The DMM extent was retained again.
+
+### 15. Standalone ISP0 still candidate
+
+The Senser `still` entry now uses the same full frame descriptor as the
+verified Sony still capture: 6048 × 4024 Bayer16, 12,096 bytes per row,
+no row gap. The host probes DMM unit `0x347` first, and the capture
+requires its own single extent large enough for all 48,674,304 bytes.
+The earlier entry addressed a fixed physical strip. The new entry keeps
+the owned extent if ISP0 does not stop.
+
+The runner defers the SGC0 request until the frame-synchronous sensor
+upload is queued, ISP0 AIF3 is armed, and the DFE start table has run.
+A dump requires observed ISP0 progress, a busy-to-idle transition,
+the expected destination, no writer error, and an overwritten marker
+at the end of the frame. The sensor input route and actual DMA
+completion still require a camera run.
+
+`bayer-mode37-isp0-owned-full-01` allocated type `0x347` at
+`0x0b000000` with a 48 MiB span. The primary SGC0 request stayed
+latched at `0x00000001`, there was no SLVS-EC activity, and ISP0
+never went busy. Cleanup returned idle and freed the extent.
+
+After a Linux reboot, `bayer-mode37-isp0-owned-full-local-trigger-01`
+tried the guarded ZVOS internal SGC0 fallback. SGC0 reached
+`0x00010001`, receive SGC reached `0x00010000`, and the port-0
+receiver reported activity. Link SGC and output SGC still showed
+only pending requests (`0x00000001`), the sampled sequencer IRQ
+stayed zero, and ISP0 never became busy. The runner reported idle
+and freed the extent. No RAW data was saved in either run.
+
+`bayer-mode37-isp0-software-commit-01` tested a second fallback after
+Linux reboot. If the internal trigger starts SGC0 and the frame
+counter advances without a sequencer completion, the runner fires the
+already queued burst once at the programmed phase. The camera reported
+`frame_edge=1 software=1 ack=1`, confirming the sequencer executed the
+burst. Link/Output SGC still showed only pending requests, and ISP0
+never went busy. The owned extent was freed. The sequencer completion
+does not validate the exposure descriptor or the data reaching ISP0.
+
+#### SetImgRd byte comparison
+
+Rizin `pdg` and replay of the same ZV-E10 image show that the three
+generated still uploads match the standalone header byte for byte only
+when the replay skips `SetImgRd` (`0x637aca24`). Calling it even with
+a zero descriptor changes four zero bytes in the 251-byte upload to
+`7d 0f 7d 0f`, in the write beginning at sensor register `0x001d`.
+This was a replay fixture, not a measured exposure value.
+
+Changing descriptor halfword `+0x02` changes those two copies of the
+exposure word. Changing byte `+0x06` from zero to one sets bit 1 of
+the value sent to sensor register `0x099c` in both the 45-byte and
+124-byte uploads. `pdg` at `0x637ac734` shows the sensor profile can
+override this bit. Setting byte `+0x0a` to `2` selects a different
+provider branch and changes nine bytes in the first upload in the
+isolated fixture. Varying halfwords `+0x04` and `+0x08` did not change
+any upload in these cases. None of the tested values changed the three
+`0x0832` writes at the head of the final upload.
+
+Use the shot-specific bytes from exposure state `0x6448139c + 0x184`
+or the corresponding still capture context (`+0x750`) to reproduce a
+known stock shot. Acknowledgment of the final P2S upload shows the SPI
+sequencer ran. It does not establish that the earlier exposure setup
+was valid. No real shot descriptor was available in the archived
+capture, so no fixture value was added to the hardware runner.
+
+---
+
+### 16. Stage 0 (`ISP0_AIF3`) & Stage 1 (`CamHead` → `ISP0_AIF3`) bottom-up verification
+
+Rather than debugging the full cold bring-up end-to-end, Stages 0 and 1 were isolated from the DDR writer upward against stock LiveView (`CAMERA_SCN_EE_START_STOP b:0 b:0`). See [SENSOR_DMA.md](../../../docs/hardware/SENSOR_DMA.md#isp0_aif3--camhead-live-bayer-hardware-contract-zv-e10-fw-203) for the complete register and firmware breakdown.
+
+#### Verified live Senser runs
+
+| Run | Mode | Result / Key measurements |
+| :--- | :--- | :--- |
+| `stage0-aif3-verify-01` | `stage0-aif3` | `exit=0`, DMM `0x0b4d` freed. Proved `0xf3000008=8 -> 0xf3000000=8` gate order, exact `SIZE` down to `64 B` clamp (T4), `CTRL[2:1]=1` required (T6B `0x06/0x07` ignored), `CLR_FIFO` abort recovery (T7). |
+| `stage1-camhead-verify-01` | `stage1-camhead` | `exit=0`, DMM `0x881e` freed. First live Bayer slice (`S2B_01C0_PLUS_0478`: `4096 B`, `w0=036402c8:03a402d4`, `irq=1`), and showed `0xf3000090 != 0` blocks triggering (S3A/S3B). |
+| `stage1-pic-02` | `stage1-pic` | `exit=0`, DMM `0x0d76` freed. Captured full frame (`peak=4478976`, `nonzero=2239511`); 2-line SAD autocorrelation & demosaic (`2016 × 1110` RGGB, black level `≈512`) proved true hardware line width is **`2016 px` (`4032 B`, `0x0fc0`)**, not `1996 px`. |
+| `stage1-stream-01` | `stage1-stream` | `exit=0`, DMM `0x8c35` freed. Native `2016 × 1122` (`4,523,904 B`) clean zero-wrap demosaic (`bayer_2016x1122.raw`), `xfer_us=33.5 ms`, `6/16` captured (`~166.8 ms` / `6 fps` due to 4-frame stalls). |
+| `stage1-bits-01` | `stage1-bits` | Baseline `ISP0_AIF4` `dt_us=33,360 µs` (`29.98 fps`). Single-bit probes `B_ADD_3`, `B_ADD_9`, `B_ADD_12` all captured (`4032 B`), intersection = stock `0x68b4`. `R_03` (`CTRL=0x13`, `+0x50=3`) wrote both Slot 4 and Slot 5 (`slots=256:256:0:0`). Timed out & hit `0x63925d0c` assert during `R_30` when `0x643d6c7c > 10`. |
+| `stage1-clean-01` | `stage1-clean` | `exit=0`, `sele_final=4`, DMM `0x08ae` freed. Proved `0xf30001c0` untouched (`0x68b4`) + `0xf3000478 |= 1` alone captures full `2016 × 1122` (`peak=4523776`), still triggering `sele=0->1`. |
+| `stage1-iso-01` | `stage1-iso` | `exit=0`, `sele_final=3`, DMM `0x09ab` freed. `I1` (AIF3 gate/stop only): `sele=0->0`. `I2` (`0478 |= 1` alone, **no DMA**): `sele=0->1`. `I3A` (port-3 IRQ masked): `sele=1->2`. Proved `0478[0]=1` alone causes `S-Ele Refresh!`. |
+| `stage1-eof-01` | `stage1-eof` | `exit=0`, `sele_final=3`, DMM `0x0a9f` freed. Proved `REPEAT` (`CTRL=0x13`, `+0x50=3`) auto-cycles Slot 4 (`st=0x01`, `cur=0f650700`) → Slot 5 (`st=0x101`, `cur=0fad0700`) without CPU re-arming (`dt_us=166.785 ms`). |
+| `stage1-camout-01` | `stage1-camout` | `exit=0`, `sele_final=1`, DMM `0x0ba6` freed. Dumped `CamHead` `0400..0480` & `MIF_000` `0400..0490`; baseline `ISP0_AIF4` `xfer_us=13.14 ms`; pulsed `0478 |= 1` (`rw478=0`) captured full frame (`33.5 ms`) while dropping `aif4_xfer_us=0`, confirming W0 (`AIF3`) and `AIF4` (`CAMOUT_V`) are mutually exclusive on a LiveView frame. |
+| `stage2-30fps-01` | `stage2-30fps` | `exit=0`, DMM `0x8869` freed. `PA 0x043bf524 |= 0x00020000` suppressed `S-Ele Refresh!` (`sele=0->0`, `rw478=16`), proving `S-Ele` suppression prevents the crash, yet `frames=1` (`F0 dt_us=42.3 ms xfer_us=33.7 ms`) and `aif4_rec=0` until `S-Ele Refresh` ran after restore (`f964=0x00010101`). |
+| `stage1-remap-01` | `stage1-remap` | `exit=0`, DMM `0x191f` freed. Full `ISP0` baseline (`0x0000..0xf40`); `R1` captured stalled state (`AIF4 st=0x80000000 fifo=0x10000`, `0410/0910/0c10..0e10/MIF0410=0x00010001`); `R2`/`R3` (`0478=0x00000001`, `ch1/2` OFF) cleared `AIF4` deadlock and dropped F0 `xfer_us` to **`13.07–13.50 ms`**, still `frames=1` (`sele_final=2`). |
+| `stage1-r2-cont-01` | `stage1-r2-cont` | `exit=0`, DMM `0x1bcb` (`0x94c69` fallback) freed. Both `T1` (`REPEAT=3` + IRQ ACK `0xf3002000=0x1000`) and `T2` (manual single-shot re-arm) got `frames=1` (`xfer_us=13.37/13.52 ms`). `T3_TRACE` (`120 ms` / `27` events) proved `SGC1`/`SGC2` (`0xfc0a1210`/`1310`) still pulse at approximately **`29.97 Hz` (`33,367 µs`)** while `MIF_000` (`0xf3120410`) and `CamHead` (`0xf3000410`) freeze at `0x00010000`. |
+| `stage1-lines-01` | `stage1-lines` | `exit=0`, DMM `0x1474` freed. Line-count tests: `L1` (`LOOP0=1200`, `70 ms`) stalled `aif3_st=0x80000000` (`max_off=4551680`), and `L2`/`L3` (`LOOP0=1127`, `1128` lines) got `frames=0` with 1122 lines used for the successful reference capture (`sele_final=3`). |
+| `stage1-tpg-01` | `stage1-tpg` | One synthetic frame (`w0=10002000:10002000`, 13,508 µs). CamHead 0410 read `0x10000`. This establishes a test data source. Upstream timing dependencies and the cause of the stop remain unknown. |
+
+#### Operational constraints discovered in Stage 1
+
+- **RAM-only multi-MB frame download (`/tmp_bt` chunking):** `/tmp` only has ~192 KiB free after uploading `/tmp/bayer_test` (`106–144 KiB`), causing direct multi-MB dumps to truncate. Use `/tmp_bt` (`tmpfs`, 1 MiB RAM-backed) with 512 KiB chunks + `/tmp_bt/c.bin` / `/tmp_bt/rdy` handshake after restoring MMIO (implemented in `stage1-pic` and `stage1-stream`).
+- **`S-Ele Refresh` watchdog guard (`PA 0x043d6c7c`) & bypass (`PA 0x043bf524`):** Core 1's `ImagingMain.cpp` triggers `FW: S-Ele Refresh ng force exception` (`0x63925d0c: str r7, [r7]`, `r7 = 0`) whenever consecutive refresh count at PA `0x043d6c7c` (VA `0x643d6c7c`) exceeds `10` (`cmp r3, #0xa` at `0x63925cf6`). LiveView tap modes monitor PA `0x043d6c7c` (`< 4`) via `regions[9]`; setting bit `1` of `[0x643bf438 + 0xee]` (`PA 0x043bf524 |= 0x00020000`) cleanly bypasses `S-Ele Refresh!` for controlled testing.
+#### 17 December 2026 — paired start commands (offline only)
+
+Run `uv run research/device/zve10_ram_boot/verify_stage1_camhead.py .local/dumps/firmware/av-cam.bin` from the repository root. The verifier checks the firmware hash and executes the Thumb routines against synthetic objects and RAM-backed register pages. All 32 routing cases and both flag states passed. It models neither frame timing nor hardware readback.
+
+- At `0x63d0a446..0x63d0a44e` Sony sets both child flags, MIF `[child+0xa6]` and CamHead `[child+0x168]`. MIF start at `0x63776850` requires nonzero r3. With object field `+0x90=0` it writes `1 | flag<<8` once each to `0xf3120410` then `0xf3120310`. CamHead vtable entry `0x64587350` points to Thumb routine `0x63d0bfc8`, which writes the same expression to `0xf3000410` via `0x63d0baf2`. The order between the two methods and the flag state in LiveView remain unknown.
+- In the saved `stage1-r2-cont-01` T3 trace, `0478` returned to stock `0x10100` at 5,338 / 38,989 / 72,243 / 105,941 µs after trace start. Each change preceded the next SGC1 bit-0 rise by 10.7–11.2 ms. The runner immediately rewrote W0. These samples establish recurring route changes without identifying the writer or the latch time.
+#### 17 December 2026 — Stage 1 hardware results
+
+Local evidence lives under `.local/out/<run>/log.txt` and `report.json`. All eight runs returned zero, stopped AIF3, recovered three LiveView frames per attempted phase, freed the capture allocation and stopped preview. No second Bayer slot was observed.
+
+| Run | Observation |
+| --- | --- |
+| `stage1-tpg-cont-01` | P1 TPG and P2 live each read back three `0x101` starts, then zero at pre-stop. No IRQ or slot header change. P3 with `1` and one EOF re-kick wrote slot 0 in 13,532 µs. Final MIF 0310 was zero, MIF 0410 and CamHead 0410 both `0x10001`. Refresh count ended at 3. |
+| `stage1-tpg-first-01` | `stage1-tpg-cont --cam-first` reversed the block start order, including the P3 re-kick. All three phases produced one IRQ and one slot (TPG pattern `10002000`, then live Bayer in P2 and P3). One run per order cannot establish causality. No phase advanced to slot 1. |
+| `stage1-diff-01`, `-02` | Both captured F0. Healthy MIF 0310, MIF 0410 and CamHead 0410 returned to zero. During the stall MIF 0410 and CamHead 0410 stayed at `0x10000` while SGC2 continued cycling. In -02 the first post-EOF sample of MIF 047c, MIF 0064 and ISP0 0068 was (1, 2, 1). |
+| `stage1-diff-clear-01`, `-02` | No observed F0 completion. AIF3 still busy at `0x0f633d00` and `0x0f650580` respectively. The guard skipped the write in both cases. |
+| `stage1-diff-clear-03` | `--clear-mif47c` wrote zero once after F0. Readback was zero, then one at trace +2 µs. At +43 µs MIF 0310 fell to zero and 0064 rose to 2. |
+| `stage1-diff-late-01` | Adding `--wait-mif310` required MIF 0310 bit 16 low before clearing (already low by the check, 1 µs elapsed). MIF 047c stayed clear through the 70 ms observation, but 0064 remained 2, 0410 remained `0x10000` and AIF3 ended at `st=1 cur=0x0f650700`, same slot as -clear-03. |
+| `stage1-inspect-04` | `exit=0`, `stop_ok=1`, DMM `0x0921` freed, `aif4_rec=3`. Full passive LiveView baseline (`TOP0`, `HEAD0`, `ARC0`, `CAS0`, `DEV0`, `E00`, `IIF0`, `MIF2/3`); `I2`/`I3` (`LOOP0=1200`, `01c4=0x13` vs `0x1f`) drained identical `4,535,680` B (`1124` lines + `3712` B), `HEAD0/IIF3 hqvq=0x00000483`, `bof=1`. |
+| `stage1-probe-01` | `exit=0`, `stop_ok=1`, DMM `0x0b0f` freed, `aif4_rec=3`. `P1` (`0478=0x00010101`, `LOOP0=1200`) drained `4,572,288` B (**exact `1134 × 4032` B**); `P2`/`P3` (`LOOP0=1133`) hit exact slot end `cur=0x0c65c400`, real Bayer (`03bc02ac:03f402c8`), `xfer_us=33.8–33.9 ms`. |
+| `stage1-probe-02` | `exit=0`, `stop_ok=1`, DMM `0x88b3` freed, `aif4_rec=3`. All 4 cases at `LOOP0=1133`: `Case A` (`0x00000101`) `frames=1`, `bof=1` at `+881 us` flushed across F0+F1; `Case B` (`0x00010001`), `Case C` (`0x00000001`), and **`Case D` (`0x00000001` with `ARC0/CAS0/DEV0/E00` forced `0`)** all hit `IIF3 bof=1` (`0xf312047c`) mid-frame (`+5196 / +895 / +3094 us`) and stalled at `hqvq=0x00000485..0486`, isolating the stall to `IIF3 -> HEAD0 -> ISP0_AIF3 -> DDR`. |
+| `stage1-probe-03b` | `exit=0`, `stop_ok=1`, DMM `0x0e98` (`0x94c69` fallback) freed, `aif4_rec=3`. Passive `S1Q_QOS_BASE` proved `ISP0_AIF3` AIC bus arbiter (`0xf2804114`, `0xf2807064`) is **`0x00000477`** (lowest `pri0=7`) vs **`0x40000470`** (`pri0=0`) on live DDR `AIF1`/`AIF5`; writing `0x40000476` read back `0x40000477` and still hit `bof=1` (`a=1(3) b=1(3) c=0(3)`). |
+
+Sony dispatch at `0x63d07e98..0x63d07ed6` calls CamHead vtable +0x10 first, tests MIF 047c bit 0 via `0x63d0f578`, conditionally writes zero via `0x63d0f58a`, checks MIF vtable +0x14, then calls MIF +0x10. The original three-start probe issued MIF 0410, MIF 0310, then CamHead 0410. It did not reproduce that dispatch order. Clearing MIF 047c alone was insufficient even when it stayed clear.
+
+Current scope is the [Stage 1 register map](../../../docs/hardware/STAGE1_ISP0.md) and the open AIC bus arbiter test (`stage1-probe-04`: testing `0x40000470` on `0xf2804114` / `0xf2807064`, already patched in `senser_bayer_runner.c`). Upstream `IIF0` (Stage 2) remains queued behind Stage 1 multi-frame (`>= 8` frames, `bof=0`) verification.

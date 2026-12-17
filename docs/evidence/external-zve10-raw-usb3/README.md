@@ -94,6 +94,14 @@ This historical run failed during driver startup, before exercising the DCF
 candidate. The cause of the earlier DCF recovery remains unresolved. The
 working PC Only route above does not depend on that candidate.
 
+### Stage 0 (`ISP0_AIF3`) and Stage 1 (`CamHead`) live Bayer tap
+
+Bottom-up RAM-only Senser runs against stock LiveView (`CAMERA_SCN_EE_START_STOP`) characterized Stage 0 (`ISP0_AIF3`, `0xf3002380`) and Stage 1 (`CamHead`/`HEAD0`, `0xf3000400`) in [SENSOR_DMA.md](../../research/zve10/docs/hardware/SENSOR_DMA.md#isp0_aif3--camhead-live-bayer-hardware-contract-zv-e10-fw-203), [STAGE1_ISP0.md](../../research/zve10/docs/hardware/STAGE1_ISP0.md), and [BAYER_HANDOFF.md](../../research/zve10/research/device/zve10_ram_boot/BAYER_HANDOFF.md):
+
+- **Stage 0 (`ISP0_AIF3`):** `0xf3000008 = 0x08 -> 0xf3000000 = 0x08` gate order, exact `SIZE` clamping down to `64 B`, `CTRL[2:1] = 1` requirement, `CLR_FIFO` abort recovery, and 4-slot hardware `REPEAT` (`CTRL = 0x12 -> 0x13`, `+0x50 = 3`) auto-cycling were verified on hardware (`stage0-aif3-verify-01`, `stage1-eof-01`).
+- **Stage 1 (`HEAD0` W0):** Setting `0xf3000478` bit 0 captures live 16-bit LE RGGB Bayer frames. Passive/active register inspection and drain runs (`stage1-inspect-04`, `stage1-probe-01`, `stage1-probe-02`) established `HEAD0` W0's true vertical window as **2016 × 1134** (`4,572,288 B`, `LOOP0 = 1133`), whereas downstream `ARC0`/`DEV0` crop to `1122` lines (`4,523,904 B`).
+- **Multi-frame stall isolation & open boundary:** Suppressing `FW: S-Ele Refresh!` (`PA 0x043bf524 |= 0x00020000`) prevents the `>10` refresh exception, and disabling `ARC0/CAS0/DEV0/E00` (`stage1-probe-02` Case D) still reproduced `IIF3` buffer overflow (`0xf312047c bof = 1`) mid-frame, isolating the stall to `IIF3 -> HEAD0 -> ISP0_AIF3 -> DDR`. Passive `stage1-probe-03b` showed `ISP0_AIF3` AIC bus arbiter registers (`0xf2804114`, `0xf2807064`) default to `0x00000477` (`pri0 = 7`) while active DDR channels (`AIF1`, `AIF5`) run at `0x40000470` (`pri0 = 0`). Continuous multi-frame (`>= 8` frames) Stage 1 streaming with `0x40000470` remains unverified (`stage1-probe-04` pending).
+
 ## Evidence and reproduction limits
 
 - Firmware and shared-library analysis was performed against the contributor's
