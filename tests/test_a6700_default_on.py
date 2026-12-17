@@ -345,6 +345,13 @@ class DarwinBoardTests(unittest.TestCase):
         self.assertIn("static bool dw_exti_fm3 = true;", src)
         self.assertIn('"darwin-exti-fm3",\n                                          "[model] ', src)
 
+    def test_base_timer_model_is_registered_and_default_on(self):
+        # plan AQ: the Base Timer block 0x40025000 is a hardware model of the Darwin machine, default on (=off: stored only)
+        src = (emulator_dir("qemu-a6700") / "hw/arm/sony-a6700-darwin.c").read_text(encoding="utf-8")
+        self.assertIn('object_class_property_add_bool(oc, "base-timer"', src)
+        self.assertIn("static bool dw_base_timer = true;", src)
+        self.assertIn('"base-timer",\n                                          "[model] ', src)
+
     def test_board_pin_is_a_harness_input_and_not_defaulted(self):
         # plan X.2.3: a runtime pad level set by the runner, not a model default
         src = (emulator_dir("qemu-a6700") / "hw/arm/sony-a6700-darwin.c").read_text(encoding="utf-8")
