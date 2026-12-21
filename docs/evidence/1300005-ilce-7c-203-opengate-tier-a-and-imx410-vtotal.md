@@ -12,9 +12,12 @@
 | Component | `ILCE-7C` FW 2.03 Address | Stock → Patched | Verification |
 | :--- | :--- | :--- | :--- |
 | `SyncRCCalc` `tbb[0]` (`OG_GRP_4K_5K1`) | `PA 0x03964C8E` (`VA 0x63964C8E`, `tbb` @ `0x63964C8A`) | `U16 0x1B14 → 0x1B0E` | Unicorn 7/7 exact: case `0` `(1, 16, 9) → (2, 3, 2)`; cases `1..6` unchanged |
-| `VphCalcPanelAutoAspectBars` LCD (`OG_GRP_LCD_DESQUEEZE`) | `PA 0x03DDEB38` (`VA 0x63DDEB38`, fn `0x63DDEB26`) | `U16 0xD007 → 0xD005` | Unicorn exact: `(pa=1, ia=1)` `0x63a8fd40 → 0x63a8fcfc` (`LCD_32`) |
-| `VphCalcPanelAutoAspectBars` EVF (`OG_GRP_LCD_DESQUEEZE`) | `PA 0x03DDEB52` (`VA 0x63DDEB52`) | `U16 0xD003 → 0xD005` | Unicorn exact: `(pa=0, ia=1)` `0x63a8fd84 → 0x63a8fdb8` (`EVF_32`) |
-| `libmpr.so` `tkhd` payload serializer (`RLC1`, 1 hook) | `libmpr.so + 0x0085D2C4` (`ref 0x079A12C4`, ret `0x079A12D1`) | Prologue `2de9f04fb7b004af4ff00008` | Unique 1/1 hit in `libmpr.so`; `desc` layout matches `ILCE-6400` |
+| `VphCalcPanelAutoAspectBars` LCD (`pa=1`, `OG_GRP_LCD_DESQUEEZE`) | `PA 0x03DDEB38` (`VA 0x63DDEB38`, fn `0x63DDEB26`) | `U16 0xD007 → 0xD005` | Unicorn exact: `(pa=1, ia=1)` `0x63a8fd40 → 0x63a8fcfc` (`LCD_32`) |
+| `VphCalcPanelAutoAspectBars` EVF (`pa=0`, `OG_GRP_LCD_DESQUEEZE`) | `PA 0x03DDEB52` (`VA 0x63DDEB52`) | `U16 0xD003 → 0xD005` | Unicorn exact: `(pa=0, ia=1)` `0x63a8fd84 → 0x63a8fdb8` (`EVF_32`) |
+| `VphCalcPanelAutoAspectBars` 3:2 LCD (`pa=2`, `OG_GRP_LCD_DESQUEEZE`) | `PA 0x03DDEB6E` (`VA 0x63DDEB6E`) | `U16 0xD103 → 0xE003` | Unicorn exact: `(pa=2, ia=1)` `0x63ddeaca → 0x63ddeb78` (`bx lr`, zero letterbox) |
+| `libmpr.so` `tkhd` payload serializer (`RLC1`, 1 hook) | `libmpr.so + 0x0085D2C4` (`ref 0x079A12C4`, ret `0x079A12D1`) | Prologue `2de9f04fb7b004af4ff00008` | Unique 1/1 hit in `libmpr.so`; `desc+0x5c`/`desc+0x60` layout matches `ILCE-6400` |
+| `Lost CAMOUT_V` flag / latch (read-only telemetry) | `PA 0x0454822D` / `PA 0x0454822F` | Read-only only | Resolved from `0x6393d00c` / `0x6393d01c` |
+| `S-Ele Refresh` counter / flag (read-only telemetry) | `PA 0x043FF0D8` / `PA 0x043FEF94` | Read-only only | Resolved from `0x6393cce8` / `0x6393ccfe` |
 | `FW: S-Ele Refresh` deliberate abort (read-only ref) | `VA 0x6393CD08` (`str r7, [r7]`, `0x603F`) | **DO NOT PATCH (`C9108`)** | Confirmed via PC-relative ref at `0x6393CCF6` |
 
 ## 2. Tier C `IMX410` `E0825` Path A & Path B Static Port (`ILCE-7M3` 4.04 → `ILCE-7C` 2.03)
@@ -68,18 +71,18 @@ Static scan of `0x63e85000..0x63e87000` (`(reg, val)` `U32` pairs) pinned all `3
 
 - **Implementation:**
   - `src/a6400/avcam/og_patch_specs.py` (`TARGET_PINS["ilce_7c_203"]`, `_build_ilce7c_203_tier_a_entries()`).
-  - `mods/opengate_v3/generated_tables_ilce_7c_203.h` (`OG_PATCH_COUNT = 3`: `1` `4K_5K1` + `2` `LCD_DESQUEEZE`).
-  - `mods/opengate_v3/opengate_v3.c`, `opengate_v3_trampoline.S`, `build_v2_wsl.sh` (`TARGET_ILCE7C_203`, `HD_M10` safely gated off until Tier B).
+  - `mods/opengate_v3/generated_tables_ilce_7c_203.h` (`OG_PATCH_COUNT = 4`: `1` `4K_5K1` + `3` `LCD_DESQUEEZE` including `pa=2` `3:2` LCD).
+  - `mods/opengate_v3/opengate_v3.c`, `opengate_v3_trampoline.S`, `build_v2_wsl.sh` (`TARGET_ILCE7C_203`: clean 2-row `SMNU` [`4K Gate`, `3/2 DAR`], `HD_M10` gated off).
   - `tools/native_camera/mlv2/reference_layout_ilce7c_203.txt` (added `/usr/lib/libmpr.so` RX/RW+BSS).
   - `.github/workflows/ci.yml` (builds `OpenGate.mod --target ilce_7c_203` on ARMv7 Linux runner).
   - `tests/test_opengate_ilce7c_tier_a.py` (`5/5 PASS`).
 - **Open boundaries:**
-  - Compiled `OpenGate.mod` (`artifacts/tests/og-v3-a7c203/OpenGate.mod`, built in `ubuntu:24.04` Docker via Colima, `3,988 B`, `code_bytes = 3,272`, `hooks = 1`, `submenu_items = 4`, `reloc_words = 1` `ml_ret_tkhd_ser @ 0xb5c -> 0x79a12d1` in `libmpr.so`, SHA-256 `4ed541cd1d20f2e0da50064b2a6f23944007b4690f7d7bab66362d0bb7882d00`) passed `OpenGateV3Harness` Cortex-A5 Thumb-2 Unicorn E2E against real `ILCE-7C` FW 2.03 `av-cam.bin` and `libmpr.so` at relocated ASLR base `0x06D56000`:
+  - Rebuilt `OpenGate.mod` (`artifacts/tests/og-v3-a7c203/OpenGate.mod`, built in `ubuntu:24.04` Docker via Colima, **`3,728 B`**, `code_bytes = 3,284`, `hooks = 1`, `submenu_items = 2`, `reloc_words = 1` `ml_ret_tkhd_ser @ 0xb58 -> 0x79a12d1` in `libmpr.so`, SHA-256 **`8bffd3836cc43d1c612876975f0bff5c0782efb520b3df704ba0901566b3a2c0`**) passed `OpenGateV3Harness` Cortex-A5 Thumb-2 Unicorn E2E against real `ILCE-7C` FW 2.03 `av-cam.bin` and `libmpr.so` at relocated ASLR base `0x06D56000`:
     - `ogv3_on`: `rc = 0`, `active = 1`, `applied_mask = 0x82` (`OG_GRP_4K_5K1 | OG_GRP_LCD_DESQUEEZE`), `dar_4k_active = 1`, `dar_hd_active = 0`.
     - Real `libmpr.so` `tkhd` serializer hook: `4K (3840×2160) → emitted (3840, 2560), restored (3840, 2160)`; `HD (1920×1080) → (1920, 1080)` untouched; `0×0 → (0, 0)` untouched.
-    - `ogv3_cfg(DAR=OFF)` → `dar_4k_active = 0`; `ogv3_cfg(4K=OFF)` → `applied_mask = 0`; `ogv3_off` → `active = 0, applied_mask = 0`.
-  - Full-system **`-M sony-a7c` QEMU `11.1.3` MLv2 `SMNU` E2E PASS (`1m23s`, exit `0`):**
-    - `MLV2_TARGET_A7C_203` installed cleanly (`MLV2_RESULT=0 changed=1`, `core_init 00000006`, `core_load 8f091d0f`, zero faults/crashes), Sony `Open Gate` `SMNU` submenu rendered live (`1/1` page, 4 option rows), and `/tmp_bt/mods/opengate_v3.log` recorded:
-      - `OGV3_ON w=00000003 a=00000000 x=00000000 mask=00000082 dar4k=1 darhd=0 act=1`
-      - `OGV3_OFF w=00000003 a=00000000 x=00000000 mask=00000000 dar4k=0 darhd=0 act=0`
-  - **Still pending:** closed `-M sony-a7c` QEMU `C0001.MP4` `DAR 3:2` clip recording (4K movie capture path), physical `ILCE-7C` silicon test, and Tier C (`6000×4000`) `IMX410` `reglist` Y-window edits + `Ifmt0`/`Ifmt1` ceiling lift + QEMU 4K 24p MMIO replay.
+    - `cfg[1] = DAR_OFF` → `dar_4k_active = 0`, `applied_mask = 0x82`; `ogv3_off` → `active = 0, applied_mask = 0`.
+  - Full-system **`-M sony-a7c` QEMU `11.1.3` MLv2 `SMNU` E2E PASS (`1m21s`, exit `0`):**
+    - `MLV2_TARGET_A7C_203` installed cleanly (`MLV2_RESULT=0 changed=1`, `core_init 00000006`, `core_load 8f091d0f`, zero faults/crashes), and `/tmp_bt/mods/opengate_v3.log` recorded:
+      - `OGV3_ON w=00000004 a=00000000 x=00000000 mask=00000082 dar4k=1 darhd=0 act=1` (4/4 sites applied cleanly, zero errors)
+    - Coexistence check across all `13` cataloged `ILCE-7C` FW 2.03 mods: **`0` PA overlaps and `0` hook VA overlaps**.
+  - **Still pending before/on hardware:** closed `-M sony-a7c` QEMU `C0001.MP4` `DAR 3:2` clip recording (4K movie capture path + `HOOK k ...`), guarded physical `ILCE-7C` test (**4K only**; enable in Still/Playback or cycle `Movie → Playback → Movie` for L1 cache reload), and Tier C (`6000×4000`, `E1300006`).

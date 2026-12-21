@@ -227,7 +227,7 @@ evidence = ["E1300001"]
 id = "C1300005"
 entities = ["avcam.a7c_203", "avcam.a7m3_404"]
 status = "verified-offline"
-text = "ILCE-7C FW 2.03 av-cam.bin (0c77df57..., ORIL 0x64588400/0x000CA5C4) matches Tier A OpenGate v3 sites (SyncRCCalc tbb[0] PA 0x03964C8E U16 0x1B14->0x1B0E, VphCalcPanelAutoAspectBars LCD 0x03DDEB38 D007->D005 and EVF 0x03DDEB52 D003->D005, libmpr.so tkhd +0x0085D2C4) and carries unique 24/24-byte equivalents of all ILCE-7M3 E0825 IMX410 Path A/B sites (VTOTAL generator FUN_63bbc330, movw #0x1296 at 0x63bbc774/7a4/81c, strh.w ip,[r8,#6] at 0x63bbc840, imgSGC 0x637a684c, ZpdPreSGC 0x637a9c9c, SetZpdPreOutParams 0x6379faf6)."
+text = "ILCE-7C FW 2.03 av-cam.bin (0c77df57..., ORIL 0x64588400/0x000CA5C4) matches Tier A OpenGate v3 sites (SyncRCCalc tbb[0] PA 0x03964C8E U16 0x1B14->0x1B0E, VphCalcPanelAutoAspectBars pa=1 LCD 0x03DDEB38 D007->D005, pa=0 EVF 0x03DDEB52 D003->D005, pa=2 3:2 LCD 0x03DDEB6E D103->E003, libmpr.so tkhd +0x0085D2C4, read-only health PAs 0x0454822D/2F and 0x043FF0D8/0x043FEF94) and carries unique 24/24-byte equivalents of all ILCE-7M3 E0825 IMX410 Path A/B sites (VTOTAL generator FUN_63bbc330, movw #0x1296 at 0x63bbc774/7a4/81c, strh.w ip,[r8,#6] at 0x63bbc840, imgSGC 0x637a684c, ZpdPreSGC 0x637a9c9c, SetZpdPreOutParams 0x6379faf6)."
 evidence = ["E1300005"]
 
 [[claim]]

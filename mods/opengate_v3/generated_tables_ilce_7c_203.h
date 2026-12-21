@@ -38,7 +38,7 @@
 #define OG_GRP_HD_COMBINED       (OG_GRP_HD_M10_CORE | OG_GRP_HD_M10_UNCROP | OG_GRP_HD_SYNCRCCALC)
 #define OG_GRP_ALL               0x00FFu
 
-#define OG_PATCH_COUNT                 3u
+#define OG_PATCH_COUNT                 4u
 #define OG_PATCH_COUNT_4K_6K           0u
 #define OG_PATCH_COUNT_4K_5K1          1u
 #define OG_PATCH_COUNT_HD_M10_CORE     0u
@@ -46,7 +46,7 @@
 #define OG_PATCH_COUNT_HD_M10_24P_TIME 0u
 #define OG_PATCH_COUNT_HD_SYNCRCCALC   0u
 #define OG_PATCH_COUNT_HD_M10_25P_TIME 0u
-#define OG_PATCH_COUNT_LCD_DESQUEEZE   2u
+#define OG_PATCH_COUNT_LCD_DESQUEEZE   3u
 
 #ifndef __ASSEMBLER__
 #include <stdint.h>
@@ -66,8 +66,9 @@ typedef struct {
 
 OG_PATCH_TABLE_DECL = {
     {0x03964c8eu,     0x1b14u,     0x1b0eu, 2u, 0u, (uint16_t)(OG_GRP_4K_5K1)}, /* SyncRCCalc tbb[0] 16:9->3:2 redirect (ILCE-7C 2.03, 0 FE bytes) */
-    {0x03ddeb38u,     0xd007u,     0xd005u, 2u, 0u, (uint16_t)(OG_GRP_LCD_DESQUEEZE)}, /* VphCalcPanelAutoAspectBars LCD 16:9->3:2 (ILCE-7C 2.03) */
-    {0x03ddeb52u,     0xd003u,     0xd005u, 2u, 0u, (uint16_t)(OG_GRP_LCD_DESQUEEZE)}, /* VphCalcPanelAutoAspectBars EVF 16:9->3:2 (ILCE-7C 2.03) */
+    {0x03ddeb38u,     0xd007u,     0xd005u, 2u, 0u, (uint16_t)(OG_GRP_LCD_DESQUEEZE)}, /* VphCalcPanelAutoAspectBars LCD pa=1 16:9->3:2 (ILCE-7C 2.03) */
+    {0x03ddeb52u,     0xd003u,     0xd005u, 2u, 0u, (uint16_t)(OG_GRP_LCD_DESQUEEZE)}, /* VphCalcPanelAutoAspectBars EVF pa=0 16:9->3:2 (ILCE-7C 2.03) */
+    {0x03ddeb6eu,     0xd103u,     0xe003u, 2u, 0u, (uint16_t)(OG_GRP_LCD_DESQUEEZE)}, /* VphCalcPanelAutoAspectBars 3:2 LCD pa=2 ia=1 bypass letterbox (ILCE-7C 2.03) */
 };
 
 #endif /* !__ASSEMBLER__ */

@@ -283,9 +283,16 @@ static char write_phys(long fd, uint32_t pa, uint8_t width, uint32_t exp_v, uint
 
 static uint32_t compute_want_mask(volatile ogv3_state_t *st, uint32_t *dar_4k, uint32_t *dar_hd) {
     uint8_t c_4k = st->cfg[0];
+#ifdef TARGET_ILCE7C_203
+    /* Tier A SMNU exposes 2 rows only: cfg[0]=4K Gate, cfg[1]=3/2 DAR. */
+    uint8_t c_hd = CFG_HD_OFF;
+    uint8_t c_tim = CFG_TIM_STK;
+    uint8_t c_out = st->cfg[1];
+#else
     uint8_t c_hd = st->cfg[1];
     uint8_t c_tim = st->cfg[2];
     uint8_t c_out = st->cfg[3];
+#endif
 
     uint32_t mask = 0u;
     if (c_4k == CFG_4K_5K1) {

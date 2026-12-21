@@ -1527,8 +1527,9 @@ def _build_ilce7c_203_tier_a_entries() -> List[UnifiedPatchEntry]:
 
     Zero FE/sensor/VTOTAL bytes modified:
       - SyncRCCalc tbb[0] (16:9 -> 3:2) at PA 0x03964C8E (U16 0x1B14 -> 0x1B0E)
-      - VphCalcPanelAutoAspectBars LCD 16:9 -> 3:2 at PA 0x03DDEB38 (U16 0xD007 -> 0xD005)
-      - VphCalcPanelAutoAspectBars EVF 16:9 -> 3:2 at PA 0x03DDEB52 (U16 0xD003 -> 0xD005)
+      - VphCalcPanelAutoAspectBars LCD (pa=1, 16:9) 16:9 -> 3:2 at PA 0x03DDEB38 (U16 0xD007 -> 0xD005)
+      - VphCalcPanelAutoAspectBars EVF (pa=0) 16:9 -> 3:2 at PA 0x03DDEB52 (U16 0xD003 -> 0xD005)
+      - VphCalcPanelAutoAspectBars 3:2 LCD (pa=2, ia=1) letterbox bypass at PA 0x03DDEB6E (U16 0xD103 -> 0xE003)
     """
     return [
         UnifiedPatchEntry(
@@ -1547,7 +1548,7 @@ def _build_ilce7c_203_tier_a_entries() -> List[UnifiedPatchEntry]:
             width=2,
             optional=0,
             group_mask=OG_GRP_LCD_DESQUEEZE,
-            note="VphCalcPanelAutoAspectBars LCD 16:9->3:2 (ILCE-7C 2.03)",
+            note="VphCalcPanelAutoAspectBars LCD pa=1 16:9->3:2 (ILCE-7C 2.03)",
         ),
         UnifiedPatchEntry(
             pa=0x03DDEB52,
@@ -1556,7 +1557,16 @@ def _build_ilce7c_203_tier_a_entries() -> List[UnifiedPatchEntry]:
             width=2,
             optional=0,
             group_mask=OG_GRP_LCD_DESQUEEZE,
-            note="VphCalcPanelAutoAspectBars EVF 16:9->3:2 (ILCE-7C 2.03)",
+            note="VphCalcPanelAutoAspectBars EVF pa=0 16:9->3:2 (ILCE-7C 2.03)",
+        ),
+        UnifiedPatchEntry(
+            pa=0x03DDEB6E,
+            stock=0xD103,
+            patched=0xE003,
+            width=2,
+            optional=0,
+            group_mask=OG_GRP_LCD_DESQUEEZE,
+            note="VphCalcPanelAutoAspectBars 3:2 LCD pa=2 ia=1 bypass letterbox (ILCE-7C 2.03)",
         ),
     ]
 

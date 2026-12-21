@@ -54,9 +54,9 @@ class TestIlce7c203OpenGateTierA(unittest.TestCase):
         self.assertEqual(generated, committed)
 
         entries = ops.build_unified_entries("ilce_7c_203", verify_libmpr=True)
-        self.assertEqual(len(entries), 3)
+        self.assertEqual(len(entries), 4)
         self.assertEqual(sum(1 for e in entries if e.group_mask & ops.OG_GRP_4K_5K1), 1)
-        self.assertEqual(sum(1 for e in entries if e.group_mask & ops.OG_GRP_LCD_DESQUEEZE), 2)
+        self.assertEqual(sum(1 for e in entries if e.group_mask & ops.OG_GRP_LCD_DESQUEEZE), 3)
         self.assertEqual(sum(1 for e in entries if e.group_mask & ops.OG_GRP_4K_6K), 0)
         self.assertEqual(sum(1 for e in entries if e.group_mask & ops.OG_GRP_HD_M10_CORE), 0)
 
@@ -110,9 +110,11 @@ class TestIlce7c203OpenGateTierAUnicorn(unittest.TestCase):
         if patched:
             struct.pack_into("<H", code, 0x0B38, 0xD005)
             struct.pack_into("<H", code, 0x0B52, 0xD005)
+            struct.pack_into("<H", code, 0x0B6E, 0xE003)
         else:
             self.assertEqual(struct.unpack_from("<H", code, 0x0B38)[0], 0xD007)
             self.assertEqual(struct.unpack_from("<H", code, 0x0B52)[0], 0xD003)
+            self.assertEqual(struct.unpack_from("<H", code, 0x0B6E)[0], 0xD103)
         uc.mem_write(0x63DDE000, bytes(code))
         uc.mem_map(0x63A8F000, 0x2000)
         uc.mem_write(
@@ -121,14 +123,14 @@ class TestIlce7c203OpenGateTierAUnicorn(unittest.TestCase):
         )
         uc.mem_map(0x20000000, 0x2000)
         out: dict[tuple[int, int], int | None] = {}
-        for pa, ia in ((1, 0), (1, 1), (1, 2), (0, 0), (0, 1), (0, 2)):
+        for pa, ia in ((1, 0), (1, 1), (1, 2), (0, 0), (0, 1), (0, 2), (2, 0), (2, 1), (2, 2)):
             uc.mem_write(0x20000000, struct.pack("<II", pa, ia))
             uc.reg_write(UC_ARM_REG_R0, 0x20000000)
             uc.reg_write(UC_ARM_REG_SP, 0x20001000)
             hit: list[int | None] = [None]
 
             def hook(u: Uc, addr: int, _sz: int, _ud: object) -> None:
-                if 0x63A8F000 <= addr < 0x63A91000:
+                if 0x63A8F000 <= addr < 0x63A91000 or addr in (0x63DDEACA, 0x63DDEAF2, 0x63DDEB78):
                     hit[0] = addr
                     u.emu_stop()
 
@@ -151,7 +153,9 @@ class TestIlce7c203OpenGateTierAUnicorn(unittest.TestCase):
         patched = self._run_vph(True)
         self.assertEqual(patched[(1, 1)], stock[(1, 2)])
         self.assertEqual(patched[(0, 1)], stock[(0, 2)])
-        for key in ((1, 0), (1, 2), (0, 0), (0, 2)):
+        self.assertEqual(stock[(2, 1)], 0x63DDEACA)
+        self.assertEqual(patched[(2, 1)], 0x63DDEB78)
+        for key in ((1, 0), (1, 2), (0, 0), (0, 2), (2, 0), (2, 2)):
             self.assertEqual(stock[key], patched[key], f"case {key} changed unexpectedly")
 
 
