@@ -34,8 +34,14 @@ Resolving pointers to `Ifmt1` (`0x63e86318`) pinpointed `ILCE-7C` FW 2.03's 4K 2
 - Stock bytes: **`30/30`** DFE `(reg, val)` pairs, `130/130` `FE_REC` offsets, `3/3` `FUN_63bbc330` `movw #0x1296` sites matched `ILCE-7C` FW 2.03 `av-cam.bin`.
 - Cross-body parity: `FE_REC_0A` and `FE_REC_19` (`2,560 B` total) matched `ILCE-7M3` FW 4.04 byte-for-byte.
 - Unicorn (`FUN_63bbc330` tail `0x63bbc818..0x63bbc844`): stock `[r8+6] = 0x1296` (`4758`), patched **`0x1496`** (`5270`).
+- **Live booted `-M sony-a7c` QEMU `11.1.3` RAM check (`QMP pmemsave` at `[VPH] ch53`):** **`163/163` exact match (`0` mismatches)** across `6` distinct 4 KiB pages (`0x03bbc000` [3], `0x03e7d000` [65], `0x03e82000` [65], `0x03e86000` [16], `0x03e87000` [13], `0x03e8a000` [1]), with **`0` page crossings**.
 
-## 4. Remaining Boundaries Before Physical 6K Test
+## 4. `IMX410` `0x645e43c6..0x645e59fe` Table Decode (Negative for `Y_START`/`Y_SIZE`)
 
-1. `IMX410` `reglist` Y-window row addresses around `0x645e5536` (`0x18`-byte stride, 5 columns) still need full register-level mapping (sensor `Y_START`/`Y_SIZE` writes).
-2. Full-system `-M sony-a7c` QEMU 4K 24p MMIO replay of all `163` sites and guarded physical silicon testing remain pending.
+- Decoded all `237` rows (`stride = 0x18`, 5 columns): each row stores `[val[0..4], pad, ptr->(flags:u16, reg_addr:u16)]` pointing into `0x64640000..0x64650000` (e.g. `row[186] 0x645e5536 → reg 0x0794`, `row[188..189] → reg 0x0236/0x0237 = [1706, 1415, 1097, 569, 550]`, `row[207] → reg 0x0001`).
+- Exhaustive scan confirmed **`0` rows** in `0x645e43c6..0x645e59fe` encode `Y_START`/`Y_SIZE` (`3370..3468` or `4000..4050`), and **`0`** `(Y_START, Y_SIZE)` `U16` pairs appear in `0x645c0000..0x64650000`. Sensor window height/start must therefore live outside this analog/timing table (likely dynamic inside the `IMX41019C_Imager` driver).
+
+## 5. Remaining Boundaries Before Physical 6K Test
+
+1. Sensor `Y_START`/`Y_SIZE` write path inside `IMX41019C_Imager` remains to be located dynamically (not stored in `0x645e43c6..0x645e59fe`).
+2. Full 4K 24p movie capture MMIO trace of the patched `163` sites (not just boot-time RAM parity) and guarded physical `ILCE-7C` silicon testing remain pending.
