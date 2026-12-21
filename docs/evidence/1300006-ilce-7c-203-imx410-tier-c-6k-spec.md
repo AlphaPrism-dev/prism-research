@@ -41,7 +41,25 @@ Resolving pointers to `Ifmt1` (`0x63e86318`) pinpointed `ILCE-7C` FW 2.03's 4K 2
 - Decoded all `237` rows (`stride = 0x18`, 5 columns): each row stores `[val[0..4], pad, ptr->(flags:u16, reg_addr:u16)]` pointing into `0x64640000..0x64650000` (e.g. `row[186] 0x645e5536 → reg 0x0794`, `row[188..189] → reg 0x0236/0x0237 = [1706, 1415, 1097, 569, 550]`, `row[207] → reg 0x0001`).
 - Exhaustive scan confirmed **`0` rows** in `0x645e43c6..0x645e59fe` encode `Y_START`/`Y_SIZE` (`3370..3468` or `4000..4050`), and **`0`** `(Y_START, Y_SIZE)` `U16` pairs appear in `0x645c0000..0x64650000`. Sensor window height/start must therefore live outside this analog/timing table (likely dynamic inside the `IMX41019C_Imager` driver).
 
-## 5. Remaining Boundaries Before Physical 6K Test
+## 5. `C_ImagerCtrl_IMX410` & `ImagerDrvParam_IMX410` RTTI / Vtable Map & Additional `3437` Descriptors
 
-1. Sensor `Y_START`/`Y_SIZE` write path inside `IMX41019C_Imager` remains to be located dynamically (not stored in `0x645e43c6..0x645e59fe`).
-2. Full 4K 24p movie capture MMIO trace of the patched `163` sites (not just boot-time RAM parity) and guarded physical `ILCE-7C` silicon testing remain pending.
+Using the verified `av-cam.bin` load base **`0x635C6000`** (`0xfc0a1420` @ file `0x8c0328` → `0x63e86328`; `movw r1, #0x1296` @ file `0x5f6774` → `0x63bbc774`):
+
+- **`C_ImagerCtrl_IMX410` (`N6Camera6Imager6IMX41019C_ImagerCtrl_IMX410E`):**
+  - RTTI string `0x63f84843`, `type_info` `0x645e4344`, **`vtable` `0x645b0c08` (`69` slots)**.
+  - Top internal helpers called from `0x637b0500..0x637b3b00`: `0x639868d8` (log print, 49×), `0x637aca1c` (23×), `0x63d37e50`/`0x63d37e80` (4-bank GPIO pin helpers, 16×/12×), `0x637b2e34` (mode clock/resource setter calling `0x63aa9870`/`0x63aa98c4`, 12×).
+  - **Negative for hardcoded windowing immediates:** exhaustive Capstone Thumb-2 scan of `0x637a0000..0x637c0000` found **`0`** hardcoded immediates matching `{324, 3376, 3388, 3391, 3392, 3426, 3437, 3441, 3442, 4000, 4016, 4024, 4050, 4060, 6000, 6024, 6080, 4758, 5270}`.
+- **`ImagerDrvParam_IMX410` (`N6Camera6Imager21ImagerDrvParam_IMX410E`):**
+  - RTTI string `0x63f8497e`, `type_info` `0x645e5f80`, **`vtable` `0x645b0d28`** (ctor init `0x637b3a98` called from `0x63d3fef2`; dtor `0x637b2c64`; dumpers `0x637b3b2c`/`0x637b3b94`/`0x637b3c40`/`0x637b3d28` printing `IMG:LCDrvParam[%02x]` and `IMG:LCZafDrvParam[%02x]`).
+  - Per-mode struct arrays indexed by `r1 < [this+0x04]`: `[+0x10]` (`0x30 B`), `[+0x14]` (`0x78 B`), `[+0x18]` (`0x38 B`), `[+0x1c]` (`0x14 B`), `[+0x20]` (`0x08 B`), `[+0x40]` (`0x38 B`), `[+0x44]` (`0x14 B`), `[+(0xe+bank)*4]` (`0x18 B`).
+  - `0x63d3ff80` dynamically computes `[r4+0x12]` from `((r6[0] / *(r3+2)) * r1[0x18])` (double precision).
+- **Additional `3392`/`3437`/`6080` descriptors found outside the `163`-site list (candidates for future capture-trace auditing):**
+  - `0x63e84b10..0x63e84b50` (and duplicate `+0x54c` at `0x63e8505c`): `U16` sequences containing `3392, 3437, 3376, 3244, 3220, 3208`.
+  - `0x63e8af9c` (`6080, 0, 0, 2816, 3437`), `0x63e8bd4c` (`6080, 2816, 0, 3264, 3437`), and `0x63e8c494` (`6080, 0, 0, 6080, 3437`).
+- **Negative rodata window-pair scan:** `0x63f80000..0x64640000` contains **`0`** `U16` `(6000/6024/6080, 3360..3460)` pairs and **`0`** `(y_start, 3360..3460)` pairs.
+
+## 6. Remaining Boundaries Before Physical 6K Test
+
+1. Dynamic runtime trace of `ImagerDrvParam_IMX410` mode-switch packets (or `IMX410` serial write path) is required to pin exact sensor `Y_START`/`Y_SIZE` register writes, since none are hardcoded as Thumb-2 immediates or rodata `(y_start, y_size)` pairs.
+2. Audit whether `0x63e84b10`/`0x63e8505c` and the `6080×3437` descriptors (`0x63e8af9c`/`0x63e8bd4c`/`0x63e8c494`) participate in 4K 24p capture via full MMIO trace.
+3. Full 4K 24p movie capture MMIO trace of the patched `163` sites (not just boot-time RAM parity) and guarded physical `ILCE-7C` silicon testing remain pending.
