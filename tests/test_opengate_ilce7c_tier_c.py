@@ -1,11 +1,12 @@
 """Offline & Unicorn verification for ILCE-7C FW 2.03 IMX410 Tier C 6K Full-Gate spec.
 
-Verifies the 150-site research candidate spec (default OFF, unverified on silicon):
+Verifies the 163-site research candidate spec (default OFF, unverified on silicon):
   - 65 FE_REC_0A vertical offsets (0x63e7d06c, +0x0FA == 0 excluded, dy = +624, v_step 5818 -> 6888)
   - 65 FE_REC_19 vertical offsets (0x63e8246c, +0x0FA == 0 excluded, dy = +624, v_step 5818 -> 6888)
-  - 13 Ifmt1 U32 ceiling/Y_START pairs (0x63e8632c..0x63e8653c)
-  -  3 DFE_D6 U32 ceiling pairs (0x63e86bd8..0x63e86bf8)
-  -  1 DFE_70 U32 buffer-size word (0x63e8a2ac: 760*3426 -> 760*4050)
+  - 13 Ifmt1 U32 ceiling/Y_START pairs (0x63e8632c..0x63e8653c, descriptor 0x645e2f80[+0])
+  - 13 Ifmt2 U32 ceiling/Y_START pairs (0x63e87130..0x63e87340, descriptor 0x645e2f80[+4])
+  -  3 DFE_D6 U32 ceiling pairs (0x63e86bd8..0x63e86bf8, descriptor 0x645e2f80[+12])
+  -  1 DFE_70 U32 buffer-size word (0x63e8a2ac: 760*3426 -> 760*4050, descriptor 0x645e2f80[+32])
   -  3 FUN_63bbc330 movw #0x1296 -> #0x1496 VTOTAL sites (0x63bbc774, 0x63bbc7a4, 0x63bbc81c)
 """
 
@@ -59,6 +60,20 @@ DFE_TIER_C_SITES: tuple[tuple[int, int, int, int], ...] = (
     (0x63E864B4, 0xFC0A1E88, 0x02FB0D3F, 0x02FB0FAF),
     (0x63E864C4, 0xFC0A1E90, 0x0D710000, 0x0FE10000),
     (0x63E8653C, 0xFC0A1ECC, 0x02FB0D3F, 0x02FB0FAF),
+    # Ifmt2 (13 mirror sites in descriptor 0x645e2f80[+4] = 0x63e8711c)
+    (0x63E87130, 0xFC0A2420, 0x03910D71, 0x03910FE1),
+    (0x63E87148, 0xFC0A2434, 0x03320D71, 0x03320FE1),
+    (0x63E87158, 0xFC0A243C, 0x03320D6C, 0x03320FDC),
+    (0x63E87188, 0xFC0A2454, 0x032A0D61, 0x032A0FD1),
+    (0x63E871D0, 0xFC0A2D14, 0x01440101, 0x000C0101),
+    (0x63E871D8, 0xFC0A2D20, 0x0D710000, 0x0FE10000),
+    (0x63E87208, 0xFC0A2D44, 0x0D3F0000, 0x0FAF0000),
+    (0x63E87220, 0xFC0A2D50, 0x0D710000, 0x0FE10000),
+    (0x63E87250, 0xFC0A2D74, 0x0D3F0000, 0x0FAF0000),
+    (0x63E87290, 0xFC0A2E74, 0x0D710000, 0x0FE10000),
+    (0x63E872B8, 0xFC0A2E88, 0x032A0D3F, 0x032A0FAF),
+    (0x63E872C8, 0xFC0A2E90, 0x0D710000, 0x0FE10000),
+    (0x63E87340, 0xFC0A2ECC, 0x032A0D3F, 0x032A0FAF),
     # DFE_D6 (3 sites)
     (0x63E86BD8, 0xFC0AD620, 0x02F80D6C, 0x02F80FDC),
     (0x63E86BE8, 0xFC0AD62C, 0x02F70D6C, 0x02F70FDC),
@@ -101,20 +116,20 @@ class TestIlce7c203TierCMath(unittest.TestCase):
             *(va - 0x60000000 for va, _, _, _ in DFE_TIER_C_SITES),
             *(va - 0x60000000 for va, _, _, _ in VTOTAL_MOVW_SITES),
         }
-        self.assertEqual(len(tier_c_pas), 150)
+        self.assertEqual(len(tier_c_pas), 163)
         tier_a_pas = {e.pa for e in ops._build_ilce7c_203_tier_a_entries()}
         self.assertEqual(tier_c_pas & tier_a_pas, set())
 
 
 @unittest.skipUnless(A7C_AVCAM.is_file(), "ILCE-7C FW 2.03 av-cam.bin not present locally")
 class TestIlce7c203TierCBinary(unittest.TestCase):
-    """Stock-byte verification of all 150 Tier C sites against real FW 2.03 av-cam.bin."""
+    """Stock-byte verification of all 163 Tier C sites against real FW 2.03 av-cam.bin."""
 
     @classmethod
     def setUpClass(cls) -> None:
         cls.c7 = A7C_AVCAM.read_bytes()
 
-    def test_all_17_dfe_pairs_match_stock_bytes_and_mmio_reg(self) -> None:
+    def test_all_30_dfe_pairs_match_stock_bytes_and_mmio_reg(self) -> None:
         for val_va, reg, stock, _patched in DFE_TIER_C_SITES:
             off = val_va - AVCAM_BASE
             got_reg, got_val = struct.unpack_from("<II", self.c7, off - 4)
