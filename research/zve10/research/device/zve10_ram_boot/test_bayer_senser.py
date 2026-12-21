@@ -31,6 +31,8 @@ RUNNER_BIN = REPO / ".local/out/senser_bayer_runner/bayer_test"
 BAYER_WIDTH = 1996
 BAYER_HEIGHT = 570
 BAYER_STRIDE_PIXELS = 2016
+STANDALONE = ("sa-tpg", "sa-live")
+ZVOS_TESTS = ("zvos-sim", "zvos-i40")
 MODE1_CAPTURE_MODES = ("full", "full-rdcw0", "full-rdcw0-packed", "full-sgc3",
                        "full-frame-sync", "full-phase-delay")
 IFMT_PROBE_MODES = {
@@ -44,7 +46,7 @@ MODE37_GEOMETRY = (6048, 4024, 6048)
 MODE37_FALLBACK = "MODE5 PIX nonzero=0 -> trying MODE37 ISP0_AIF3"
 
 
-def build_runner(*, owned_dma=False) -> bytes:
+def build_runner(*, hs3=False, owned_dma=False, movie_link=False, strip_rows=15, cadence=False, b4=False, bounded=False, zpdctl=False, v1430=False, h525=False, dfe_toggle=False, syncseq_stock=False, irq_ack=False, iif0_toggle=False, dec2404=False, iif0_start6=False, iif0_start38=False, pipe_iif0=False, pipe_isp0=False, tickscan=False, mifscan=False, rxcontrol=False, iif0_reg=None) -> bytes:
     """Build a Linux ARM runner, linking the native DMM client for Mode 1."""
     RUNNER_BIN.parent.mkdir(parents=True, exist_ok=True)
     cmd = [
@@ -74,6 +76,60 @@ def build_runner(*, owned_dma=False) -> bytes:
         ])
     else:
         cmd.insert(1, "-static")
+    if movie_link:
+        import movie_uhd as uhd
+        profile = RUNNER_BIN.parent / "b5_link.h"
+        mode, drive = (0xb4, 0x93) if b4 else (0xb5, 0x94)
+        uhd.recover(mode, drive, REPO / f".local/out/movie-uhd/{mode:#x}", profile)
+        if b4:
+            cmd[1:1] = ["-DB4_MOVIE"]
+        if bounded:
+            cmd[1:1] = ["-DB5_BOUNDED"]
+        if hs3:
+            cmd.insert(1, "-DB5_HS3")
+            if hs3 == "stagger":
+                cmd.insert(1, "-DB5_HS3_STAGGER")
+            elif hs3 == "reissue":
+                cmd.insert(1, "-DB5_HS3_REISSUE")
+        if cadence:
+            cmd[1:1] = ["-DB5_CADENCE"]
+        if zpdctl:
+            cmd[1:1] = ["-DB5_ZPDCTL_TRIG"]
+        if v1430:
+            cmd[1:1] = ["-DB5_V1430"]
+        if h525:
+            cmd[1:1] = ["-DB5_H525"]
+        if dfe_toggle:
+            cmd[1:1] = ["-DB5_DFE_TOGGLE"]
+        if syncseq_stock:
+            cmd[1:1] = ["-DB5_SYNCSEQ_STOCK"]
+        if irq_ack:
+            cmd[1:1] = ["-DB5_IRQ_ACK"]
+        if iif0_toggle:
+            cmd[1:1] = ["-DB5_IIF0_TOGGLE"]
+        if dec2404:
+            cmd[1:1] = ["-DB5_DEC2404_1"]
+        if iif0_start6:
+            cmd[1:1] = ["-DB5_IIF0_START6"]
+        if iif0_start38:
+            cmd[1:1] = ["-DB5_IIF0_START38"]
+        if pipe_iif0:
+            cmd[1:1] = ["-DB5_PIPE_IIF0"]
+        if pipe_isp0:
+            cmd[1:1] = ["-DB5_PIPE_ISP0"]
+        if rxcontrol:
+            cmd[1:1] = ["-DB5_RXCONTROL"]
+        if mifscan:
+            cmd[1:1] = ["-DB5_MIFSCAN"]
+        if tickscan or mifscan:
+            cmd[1:1] = ["-DB5_TICKSCAN"]
+        if iif0_reg:
+            regs = iif0_reg if isinstance(iif0_reg, list) else [iif0_reg]
+            for i, (addr, val) in enumerate(regs):
+                cmd[1:1] = [f"-DB5_IIF0_REG{i}_ADDR={addr}U", f"-DB5_IIF0_REG{i}_VAL={val}U"]
+        if strip_rows not in (7,15):
+            raise ValueError("Unsupported B5 strip height")
+        cmd[1:1] = ["-DMOVIE_LINK", f"-DB5_ROWS={strip_rows}U", "-I", str(profile.parent)]
     subprocess.run(cmd, check=True)
     with RUNNER_BIN.open("rb") as stream:
         elf = ELFFile(stream)
@@ -136,12 +192,18 @@ def save_bayer_preview(raw_bytes: bytes, out_dir: Path, stem: str, *,
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--mode", choices=(*MODE1_CAPTURE_MODES, *IFMT_PROBE_MODES,
-                                           "rdcw0", "rdcw0-live", "rdcw0-live-packed",
+    parser.add_argument("--stop-preview", action="store_true", help="stop an existing native preview before standalone capture")
+    parser.add_argument("--hs3", nargs="?", const="paired", choices=("paired", "stagger", "reissue"), help="Capture-only dual-slot phase test with b5-burst")
+    parser.add_argument("--out", type=Path, help="required except for live b5-preview")
+    parser.add_argument("--iif0-preview", choices=("0", "1"), default="1",
+                        help="native preview route observed by iif0-monitor")
+    parser.add_argument("--iif0-latch", action="store_true",
+                        help="also sample the IIF0 raster position latches")
+    parser.add_argument("--mode", choices=("b5-preview", "b5-link", "b5-burst", "b5-frame", *ZVOS_TESTS, *STANDALONE, *MODE1_CAPTURE_MODES, *IFMT_PROBE_MODES,
+                                           "rdcw0", "rdcw0-live", "rdcw0-live-packed", "iif0-monitor",
                                            "isp0-live", "stage0-aif3", "stage1-camhead", "stage1-pic",
                                            "stage1-stream", "stage1-bits", "stage1-clean", "stage1-iso",
-                                           "stage1-eof", "stage1-camout", "stage1-remap", "stage1-r2-cont", "stage1-lines", "stage1-tpg", "stage1-tpg-cont", "stage1-diff", "stage1-w0-drain", "stage1-inspect", "stage1-probe", "fopd-tap", "stage2-30fps", "still", "check", "lease"), default="full")
+                                           "stage1-eof", "stage1-camout", "stage1-remap", "stage1-r2-cont", "stage1-lines", "stage1-tpg", "stage1-tpg-cont", "stage1-diff", "stage1-w0-drain", "stage1-inspect", "stage1-probe", "mifbuf", "fopd-tap", "stage2-30fps", "still", "check", "lease"), default="full")
     parser.add_argument("--tpg-vector", choices=("tags", "inverse", "edges", "no4", "no5", "no6", "no7", "alt",
                                                 *(f"bit{i}" for i in range(7)),
                                                 *(f"gain{i}" for i in "0123456789ABCDEF")),
@@ -180,11 +242,27 @@ def main():
     bypass_cases = ("chain", "bypass", "bit3", "bit8", "bit9", "bit10", "bit12", "chain-dither")
     shift_cases = ("x430", "x438", "x440", "x448", "x458")
     joint_cases = ("double", "double-caps", "floor", "y458", "y438")
-    parser.add_argument("--live-gain", choices=live_cases + front_cases + bypass_cases + shift_cases + joint_cases,
+    iif_cases = ("iif-x", "iif-y", "iif-46c", "iif-484", "iif-edge-plus", "iif-edge-minus",
+                 "iif-off", "iif-bh", "iif-tail", "iif-mid", "iif-wide",
+                 "iif-tag", "iif-tagx", "iif-tagy", "iif-tagoff",
+                 "iif-bars", "iif-barsx", "iif-barsy", "iif-barsmid",
+                 "iif-black", "iif-white", "iif-short", "iif-barsoff",
+                 "iif-half", "iif-rows", "iif-rowsy",
+                 "iif-insert", "iif-small", "iif-check",
+                 "iif-grid", "iif-grid4", "iif-grid2", "iif-grid8", "iif-grid16",
+                 *(f"iif-{kind}{k}" for kind in ("pg", "cg") for k in range(6)))
+    parser.add_argument("--live-gain", choices=live_cases + front_cases + bypass_cases + shift_cases + joint_cases + iif_cases,
                         help="use the stage1-tpg single-frame harness with the generator disabled")
     parser.add_argument("--tpg-probe", choices=("3010", "3400", "01c0", "3000", "3024", "3418"),
                         help="temporarily vary one CamHead processing word during a tagged capture")
     args = parser.parse_args()
+    if args.mode == "b5-preview":
+        import preview_rawusb
+        return preview_rawusb.main(["--uhd"])
+    if args.out is None:
+        parser.error("--out is required except for --mode b5-preview")
+    if args.iif0_latch and args.mode != "iif0-monitor":
+        parser.error("--iif0-latch requires --mode iif0-monitor")
     if args.phase_delay and not args.tpg_quarter:
         parser.error("--phase-delay requires --tpg-quarter")
     if args.live_gain and (args.mode != "stage1-tpg" or args.tpg_profile is not None or
@@ -205,9 +283,11 @@ def main():
         parser.error("--tpg-ordered requires an unmodified --tpg-profile")
     if args.tpg_levels and (args.tpg_profile is None or args.tpg_step or args.tpg_probe or args.tpg_ordered):
         parser.error("--tpg-levels requires an unmodified --tpg-profile")
-    if args.tpg_window and (args.tpg_profile != 2 or args.tpg_step or args.tpg_probe or
-                            args.tpg_ordered or args.tpg_levels):
-        parser.error("--tpg-window requires --tpg-profile 2 alone")
+    phase_window = (args.tpg_window in ("438", "x438") and
+                    args.tpg_profile == 0 and args.tpg_probe == "3418")
+    if args.tpg_window and not phase_window and (args.tpg_profile != 2 or args.tpg_step or
+            args.tpg_probe or args.tpg_ordered or args.tpg_levels):
+        parser.error("use profile 2 alone or profile 0 with probe 3418 and window 438 or x438")
     if args.tpg_geometry and (args.tpg_profile not in (0, 1, 2, 3, 5, 6, 7, 9) or
                               args.tpg_step or args.tpg_probe or args.tpg_ordered or
                               args.tpg_levels or args.tpg_window):
@@ -228,12 +308,16 @@ def main():
 
     out = args.out
     out.mkdir(parents=True, exist_ok=False)
-    owned_dma = args.mode in (*MODE1_CAPTURE_MODES, "lease", "still",
+    owned_dma = args.mode in (*ZVOS_TESTS, *STANDALONE, *MODE1_CAPTURE_MODES, "lease", "still", "iif0-monitor", "mifbuf",
                               "rdcw0-live", "rdcw0-live-packed", "isp0-live",
                               "stage0-aif3", "stage1-camhead", "stage1-pic", "stage1-stream",
                               "stage1-bits", "stage1-clean", "stage1-iso", "stage1-eof",
                               "stage1-camout", "stage1-remap", "stage1-r2-cont", "stage1-lines", "stage1-tpg", "stage1-tpg-cont", "stage1-diff", "stage1-w0-drain", "stage1-inspect", "stage1-probe", "fopd-tap", "stage2-30fps")
-    runner_bytes = build_runner(owned_dma=owned_dma)
+    movie = args.mode in ("b5-link", "b5-burst", "b5-frame")
+    owned_dma |= movie
+    if args.hs3 and args.mode != "b5-burst":
+        parser.error("--hs3 requires b5-burst")
+    runner_bytes = build_runner(owned_dma=owned_dma, movie_link=movie, hs3=args.hs3)
 
     log_lines: list[str] = []
     report: dict = {"runner_bytes": len(runner_bytes), "runs": {}, "previews": {}}
@@ -321,16 +405,80 @@ def main():
             if not owned_dma and args.mode not in IFMT_PROBE_MODES and args.mode != "fopd-tap":
                 _, check_out = run("/tmp/bayer_test check")
                 report["runs"]["check"] = check_out
-            if owned_dma and args.mode not in ("rdcw0-live", "rdcw0-live-packed", "isp0-live"):
+            if owned_dma and args.mode not in ("mifbuf", "rdcw0-live", "rdcw0-live-packed", "isp0-live"):
                 run("export LD_LIBRARY_PATH=/usr/lib:/lib")
-                lease_mode = "lease-still" if args.mode == "still" else "lease"
+                lease_mode = "lease-still" if args.mode in (*STANDALONE, "still", *ZVOS_TESTS) else "lease"
                 code, lease = run(f"/tmp/busybox timeout 12 /tmp/bayer_test {lease_mode}",
                                   allow_failure=True, timeout=18)
                 report["runs"]["lease"] = lease
                 if code:
                     raise RuntimeError(f"DMM lease check exited with status {code}")
 
-            if args.mode in (*MODE1_CAPTURE_MODES, "still"):
+            if args.mode in ("b5-link","b5-burst"):
+                code, body = run(f"/tmp/bayer_test {args.mode}", timeout=40, allow_failure=True)
+                report["runs"][args.mode] = body
+                if code or "CLEANED_IDLE" not in body or "B5 LINK OK" not in body:
+                    raise RuntimeError("B5 link test failed. See log.txt")
+            elif args.mode in ZVOS_TESTS:
+                code, body = run(f"/tmp/bayer_test {args.mode}", timeout=40, allow_failure=True)
+                report["runs"][args.mode] = body
+                report["sim_exit"] = code
+                stats = {k: int(v) for k, v in re.findall(
+                    r"\b(frames|done|arms|copy_ticks|span_ticks|total_ticks|copy_errors)=(\d+)", body)}
+                report["sim_stats"] = stats
+                if stats.get("span_ticks") and stats.get("frames", 0) > 1:
+                    stats["fps"] = (stats["frames"] - 1) * 2_000_000 / stats["span_ticks"]
+                report["sim_diff"] = re.findall(r"ZDIFF (\w+) (\w+) (\w+)", body)
+                if (code or "CLEANED_IDLE" not in body or "ZSIM result=OK frames=32" not in body
+                        or not 36 <= stats.get("done", 0) <= 40 or stats.get("copy_errors") != 0):
+                    raise RuntimeError(f"ZVOS simulation failed, status {code}. See log.txt")
+            elif args.mode in STANDALONE or movie:
+                if args.stop_preview:
+                    _, stopped = run("sc CAMERA_SCN_EE_START_STOP b:16 b:0", timeout=36)
+                    if not re.search(r"(?m)^0x01\s*$", stopped):
+                        raise RuntimeError("Stock preview stop was not acknowledged")
+                    run("sleep 1")
+                run("rm -f /tmp_bt/c.bin /tmp_bt/rdy /tmp_bt/p.log")
+                run(f"/tmp/bayer_test {args.mode} >/tmp_bt/p.log 2>&1& p=$!")
+                size = 2016 * 574 * 2
+                total = 6080*2162*2 if movie else 4*size
+                raw = bytearray()
+                try:
+                    while len(raw) < total:
+                        for i in range(400):
+                            if not run("test -f /tmp_bt/rdy", allow_failure=True)[0]:
+                                break
+                            if i % 10 == 9 and run('kill -0 "$p"', allow_failure=True)[0]:
+                                raise RuntimeError("Standalone runner exited before transfer")
+                            time.sleep(.05)
+                        else:
+                            raise TimeoutError("Standalone transfer timeout")
+                        chunk = read_remote("/tmp_bt/c.bin")
+                        if len(chunk) != min(524288, total-len(raw)):
+                            raise ValueError("Standalone short chunk")
+                        raw.extend(chunk)
+                        if movie:
+                            with (out / "b5.partial").open("ab") as stream:
+                                stream.write(chunk)
+                        run("rm -f /tmp_bt/rdy")
+                finally:
+                    code, _ = run('wait "$p"', timeout=35, allow_failure=True)
+                    log_bytes = read_remote("/tmp_bt/p.log")
+                    log = ("Unexpected binary response reading runner log" if b"\0" in log_bytes
+                           else log_bytes.decode("utf-8", errors="replace"))
+                    print(log, flush=True)
+                    log_lines.append(log)
+                    report["runs"][args.mode] = log
+                    report["standalone_exit"] = code
+                    run("rm -f /tmp_bt/c.bin /tmp_bt/rdy /tmp_bt/p.log", allow_failure=True)
+                if code or "CLEANED_IDLE" not in log:
+                    raise RuntimeError("Standalone cleanup failed")
+                if movie:
+                    (out / "b5.partial").rename(out / "b5.raw")
+                    return
+                for slot in range(4):
+                    (out / f"frame{slot}.raw").write_bytes(raw[slot*size:(slot+1)*size])
+            elif args.mode in (*MODE1_CAPTURE_MODES, "still"):
                 code, full_out = run(f"/tmp/bayer_test {args.mode}", timeout=40, allow_failure=True)
                 report["runs"]["full"] = full_out
                 report["full_exit_code"] = code
@@ -402,6 +550,22 @@ def main():
                 if code:
                     raise RuntimeError(f"Bayer capture exited with status {code}")
 
+            if args.mode in ("iif0-monitor", "mifbuf"):
+                try:
+                    _, started = run(f"sc CAMERA_SCN_EE_START_STOP b:{args.iif0_preview} b:0", timeout=36)
+                    if not re.search(r"(?m)^0x01\s*$", started):
+                        raise RuntimeError("Stock preview did not start")
+                    run("sleep 1")
+                    report["iif0_preview"] = args.iif0_preview
+                    command = "iif0-latch" if args.iif0_latch else args.mode
+                    _, report["runs"][args.mode] = run(f"/tmp/bayer_test {command}")
+                    if args.mode == "mifbuf" and not re.search(r"MIFBUF samples=[1-9]", report["runs"][args.mode]):
+                        raise RuntimeError("No passive MIF samples received")
+                finally:
+                    stop_status, stopped = run("sc CAMERA_SCN_EE_START_STOP b:16 b:0",
+                                               timeout=36, allow_failure=True)
+                    if stop_status or not re.search(r"(?m)^0x01\s*$", stopped):
+                        raise RuntimeError("Stock preview stop was not acknowledged")
             if args.mode in ("rdcw0", "rdcw0-live", "rdcw0-live-packed", "isp0-live", "stage0-aif3", "stage1-camhead", "stage1-pic", "stage1-stream", "stage1-bits", "stage1-clean", "stage1-iso", "stage1-eof", "stage1-camout", "stage1-remap", "stage1-r2-cont", "stage1-lines", "stage1-tpg", "stage1-tpg-cont", "stage1-diff", "stage1-w0-drain", "stage1-inspect", "stage1-probe", "fopd-tap", "stage2-30fps", "ifmt-compare"):
                 try:
                     preview_started = True
@@ -446,6 +610,8 @@ def main():
                                     report["tpg_step"] = args.tpg_step
                                 if args.tpg_probe:
                                     runner_subcmd = "s1-d1" if args.tpg_profile == 1 else "s1-" + args.tpg_probe
+                                    if phase_window:
+                                        runner_subcmd = "s1-dx" if args.tpg_window == "x438" else "s1-dy"
                                     if args.tpg_quarter:
                                         runner_subcmd = f"s1-q{1 + args.phase_delay}"
                                         report["phase_delay"] = args.phase_delay
@@ -457,6 +623,8 @@ def main():
                                 width = 2016
                             if args.live_gain:
                                 width = 2016
+                                if args.live_gain in iif_cases:
+                                    runner_subcmd = args.live_gain.replace("iif-", "s2-")
                                 for letter, cases in (("v", live_cases), ("a", front_cases),
                                                       ("b", bypass_cases), ("u", shift_cases), ("j", joint_cases)):
                                     if args.live_gain in cases:

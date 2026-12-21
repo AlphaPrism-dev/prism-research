@@ -25,11 +25,13 @@
 #define SYS_open           5U
 #define SYS_close          6U
 #define SYS_unlink         10U
+#define SYS_ioctl          54U
 #define SYS_munmap         91U
 #define SYS_nanosleep      162U
 #define SYS_mmap2          192U
 #define LINUX_EINTR        4
 
+#define O_RDWR             2U
 #define O_RDWR_SYNC        (2U | 0x101000U)
 #define O_WR_CREATE_TRUNC  (1U | 0x40U | 0x200U)
 #define PROT_RW            3U
@@ -49,6 +51,7 @@ struct mmio_region {
 static struct mmio_region regions[13];
 static uint32_t mode1_dma_pa;
 static int mode1_writer_may_be_active;
+static uint32_t sa_usb3_max_frames = 300U;
 static uint32_t seq_irqs = 0U;
 static uint32_t seq_timeouts = 0U;
 
@@ -147,23 +150,7 @@ static void print_dec(uint32_t v) {
     write_all(1, buf, pos);
 }
 
-static uint32_t udiv64_32(uint64_t num, uint32_t den) {
-    uint64_t rem = 0ULL;
-    uint32_t quot = 0U;
-    if (den == 0U) {
-        return 0U;
-    }
-    for (int i = 63; i >= 0; --i) {
-        rem = (rem << 1) | ((num >> i) & 1ULL);
-        if (rem >= den) {
-            rem -= den;
-            if (i < 32) {
-                quot |= (1U << i);
-            }
-        }
-    }
-    return quot;
-}
+#include "mode1_div.h"
 
 static void die(const char *msg, int32_t err) {
     prints("ERR: ");
@@ -186,7 +173,14 @@ static inline void dsb(void) {
     __asm__ volatile("dsb sy" ::: "memory");
 }
 
+static inline uint32_t r32(uint32_t pa);
+static int sim_timer_delays;
 static int sleep_us(uint32_t us) {
+    if (sim_timer_delays) {
+        uint32_t start = r32(TIMER_READ_PA);
+        while (r32(TIMER_READ_PA) - start < 2U*us) {}
+        return 1;
+    }
     struct linux_timespec req;
     struct linux_timespec remaining;
     int32_t result;
@@ -403,6 +397,23 @@ static int close_capture_destination(void) {
     return rc;
 }
 #else
+struct dmm_completion {
+    uint16_t command;
+    int16_t status;
+    uint16_t handle;
+    uint16_t queue;
+    uint16_t extent_count;
+    uint16_t reserved;
+    uint32_t type;
+    uint32_t address;
+    uint32_t size;
+};
+static void *dmm_library;
+static uint16_t dmm_handle;
+static uint32_t dmm_map_base;
+static uint32_t dmm_map_size;
+static void (*dmm_destruct)(void *);
+static int (*dmm_free)(void *, struct dmm_completion *, uint16_t, uint16_t);
 static int open_capture_destination(int map_buffer, int still) {
     (void)map_buffer;
     (void)still;
@@ -450,91 +461,10 @@ static void write_table(const struct bayer_reg_op *ops, uint32_t count, uint32_t
 
 #define WRITE_TABLE(tbl, dst) write_table((tbl), (uint32_t)(sizeof(tbl) / sizeof((tbl)[0])), (dst))
 
-static void seq_ack(void) {
-    w32(SEQ_IRQ + 4U, 1U);
-    dsb();
-}
-
-static void seq_irq_enable(uint32_t enable) {
-    seq_ack();
-    uint32_t mask = r32(SEQ_IRQ + 8U);
-    w32(SEQ_IRQ + 8U, enable ? (mask | 1U) : (mask & ~1U));
-    dsb();
-}
-
-static void seq_run(uint32_t mode) {
-    w32(SEQ_RUN, mode);
-    dsb();
-    if (mode == 2U) {
-        /* FUN_637a8ccc pulses the software trigger with consecutive stores. */
-        w32(SEQ_RUN + 8U, 1U);
-        dsb();
-        w32(SEQ_RUN + 8U, 0U);
-        dsb();
-        w32(SEQ_RUN + 8U, 1U);
-        dsb();
-    }
-}
-
-struct phase_delay_check {
-    uint32_t expected;
-    uint32_t observed;
-    uint32_t elapsed_ticks;
-};
-
-static void seq_wait_irq(uint32_t timeout_us, struct phase_delay_check *phase) {
-    uint32_t t0 = r32(TIMER_READ_PA);
-    uint32_t limit_ticks = timeout_us * 2U;
-    for (uint32_t spin = 0U; spin < 20000000U; ++spin) {
-        uint32_t elapsed = r32(TIMER_READ_PA) - t0;
-        if (phase) {
-            phase->observed = r32(SYSV_PHASE_DELAY);
-            phase->elapsed_ticks = elapsed;
-            if (phase->observed != phase->expected) {
-                return;
-            }
-        }
-        if ((r32(SEQ_IRQ) | r32(SEQ_IRQ + 4U)) & 1U) {
-            seq_ack();
-            w32(SEQ_RUN, 2U);
-            dsb();
-            seq_irqs++;
-            return;
-        }
-        if (elapsed >= limit_ticks) {
-            break;
-        }
-    }
-    seq_timeouts++;
-}
-
-static int run_seq_burst(const uint8_t *bytes, uint32_t count, uint32_t run_mode, int wait_irq) {
-    uint32_t prev = seq_irqs;
-    w32(SEQ_PORT + 4U, r32(SEQ_PORT + 4U) & ~1U);
-    w32(SEQ_PORT + 8U, (r32(SEQ_PORT + 8U) & ~7U) | 3U);
-    w32(SEQ_RUN, 2U);
-    w32(SEQ_PORT, r32(SEQ_PORT) | 1U);
-    dsb();
-
-    w32(SEQ_PORT + 12U, r32(SEQ_PORT + 12U) & ~255U);
-    for (uint32_t i = 0U; i < count; ++i) {
-        w32(SEQ_PORT + 0x40U + i * 4U, bytes[i]);
-    }
-    dsb();
-
-    seq_run(run_mode);
-    if (wait_irq) {
-        seq_wait_irq(100000U, 0);
-        if (run_mode == 2U && seq_irqs == prev) {
-            seq_run(0U);
-            seq_wait_irq(100000U, 0);
-        }
-    }
-    return !wait_irq || seq_irqs != prev;
-}
-
-#include "imx284_sensor.h"
-#include "cxd90057_pipeline.h"
+#include "mode1_sensor_io.h"
+#ifdef MOVIE_LINK
+#include "b5_link.h"
+#endif
 
 static void print_poll_sample(uint32_t idx) {
     prints("S");
@@ -1295,28 +1225,6 @@ static int wait_for_sysv_delay_window(void) {
     return 1;
 }
 
-static int wait_mode1_frame_count_change(void) {
-    uint32_t first_frame = dfe_sgc0_read_counters().frames;
-    uint32_t start = r32(TIMER_READ_PA);
-    while (dfe_sgc0_read_counters().frames == first_frame) {
-        if (r32(TIMER_READ_PA) - start >= 80000U) {
-            return 0;
-        }
-    }
-    return 1;
-}
-
-static int commit_mode1_on_internal_frame(const struct sgc_timing_cfg *timing) {
-    if (!wait_mode1_frame_count_change()) {
-        return 0;
-    }
-    uint32_t delay_ticks = udiv64_32(2U * r32(SYNCSEQ_EXT_TRIG_TIMER), timing->freq_mhz);
-    uint32_t start = r32(TIMER_READ_PA);
-    while (r32(TIMER_READ_PA) - start < delay_ticks) {
-    }
-    return imx284_commit_mode1_stream(&imx284_live_mode1_profile, 1);
-}
-
 enum ifmt_probe_mode { IFMT_MONITOR, IFMT_START_NOW, IFMT_START_AT_FRAME, IFMT_START_WITH_IIF };
 
 static int sample_mode1_vertical_start(struct sgc0_counters *phase) {
@@ -1498,19 +1406,96 @@ static void print_mode1_route(const char *phase, const uint32_t *values) {
     prints("\n");
 }
 
-enum mode1_dma_route { MODE1_ISP0, MODE1_RDCW0, MODE1_RDCW0_PACKED };
+#include "standalone_aif3.h"
+#ifdef MOVIE_LINK
+#include "movie_aif3.h"
+#endif
+#ifdef SENSER_DMM
+#define ZVOS_SENSER
+static int sim_iif40;
+#include "zvos_raw.h"
+#undef ZVOS_SENSER
+
+static int run_zvos_sim(int test_iif40) {
+    if (!raw_path_idle(0) || !raw_path_idle(1) || r32(0x043d6c7cU) >= 3U) {
+        prints("ZSIM BUSY\n");
+        return 3;
+    }
+    const uint32_t bytes = RAW_HISTORY * SA_FRAME;
+    uint32_t va = (uint32_t)sys_call6(SYS_mmap2, 0, bytes, PROT_RW,
+                                     0x22U /* PRIVATE | ANONYMOUS */, UINT32_MAX, 0);
+    if (!va || va >= 0xfffff001U) return 3;
+    raw.history = (uint32_t *)(uintptr_t)va;
+    memset(raw.history, 0, bytes);
+    int rc = 3;
+    if (open_capture_destination(1, 1)) {
+        raw.dma = (volatile uint32_t *)regions[5].va;
+        uint32_t start = zvrt_timer_ticks();
+        uint32_t entry40 = r32(0xf3120040U);
+        sim_iif40 = test_iif40;
+        sim_timer_delays = 1;
+        const char *err = raw_run();
+        sim_timer_delays = 0;
+        uint32_t duration = zvrt_timer_ticks() - start;
+        uint32_t mismatches = 0;
+        if (!err && !mode1_writer_may_be_active && raw.count >= RAW_HISTORY) {
+            /* raw_accept replaces both boundary words with canaries. */
+            for (unsigned n=raw.count-RAW_HISTORY; n<raw.count; ++n) {
+                volatile uint32_t *src = raw.dma + ((n+raw.stream.done-raw.count)&3U)*(SA_FRAME/4);
+                uint32_t *dst = raw.history + (n%RAW_HISTORY)*(SA_FRAME/4);
+                mismatches += raw.boundaries[n%RAW_HISTORY][0] != dst[0];
+                mismatches += raw.boundaries[n%RAW_HISTORY][1] != dst[SA_FRAME/4-1];
+                for (unsigned i=1; i<SA_FRAME/4-1; ++i) mismatches += src[i] != dst[i];
+            }
+            rc = mismatches || raw.count != 32U ? 4 : 0;
+        } else rc = 4;
+        prints("ZSIM iif40="); print_hex8(entry40); prints(" ");
+        print_hex8(raw.pre[0]); prints(" "); print_hex8(raw.iif40_end);
+        prints(" edge="); print_hex8(raw.i40_trace); prints("\n");
+        if (test_iif40) {
+            prints("ZSIM restored="); print_hex8(r32(0xf3120040U)); prints("\n");
+            if (r32(0xf3120040U) != entry40) rc = 4;
+        }
+        prints("ZSIM result="); prints(err ? err : (rc ? "COPY FAILED" : "OK"));
+        prints(" frames="); print_dec(raw.count);
+        prints(" done="); print_dec(raw.stream.done);
+        prints(" arms="); print_dec(raw.stream.arms);
+        prints(" copy_ticks="); print_dec(raw.copy_ticks);
+        prints(" span_ticks="); print_dec(raw.last_eof-raw.first_eof);
+        prints(" total_ticks="); print_dec(duration);
+        prints(" copy_errors="); print_dec(mismatches); prints("\n");
+        prints("ZSIM seen="); print_hex8(raw.stream.seen);
+        prints(" peak="); print_hex8(raw.peak);
+        prints(" irq="); print_hex8(raw.stream.irq);
+        prints(" cursor_before="); print_hex8(raw.cursor_before);
+        prints(" cursor="); print_hex8(raw.stream.cursor);
+        prints(" seq="); print_dec(seq_irqs); prints("\n");
+        for (unsigned i=0; i<raw.diff_count; ++i) {
+            unsigned k=raw.diff_index[i];
+            prints("ZDIFF "); print_hex8(sa_preflight_regs[k]); prints(" ");
+            print_hex8(raw_reference[k]); prints(" "); print_hex8(raw.pre[k]); prints("\n");
+        }
+        prints(mode1_writer_may_be_active ? "CLEANED_WRITER_PENDING\n" : "CLEANED_IDLE\n");
+    }
+    sys_call2(SYS_munmap, va, bytes);
+    int release = close_capture_destination();
+    return rc ? rc : release;
+}
+#endif
+enum mode1_dma_route { MODE1_ISP0, MODE1_RDCW0, MODE1_RDCW0_PACKED, SA_TPG, SA_LIVE, SA_USB3 };
 
 _Static_assert(IMX284_MODE1_STRIDE_PIXELS % 16U == 0, "packed W0 needs whole blocks");
 
 static int run_full(int still_only, int frame_sync, int test_phase_delay,
                     enum ifmt_probe_mode ifmt_probe, enum mode1_dma_route route) {
-    int direct_raw = route != MODE1_ISP0;
+    int standalone = route == SA_TPG || route == SA_LIVE || route == SA_USB3;
+    int direct_raw = route == MODE1_RDCW0 || route == MODE1_RDCW0_PACKED;
     int packed = route == MODE1_RDCW0_PACKED;
-    prints("FULL check RdcW0\n");
-    uint32_t initial_status = r32(RDCW0_BASE + 4U);
+    if (!standalone) prints("FULL check RdcW0\n");
+    uint32_t initial_status = standalone ? 0 : r32(RDCW0_BASE + 4U);
     prints("FULL check ISP0 AIF3\n");
     uint32_t isp0_status = r32(ISP0_AIF3_BASE + 4U);
-    if ((initial_status & 0xc0000000U) || (r32(DFE_RDCW0_CTL) & 1U) ||
+    if ((initial_status & 0xc0000000U) || (!standalone && (r32(DFE_RDCW0_CTL) & 1U)) ||
         (r32(ISP0_AIF3_BASE) & 1U) || (isp0_status & 0xc0000000U)) {
         prints("RAW writer busy or stopping at entry: rdc=");
         print_hex8(initial_status);
@@ -1529,7 +1514,7 @@ static int run_full(int still_only, int frame_sync, int test_phase_delay,
             prints("MODE1 requires idle and disabled IIF SGC2 and SGC3\n");
             return 3;
         }
-        if (!open_capture_destination(1, still_only)) {
+        if (!open_capture_destination(1, still_only || standalone)) {
             return 3;
         }
     }
@@ -1539,7 +1524,8 @@ static int run_full(int still_only, int frame_sync, int test_phase_delay,
     psave_imager_wake();
 
     if (!ifmt_probe) {
-        clear_dst_buf(still_only ? BAYER_M37_BYTES : BAYER_LIVE_FRAME_BYTES);
+        if (standalone) stage0_fill_canary(0, 4*SA_FRAME+4096, UINT32_MAX);
+        else clear_dst_buf(still_only ? BAYER_M37_BYTES : BAYER_LIVE_FRAME_BYTES);
     }
 
     if (still_only) {
@@ -1615,9 +1601,28 @@ static int run_full(int still_only, int frame_sync, int test_phase_delay,
 
     /* ---- Standalone Mode-1 Readout (Ghidra-verified behavioral pipeline) ---- */
     static const struct sgc_timing_cfg mode1_timing = {
+#ifdef MOVIE_LINK
+        /* Native DFE scales V by DrvParam VDNum (2). Preserve the known
+         * 1062 us software commit offset for the first link trial. */
+#ifdef B4_MOVIE
+        /* Native B4 timing. */
+        72U, 2860U, 840U, 0U, 0U, 0U, 32305U
+#elif defined(B5_V1430)
+        /* VDNum experiment: undo the V doubling (native V=1430). Keep the
+         * same 1062 us SyncSeq commit offset (20847-1062=19785). */
+        72U, 1430U, 1050U, 0U, 0U, 0U, 19785U
+#elif defined(B5_H525)
+        /* H-halving experiment: receiver tick = 525*2860/72MHz = 20.85 ms.
+         * B4 (H840) already proved tick and capture rate scale with H. */
+        72U, 2860U, 525U, 0U, 0U, 0U, 19799U
+#else
+        72U, 2860U, 1050U, 0U, 0U, 0U, 40646U
+#endif
+#else
         72U, IMX284_MODE1_H_TOTAL, IMX284_MODE1_V_TOTAL,
         IMX284_MODE1_NLR_DELTA, IMX284_MODE1_NLR_NUM, IMX284_MODE1_NLR_DEN,
         IMX284_MODE1_LEAD_US
+#endif
     };
     uint32_t dfe_timer_gate = 0U;
     uint32_t vertical_before_commit = 0U;
@@ -1685,7 +1690,12 @@ static int run_full(int still_only, int frame_sync, int test_phase_delay,
     dsb();
 
     struct mode1_input_sample sensor_wake = sample_mode1_input();
+#ifdef MOVIE_LINK
+    if (!run_seq_burst(b5_spi_0, sizeof b5_spi_0, 2U, 1) ||
+        !run_seq_burst(b5_spi_1, sizeof b5_spi_1, 2U, 1) || !sleep_us(1000U)) {
+#else
     if (!imx284_prepare_mode1() || !sleep_us(1000U)) {
+#endif
         prints("MODE1 sensor configuration did not complete\n");
         result = 4;
         goto mode1_stop_input;
@@ -1744,7 +1754,16 @@ static int run_full(int still_only, int frame_sync, int test_phase_delay,
     if (frame_sync) {
         seq_wait_irq(100000U, test_phase_delay ? &phase : 0);
     } else {
+#ifdef MOVIE_LINK
+        if (!wait_mode1_frame_count_change()) { result = 4; goto mode1_stop_input; }
+        delay_us(1062U);
+        uint8_t commit[sizeof b5_spi_2];
+        for (unsigned i=0;i<sizeof commit;i++) commit[i]=b5_spi_2[i];
+        if (b5_frame_requested) commit[5]=commit[11]=IMX284_LINK_MODE_STREAM_LATCH;
+        if (!run_seq_burst(commit, sizeof commit, 2U, 1)) {
+#else
         if (!commit_mode1_on_internal_frame(&mode1_timing)) {
+#endif
             prints("MODE1 internal frame or stream commit did not complete\n");
         }
     }
@@ -1831,8 +1850,31 @@ static int run_full(int still_only, int frame_sync, int test_phase_delay,
         goto mode1_stop_input;
     }
 
+#ifdef MOVIE_LINK
+    uint32_t b5_start = r32(TIMER_READ_PA);
+    uint32_t b5_first = dfe_sgc0_read_counters().frames;
+    for (unsigned i=0; i<8; ++i) {
+        if (!wait_mode1_frame_count_change()) { result=4; break; }
+        prints("B5 VD ticks="); print_dec(r32(TIMER_READ_PA)-b5_start);
+        prints(" locks="); print_hex8(r32(SLVSEC_PORT_LOCK(0U)));
+        prints(":"); print_hex8(r32(SLVSEC_PORT_LOCK(1U)));
+        prints(" errors="); print_hex8(r32(SLVSEC_PORT_ERROR(0U)));
+        prints(":"); print_hex8(r32(SLVSEC_PORT_ERROR(1U))); prints("\n");
+    }
+    if (((dfe_sgc0_read_counters().frames-b5_first)&255U)!=8U) result=4;
+    if (!result) prints("B5 LINK OK\n");
+    if (!result && b5_frame_requested) {
+        dfe_top_enable_and_route_mode1(&dfe_timer_gate, 0, 1);
+        camcore_sgc1_start_mode1(&mode1_timing);
+        result = b5_single();
+        goto mode1_disable_top;
+    }
+    dfe_sgc0_set_start_request(0U);
+    slvsec_rx_stop();
+    goto mode1_stop_input;
+#endif
     /* In stock Mode 1, lock is present before the formatter starts. */
-    dfe_top_enable_and_route_mode1(&dfe_timer_gate, direct_raw);
+    dfe_top_enable_and_route_mode1(&dfe_timer_gate, direct_raw, standalone);
     camcore_sgc1_start_mode1(&mode1_timing);
     prints("CAMCORE_ROUTE sgc1="); print_hex8(r32(CAMCORE_SYNC_ROUTE(SGC1_TOP_BASE)));
     prints(" isp0="); print_hex8(r32(CAMCORE_SYNC_ROUTE(ISP0_SYNC_BASE))); prints("\n");
@@ -1852,6 +1894,10 @@ static int run_full(int still_only, int frame_sync, int test_phase_delay,
     prints(" 0560="); print_hex8(r32(DFE_TOP_ERR_MASK_SET));
     prints("\n");
 
+    if (standalone) {
+        result = (route == SA_USB3) ? sa_capture_usb3(sa_usb3_max_frames) : sa_capture(route == SA_TPG);
+        goto mode1_disable_top;
+    }
     if (ifmt_probe) {
         int test_iif = ifmt_probe == IFMT_START_WITH_IIF;
         if (test_iif && (r32(IIF0_SGC2_ENABLE) || r32(IIF0_SGC2_REQUEST) ||
@@ -2013,7 +2059,7 @@ static int run_full(int still_only, int frame_sync, int test_phase_delay,
         mode1_writer_may_be_active = !(direct_raw ? stop_rdcw0() : stop_isp0_aif3());
     }
 mode1_disable_top:
-    dfe_top_disable(dfe_timer_gate);
+    dfe_top_disable(dfe_timer_gate, standalone);
     if (!ifmt_probe) {
         camcore_iif0_set_aux_sgc_enable(0U);
     }
@@ -2649,6 +2695,87 @@ static int run_isp0_live(void) {
     return 4;
 }
 
+/* Observe native preview. Only latch mode writes the two position requests. */
+static int run_iif0_monitor(int latch) {
+    static const uint16_t offsets[] = {
+        0x300,0x310,0x314,0x318,0x32c,0x330,0x334,0x338,0x33c,0x358,0x35c,
+        0x400,0x410,0x428,0x42c,0x438,0x43c,0x478,0x47c
+    };
+    enum { count = sizeof(offsets) / sizeof(offsets[0]) };
+    uint32_t low[count], high[count], previous[count], changes[count] = {0};
+    uint32_t prior = r32(TIMER_READ_PA), start = prior, gap = 0;
+    uint32_t frames = 0, first = 0, last = 0;
+    uint32_t prior_state = 0, events = 0;
+    struct { uint32_t tick, state; } edges[96];
+    struct { uint32_t tick, s2, s3, p2, p3, ack; } counters[24];
+    unsigned samples = 0;
+    for (unsigned i = 0; i < count; ++i)
+        low[i] = high[i] = previous[i] = r32(SGC1_TOP_BASE + offsets[i]);
+    while (r32(TIMER_READ_PA) - start < 800000U) {
+        uint32_t tick = r32(TIMER_READ_PA);
+        if (tick - prior > gap) gap = tick - prior;
+        prior = tick;
+        uint32_t state = ((r32(0xf3002404U) >> 31) |
+                          ((r32(0xf3120310U) >> 15) & 2U) |
+                          ((r32(0xf3120410U) >> 14) & 4U) |
+                          ((r32(0xf3000410U) >> 13) & 8U));
+        if (tick != start && ((state ^ prior_state) || !events) && events < 96U) {
+            edges[events].tick = tick - start;
+            edges[events++].state = state;
+        }
+        if ((state & 1U) && !(prior_state & 1U)) {
+            if (!frames) first = tick;
+            last = tick;
+            ++frames;
+        }
+        prior_state = state;
+        if (latch && (state & 6U) == 6U && samples < 24U &&
+            (!samples || tick - start - counters[samples-1].tick >= 4000U) &&
+            !(r32(0xf3120314U) & 1U) && !(r32(0xf3120414U) & 1U)) {
+            w32(0xf3120314U, 1U);
+            w32(0xf3120414U, 1U);
+            dsb();
+            counters[samples].tick = tick - start;
+            counters[samples].ack = (r32(0xf3120314U) & 1U) | ((r32(0xf3120414U) & 1U) << 1);
+            counters[samples].s2 = r32(0xf3120310U);
+            counters[samples].s3 = r32(0xf3120410U);
+            counters[samples].p2 = r32(0xf3120318U);
+            counters[samples++].p3 = r32(0xf3120418U);
+        }
+        for (unsigned i = 0; i < count; ++i) {
+            uint32_t value = r32(SGC1_TOP_BASE + offsets[i]);
+            if (value < low[i]) low[i] = value;
+            if (value > high[i]) high[i] = value;
+            if (value != previous[i]) ++changes[i];
+            previous[i] = value;
+        }
+        (void)sleep_us(100U);
+    }
+    for (unsigned i = 0; i < samples; ++i) {
+        prints("IIF0_LATCH "); print_dec(counters[i].tick);
+        prints(" "); print_hex8(counters[i].s2); prints(" "); print_hex8(counters[i].s3);
+        prints(" "); print_hex8(counters[i].p2); prints(" "); print_hex8(counters[i].p3);
+        prints(" "); print_dec(counters[i].ack); prints("\n");
+    }
+    for (unsigned i = 0; i < events; ++i) {
+        prints("IIF0_EDGE "); print_dec(edges[i].tick); prints(" ");
+        print_hex8(edges[i].state); prints("\n");
+    }
+    for (unsigned i = 0; i < count; ++i) {
+        prints("IIF0_RANGE "); print_hex8(offsets[i]); prints(" ");
+        print_hex8(low[i]); prints(" "); print_hex8(high[i]); prints(" ");
+        print_dec(changes[i]); prints("\n");
+    }
+    prints("IIF0_TRACE frames="); print_dec(frames);
+    prints(" elapsed_ticks="); print_dec(last-first);
+    prints(" max_gap_ticks="); print_dec(gap); prints("\n");
+    log_nonzero_range("IIF0_SNAPSHOT", SGC1_TOP_BASE, 0x04a0U);
+    log_nonzero_range("IIF0_MIF2", 0xf3122000U, 0x0200U);
+    log_nonzero_range("IIF0_MIF3", 0xf3123000U, 0x0200U);
+    log_nonzero_range("IIF0_CAMHEAD", 0xf3000400U, 0x0090U);
+    return 0;
+}
+
 static int run_isp0_stock_snap(void) {
     log_isp0_snapshot("STOCK_PRE");
     log_nonzero_range("PRE_ISP0_000", 0xf3000000U, 0x0220U);
@@ -2686,24 +2813,6 @@ static int run_isp0_stock_snap(void) {
     }
     prints("STOCK_AIF3_TIMEOUT\n");
     return 4;
-}
-
-static int stage0_stop_aif3(void) {
-    w32(ISP0_AIF3_BASE + 0x04U, r32(ISP0_AIF3_BASE + 0x04U) & ~1U);
-    w32(ISP0_AIF3_BASE + 0x00U, r32(ISP0_AIF3_BASE + 0x00U) & ~1U);
-    w32(ISP0_AIF3_BASE + 0x04U, r32(ISP0_AIF3_BASE + 0x04U) | (1U << 30));
-    dsb();
-    for (uint32_t i = 0U; i < 100000U; ++i) {
-        if (!(r32(ISP0_AIF3_BASE + 0x04U) & (1U << 31))) {
-            break;
-        }
-    }
-    dsb();
-    w32(ISP0_AIF3_BASE + 0x08U, r32(ISP0_AIF3_BASE + 0x08U) | (1U << 31));
-    dsb();
-    w32(0xf3002000U, 0x0000f000U);
-    dsb();
-    return !(r32(ISP0_AIF3_BASE + 0x04U) & 0xc0000000U) && !(r32(ISP0_AIF3_BASE + 0x00U) & 1U);
 }
 
 static void stage0_fill_canary(uint32_t off, uint32_t bytes, uint32_t pat) {
@@ -5675,28 +5784,6 @@ static void s1r_dump_state(const char *tag) {
     prints("\n");
 }
 
-static void s1r_arm_repeat4_addrs(uint32_t s0_pa, uint32_t s1_pa, uint32_t s2_pa, uint32_t s3_pa,
-                                  uint32_t line_bytes, uint32_t loop0) {
-    w32(ISP0_AIF3_BASE + 0x00U, 0x12U);
-    w32(ISP0_AIF3_BASE + 0x0cU, 0U);
-    w32(ISP0_AIF3_BASE + 0x14U, 0U);
-    w32(ISP0_AIF3_BASE + 0x20U, s0_pa);
-    w32(ISP0_AIF3_BASE + 0x24U, line_bytes);
-    w32(ISP0_AIF3_BASE + 0x28U, 0U);
-    w32(ISP0_AIF3_BASE + 0x2cU, loop0);
-    for (uint32_t off = 0x30U; off <= 0x44U; off += 4U) {
-        w32(ISP0_AIF3_BASE + off, 0U);
-    }
-    w32(ISP0_AIF3_BASE + 0x50U, 3U);
-    w32(ISP0_AIF3_BASE + 0x54U, s1_pa);
-    w32(ISP0_AIF3_BASE + 0x58U, s2_pa);
-    w32(ISP0_AIF3_BASE + 0x5cU, s3_pa);
-    w32(0xf3002000U, 0x0000f000U);
-    dsb();
-    w32(ISP0_AIF3_BASE + 0x00U, 0x13U);
-    dsb();
-}
-
 static void s1r_arm_repeat4(uint32_t base_pa, uint32_t slot_stride, uint32_t line_bytes, uint32_t loop0) {
     s1r_arm_repeat4_addrs(base_pa + 4U * slot_stride,
                           base_pa + 5U * slot_stride,
@@ -6768,6 +6855,7 @@ static int s1_preview_count(void) {
                 prints("S1T_FIRST "); print_dec(first); prints(" "); print_dec(start_id);
                 prints(" "); print_dec(armed-gate); prints(" "); print_dec(now-armed);
                 prints(" "); print_dec(gap); prints("\n");
+                prints("S1T_GATE_TICK "); print_dec(gate); prints("\n");
                 return 0;
             }
         }
@@ -6775,6 +6863,52 @@ static int s1_preview_count(void) {
     }
     return 4;
 }
+
+/* Command, IFMT mode, pattern geometry, levels, IIF probe, window displacement. */
+enum pg_shape { PG_NATIVE, PG_BARS, PG_HALF, PG_ROWS, PG_GRID, PG_HOLDOUT };
+enum pg_levels { PG_DEFAULT, PG_TAGGED, PG_RB, PG_GREEN, PG_GRAY, PG_RED, PG_BLUE, PG_WHITE };
+struct pg_case {
+    const char *name;
+    unsigned mode, shape, levels, probe, displacement;
+};
+static const struct pg_case pg_cases[] = {
+    {"s2-pg0", 0, PG_NATIVE, PG_DEFAULT, 0, 0},
+    {"s2-pg1", 1, PG_NATIVE, PG_DEFAULT, 0, 0},
+    {"s2-pg2", 2, PG_NATIVE, PG_DEFAULT, 0, 0},
+    {"s2-pg3", 3, PG_NATIVE, PG_DEFAULT, 0, 0},
+    {"s2-pg4", 4, PG_NATIVE, PG_DEFAULT, 0, 0},
+    {"s2-pg5", 5, PG_NATIVE, PG_DEFAULT, 0, 0},
+    {"s2-cg0", 2, PG_NATIVE, PG_RB, 0, 0},
+    {"s2-cg1", 2, PG_NATIVE, PG_GREEN, 0, 0},
+    {"s2-cg2", 2, PG_NATIVE, PG_GRAY, 0, 0},
+    {"s2-cg3", 2, PG_NATIVE, PG_RED, 0, 0},
+    {"s2-cg4", 2, PG_NATIVE, PG_BLUE, 0, 0},
+    {"s2-cg5", 2, PG_NATIVE, PG_WHITE, 0, 0},
+    {"s2-tag", 2, PG_NATIVE, PG_TAGGED, 0, 0},
+    {"s2-tagx", 2, PG_NATIVE, PG_TAGGED, 0, 0x10000},
+    {"s2-tagy", 2, PG_NATIVE, PG_TAGGED, 0, 4},
+    {"s2-tagoff", 2, PG_NATIVE, PG_TAGGED, 17, 0},
+    {"s2-bars", 2, PG_BARS, PG_DEFAULT, 0, 0},
+    {"s2-barsx", 2, PG_BARS, PG_DEFAULT, 0, 0x10000},
+    {"s2-barsy", 2, PG_BARS, PG_DEFAULT, 0, 4},
+    {"s2-barsmid", 2, PG_BARS, PG_DEFAULT, 19, 0},
+    {"s2-black", 2, PG_BARS, PG_DEFAULT, 21, 0},
+    {"s2-white", 2, PG_BARS, PG_DEFAULT, 22, 0},
+    {"s2-short", 2, PG_BARS, PG_DEFAULT, 23, 0},
+    {"s2-barsoff", 2, PG_BARS, PG_DEFAULT, 17, 0},
+    {"s2-half", 2, PG_HALF, PG_DEFAULT, 0, 0},
+    {"s2-insert", 2, PG_HALF, PG_DEFAULT, 24, 0},
+    {"s2-small", 2, PG_HALF, PG_DEFAULT, 25, 0},
+    {"s2-rows", 2, PG_ROWS, PG_DEFAULT, 0, 0},
+    {"s2-rowsy", 2, PG_ROWS, PG_DEFAULT, 0, 4},
+    {"s2-grid", 2, PG_GRID, PG_DEFAULT, 0, 0},
+    {"s2-grid2", 2, PG_GRID, PG_DEFAULT, 0, 2},
+    {"s2-grid4", 2, PG_GRID, PG_DEFAULT, 0, 4},
+    {"s2-grid8", 2, PG_GRID, PG_DEFAULT, 0, 8},
+    {"s2-grid16", 2, PG_GRID, PG_DEFAULT, 0, 16},
+    {"s2-check", 2, PG_HOLDOUT, PG_DEFAULT, 24, 0}
+};
+enum { PG_FIRST = 52, PG_COUNT = sizeof(pg_cases)/sizeof(pg_cases[0]) };
 
 static int run_stage1_tpg(unsigned vector) {
     /* Six 3400..3414 coefficients, three 12-bit levels, phase mask. */
@@ -6796,7 +6930,20 @@ static int run_stage1_tpg(unsigned vector) {
         {0x01c0, 0x68b4, 0x68bc}, {0x01c0, 0x68b4, 0x69b4},
         {0x01c0, 0x68b4, 0x6ab4}, {0x01c0, 0x68b4, 0x6cb4},
         {0x01c0, 0x68b4, 0x78b4}, {0x3418, 0, 1},
-        {0x3010, 0x400, 0}
+        {0x3010, 0x400, 0},
+        {0x046c, 0x01f801f5, 0x01f801f1},
+        {0x0484, 0x000001f5, 0x000001f1},
+        {0x046c, 0x01f801f5, 0x01f801f7},
+        {0x046c, 0x01f801f5, 0x01f801ed},
+        {0x0468, 0x00000001, 0x00000000},
+        {0x046c, 0x01f801f5, 0x01f801f6},
+        {0x046c, 0x01f801f5, 0x01f80101},
+        {0x046c, 0x01f801f5, 0x01f80009},
+        {0x046c, 0x01f801f5, 0x01f800fc},
+        {0x046c, 0x01f801f5, 0x01f800fb},
+        {0x046c, 0x01f801f5, 0x01f600fc},
+        {0x046c, 0x01f801f5, 0x012c00fc},
+        {0x046c, 0x01f801f5, 0x010100fc}
     };
     unsigned probe = vector >> 16;
     unsigned extra_edges = probe >> 8;
@@ -6804,7 +6951,20 @@ static int run_stage1_tpg(unsigned vector) {
     if (extra_edges > 2U || (extra_edges && probe != 11U)) return 4;
     if (probe >= sizeof(probes)/sizeof(probes[0])) return 4;
     unsigned step = (vector >> 8) & 255U;
+    const struct pg_case *ifmt_pg = 0;
+    uint32_t pg_control = 0;
+    if (step >= PG_FIRST && step < PG_FIRST + PG_COUNT) {
+        ifmt_pg = &pg_cases[step-PG_FIRST];
+        pg_control = 0xf1U | (ifmt_pg->mode << 20);
+        step = 28U; /* CamHead unity gain */
+    }
     static const uint32_t window_offsets[] = {0x430, 0x438, 0x440, 0x448, 0x458};
+    unsigned iif_window = step == 50U || step == 51U;
+    uint32_t iif_shift = step == 50U ? 0x10000U : 4U;
+    if (ifmt_pg && ifmt_pg->displacement) {
+        iif_window = 1;
+        iif_shift = ifmt_pg->displacement;
+    }
     unsigned live_vertical = step == 48U || step == 49U;
     unsigned live_shift = (step >= 40U && step <= 44U) || live_vertical;
     unsigned horizontal = step == 12U || (live_shift && !live_vertical);
@@ -6818,6 +6978,12 @@ static int run_stage1_tpg(unsigned vector) {
     uint32_t win_end = step < 9U ? 0x01f80489U : step == 11U ? 0x01f50489U : 0x01f60489U;
     unsigned ordered = step == 3U;
     unsigned variant = live_shift ? 34U : step >= 3U ? step : 0;
+    if (iif_window) {
+        win = 0xf3120438U;
+        win_end = 0x01f80489U;
+        displacement = iif_shift;
+        variant = 28U; /* Live path at unity gain. */
+    }
     if (variant) step = 0;
     vector &= 255U;
     const uint16_t *gain = vector >= 26U && vector < 36U ? gain_cases[vector - 26U] : 0;
@@ -7020,8 +7186,37 @@ static int run_stage1_tpg(unsigned vector) {
 
     /* P2: CamHead TPG data observed through ISP0_AIF3. */
     uint32_t p2_frames = 0U;
-    uint32_t target = 0xf3000000U + probes[probe][0];
+    uint32_t target = (probe >= 13U ? 0xf3120000U : 0xf3000000U) + probes[probe][0];
+    /* Ifmt_Pg, FW 2.03 63d2422a. Skip reserved +4 and preserve unrelated bits. */
+    const uint32_t pg = 0xfc0a3300U;
+    uint32_t pg_fields[] = {0x10000, 0x40000, 0x1c001c, 0xfff0000, 0xfff0000, 0xfff0000};
+    if (ifmt_pg && ifmt_pg->levels == PG_TAGGED) {
+        pg_fields[3] = 0x01280123;
+        pg_fields[4] = 0x045b0456;
+        pg_fields[5] = 0x078e0789;
+    }
+    if (ifmt_pg && ifmt_pg->levels >= PG_RB) {
+        static const uint16_t levels_by_color[][3] = {
+            {4095,0,4095}, {0,4095,0}, {128,128,128},
+            {4095,0,0}, {0,0,4095}, {4095,4095,4095}
+        };
+        for (unsigned k = 0; k < 3U; ++k)
+            pg_fields[3+k] = levels_by_color[ifmt_pg->levels-PG_RB][k] * 0x10001U;
+    }
+    if (ifmt_pg && ifmt_pg->shape != PG_NATIVE) {
+        static const uint32_t geometry[][3] = {
+            [PG_BARS] = {0, 1024U << 16, 0x04000400},
+            [PG_HALF] = {0, 512U << 16, 0x04000400},
+            [PG_ROWS] = {256U << 16, 0, 0x01000100},
+            [PG_GRID] = {16U << 16, 0, 0x00100010},
+            [PG_HOLDOUT] = {0, 768U << 16, 0x04000400}
+        };
+        for (unsigned k = 0; k < 3U; ++k)
+            pg_fields[k] = geometry[ifmt_pg->shape][k];
+    }
+    uint32_t pg_saved[6], pg_active = 0, pg_diff = 0, pg_end = 0, pg_restore = 0;
     int gain_ready = 1;
+    if (ifmt_pg && r32(pg)) gain_ready = 0;
     if (win && (r32(win) != win_start || r32(win+4U) != win_end ||
                 r32(0xf3000428U) != 0 || r32(0xf300042cU) != 0x01f80489U))
         gain_ready = 0;
@@ -7047,11 +7242,30 @@ static int run_stage1_tpg(unsigned vector) {
         }
         w32(SELE_SUPPRESS_PA, orig_524 | 0x00020000U);
         const uint32_t *inputs = (variant || vector >= 19U) ? coded : levels[vector >= 4U ? 1U : vector];
+        if (probe >= 13U) {
+            volatile uint32_t *dest = (volatile uint32_t *)(regions[5].va + slot_base_off);
+            for (uint32_t y = 0U; y <= loop0; ++y)
+                for (uint32_t w = 1000U; w < 1008U; ++w)
+                    dest[y * 1008U + w] = 0xd9000000U | (y << 8) | (w - 1000U);
+            dsb();
+            prints("IIF0_EDGE_PREFILL\n");
+        }
         if (win) {
             w32(win+4U, win_end-displacement);
             w32(win, win_start-displacement);
         }
         if (probe) w32(target, probes[probe][2]);
+        if (ifmt_pg) {
+            for (unsigned k = 0; k < 6U; ++k) {
+                uint32_t addr = pg + 8U + k*4U;
+                uint32_t mask = k < 3U ? 0x1fff1fffU : 0x0fff0fffU;
+                pg_saved[k] = r32(addr);
+                w32(addr, (pg_saved[k] & ~mask) | pg_fields[k]);
+            }
+            dsb();
+            w32(pg, pg_control);
+            dsb();
+        }
         uint32_t front_retry[12] = {0}, front_end[12] = {0};
         if (front) {
             for (unsigned k = 0; k < 12U; ++k)
@@ -7059,7 +7273,7 @@ static int run_stage1_tpg(unsigned vector) {
                     w32(0xf3003000U + k*4U, front_cases[front][k]);
         }
         uint32_t first_value = probe ? r32(target) : 0U;
-        uint32_t retries = 0;
+        uint32_t retries = 0, window_retry = 0;
         if (!ordered && !live) {
             w32(0xf3003314U, inputs[0]);
             w32(0xf3003318U, inputs[1]);
@@ -7108,6 +7322,8 @@ static int run_stage1_tpg(unsigned vector) {
         uint32_t cnt = 0U, rw478 = 0U, rw100 = 0U;
         uint32_t active[11] = {0U};
         uint32_t windows[14] = {0U}; /* 0428..045c, including zero endpoints */
+        uint32_t iif_start = 0U, iif_end = 0U;
+        uint32_t iif_probe_active = 0U;
         uint32_t step_before = 0, step_after = 0, step_regs[4] = {0};
         uint32_t processing[21] = {0};
         uint32_t frame_size = 0, frame_index = 0;
@@ -7116,6 +7332,7 @@ static int run_stage1_tpg(unsigned vector) {
         uint32_t p_run = (r32(ISP0_AIF3_BASE + 0x04U) >> 31) & 1U;
         uint32_t t_arm = r32(TIMER_READ_PA);
         uint32_t t_busy = t_arm;
+        uint32_t last_probe_write = t_arm, busy_on_retry = 0;
 
         while ((r32(TIMER_READ_PA) - t_arm) < 500000U) {
             if (r32(SELE_CNT_PA) >= 3U) {
@@ -7132,7 +7349,9 @@ static int run_stage1_tpg(unsigned vector) {
             if (probe && !sampled && retries < 2U && first_value == probes[probe][2]) {
                 uint32_t current = r32(target);
                 if (current == probes[probe][1] || (target == 0xf30001c0U && current == 0x6fbcU)) {
+                    busy_on_retry |= r32(ISP0_AIF3_BASE + 0x04U) >> 31;
                     w32(target, probes[probe][2]);
+                    last_probe_write = r32(TIMER_READ_PA);
                     ++retries;
                 }
             }
@@ -7143,11 +7362,12 @@ static int run_stage1_tpg(unsigned vector) {
             if (!p_run && c_run) {
                 t_busy = now;
             }
-            if (win && !sampled && !c_run && !retries && (live_shift ? rw478 : rw100) &&
+            if (win && !sampled && !c_run && !window_retry &&
+                ((live_shift || iif_window) ? rw478 : rw100) &&
                 r32(win) == win_start && r32(win+4U) == win_end) {
                 w32(win+4U, win_end-displacement);
                 w32(win, win_start-displacement);
-                ++retries;
+                ++window_retry;
             }
             if (gain && !sampled && !c_run) {
                 if (front) {
@@ -7171,6 +7391,16 @@ static int run_stage1_tpg(unsigned vector) {
                     active[k] = r32(0xf3003300U + k * 4U);
                 for (unsigned k = 0; k < 14U; ++k)
                     windows[k] = r32(0xf3000428U + k * 4U);
+                if (iif_window) {
+                    iif_start = r32(win);
+                    iif_end = r32(win+4U);
+                }
+                if (probe >= 13U) iif_probe_active = r32(target);
+                if (ifmt_pg) {
+                    pg_active = r32(pg);
+                    for (unsigned k = 0; k < 6U; ++k)
+                        pg_diff |= r32(pg + 8U + k*4U) ^ pg_fields[k];
+                }
                 processing[0] = r32(0xf3000100U);
                 processing[1] = r32(0xf30001c0U);
                 for (unsigned k = 0; k < 12U; ++k)
@@ -7231,6 +7461,17 @@ static int run_stage1_tpg(unsigned vector) {
             w32(win+4U, win_end);
         }
         uint32_t end_value = probe ? r32(target) : 0;
+        if (ifmt_pg) {
+            pg_end = r32(pg);
+            w32(pg, 0);
+            dsb();
+            for (unsigned k = 0; k < 6U; ++k)
+                w32(pg + 8U + k*4U, pg_saved[k]);
+            dsb();
+            pg_restore = r32(pg);
+            for (unsigned k = 0; k < 6U; ++k)
+                pg_restore |= r32(pg + 8U + k*4U) ^ pg_saved[k];
+        }
         if (probe) w32(target, probes[probe][1]);
         if (front) {
             for (unsigned k = 0; k < 12U; ++k) {
@@ -7268,15 +7509,37 @@ static int run_stage1_tpg(unsigned vector) {
         uint32_t rec_dt = 0U, rec_xfer = 0U;
         uint32_t p2_rec = s2a_measure_aif4(3U, 180000U, &rec_dt, &rec_xfer);
 
+        if (ifmt_pg) {
+            prints("IFMT_PG "); print_hex8(pg_control); prints(" "); print_hex8(pg_active);
+            prints(" "); print_hex8(pg_end); prints(" "); print_hex8(pg_restore); prints("\n");
+            prints("IFMT_FIELDS "); print_hex8(pg_diff);
+            for (unsigned k = 0; k < 6U; ++k) {
+                prints(" "); print_hex8(pg_fields[k]);
+            }
+            prints("\n");
+            if (pg_restore || pg_diff || pg_active != pg_control || pg_end != pg_control)
+                stop_ok = 0;
+        }
+        if (iif_window && sampled) {
+            prints("IIF0_IN_TRANSFER "); print_hex8(iif_start); prints(" ");
+            print_hex8(iif_end); prints("\n");
+        }
         if (win) {
             prints("S1T_SHIFT "); print_hex8(win);
             prints(" "); print_hex8(observed_start); prints(" "); print_hex8(observed_end);
             prints(" "); print_hex8(r32(win)); prints(" "); print_hex8(r32(win+4U)); prints("\n");
         }
         if (probe) {
+            if (probe >= 13U && sampled) {
+                prints("IIF0_PROBE "); print_hex8(target); prints(" ");
+                print_hex8(iif_probe_active); prints("\n");
+            }
             if (probe == 11U) {
                 prints("S1T_GEOMETRY "); print_dec(p1_rec); prints(" "); print_hex8(frame_size); prints("\n");
                 prints("S1T_CURRENT "); print_dec(frame_index); prints("\n");
+                prints("S1T_BUSY_TICK "); print_dec(t_busy); prints("\n");
+                prints("S1T_LEAD "); print_dec(t_busy - last_probe_write);
+                prints(" "); print_dec(busy_on_retry); prints("\n");
             }
             prints("S1T_PROBE "); print_hex8(probes[probe][0]);
             prints(" "); print_hex8(probes[probe][1]);
@@ -8289,6 +8552,39 @@ static void s1i_latch_and_dump_sgc(const char *tag) {
     }
 }
 
+/* Observe stock preview without altering descriptor candidates or latches.
+ * Each record is a sample, never a claim of frame completion. */
+static int run_mif_buffer_probe(void) {
+    static const uint32_t regs[] = {
+        0xf3120310U, 0xf3120410U, 0xf3122134U, 0xf3123134U,
+        0xf3122164U, 0xf3123164U, ISP0_AIF3_BASE+4U, ISP0_AIF3_BASE+16U
+    };
+    enum { NR = sizeof(regs)/sizeof(regs[0]), CAP = 64 };
+    uint32_t rec[CAP][NR+1], n=0, transitions=0;
+    uint32_t start=r32(TIMER_READ_PA), last=0;
+    while(n<CAP) {
+        uint32_t dt=r32(TIMER_READ_PA)-start;
+        if(dt>=1000000U) break;
+        uint32_t a=r32(regs[0]), b=r32(regs[1]);
+        int changed=n && (a!=rec[n-1][1] || b!=rec[n-1][2]);
+        if(n && !changed && dt-last<20000U) continue;
+        if(changed) transitions++;
+        last=dt;
+        rec[n][0]=dt; rec[n][1]=a; rec[n][2]=b;
+        for(unsigned j=2;j<NR;j++) rec[n][j+1]=r32(regs[j]);
+        n++;
+    }
+    prints("MIFBUF samples="); print_dec(n);
+    prints(" gate_transitions="); print_dec(transitions); prints("\n");
+    prints("MIFBUF ticks 0310 0410 2134 3134 2164 3164 AIF3_STATUS AIF3_CUR\n");
+    for(unsigned i=0;i<n;i++) {
+        prints("MIFBUF "); print_dec(rec[i][0]);
+        for(unsigned j=1;j<=NR;j++) {prints(" "); print_hex8(rec[i][j]);}
+        prints("\n");
+    }
+    return n ? 0 : 4;
+}
+
 static int run_stage1_inspect(void) {
     const uint32_t SELE_CNT_PA = 0x043d6c7cU;
     const uint32_t CAMOUT_STICKY_PA = 0x0451f964U;
@@ -9236,6 +9532,8 @@ int c_main(int argc, char **argv) {
     }
     static const char *const probe_names[] = {"s1-3010", "s1-3400", "s1-01c0", "s1-3000", "s1-3024"};
     if (str_eq(argv[1], "s1-3418")) vector = (11U << 16) | 9U;
+    if (str_eq(argv[1], "s1-dx")) vector = (11U << 16) | (12U << 8) | 9U;
+    if (str_eq(argv[1], "s1-dy")) vector = (11U << 16) | (8U << 8) | 9U;
     if (str_eq(argv[1], "s1-d1")) vector = (11U << 16) | (15U << 8) | 10U;
     if (str_eq(argv[1], "s1-q1")) vector = (11U << 16) | (22U << 8) | 10U;
     if (str_eq(argv[1], "s1-q2")) vector = (267U << 16) | (22U << 8) | 10U;
@@ -9246,6 +9544,20 @@ int c_main(int argc, char **argv) {
     if (str_eq(argv[1], "s1-j2")) vector = (47U << 8) | 9U;
     if (str_eq(argv[1], "s1-j3")) vector = (48U << 8) | 9U;
     if (str_eq(argv[1], "s1-j4")) vector = (49U << 8) | 9U;
+    if (str_eq(argv[1], "s2-x")) vector = (50U << 8) | 9U;
+    if (str_eq(argv[1], "s2-y")) vector = (51U << 8) | 9U;
+    if (str_eq(argv[1], "s2-46c")) vector = (13U << 16) | (28U << 8) | 9U;
+    if (str_eq(argv[1], "s2-484")) vector = (14U << 16) | (28U << 8) | 9U;
+    if (str_eq(argv[1], "s2-edge-plus")) vector = (15U << 16) | (28U << 8) | 9U;
+    if (str_eq(argv[1], "s2-edge-minus")) vector = (16U << 16) | (28U << 8) | 9U;
+    if (str_eq(argv[1], "s2-off")) vector = (17U << 16) | (28U << 8) | 9U;
+    if (str_eq(argv[1], "s2-tail")) vector = (18U << 16) | (28U << 8) | 9U;
+    if (str_eq(argv[1], "s2-mid")) vector = (19U << 16) | (28U << 8) | 9U;
+    if (str_eq(argv[1], "s2-wide")) vector = (20U << 16) | (28U << 8) | 9U;
+    for (unsigned k = 0; k < PG_COUNT; ++k)
+        if (str_eq(argv[1], pg_cases[k].name))
+            vector = (pg_cases[k].probe << 16) | ((PG_FIRST+k) << 8) | 9U;
+    if (str_eq(argv[1], "s2-bh")) vector = (16U << 16) | (29U << 8) | 9U;
     static const char *const shifted[] = {"s1-y430", "s1-y438", "s1-y440", "s1-y448", "s1-y458"};
     if (str_eq(argv[1], "s1-x438")) vector = (12U << 8) | 11U;
     for (unsigned k = 0; k < 5; ++k)
@@ -9271,25 +9583,61 @@ int c_main(int argc, char **argv) {
     int fopd_tap = str_eq(argv[1], "fopd-tap");
     int stage1_w0_drain = str_eq(argv[1], "s1-w0-drain");
     int stage1_inspect = str_eq(argv[1], "s1-inspect");
+    int mif_buffer_probe = str_eq(argv[1], "mifbuf");
     int stage1_probe = str_eq(argv[1], "s1-probe");
     int isp0_stock_snap = str_eq(argv[1], "isp0-stock-snap");
+    int iif0_latch = str_eq(argv[1], "iif0-latch");
+    int iif0_monitor = str_eq(argv[1], "iif0-monitor") || iif0_latch;
     enum mode1_dma_route route = MODE1_ISP0;
-    if (str_eq(argv[1], "full-rdcw0")) {
+#ifdef MOVIE_LINK
+    b5_overlap = str_eq(argv[1], "b5-overlap");
+    int usb_movie = b5_overlap || str_eq(argv[1], "b5-usb");
+    b5_burst = usb_movie || str_eq(argv[1], "b5-burst");
+    b5_frame_requested = b5_burst || str_eq(argv[1], "b5-frame");
+    if (str_eq(argv[1], "b5-link") || b5_frame_requested) { route = SA_LIVE; sim_timer_delays = 1; }
+    else if (!str_eq(argv[1], "lease")) return 3;
+#endif
+    if (str_eq(argv[1], "sa-tpg")) route = SA_TPG;
+    else if (str_eq(argv[1], "sa-live")) route = SA_LIVE;
+    else if (str_eq(argv[1], "sa-usb3")) {
+        route = SA_USB3;
+        if (argc >= 3) {
+            uint32_t v = 0U;
+            const char *p = argv[2];
+            while (*p >= '0' && *p <= '9') {
+                v = v * 10U + (uint32_t)(*p - '0');
+                ++p;
+            }
+            if (*p == '\0') sa_usb3_max_frames = v;
+        }
+    }
+    else if (str_eq(argv[1], "full-rdcw0")) {
         route = MODE1_RDCW0;
     } else if (str_eq(argv[1], "full-rdcw0-packed")) {
         route = MODE1_RDCW0_PACKED;
     }
-    int mode1 = route != MODE1_ISP0 || frame_sync || ifmt_probe ||
+    int sim40 = str_eq(argv[1], "zvos-i40");
+    int sim = sim40 || str_eq(argv[1], "zvos-sim");
+    int mode1 = sim || route != MODE1_ISP0 || frame_sync || ifmt_probe ||
                 str_eq(argv[1], "full") || str_eq(argv[1], "full-sgc3");
     int still_only = str_eq(argv[1], "still");
     int32_t fd = sys_call2(SYS_open, (uint32_t)(uintptr_t)"/dev/mem", O_RDWR_SYNC);
     if (fd < 0) {
         die("open /dev/mem", fd);
     }
-    init_regions(fd, !mode1 && !ifmt_monitor && !still_only && !rdcw0_live && !isp0_live && !stage0_aif3 && !stage1_camhead && !stage1_pic && !stage1_stream && !stage1_bits && !stage1_clean && !stage1_iso && !stage1_eof && !stage1_camout && !stage2_30fps && !stage1_remap && !stage1_r2_cont && !stage1_lines && !stage1_tpg && !stage1_tpg_cont && !stage1_diff && !stage1_w0_drain && !stage1_inspect && !stage1_probe && !fopd_tap && !isp0_stock_snap);
+    init_regions(fd, !mode1 && !ifmt_monitor && !still_only && !rdcw0_live && !isp0_live && !stage0_aif3 && !stage1_camhead && !stage1_pic && !stage1_stream && !stage1_bits && !stage1_clean && !stage1_iso && !stage1_eof && !stage1_camout && !stage2_30fps && !stage1_remap && !stage1_r2_cont && !stage1_lines && !stage1_tpg && !stage1_tpg_cont && !stage1_diff && !stage1_w0_drain && !stage1_inspect && !stage1_probe && !fopd_tap && !isp0_stock_snap && !mif_buffer_probe && !iif0_monitor);
     sys_call1(SYS_close, (uint32_t)fd);
 
+    if (sim) {
+#ifdef SENSER_DMM
+        return run_zvos_sim(sim40);
+#else
+        return 3;
+#endif
+    }
     if (count_preview) return s1_preview_count();
+    if (mif_buffer_probe) return run_mif_buffer_probe();
+    if (iif0_monitor) return run_iif0_monitor(iif0_latch);
     if (str_eq(argv[1], "check")) {
         return run_check();
     }
@@ -9301,7 +9649,21 @@ int c_main(int argc, char **argv) {
         return run_isp0_stock_snap();
     }
     if (mode1 || still_only) {
+        if (route == SA_USB3 && !sa_usb3_max_frames) sim_timer_delays = 1;
+#ifdef MOVIE_LINK
+        if (usb_movie && !b5_wait_usb()) return 4;
+#endif
         int result = run_full(still_only, frame_sync, test_phase_delay, ifmt_probe, route);
+#ifdef MOVIE_LINK
+        if (usb_movie) sys_call1(SYS_close,b5_usb);
+        if (!result && b5_frame_requested && !b5_burst && !stage1_stream_slot(0,B5_BYTES)) result=4;
+#else
+        if (!result && (route == SA_TPG || route == SA_LIVE)) {
+            volatile uint32_t *guard = (volatile uint32_t *)(regions[5].va + 4*SA_FRAME);
+            for (unsigned i=0;i<1024;i++) if (guard[i]!=UINT32_MAX) result=4;
+            if (!result && !stage1_stream_slot(0,4*SA_FRAME)) result=4;
+        }
+#endif
         int release_result = close_capture_destination();
         return result ? result : release_result;
     }

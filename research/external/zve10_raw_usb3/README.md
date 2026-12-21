@@ -17,6 +17,37 @@ for review alongside the [research receipt](../../../docs/evidence/external-zve1
 Generated `.ko`, `.mod`, `.elf`, object files, firmware images, camera
 dumps, ARW captures, and local runtime logs are intentionally excluded.
 
+## Live Bayer video
+
+The [Senser UHD tools](../../zve10/research/device/zve10_ram_boot/B5_UHD.md)
+use the same DWC3 source as the still receiver. From this repository root,
+enter the ZV-E10 subtree to use its Python dependencies and local paths:
+
+```powershell
+Set-Location research/zve10
+python -m pip install -r requirements.txt
+python -m pip install numpy opencv-python pyelftools unicorn pillow
+python research/device/zve10_ram_boot/preview_rawusb.py --uhd
+```
+
+The Windows host uses WinUSB for the RawUSB interface and the ARM
+cross-compiler expected at `C:/msys64/ucrt64/bin/arm-none-eabi-gcc.exe`.
+The UHD replay needs the matching 2.03 `av-cam.bin` at both
+`.local/dumps/av-cam.bin` and `.local/dumps/firmware/av-cam.bin` within the
+ZV-E10 subtree, `.local/dumps/staged/audit/Backup.bin`, and the Linux link inputs
+`libc.so.6` and `libdl.so.2` in `research/zve10/.local/build_sysroot/lib`.
+The private inputs and generated headers remain local. Use
+`--record-gif .local/out/zve10-4k-preview.gif` to record the display.
+See the [benchmark and scheduling notes](../../zve10/research/device/zve10_ram_boot/B5_UHD.md)
+for flags, different run conditions, and reboot behavior.
+
+The snapshot is based on contributor workspace commit
+`79e5091b7f4cdec233e85ef4e6ceacb087b6496a` plus its working tree updates.
+The original still-image tools are in `mod/`. The
+[PC Only cadence notes](mod/PC_ONLY_CADENCE.md) describe the recorder traces
+and the offline RTOS probes. The live Bayer preview and ARW still receiver
+are separate tools.
+
 ## Reproduction boundary
 
 Build the PC Only mod from the Prism Research root with an ARM EABI toolchain

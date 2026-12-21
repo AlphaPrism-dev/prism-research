@@ -7,6 +7,43 @@ reproducible camera modification.
 
 Reviewable source snapshot: [ZV-E10 USB 3 RAW research code](../../../research/external/zve10_raw_usb3/README.md).
 
+## Live UHD Bayer over USB 3
+
+This is the Senser video path, separate from PC Only ARW still capture. On
+firmware 2.03, IMX284 readout reaches ISP0 AIF3 through DFE and IIF0. AIF3
+writes one 6080 × 2162 transport envelope in a DMM lease. The runner sends
+the active 3840 × 2160 crop as strips from that buffer over DWC3 Bulk IN,
+without RDCW0. The samples are 12-bit Bayer W0 carried in 16-bit words.
+
+| Configuration | Contributor's physical result |
+| --- | --- |
+| B5 default, 15-row strips, gated AIF3 repeat and USB overlap | 101 complete consecutive frames, 101 distinct CRCs, 11.998 fps |
+| B4 experimental repeat capture | 101 complete frames, 101 distinct CRCs, 14.206 fps; longest interval 166.82 ms |
+| B5 full DMA, one strip sent per frame, tick-aligned probes | DMA often still started every 83.41 ms while receiver ticks continued at about 23.976 Hz |
+| Standalone synthetic WinUSB Bulk IN | 427.34 MB/s with eight queued 2 MiB reads; active UHD at 23.976 fps requires about 397.7 MB/s before transport overhead |
+
+The capture-only cadence runs show that restricting USB traffic alone does
+not close the B5 gap. The exact frame ownership and rearm condition remain
+open. Full-rate hardware-triggered 4K24 and tear-free delivery have not been
+demonstrated. The sampled B4 run reported 39 missing blue rows per checked
+frame. The preview interpolates affected samples for display; the recorded
+Bayer payload retains the original samples.
+
+![Colorized ZV-E10 RawUSB preview](zve10-4k-preview.gif)
+
+The GIF is a display preview. For test conditions, negative results, memory
+layout and sample validation see the [UHD experiment notes][uhd],
+[IIF0 cadence status][iif], and [movie scheduling analysis][schedule]. The
+stock scheduling analysis is from offline firmware replay. It supplies
+hypotheses for the cadence issue without establishing the physical fix.
+The [standalone AIF3 and ZVOS handoff][aif3] documents the related capture
+work. The measured USB runs used Senser.
+
+[uhd]: ../../../research/zve10/research/device/zve10_ram_boot/B5_UHD.md
+[iif]: ../../../research/zve10/research/device/zve10_ram_boot/IIF0_B5_CURRENT_STATUS.md
+[schedule]: ../../../research/zve10/research/device/zve10_ram_boot/MOVIE_SCHEDULING.md
+[aif3]: ../../../research/zve10/docs/hardware/AIF3_RAW_CAPTURE.md
+
 ## PC Only capture update
 
 The capture-only composite driver avoids the synthetic benchmark buffer pool.
@@ -96,7 +133,7 @@ working PC Only route above does not depend on that candidate.
 
 ### Stage 0 (`ISP0_AIF3`) and Stage 1 (`CamHead`) live Bayer tap
 
-Bottom-up RAM-only Senser runs against stock LiveView (`CAMERA_SCN_EE_START_STOP`) characterized Stage 0 (`ISP0_AIF3`, `0xf3002380`) and Stage 1 (`CamHead`/`HEAD0`, `0xf3000400`) in [SENSOR_DMA.md](../../research/zve10/docs/hardware/SENSOR_DMA.md#isp0_aif3--camhead-live-bayer-hardware-contract-zv-e10-fw-203), [STAGE1_ISP0.md](../../research/zve10/docs/hardware/STAGE1_ISP0.md), and [BAYER_HANDOFF.md](../../research/zve10/research/device/zve10_ram_boot/BAYER_HANDOFF.md):
+Bottom-up RAM-only Senser runs against stock LiveView (`CAMERA_SCN_EE_START_STOP`) characterized Stage 0 (`ISP0_AIF3`, `0xf3002380`) and Stage 1 (`CamHead`/`HEAD0`, `0xf3000400`) in [SENSOR_DMA.md](../../../research/zve10/docs/hardware/SENSOR_DMA.md#isp0_aif3--camhead-live-bayer-hardware-contract-zv-e10-fw-203), [STAGE1_ISP0.md](../../../research/zve10/docs/hardware/STAGE1_ISP0.md), and [BAYER_HANDOFF.md](../../../research/zve10/research/device/zve10_ram_boot/BAYER_HANDOFF.md):
 
 - **Stage 0 (`ISP0_AIF3`):** `0xf3000008 = 0x08 -> 0xf3000000 = 0x08` gate order, exact `SIZE` clamping down to `64 B`, `CTRL[2:1] = 1` requirement, `CLR_FIFO` abort recovery, and 4-slot hardware `REPEAT` (`CTRL = 0x12 -> 0x13`, `+0x50 = 3`) auto-cycling were verified on hardware (`stage0-aif3-verify-01`, `stage1-eof-01`).
 - **Stage 1 (`HEAD0` W0):** Setting `0xf3000478` bit 0 captures live 16-bit LE RGGB Bayer frames. Passive/active register inspection and drain runs (`stage1-inspect-04`, `stage1-probe-01`, `stage1-probe-02`) established `HEAD0` W0's true vertical window as **2016 × 1134** (`4,572,288 B`, `LOOP0 = 1133`), whereas downstream `ARC0`/`DEV0` crop to `1122` lines (`4,523,904 B`).

@@ -31,7 +31,7 @@ def runner_traces():
     """Compile just the profile writer with a host-side recording w32."""
     source = Path(__file__).with_name("senser_bayer_runner.c").read_text(encoding="utf8")
     start = source.index("static const uint32_t s1t_profiles")
-    end = source.index("static int run_stage1_tpg(", start)
+    end = source.index("static int s1_preview_count(", start)
     program = r"""
 #include <stdint.h>
 #include <stdio.h>

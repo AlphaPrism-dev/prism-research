@@ -20,6 +20,7 @@ records = [
   "E0407:b1",
   "E0900:infraremote",
   "external-zve10-raw-usb3/README.md",
+  "external-zve10-raw-usb3/zve10-4k-preview.gif",
 ]
 deep_reviewed = ["E0900:infraremote"]
 
@@ -371,3 +372,16 @@ title = "Hooking live im.elf code"
 effect = "A hook without stop scope and four-core cache sync risks crashing PID 149."
 rule = "Install hooks only inside a verified CPU barrier with four-core cache synchronization and restore the original instruction on retirement."
 evidence = ["E0192", "E0203", "E0205"]
+
+[[entity]]
+id = "usb.zve10-senser-bayer"
+kind = "process"
+name = "ZV-E10 2.03 Senser UHD Bayer capture over RawUSB"
+summary = "AIF3 DMA feeds a DWC3 Bulk IN transport with active-row strips and an overlapped WinUSB reader."
+
+[[claim]]
+id = "zve10-senser-bayer-uhd"
+entities = ["usb.zve10-senser-bayer"]
+status = "verified-physical"
+text = "The contributor received 101 distinct 3840 × 2160 Bayer frames at 11.998 fps on B5 and 101 at 14.206 fps on experimental B4. Continuous 4K24 has not been demonstrated."
+evidence = ["doc:external-zve10-raw-usb3/README.md"]

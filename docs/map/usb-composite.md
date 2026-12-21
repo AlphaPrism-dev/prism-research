@@ -150,7 +150,17 @@ Current knowledge:
 - **C02** `OFFLINE` The ZV-E10 2.03 reference UVC stack (device node, gadget callback ABI, registration, quiescence, endpoint contract) was decoded and assembled into a composite kernel module with verified symbols. ([E0134](../evidence/0134-zve10-v203-reference-uvc-stack-and-jpeg-path.md), [E0135](../evidence/0135-uvc-port-device-node-and-gadget-callback-abi.md), [E0136](../evidence/0136-uvc-registration-quiescence-and-endpoint-contract.md), [E0139](../evidence/0139-uvc-composite-module-assembly-and-symbol-verification.md), [E0316](../evidence/0316-zve10-uvc-chain-inventory-and-a6400-enablement.md), [E0317](../evidence/0317-zve10-uvc-descriptor-byte-crosscheck.md), [E0319](../evidence/0319-zve10-usbg-video-ioctl-buffer-contract.md), [E0320](../evidence/0320-zve10-devno-usb-video-node-and-guest-usb-video-contract.md))
 - **C16** `OFFLINE` The declared ZV-E10 -> a6400 UVC enablement manifest and overlay plan are fail-closed and data-only (blocked). ([E0321](../evidence/0321-zve10-uvc-enablement-manifest.md), [E0322](../evidence/0322-zve10-uvc-overlay-plan.md))
 
-## Record index (166 files)
+### <a id="usb-zve10-senser-bayer"></a>ZV-E10 2.03 Senser UHD Bayer capture over RawUSB
+
+`usb.zve10-senser-bayer` | process
+
+AIF3 DMA feeds a DWC3 Bulk IN transport with active-row strips and an overlapped WinUSB reader.
+
+Current knowledge:
+
+- **zve10-senser-bayer-uhd** `PHYSICAL` The contributor received 101 distinct 3840 × 2160 Bayer frames at 11.998 fps on B5 and 101 at 14.206 fps on experimental B4. Continuous 4K24 has not been demonstrated. ([README](../evidence/external-zve10-raw-usb3/README.md))
+
+## Record index (167 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -322,3 +332,4 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E0407](../evidence/0407b1-tree-deepcopy-and-udc-abi.md) | 2026-11-12 | DWC3/gadgetcore soft-connect ABI and native per-speed descriptor-tree ABI |  | Correction to E0405ab/E0407a:** the device-descriptor record selection is `speed 3 (HIGH) -> root+0x00`, `speed 5 (SUPER) -> root+0x20`, **else (FULL) -> root+0x10**. E0407a's table (`3 -> root+0x10`) is inverted, and it… / Correction:** E0405ab/E0407a state `3 -> root+0x10` for the device descriptor. |
 | [E0900](../evidence/0900-infraremote-live-view-dispatcher-slot.md) | 2026-12-12 | Live-view dispatcher table correction | yes | This corrects the indexing in [E0268](../evidence/0268-dispatcher-event-table-liveview-17.md) |
 | [README.md](../evidence/external-zve10-raw-usb3/README.md) | 2026-12-13 | External ZV-E10 USB 3 RAW capture research |  |  |
+| [zve10-4k-preview.gif](../evidence/external-zve10-raw-usb3/zve10-4k-preview.gif) |  | attachment |  |  |

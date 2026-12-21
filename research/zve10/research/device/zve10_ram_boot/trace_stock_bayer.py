@@ -96,7 +96,7 @@ def decode(trace, *, sysv=False):
     }
 
 
-def capture(device, runner, output, report, *, sysv=False):
+def capture(device, runner, output, report, *, sysv=False, isp0_snap=False):
     path = "/tmp_bt/s" + uuid.uuid4().hex[:5]
     allowed = set()
     device.setTerminalEnable(False)
@@ -167,10 +167,13 @@ def capture(device, runner, output, report, *, sysv=False):
             run("adj 0x404 0x0")
             time.sleep(.5)
         preview = True
-        _, reply = run(START_STILL_PREVIEW, timeout=36)
+        _, reply = run(START if isp0_snap else START_STILL_PREVIEW, timeout=36)
         if not re.search(r"(?m)^0x01\s*$", reply):
             raise RuntimeError("Still preview start was not acknowledged")
-        run('"$d/probe" stock-trace "$d/trace" >"$d/log" 2>&1 & p=$!')
+        if isp0_snap:
+            run('"$d/probe" isp0-stock-snap >"$d/log" 2>&1 & p=$!')
+        else:
+            run('"$d/probe" stock-trace "$d/trace" >"$d/log" 2>&1 & p=$!')
         time.sleep(.35)
         run('kill -0 "$p"')
         try:
@@ -185,10 +188,17 @@ def capture(device, runner, output, report, *, sysv=False):
                 time.sleep(.1)
         finally:
             run('wait "$p"', timeout=13, expected=None)
-            data = read(path + "/trace")
-            (output / "stock-trace.bin").write_bytes(data)
-            report["trace"] = decode(data)
-            print(f"Captured {report['trace']['events']} register samples", flush=True)
+            if isp0_snap:
+                data = read(path + "/log")
+                (output / "isp0-stock-snap.txt").write_bytes(data)
+                report["isp0_snap_bytes"] = len(data)
+                report["trace"] = {"isp0_snap": True}
+                print(f"Captured {len(data)} bytes of ISP0 stock snap", flush=True)
+            else:
+                data = read(path + "/trace")
+                (output / "stock-trace.bin").write_bytes(data)
+                report["trace"] = decode(data)
+                print(f"Captured {report['trace']['events']} register samples", flush=True)
     finally:
         try:
             if preview:
@@ -204,6 +214,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--sysv", action="store_true", help="Trace stock preview startup")
+    parser.add_argument("--isp0-snap", action="store_true",
+                        help="Capture passive ISP0/CamCore/MIF/DFE snapshot during stock RAW capture")
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=False)
     report = {"commands": []}
@@ -211,7 +223,8 @@ def main():
         runner = build_runner()
         _preflight()
         senserShellCommand(complete=lambda dev: capture(dev, runner, args.out, report,
-                                                       sysv=args.sysv))
+                                                       sysv=args.sysv,
+                                                       isp0_snap=args.isp0_snap))
         if "trace" not in report:
             raise RuntimeError("No trace was acquired")
     except Exception as error:

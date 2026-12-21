@@ -10224,6 +10224,18 @@
       ],
       "inactive_claims": []
     },
+    "usb.zve10-senser-bayer": {
+      "area": "usb-composite",
+      "name": "ZV-E10 2.03 Senser UHD Bayer capture over RawUSB",
+      "kind": "process",
+      "address": null,
+      "aliases": [],
+      "anchor": "usb-composite.md#usb-zve10-senser-bayer",
+      "active_claims": [
+        "zve10-senser-bayer-uhd"
+      ],
+      "inactive_claims": []
+    },
     "proc.usbcontrol": {
       "area": "usb-emulated",
       "name": "UsbControl service and its FSM",
@@ -62614,6 +62626,13 @@
         "id": "zve10-pc-only-arw-burst",
         "file": "external-zve10-raw-usb3/README.md",
         "status": "verified-physical"
+      },
+      {
+        "area": "usb-composite",
+        "kind": "claim",
+        "id": "zve10-senser-bayer-uhd",
+        "file": "external-zve10-raw-usb3/README.md",
+        "status": "verified-physical"
       }
     ],
     "a6400-scalarwebapi-session": [
@@ -72642,6 +72661,9 @@
     ],
     "external-zve10-raw-usb3/README.md": [
       "imaging-pipeline",
+      "usb-composite"
+    ],
+    "external-zve10-raw-usb3/zve10-4k-preview.gif": [
       "usb-composite"
     ],
     "manifests/0110-local-evidence-inventory.json": [

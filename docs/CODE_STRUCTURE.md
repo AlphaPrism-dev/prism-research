@@ -528,6 +528,7 @@ Preserved prototypes and probes; nothing here is needed to install mods.
 | `reports/` | Hardware telemetry captures cited by code and evidence. |
 | `a6100_b3/` | ILCE-6100 libmpr B3 offline Unicorn proofs and receipts; bring your own `libmpr.so`. |
 | `zve10/` | Large vendor/device subtree with its own `docs/`, `emulator/`, `pmca/`, `research/`, `retool/`, `tests/`, `scripts/`, `updatershell/`. Start at `research/zve10/docs/COLLABORATION_HANDOFF.md`. |
+| `external/zve10_raw_usb3/` | Shared DWC3 transport, WinUSB host tools and PC Only still experiments. The live Bayer runner and preview are under `zve10/research/device/zve10_ram_boot/`. |
 | `viewunified2-v2b/` | viewUnified2 V2B working material. |
 
 ---

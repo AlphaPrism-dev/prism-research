@@ -158,6 +158,7 @@ struct raw_miscdevice {
 #define RAW_SG_MAX_TRBS    30u
 #define RAW_SG_BUDGET      28u /* includes wire header and optional ZLP */
 #define RAW_FORMAT_ARW     4u
+#define RAW_FORMAT_BAYER12_W0 5u
 #define RAW_MAX_ARW_BYTES  (64u * 1024u * 1024u)
 #define RAW_SG_HW_SLOTS    4u
 #define RAW_SG_SW_SLOTS    16u  /* power of 2 */
@@ -716,7 +717,7 @@ static int sg_kick_locked(void) {
         hdr->first_phys = desc->ext[0].phys_addr;
         hdr->reserved[0] = desc->format == RAW_FORMAT_ARW ? desc->flags >> 16 : 0u;
         hdr->reserved[1] = desc->format == RAW_FORMAT_ARW ? desc->reserved : 0u;
-        hdr->reserved[2] = 0u;
+        hdr->reserved[2] = desc->format == RAW_FORMAT_BAYER12_W0 ? desc->reserved : 0u;
         hdr->reserved[3] = 0u;
         ___dma_single_cpu_to_dev(hdr, 64u, 1);
         cpu_dsb();
@@ -799,7 +800,9 @@ static __attribute__((noinline)) int sg_validate_desc(const struct raw_usb3_fram
         u32 l = desc->ext[e].length;
         int prefix = desc->format == RAW_FORMAT_ARW && desc->frame_id == 0u &&
                      (desc->flags >> 16) && dcf_prefix_extent(e,desc->n_extents,a,l);
-        if (l == 0u || (!prefix && a < 0x80000000u) || a + l < a || a + l > 0xc0000000u) {
+        int bayer_dmm = desc->format == RAW_FORMAT_BAYER12_W0 &&
+                        a >= 0x0a915000u && a < 0x15800000u && l <= 0x15800000u - a;
+        if (l == 0u || (!prefix && !bayer_dmm && a < 0x80000000u) || a + l < a || a + l > 0xc0000000u) {
             return -22;
         }
         if (l > desc->payload_len - total_ext) return -22;
