@@ -10,6 +10,25 @@ The ILCE-6400 firmware 2.00 libmpr.so shared library as a subject: its build ide
 evidence_span = "see record index"
 reviewed = "2026-12-11"
 records = [
+  "E2300022",
+  "E2300023",
+  "E2300024",
+  "E2300025",
+  "E2300026",
+  "E2300027",
+  "E2300028",
+  "E2300029",
+  "E2300030",
+  "E2300031",
+  "E2300032",
+  "E2300033",
+  "E2300036",
+  "E2300037",
+  "E2300038",
+  "E2300039",
+  "E2300040",
+  "E2300041",
+  "E2300042",
   "E2941",
   "E2942",
   "E2944",
@@ -294,6 +313,9 @@ records = [
   "E2300019",
   "E2300020",
   "E2300021",
+  "E2300034",
+  "E2300035",
+  "external-a6400-8260-libmpr-replay-map/*",
 ]
 deep_reviewed = [
   "E0795:a6400-libmpr",
@@ -2328,3 +2350,156 @@ status = "verified-offline"
 text = "Unicorn Thumb-2 replay of libmpr.so +0x86F1EC serializes big-endian avc1 (3240, 2160) and (1620, 1080) cleanly; +0x87F6AC returns (1, 720, 480) for enum=5 and (0, 0, 0) for enum=13."
 evidence = ["E2300001"]
 
+[[claim]]
+id = "C2300014"
+entities = ["libmpr.so"]
+status = "verified-offline"
+text = "XAVC, MCF and DCF pass the low 16 bits of status and position to 0x4cd814 with selector 4. Their chapter calls preserve all 32 position bits. XAVC distinguishes status 11 from 0x1000b even though both yield the same trace value."
+evidence = ["E2300022"]
+
+[[claim]]
+id = "C2300015"
+entities = ["libmpr.so"]
+status = "verified-offline"
+text = "Recording start, mux auto-divide and relay pass selectors 0, 1 and 2 to 0x3e4912. At MovieEncoderMgr::Thm (0x3e343c), only recording start places 255 in both stack words +0 and +20. Auto-divide and relay repeat the lookup result at +16 and +20."
+evidence = ["E2300023"]
+
+[[claim]]
+id = "C2300016"
+entities = ["libmpr.so"]
+status = "verified-offline"
+text = "AviMMgr subtracts the backend count from 600 with 32-bit wraparound for recordable clips. Synthetic counts 599, 600 and 601 give 1, 0 and 0xffffffff. Proxy queries retain the backend count and exclude content bit 0x400000."
+evidence = ["E2300024"]
+
+[[claim]]
+id = "C2300017"
+entities = ["libmpr.so"]
+status = "verified-offline"
+text = "FeaCore RecStop and CloseClip accept target counts 1 through 4 in states 3 and 4 at receiver +0x2bc. State 14 sends RecStop directly to 0x53222e with a zero local status, including for null requests. CloseClip records 10 at frame +0 and branches to 0x5323f0 in state 14."
+evidence = ["E2300025"]
+
+[[claim]]
+id = "C2300018"
+entities = ["libmpr.so"]
+status = "verified-offline"
+text = "PlaybackManager::setPbSpeed stores the speed at +0x1e12bc, writes byte 1 at +0x1e15f4 and copies +0x5fe98 to +0x5fea4 for IDs 6, 7, 8, 9, 12, 13, 15, 17 and 18. Other tested IDs select +0x5fe9c. The selected group matches the negative entries returned by 0x5be390."
+evidence = ["E2300026"]
+
+[[claim]]
+id = "C2300019"
+entities = ["libmpr.so"]
+status = "verified-offline"
+text = "AVCHD DubbingPostProcess tests the word at +0xdc. Zero skips the chapter call. After a synthetic zero converted result, mode 1 sets the working status to 11, mode 3 sets it to 26 and modes 2 and 4 preserve the input. Each nonzero path clears +0xdc before 0x4c8306."
+evidence = ["E2300027"]
+
+[[claim]]
+id = "C2300020"
+entities = ["libmpr.so"]
+status = "verified-offline"
+text = "PlaybackManager uses speed IDs 6, 7, 8, 9, 12, 13, 15, 17 and 18 to select the reverse branch in three clip operations. With range checking enabled and the final flag clear, checkLastClip tests range +0x14 >= clip +0x18 in reverse and range +0x2c <= clip +0x18 otherwise. Both unsigned comparisons include equality."
+evidence = ["E2300028"]
+
+[[claim]]
+id = "C2300021"
+entities = ["libmpr.so"]
+status = "verified-offline"
+text = "MprLibCore::AudioDecClose and AudioDecStop both run 0x87f264 after dispatch. It preserves zero and maps any nonzero word to 8. PostProc instead sets r0 to zero at 0x87f406 after its call to 0x35f574, including when the supplied result has its high bit set."
+evidence = ["E2300029"]
+
+[[claim]]
+id = "C2300022"
+entities = ["libmpr.so"]
+status = "verified-offline"
+text = "Five previously LOCATED M9R functions sort four-byte record pointers. Original execution from 0x92d7f8 reaches insertion sorting through 16 records and adds pivoting and partitioning at 17. The firmware comparator orders signed fields at +10 through +16, then a four-digit key at +1 through +4. All 532 cases returned with zero stubbed calls."
+evidence = ["E2300030"]
+
+[[claim]]
+id = "C2300023"
+entities = ["libmpr.so"]
+status = "verified-offline"
+text = "FeaCore::RecStart tests each selected target at core + 0x1640 + target * 0x108 against 0x4ffc00. A one-bit match reaches 0x5319a0. With only nonmatching words the scan reaches 0x531ad6. EncStart and EncStop store the requested target words at +0x1a90 and the count at +0x1aa0 at different points in validation."
+evidence = ["E2300031"]
+
+[[claim]]
+id = "C2300024"
+entities = ["libmpr.so"]
+status = "verified-offline"
+text = "MMgrMp4IfoAcsr::GetInhInfo clears 60 output bytes, then passes a Boolean numbering value and a cleared 76-byte record to 0x8499fc. With a zero backend result and empty record, it sets bit 2 of the first output word for the pairs (0, 1) and (1, 0) from 0x2715ec and virtual slot +0x144."
+evidence = ["E2300032"]
+
+[[claim]]
+id = "C2300025"
+entities = ["libmpr.so"]
+status = "verified-offline"
+text = "Both AviMMgr::FirstMountExec overloads initialize eight 12-byte slots starting at FirstMountInfo +8. Within each slot they clear words at +0 and +8 and one byte at +4. The first eight output bytes and three bytes at +5 through +7 of each slot retain their original values at the tested boundary."
+evidence = ["E2300033"]
+
+[[claim]]
+id = "C2300026"
+entities = ["libmpr.so"]
+status = "verified-offline"
+text = "Six DECOMPILED M9R functions are the libstdc++ sort helpers for record-pointer arrays: unguarded linear insert 0x92d3cc, unguarded insertion sort 0x92d3fe, pop_heap 0x92d53c, heap_select 0x92d560, partial_sort 0x92d5ba and move_median_first 0x92d5fe. Entered directly with the original comparator 0x92cb08 at two load bases, all 484 cases per base matched an independent port of the algorithms in final order and comparator-call count, with zero stubbed calls."
+evidence = ["E2300034"]
+
+[[claim]]
+id = "C2300027"
+entities = ["libmpr.so"]
+status = "verified-offline"
+text = "Four DECOMPILED M9R hash-table queries (find link 0x251a2c, contains 0x251b88, update-if-present 0x251cd2, lookup 0x251d00) use the default hash 0x2519c6 that the original setter 0x251b48 installs at table +0x20: h = 17, h = 37h + byte, bucket = h mod count. On declared header and chain fixtures, all 854 cases per load base matched an independent oracle with zero stubbed calls."
+evidence = ["E2300035"]
+
+[[claim]]
+id = "C2300028"
+entities = ["libmpr.so"]
+status = "inference"
+text = "External contributor report (issue #1405): with a 496-row per-record address map, the original-code replays of 46 libmpr records (E2902, E2919-E2942, E2944-E2964) pass on the captured ILCE-6400 8.2.6.0 libmpr.so (bb31351c...). That camera-build run is not reproduced here. Checked on the updater build only: every mapped updater address occurs in its record, and the porting script runs all 46 replays unchanged under an identity map."
+evidence = ["doc:external-a6400-8260-libmpr-replay-map/README.md"]
+
+[[claim]]
+id = "C2300029"
+entities = ["libmpr.so"]
+status = "verified-offline"
+text = "MXF GetLastClipInfo forwards both flag pointers and ClipName to the sequence at receiver +4. The sequence clears both bytes on entry and sets both before the +0x9c callback only when the result at 0x8c5980 is zero and the word at frame +0x140 is nonzero."
+evidence = ["E2300036"]
+
+[[claim]]
+id = "C2300030"
+entities = ["libmpr.so"]
+status = "verified-offline"
+text = "MakeHighlightMovie, SetScenarioInfo and LoadHighlightMovie call 0x54101c twice through the receiver at +0x9c when the first lookup succeeds. Make and Load use incoming R1 first. SetScenarioInfo uses incoming R3."
+evidence = ["E2300037"]
+
+[[claim]]
+id = "C2300031"
+entities = ["libmpr.so"]
+status = "verified-offline"
+text = "Three unnamed M9R entries propagate the indirect call result in R0. At 0x57dfd0 the receiver is loaded from object +0x54 and the target from receiver +0x44. Incoming R1 and R2 survive. At 0x594444 the corresponding offsets are +0x64 and +0x5c, with R1 pointing to a 16-byte stack record and R2 set to 16. At 0x8c81f4 the target comes from object +0x10 and the argument registers become incoming R1, the word at object +0x0c and the original object."
+evidence = ["E2300038"]
+
+[[claim]]
+id = "C2300032"
+entities = ["libmpr.so"]
+status = "verified-offline"
+text = "Three M9R Thumb entries subtract four from R0 and tail-branch. The pairs are 0x670e64 to 0x670e44, 0x690c7c to 0x690c5c and 0x67ca08 to 0x67c9b4. Each returns the adjusted pointer on the tested cleanup paths. The first two destinations write a pair of words to the adjusted object at offsets 0 and 4 before calling 0x67c9b4."
+evidence = ["E2300039"]
+
+[[claim]]
+id = "C2300033"
+entities = ["libmpr.so"]
+status = "verified-offline"
+text = "Two playback blocks read the same 32-bit selector at R5+0x5fe88. All 16 recognized codes produce matching dimensions. updateBasicVpiSyncInfo stores two halfwords at R4+0x10 and +0x12. updateBasicVideoPI stores two words at R4+0x0c and +0x10."
+evidence = ["E2300040"]
+
+[[claim]]
+id = "C2300034"
+entities = ["libmpr.so"]
+status = "verified-offline"
+text = "FeaCore reads state at +0x2bc. PrepareRelayMedia accepts states 3 and 4 for initial request validation. ClearRelayMedia reaches its loop in states 2, 3, 4 and 14. PostRecStop treats 14 specially, clearing byte +0x1a8a but preserving +0x1a8b on a non-null request."
+evidence = ["E2300041"]
+
+[[claim]]
+id = "C2300035"
+entities = ["libmpr.so"]
+status = "verified-offline"
+text = "Ten adjacent M9R functions select the receiver at object +0x34 + 4 times the word at +0x30. They preserve incoming R1 and R2 for the call and load consecutive slots +0x08 through +0x2c from the table at receiver +0. The callback result returns unchanged in R0, including after the nonzero status path with mask bit 1 clear."
+evidence = ["E2300042"]

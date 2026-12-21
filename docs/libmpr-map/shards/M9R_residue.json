@@ -604,6 +604,7 @@
       "cpp_class": "MRecFltMgr_bni",
       "state": "DECOMPILED",
       "evidence": [
+        "E2300023",
         "E0875",
         "E0882",
         "E0886"
@@ -616,6 +617,7 @@
       "cpp_class": "MRecFltMgr_bni",
       "state": "DECOMPILED",
       "evidence": [
+        "E2300023",
         "E0875",
         "E0882",
         "E0886"
@@ -628,6 +630,7 @@
       "cpp_class": "MRecFltMgr_bni",
       "state": "DECOMPILED",
       "evidence": [
+        "E2300023",
         "E0875",
         "E0882",
         "E0886"
@@ -21892,9 +21895,9 @@
   "functions": {
     "total": 34848,
     "unmapped": 0,
-    "located": 271,
-    "decompiled": 2024,
-    "spec_ready": 32553,
+    "located": 263,
+    "decompiled": 1999,
+    "spec_ready": 32586,
     "sample_entries": [
       {
         "vaddr": "0x00193578",
@@ -22254,6 +22257,204 @@
         "state": "SPEC_READY",
         "evidence": [
           "E9890"
+        ]
+      },
+      "0x0092d466": {
+        "state": "SPEC_READY",
+        "evidence": [
+          "E2300030"
+        ]
+      },
+      "0x0092d64c": {
+        "state": "SPEC_READY",
+        "evidence": [
+          "E2300030"
+        ]
+      },
+      "0x0092d692": {
+        "state": "SPEC_READY",
+        "evidence": [
+          "E2300030"
+        ]
+      },
+      "0x0092d74c": {
+        "state": "SPEC_READY",
+        "evidence": [
+          "E2300030"
+        ]
+      },
+      "0x0092d790": {
+        "state": "SPEC_READY",
+        "evidence": [
+          "E2300030"
+        ]
+      },
+      "0x0092d3cc": {
+        "state": "SPEC_READY",
+        "evidence": [
+          "E2300034"
+        ]
+      },
+      "0x0092d3fe": {
+        "state": "SPEC_READY",
+        "evidence": [
+          "E2300034"
+        ]
+      },
+      "0x0092d53c": {
+        "state": "SPEC_READY",
+        "evidence": [
+          "E2300034"
+        ]
+      },
+      "0x0092d560": {
+        "state": "SPEC_READY",
+        "evidence": [
+          "E2300034"
+        ]
+      },
+      "0x0092d5ba": {
+        "state": "SPEC_READY",
+        "evidence": [
+          "E2300034"
+        ]
+      },
+      "0x0092d5fe": {
+        "state": "SPEC_READY",
+        "evidence": [
+          "E2300034"
+        ]
+      },
+      "0x00251a2c": {
+        "state": "SPEC_READY",
+        "evidence": [
+          "E2300035"
+        ]
+      },
+      "0x00251b88": {
+        "state": "SPEC_READY",
+        "evidence": [
+          "E2300035"
+        ]
+      },
+      "0x00251cd2": {
+        "state": "SPEC_READY",
+        "evidence": [
+          "E2300035"
+        ]
+      },
+      "0x00251d00": {
+        "state": "SPEC_READY",
+        "evidence": [
+          "E2300035"
+        ]
+      },
+      "0x0057dfd0": {
+        "state": "SPEC_READY",
+        "evidence": [
+          "E2300038"
+        ]
+      },
+      "0x00594444": {
+        "state": "SPEC_READY",
+        "evidence": [
+          "E2300038"
+        ]
+      },
+      "0x008c81f4": {
+        "state": "SPEC_READY",
+        "evidence": [
+          "E2300038"
+        ]
+      },
+      "0x00670e64": {
+        "state": "SPEC_READY",
+        "evidence": [
+          "E2300039"
+        ]
+      },
+      "0x00670e44": {
+        "state": "SPEC_READY",
+        "evidence": [
+          "E2300039"
+        ]
+      },
+      "0x00690c7c": {
+        "state": "SPEC_READY",
+        "evidence": [
+          "E2300039"
+        ]
+      },
+      "0x00690c5c": {
+        "state": "SPEC_READY",
+        "evidence": [
+          "E2300039"
+        ]
+      },
+      "0x0067ca08": {
+        "state": "SPEC_READY",
+        "evidence": [
+          "E2300039"
+        ]
+      },
+      "0x00906a78": {
+        "state": "SPEC_READY",
+        "evidence": [
+          "E2300042"
+        ]
+      },
+      "0x00906aa4": {
+        "state": "SPEC_READY",
+        "evidence": [
+          "E2300042"
+        ]
+      },
+      "0x00906ad0": {
+        "state": "SPEC_READY",
+        "evidence": [
+          "E2300042"
+        ]
+      },
+      "0x00906afc": {
+        "state": "SPEC_READY",
+        "evidence": [
+          "E2300042"
+        ]
+      },
+      "0x00906b28": {
+        "state": "SPEC_READY",
+        "evidence": [
+          "E2300042"
+        ]
+      },
+      "0x00906b54": {
+        "state": "SPEC_READY",
+        "evidence": [
+          "E2300042"
+        ]
+      },
+      "0x00906b80": {
+        "state": "SPEC_READY",
+        "evidence": [
+          "E2300042"
+        ]
+      },
+      "0x00906bac": {
+        "state": "SPEC_READY",
+        "evidence": [
+          "E2300042"
+        ]
+      },
+      "0x00906bd8": {
+        "state": "SPEC_READY",
+        "evidence": [
+          "E2300042"
+        ]
+      },
+      "0x00906c04": {
+        "state": "SPEC_READY",
+        "evidence": [
+          "E2300042"
         ]
       }
     }

@@ -240,6 +240,7 @@
       "cpp_class": "DcfChpList",
       "state": "DECOMPILED",
       "evidence": [
+        "E2300022",
         "E0875",
         "E0882",
         "E0886"
@@ -356,6 +357,7 @@
       "cpp_class": "McfChpList",
       "state": "DECOMPILED",
       "evidence": [
+        "E2300022",
         "E0875",
         "E0882",
         "E0886"
@@ -419,6 +421,7 @@
       "cpp_class": "XavcChpList",
       "state": "DECOMPILED",
       "evidence": [
+        "E2300022",
         "E0875",
         "E0882",
         "E0886"
@@ -431,6 +434,7 @@
       "cpp_class": "PlaybackManager",
       "state": "DECOMPILED",
       "evidence": [
+        "E2300028",
         "E0875",
         "E0882",
         "E0886"
@@ -456,6 +460,7 @@
       "cpp_class": "PlaybackManager",
       "state": "DECOMPILED",
       "evidence": [
+        "E2300028",
         "E0875",
         "E0882",
         "E0886"
@@ -468,6 +473,7 @@
       "cpp_class": "PlaybackManager",
       "state": "DECOMPILED",
       "evidence": [
+        "E2300028",
         "E0875",
         "E0882",
         "E0886"
@@ -508,6 +514,7 @@
       "cpp_class": "PlaybackManager",
       "state": "DECOMPILED",
       "evidence": [
+        "E2300040",
         "E0875",
         "E0882",
         "E0886"
@@ -520,6 +527,7 @@
       "cpp_class": "PlaybackManager",
       "state": "DECOMPILED",
       "evidence": [
+        "E2300040",
         "E0875",
         "E0882",
         "E0886"
@@ -544,6 +552,7 @@
       "cpp_class": "PlaybackManager",
       "state": "DECOMPILED",
       "evidence": [
+        "E2300040",
         "E0875",
         "E0882",
         "E0886"
@@ -1289,6 +1298,7 @@
       "cpp_class": "MMgrMp4IfoAcsr",
       "state": "DECOMPILED",
       "evidence": [
+        "E2300032",
         "E0875",
         "E0882",
         "E0886"
@@ -1434,6 +1444,7 @@
       "cpp_class": "MMgrMxfIfoAcsr",
       "state": "DECOMPILED",
       "evidence": [
+        "E2300032",
         "E0875",
         "E0882",
         "E0886"
@@ -1446,6 +1457,7 @@
       "cpp_class": "MMgrMxfIfoAcsr",
       "state": "DECOMPILED",
       "evidence": [
+        "E2300032",
         "E0875",
         "E0882",
         "E0886"
@@ -1709,6 +1721,7 @@
       "cpp_class": "MMgrMbpAcsr",
       "state": "DECOMPILED",
       "evidence": [
+        "E2300036",
         "E0875",
         "E0882",
         "E0886"
@@ -2207,6 +2220,7 @@
       "cpp_class": "mxfIfo_If",
       "state": "DECOMPILED",
       "evidence": [
+        "E2300036",
         "E0875",
         "E0882",
         "E0886"
@@ -2219,6 +2233,7 @@
       "cpp_class": "mxfIfo_Sequence",
       "state": "DECOMPILED",
       "evidence": [
+        "E2300036",
         "E0875",
         "E0882",
         "E0886"

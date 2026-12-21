@@ -107,6 +107,12 @@ snapshot or its recorded test count.
   request layout from the ILCE-6000 driver's DWARF, the list-closing writes, an alpha test whose
   setter has no caller and the `grm_gles.ko` job timeout; vendor names proposed for `0x116`/`0x117`.
   Offline only, not run on a camera.
+- [ILCE-6400 2.00 camera-build (`8.2.6.0`) libmpr replay map, 2026-12-15](external-a6400-8260-libmpr-replay-map/README.md):
+  a contributor's per-record address map (496 rows) and script that port the original-code
+  replays of 46 libmpr records to the `libmpr.so` captured from their camera (`bb31351c...`).
+  The contributor reports all 46 pass there; that run is not reproduced. Checked here on the
+  updater build only: every mapped address occurs in its record, and the script runs all 46
+  replays unchanged under an identity map.
 
 ## Selected records
 

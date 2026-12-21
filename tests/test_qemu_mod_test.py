@@ -7,6 +7,7 @@ import struct
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest import mock
 
 from project_paths import PROJECT_ROOT
@@ -51,38 +52,55 @@ class _FakeProc:
 
 
 class TestQemuModTest(unittest.TestCase):
+    def _fake_tgt1_info(self) -> object:
+        return SimpleNamespace(
+            name="SyntheticTGT1",
+            version=2,
+            has_targets=True,
+            has_excl=False,
+            target_orils=((0x644F1000, 0x000D0798, 0xFA005A12),),
+            sha256="0" * 64,
+        )
+
     def test_preflight_refuses_tgt1_mod_with_pre_tgt1_loader(self) -> None:
-        mtf = PROJECT_ROOT / "mods" / "menu_touch_full" / "MenuTouchFull.mod"
-        self.assertTrue(mtf.is_file())
         with tempfile.TemporaryDirectory() as tmp:
             loader_dir = Path(tmp)
-            with mock.patch.object(
-                qemu_mod_test,
-                "validate_mlv2_build",
-                return_value={
-                    "available": True,
-                    "tgt1_capable": False,
-                    "excl_capable": False,
-                },
+            mod_file = loader_dir / "SyntheticTGT1.mod"
+            mod_file.write_bytes(b"SMOD")
+            with (
+                mock.patch.object(qemu_mod_test, "parse_smod", return_value=self._fake_tgt1_info()),
+                mock.patch.object(
+                    qemu_mod_test,
+                    "validate_mlv2_build",
+                    return_value={
+                        "available": True,
+                        "tgt1_capable": False,
+                        "excl_capable": False,
+                    },
+                ),
             ):
                 with self.assertRaises(ValueError):
-                    qemu_mod_test.preflight_mod_inputs([mtf], loader_dir=loader_dir)
+                    qemu_mod_test.preflight_mod_inputs([mod_file], loader_dir=loader_dir)
 
     def test_preflight_accepts_tgt1_mod_with_capable_loader(self) -> None:
-        mtf = PROJECT_ROOT / "mods" / "menu_touch_full" / "MenuTouchFull.mod"
         with tempfile.TemporaryDirectory() as tmp:
             loader_dir = Path(tmp)
-            with mock.patch.object(
-                qemu_mod_test,
-                "validate_mlv2_build",
-                return_value={
-                    "available": True,
-                    "tgt1_capable": True,
-                    "excl_capable": True,
-                    "aux_capable": True,
-                },
+            mod_file = loader_dir / "SyntheticTGT1.mod"
+            mod_file.write_bytes(b"SMOD")
+            with (
+                mock.patch.object(qemu_mod_test, "parse_smod", return_value=self._fake_tgt1_info()),
+                mock.patch.object(
+                    qemu_mod_test,
+                    "validate_mlv2_build",
+                    return_value={
+                        "available": True,
+                        "tgt1_capable": True,
+                        "excl_capable": True,
+                        "aux_capable": True,
+                    },
+                ),
             ):
-                res = qemu_mod_test.preflight_mod_inputs([mtf], loader_dir=loader_dir)
+                res = qemu_mod_test.preflight_mod_inputs([mod_file], loader_dir=loader_dir)
                 self.assertTrue(res["expect_tgt1"])
 
     def test_evaluate_mod_logs_fail_closed(self) -> None:

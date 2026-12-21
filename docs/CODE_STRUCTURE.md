@@ -236,7 +236,7 @@ progress dashboards and JSONL ledgers. The generated SQLite databases live under
 | `SPICA` / `CCNR` (`#spica`) | `docs/SPICA_RESEARCH_MAP.md` | `docs/spica-map/` (7 shards) | `spica_` | `test_spica_` |
 | `IDT_CAM` & `DMM` (`#dmm-ko`/`#idtdmm`) | `docs/IDTDMM_RESEARCH_MAP.md` | `docs/idtdmm-map/` (7 shards) | `idtdmm_`, `dmm_`, `idt_` | `test_idtdmm_`, `test_dmm_`, `test_idt_` |
 | `.uxc`/`.uxd` scenes (`#uxcscn`) | `docs/UXCSCN_RESEARCH_MAP.md` | `docs/uxcscn-map/` (7 shards) | `uxcscn_` | `test_uxcscn_` |
-| `libmpr.so` (`#libmpr`) | `docs/LIBMPR_RESEARCH_MAP.md` | `docs/libmpr-map/` (10 shards, 75 JSONL) | `libmpr_` | `test_libmpr_` |
+| `libmpr.so` (`#libmpr`) | `docs/LIBMPR_RESEARCH_MAP.md` ([Trace XAVC, MCF and DCF chapter position handling](evidence/2300022-chapter-position-width-and-status.md)) | `docs/libmpr-map/` (10 shards, 75 JSONL) | `libmpr_` | `test_libmpr_` |
 | `libObj.so` (`#libobj`) | `docs/LIBOBJ_RESEARCH_MAP.md` | `docs/libobj-map/` (10 shards, 70 JSONL) | `libobj_` | `test_libobj_` |
 | `viewUnified2.so` (`#viewunified2`) | `docs/VIEWUNIFIED2_RESEARCH_MAP.md` | `docs/viewunified2-map/` (10 shards, 1 JSONL) | `viewunified2_` | `test_viewunified2_` |
 | ILCE-6700 CP (`cpapp-b.bin`) | `docs/A6700_CP_RESEARCH_MAP.md` | `docs/a6700-cp/cp-map/` (13 domain shards, contracts) | `cpmap_`, `a6700_` | `test_cpmap_`, `test_a6700_` |

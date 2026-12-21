@@ -4722,7 +4722,29 @@
         "MPR221",
         "MPR222",
         "MPR223",
-        "MPR224"
+        "MPR224",
+        "C2300014",
+        "C2300015",
+        "C2300016",
+        "C2300017",
+        "C2300018",
+        "C2300019",
+        "C2300020",
+        "C2300021",
+        "C2300022",
+        "C2300023",
+        "C2300024",
+        "C2300025",
+        "C2300026",
+        "C2300027",
+        "C2300028",
+        "C2300029",
+        "C2300030",
+        "C2300031",
+        "C2300032",
+        "C2300033",
+        "C2300034",
+        "C2300035"
       ],
       "inactive_claims": [
         "MPR38",
@@ -33090,6 +33112,195 @@
         "kind": "claim",
         "id": "MPR212",
         "file": "2300021-three-by-two-container-roundtrip.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2300022": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300014",
+        "file": "2300022-chapter-position-width-and-status.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2300023": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300015",
+        "file": "2300023-thumbnail-start-divide-relay.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2300024": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300016",
+        "file": "2300024-recordable-and-proxy-clip-counts.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2300025": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300017",
+        "file": "2300025-recording-stop-close-edit-checks.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2300026": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300018",
+        "file": "2300026-playback-speed-seamless-thresholds.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2300027": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300019",
+        "file": "2300027-avchd-chapter-status-folder-date.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2300028": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300020",
+        "file": "2300028-clip-navigation-direction-endpoints.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2300029": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300021",
+        "file": "2300029-decoder-and-postproc-completion.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2300030": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300022",
+        "file": "2300030-original-record-pointer-sort.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2300031": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300023",
+        "file": "2300031-recording-target-mask-stop-dispatch.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2300032": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300024",
+        "file": "2300032-mp4-numbering-mxf-property-initialization.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2300033": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300025",
+        "file": "2300033-first-mount-layout-suspend-content-flags.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2300034": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300026",
+        "file": "2300034-record-pointer-sort-helpers.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2300035": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300027",
+        "file": "2300035-hash-table-queries.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2300036": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300029",
+        "file": "2300036-last-clip-flags-planning-output.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2300037": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300030",
+        "file": "2300037-highlight-paired-lookups.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2300038": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300031",
+        "file": "2300038-m9r-callback-argument-layouts.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2300039": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300032",
+        "file": "2300039-m9r-record-adapters.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2300040": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300033",
+        "file": "2300040-playback-dimensions-inclusive-range.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2300041": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300034",
+        "file": "2300041-relay-media-post-stop-flags.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2300042": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300035",
+        "file": "2300042-indexed-dispatch-status-routing.md",
         "status": "verified-offline"
       }
     ],
@@ -63337,6 +63548,13 @@
         "file": "external-smaph-s30-driver-map-retail-200/README.md"
       },
       {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300028",
+        "file": "external-a6400-8260-libmpr-replay-map/README.md",
+        "status": "inference"
+      },
+      {
         "area": "menu-touch-ui",
         "kind": "claim",
         "id": "C18",
@@ -68646,6 +68864,69 @@
     "2300021-three-by-two-container-roundtrip.md": [
       "libmpr"
     ],
+    "2300022-chapter-position-width-and-status.md": [
+      "libmpr"
+    ],
+    "2300023-thumbnail-start-divide-relay.md": [
+      "libmpr"
+    ],
+    "2300024-recordable-and-proxy-clip-counts.md": [
+      "libmpr"
+    ],
+    "2300025-recording-stop-close-edit-checks.md": [
+      "libmpr"
+    ],
+    "2300026-playback-speed-seamless-thresholds.md": [
+      "libmpr"
+    ],
+    "2300027-avchd-chapter-status-folder-date.md": [
+      "libmpr"
+    ],
+    "2300028-clip-navigation-direction-endpoints.md": [
+      "libmpr"
+    ],
+    "2300029-decoder-and-postproc-completion.md": [
+      "libmpr"
+    ],
+    "2300030-original-record-pointer-sort.md": [
+      "libmpr"
+    ],
+    "2300031-recording-target-mask-stop-dispatch.md": [
+      "libmpr"
+    ],
+    "2300032-mp4-numbering-mxf-property-initialization.md": [
+      "libmpr"
+    ],
+    "2300033-first-mount-layout-suspend-content-flags.md": [
+      "libmpr"
+    ],
+    "2300034-record-pointer-sort-helpers.md": [
+      "libmpr"
+    ],
+    "2300035-hash-table-queries.md": [
+      "libmpr"
+    ],
+    "2300036-last-clip-flags-planning-output.md": [
+      "libmpr"
+    ],
+    "2300037-highlight-paired-lookups.md": [
+      "libmpr"
+    ],
+    "2300038-m9r-callback-argument-layouts.md": [
+      "libmpr"
+    ],
+    "2300039-m9r-record-adapters.md": [
+      "libmpr"
+    ],
+    "2300040-playback-dimensions-inclusive-range.md": [
+      "libmpr"
+    ],
+    "2300041-relay-media-post-stop-flags.md": [
+      "libmpr"
+    ],
+    "2300042-indexed-dispatch-status-routing.md": [
+      "libmpr"
+    ],
     "2301-avcam-yc-shading-shape-color-lanes.md": [
       "imaging-pipeline",
       "qemu-a6400"
@@ -73770,6 +74051,12 @@
     ],
     "external-a6000-mods/README.md": [
       "mods"
+    ],
+    "external-a6400-8260-libmpr-replay-map/README.md": [
+      "libmpr"
+    ],
+    "external-a6400-8260-libmpr-replay-map/address-map.tsv": [
+      "libmpr"
     ],
     "external-a6400-key-codes-retail-200/README.md": [
       "menu-touch-ui"

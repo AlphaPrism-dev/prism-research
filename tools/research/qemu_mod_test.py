@@ -76,7 +76,7 @@ def preflight_mod_inputs(
         info = parse_smod(path.read_bytes(), filename=path.name)
         expect_tgt1 = expect_tgt1 or bool(info.has_targets)
         expect_excl = expect_excl or bool(info.has_excl)
-        expect_aux = expect_aux or any(aux for _b8, _bc, aux in info.target_orils)
+        expect_aux = expect_aux or any(aux for _b8, _bc, aux in getattr(info, "target_orils", ()))
         parsed_mods.append(
             {
                 "path": str(path),
