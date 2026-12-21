@@ -80,6 +80,16 @@ DFE_TIER_C_SITES: tuple[tuple[int, int, int, int], ...] = (
     (0x63E86BF8, 0xFC0AD63C, 0x3FFE0D62, 0x3FFE0FD2),
     # DFE_70 (1 site: 760 * 3426 -> 760 * 4050)
     (0x63E8A2AC, 0xFC0A7018, 0x0027BAF0, 0x002EF770),
+    # DFE_15 (2 sites, descriptor 0x645e2f80[+0x30] = 0x63e8a558: 3436 -> 4060)
+    (0x63E8A574, 0xFC0A1520, 0x03360D6C, 0x03360FDC),
+    (0x63E8A5EC, 0xFC0A1564, 0x0D6C0000, 0x0FDC0000),
+)
+
+# Pipe-height U16 descriptors on 0x645e2f80 (+0x44 left, +0x48 right, +0x54 full)
+DFE_PIPE_H_SITES: tuple[tuple[int, int, int], ...] = (
+    (0x63E8AFA4, 3437, 4061),
+    (0x63E8BD54, 3437, 4061),
+    (0x63E8C49C, 3437, 4061),
 )
 
 # (va, rd, stock_hw1_hw2, patched_imm16)
@@ -114,9 +124,10 @@ class TestIlce7c203TierCMath(unittest.TestCase):
             *(FE_REC_0A_VA - 0x60000000 + d for d in fe_offsets),
             *(FE_REC_19_VA - 0x60000000 + d for d in fe_offsets),
             *(va - 0x60000000 for va, _, _, _ in DFE_TIER_C_SITES),
-            *(va - 0x60000000 for va, _, _, _ in VTOTAL_MOVW_SITES),
+            *(va - 0x60000000 for va, _, _ in DFE_PIPE_H_SITES),
+            *(va + 2 - 0x60000000 for va, _, _, _ in VTOTAL_MOVW_SITES),
         }
-        self.assertEqual(len(tier_c_pas), 163)
+        self.assertEqual(len(tier_c_pas), 168)
         tier_a_pas = {e.pa for e in ops._build_ilce7c_203_tier_a_entries()}
         self.assertEqual(tier_c_pas & tier_a_pas, set())
 
@@ -129,12 +140,23 @@ class TestIlce7c203TierCBinary(unittest.TestCase):
     def setUpClass(cls) -> None:
         cls.c7 = A7C_AVCAM.read_bytes()
 
-    def test_all_30_dfe_pairs_match_stock_bytes_and_mmio_reg(self) -> None:
+    def test_all_32_dfe_pairs_and_pipe_h_match_stock(self) -> None:
         for val_va, reg, stock, _patched in DFE_TIER_C_SITES:
             off = val_va - AVCAM_BASE
             got_reg, got_val = struct.unpack_from("<II", self.c7, off - 4)
             self.assertEqual(got_reg, reg, f"reg mismatch at 0x{val_va:08x}")
             self.assertEqual(got_val, stock, f"stock mismatch at 0x{val_va:08x}")
+        for va, stock_u16, _patched_u16 in DFE_PIPE_H_SITES:
+            got = struct.unpack_from("<H", self.c7, va - AVCAM_BASE)[0]
+            self.assertEqual(got, stock_u16, f"pipe height mismatch at 0x{va:08x}")
+
+    def test_generated_tier_c_header_matches_codegen(self) -> None:
+        hdr_path = PROJECT_ROOT / "mods" / "opengate_v3" / "generated_tables_ilce_7c_203_tierc.h"
+        generated = ops.export_c_header("ilce_7c_203", include_tier_c=True, verify_libmpr=True)
+        self.assertEqual(generated, hdr_path.read_text(encoding="utf-8"))
+        entries = ops.build_unified_entries("ilce_7c_203", include_tier_c=True, verify_libmpr=True)
+        self.assertEqual(len(entries), 172)
+        self.assertEqual(sum(1 for e in entries if e.group_mask & ops.OG_GRP_4K_6K), 168)
 
     def test_all_130_fe_vertical_offsets_and_vstep_match_stock(self) -> None:
         for rec_va in (FE_REC_0A_VA, FE_REC_19_VA):

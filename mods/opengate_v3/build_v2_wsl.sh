@@ -40,6 +40,17 @@ if [ "$TARGET" = "ilce_6400_8257" ]; then
   HOOK_VA="0x0797afa4"
   MOD_NAME="Open Gate (8257)"
   GEN_HDR="$DIR/generated_tables_ilce_6400_8257.h"
+elif [ "$TARGET" = "ilce_7c_203_tierc" ]; then
+  EXTRA_CFLAGS+=(-DTARGET_ILCE7C_203_TIERC)
+  HOOK_VA="0x079a12c4"
+  MOD_NAME="Open Gate (6K)"
+  GEN_HDR="$DIR/generated_tables_ilce_7c_203_tierc.h"
+  RELOC_LAYOUT="tools/native_camera/mlv2/reference_layout_ilce7c_203.txt"
+  EXPECT_SMNU=2
+  SMNU_ARGS=(
+    --submenu-item "4K Gate:0:5.1K OpenGate|6K Full (Exp)|OFF"
+    --submenu-item "3/2 DAR:0:Auto (3/2)|OFF (16/9)"
+  )
 elif [ "$TARGET" = "ilce_7c_203" ]; then
   EXTRA_CFLAGS+=(-DTARGET_ILCE7C_203)
   HOOK_VA="0x079a12c4"

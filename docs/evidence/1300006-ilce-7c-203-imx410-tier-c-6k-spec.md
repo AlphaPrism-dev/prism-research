@@ -58,8 +58,43 @@ Using the verified `av-cam.bin` load base **`0x635C6000`** (`0xfc0a1420` @ file 
   - `0x63e8af9c` (`6080, 0, 0, 2816, 3437`), `0x63e8bd4c` (`6080, 2816, 0, 3264, 3437`), and `0x63e8c494` (`6080, 0, 0, 6080, 3437`).
 - **Negative rodata window-pair scan:** `0x63f80000..0x64640000` contains **`0`** `U16` `(6000/6024/6080, 3360..3460)` pairs and **`0`** `(y_start, 3360..3460)` pairs.
 
-## 6. Remaining Boundaries Before Physical 6K Test
+## 6. Tier C Implementation & Live `-M sony-a7c` QEMU Verification (`168` + `4` = `172` Sites)
 
-1. Dynamic runtime trace of `ImagerDrvParam_IMX410` mode-switch packets (or `IMX410` serial write path) is required to pin exact sensor `Y_START`/`Y_SIZE` register writes, since none are hardcoded as Thumb-2 immediates or rodata `(y_start, y_size)` pairs.
-2. Audit whether `0x63e84b10`/`0x63e8505c` and the `6080×3437` descriptors (`0x63e8af9c`/`0x63e8bd4c`/`0x63e8c494`) participate in 4K 24p capture via full MMIO trace.
-3. Full 4K 24p movie capture MMIO trace of the patched `163` sites (not just boot-time RAM parity) and guarded physical `ILCE-7C` silicon testing remain pending.
+- **Expanded DFE descriptor `0x645e2f80` (`+5` sites, `163 → 168` `OG_GRP_4K_6K` sites):**
+  - `DFE_15` (`+0x30 = 0x63e8a558`): `0x63e8a574` (`0xfc0a1520`: `0x03360d6c → 0x03360fdc`) and `0x63e8a5ec` (`0xfc0a1564`: `0x0d6c0000 → 0x0fdc0000`).
+  - Pipe-height `U16` descriptors (`3437 → 4061`): `+0x44` left pipe `0x63e8afa4` (`2816 px`), `+0x48` right pipe `0x63e8bd54` (`3264 px`, `2816+3264=6080`), `+0x54` full width `0x63e8c49c` (`6080 px`).
+  - `FUN_63bbc330` `VTOTAL` (`0x63bbc774/7a4/81c`) encoded as aligned `U16` `hw2` patches at `va+2` (`0x63bbc776/7a6/81e`, `imm3: 2 → 4`, `0x1296 → 0x1496`).
+- **Build & codegen (opt-in target `--target ilce_7c_203_tierc`, shipping default stays verified Tier A):**
+  - `src/a6400/avcam/og_patch_specs.py` (`_build_ilce7c_203_tier_c_entries`, `--include-tier-c`).
+  - `mods/opengate_v3/generated_tables_ilce_7c_203_tierc.h` (`172` entries = `168` `OG_GRP_4K_6K` + `1` `OG_GRP_4K_5K1` + `3` `OG_GRP_LCD_DESQUEEZE`).
+  - `mods/opengate_v3/{opengate_v3.c,opengate_v3_trampoline.S,build_v2_wsl.sh}` (`TARGET_ILCE7C_203_TIERC`: 2-row `SMNU` `4K Gate: 5.1K OpenGate | 6K Full (Exp) | OFF`, `3/2 DAR: Auto (3/2) | OFF (16/9)`).
+  - Built in Docker (`ubuntu:24.04`): `artifacts/tests/og-v3-a7c203-tierc/OpenGate.mod` (`6,428 B`, SHA-256 `e976a640d8b75b25d783b8468d9c1d77fc0ffe12acd5b75869875e60fe3bbd8f`, `reloc=1` `ml_ret_tkhd_ser @ 0xb64 → 0x79a12d1` in `libmpr.so`, `submenu_items=2`).
+- **Unicorn E2E (`OpenGateV3Harness`, ASLR `0x06D56000`):**
+  - `Tier A ON` (`cfg=[0,0]`): `rc=0`, `applied_mask=0x82`, `0` Tier C bytes touched.
+  - Live `ogv3_cfg` switch to `Tier C ON` (`cfg=[1,0]`): `rc=0`, `applied_mask=0x83`, **`172/172` exact byte-for-byte RAM match**.
+  - `tkhd` hook in Tier C: `4K → (3840, 2560)` restored to `(3840, 2160)`; `HD` and `0×0` untouched.
+  - `cfg[0]=2` (`OFF`): `rc=0`, `applied_mask=0`, `dar_4k_active=0`.
+- **Live `-M sony-a7c` QEMU `11.1.3` `MLv2` `SMNU` Verification:**
+  - Default `Tier A` build (`cfg[0]=0`): `PRE-PATCH: ok=172 bad=0`, `TIER A ON: ok=172 bad=0` (`mask=00000082`), `POST-OFF: ok=172 bad=0`.
+  - Test-only `6K`-default copy (same ELF, `SMNU` default byte flipped `0→1`, FNV-1a `0xe54c4bf8 → 0x318b9447`): `PRE-PATCH: ok=172 bad=0`, **`TIER C ON: ok=172 bad=0`** (`OGV3_ON w=000000ac a=00000000 x=00000000 mask=00000083 dar4k=1 darhd=0 act=1`, screenshot `Open Gate (6K)` showing `Mod Status: ON`, `4K Gate: 6K Full (Exp)`, `3/2 DAR: Auto (3/2)`).
+
+## 7. Tier B (`1080p` Full-Height `3:2`) Static Findings (`ILCE-7C` FW 2.03)
+
+- **`GetInfo_MainLsi` `drive_key` selectors pinned (`GetInfo_MainLsi.cpp` @ `0x63fa0cdf`):**
+  - 24p HD: `0x6393f43e` (`moveq r0, #7`), `0x6393f472` (`movs r0, #7`) (plus optional `0x19` at `0x6393f43c`).
+  - 25p/30p HD: `0x6393f54e` (`moveq r0, #5`), `0x6393f5b0` (`movs r0, #5`).
+  - 25p/30p/60p HD: `0x6393f6a2` (`moveq r0, #5`), `0x6393f6d6` (`movs r0, #5`).
+  - Capability check chain: `0x63d3f21c → vtable[+0xec] 0x63d3fa6a → 0x63d3f896` (linear `u32[]` scan returning `0xff` if unsupported).
+- **`IMX410` `FE_REC` descriptor array (`stride = 0xA80`, anchored at `[0] 0x63e7b0ec`):**
+  - `[0] 0x63e7b0ec`: `6000×4000` (`3:2` full sensor, `+0x20e = 14637`).
+  - `[3] 0x63e7d06c`: `3156×3376` half-width dual-pipe (`FE_REC_0A`, 4K `6000×3376`).
+  - `[4] 0x63e7daec`: `2000×1124` (`16:9` HD readout, `+0x20e = 4096`).
+  - `[11] 0x63e8246c`: `3164×3376` half-width dual-pipe (`FE_REC_19`).
+  - **`[12] 0x63e82eec`**: `1500×2000` half-width dual-pipe (`3000×2000` `3:2` candidate, `+0x20e = 6899`).
+- **Per `C9106`/`C9107`, Tier B is NOT enabled as a blind fallback.** Remaining Tier B work: dynamically map which `drive_key` selects `[12] 0x63e82eec` and locate `ILCE-7C`'s `SyncRCCalc` no-crop bypass (equivalent to `ILCE-6400` `0x6392F93E`).
+
+## 8. Remaining Boundaries Before Physical 6K Test
+
+1. Dynamic runtime trace of `ImagerDrvParam_IMX410` mode-switch packets (or `IMX410` serial write path) to pin exact sensor `Y_START`/`Y_SIZE` register writes.
+2. Full 4K 24p movie capture MMIO trace of the patched `172` sites (`Lost CAMOUT_V == 0`, zero `DrvSgc0Start`/`SetZpdPreOutParams` misfires) and guarded physical `ILCE-7C` silicon testing.
+3. Tier B: runtime `drive_key → FE_REC` mapping for `[12] 0x63e82eec` and `SyncRCCalc` HD no-crop bypass verification.
