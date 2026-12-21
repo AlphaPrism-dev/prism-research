@@ -27,6 +27,7 @@ records = [
   "E1300002",
   "E1300003",
   "E1300005",
+  "E1300006",
 ]
 deep_reviewed = [
   "E0759",
@@ -42,6 +43,7 @@ deep_reviewed = [
   "E1300002",
   "E1300003",
   "E1300005",
+  "E1300006",
 ]
 not_covered = """
 DMM kernel driver internals (dmm-idt area), per-mod FilmSimulations/SLog3Ext userland
@@ -227,3 +229,10 @@ entities = ["avcam.a7c_203", "avcam.a7m3_404"]
 status = "verified-offline"
 text = "ILCE-7C FW 2.03 av-cam.bin (0c77df57..., ORIL 0x64588400/0x000CA5C4) matches Tier A OpenGate v3 sites (SyncRCCalc tbb[0] PA 0x03964C8E U16 0x1B14->0x1B0E, VphCalcPanelAutoAspectBars LCD 0x03DDEB38 D007->D005 and EVF 0x03DDEB52 D003->D005, libmpr.so tkhd +0x0085D2C4) and carries unique 24/24-byte equivalents of all ILCE-7M3 E0825 IMX410 Path A/B sites (VTOTAL generator FUN_63bbc330, movw #0x1296 at 0x63bbc774/7a4/81c, strh.w ip,[r8,#6] at 0x63bbc840, imgSGC 0x637a684c, ZpdPreSGC 0x637a9c9c, SetZpdPreOutParams 0x6379faf6)."
 evidence = ["E1300005"]
+
+[[claim]]
+id = "C1300006"
+entities = ["avcam.a7c_203", "avcam.a7m3_404"]
+status = "verified-offline"
+text = "ILCE-7C FW 2.03 IMX410 Tier C 6K Full-Gate candidate spec pins 150 non-overlapping scalar sites (0 overlap with Tier A): 65 FE_REC_0A (0x63e7d06c) + 65 FE_REC_19 (0x63e8246c) vertical offsets (+0x0FA=0 skipped, 1,280/1,280 B identical to ILCE-7M3 4.04), 13 Ifmt1 + 3 DFE_D6 + 1 DFE_70 (760*3426->760*4050) U32 pairs, and 3 FUN_63bbc330 movw #0x1296->#0x1496 VTOTAL sites (Unicorn 4758->5270); reglist Y-window, DrvSGC1, and silicon/QEMU 4K 24p replay remain open."
+evidence = ["E1300006"]

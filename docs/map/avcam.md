@@ -4,7 +4,7 @@
 
 - **Scope:** The Sony BIONZ X (CXD90045) av-cam.bin ORIL v4 flat RTOS image across ILCE-6400 2.00 (indexed updater build 90d515cf... at 97.43 % dashboard maturity and physical camera build dd8f8d0c... with cross-build translation, indirect call edges, and reverse-translated Open Gate findings) and ILCE-7M3 4.04 (e1b0f84e..., 322 commands, cc_buf_idx_pa and real-body mod validation, and S1C/S2A static decode reaching 64.50 % overall maturity).
 - **Evidence span:** see record index; last reviewed 2026-12-14.
-- **Deep review:** 13 of 14 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 14 of 15 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Not covered here:** DMM kernel driver internals (dmm-idt area), per-mod FilmSimulations/SLog3Ext userland injection details (mods area), and live QEMU/physical-body av-cam boot loops (qemu-a6400 and hardware-live areas).
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
@@ -85,6 +85,7 @@ Current knowledge:
 - **AVC07** `OFFLINE` Offline Capstone Thumb-2 audit on ILCE-7M3 4.04 av-cam.bin (e1b0f84e...) promotes 6 real S1C functions (0x635e2c28, 0x63a82f3c..0x63a83284; keeping 0x63853244 UNMAPPED as a literal-pool false-positive prologue) and all 3 MemAreaMSDebug_* tags to DECOMPILED (S1C 34.38 % -> 58.75 %), and promotes all 25 remaining S2A functions (22 STATECACHE cluster, Release, seq_brcEncode, seqSRotateCallBack) plus 5 tags (RESTART, rev_af_mode, seqClippingDecCallback, seqStitchCallBack, seq_panoramaClippingDecode) to DECOMPILED (S2A 30.48 % -> 53.56 %; overall avcam-map-a7m3 maturity 64.40 % -> 64.50 %). ([E0859](../evidence/0859-avcam-a7m3-s1c-dmm-and-s2a-sequencer-contracts.md))
 - **AVC08** `OFFLINE` ILCE-7M3 4.04 av-cam.bin (e1b0f84e...) Thumb-2 PIC consumer scan and Unicorn replay resolved 4 S2C tags (CC, CCNR, face_priority_tracking_mode, face_record_on) and 6 S2F tags (BLSeq, SPI, glee_reg, lens_chroma_aberr_data, lens_distortion_data, sio_hibiki), leaving 6 unreferenced tags UNMAPPED. ([E1300001](../evidence/1300001-a7m3-avcam-2c-2f-tags-and-unicorn-verification.md))
 - **C1300005** `OFFLINE` ILCE-7C FW 2.03 av-cam.bin (0c77df57..., ORIL 0x64588400/0x000CA5C4) matches Tier A OpenGate v3 sites (SyncRCCalc tbb[0] PA 0x03964C8E U16 0x1B14->0x1B0E, VphCalcPanelAutoAspectBars LCD 0x03DDEB38 D007->D005 and EVF 0x03DDEB52 D003->D005, libmpr.so tkhd +0x0085D2C4) and carries unique 24/24-byte equivalents of all ILCE-7M3 E0825 IMX410 Path A/B sites (VTOTAL generator FUN_63bbc330, movw #0x1296 at 0x63bbc774/7a4/81c, strh.w ip,[r8,#6] at 0x63bbc840, imgSGC 0x637a684c, ZpdPreSGC 0x637a9c9c, SetZpdPreOutParams 0x6379faf6). ([E1300005](../evidence/1300005-ilce-7c-203-opengate-tier-a-and-imx410-vtotal.md))
+- **C1300006** `OFFLINE` ILCE-7C FW 2.03 IMX410 Tier C 6K Full-Gate candidate spec pins 150 non-overlapping scalar sites (0 overlap with Tier A): 65 FE_REC_0A (0x63e7d06c) + 65 FE_REC_19 (0x63e8246c) vertical offsets (+0x0FA=0 skipped, 1,280/1,280 B identical to ILCE-7M3 4.04), 13 Ifmt1 + 3 DFE_D6 + 1 DFE_70 (760*3426->760*4050) U32 pairs, and 3 FUN_63bbc330 movw #0x1296->#0x1496 VTOTAL sites (Unicorn 4758->5270); reglist Y-window, DrvSGC1, and silicon/QEMU 4K 24p replay remain open. ([E1300006](../evidence/1300006-ilce-7c-203-imx410-tier-c-6k-spec.md))
 
 ### <a id="avcam-oril-header"></a>ORIL v4 header, ARM stub, and service table
 
@@ -148,8 +149,9 @@ Aliases: `0c77df57`, `0c77df5708ce672306a431ec26f4bce41765598b487402fe32eb887f31
 Current knowledge:
 
 - **C1300005** `OFFLINE` ILCE-7C FW 2.03 av-cam.bin (0c77df57..., ORIL 0x64588400/0x000CA5C4) matches Tier A OpenGate v3 sites (SyncRCCalc tbb[0] PA 0x03964C8E U16 0x1B14->0x1B0E, VphCalcPanelAutoAspectBars LCD 0x03DDEB38 D007->D005 and EVF 0x03DDEB52 D003->D005, libmpr.so tkhd +0x0085D2C4) and carries unique 24/24-byte equivalents of all ILCE-7M3 E0825 IMX410 Path A/B sites (VTOTAL generator FUN_63bbc330, movw #0x1296 at 0x63bbc774/7a4/81c, strh.w ip,[r8,#6] at 0x63bbc840, imgSGC 0x637a684c, ZpdPreSGC 0x637a9c9c, SetZpdPreOutParams 0x6379faf6). ([E1300005](../evidence/1300005-ilce-7c-203-opengate-tier-a-and-imx410-vtotal.md))
+- **C1300006** `OFFLINE` ILCE-7C FW 2.03 IMX410 Tier C 6K Full-Gate candidate spec pins 150 non-overlapping scalar sites (0 overlap with Tier A): 65 FE_REC_0A (0x63e7d06c) + 65 FE_REC_19 (0x63e8246c) vertical offsets (+0x0FA=0 skipped, 1,280/1,280 B identical to ILCE-7M3 4.04), 13 Ifmt1 + 3 DFE_D6 + 1 DFE_70 (760*3426->760*4050) U32 pairs, and 3 FUN_63bbc330 movw #0x1296->#0x1496 VTOTAL sites (Unicorn 4758->5270); reglist Y-window, DrvSGC1, and silicon/QEMU 4K 24p replay remain open. ([E1300006](../evidence/1300006-ilce-7c-203-imx410-tier-c-6k-spec.md))
 
-## Record index (14 files)
+## Record index (15 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -165,6 +167,7 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E1300003](../evidence/1300003-avcam-concolic-v16-s9r-deep-pass.md) | 2026-12-14 | av-cam.bin engine v16, deeper search: 272 more shard 9R functions to SPEC_READY | yes |  |
 | [E1300004](../evidence/1300004-avcam-concolic-v16-s9r-upgrades.md) | 2026-12-14 | av-cam.bin replay inputs derived from the branches (engine v16), 3,659 shard 9R functions to SPEC_READY | yes | find fewer rows. The engine was also corrected while the search ran, so a fresh build can return a slightly different set. `verify` has no such limit and is repeatable. / Lead, not corrected here:** the existing 9R ledgers also hold 256 SPEC_READY rows whose owner is another shard. Whether the 9R counter includes them was not established, and the old counters were not changed. |
 | [E1300005](../evidence/1300005-ilce-7c-203-opengate-tier-a-and-imx410-vtotal.md) | 2026-12-21 | ILCE-7C FW 2.03 OpenGate v3 Tier A Port and IMX410 E0825 Path A/B Static Map | yes |  |
+| [E1300006](../evidence/1300006-ilce-7c-203-imx410-tier-c-6k-spec.md) | 2026-12-21 | ILCE-7C FW 2.03 `IMX410` Tier C 6K Full-Gate (`150`-Site Research Spec, Default OFF) | yes |  |
 | [E1880](../evidence/1880-avcam-live-service-table-irq-routing-and-build-identity.md) | 2026-11-28 | Live av-cam service table, LIRO IRQ routing and the running build | yes |  |
 | [E1881](../evidence/1881-avcam-cross-build-address-translation.md) | 2026-11-29 | Address translation from the indexed av-cam build to the camera build | yes |  |
 | [E1882](../evidence/1882-avcam-indirect-call-edges-and-missed-function-starts.md) | 2026-11-29 | Indirect call edges in av-cam and the function starts that the catalogue misses | yes |  |

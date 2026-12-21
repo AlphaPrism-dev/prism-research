@@ -618,7 +618,8 @@
         "AVC06",
         "AVC07",
         "AVC08",
-        "C1300005"
+        "C1300005",
+        "C1300006"
       ],
       "inactive_claims": []
     },
@@ -698,7 +699,8 @@
       ],
       "anchor": "avcam.md#avcam-a7c-203",
       "active_claims": [
-        "C1300005"
+        "C1300005",
+        "C1300006"
       ],
       "inactive_claims": []
     },
@@ -25453,6 +25455,15 @@
         "kind": "claim",
         "id": "C1300005",
         "file": "1300005-ilce-7c-203-opengate-tier-a-and-imx410-vtotal.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1300006": [
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300006",
+        "file": "1300006-ilce-7c-203-imx410-tier-c-6k-spec.md",
         "status": "verified-offline"
       }
     ],
@@ -67131,6 +67142,9 @@
       "avcam"
     ],
     "1300005-ilce-7c-203-opengate-tier-a-and-imx410-vtotal.md": [
+      "avcam"
+    ],
+    "1300006-ilce-7c-203-imx410-tier-c-6k-spec.md": [
       "avcam"
     ],
     "1600001-dmm-f03-rule0-headroom-and-dynamic-pool-resizing.md": [
