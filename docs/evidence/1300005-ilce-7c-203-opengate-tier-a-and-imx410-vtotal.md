@@ -37,6 +37,18 @@ Cross-matching the `E0825` `IMX410` sites from `ILCE-7M3` FW 4.04 (`e1b0f84e...`
   - Stock: `([r8 + 0x04], [r8 + 0x06]) = (1, 4758)` (`0x1296`).
   - With `movw ip, #0x13c0`: `([r8 + 0x04], [r8 + 0x06]) = (1, 5056)` (`0x13C0`).
 
+### 2.1 `IMX410` `fe_rec` Records & Sensor Descriptor Parity (`ILCE-7M3` 4.04 == `ILCE-7C` 2.03)
+
+Cross-comparing `ILCE-7M3` FW 4.04 (`e1b0f84e...`) and `ILCE-7C` FW 2.03 (`0c77df57...`) pinned **100.0% byte-identical** `IMX410` Front-End records (`65/65` non-zero vertical offsets matching `og_patch_specs.FE_ALL_OFFSETS`, with `+0x0FA = 0` matching `IMX410` vs `IMX284`):
+
+| Table / Record | `ILCE-7M3` FW 4.04 VA | `ILCE-7C` FW 2.03 VA / PA | Parity & Key Fields |
+| :--- | :--- | :--- | :--- |
+| `FE_REC_0A` (bank A, `0x500 B`) | `0x63e0d798` | **`0x63e7d06c`** (`PA 0x03e7d06c`) | `1,280 / 1,280 B` (`100.0%`) identical; `+0x20e = 5818`, `+0x20c = 6281`, `half = [1711, 1695]`, `quarter = [848, 848]`, `+0x0FA = 0` |
+| `FE_REC_19` (bank B, `+0x5400`) | `0x63e12b98` | **`0x63e8246c`** (`PA 0x03e8246c`) | `1,280 / 1,280 B` (`100.0%`) identical |
+| `6000×4000` sensor descriptor (`0x600 B`, `+0xFC0` bank stride) | `0x63e0b828` / `0x63e0c7e8` | **`0x63e7b0fc`** / **`0x63e7c0bc`** | `1,536 / 1,536 B` (`100.0%`) identical (`6000, 4000, 6024, 4024, 0, 0, 6024, 4024, 12, 12`) |
+| `3376..3388` table | `0x646ee13c` | **`0x645e21c0`** | `(3376, 0, 3380, 0, 3384, 0, 3388, 0)` |
+| `IMX410` window/reglist anchor | `0x646f13ca` | **`0x645e5536`** (`PA 0x045e5536`) | Exact 6-byte prefix match `7599d773d100` |
+
 ## 3. Dependent Implementation & Open Boundaries
 
 - **Implementation:**
@@ -48,4 +60,4 @@ Cross-matching the `E0825` `IMX410` sites from `ILCE-7M3` FW 4.04 (`e1b0f84e...`
   - `tests/test_opengate_ilce7c_tier_a.py` (`5/5 PASS`).
 - **Open boundaries:**
   - Full-system `-M sony-a7c` QEMU `C0001.MP4` `DAR 3:2` verification and physical `ILCE-7C` silicon test remain pending the compiled `OpenGate.mod` artifact from CI.
-  - Tier C (`6000×4000` full-height 6K Open Gate) still requires mapping `ILCE-7C` `IMX410` `reglist`, `fe_rec`, `RCV_DESC`, `SIZE_ROWS`, and `DFE` active/total line ceilings, plus offline QEMU 4K 24p MMIO replay before any camera run.
+  - Tier C (`6000×4000` full-height 6K Open Gate) still requires decoding the `IMX410` `reglist` Y-window rows (`0x645e5536`), `RCV_DESC`, `SIZE_ROWS`, and `DFE`/`Ifmt`/`SGC` line ceilings, plus offline QEMU 4K 24p MMIO replay before any camera run.
