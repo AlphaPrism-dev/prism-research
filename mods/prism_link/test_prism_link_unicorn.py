@@ -926,6 +926,16 @@ class TestPrismLinkUnicorn(unittest.TestCase):
         self.assertEqual(len(ppm), len(b"P6\n640 480\n255\n") + 640 * 480 * 3)
         self.assertEqual(ppm[len(b"P6\n640 480\n255\n") : len(b"P6\n640 480\n255\n") + 6], bytes([0xFF, 0, 0, 0, 0xFF, 0]))
 
+        # Half-res RAM shot (320x240, 230,415 B — fits in retail 1 MiB /tmp_bt)
+        h.files["/tmp_bt/prism/cmd"] = b"@771 shot ram half\n@end\n"
+        h.call(h.sym("pl_test_tick"))
+        self.assertIn("shot_armed_ram_half", h.files["/tmp_bt/prism/results.txt"].decode())
+        h.call(ppf_cb, 0, ppf_user, max_insns=5_000_000)
+        h.call(h.sym("pl_test_tick"), max_insns=20_000_000)
+        ppm_half = h.files["/tmp_bt/prism/shot.ppm"]
+        self.assertTrue(ppm_half.startswith(b"P6\n320 240\n255\n"))
+        self.assertEqual(len(ppm_half), len(b"P6\n320 240\n255\n") + 320 * 240 * 3)
+
         # Async shot to SD refuses when only nflash is mounted
         h.files["/proc/mounts"] = b"/dev/nflasha23 /mnt/flash vfat rw 0 0\n"
         h.files["/tmp_bt/prism/cmd"] = b"@78 shot\n@end\n"

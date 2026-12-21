@@ -10,7 +10,14 @@ from pathlib import Path
 from project_paths import PROJECT_ROOT
 from src.a6400.mod_manager.smod import parse_smod
 from tools.research.pack_mod_v2 import FLAG_AUTO_ON, FLAG_BUS, FLAG_SUBMENU, FLAG_TARGETS
-from tools.research.prism_link import check_warm_reboot, encode_ptp_pair, format_diff, frame_cmd, senser_path
+from tools.research.prism_link import (
+    _close_senser_bounded,
+    check_warm_reboot,
+    encode_ptp_pair,
+    format_diff,
+    frame_cmd,
+    senser_path,
+)
 
 MOD_PATHS = (
     PROJECT_ROOT / "mods" / "prism_link" / "PrismLink.mod",
@@ -158,6 +165,29 @@ class TestPrismLinkHostCliHelpers(unittest.TestCase):
         self.assertEqual(senser_path("/tmp/jiritsu/../../tmp_bt/x"), "/tmp/jiritsu/../../tmp_bt/x")
         with self.assertRaises(ValueError):
             senser_path("/dev/mem")
+
+    def test_close_senser_bounded(self) -> None:
+        import threading
+
+        class FastSess:
+            def __init__(self) -> None:
+                self.closed = False
+
+            def close(self) -> None:
+                self.closed = True
+
+        fast = FastSess()
+        self.assertTrue(_close_senser_bounded(fast, timeout_s=0.5))
+        self.assertTrue(fast.closed)
+
+        gate = threading.Event()
+
+        class HungSess:
+            def close(self) -> None:
+                gate.wait(timeout=2.0)
+
+        self.assertFalse(_close_senser_bounded(HungSess(), timeout_s=0.05))
+        gate.set()
 
 
 if __name__ == "__main__":

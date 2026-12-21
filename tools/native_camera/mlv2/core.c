@@ -1741,6 +1741,13 @@ static int ml_ptrace_peek(int tid, uint32_t addr, uint8_t *dst, uint32_t len) {
     }
     return 0;
 }
+static int ml_wait4_retry(int pid, int *st, int opts) {
+    int w;
+    do {
+        w = ml_sc4(114 /* wait4 */, pid, (int)st, opts, 0);
+    } while (w == -4 /* -EINTR */);
+    return w;
+}
 static int ml_freeze_child(const Mod *m, int ppid) {
     char pdir[32];
     uint32_t pp = 0;
@@ -1759,7 +1766,7 @@ static int ml_freeze_child(const Mod *m, int ppid) {
         attached = i + 1u;
         int st = 0, got = 0;
         for (int tries = 0; tries < 16; tries++) {
-            if (ml_sc4(114 /* wait4 */, tids[i], (int)&st, 0x40000000 /* __WALL */, 0) != tids[i] ||
+            if (ml_wait4_retry(tids[i], &st, 0x40000000 /* __WALL */) != tids[i] ||
                 (st & 0xff) != 0x7f) { rc = 94; goto detach; }
             int sig = (st >> 8) & 0xff;
             if (sig == 19 /* SIGSTOP */) { got = 1; break; }
@@ -1815,7 +1822,7 @@ static int hooks_apply_frozen(Mod *m) {
         for (;;) {}
     }
     int st = 0;
-    int w = ml_sc4(114 /* wait4 */, child, (int)&st, 0, 0);
+    int w = ml_wait4_retry(child, &st, 0);
     if (w != child || (st & 0x7f) != 0) return 98;
     int code = (st >> 8) & 0xff;
     if (code == 0) {
@@ -2929,7 +2936,7 @@ static uint32_t bus_cleanup_owner(uint32_t owner) {
     return removed;
 }
 
-static void bus_resolve_targets(Ctx *c, MlBusState *b) {
+static void bus_resolve_targets(Ctx *c, MlBusState *b, int check_v1_busy) {
     /* Verified 12-byte Thumb-2 prologues across CXD90045 targets (bionz-preset/src/lib.rs). */
     static const uint8_t orig_ev[12]     = { 0x2d, 0xe9, 0xf0, 0x41, 0x84, 0xb0, 0x04, 0x46, 0x02, 0xaf, 0x08, 0x46 };
     static const uint8_t orig_render[12] = { 0x2d, 0xe9, 0xf0, 0x47, 0x00, 0xf1, 0x08, 0x08, 0x00, 0xaf, 0x04, 0x46 };
@@ -3032,10 +3039,27 @@ static void bus_resolve_targets(Ctx *c, MlBusState *b) {
         b->wgt_lookup_va = 0u;
     }
     uint32_t caps = MLV2_BUS_CAP_TOUCH;
-    if (b->ev_hook.target) caps |= MLV2_BUS_CAP_EV;
-    if (b->render_hook.target) caps |= MLV2_BUS_CAP_RENDER;
-    if (b->ppf_hook.target) caps |= MLV2_BUS_CAP_PPF;
+    uint32_t busy_mask = 0u;
+    if (b->ev_hook.target) {
+        if (!check_v1_busy || b->ev_hook.installed || ml_memcmp((void *)b->ev_hook.target, b->ev_hook.orig, 12u) == 0)
+            caps |= MLV2_BUS_CAP_EV;
+        else
+            busy_mask |= MLV2_BUS_CAP_EV;
+    }
+    if (b->render_hook.target) {
+        if (!check_v1_busy || b->render_hook.installed || ml_memcmp((void *)b->render_hook.target, b->render_hook.orig, 12u) == 0)
+            caps |= MLV2_BUS_CAP_RENDER;
+        else
+            busy_mask |= MLV2_BUS_CAP_RENDER;
+    }
+    if (b->ppf_hook.target) {
+        if (!check_v1_busy || b->ppf_hook.installed || ml_memcmp((void *)b->ppf_hook.target, b->ppf_hook.orig, 12u) == 0)
+            caps |= MLV2_BUS_CAP_PPF;
+        else
+            busy_mask |= MLV2_BUS_CAP_PPF;
+    }
     if (b->uxc_hook.target) caps |= MLV2_BUS_CAP_UXC;
+    if (busy_mask) ml_log("bus_site_busy", busy_mask);
     if (b->view_mgr_va && b->id_gen_get_va && b->wgt_lookup_va) caps |= MLV2_BUS_CAP_VIEW;
     b->pub.caps = caps;
 }
@@ -3047,10 +3071,17 @@ static void bus_init(ShimState *s, Ctx *c) {
                             ((uint32_t)(uint8_t)bus_cap_marker[2] << 16) |
                             ((uint32_t)(uint8_t)bus_cap_marker[3] << 24);
     MlBusState *b = (s->bus_api_magic == MLV2_BUS_API_MAGIC) ? (MlBusState *)s->bus_api : 0;
+    int upgraded_from_v1 = 0;
     /* MlBusApi grew (+8 B) and MlBusState added fields in BUS1 v2: never reuse a v1
      * MlBusState in place, because shifted offsets turn old bytes into garbage pointers
-     * inside ui_drain_subs[] / uxc_hook. Keep the old page mapped and allocate a clean v2 page. */
+     * inside ui_drain_subs[] / uxc_hook. Keep the old page mapped and allocate a clean v2 page.
+     * Note: if any v1 hook (ev/render/ppf) was left active in .text, bus_resolve_targets()
+     * detects the non-stock bytes, clears that capability bit, and logs bus_site_busy. */
     if (!b || b->pub.version != MLV2_BUS_API_VER) {
+        if (b) {
+            ml_log("bus_upgrade", b->pub.version);
+            upgraded_from_v1 = 1;
+        }
         b = (MlBusState *)ml_mmap_rwx(4096u);
         if (!b) return;
         ml_memset(b, 0, sizeof(*b));
@@ -3088,7 +3119,7 @@ static void bus_init(ShimState *s, Ctx *c) {
     b->pub.ui_drain_register       = bus_ui_drain_register;
     b->pub.ui_drain_unregister     = bus_ui_drain_unregister;
 
-    bus_resolve_targets(c, b);
+    bus_resolve_targets(c, b, upgraded_from_v1);
     s->bus_api = &b->pub;
     s->bus_api_magic = MLV2_BUS_API_MAGIC;
     ml_log("bus_init", b->pub.caps);

@@ -60,7 +60,7 @@
 #define PL_OP_HUD            0x06u
 #define PL_OP_EVENTS_MODE    0x07u
 #define PL_OP_EVENTS_FLUSH   0x08u
-#define PL_OP_SHOT           0x09u /* arg 0=SD, 1=RAM */
+#define PL_OP_SHOT           0x09u /* arg 0=SD, 1=RAM full, 2=RAM half (320x240) */
 #define PL_OP_MODS           0x0Au /* arg 0=list, 0x40|idx=on, 0x80|idx=off */
 #define PL_OP_USB            0x0Bu
 #define PL_OP_KEYPAD         0x0Cu
@@ -110,6 +110,8 @@
 #define PL_PEEK_TMP          "/tmp_bt/prism/peek.bin.tmp"
 #define PL_READ_PATH         "/tmp_bt/prism/read.bin"
 #define PL_READ_TMP          "/tmp_bt/prism/read.bin.tmp"
+#define PL_MODS_PATH         "/tmp_bt/prism/mods.json"
+#define PL_MODS_TMP          "/tmp_bt/prism/mods.json.tmp"
 #define PL_DBG_BIN           "/setting/usb_debugd"
 #define PL_DBG_BIN_ALT       "/setting/a6400_usb_debugd.elf"
 #define PL_DBG_BIN_TMP       "/tmp_bt/a6400_usb_debugd.elf"
@@ -234,7 +236,7 @@ typedef struct {
     uint32_t osd_h;
     uint32_t osd_stride;
     volatile uint32_t shot_state;       /* 0=idle, 1=armed, 2=captured */
-    uint32_t shot_ram;
+    uint32_t shot_ram;                  /* bit0=RAM dst, bit1=2x2 half-res */
     uint32_t shot_buf_va;
     uint32_t shot_buf_cap;
     uint32_t shot_w;

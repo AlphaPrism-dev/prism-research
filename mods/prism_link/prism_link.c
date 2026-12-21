@@ -885,6 +885,7 @@ static void evt_flush(PrismLinkState *st) {
     uint32_t start = st->evt_head - n;
     int fd = ml_open(PL_EVENTS_TMP, PL_O_WR_CREAT_TRUNC);
     if (fd < 0) { pl_write_result(st, st->ack_seq, PL_RC_ERR_IO, "events_open"); return; }
+    int write_ok = 1;
     for (uint32_t i = 0; i < n; i++) {
         PlEvent *e = &st->evt_ring[(start + i) & (PL_EVT_RING_CAP - 1u)];
         char ln[80];
@@ -893,9 +894,17 @@ static void evt_flush(PrismLinkState *st) {
         pb_str(&b, e->kind == 3u ? "UXC" : (e->kind == 2u ? "TCH" : "KEY")); pb_str(&b, " 0x");
         pb_hex(&b, e->a, 1); pb_str(&b, " 0x");
         pb_hex(&b, e->b, 1); pb_ch(&b, '\n');
-        ml_write(fd, b.buf, b.len);
+        if (ml_write(fd, b.buf, b.len) != (int)b.len) {
+            write_ok = 0;
+            break;
+        }
     }
     ml_close(fd);
+    if (!write_ok) {
+        ml_unlink(PL_EVENTS_TMP);
+        pl_write_result(st, st->ack_seq, PL_RC_ERR_IO, "events_write");
+        return;
+    }
     pl_rename(PL_EVENTS_TMP, PL_EVENTS_PATH);
     pl_write_result(st, st->ack_seq, PL_RC_OK, "events_flushed");
 }
@@ -1062,14 +1071,16 @@ static int is_self_mod(const MlUiModInfo *info) {
     return pl_eq(info->name, "Prism Link (Dev)");
 }
 
-static void pl_write_mods_json(PrismLinkState *st, MlUiApi *ui) {
-    int fd = ml_open(PL_STATUS_TMP, PL_O_WR_CREAT_TRUNC);
-    if (fd < 0) return;
+static int pl_write_mods_json(PrismLinkState *st, MlUiApi *ui) {
+    (void)st;
+    int fd = ml_open(PL_MODS_TMP, PL_O_WR_CREAT_TRUNC);
+    if (fd < 0) return 0;
+    int write_ok = 1;
     static const char hdr[] = "{\"mods\":[";
-    ml_write(fd, hdr, sizeof(hdr) - 1u);
+    if (ml_write(fd, hdr, sizeof(hdr) - 1u) != (int)(sizeof(hdr) - 1u)) write_ok = 0;
     MlUiModInfo info;
     int first = 1;
-    for (uint32_t i = 0; i < ui->mod_count; i++) {
+    for (uint32_t i = 0; write_ok && i < ui->mod_count; i++) {
         if (ui->get_mod(i, &info) != 0) continue;
         char row[256];
         PlBuf b = { row, sizeof(row), 0 };
@@ -1085,12 +1096,17 @@ static void pl_write_mods_json(PrismLinkState *st, MlUiApi *ui) {
             pb_u32(&b, info.sub_vals[s]);
         }
         pb_str(&b, "]}");
-        ml_write(fd, b.buf, b.len);
+        if (ml_write(fd, b.buf, b.len) != (int)b.len) write_ok = 0;
     }
     static const char ftr[] = "]}\n";
-    ml_write(fd, ftr, sizeof(ftr) - 1u);
+    if (write_ok && ml_write(fd, ftr, sizeof(ftr) - 1u) != (int)(sizeof(ftr) - 1u)) write_ok = 0;
     ml_close(fd);
-    pl_rename(PL_STATUS_TMP, "/tmp_bt/prism/mods.json");
+    if (!write_ok) {
+        ml_unlink(PL_MODS_TMP);
+        return 0;
+    }
+    pl_rename(PL_MODS_TMP, PL_MODS_PATH);
+    return 1;
 }
 
 static void pl_queue_ui(PrismLinkState *st, uint32_t kind, uint32_t a, uint32_t b, uint32_t c, const char *arg) {
@@ -1139,8 +1155,9 @@ static void pl_drain_ui_queue(PrismLinkState *st) {
         MlUiModInfo info;
         switch (q->kind) {
         case PL_UI_MODS:
-            if (ui) { pl_write_mods_json(st, ui); pl_write_result(st, q->seq, PL_RC_OK, "mods"); }
-            else pl_write_result(st, q->seq, PL_RC_ERR_UNSUP, "no_ui_api");
+            if (!ui) pl_write_result(st, q->seq, PL_RC_ERR_UNSUP, "no_ui_api");
+            else if (pl_write_mods_json(st, ui)) pl_write_result(st, q->seq, PL_RC_OK, "mods");
+            else pl_write_result(st, q->seq, PL_RC_ERR_IO, "mods_write");
             break;
         case PL_UI_MOD_ON:
         case PL_UI_MOD_OFF:
@@ -1350,7 +1367,7 @@ static void cmd_dump(PrismLinkState *st) {
     pl_write_result(st, st->ack_seq, PL_RC_OK, dst);
 }
 
-static void cmd_shot(PrismLinkState *st, int ram) {
+static void cmd_shot(PrismLinkState *st, int ram, int half) {
     if (__atomic_load_n(&st->shot_state, __ATOMIC_ACQUIRE) != 0u) {
         pl_write_result(st, st->ack_seq, PL_RC_ERR_BUSY, "shot_busy");
         return;
@@ -1376,7 +1393,7 @@ static void cmd_shot(PrismLinkState *st, int ram) {
         if (!st->shot_buf_va) { pl_write_result(st, st->ack_seq, PL_RC_ERR_IO, "shot_mmap"); return; }
         st->shot_buf_cap = PL_SHOT_MAX_BYTES;
     }
-    st->shot_ram = ram ? 1u : 0u;
+    st->shot_ram = (ram ? 1u : 0u) | (half ? 2u : 0u);
     st->shot_w = st->osd_w;
     st->shot_h = st->osd_h;
     st->shot_stride = st->osd_stride;
@@ -1384,12 +1401,15 @@ static void cmd_shot(PrismLinkState *st, int ram) {
     __asm__ volatile("dmb ish" ::: "memory");
     __atomic_store_n(&st->shot_state, 1u, __ATOMIC_RELEASE);
     pl_sync_bus_subs(st);
-    pl_write_result(st, st->ack_seq, PL_RC_OK, ram ? "shot_armed_ram" : "shot_armed_sd");
+    pl_write_result(st, st->ack_seq, PL_RC_OK,
+                    ram ? (half ? "shot_armed_ram_half" : "shot_armed_ram")
+                        : (half ? "shot_armed_sd_half" : "shot_armed_sd"));
 }
 
 static void flush_shot_ppm(PrismLinkState *st) {
     char tmp[128], dst[128];
-    if (st->shot_ram) {
+    uint32_t step = (st->shot_ram & 2u) ? 2u : 1u;
+    if (st->shot_ram & 1u) {
         pl_copy_str(tmp, sizeof(tmp), PL_SHOT_RAM_TMP);
         pl_copy_str(dst, sizeof(dst), PL_SHOT_RAM_PATH);
     } else {
@@ -1418,19 +1438,21 @@ static void flush_shot_ppm(PrismLinkState *st) {
         return;
     }
     int write_ok = 1;
+    uint32_t out_w = (step == 2u) ? (st->shot_w >> 1) : st->shot_w;
+    uint32_t out_h = (step == 2u) ? (st->shot_h >> 1) : st->shot_h;
     char hdr[48];
     PlBuf hb = { hdr, sizeof(hdr), 0 };
-    pb_str(&hb, "P6\n"); pb_u32(&hb, st->shot_w); pb_ch(&hb, ' '); pb_u32(&hb, st->shot_h); pb_str(&hb, "\n255\n");
+    pb_str(&hb, "P6\n"); pb_u32(&hb, out_w); pb_ch(&hb, ' '); pb_u32(&hb, out_h); pb_str(&hb, "\n255\n");
     if (ml_write(fd, hb.buf, hb.len) != (int)hb.len) write_ok = 0;
-    for (uint32_t y = 0; write_ok && y < st->shot_h; y++) {
-        const uint16_t *row = (const uint16_t *)(st->shot_buf_va + y * st->shot_stride);
-        uint32_t x = 0;
-        while (x < st->shot_w) {
+    for (uint32_t oy = 0; write_ok && oy < out_h; oy++) {
+        const uint16_t *row = (const uint16_t *)(st->shot_buf_va + (oy * step) * st->shot_stride);
+        uint32_t ox = 0;
+        while (ox < out_w) {
             uint8_t rgb[960];
-            uint32_t chunk = st->shot_w - x;
+            uint32_t chunk = out_w - ox;
             if (chunk > 320u) chunk = 320u;
             for (uint32_t i = 0; i < chunk; i++) {
-                uint16_t px = row[x + i];
+                uint16_t px = row[(ox + i) * step];
                 /* RGBA4444: (R<<12)|(G<<8)|(B<<4)|A -> 8-bit RGB */
                 uint32_t r = (px >> 12) & 0xfu;
                 uint32_t g = (px >> 8) & 0xfu;
@@ -1443,7 +1465,7 @@ static void flush_shot_ppm(PrismLinkState *st) {
                 write_ok = 0;
                 break;
             }
-            x += chunk;
+            ox += chunk;
         }
     }
     if (write_ok) pl_fsync(fd);
@@ -1621,8 +1643,12 @@ static void exec_line(PrismLinkState *st, const char *raw) {
     } else if (pl_eq(tok, "dump")) {
         cmd_dump(st);
     } else if (pl_eq(tok, "shot")) {
-        char a[16]; next_tok(p, a, sizeof(a));
-        cmd_shot(st, pl_eq(a, "ram"));
+        char a[16], b[16];
+        p = next_tok(p, a, sizeof(a));
+        next_tok(p, b, sizeof(b));
+        int ram = pl_eq(a, "ram") || pl_eq(a, "half") || pl_eq(b, "ram");
+        int half = pl_eq(a, "half") || pl_eq(b, "half");
+        cmd_shot(st, ram, half);
         pl_write_status(st);
     } else if (pl_eq(tok, "gfx-off")) {
         char a[24]; next_tok(p, a, sizeof(a));
@@ -1770,7 +1796,7 @@ static void exec_ptp_cmd16(PrismLinkState *st, uint16_t cmd16) {
     case PL_OP_HUD:          if (arg <= 2u) { st->hud_mode = arg; pl_sync_bus_subs(st); pl_write_status(st); } break;
     case PL_OP_EVENTS_MODE:  if (arg <= 7u) { st->evt_mode = arg; pl_sync_bus_subs(st); pl_write_status(st); } break;
     case PL_OP_EVENTS_FLUSH: evt_flush(st); break;
-    case PL_OP_SHOT:         cmd_shot(st, arg != 0u); pl_write_status(st); break;
+    case PL_OP_SHOT:         cmd_shot(st, arg != 0u, arg == 2u); pl_write_status(st); break;
     case PL_OP_MODS:
         if (arg == 0u) pl_queue_ui(st, PL_UI_MODS, 0, 0, 0, "");
         else if ((arg & 0xC0u) == 0x40u) pl_queue_ui(st, PL_UI_MOD_ON, arg & 0x3Fu, 0, 0, "");

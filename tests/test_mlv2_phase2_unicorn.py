@@ -203,6 +203,16 @@ class TestMlv2Phase2Unicorn(unittest.TestCase):
         self.assertNotEqual(new_bus, old_bus)
         self.assertEqual(h.u32(new_bus + 4), 2)
 
+        # If a v1 hook left non-stock bytes at ev_hook.target, v2 clears MLV2_BUS_CAP_EV
+        # instead of advertising a capability whose bus_hook_acquire() would fail with -2.
+        h.m.mem_write(h.ev_va, b"\xdf\xf8\x04\xf0" + b"\x00\xbf" * 4)
+        h.m.mem_write(shim_ptr + 0x04, struct.pack("<I", 0))
+        h.m.mem_write(shim_ptr + 0x34, struct.pack("<2I", 0x31535542, old_bus))
+        h.open_menu()
+        new_bus2 = h.bus_api_addr()
+        caps = h.u32(new_bus2 + 8)
+        self.assertEqual(caps & 0x01, 0)  # MLV2_BUS_CAP_EV cleared on non-stock site
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

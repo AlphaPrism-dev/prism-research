@@ -61,6 +61,7 @@ PTP_OPS: dict[str, tuple[int, int]] = {
     "shot": (0x09, 0),
     "shot-sd": (0x09, 0),
     "shot-ram": (0x09, 1),
+    "shot-ram-half": (0x09, 2),
     "mods": (0x0A, 0),
     "usb-stock": (0x0B, 0),
     "usb-pcremote": (0x0B, 1),
@@ -184,6 +185,21 @@ def _unmount_sony_disks() -> None:
         print(f"unmountDisk {disk}: rc={u.returncode} {(u.stdout or u.stderr).strip()}", file=sys.stderr)
 
 
+def _close_senser_bounded(sess: Any, timeout_s: float = 2.0) -> bool:
+    """Close a SenserSession with a bounded wait so macOS libusb never hangs exit."""
+    sys.stdout.flush()
+    t = threading.Thread(target=sess.close, daemon=True)
+    t.start()
+    t.join(timeout=timeout_s)
+    if t.is_alive():
+        print(
+            f"Warning: Senser session close timed out after {timeout_s:.1f}s; exiting anyway.",
+            file=sys.stderr,
+        )
+        return False
+    return True
+
+
 def _open_senser(msc_pid: int | None):
     _unmount_sony_disks()
     from tools.native_camera.mlv2.flash_ram_fast import SenserSession
@@ -289,6 +305,7 @@ def main(argv: list[str] | None = None) -> int:
     p_ev.add_argument("action", choices=["off", "keys", "touch", "uxc", "all", "flush"])
     p_shot = sub.add_parser("shot")
     p_shot.add_argument("--ram", action="store_true")
+    p_shot.add_argument("--half", action="store_true", help="2x2 decimated 320x240 PPM (~225 KiB, fits in 1 MiB /tmp_bt)")
     p_shot.add_argument("--out", type=Path, default=None)
     p_gfx = sub.add_parser("gfx-off")
     p_gfx.add_argument("offset_hex")
@@ -312,7 +329,10 @@ def main(argv: list[str] | None = None) -> int:
         if key == "events":
             key = f"events-{args.action}"
         elif key == "shot":
-            key = "shot-ram" if args.ram else "shot-sd"
+            if args.half:
+                key = "shot-ram-half"
+            else:
+                key = "shot-ram" if args.ram else "shot-sd"
         if key not in PTP_OPS:
             print(f"Command {key!r} is file-only; omit --ptp to send via Senser.", file=sys.stderr)
             return 2
@@ -418,9 +438,12 @@ def main(argv: list[str] | None = None) -> int:
                     print(data.decode("utf-8", errors="replace"))
             return 0
         if args.command == "shot":
-            cmd_txt = "shot ram" if args.ram else "shot"
+            if args.half:
+                cmd_txt = "shot ram half"
+            else:
+                cmd_txt = "shot ram" if args.ram else "shot"
             print(_senser_cmd(sess, [cmd_txt], wait_s=1.2))
-            if args.ram:
+            if args.ram or args.half:
                 st, data = _senser_read_bytes(sess, PL_SHOT)
                 if st != 0:
                     print(f"shot read failed: 0x{st:08x}", file=sys.stderr)
@@ -471,10 +494,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"TEARDOWN_DONE sha256={digest} warm_reboot={rebooted} saved={out_path}")
             return 1 if rebooted else 0
     finally:
-        sys.stdout.flush()
-        t = threading.Thread(target=sess.close, daemon=True)
-        t.start()
-        t.join(timeout=2.0)
+        _close_senser_bounded(sess)
     return 0
 
 
