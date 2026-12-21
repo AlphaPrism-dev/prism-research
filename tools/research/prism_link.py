@@ -146,14 +146,52 @@ def format_diff(before: bytes, after: bytes, base_va: int) -> list[str]:
     return lines
 
 
+def senser_path(guest_path: str) -> str:
+    """Convert a guest `/tmp_bt/...` path to the Jiritsu `SET_FILE_PATH` traversal form."""
+    if guest_path.startswith("/tmp/jiritsu/"):
+        return guest_path
+    if guest_path.startswith("/tmp_bt/"):
+        return "/tmp/jiritsu/../.." + guest_path
+    raise ValueError(f"unsupported Senser guest path: {guest_path!r}")
+
+
+def _unmount_sony_disks() -> None:
+    if sys.platform != "darwin":
+        return
+    import re
+    import subprocess
+
+    res = subprocess.run(["diskutil", "list", "external"], capture_output=True, text=True, check=False)
+    if res.returncode != 0:
+        return
+    current_disk: str | None = None
+    disks: list[str] = []
+    for line in res.stdout.splitlines():
+        m = re.match(r"^(/dev/disk\d+)\s+\(external", line)
+        if m:
+            current_disk = m.group(1)
+            continue
+        if current_disk and ("Untitled" in line or "PMHOME" in line) and current_disk not in disks:
+            disks.append(current_disk)
+    for disk in disks:
+        u = subprocess.run(["diskutil", "unmountDisk", disk], capture_output=True, text=True, check=False)
+        print(f"unmountDisk {disk}: rc={u.returncode} {(u.stdout or u.stderr).strip()}", file=sys.stderr)
+
+
 def _open_senser(msc_pid: int | None):
+    _unmount_sony_disks()
     from tools.native_camera.mlv2.flash_ram_fast import SenserSession
 
     return SenserSession(msc_pid=msc_pid)
 
 
+def _senser_read_bytes(sess: Any, remote: str) -> tuple[int, bytes]:
+    st, data = sess.j_read(senser_path(remote))
+    return st, bytes(data)
+
+
 def _senser_read_text(sess: Any, remote: str) -> str:
-    st, data = sess.j_read(remote)
+    st, data = _senser_read_bytes(sess, remote)
     if st != 0:
         raise RuntimeError(f"j_read({remote}) status=0x{st:08x}")
     return data.decode("utf-8", errors="replace")
@@ -161,7 +199,7 @@ def _senser_read_text(sess: Any, remote: str) -> str:
 
 def _senser_cmd(sess: Any, lines: list[str], wait_s: float = 0.8) -> str:
     seq = int(time.time() * 1000) & 0x7FFFFFFF
-    sess.j_write(PL_CMD, frame_cmd(lines, seq=seq))
+    sess.j_write(senser_path(PL_CMD), frame_cmd(lines, seq=seq))
     time.sleep(wait_s)
     return _senser_read_text(sess, PL_RESULTS)
 
@@ -288,7 +326,7 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         if args.command == "mods":
             print(_senser_cmd(sess, ["mods"]))
-            st, data = sess.j_read(PL_MODS_JSON)
+            st, data = _senser_read_bytes(sess, PL_MODS_JSON)
             if st == 0:
                 print(data.decode("utf-8", errors="replace"))
             return 0
@@ -307,12 +345,12 @@ def main(argv: list[str] | None = None) -> int:
                 flags = struct.unpack_from("<I", raw, 8)[0] | 8
                 struct.pack_into("<I", raw, 8, flags)
             dst = f"/tmp_bt/mods/{args.mod_path.name}"
-            sess.j_write(dst, bytes(raw))
+            sess.j_write(senser_path(dst), bytes(raw))
             print(_senser_cmd(sess, [f"reload {args.mod_path.name}", "selftest"], wait_s=1.5))
             return 0
         if args.command == "peek":
             print(_senser_cmd(sess, [f"peek {args.va} {args.length}"]))
-            st, data = sess.j_read(PL_PEEK)
+            st, data = _senser_read_bytes(sess, PL_PEEK)
             if st != 0:
                 print(f"peek read failed: 0x{st:08x}", file=sys.stderr)
                 return 1
@@ -324,28 +362,28 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "diff":
             va = int(args.va, 0)
             _senser_cmd(sess, [f"peek {va:#x} {args.length}"])
-            _, before = sess.j_read(PL_PEEK)
+            _, before = _senser_read_bytes(sess, PL_PEEK)
             time.sleep(args.wait)
             _senser_cmd(sess, [f"peek {va:#x} {args.length}"])
-            _, after = sess.j_read(PL_PEEK)
+            _, after = _senser_read_bytes(sess, PL_PEEK)
             diffs = format_diff(before, after, va)
             print("\n".join(diffs) if diffs else "NO_CHANGES")
             return 0
         if args.command == "watch":
             va = int(args.va, 0)
             _senser_cmd(sess, [f"peek {va:#x} {args.length}"])
-            _, prev = sess.j_read(PL_PEEK)
+            _, prev = _senser_read_bytes(sess, PL_PEEK)
             for idx in range(args.count):
                 time.sleep(args.interval)
                 _senser_cmd(sess, [f"peek {va:#x} {args.length}"])
-                _, cur = sess.j_read(PL_PEEK)
+                _, cur = _senser_read_bytes(sess, PL_PEEK)
                 diffs = format_diff(prev, cur, va)
                 print(f"[{idx + 1}/{args.count}] " + ("; ".join(diffs) if diffs else "NO_CHANGES"))
                 prev = cur
             return 0
         if args.command == "read":
             print(_senser_cmd(sess, [f"read {args.path} {args.offset} {args.length}"]))
-            st, data = sess.j_read(PL_READ)
+            st, data = _senser_read_bytes(sess, PL_READ)
             if st != 0:
                 return 1
             sys.stdout.buffer.write(data)
@@ -362,7 +400,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "events":
             print(_senser_cmd(sess, [f"events {args.action}"]))
             if args.action == "flush":
-                st, data = sess.j_read(PL_EVENTS)
+                st, data = _senser_read_bytes(sess, PL_EVENTS)
                 if st == 0:
                     print(data.decode("utf-8", errors="replace"))
             return 0
@@ -385,7 +423,7 @@ def main(argv: list[str] | None = None) -> int:
             rebooted = int(post.get("pid", 0)) != int(pre.get("pid", 0)) or int(post.get("uptime_ms", 0)) < int(pre.get("uptime_ms", 0))
             for remote in (PL_CMD, PL_STATUS, PL_RESULTS, PL_SELFTEST, PL_EVENTS, PL_MAPS, PL_PEEK, PL_READ, PL_MODS_JSON, "/tmp_bt/mods/PrismLink.mod"):
                 try:
-                    sess.j_delete(remote)
+                    sess.j_delete(senser_path(remote))
                 except Exception:
                     pass
             receipt = {

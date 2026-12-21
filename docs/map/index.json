@@ -5903,7 +5903,8 @@
         "C9138",
         "C_MODS_A7C_AUTO_EVAL",
         "C2600001",
-        "C2600002"
+        "C2600002",
+        "C2600003"
       ],
       "inactive_claims": [
         "C18",
@@ -37755,6 +37756,15 @@
         "id": "C2600002",
         "file": "2600002-prism-link-dev-backplane.md",
         "status": "verified-offline"
+      }
+    ],
+    "E2600003": [
+      {
+        "area": "mods",
+        "kind": "claim",
+        "id": "C2600003",
+        "file": "2600003-prism-link-physical-a7c-203.md",
+        "status": "verified-physical"
       }
     ],
     "E2601": [
@@ -70249,6 +70259,9 @@
       "mods"
     ],
     "2600002-prism-link-dev-backplane.md": [
+      "mods"
+    ],
+    "2600003-prism-link-physical-a7c-203.md": [
       "mods"
     ],
     "2601-avcam-photometric-correction-selection-and-publication.md": [

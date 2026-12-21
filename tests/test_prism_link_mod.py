@@ -10,7 +10,7 @@ from pathlib import Path
 from project_paths import PROJECT_ROOT
 from src.a6400.mod_manager.smod import parse_smod
 from tools.research.pack_mod_v2 import FLAG_AUTO_ON, FLAG_BUS, FLAG_SUBMENU, FLAG_TARGETS
-from tools.research.prism_link import check_warm_reboot, encode_ptp_pair, format_diff, frame_cmd
+from tools.research.prism_link import check_warm_reboot, encode_ptp_pair, format_diff, frame_cmd, senser_path
 
 MOD_PATHS = (
     PROJECT_ROOT / "mods" / "prism_link" / "PrismLink.mod",
@@ -126,6 +126,12 @@ class TestPrismLinkHostCliHelpers(unittest.TestCase):
         b = struct.pack("<3I", 1, 0x1234, 3)
         diffs = format_diff(a, b, 0x40001000)
         self.assertEqual(diffs, ["+0x0004 (0x40001004): 0x00000002 -> 0x00001234"])
+
+    def test_senser_path(self) -> None:
+        self.assertEqual(senser_path("/tmp_bt/prism/status.json"), "/tmp/jiritsu/../../tmp_bt/prism/status.json")
+        self.assertEqual(senser_path("/tmp/jiritsu/../../tmp_bt/x"), "/tmp/jiritsu/../../tmp_bt/x")
+        with self.assertRaises(ValueError):
+            senser_path("/dev/mem")
 
 
 if __name__ == "__main__":
