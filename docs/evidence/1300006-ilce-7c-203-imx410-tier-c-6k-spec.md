@@ -78,8 +78,18 @@ Using the verified `av-cam.bin` load base **`0x635C6000`** (`0xfc0a1420` @ file 
   - Default `Tier A` build (`cfg[0]=0`): `PRE-PATCH: ok=172 bad=0`, `TIER A ON: ok=172 bad=0` (`mask=00000082`), `POST-OFF: ok=172 bad=0`.
   - Test-only `6K`-default copy (same ELF, `SMNU` default byte flipped `0→1`, FNV-1a `0xe54c4bf8 → 0x318b9447`): `PRE-PATCH: ok=172 bad=0`, **`TIER C ON: ok=172 bad=0`** (`OGV3_ON w=000000ac a=00000000 x=00000000 mask=00000083 dar4k=1 darhd=0 act=1`, screenshot `Open Gate (6K)` showing `Mod Status: ON`, `4K Gate: 6K Full (Exp)`, `3/2 DAR: Auto (3/2)`).
 
-## 7. Tier B (`1080p` Full-Height `3:2`) Static Findings (`ILCE-7C` FW 2.03)
+## 7. Tier B (`1080p` Full-Height `3:2`) Live `drive_key` Table & Architectural Verdict (`ILCE-7C` FW 2.03)
 
+- **`C_ImagerCtrl_IMX410` singleton & live `ImagerDrvParam_IMX410` dump (`-M sony-a7c` QEMU `ch51`):**
+  - GOT slot `PA 0x04652B48` → `p_ctrl = 0x6428f034` → `p_obj = 0x6428ec08` → `p_drv = 0x6428efcc` (`count = 47`, `p_keys = 0x63e91444`).
+  - Static tables verified in `av-cam.bin`: `t20` (`stride = 8`, `0x63e912cc`), `t28` (`stride = 0x24`, `0x63e931f0`), `t30` (`stride = 0x20`, `0x63e909c4`).
+- **Key `47`-mode `IMX410` `drive_key` classifications (`t28[3..5] = (H_bin, V_bin, H_skip)`):**
+  - `0x01`/`0x12`/`0x08` (`[0..2]`): `11`-bit `t20=(32,0,0,0)`, `(1,1,1)/(1,1,2)/(1,1,4)` (full `3:2` still / LiveView skip).
+  - `0x44`/`0x45` (`[16..17]`): **`12`-bit `(3,1,1)` `col[2]=356` (`fps=255/308`)** — **NOT** `ILCE-6400`'s `1996×1332` `3:2` `mode 10` (`0x44`).
+  - `0x05`/`0x07` (`[18..19]`): `12`-bit `(2,1,1)` `col[2]=356` (`fps=302`, `t20=(23,0,0,0)`) — stock **HD 25p/30p/60p (`0x05`) and HD 24p (`0x07`)**.
+  - `0x32`/`0x33` (`[21..22]`): `12`-bit `(3,1,1)` `col[2]=356` (`fps=320`) — APS-C/Super35 HD.
+  - `0x4c`/`0x4d` (`[24..25]`): `12`-bit `(2,1,1)` `t20=(1,0,1080,932)` — HD 120p/100p crop.
+  - `0x13`/`0x89`/`0x1f` (`[26..28]`): `11`-bit `(2,1,1)` `col[2]=288` (`fps=330/304/314`), **`t20=(1,0,0,324)` on `0x89`/`0x1f`** — 4K movie (`324` matches `Ifmt1`/`Ifmt2` `Y_START = 324 → 12` in Tier C!).
 - **`GetInfo_MainLsi` `drive_key` selectors pinned (`GetInfo_MainLsi.cpp` @ `0x63fa0cdf`):**
   - 24p HD: `0x6393f43e` (`moveq r0, #7`), `0x6393f472` (`movs r0, #7`) (plus optional `0x19` at `0x6393f43c`).
   - 25p/30p HD: `0x6393f54e` (`moveq r0, #5`), `0x6393f5b0` (`movs r0, #5`).
@@ -90,8 +100,8 @@ Using the verified `av-cam.bin` load base **`0x635C6000`** (`0xfc0a1420` @ file 
   - `[3] 0x63e7d06c`: `3156×3376` half-width dual-pipe (`FE_REC_0A`, 4K `6000×3376`).
   - `[4] 0x63e7daec`: `2000×1124` (`16:9` HD readout, `+0x20e = 4096`).
   - `[11] 0x63e8246c`: `3164×3376` half-width dual-pipe (`FE_REC_19`).
-  - **`[12] 0x63e82eec`**: `1500×2000` half-width dual-pipe (`3000×2000` `3:2` candidate, `+0x20e = 6899`).
-- **Per `C9106`/`C9107`, Tier B is NOT enabled as a blind fallback.** Remaining Tier B work: dynamically map which `drive_key` selects `[12] 0x63e82eec` and locate `ILCE-7C`'s `SyncRCCalc` no-crop bypass (equivalent to `ILCE-6400` `0x6392F93E`).
+  - `[12] 0x63e82eec`: `1500×2000` half-width dual-pipe (`3000×2000` `3:2` candidate, `+0x20e = 6899`).
+- **Architectural verdict (why Tier B is NOT a blind `0x05/0x07 → 0x44` swap):** `ILCE-7C` FW 2.03 has **no** drop-in `ILCE-6400`-style `0x44` `1996×1332` `3:2` HD mode (`0x44` on `IMX410` is a `(3,1,1)` mode). Per `C9106`/`C9107`, Tier B is honestly **not enabled** in `OpenGate.mod` until an HD `3:2` mode/timing path (modifying `0x05`/`0x07` or proving `0x01`/`0x12`/`0x08` capture timing) is verified with full-system capture.
 
 ## 8. Remaining Boundaries Before Physical 6K Test
 
