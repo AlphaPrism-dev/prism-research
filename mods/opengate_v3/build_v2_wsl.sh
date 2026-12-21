@@ -1,6 +1,6 @@
 #!/bin/bash
 # Build OpenGate v3 as a unified SMOD v2 + SMNU + RLC1 mod for Mod Loader v2.
-# Usage: build_v2_wsl.sh OUTPUT_DIR [--target ilce_6400|ilce_6400_8257]
+# Usage: build_v2_wsl.sh OUTPUT_DIR [--target ilce_6400|ilce_6400_8257|ilce_7c_203]
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 
@@ -27,17 +27,24 @@ done
 mkdir -p "$OUT"
 DIR=mods/opengate_v3
 EXTRA_CFLAGS=()
+RELOC_LAYOUT="tools/native_camera/mlv2/reference_layout_ilce6400.txt"
 if [ "$TARGET" = "ilce_6400_8257" ]; then
   EXTRA_CFLAGS+=(-DTARGET_ILCE6400_8257)
   HOOK_VA="0x0797afa4"
   MOD_NAME="Open Gate (8257)"
   GEN_HDR="$DIR/generated_tables_ilce_6400_8257.h"
+elif [ "$TARGET" = "ilce_7c_203" ]; then
+  EXTRA_CFLAGS+=(-DTARGET_ILCE7C_203)
+  HOOK_VA="0x079a12c4"
+  MOD_NAME="Open Gate"
+  GEN_HDR="$DIR/generated_tables_ilce_7c_203.h"
+  RELOC_LAYOUT="tools/native_camera/mlv2/reference_layout_ilce7c_203.txt"
 elif [ "$TARGET" = "ilce_6400" ]; then
   HOOK_VA="0x0796bb24"
   MOD_NAME="Open Gate"
   GEN_HDR="$DIR/generated_tables_ilce_6400.h"
 else
-  echo "unsupported target: $TARGET (expected ilce_6400 or ilce_6400_8257)" >&2
+  echo "unsupported target: $TARGET (expected ilce_6400, ilce_6400_8257, or ilce_7c_203)" >&2
   exit 2
 fi
 
@@ -92,7 +99,7 @@ python3 -m tools.research.pack_mod_v2 \
   --hook "${HOOK_VA}:2de9f04fb7b004af4ff00008:tkhd_ser_tramp" \
   --data-symbol OG_PATCHES \
   --no-reloc 0x0800f04f \
-  --reloc-layout tools/native_camera/mlv2/reference_layout_ilce6400.txt \
+  --reloc-layout "$RELOC_LAYOUT" \
   --out "$OUT/OpenGate.mod" | tee "$OUT/pack.json"
 
 python3 - "$OUT/pack.json" "$OUT/ogv3.sym" <<'PY'

@@ -28,7 +28,9 @@
  */
 #include <stdint.h>
 
-#ifdef TARGET_ILCE6400_8257
+#if defined(TARGET_ILCE7C_203)
+#include "generated_tables_ilce_7c_203.h"
+#elif defined(TARGET_ILCE6400_8257)
 #include "generated_tables_ilce_6400_8257.h"
 #else
 #include "generated_tables_ilce_6400.h"
@@ -291,13 +293,23 @@ static uint32_t compute_want_mask(volatile ogv3_state_t *st, uint32_t *dar_4k, u
     }
 
     if (c_hd == CFG_HD_M10) {
+#if OG_PATCH_COUNT_HD_M10_CORE > 0
         mask |= OG_HD_M10_MASK;
         if (c_tim == CFG_TIM_24P) {
             mask |= OG_GRP_HD_M10_24P_TIME;
         } else if (c_tim == CFG_TIM_25P) {
             mask |= OG_GRP_HD_M10_25P_TIME;
         }
+#else
+        (void)c_tim;
+#endif
     }
+
+#ifdef TARGET_ILCE7C_203
+    if (c_4k == CFG_4K_5K1) {
+        mask |= OG_GRP_LCD_DESQUEEZE;
+    }
+#endif
 
     /* OG_GRP_HD_SYNCRCCALC (0x0392F93E: 0xD01E -> 0xBF00) overwrites [r4+0xCC..0xD2]
      * with full 3912x2376 after SyncRCCalc computes the 3:2 crop, defeating 4K 5.1K OpenGate.
@@ -308,7 +320,11 @@ static uint32_t compute_want_mask(volatile ogv3_state_t *st, uint32_t *dar_4k, u
     }
 
     uint32_t gate_4k_on = (c_4k == CFG_4K_5K1) ? 1u : 0u;
+#if OG_PATCH_COUNT_HD_M10_CORE > 0
     uint32_t gate_hd_on = (c_hd == CFG_HD_M10) ? 1u : 0u;
+#else
+    uint32_t gate_hd_on = 0u;
+#endif
 
     uint32_t dar_on = (c_out == CFG_DAR_ON) ? 1u : 0u;
 

@@ -311,6 +311,24 @@ TARGET_PINS: Dict[str, TargetPin] = {
             / "libmpr.so"
         ),
     ),
+    "ilce_7c_203": TargetPin(
+        name="ilce_7c_203",
+        description="ILCE-7C FW 2.03 (8.2.7.6, IMX410) Tier A 5.1K 3:2 + LCD/EVF desqueeze",
+        avcam_build_id="0c77df57",
+        avcam_sha256="0c77df5708ce672306a431ec26f4bce41765598b487402fe32eb887f3169c3b9",
+        avcam_size=17_398_676,
+        oril_pa=AVCAM_PHYS_BASE,
+        oril_data_va=0x64588400,
+        oril_data_sz=0x000CA5C4,
+        libmpr_sha256="1ea528de5f459ea96a29b76bdb0fb5e3154d92fcad9f703b8d64510e6205b3b2",
+        libmpr_ref_base=LIBMPR_REF_BASE,
+        libmpr_tkhd_hook_off=0x0085D2C4,
+        libmpr_tkhd_hook_va=LIBMPR_REF_BASE + 0x0085D2C4,
+        libmpr_tkhd_ret_va=LIBMPR_REF_BASE + 0x0085D2C4 + 12 + 1,
+        libmpr_tkhd_prologue=LIBMPR_TKHD_PROLOGUE_HEX,
+        avcam_rel_path=Path("artifacts") / "ilce7c-203" / "av-cam.bin",
+        libmpr_rel_path=Path("artifacts") / "ilce7c-203" / "libmpr.so",
+    ),
 }
 
 
@@ -1504,6 +1522,45 @@ def _patch_a_group_mask(site: PatchSite) -> int:
     raise ValueError(f"Unmapped Patch A site group: {site.group!r}")
 
 
+def _build_ilce7c_203_tier_a_entries() -> List[UnifiedPatchEntry]:
+    """Return the verified Tier A OpenGate v3 entries for ILCE-7C FW 2.03 (0c77df57).
+
+    Zero FE/sensor/VTOTAL bytes modified:
+      - SyncRCCalc tbb[0] (16:9 -> 3:2) at PA 0x03964C8E (U16 0x1B14 -> 0x1B0E)
+      - VphCalcPanelAutoAspectBars LCD 16:9 -> 3:2 at PA 0x03DDEB38 (U16 0xD007 -> 0xD005)
+      - VphCalcPanelAutoAspectBars EVF 16:9 -> 3:2 at PA 0x03DDEB52 (U16 0xD003 -> 0xD005)
+    """
+    return [
+        UnifiedPatchEntry(
+            pa=0x03964C8E,
+            stock=0x1B14,
+            patched=0x1B0E,
+            width=2,
+            optional=0,
+            group_mask=OG_GRP_4K_5K1,
+            note="SyncRCCalc tbb[0] 16:9->3:2 redirect (ILCE-7C 2.03, 0 FE bytes)",
+        ),
+        UnifiedPatchEntry(
+            pa=0x03DDEB38,
+            stock=0xD007,
+            patched=0xD005,
+            width=2,
+            optional=0,
+            group_mask=OG_GRP_LCD_DESQUEEZE,
+            note="VphCalcPanelAutoAspectBars LCD 16:9->3:2 (ILCE-7C 2.03)",
+        ),
+        UnifiedPatchEntry(
+            pa=0x03DDEB52,
+            stock=0xD003,
+            patched=0xD005,
+            width=2,
+            optional=0,
+            group_mask=OG_GRP_LCD_DESQUEEZE,
+            note="VphCalcPanelAutoAspectBars EVF 16:9->3:2 (ILCE-7C 2.03)",
+        ),
+    ]
+
+
 def build_unified_entries(
     target: str,
     *,
@@ -1517,6 +1574,18 @@ def build_unified_entries(
 ) -> Tuple[UnifiedPatchEntry, ...]:
     """Build and fail-closed verify the unified OpenGate v3 scalar patch table for ``target``."""
     get_target_pin(target)
+
+    if target == "ilce_7c_203":
+        if target_image is None:
+            target_image = (PROJECT_ROOT / TARGET_PINS["ilce_7c_203"].avcam_rel_path).read_bytes()
+        verify_oril_for_target(target_image, "ilce_7c_203")
+        final_entries = _merge_and_validate_entries(_build_ilce7c_203_tier_a_entries())
+        verify_unified_entries_against_image(final_entries, target_image, "ilce_7c_203")
+        if verify_libmpr:
+            if libmpr_bytes is None:
+                libmpr_bytes = (PROJECT_ROOT / TARGET_PINS["ilce_7c_203"].libmpr_rel_path).read_bytes()
+            verify_libmpr_for_target(libmpr_bytes, "ilce_7c_203")
+        return final_entries
 
     if dd8f_image is None:
         dd8f_image = resolve_target_avcam_path("ilce_6400").read_bytes()

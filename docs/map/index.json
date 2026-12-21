@@ -617,7 +617,8 @@
       "active_claims": [
         "AVC06",
         "AVC07",
-        "AVC08"
+        "AVC08",
+        "C1300005"
       ],
       "inactive_claims": []
     },
@@ -683,6 +684,21 @@
       "anchor": "avcam.md#avcam-a7m3-s1c-s2a",
       "active_claims": [
         "AVC07"
+      ],
+      "inactive_claims": []
+    },
+    "avcam.a7c_203": {
+      "area": "avcam",
+      "name": "ILCE-7C FW 2.03 av-cam.bin",
+      "kind": "source",
+      "address": null,
+      "aliases": [
+        "0c77df57",
+        "0c77df5708ce672306a431ec26f4bce41765598b487402fe32eb887f3169c3b9"
+      ],
+      "anchor": "avcam.md#avcam-a7c-203",
+      "active_claims": [
+        "C1300005"
       ],
       "inactive_claims": []
     },
@@ -25429,6 +25445,15 @@
         "kind": "frontier",
         "id": "F02",
         "file": "1300004-avcam-concolic-v16-s9r-upgrades.md"
+      }
+    ],
+    "E1300005": [
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300005",
+        "file": "1300005-ilce-7c-203-opengate-tier-a-and-imx410-vtotal.md",
+        "status": "verified-offline"
       }
     ],
     "E1600001": [
@@ -67103,6 +67128,9 @@
       "avcam"
     ],
     "1300004-avcam-concolic-v16-s9r-upgrades.md": [
+      "avcam"
+    ],
+    "1300005-ilce-7c-203-opengate-tier-a-and-imx410-vtotal.md": [
       "avcam"
     ],
     "1600001-dmm-f03-rule0-headroom-and-dynamic-pool-resizing.md": [
