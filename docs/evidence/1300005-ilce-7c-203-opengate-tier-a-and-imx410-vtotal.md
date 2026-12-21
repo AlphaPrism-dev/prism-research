@@ -94,4 +94,5 @@ Static scan of `0x63e85000..0x63e87000` (`(reg, val)` `U32` pairs) pinned all `3
       - `OGV3_ON w=00000004 a=00000000 x=00000000 mask=00000082 dar4k=1 darhd=0 act=1`
       - `HOOK k act=1 w=0f000000 h_in=08700000 h_out=0a000000 r=00000000` (×3, **`C0007.MP4`**, `71,309,618 B`, SHA-256 `00f7b77441acff0b8c979cc7ddc3c2fc60b250c35bdc2ea8f366492e57fabd46`, coded `avc1 = 3840×2160`, **`tkhd = [(3840, 2560), (0, 0), (0, 0)]` (`DAR = 1.5000 = exact 3:2`)**, `stts = 228` frames)
       - `OGV3_OFF w=00000004 a=00000000 x=00000000 mask=00000000 dar4k=0 darhd=0 act=0`
-  - **Still pending:** visual playback inspection of `C0007.MP4` (panning smoothness / center seam / rear 3:2 LCD framing), and Tier C (`6000×4000`, `E1300006`).
+  - **Playback confirmed (2026-12-21, owner):** `C0007.MP4` plays back cleanly with no visual issues reported.
+  - **Still pending:** Tier C (`6000×4000`, `E1300006`).
