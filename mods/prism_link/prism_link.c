@@ -1417,11 +1417,12 @@ static void flush_shot_ppm(PrismLinkState *st) {
         pl_write_result(st, st->ack_seq, PL_RC_ERR_IO, "shot_open");
         return;
     }
+    int write_ok = 1;
     char hdr[48];
     PlBuf hb = { hdr, sizeof(hdr), 0 };
     pb_str(&hb, "P6\n"); pb_u32(&hb, st->shot_w); pb_ch(&hb, ' '); pb_u32(&hb, st->shot_h); pb_str(&hb, "\n255\n");
-    ml_write(fd, hb.buf, hb.len);
-    for (uint32_t y = 0; y < st->shot_h; y++) {
+    if (ml_write(fd, hb.buf, hb.len) != (int)hb.len) write_ok = 0;
+    for (uint32_t y = 0; write_ok && y < st->shot_h; y++) {
         const uint16_t *row = (const uint16_t *)(st->shot_buf_va + y * st->shot_stride);
         uint32_t x = 0;
         while (x < st->shot_w) {
@@ -1438,12 +1439,23 @@ static void flush_shot_ppm(PrismLinkState *st) {
                 rgb[i * 3u + 1u] = (uint8_t)(g | (g << 4));
                 rgb[i * 3u + 2u] = (uint8_t)(b | (b << 4));
             }
-            ml_write(fd, rgb, chunk * 3u);
+            if (ml_write(fd, rgb, chunk * 3u) != (int)(chunk * 3u)) {
+                write_ok = 0;
+                break;
+            }
             x += chunk;
         }
     }
-    pl_fsync(fd);
+    if (write_ok) pl_fsync(fd);
     ml_close(fd);
+    if (!write_ok) {
+        ml_unlink(tmp);
+        __atomic_store_n(&st->shot_state, 0u, __ATOMIC_RELEASE);
+        pl_sync_bus_subs(st);
+        st->ui_need_status = 1u;
+        pl_write_result(st, st->ack_seq, PL_RC_ERR_IO, "shot_write");
+        return;
+    }
     pl_rename(tmp, dst);
     st->shot_count++;
     __atomic_store_n(&st->shot_state, 0u, __ATOMIC_RELEASE);

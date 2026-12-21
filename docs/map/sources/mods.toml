@@ -37,6 +37,7 @@ records = [
   "E2600002",
   "E2600003",
   "E2600004",
+  "E2600005",
   "E0575-E0577",
   "E0592",
   "E9101-E9104",
@@ -941,3 +942,10 @@ entities = ["mod.loader-v2"]
 status = "verified-offline"
 text = "PrismLink.mod Phase 2 (29,900 B, code 27,868 B, sha256 c3f3b4c6..., PL_ABI_VER=2, PL_ENABLE_ML_CTRL=1, 7 TGT1 entries adding ILCE-7M3 4.04 pl_a7m3_c2k aux=0xfa0072f6 and ZV-E10 2.03 MrpwDeviceManager aux=0xfa006288; ZV-E10 2.02 omitted until unpacked) paired with BUS1 v2 core.bin (ui_drain_register/unregister, lazy libra::getArchive events uxc hook, opt-in /tmp_bt/mlv2/freeze-hooks clone+ptrace applier) adds startup-race-free pl_on(), RAM-only Bkup_Read/Bkup_Write GOT usb override, gated pl_vfork_exec debugger (A6400_EPHEMERAL_RAM=1), zero-open /proc/self/maps /dev/stream OSD discovery (osd_src=2; opt-in gfx-off after 0x013f0118 read 0xffffffff and full .bss scans returned 0 hits on sony-a6400 and sony-a7c QEMU), and async PPM P6 shot capture. Verified in Unicorn (6/6, mod/CLI 7/7, mlv2_phase2 3/3, hooks_revert 2/2, pack_mod_v2 8/8), sony-a7c QEMU (78 s: ui_drain_mods, UXC evt_count=256, usb 1->2->0 and prior usb_hits=154, dbg_unqualified->dbg_no_bin, osd_src=2 hud_draws=118, shot.ppm 921,615 B), and sony-a6400 8.2.5.7 QEMU (130.3 s: ui_drain_mods, UXC evt_count=176, usb 1->2->0, dbg_no_bin, osd_src=2 hud_draws=120, shot.ppm 921,615 B). Active front-buffer HUD compositing remains a follow-up; physical ILCE-6400 remains QEMU-only; prism-mods port awaits AlphaPrism-dev/prism-loader#8."
 evidence = ["E2600004"]
+
+[[claim]]
+id = "C2600005"
+entities = ["mod.loader-v2"]
+status = "verified-physical"
+text = "On physical ILCE-7C FW 2.03 hardware (volatile /tmp_bt only, zero NAND/SD writes), PrismLink.mod Phase 2 (PL_ABI_VER=2, PL_ENABLE_ML_CTRL=1) + BUS1 v2 core.bin (32,724 B, sha256 117470e9...) passed 18/18 Senser checks (ver=2, ml_ctrl_en=True, SUMMARY 6/6, @end framing, /dev/mem and /sys ERR_RANGE, peek libtestcmd.so=7f454c46, 10 /dev/stream VMAs osd_src=2 640x480, debugger ERR_UNSUPPORTED dbg_unqualified, usb GOT 1->2->0), events uxc (evt_count=256, last_uxc='lang_cmn.uxc'), /dev/stream OSD pixel capture (37,762 non-zero bytes across 399 rows, truncated at 888,832 B / 0xd9000 by 1 MiB /tmp_bt), and BUS1 v2 ui_drain mods.json, with constant pid=162, threads=196, ppf_frames=2093, and monotonic uptime_ms 322280->389030->986090->1122300. Fixed three defects surfaced on hardware: core.c bus_init() v1->v2 state reuse crash on MENU (regression test 4/4 OK), prism_link.c flush_shot_ppm() missing ml_write() check & tmp unlink on ENOSPC (rebuilt PrismLink.mod 29,968 B sha256 ea782fb6..., 7/7 OK), and tools/research/prism_link.py macOS libusb sess.close() hang (2 s daemon-thread bound). hud_draws=0 while live_view=0; full-res uncompressed shot ram exceeds 1 MiB /tmp_bt; ILCE-6400 remains QEMU-only."
+evidence = ["E2600005"]

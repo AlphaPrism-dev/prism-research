@@ -5905,7 +5905,8 @@
         "C2600001",
         "C2600002",
         "C2600003",
-        "C2600004"
+        "C2600004",
+        "C2600005"
       ],
       "inactive_claims": [
         "C18",
@@ -37775,6 +37776,15 @@
         "id": "C2600004",
         "file": "2600004-prism-link-phase2-busv2-and-targets.md",
         "status": "verified-offline"
+      }
+    ],
+    "E2600005": [
+      {
+        "area": "mods",
+        "kind": "claim",
+        "id": "C2600005",
+        "file": "2600005-prism-link-phase2-physical-a7c-203.md",
+        "status": "verified-physical"
       }
     ],
     "E2601": [
@@ -70275,6 +70285,9 @@
       "mods"
     ],
     "2600004-prism-link-phase2-busv2-and-targets.md": [
+      "mods"
+    ],
+    "2600005-prism-link-phase2-physical-a7c-203.md": [
       "mods"
     ],
     "2601-avcam-photometric-correction-selection-and-publication.md": [

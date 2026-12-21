@@ -3047,7 +3047,10 @@ static void bus_init(ShimState *s, Ctx *c) {
                             ((uint32_t)(uint8_t)bus_cap_marker[2] << 16) |
                             ((uint32_t)(uint8_t)bus_cap_marker[3] << 24);
     MlBusState *b = (s->bus_api_magic == MLV2_BUS_API_MAGIC) ? (MlBusState *)s->bus_api : 0;
-    if (!b) {
+    /* MlBusApi grew (+8 B) and MlBusState added fields in BUS1 v2: never reuse a v1
+     * MlBusState in place, because shifted offsets turn old bytes into garbage pointers
+     * inside ui_drain_subs[] / uxc_hook. Keep the old page mapped and allocate a clean v2 page. */
+    if (!b || b->pub.version != MLV2_BUS_API_VER) {
         b = (MlBusState *)ml_mmap_rwx(4096u);
         if (!b) return;
         ml_memset(b, 0, sizeof(*b));

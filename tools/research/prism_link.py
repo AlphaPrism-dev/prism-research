@@ -16,6 +16,7 @@ import hashlib
 import json
 import struct
 import sys
+import threading
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -470,7 +471,10 @@ def main(argv: list[str] | None = None) -> int:
             print(f"TEARDOWN_DONE sha256={digest} warm_reboot={rebooted} saved={out_path}")
             return 1 if rebooted else 0
     finally:
-        sess.close()
+        sys.stdout.flush()
+        t = threading.Thread(target=sess.close, daemon=True)
+        t.start()
+        t.join(timeout=2.0)
     return 0
 
 

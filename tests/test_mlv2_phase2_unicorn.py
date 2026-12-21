@@ -185,6 +185,24 @@ class TestMlv2Phase2Unicorn(unittest.TestCase):
         h.press_item(0)
         self.assertEqual(seen_clone, [17])  # SIGCHLD
 
+    def test_bus_v1_to_v2_live_upgrade_does_not_reuse_shifted_state(self) -> None:
+        h = BusHarness(self._builds["a7c_203"], "a7c_203")
+        # Seed a fake BUS1 v1 page filled with non-zero garbage bytes (0x41) to catch
+        # any in-place reuse that would turn shifted bytes into garbage ui_drain callbacks.
+        old_bus = 0x38300000
+        h.m.mem_map(old_bus, 0x1000)
+        h.m.mem_write(old_bus, b"\x41" * 0x1000)
+        h.m.mem_write(old_bus, struct.pack("<3I", 0x31535542, 1, 0x3F))  # magic="BUS1", ver=1
+        h.open_menu()
+        shim_ptr = h.shim_state_addr()
+        h.m.mem_write(shim_ptr + 0x04, struct.pack("<I", 0))  # core_fnv = 0 -> force reload
+        h.m.mem_write(shim_ptr + 0x34, struct.pack("<2I", 0x31535542, old_bus))  # bus_api_magic, bus_api
+        # Reloading core.bin + running core_before_set_root() MUST NOT jump into 0x41414141!
+        h.open_menu()
+        new_bus = h.bus_api_addr()
+        self.assertNotEqual(new_bus, old_bus)
+        self.assertEqual(h.u32(new_bus + 4), 2)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
