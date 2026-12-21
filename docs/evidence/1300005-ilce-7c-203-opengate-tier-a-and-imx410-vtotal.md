@@ -47,7 +47,22 @@ Cross-comparing `ILCE-7M3` FW 4.04 (`e1b0f84e...`) and `ILCE-7C` FW 2.03 (`0c77d
 | `FE_REC_19` (bank B, `+0x5400`) | `0x63e12b98` | **`0x63e8246c`** (`PA 0x03e8246c`) | `1,280 / 1,280 B` (`100.0%`) identical |
 | `6000×4000` sensor descriptor (`0x600 B`, `+0xFC0` bank stride) | `0x63e0b828` / `0x63e0c7e8` | **`0x63e7b0fc`** / **`0x63e7c0bc`** | `1,536 / 1,536 B` (`100.0%`) identical (`6000, 4000, 6024, 4024, 0, 0, 6024, 4024, 12, 12`) |
 | `3376..3388` table | `0x646ee13c` | **`0x645e21c0`** | `(3376, 0, 3380, 0, 3384, 0, 3388, 0)` |
-| `IMX410` window/reglist anchor | `0x646f13ca` | **`0x645e5536`** (`PA 0x045e5536`) | Exact 6-byte prefix match `7599d773d100` |
+| `IMX410` window/reglist anchor | `0x646f13ca` | **`0x645e5536`** (`PA 0x045e5536`) | Exact 6-byte prefix match `7599d773d100`, `0x18`-byte row stride (5 columns vs 6 on 7M3) |
+
+### 2.2 `IMX410` `Ifmt0` / `Ifmt1` DFE Line-Ceiling Register Pairs (`ILCE-7C` 2.03)
+
+Static scan of `0x63e85000..0x63e87000` (`(reg, val)` `U32` pairs) pinned all `3391` (`0x0d3f` = `3392 - 1` active lines) and `3441` (`0x0d71` = `3442 - 1` total lines) `Ifmt0`/`Ifmt1` DFE ceiling writes:
+
+| VA | Register | Stock Value | Decoded Fields |
+| :--- | :--- | :--- | :--- |
+| `0x63e86328` | `0xfc0a1420` | `0x035a0d71` | `hi=858, lo=3441` |
+| `0x63e86340` | `0xfc0a1434` | `0x02fb0d71` | `hi=763, lo=3441` |
+| `0x63e86350` | `0xfc0a143c` | `0x02c60d6c` | `hi=710, lo=3436` |
+| `0x63e86380` | `0xfc0a1454` | `0x02fb0d61` | `hi=763, lo=3425` |
+| `0x63e863d0` / `0x63e86418` | `0xfc0a1d20` / `0xfc0a1d50` | `0x0d710000` | `hi=3441` |
+| `0x63e86400` / `0x63e86448` | `0xfc0a1d44` / `0xfc0a1d74` | `0x0d3f0000` | `hi=3391` |
+| `0x63e86488` / `0x63e864c0` | `0xfc0a1e74` / `0xfc0a1e90` | `0x0d710000` | `hi=3441` |
+| `0x63e864b0` / `0x63e86538` | `0xfc0a1e88` / `0xfc0a1ecc` | `0x02fb0d3f` | `hi=763, lo=3391` |
 
 ## 3. Dependent Implementation & Open Boundaries
 
@@ -63,5 +78,8 @@ Cross-comparing `ILCE-7M3` FW 4.04 (`e1b0f84e...`) and `ILCE-7C` FW 2.03 (`0c77d
     - `ogv3_on`: `rc = 0`, `active = 1`, `applied_mask = 0x82` (`OG_GRP_4K_5K1 | OG_GRP_LCD_DESQUEEZE`), `dar_4k_active = 1`, `dar_hd_active = 0`.
     - Real `libmpr.so` `tkhd` serializer hook: `4K (3840×2160) → emitted (3840, 2560), restored (3840, 2160)`; `HD (1920×1080) → (1920, 1080)` untouched; `0×0 → (0, 0)` untouched.
     - `ogv3_cfg(DAR=OFF)` → `dar_4k_active = 0`; `ogv3_cfg(4K=OFF)` → `applied_mask = 0`; `ogv3_off` → `active = 0, applied_mask = 0`.
-  - Full-system `-M sony-a7c` QEMU `C0001.MP4` `DAR 3:2` verification and physical `ILCE-7C` silicon test remain pending.
-  - Tier C (`6000×4000` full-height 6K Open Gate) still requires decoding the `IMX410` `reglist` Y-window rows (`0x645e5536`), `RCV_DESC`, `SIZE_ROWS`, and `DFE`/`Ifmt`/`SGC` line ceilings, plus offline QEMU 4K 24p MMIO replay before any camera run.
+  - Full-system **`-M sony-a7c` QEMU `11.1.3` MLv2 `SMNU` E2E PASS (`1m23s`, exit `0`):**
+    - `MLV2_TARGET_A7C_203` installed cleanly (`MLV2_RESULT=0 changed=1`, `core_init 00000006`, `core_load 8f091d0f`, zero faults/crashes), Sony `Open Gate` `SMNU` submenu rendered live (`1/1` page, 4 option rows), and `/tmp_bt/mods/opengate_v3.log` recorded:
+      - `OGV3_ON w=00000003 a=00000000 x=00000000 mask=00000082 dar4k=1 darhd=0 act=1`
+      - `OGV3_OFF w=00000003 a=00000000 x=00000000 mask=00000000 dar4k=0 darhd=0 act=0`
+  - **Still pending:** closed `-M sony-a7c` QEMU `C0001.MP4` `DAR 3:2` clip recording (4K movie capture path), physical `ILCE-7C` silicon test, and Tier C (`6000×4000`) `IMX410` `reglist` Y-window edits + `Ifmt0`/`Ifmt1` ceiling lift + QEMU 4K 24p MMIO replay.
