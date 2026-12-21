@@ -226,8 +226,8 @@ evidence = ["E1300001"]
 [[claim]]
 id = "C1300005"
 entities = ["avcam.a7c_203", "avcam.a7m3_404"]
-status = "verified-offline"
-text = "ILCE-7C FW 2.03 av-cam.bin (0c77df57..., ORIL 0x64588400/0x000CA5C4) matches Tier A OpenGate v3 sites (SyncRCCalc tbb[0] PA 0x03964C8E U16 0x1B14->0x1B0E, VphCalcPanelAutoAspectBars pa=1 LCD 0x03DDEB38 D007->D005, pa=0 EVF 0x03DDEB52 D003->D005, pa=2 3:2 LCD 0x03DDEB6E D103->E003, libmpr.so tkhd +0x0085D2C4, read-only health PAs 0x0454822D/2F and 0x043FF0D8/0x043FEF94) and carries unique 24/24-byte equivalents of all ILCE-7M3 E0825 IMX410 Path A/B sites (VTOTAL generator FUN_63bbc330, movw #0x1296 at 0x63bbc774/7a4/81c, strh.w ip,[r8,#6] at 0x63bbc840, imgSGC 0x637a684c, ZpdPreSGC 0x637a9c9c, SetZpdPreOutParams 0x6379faf6)."
+status = "verified-physical"
+text = "ILCE-7C FW 2.03 Tier A OpenGate.mod (3,728 B, SHA-256 8bffd383..., 4 sites: SyncRCCalc tbb[0] PA 0x03964C8E U16 0x1B14->0x1B0E, VphCalcPanelAutoAspectBars pa=1 LCD 0x03DDEB38, pa=0 EVF 0x03DDEB52, pa=2 3:2 LCD 0x03DDEB6E; libmpr.so tkhd +0x0085D2C4) is verified on live physical ILCE-7C FW 2.03 silicon (RAM-only /tmp_bt): OGV3_ON w=4 x=0 mask=0x82 dar4k=1 darhd=0, HD C0006.MP4 untouched (1920x1080), 4K C0007.MP4 (71,309,618 B, 228 frames, coded 3840x2160, tkhd [(3840,2560),(0,0),(0,0)], DAR 3:2, HOOK h_out=0x0a000000 x3), OGV3_OFF w=4 x=0. ILCE-7C also carries unique 24/24-byte equivalents of all ILCE-7M3 E0825 IMX410 Path A/B sites (FUN_63bbc330)."
 evidence = ["E1300005"]
 
 [[claim]]

@@ -1,7 +1,7 @@
 # E1300005 — ILCE-7C FW 2.03 OpenGate v3 Tier A Port and IMX410 E0825 Path A/B Static Map
 
 - **Date:** 2026-12-21
-- **Status:** Verified offline (static Thumb-2 disassembly, fail-closed `og_patch_specs.py` codegen, Cortex-A5 Thumb-2 Unicorn 2.1.4). No physical camera, USB, Wi-Fi, or SD card access occurred.
+- **Status:** **`verified-physical` (Tier A `5.1K 3:2` on live `ILCE-7C` FW 2.03 silicon, `C0007.MP4`)** + verified offline (static Thumb-2 disassembly, fail-closed `og_patch_specs.py` codegen, Cortex-A5 Thumb-2 Unicorn 2.1.4, live `-M sony-a7c` QEMU `11.1.3` `MLv2` `SMNU`).
 - **Inputs (local git-ignored FW 2.03 / 4.04 extracts):**
   - `ILCE-7C` FW 2.03 (`8.2.7.6`) `av-cam.bin`: `17,398,676 B`, SHA-256 `0c77df5708ce672306a431ec26f4bce41765598b487402fe32eb887f3169c3b9`, `ORIL 0x64588400 / 0x000CA5C4`
   - `ILCE-7C` FW 2.03 `libmpr.so`: `13,020,716 B`, SHA-256 `1ea528de5f459ea96a29b76bdb0fb5e3154d92fcad9f703b8d64510e6205b3b2`, `PT_LOAD` RX `0x00000000..0x00c40428`, RW+BSS `0x00c48428..0x01540684` (ref base `0x07144000`)
@@ -85,4 +85,13 @@ Static scan of `0x63e85000..0x63e87000` (`(reg, val)` `U32` pairs) pinned all `3
     - `MLV2_TARGET_A7C_203` installed cleanly (`MLV2_RESULT=0 changed=1`, `core_init 00000006`, `core_load 8f091d0f`, zero faults/crashes), and `/tmp_bt/mods/opengate_v3.log` recorded:
       - `OGV3_ON w=00000004 a=00000000 x=00000000 mask=00000082 dar4k=1 darhd=0 act=1` (4/4 sites applied cleanly, zero errors)
     - Coexistence check across all `13` cataloged `ILCE-7C` FW 2.03 mods: **`0` PA overlaps and `0` hook VA overlaps**.
-  - **Still pending before/on hardware:** closed `-M sony-a7c` QEMU `C0001.MP4` `DAR 3:2` clip recording (4K movie capture path + `HOOK k ...`), guarded physical `ILCE-7C` test (**4K only**; enable in Still/Playback or cycle `Movie → Playback → Movie` for L1 cache reload), and Tier C (`6000×4000`, `E1300006`).
+  - **Live physical `ILCE-7C` FW 2.03 silicon PASS (RAM-only `/tmp_bt/mods/OpenGate.mod`, `3,728 B`, SHA-256 `8bffd383...`, zero NAND/SD writes):**
+    - `mod_loader.log` (`273 B`): `oril_id 64588400`, `OpenGate.mod` (`mod_fnv a770d13e`) coexisted cleanly with auto-loaded mods (`96eab55b`, `65d1f66b`) across two full `ON → record → OFF` cycles (zero errors/crashes/reboots).
+    - `opengate_v3.log` (`694 B`):
+      - `OGV3_ON w=00000004 a=00000000 x=00000000 mask=00000082 dar4k=1 darhd=0 act=1`
+      - `HOOK k act=1 w=07800000 h_in=04380000 h_out=04380000 r=00000000` (×3, `C0006.MP4`, `58,728,392 B`, HD `darhd=0` safety gate untouched)
+      - `OGV3_OFF w=00000004 a=00000000 x=00000000 mask=00000000 dar4k=0 darhd=0 act=0`
+      - `OGV3_ON w=00000004 a=00000000 x=00000000 mask=00000082 dar4k=1 darhd=0 act=1`
+      - `HOOK k act=1 w=0f000000 h_in=08700000 h_out=0a000000 r=00000000` (×3, **`C0007.MP4`**, `71,309,618 B`, SHA-256 `00f7b77441acff0b8c979cc7ddc3c2fc60b250c35bdc2ea8f366492e57fabd46`, coded `avc1 = 3840×2160`, **`tkhd = [(3840, 2560), (0, 0), (0, 0)]` (`DAR = 1.5000 = exact 3:2`)**, `stts = 228` frames)
+      - `OGV3_OFF w=00000004 a=00000000 x=00000000 mask=00000000 dar4k=0 darhd=0 act=0`
+  - **Still pending:** visual playback inspection of `C0007.MP4` (panning smoothness / center seam / rear 3:2 LCD framing), and Tier C (`6000×4000`, `E1300006`).
