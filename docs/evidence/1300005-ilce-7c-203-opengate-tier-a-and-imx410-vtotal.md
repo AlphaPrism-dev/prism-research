@@ -59,5 +59,9 @@ Cross-comparing `ILCE-7M3` FW 4.04 (`e1b0f84e...`) and `ILCE-7C` FW 2.03 (`0c77d
   - `.github/workflows/ci.yml` (builds `OpenGate.mod --target ilce_7c_203` on ARMv7 Linux runner).
   - `tests/test_opengate_ilce7c_tier_a.py` (`5/5 PASS`).
 - **Open boundaries:**
-  - Full-system `-M sony-a7c` QEMU `C0001.MP4` `DAR 3:2` verification and physical `ILCE-7C` silicon test remain pending the compiled `OpenGate.mod` artifact from CI.
+  - Compiled `OpenGate.mod` (`artifacts/tests/og-v3-a7c203/OpenGate.mod`, built in `ubuntu:24.04` Docker via Colima, `3,988 B`, `code_bytes = 3,272`, `hooks = 1`, `submenu_items = 4`, `reloc_words = 1` `ml_ret_tkhd_ser @ 0xb5c -> 0x79a12d1` in `libmpr.so`, SHA-256 `4ed541cd1d20f2e0da50064b2a6f23944007b4690f7d7bab66362d0bb7882d00`) passed `OpenGateV3Harness` Cortex-A5 Thumb-2 Unicorn E2E against real `ILCE-7C` FW 2.03 `av-cam.bin` and `libmpr.so` at relocated ASLR base `0x06D56000`:
+    - `ogv3_on`: `rc = 0`, `active = 1`, `applied_mask = 0x82` (`OG_GRP_4K_5K1 | OG_GRP_LCD_DESQUEEZE`), `dar_4k_active = 1`, `dar_hd_active = 0`.
+    - Real `libmpr.so` `tkhd` serializer hook: `4K (3840×2160) → emitted (3840, 2560), restored (3840, 2160)`; `HD (1920×1080) → (1920, 1080)` untouched; `0×0 → (0, 0)` untouched.
+    - `ogv3_cfg(DAR=OFF)` → `dar_4k_active = 0`; `ogv3_cfg(4K=OFF)` → `applied_mask = 0`; `ogv3_off` → `active = 0, applied_mask = 0`.
+  - Full-system `-M sony-a7c` QEMU `C0001.MP4` `DAR 3:2` verification and physical `ILCE-7C` silicon test remain pending.
   - Tier C (`6000×4000` full-height 6K Open Gate) still requires decoding the `IMX410` `reglist` Y-window rows (`0x645e5536`), `RCV_DESC`, `SIZE_ROWS`, and `DFE`/`Ifmt`/`SGC` line ceilings, plus offline QEMU 4K 24p MMIO replay before any camera run.
