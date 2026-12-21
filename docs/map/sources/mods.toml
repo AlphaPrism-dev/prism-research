@@ -34,6 +34,7 @@ records = [
   "E0846:ilce-7c-203",
   "E0888:automated-filmsims",
   "E2600001",
+  "E2600002",
   "E0575-E0577",
   "E0592",
   "E9101-E9104",
@@ -917,3 +918,10 @@ entities = ["mod.loader-v2"]
 status = "verified-physical"
 text = "Ported remote_keypad/kpguard to ILCE-7C FW 2.03's MrpwDeviceManager architecture (libInfraRemote.so 8,692,096 B, sha256 86f9ef5109233102b5e574412007b04aebfdad6e3e0e6cf9f256bc04a2bad858) via a 210 B Thumb-2 cave payload (mrpw_c2k.S at RX tail 0x81ae68..0x81afff; hooks 0x691d8c ControlDevice and 0x6930be MakeSupportedCodeListFromBoard, 8 B stock .text modified; InfraInput queue 0x7A0020 / msg 0x016A8471; kpguard_mrpw 12,724 B). Verified in Unicorn (build_mrpw_macos.sh VERDICT PASS, 15/15 unit tests OK with 1 skip), sony-a7c QEMU (ALL_PASS 168.4 s: 0x9202 props 65->78/controls 15, all 0xD2F1..0xD2FD, 0x9207 MENU/wheel/Fn LCD diffs, clean remove rollback to 65/15), and physical ILCE-7C FW 2.03 hardware over volatile /tmp_bt (pid=162 base=0x2070d000, FREEZE threads=192, INSTALLED mrpw-v1, 054C:0D2B 0x9202 props=78 controls=15 keypad_present=13/13, 0x9207 all rc=0x2001 with LCD opening Menu to Playback1 first entry, REMOVED mrpw-v1 -> STATE stock, monotonic /proc/uptime 1877.49->1878.01->2449.49->2449.75 s)."
 evidence = ["E2600001"]
+
+[[claim]]
+id = "C2600002"
+entities = ["mod.loader-v2"]
+status = "verified-offline"
+text = "PrismLink.mod (22,568 B, code 21,288 B, sha256 74530631..., 6 TGT1 entries, flags=0x140 TGT1|BUS1, AUTO_ON=0, no SMNU) packages a single ON/OFF developer & agent backplane in im.elf driven by @end-framed /tmp_bt/prism/cmd or PTP 0x9207 (0xD2FF 8-bit arg latch + 0xD2FE 8-bit op, 0xD2F1..0xD2FF = 15 codes), with atomic rename outputs, reverse-order hooks_revert (core.c:1523), and pack_mod_v2 --bus + raw templates. Step-0 ThreadProbe.mod showed sony-a7c EV thread 0x1aa != menu-hook thread 0x183 (vs sony-a6400 0x160 == 0x160), locking PL_ENABLE_ML_CTRL=0. Verified in Unicorn (4/4 hooks_revert 2/2, pack_mod_v2 8/8, mod meta/CLI 6/6), sony-a7c QEMU (file/service 74.2 s SUMMARY 6/6 + strict DWC3 PTP 109.9 s props=112 15/15 codes, MENU LCD diff, hud_mode=2, rollback props=97), and sony-a6400 QEMU 8.2.5.7 (123.2 s SUMMARY 6/6 after skipping psm_dig_level_m tid=388 utime=0 and mapping libInfraRemote.so via IDT_CAM + PC Remote + USB_CID_HIGH=1 + VBUS). Not yet run on physical hardware; debugger/usb remain fail-closed."
+evidence = ["E2600002"]
