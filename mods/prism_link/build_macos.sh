@@ -1,8 +1,10 @@
 #!/bin/bash
 # Build PrismLink.mod ("Prism Link (Dev)") on macOS with Homebrew llvm@22 + lld@22.
-# Produces one multi-target SMOD v2 file (< 24 KiB, no SMNU, AUTO_ON=0 on disk) with
-# 6 TGT1 entries: ILCE-7C 2.03, ILCE-6400 8.2.6.0 & 8.2.5.7, plus tools-only entries
-# for ILCE-7M3 4.04, ILCE-6400A, and ILCE-7RM4A.
+# Produces one multi-target SMOD v2 file (< 32 KiB, no SMNU, AUTO_ON=0 on disk) with
+# 7 TGT1 entries: ILCE-7C 2.03, ILCE-6400 8.2.6.0 & 8.2.5.7, ILCE-7M3 4.04,
+# ILCE-6400A (tools-only), ILCE-7RM4A 1.13 (tools-only), ZV-E10 2.03 (aux-guarded).
+# ZV-E10 2.02 shares (0x64560700, 0x000d7a20) and stays omitted until unpacked locally
+# so its distinct ORIL +0x48 aux word can be verified (never guessed).
 #
 # Usage: bash mods/prism_link/build_macos.sh [OUT_DIR]
 set -euo pipefail
@@ -11,9 +13,11 @@ cd "$(dirname "$0")/../.."
 OUT="${1:-artifacts/tests/prism-link-build}"
 mkdir -p "$OUT"
 
-PL_ENABLE_ML_CTRL="${PL_ENABLE_ML_CTRL:-0}"
+PL_ENABLE_ML_CTRL="${PL_ENABLE_ML_CTRL:-1}"
 A7C_LIB="${A7C_LIB:-artifacts/ilce7c-203/libInfraRemote.so}"
 A64_LIB="${A64_LIB:-firmware/extracted_a6400/firmware.tar_unpacked/0700_part_image/dev/nflasha15_unpacked/lib/libInfraRemote.so}"
+A7M3_LIB="${A7M3_LIB:-firmware/extracted_a7m3_404/firmware.tar_unpacked/0700_part_image/dev/nflasha15_unpacked/lib/libInfraRemote.so}"
+ZVE10_LIB="${ZVE10_LIB:-artifacts/tests/qemu-cp12/payload/extract/firmware.tar_unpacked/0700_part_image/dev/nflasha15_unpacked/lib/libInfraRemote.so}"
 
 LLVM=/opt/homebrew/opt/llvm@22/bin
 LLD=/opt/homebrew/opt/lld@22/bin
@@ -29,6 +33,8 @@ for tool in "$CC" "$LD" "$READELF" "$OBJDUMP"; do
 done
 [[ -f "$A7C_LIB" ]] || { echo "Missing A7C libInfraRemote.so: $A7C_LIB" >&2; exit 1; }
 [[ -f "$A64_LIB" ]] || { echo "Missing A6400 libInfraRemote.so: $A64_LIB" >&2; exit 1; }
+[[ -f "$A7M3_LIB" ]] || { echo "Missing A7M3 4.04 libInfraRemote.so: $A7M3_LIB" >&2; exit 1; }
+[[ -f "$ZVE10_LIB" ]] || { echo "Missing ZV-E10 2.03 libInfraRemote.so: $ZVE10_LIB" >&2; exit 1; }
 
 CFLAGS=(
     --target=thumbv7-linux-gnueabi
@@ -65,17 +71,23 @@ if grep -E $'\t(vld[1-4]|vst[1-4]|vdup|vmov\\.i|vorr|veor|vadd\\.i|vldr|vstr|vpu
     exit 1
 fi
 
-"$PY" - "$A7C_LIB" "$A64_LIB" "$OUT/targets.json" <<'PYEOF'
+"$PY" - "$A7C_LIB" "$A64_LIB" "$A7M3_LIB" "$ZVE10_LIB" "$OUT/targets.json" <<'PYEOF'
 import hashlib, json, struct, sys
 from pathlib import Path
 
 a7c_raw = Path(sys.argv[1]).read_bytes()
 a64_raw = Path(sys.argv[2]).read_bytes()
+a7m3_raw = Path(sys.argv[3]).read_bytes()
+zve10_raw = Path(sys.argv[4]).read_bytes()
 
 A7C_SHA = "86f9ef5109233102b5e574412007b04aebfdad6e3e0e6cf9f256bc04a2bad858"
 A64_SHA = "5e4685fb86497a25eaa13e4427a81a1de6c2bd4c5c3088c33166db641ff1662b"
+A7M3_SHA = "c777879ac8102c9c036829663b4c25d7c6f7b76bf2003200229a3c00f59d35a5"
+ZVE10_SHA = "83a7e9738bebd2466c0ed1bf09fdae1b1398bec675d0993c31768c7a806fb98c"
 assert hashlib.sha256(a7c_raw).hexdigest() == A7C_SHA, "ILCE-7C 2.03 libInfraRemote.so SHA mismatch"
 assert hashlib.sha256(a64_raw).hexdigest() == A64_SHA, "ILCE-6400 2.00 libInfraRemote.so SHA mismatch"
+assert hashlib.sha256(a7m3_raw).hexdigest() == A7M3_SHA, "ILCE-7M3 4.04 libInfraRemote.so SHA mismatch"
+assert hashlib.sha256(zve10_raw).hexdigest() == ZVE10_SHA, "ZV-E10 2.03 libInfraRemote.so SHA mismatch"
 
 def thumb_bl(src: int, dst: int) -> str:
     off = dst - (src + 4)
@@ -97,14 +109,24 @@ def thumb_bw(src: int, dst: int) -> str:
     lo = 0x9000 | (j1 << 13) | (j2 << 11) | ((off >> 1) & 0x7FF)
     return struct.pack("<HH", hi, lo).hex()
 
-# Verify ILCE-7C stock cave & hook bytes.
+# Verify stock cave & hook bytes.
 assert a7c_raw[0x81AE68:0x81AE78] == b"\x00" * 16, "a7c cave not zero"
 assert a7c_raw[0x691D8C:0x691D90].hex() == "2de9f043"
 assert a7c_raw[0x6930BE:0x6930C2].hex() == "d6f7beee"
 
-# Verify ILCE-6400 stock bytes (note: RX tail cave 0x11110 is NOT zero-filled!).
+# ILCE-6400 RX tail cave 0x11110 is NOT zero-filled!
 assert a64_raw[0x0D23E:0x0D242].hex() == "0bf1010a"
 assert a64_raw[0x0D28C:0x0D290].hex() == "fbf7c0ee"
+
+# ILCE-7M3 4.04 RX tail cave 0x110ec is NOT zero-filled!
+assert a7m3_raw[0x0D212:0x0D216].hex() == "0bf1010a"
+assert a7m3_raw[0x0B4FE:0x0B508].hex() == "4df2c823984280b500af"
+assert a7m3_raw[0x0D230:0x0D234].hex() == "fbf7eeee"
+
+# ZV-E10 2.03 cave 0x81e394 is zero-filled!
+assert zve10_raw[0x81E394:0x81E3A4] == b"\x00" * 16, "zve10 cave not zero"
+assert zve10_raw[0x694794:0x694798].hex() == "2de9f043"
+assert zve10_raw[0x695ACE:0x695AD2].hex() == "d5f75eeb"
 
 a64_hooks = [
     # [0] 8 B cave veneer for pl_a64_adv (real file bytes as orig_hex!)
@@ -145,6 +167,37 @@ a64_patches = [
     {"symbol": "wp_valloc", "lib": "libInfraRemote.so", "value": "0x9004"},
     {"symbol": "wp_snd", "lib": "libInfraRemote.so", "value": "0x90c8"},
     {"symbol": "wp_a64_memcpy", "lib": "libInfraRemote.so", "value": "0x9010"},
+]
+
+a7m3_hooks = [
+    {
+        "lib": "libInfraRemote.so",
+        "offset": "0x110ec",
+        "orig_hex": a7m3_raw[0x110EC:0x110F4].hex(),
+        "tmpl_hex": "dff800f000000000",
+        "fixup_off": 4,
+        "fixup_sym": "pl_a64_adv",
+    },
+    {
+        "lib": "libInfraRemote.so",
+        "offset": "0xd212",
+        "orig_hex": a7m3_raw[0x0D212:0x0D216].hex(),
+        "tmpl_hex": "0bf1100a",
+        "fixup_off": 0xFF,
+    },
+    {
+        "lib": "libInfraRemote.so",
+        "offset": "0xb4fe",
+        "orig_hex": a7m3_raw[0x0B4FE:0x0B508].hex(),
+        "handler_sym": "pl_a7m3_c2k",
+    },
+    {
+        "lib": "libInfraRemote.so",
+        "offset": "0xd230",
+        "orig_hex": a7m3_raw[0x0D230:0x0D234].hex(),
+        "tmpl_hex": thumb_bl(0x0D230, 0x110EC),
+        "fixup_off": 0xFF,
+    },
 ]
 
 targets = [
@@ -206,13 +259,64 @@ targets = [
         "hooks": a64_hooks,
         "word_patches": a64_patches,
     },
-    # 3..5: Tools-only entries (no hooks, no keypad; marked unverified in status.json)
-    {"oril_b8": "0x64696c80", "oril_bc": "0x000bcc34", "hooks": [], "word_patches": []},
+    # 3: ILCE-7M3 FW 4.04 (CtrlCode2InputKey, dedicated pl_a7m3_c2k for 0xD2D9)
+    {
+        "oril_b8": "0x64696c80",
+        "oril_bc": "0x000bcc34",
+        "oril_aux": "0xfa0072f6",
+        "hooks": a7m3_hooks,
+        "word_patches": a64_patches,
+    },
+    # 4..5: Tools-only entries (no local libInfraRemote.so unpacked)
     {"oril_b8": "0x644f5b80", "oril_bc": "0x000d079c", "hooks": [], "word_patches": []},
     {"oril_b8": "0x645b1a00", "oril_bc": "0x000c8b1c", "hooks": [], "word_patches": []},
+    # 6: ZV-E10 FW 2.03 (MrpwDeviceManager, aux disambiguates from ZV-E10 2.02)
+    {
+        "oril_b8": "0x64560700",
+        "oril_bc": "0x000d7a20",
+        "oril_aux": "0xfa006288",
+        "hooks": [
+            {
+                "lib": "libInfraRemote.so",
+                "offset": "0x81e394",
+                "orig_hex": zve10_raw[0x81E394:0x81E39C].hex(),
+                "tmpl_hex": "dff800f000000000",
+                "fixup_off": 4,
+                "fixup_sym": "pl_a7c_ctrl",
+            },
+            {
+                "lib": "libInfraRemote.so",
+                "offset": "0x81e39c",
+                "orig_hex": zve10_raw[0x81E39C:0x81E3A4].hex(),
+                "tmpl_hex": "dff800f000000000",
+                "fixup_off": 4,
+                "fixup_sym": "pl_a7c_adv",
+            },
+            {
+                "lib": "libInfraRemote.so",
+                "offset": "0x694794",
+                "orig_hex": zve10_raw[0x694794:0x694798].hex(),
+                "tmpl_hex": thumb_bw(0x694794, 0x81E394),
+                "fixup_off": 0xFF,
+            },
+            {
+                "lib": "libInfraRemote.so",
+                "offset": "0x695ace",
+                "orig_hex": zve10_raw[0x695ACE:0x695AD2].hex(),
+                "tmpl_hex": thumb_bl(0x695ACE, 0x81E39C),
+                "fixup_off": 0xFF,
+            },
+        ],
+        "word_patches": [
+            {"symbol": "wp_a7c_ctrl_next", "lib": "libInfraRemote.so", "value": "0x694799"},
+            {"symbol": "wp_valloc", "lib": "libInfraRemote.so", "value": "0x66120c"},
+            {"symbol": "wp_snd", "lib": "libInfraRemote.so", "value": "0x675488"},
+            {"symbol": "wp_a7c_vec_push", "lib": "libInfraRemote.so", "value": "0x66b18c"},
+        ],
+    },
 ]
 
-Path(sys.argv[3]).write_text(json.dumps({"bss_idx_off": 0, "targets": targets}, indent=2) + "\n")
+Path(sys.argv[5]).write_text(json.dumps({"bss_idx_off": 0, "targets": targets}, indent=2) + "\n")
 PYEOF
 
 "$PY" -m tools.research.pack_mod_v2 \
@@ -234,11 +338,13 @@ assert magic == 0x444F4D53 and ver == 2
 assert flags == (64 | 256), f"unexpected flags {flags:#x} (want TGT1|BUS1, NO AUTO_ON, NO SMNU)"
 assert name.rstrip(b"\0") == b"Prism Link (Dev)"
 assert nh == 0 and bss == 16384
-assert len(raw) < 24576, f"PrismLink.mod {len(raw)} B exceeds 24 KiB budget"
-print(f"OK PrismLink.mod: {len(raw)} bytes (code {csz} B, flags {flags:#x}, on {on_off:#x}, off {off_off:#x})")
+assert len(raw) < 32768, f"PrismLink.mod {len(raw)} B exceeds 32 KiB budget"
+print(f"OK PrismLink.mod: {len(raw)} bytes (headroom {32768 - len(raw)} B to 32 KiB, code {csz} B, flags {flags:#x}, on {on_off:#x}, off {off_off:#x})")
 PYEOF
 
 cp "$OUT/PrismLink.mod" mods/prism_link/PrismLink.mod
 cp "$OUT/PrismLink.mod" mods/ilce_7c_203/PrismLink.mod
 cp "$OUT/PrismLink.mod" mods/ilce_6400_8257/PrismLink.mod
-ls -l mods/prism_link/PrismLink.mod mods/ilce_7c_203/PrismLink.mod mods/ilce_6400_8257/PrismLink.mod
+mkdir -p mods/ilce_7m3
+cp "$OUT/PrismLink.mod" mods/ilce_7m3/PrismLink.mod
+ls -l mods/prism_link/PrismLink.mod mods/ilce_7c_203/PrismLink.mod mods/ilce_6400_8257/PrismLink.mod mods/ilce_7m3/PrismLink.mod

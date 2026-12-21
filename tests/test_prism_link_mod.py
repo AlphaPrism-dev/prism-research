@@ -16,6 +16,7 @@ MOD_PATHS = (
     PROJECT_ROOT / "mods" / "prism_link" / "PrismLink.mod",
     PROJECT_ROOT / "mods" / "ilce_7c_203" / "PrismLink.mod",
     PROJECT_ROOT / "mods" / "ilce_6400_8257" / "PrismLink.mod",
+    PROJECT_ROOT / "mods" / "ilce_7m3" / "PrismLink.mod",
 )
 A7C_LIB = PROJECT_ROOT / "artifacts" / "ilce7c-203" / "libInfraRemote.so"
 A64_LIB = (
@@ -29,15 +30,40 @@ A64_LIB = (
     / "lib"
     / "libInfraRemote.so"
 )
+A7M3_LIB = (
+    PROJECT_ROOT
+    / "firmware"
+    / "extracted_a7m3_404"
+    / "firmware.tar_unpacked"
+    / "0700_part_image"
+    / "dev"
+    / "nflasha15_unpacked"
+    / "lib"
+    / "libInfraRemote.so"
+)
+ZVE10_LIB = (
+    PROJECT_ROOT
+    / "artifacts"
+    / "tests"
+    / "qemu-cp12"
+    / "payload"
+    / "extract"
+    / "firmware.tar_unpacked"
+    / "0700_part_image"
+    / "dev"
+    / "nflasha15_unpacked"
+    / "lib"
+    / "libInfraRemote.so"
+)
 
 
 class TestPrismLinkModPackaging(unittest.TestCase):
     def test_packaged_mod_copies_match_and_respect_constraints(self) -> None:
         blobs = [p.read_bytes() for p in MOD_PATHS]
-        self.assertEqual(blobs[0], blobs[1])
-        self.assertEqual(blobs[0], blobs[2])
+        for b in blobs[1:]:
+            self.assertEqual(blobs[0], b)
         raw = blobs[0]
-        self.assertLess(len(raw), 24576)
+        self.assertLess(len(raw), 32768)
 
         magic, ver, flags, name, csz, _fnv, bss, on_off, off_off, nh = struct.unpack_from("<III32s6I", raw)
         self.assertEqual(magic, 0x444F4D53)
@@ -53,53 +79,53 @@ class TestPrismLinkModPackaging(unittest.TestCase):
 
         info = parse_smod(raw, filename="PrismLink.mod")
         self.assertEqual(info.name, "Prism Link (Dev)")
-        self.assertEqual(len(info.target_orils), 6)
+        self.assertEqual(len(info.target_orils), 7)
         self.assertEqual(info.target_orils[0], (0x64588400, 0x000CA5C4, 0))
         self.assertEqual(info.target_orils[1], (0x644F1000, 0x000D0798, 0xFA005A12))
         self.assertEqual(info.target_orils[2], (0x644D3380, 0x000CEE64, 0))
-        self.assertEqual(info.target_orils[3], (0x64696C80, 0x000BCC34, 0))
+        self.assertEqual(info.target_orils[3], (0x64696C80, 0x000BCC34, 0xFA0072F6))
         self.assertEqual(info.target_orils[4], (0x644F5B80, 0x000D079C, 0))
         self.assertEqual(info.target_orils[5], (0x645B1A00, 0x000C8B1C, 0))
+        self.assertEqual(info.target_orils[6], (0x64560700, 0x000D7A20, 0xFA006288))
 
     def test_stock_bytes_match_local_libraries_when_present(self) -> None:
         raw = MOD_PATHS[0].read_bytes()
         csz = struct.unpack_from("<I", raw, 44)[0]
+        _tmagic, tcount = struct.unpack_from("<IH", raw, 68 + csz)
         pos = 68 + csz + 16
-        # Entry 0: ILCE-7C 2.03
-        _b8, _bc, hc0, pc0, _ = struct.unpack_from("<IIBBH", raw, pos)
-        pos += 12
-        hooks0 = []
-        for _ in range(hc0):
-            lib, loff, psz, fix, _, orig, _tmpl = struct.unpack_from("<24sIBBH16s16s", raw, pos)
-            pos += 64
-            hooks0.append((lib.split(b"\0", 1)[0].decode(), loff, psz, fix, orig[:psz]))
-        pos += pc0 * 32
-        self.assertEqual([h[1] for h in hooks0], [0x81AE68, 0x81AE70, 0x691D8C, 0x6930BE])
-        if A7C_LIB.is_file():
-            a7c = A7C_LIB.read_bytes()
-            for lib, loff, psz, _fix, orig in hooks0:
-                self.assertEqual(lib, "libInfraRemote.so")
-                self.assertEqual(orig, a7c[loff : loff + psz], hex(loff))
+        entries = []
+        for _ in range(tcount):
+            _b8, _bc, hc, pc, _ = struct.unpack_from("<IIBBH", raw, pos)
+            pos += 12
+            hooks = []
+            for _ in range(hc):
+                lib, loff, psz, fix, _, orig, _tmpl = struct.unpack_from("<24sIBBH16s16s", raw, pos)
+                pos += 64
+                hooks.append((lib.split(b"\0", 1)[0].decode(), loff, psz, fix, orig[:psz]))
+            pos += pc * 32
+            entries.append(hooks)
 
-        # Entry 1: ILCE-6400 8.2.6.0
-        _b8, _bc, hc1, _pc1, _ = struct.unpack_from("<IIBBH", raw, pos)
-        pos += 12
-        hooks1 = []
-        for _ in range(hc1):
-            lib, loff, psz, fix, _, orig, _tmpl = struct.unpack_from("<24sIBBH16s16s", raw, pos)
-            pos += 64
-            hooks1.append((lib.split(b"\0", 1)[0].decode(), loff, psz, fix, orig[:psz]))
-        self.assertEqual([h[1] for h in hooks1], [0x11110, 0xD23E, 0xB522, 0xD28C])
-        if A64_LIB.is_file():
-            a64 = A64_LIB.read_bytes()
-            for lib, loff, psz, _fix, orig in hooks1:
-                self.assertEqual(lib, "libInfraRemote.so")
-                self.assertEqual(orig, a64[loff : loff + psz], hex(loff))
+        expected_checks = (
+            (0, [0x81AE68, 0x81AE70, 0x691D8C, 0x6930BE], A7C_LIB),
+            (1, [0x11110, 0xD23E, 0xB522, 0xD28C], A64_LIB),
+            (3, [0x110EC, 0xD212, 0xB4FE, 0xD230], A7M3_LIB),
+            (6, [0x81E394, 0x81E39C, 0x694794, 0x695ACE], ZVE10_LIB),
+        )
+        for idx, offs, lib_path in expected_checks:
+            hooks = entries[idx]
+            self.assertEqual([h[1] for h in hooks], offs)
+            if lib_path.is_file():
+                blob = lib_path.read_bytes()
+                for lib, loff, psz, _fix, orig in hooks:
+                    self.assertEqual(lib, "libInfraRemote.so")
+                    self.assertEqual(orig, blob[loff : loff + psz], f"tgt={idx} off={loff:#x}")
 
 
 class TestPrismLinkHostCliHelpers(unittest.TestCase):
     def test_encode_ptp_pair(self) -> None:
         self.assertEqual(encode_ptp_pair(0x0A, 0x43), ((0xD2FF, 0x43), (0xD2FE, 0x0A)))
+        self.assertEqual(encode_ptp_pair(0x09, 0x01), ((0xD2FF, 0x01), (0xD2FE, 0x09)))
+        self.assertEqual(encode_ptp_pair(0x07, 0x04), ((0xD2FF, 0x04), (0xD2FE, 0x07)))
         with self.assertRaises(ValueError):
             encode_ptp_pair(0x100, 0)
         with self.assertRaises(ValueError):

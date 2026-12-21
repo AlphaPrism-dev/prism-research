@@ -68,6 +68,31 @@ pl_get_bss_ptr:
     .balign 4
 1:  .word   __smod_bss - (2b + 4)
 
+@ Helpers: return Thumb entry pointers for Bkup_Read/Bkup_Write GOT wrappers (PIC, zero relocs).
+    .global pl_get_bkup_read_wrap
+    .type pl_get_bkup_read_wrap, %function
+    .thumb_func
+pl_get_bkup_read_wrap:
+    ldr     r0, 1f
+    .balign 4
+2:  add     r0, pc
+    orrs    r0, r0, #1
+    bx      lr
+    .balign 4
+1:  .word   pl_bkup_read_wrap - (2b + 4)
+
+    .global pl_get_bkup_write_wrap
+    .type pl_get_bkup_write_wrap, %function
+    .thumb_func
+pl_get_bkup_write_wrap:
+    ldr     r0, 1f
+    .balign 4
+2:  add     r0, pc
+    orrs    r0, r0, #1
+    bx      lr
+    .balign 4
+1:  .word   pl_bkup_write_wrap - (2b + 4)
+
 @ ---- pl_clone_thread(uint32_t stack_top, void (*fn)(void *), void *arg) ----
 @ Spawns a Linux thread sharing VM/FS/FILES/SIGHAND/THREAD/SYSVSEM (no libc, no TLS).
     .global pl_clone_thread
@@ -96,6 +121,110 @@ pl_clone_thread:
     movs    r7, #1                  @ __NR_exit
     svc     #0
 1:  pop     {r4, r5, r7, pc}
+
+@ ---- pl_vfork_exec(const char *path, char *const argv[], char *const envp[]) ----
+@ Spawns an isolated child via clone(CLONE_VM|CLONE_VFORK|SIGCHLD) and execve's path.
+    .global pl_vfork_exec
+    .type pl_vfork_exec, %function
+    .thumb_func
+pl_vfork_exec:
+    push    {r4, r5, r6, r7, lr}
+    mov     r4, r0                  @ path
+    mov     r5, r1                  @ argv
+    mov     r6, r2                  @ envp
+    ldr     r0, =(PL_CLONE_VM | PL_CLONE_VFORK | PL_SIGCHLD)
+    movs    r1, #0                  @ child_stack = 0 (kernel shares until execve/exit)
+    movs    r2, #0
+    movs    r3, #0
+    movs    r7, #120                @ __NR_clone
+    svc     #0
+    cmp     r0, #0
+    bne     1f                      @ parent gets pid (>0) or -errno (<0)
+    mov     r0, r4
+    mov     r1, r5
+    mov     r2, r6
+    movs    r7, #11                 @ __NR_execve
+    svc     #0
+    movs    r0, #127
+    movs    r7, #1                  @ __NR_exit
+    svc     #0
+1:  pop     {r4, r5, r6, r7, pc}
+
+@ ---- RAM-only BackupManager::Bkup_Read / Bkup_Write GOT wrappers (E0589) ----
+@ Keys: 0x0107001F (USB Connection: 4=USBREMOTEPC, 2=USBMASSSTORAGE),
+@       0x01071C92 (PC Remote Function: 1=On, 0=Off),
+@       0x01071C93 (PC Remote Method: 0=USB).
+    .global pl_bkup_read_wrap
+    .type pl_bkup_read_wrap, %function
+    .thumb_func
+pl_bkup_read_wrap:
+    ldr     r2, 81f
+    .balign 4
+80: add     r2, pc
+    ldr     r3, [r2, #PL_OFF_USB_OVERRIDE]
+    cbz     r3, 2f                  @ 0 = stock passthrough
+    ldr     r12, 82f                @ 0x0107001F
+    cmp     r0, r12
+    bne     1f
+    cmp     r3, #1
+    ite     eq
+    moveq   r3, #4                  @ USBREMOTEPC
+    movne   r3, #2                  @ USBMASSSTORAGE
+    b       3f
+1:  ldr     r12, 83f                @ 0x01071C92
+    cmp     r0, r12
+    bne     4f
+    cmp     r3, #1
+    ite     eq
+    moveq   r3, #1                  @ PC Remote Func = On
+    movne   r3, #0                  @ PC Remote Func = Off
+    b       3f
+4:  ldr     r12, 83f
+    adds    r12, #1                 @ 0x01071C93
+    cmp     r0, r12
+    bne     2f
+    cmp     r3, #1
+    bne     2f                      @ MSC mode passes 0x01071C93 through
+    movs    r3, #0                  @ Method = USB
+3:  ldr     r12, [r2, #PL_OFF_USB_HITS]
+    add     r12, r12, #1
+    str     r12, [r2, #PL_OFF_USB_HITS]
+    cbz     r1, 5f
+    strb    r3, [r1]
+    movs    r0, #0
+    bx      lr
+5:  movs    r0, #1
+    rsbs    r0, r0, #0
+    bx      lr
+2:  ldr     r12, [r2, #PL_OFF_ORIG_BKUP_READ]
+    bx      r12
+    .balign 4
+81: .word   __smod_bss - (80b + 4)
+82: .word   0x0107001F
+83: .word   0x01071C92
+
+    .global pl_bkup_write_wrap
+    .type pl_bkup_write_wrap, %function
+    .thumb_func
+pl_bkup_write_wrap:
+    ldr     r2, 85f
+    .balign 4
+84: add     r2, pc
+    ldr     r3, 86f                 @ 0x0107001F
+    cmp     r0, r3
+    beq     1f
+    ldr     r3, 87f                 @ 0x01071C92
+    sub     r3, r0, r3
+    cmp     r3, #1                  @ 0x01071C92 or 0x01071C93
+    bhi     2f
+1:  movs    r3, #0
+    str     r3, [r2, #PL_OFF_USB_OVERRIDE]
+2:  ldr     r12, [r2, #PL_OFF_ORIG_BKUP_WRITE]
+    bx      r12
+    .balign 4
+85: .word   __smod_bss - (84b + 4)
+86: .word   0x0107001F
+87: .word   0x01071C92
 
 @ ---- Shared helper: pl_handle_kp_or_cmd(code_idx 0..14 in r0, uint8_t uval in r1) ----
 @ Caller guarantees keypad_en != 0 and 0 <= code_idx <= 14.
@@ -331,6 +460,40 @@ a64_rows:
     bx      lr
     .balign 4
 93: .word   __smod_bss - (92b + 4)
+
+@ ---- ILCE-7M3 FW 4.04: CtrlCode2InputKey (0xb4fe) ----
+@ Identical to pl_a64_c2k except stock bytetab stops at 0xD2D3 (0xD2D9 returns 0).
+    .global pl_a7m3_c2k
+    .type pl_a7m3_c2k, %function
+    .thumb_func
+pl_a7m3_c2k:
+    uxth    r0, r0
+    sub     r2, r0, #0xD200
+    subs    r2, #0xF1
+    cmp     r2, #(NKP_ALL - 1)
+    bhi     a7m3_stock
+    push    {r0, r1, r2, lr}
+    ldr     r3, 89f
+    .balign 4
+88: add     r3, pc
+    ldr     r3, [r3, #PL_OFF_KEYPAD_EN]
+    cmp     r3, #0
+    pop     {r0, r1, r2, lr}
+    beq     a7m3_stock
+    mov     r0, r2
+    uxtb    r1, r1
+    push    {lr}
+    bl      pl_handle_kp_or_cmd
+    pop     {pc}
+a7m3_stock:
+    subs    r3, r2, #(0xC0 - 0xF1)
+    cmp     r3, #0x13
+    bhi     a64_rows
+    adr     r2, a64_bytetab
+    ldrb    r0, [r2, r3]
+    bx      lr
+    .balign 4
+89: .word   __smod_bss - (88b + 4)
 
 @ ---- ILCE-6400 FW 2.00: MakeSupportedCodeList (0xd28c) ----
 @ Entry via 4B bl 0x11110 -> 8B veneer.

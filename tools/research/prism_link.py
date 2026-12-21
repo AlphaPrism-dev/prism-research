@@ -35,6 +35,7 @@ PL_MAPS = f"{PL_DIR}/maps.txt"
 PL_PEEK = f"{PL_DIR}/peek.bin"
 PL_READ = f"{PL_DIR}/read.bin"
 PL_MODS_JSON = f"{PL_DIR}/mods.json"
+PL_SHOT = f"{PL_DIR}/shot.ppm"
 
 PTP_ARG_CODE = 0xD2FF
 PTP_OP_CODE = 0xD2FE
@@ -53,8 +54,12 @@ PTP_OPS: dict[str, tuple[int, int]] = {
     "events-off": (0x07, 0),
     "events-keys": (0x07, 1),
     "events-touch": (0x07, 2),
-    "events-all": (0x07, 3),
+    "events-uxc": (0x07, 4),
+    "events-all": (0x07, 7),
     "events-flush": (0x08, 0),
+    "shot": (0x09, 0),
+    "shot-sd": (0x09, 0),
+    "shot-ram": (0x09, 1),
     "mods": (0x0A, 0),
     "usb-stock": (0x0B, 0),
     "usb-pcremote": (0x0B, 1),
@@ -280,7 +285,12 @@ def main(argv: list[str] | None = None) -> int:
     p_tap.add_argument("x", type=int)
     p_tap.add_argument("y", type=int)
     p_ev = sub.add_parser("events")
-    p_ev.add_argument("action", choices=["off", "keys", "touch", "all", "flush"])
+    p_ev.add_argument("action", choices=["off", "keys", "touch", "uxc", "all", "flush"])
+    p_shot = sub.add_parser("shot")
+    p_shot.add_argument("--ram", action="store_true")
+    p_shot.add_argument("--out", type=Path, default=None)
+    p_gfx = sub.add_parser("gfx-off")
+    p_gfx.add_argument("offset_hex")
     sub.add_parser("dump")
     sub.add_parser("prepare-off")
     p_td = sub.add_parser("teardown")
@@ -300,6 +310,8 @@ def main(argv: list[str] | None = None) -> int:
         key = args.command
         if key == "events":
             key = f"events-{args.action}"
+        elif key == "shot":
+            key = "shot-ram" if args.ram else "shot-sd"
         if key not in PTP_OPS:
             print(f"Command {key!r} is file-only; omit --ptp to send via Senser.", file=sys.stderr)
             return 2
@@ -403,6 +415,23 @@ def main(argv: list[str] | None = None) -> int:
                 st, data = _senser_read_bytes(sess, PL_EVENTS)
                 if st == 0:
                     print(data.decode("utf-8", errors="replace"))
+            return 0
+        if args.command == "shot":
+            cmd_txt = "shot ram" if args.ram else "shot"
+            print(_senser_cmd(sess, [cmd_txt], wait_s=1.2))
+            if args.ram:
+                st, data = _senser_read_bytes(sess, PL_SHOT)
+                if st != 0:
+                    print(f"shot read failed: 0x{st:08x}", file=sys.stderr)
+                    return 1
+                if args.out:
+                    args.out.write_bytes(data)
+                    print(f"SAVED {args.out} ({len(data)} B)")
+                else:
+                    sys.stdout.buffer.write(data)
+            return 0
+        if args.command == "gfx-off":
+            print(_senser_cmd(sess, [f"gfx-off {args.offset_hex}"]))
             return 0
         if args.command == "dump":
             print(_senser_cmd(sess, ["dump"], wait_s=1.5))

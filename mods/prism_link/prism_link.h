@@ -17,9 +17,11 @@
 #define PL_TGT_A7M3_404   3u
 #define PL_TGT_A6400A     4u
 #define PL_TGT_A7RM4A     5u
+#define PL_TGT_ZVE10_203  6u
+#define PL_TGT_ZVE10_202  7u
 
 #define PL_MAGIC          0x4B4E4C50u /* "PLNK" */
-#define PL_ABI_VER        1u
+#define PL_ABI_VER        2u
 #define PL_BSS_SIZE       16384u
 #define PL_THREAD_STACK   16384u
 #define PL_CMD_RING_CAP   16u
@@ -27,14 +29,18 @@
 #define PL_EVT_RING_CAP   256u
 
 /* Offsets inside PrismLinkState accessed from prism_link_hooks.S (verified by _Static_assert). */
-#define PL_OFF_TGT_IDX       0
-#define PL_OFF_KEYPAD_EN     12
-#define PL_OFF_PTP_ARG_LATCH 16
-#define PL_OFF_PTP_ARG_VALID 17
-#define PL_OFF_HOOK_HITS     20
-#define PL_OFF_CMD_HEAD      24
-#define PL_OFF_CMD_TAIL      28
-#define PL_OFF_CMD_RING      32
+#define PL_OFF_TGT_IDX         0
+#define PL_OFF_KEYPAD_EN       12
+#define PL_OFF_PTP_ARG_LATCH   16
+#define PL_OFF_PTP_ARG_VALID   17
+#define PL_OFF_HOOK_HITS       20
+#define PL_OFF_CMD_HEAD        24
+#define PL_OFF_CMD_TAIL        28
+#define PL_OFF_CMD_RING        32
+#define PL_OFF_USB_OVERRIDE    64
+#define PL_OFF_ORIG_BKUP_READ  68
+#define PL_OFF_ORIG_BKUP_WRITE 72
+#define PL_OFF_USB_HITS        76
 
 /* Standard result codes reported in results.txt */
 #define PL_RC_OK             0u
@@ -54,6 +60,7 @@
 #define PL_OP_HUD            0x06u
 #define PL_OP_EVENTS_MODE    0x07u
 #define PL_OP_EVENTS_FLUSH   0x08u
+#define PL_OP_SHOT           0x09u /* arg 0=SD, 1=RAM */
 #define PL_OP_MODS           0x0Au /* arg 0=list, 0x40|idx=on, 0x80|idx=off */
 #define PL_OP_USB            0x0Bu
 #define PL_OP_KEYPAD         0x0Cu
@@ -105,6 +112,13 @@
 #define PL_READ_TMP          "/tmp_bt/prism/read.bin.tmp"
 #define PL_DBG_BIN           "/setting/usb_debugd"
 #define PL_DBG_BIN_ALT       "/setting/a6400_usb_debugd.elf"
+#define PL_DBG_BIN_TMP       "/tmp_bt/a6400_usb_debugd.elf"
+#define PL_DBG_BIN_TMP_ALT   "/tmp_bt/usb_debugd.elf"
+#define PL_DBG_ALLOW_FLAG    "/tmp_bt/prism/allow_dbg"
+#define PL_DBG_NODE          "/dev/usb/usb_extcmd"
+#define PL_SHOT_RAM_PATH     "/tmp_bt/prism/shot.ppm"
+#define PL_SHOT_RAM_TMP      "/tmp_bt/prism/shot.ppm.tmp"
+#define PL_SHOT_MAX_BYTES    (640u * 480u * 2u)
 
 /* ARM Linux syscall constants */
 #define PL_O_NONBLOCK        0x800
@@ -157,8 +171,12 @@ typedef struct {
     volatile uint32_t cmd_head;         /* +24  */
     volatile uint32_t cmd_tail;         /* +28  */
     uint16_t cmd_ring[PL_CMD_RING_CAP]; /* +32..+63 */
+    volatile uint32_t usb_override;     /* +64: 0=stock, 1=pcremote, 2=msc */
+    volatile uint32_t orig_bkup_read;   /* +68: saved BackupManager::Bkup_Read fn */
+    volatile uint32_t orig_bkup_write;  /* +72: saved BackupManager::Bkup_Write fn */
+    volatile uint32_t usb_hits;         /* +76 */
 
-    /* UI-thread command queue (only active when ml_ctrl_en == 1) */
+    /* UI-thread command queue (drained via BUS1 v2 ui_drain or matching EV thread) */
     volatile uint32_t ui_head;
     volatile uint32_t ui_tail;
     PlUiCmd  ui_q[PL_UI_Q_CAP];
@@ -169,7 +187,7 @@ typedef struct {
     volatile uint32_t thread_tid;
     uint32_t thread_stack_va;
     uint32_t ui_tid;
-    uint32_t ml_ctrl_en;       /* 1 if EV runs on UI thread, 0 otherwise */
+    uint32_t ml_ctrl_en;       /* 1 if BUS1 v2 ui_drain or ev_tid == ui_tid */
     uint32_t ev_tid;
 
     /* Mod Loader API pointers */
@@ -181,29 +199,49 @@ typedef struct {
     int32_t  ppf_h;
     int32_t  tch_h;
     int32_t  rnd_h;
+    int32_t  uxc_h;
+    int32_t  ui_drain_h;
 
     /* Service states */
     volatile uint32_t hud_mode;         /* 0=off, 1=corner, 2=full */
-    volatile uint32_t evt_mode;         /* 0=off, 1=keys, 2=touch, 3=all */
+    volatile uint32_t evt_mode;         /* bit0=keys, bit1=touch, bit2=uxc */
     volatile uint32_t breadcrumbs_en;
-    volatile uint32_t usb_override;     /* 0=stock, 1=pcremote, 2=msc */
     uint32_t usb_state;
+    uint32_t usb_got_installed;
+    uint32_t view_base;
+    uint32_t libobj_base;
+    uint32_t usb_base;
+    uint32_t saved_view_got;
+    uint32_t saved_obj_got;
+    uint32_t saved_view_wgot;
+    uint32_t saved_obj_wgot;
     uint32_t dbg_pid;
     uint32_t dbg_state;
     uint32_t ack_seq;
     uint32_t last_rc;
     uint32_t boot_uptime_ms;
 
-    /* PPF / HUD telemetry */
+    /* PPF / HUD / GFX / Async Shot telemetry */
     volatile uint32_t ppf_frames;
     volatile uint32_t ppf_win_ms;
     volatile uint32_t ppf_win_frames;
     volatile uint32_t ppf_fps_x10;
     volatile uint32_t hud_draws;
+    uint32_t gfx_ctx_off;
+    uint32_t osd_src;                   /* 0=none, 1=gfx_ctx */
     uint32_t osd_va;
     uint32_t osd_w;
     uint32_t osd_h;
     uint32_t osd_stride;
+    volatile uint32_t shot_state;       /* 0=idle, 1=armed, 2=captured */
+    uint32_t shot_ram;
+    uint32_t shot_buf_va;
+    uint32_t shot_buf_cap;
+    uint32_t shot_w;
+    uint32_t shot_h;
+    uint32_t shot_stride;
+    uint32_t shot_bytes;
+    uint32_t shot_count;
 
     /* Active screen/status cache */
     uint32_t last_live_view;
@@ -220,6 +258,7 @@ typedef struct {
 
     /* Strings & helper-thread scratch buffers (zero disk size) */
     char     last_msg[64];
+    char     last_uxc[32];
     char     sd_mount[48];
     char     cmd_buf[1024];
     char     io_buf[2048];
@@ -235,6 +274,10 @@ _Static_assert(__builtin_offsetof(PrismLinkState, hook_hits) == PL_OFF_HOOK_HITS
 _Static_assert(__builtin_offsetof(PrismLinkState, cmd_head) == PL_OFF_CMD_HEAD, "cmd_head off");
 _Static_assert(__builtin_offsetof(PrismLinkState, cmd_tail) == PL_OFF_CMD_TAIL, "cmd_tail off");
 _Static_assert(__builtin_offsetof(PrismLinkState, cmd_ring) == PL_OFF_CMD_RING, "cmd_ring off");
+_Static_assert(__builtin_offsetof(PrismLinkState, usb_override) == PL_OFF_USB_OVERRIDE, "usb_override off");
+_Static_assert(__builtin_offsetof(PrismLinkState, orig_bkup_read) == PL_OFF_ORIG_BKUP_READ, "orig_bkup_read off");
+_Static_assert(__builtin_offsetof(PrismLinkState, orig_bkup_write) == PL_OFF_ORIG_BKUP_WRITE, "orig_bkup_write off");
+_Static_assert(__builtin_offsetof(PrismLinkState, usb_hits) == PL_OFF_USB_HITS, "usb_hits off");
 _Static_assert(sizeof(PrismLinkState) <= PL_BSS_SIZE, "PrismLinkState exceeds PL_BSS_SIZE");
 
 /* Extra ARM EABI syscall wrappers */
@@ -282,15 +325,20 @@ static inline void pl_exit(int code) {
     __builtin_unreachable();
 }
 
-/* Helpers implemented in prism_link_hooks.S (clean stack switch, PIC base/bss). */
+/* Helpers implemented in prism_link_hooks.S (clean stack switch, PIC base/bss, GOT wrappers). */
 extern int pl_clone_thread(uint32_t stack_top, void (*fn)(void *), void *arg);
+extern int pl_vfork_exec(const char *path, char *const argv[], char *const envp[]);
+extern int pl_bkup_read_wrap(int key, void *out);
+extern int pl_bkup_write_wrap(int key, const void *in);
+extern uint32_t pl_get_bkup_read_wrap(void);
+extern uint32_t pl_get_bkup_write_wrap(void);
 extern uint32_t pl_self_base(void);
 extern PrismLinkState *pl_get_bss_ptr(void);
 
-/* Compile-time gate: set to 0 because Step 0 QEMU probe on sony-a7c showed EV callback
- * (tid 0x1aa) and PPF/render (tid 0x155) run on different threads than menu hooks (tid 0x183). */
+/* Compile-time gate: enabled in Phase 2 with strict runtime thread safety
+ * (BUS1 v2 ui_drain runs on core UI thread, or EV callback only when ev_tid == ui_tid). */
 #ifndef PL_ENABLE_ML_CTRL
-#define PL_ENABLE_ML_CTRL 0
+#define PL_ENABLE_ML_CTRL 1
 #endif
 
 #endif /* !__ASSEMBLER__ */

@@ -36,6 +36,7 @@ records = [
   "E2600001",
   "E2600002",
   "E2600003",
+  "E2600004",
   "E0575-E0577",
   "E0592",
   "E9101-E9104",
@@ -933,3 +934,10 @@ entities = ["mod.loader-v2"]
 status = "verified-physical"
 text = "On physical ILCE-7C FW 2.03 hardware (volatile /tmp_bt only, zero NAND/SD writes), PrismLink.mod (22,568 B, sha256 74530631..., tgt_idx=0, im.elf pid=162, ui_tid=404, helper_tid=1407) passed 13/13 Senser checks (SUMMARY 6/6, @end framing held, read /proc/uptime OK, /dev/mem and /sys ERR_RANGE, peek libtestcmd.so=7f454c46, peek 0x0 ERR_RANGE, debugger/usb ERR_UNSUPPORTED, mods ERR_THREAD, hud_mode=2) and USB PC Remote 054C:0D2B PTP verification (0x9202 version=200 props=80 controls=15 prism_present=15/15, 8x 0x9207 rc=0x2001 with LCD opening Menu, scrolling, closing Menu, and opening Fn), with post-PTP hook_hits=8, ppf_frames=4084 (fps_x10=275), threads=196, and strictly monotonic uptime_ms 1017370->1150050->1381050. Fixed senser_path() traversal prefix and macOS unmount in tools/research/prism_link.py (7/7 unit, 4/4 Unicorn). ILCE-6400 remains QEMU-only."
 evidence = ["E2600003"]
+
+[[claim]]
+id = "C2600004"
+entities = ["mod.loader-v2"]
+status = "verified-offline"
+text = "PrismLink.mod Phase 2 (29,900 B, code 27,868 B, sha256 c3f3b4c6..., PL_ABI_VER=2, PL_ENABLE_ML_CTRL=1, 7 TGT1 entries adding ILCE-7M3 4.04 pl_a7m3_c2k aux=0xfa0072f6 and ZV-E10 2.03 MrpwDeviceManager aux=0xfa006288; ZV-E10 2.02 omitted until unpacked) paired with BUS1 v2 core.bin (ui_drain_register/unregister, lazy libra::getArchive events uxc hook, opt-in /tmp_bt/mlv2/freeze-hooks clone+ptrace applier) adds startup-race-free pl_on(), RAM-only Bkup_Read/Bkup_Write GOT usb override, gated pl_vfork_exec debugger (A6400_EPHEMERAL_RAM=1), zero-open /proc/self/maps /dev/stream OSD discovery (osd_src=2; opt-in gfx-off after 0x013f0118 read 0xffffffff and full .bss scans returned 0 hits on sony-a6400 and sony-a7c QEMU), and async PPM P6 shot capture. Verified in Unicorn (6/6, mod/CLI 7/7, mlv2_phase2 3/3, hooks_revert 2/2, pack_mod_v2 8/8), sony-a7c QEMU (78 s: ui_drain_mods, UXC evt_count=256, usb 1->2->0 and prior usb_hits=154, dbg_unqualified->dbg_no_bin, osd_src=2 hud_draws=118, shot.ppm 921,615 B), and sony-a6400 8.2.5.7 QEMU (130.3 s: ui_drain_mods, UXC evt_count=176, usb 1->2->0, dbg_no_bin, osd_src=2 hud_draws=120, shot.ppm 921,615 B). Active front-buffer HUD compositing remains a follow-up; physical ILCE-6400 remains QEMU-only; prism-mods port awaits AlphaPrism-dev/prism-loader#8."
+evidence = ["E2600004"]

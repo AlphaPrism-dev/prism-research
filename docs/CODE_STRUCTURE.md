@@ -465,7 +465,7 @@ Runtime camera mods (RAM-only; no firmware flashing). Two organizing axes:
   `film_sims/`, `menu_touch_full/`, `arri_isp/arrivederci/`, `open_gate/`, `cine422/`,
   `pp_unlock/`, `photon_bin_6mp/`, `silent_shutter_unlock/`, `silent_flash_unlock/`,
   `wifisync/`, `bitrate_boost/`, `movie_nr/`, `dcv_soft/`, `slog3_ext/`, `mods_tab_look/`,
-  `mods_ui/`, `remote_keypad/`, `prism_link/` (`PrismLink.mod` developer/agent backplane, `E2600002` / `E2600003` physical `ILCE-7C` 2.03, CLI `tools/research/prism_link.py`), `liveview_quality/`, `rear_lcd_60fps/`, `hd_comp0/`,
+  `mods_ui/`, `remote_keypad/`, `prism_link/` (`PrismLink.mod` developer/agent backplane, `E2600002` / `E2600003` physical `ILCE-7C` 2.03 / `E2600004` Phase 2 `BUS1 v2` + 7 `TGT1` targets, CLI `tools/research/prism_link.py`), `liveview_quality/`, `rear_lcd_60fps/`, `hd_comp0/`,
   `iso_min_ss/`, `perf_fix/`, `focus_bracket_a6100/`, `focus_bracket_a7c/`, ...
   (`mlv2.h`/`core.c` support `EXC1` mutual exclusion and the `MlBusApi` `"BUS1"` shared
   event/render/PPF/touch/widget/UXC bus (`CTX_VERSION 7`, `SMOD_V2_FLAG_BUS = 256`, `E9905`);

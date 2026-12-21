@@ -43,6 +43,10 @@ PL_OFF_HOOK_HITS = 20
 PL_OFF_CMD_HEAD = 24
 PL_OFF_CMD_TAIL = 28
 PL_OFF_CMD_RING = 32
+PL_OFF_USB_OVERRIDE = 64
+PL_OFF_ORIG_BKUP_READ = 68
+PL_OFF_ORIG_BKUP_WRITE = 72
+PL_OFF_USB_HITS = 76
 
 QUEUE_ID = 0x7A0020
 MSG_ID = 0x016A8471
@@ -71,6 +75,16 @@ A64_STOCK_ROWS = {
 def ref_a64_c2k(code: int, value: int) -> int:
     code &= 0xFFFF
     if 0xD2C0 <= code <= 0xD2D9:
+        return A64_BYTETAB[code - 0xD2C0]
+    row = A64_STOCK_ROWS.get(code)
+    if row is None:
+        return 0
+    return row[1] if value > 0 else row[0]
+
+
+def ref_a7m3_c2k(code: int, value: int) -> int:
+    code &= 0xFFFF
+    if 0xD2C0 <= code <= 0xD2D3:
         return A64_BYTETAB[code - 0xD2C0]
     row = A64_STOCK_ROWS.get(code)
     if row is None:
@@ -127,16 +141,28 @@ class PrismLinkUnicorn:
     STUBS = 0x32000000
     DATA = 0x36000000
     TESTCMD = 0x05660000
+    VIEW = 0x155E6000
     LIBOBJ = 0x05D18000
     OSD = 0x3A000000
     STOP = 0x5F000000
 
-    def __init__(self, mod_base: int, tgt_idx: int) -> None:
+    # Target Bkup_Read/Bkup_Write GOT offsets (must match prism_link.c).
+    GOT_MAP = {
+        0: (0xB84DE8, 0xB84EBC, 0x13D3918, 0x13D39F0),
+        1: (0x945104, 0x9451BC, 0x136AE9C, 0x136AF6C),
+        2: (0x945104, 0x9451BC, 0x136AE9C, 0x136AF6C),
+        3: (0x8E42E4, 0x8E43A0, 0x126B9B0, 0x126BA84),
+        6: (0xC1AF78, 0xC1B04C, 0x13D87B8, 0x13D8890),
+    }
+
+    def __init__(self, mod_base: int, tgt_idx: int, *, bus_ver: int = 2, ev_tid: int = 157) -> None:
         self.raw = MOD_PATH.read_bytes()
         self.info = parse_mod_header_and_tgt1(self.raw)
         _, _, self.syms = extract_elf_text(ELF_PATH.read_bytes(), expected_code_addr=0)
         self.mod_base = mod_base
         self.tgt_idx = tgt_idx
+        self.bus_ver = bus_ver
+        self.cur_tid = ev_tid
         self.bss = mod_base + len(self.info["code"])
         self.bss_size = self.info["bss"]
 
@@ -153,6 +179,16 @@ class PrismLinkUnicorn:
         self.uc.mem_map(self.LIBOBJ, 0x4000)
         self.uc.mem_map(self.OSD, 640 * 480 * 2 + 0x1000)
         self.uc.mem_map(self.STOP, 0x1000)
+        # Map compact writable GOT pages for viewUnified2.so and libObj.so.
+        self.got_pages: list[tuple[int, int]] = []
+        if tgt_idx in self.GOT_MAP:
+            vr, vw, or_, ow = self.GOT_MAP[tgt_idx]
+            for base_addr, offs in ((self.VIEW, (vr, vw)), (self.LIBOBJ, (or_, ow))):
+                for off in offs:
+                    pg = (base_addr + off) & ~0xFFF
+                    if (pg, pg + 0x1000) not in self.got_pages:
+                        self.uc.mem_map(pg, 0x1000)
+                        self.got_pages.append((pg, pg + 0x1000))
 
         # Fake word-patch targets (stubs inside STUBS page)
         self.stub_a7c_next = self.STUBS + 0x100
@@ -199,10 +235,26 @@ class PrismLinkUnicorn:
         self.ev_subs: dict[int, tuple[int, int, int]] = {}
         self.ppf_subs: dict[int, tuple[int, int, int]] = {}
         self.tch_subs: dict[int, tuple[int, int, int]] = {}
+        self.uxc_subs: dict[int, tuple[int, str, int, int]] = {}
+        self.ui_drains: dict[int, tuple[int, int, int]] = {}
+        self.bkup_read_calls: list[tuple[int, int]] = []
+        self.bkup_write_calls: list[tuple[int, int]] = []
+        self.vfork_calls: list[tuple[str, list[str], list[str]]] = []
+        self.killed_pids: list[tuple[int, int]] = []
+        self.syscall_events: list[str] = []
         self.next_sub = 1
         self._setup_apis()
+        if tgt_idx in self.GOT_MAP:
+            vr, vw, or_, ow = self.GOT_MAP[tgt_idx]
+            self.uc.mem_write(self.VIEW + vr, struct.pack("<I", self.orig_bkup_r))
+            self.uc.mem_write(self.LIBOBJ + or_, struct.pack("<I", self.orig_bkup_r))
+            self.uc.mem_write(self.VIEW + vw, struct.pack("<I", self.orig_bkup_w))
+            self.uc.mem_write(self.LIBOBJ + ow, struct.pack("<I", self.orig_bkup_w))
 
         # Syscall virtual filesystem
+        got_lines = "".join(
+            f"{lo:08x}-{hi:08x} rw-p 00000000 00:00 0 \n" for lo, hi in self.got_pages
+        )
         self.files: dict[str, bytes] = {
             "/proc/uptime": b"123.45 456.78\n",
             "/proc/meminfo": b"MemTotal: 524288 kB\n",
@@ -211,9 +263,12 @@ class PrismLinkUnicorn:
             "/tmp_bt/mods/mod_loader.log": b"core_init 7\n",
             "/proc/self/maps": (
                 f"{self.TESTCMD:08x}-{self.TESTCMD+0x4000:08x} r-xp 00000000 00:01 1 /usr/lib/libtestcmd.so\n"
+                f"{self.VIEW:08x}-{self.VIEW+0x4000:08x} r-xp 00000000 00:01 3 /usr/lib/viewUnified2.so\n"
                 f"{self.LIBOBJ:08x}-{self.LIBOBJ+0x4000:08x} r-xp 00000000 00:01 2 /usr/lib/libObj.so\n"
+                f"{got_lines}"
                 f"{self.mod_base:08x}-{self.mod_base+total_mod:08x} rwxp 00000000 00:00 0 \n"
                 f"{self.DATA:08x}-{self.DATA+0x20000:08x} rw-p 00000000 00:00 0 [heap]\n"
+                f"{self.OSD:08x}-{self.OSD+640*480*2+0x1000:08x} rw-p 00000000 00:00 0 \n"
                 f"f0000000-f0001000 rw-s 00000000 00:05 9 /dev/mem\n"
                 f"ffff0000-ffff1000 r-xp 00000000 00:00 0 [vectors]\n"
             ).encode(),
@@ -339,39 +394,70 @@ class PrismLinkUnicorn:
         def noop(_r0, _r1, _r2, _r3):
             return 0
 
+        def uxc_reg(r0, r1, r2, r3):
+            h = self.next_sub; self.next_sub += 1
+            nm = self._read_cstr(r1) if r1 else ""
+            self.uxc_subs[h] = (r0, nm, r2, r3)
+            return h
+
+        def uxc_unreg(r0, _r1, _r2, _r3):
+            self.uxc_subs.pop(r0, None)
+            return 0
+
+        def ui_drain_reg(r0, r1, r2, _r3):
+            h = self.next_sub; self.next_sub += 1
+            self.ui_drains[h] = (r0, r1, r2)
+            return h
+
+        def ui_drain_unreg(r0, _r1, _r2, _r3):
+            self.ui_drains.pop(r0, None)
+            return 0
+
+        def orig_bkup_r(r0, r1, _r2, _r3):
+            self.bkup_read_calls.append((r0, r1))
+            if r1:
+                self.uc.mem_write(r1, b"\x5A")
+            return 0
+
+        def orig_bkup_w(r0, r1, _r2, _r3):
+            self.bkup_write_calls.append((r0, r1))
+            return 0
+
+        self.orig_bkup_r = self._alloc_stub(orig_bkup_r)
+        self.orig_bkup_w = self._alloc_stub(orig_bkup_w)
+
         def cleanup(r0, _r1, _r2, _r3):
             self.cleanups.append(r0)
-            for d in (self.ev_subs, self.ppf_subs, self.tch_subs):
+            for d in (self.ev_subs, self.ppf_subs, self.tch_subs, self.uxc_subs, self.ui_drains):
                 for k in [k for k, v in d.items() if v[0] == r0]:
                     del d[k]
             return 1
 
-        # MlBusApi (0x58 bytes)
-        self.uc.mem_write(
-            self.bus_va,
-            struct.pack(
-                "<22I",
-                0x31535542, 1, 0x3F, 0,
-                self._alloc_stub(ev_sub),
-                self._alloc_stub(ev_unsub),
-                self._alloc_stub(push_ev),
-                self._alloc_stub(noop),
-                self._alloc_stub(noop),
-                self._alloc_stub(ppf_sub),
-                self._alloc_stub(ppf_unsub),
-                self._alloc_stub(tch_sub),
-                self._alloc_stub(tch_unsub),
-                self._alloc_stub(tch_disp),
-                self._alloc_stub(get_oril),
-                self._alloc_stub(query_lv),
-                self._alloc_stub(get_wgt),
-                self._alloc_stub(noop),
-                self._alloc_stub(noop),
-                self._alloc_stub(noop),
-                self._alloc_stub(noop),
-                self._alloc_stub(cleanup),
-            ),
-        )
+        # MlBusApi (v1 = 22 words, v2 = 24 words)
+        words = [
+            0x31535542, self.bus_ver, 0x3F, 0,
+            self._alloc_stub(ev_sub),
+            self._alloc_stub(ev_unsub),
+            self._alloc_stub(push_ev),
+            self._alloc_stub(noop),
+            self._alloc_stub(noop),
+            self._alloc_stub(ppf_sub),
+            self._alloc_stub(ppf_unsub),
+            self._alloc_stub(tch_sub),
+            self._alloc_stub(tch_unsub),
+            self._alloc_stub(tch_disp),
+            self._alloc_stub(get_oril),
+            self._alloc_stub(query_lv),
+            self._alloc_stub(get_wgt),
+            self._alloc_stub(noop),
+            self._alloc_stub(noop),
+            self._alloc_stub(uxc_reg),
+            self._alloc_stub(uxc_unreg),
+            self._alloc_stub(cleanup),
+        ]
+        if self.bus_ver >= 2:
+            words.extend([self._alloc_stub(ui_drain_reg), self._alloc_stub(ui_drain_unreg)])
+        self.uc.mem_write(self.bus_va, struct.pack(f"<{len(words)}I", *words))
 
     def _ret(self, val: int = 0) -> None:
         self.uc.reg_write(A.UC_ARM_REG_R0, val & 0xFFFFFFFF)
@@ -509,6 +595,7 @@ class PrismLinkUnicorn:
         elif nr == 38:  # rename
             oldp, newp = self._read_cstr(a0), self._read_cstr(a1)
             self.renames.append((oldp, newp))
+            self.syscall_events.append(f"rename:{newp}")
             if oldp in self.files:
                 self.files[newp] = self.files.pop(oldp)
                 res = 0
@@ -523,25 +610,50 @@ class PrismLinkUnicorn:
             self.fds[wfd] = ["pw", rfd]
             uc.mem_write(a0, struct.pack("<2I", rfd, wfd))
             res = 0
+        elif nr == 37:  # kill
+            self.killed_pids.append((a0, a1))
+            res = 0
+        elif nr == 114:  # wait4 (return 0 on WNOHANG while child has not been killed)
+            res = a0 if (not (a2 & 1) or any(p == a0 for p, _ in self.killed_pids)) else 0
         elif nr == 118:  # fsync
             res = 0
-        elif nr == 120:  # clone (stub: return fake tid 777 without spawning OS thread)
-            res = 777
+        elif nr == 11:  # execve (mocked child path inside pl_vfork_exec)
+            path = self._read_cstr(a0)
+            def read_strv(ptr):
+                out = []
+                while ptr:
+                    sp = struct.unpack("<I", uc.mem_read(ptr, 4))[0]
+                    if not sp:
+                        break
+                    out.append(self._read_cstr(sp))
+                    ptr += 4
+                return out
+            self.vfork_calls.append((path, read_strv(a1), read_strv(a2)))
+            res = 0
+        elif nr == 120:  # clone (thread returns fake tid 777; vfork records child intent)
+            if a0 & 0x4000:
+                self.syscall_events.append("vfork")
+                res = 999
+            else:
+                self.syscall_events.append("clone")
+                res = 777
         elif nr == 162:  # nanosleep
             res = 0
         elif nr == 192:  # mmap2
             addr = self.DATA + 0x18000
-            try:
-                self.uc.mem_map(addr, (a1 + 0xFFF) & ~0xFFF)
-            except Exception:
-                pass
+            if not hasattr(self, "_mmap_next"):
+                self._mmap_next = self.DATA + 0x20000
+            sz = (a1 + 0xFFF) & ~0xFFF
+            addr = self._mmap_next
+            self._mmap_next += sz + 0x1000
+            self.uc.mem_map(addr, sz)
             res = addr
         elif nr == 91:  # munmap
             res = 0
         elif nr == 20:  # getpid
             res = 157
         elif nr == 224:  # gettid
-            res = 157
+            res = self.cur_tid
         uc.reg_write(A.UC_ARM_REG_R0, res & 0xFFFFFFFF)
 
     def call(self, addr: int, *args: int, max_insns: int = 500000) -> int:
@@ -576,21 +688,26 @@ class PrismLinkUnicorn:
 class TestPrismLinkUnicorn(unittest.TestCase):
     def test_header_and_tgt1_contract(self) -> None:
         raw = MOD_PATH.read_bytes()
-        self.assertLess(len(raw), 24576)
+        self.assertLess(len(raw), 32768)
         info = parse_mod_header_and_tgt1(raw)
         self.assertEqual(info["name"], "Prism Link (Dev)")
         self.assertEqual(info["flags"], 64 | 256)  # TGT1 | BUS1, NO AUTO_ON, NO SMNU
         self.assertEqual(info["nh"], 0)
         self.assertEqual(info["tbss"], 0)
-        self.assertEqual(len(info["entries"]), 6)
+        self.assertEqual(len(info["entries"]), 7)
         self.assertEqual(info["aux"][1], 0xFA005A12)
+        self.assertEqual(info["aux"][3], 0xFA0072F6)
+        self.assertEqual(info["aux"][6], 0xFA006288)
         # Cave-first ordering checks
         self.assertEqual([h[1] for h in info["entries"][0]["hooks"]], [0x81AE68, 0x81AE70, 0x691D8C, 0x6930BE])
         self.assertEqual([h[1] for h in info["entries"][1]["hooks"]], [0x11110, 0xD23E, 0xB522, 0xD28C])
-        # ILCE-6400 cave orig_bytes must NOT be zero-filled!
+        self.assertEqual([h[1] for h in info["entries"][3]["hooks"]], [0x110EC, 0xD212, 0xB4FE, 0xD230])
+        self.assertEqual([h[1] for h in info["entries"][6]["hooks"]], [0x81E394, 0x81E39C, 0x694794, 0x695ACE])
+        # Non-zero RX tail caves must record real original bytes!
         self.assertNotEqual(info["entries"][1]["hooks"][0][4], b"\x00" * 8)
+        self.assertNotEqual(info["entries"][3]["hooks"][0][4], b"\x00" * 8)
         # Tools-only entries have zero hooks.
-        for ti in (3, 4, 5):
+        for ti in (4, 5):
             self.assertEqual(info["entries"][ti]["hooks"], [])
 
     def test_a7c_hooks_dual_base(self) -> None:
@@ -688,6 +805,189 @@ class TestPrismLinkUnicorn(unittest.TestCase):
             h.call(h.sym("pl_a64_c2k"), 0xD2FE, 0x0C)
             self.assertEqual(h.read_cmd_ring(), [0x0CFE])
 
+    def test_a7m3_and_zve10_hooks(self) -> None:
+        h7 = PrismLinkUnicorn(0x40000000, tgt_idx=3)
+        h7.set_keypad_en(0)
+        for code in sorted(set(range(0xD2B0, 0xD2E0)) | set(A64_STOCK_ROWS) | {0, 0xFFFF}):
+            for val in (-1, 0, 1):
+                got = h7.call(h7.sym("pl_a7m3_c2k"), code, val & 0xFFFFFFFF)
+                self.assertEqual(got, ref_a7m3_c2k(code, val), f"code={code:#x} val={val}")
+        # Key behavioral diff vs ILCE-6400: 0xD2D9 returns 0 on ILCE-7M3 4.04.
+        self.assertEqual(h7.call(h7.sym("pl_a7m3_c2k"), 0xD2D9, 1), 0)
+        h7.set_keypad_en(1)
+        h7.call(h7.sym("pl_a7m3_c2k"), 0xD2FF, 0x01)
+        h7.call(h7.sym("pl_a7m3_c2k"), 0xD2FE, 0x09)
+        self.assertEqual(h7.read_cmd_ring(), [0x0901])
+
+        hz = PrismLinkUnicorn(0x48123000, tgt_idx=6)
+        hz.call(hz.sym("pl_on"), 1)
+        st = json.loads(hz.files["/tmp_bt/prism/status.json"].decode())
+        self.assertEqual(st["body"], "zv_e10_203")
+        self.assertTrue(st["hooks"])
+        self.assertFalse(st["verified"])  # Honest: not yet live-verified on ZV-E10
+        self.assertTrue(st["keypad_en"])
+
+    def test_phase2_usb_gfx_hud_shot_uxc_uidrain_dbg_and_startup_order(self) -> None:
+        h = PrismLinkUnicorn(0x40000000, tgt_idx=0, bus_ver=2, ev_tid=157)
+        h.call(h.sym("pl_on"), 1)
+        # Startup race fix: selftest.txt and status.json MUST be renamed before clone().
+        ev_selftest = h.syscall_events.index("rename:/tmp_bt/prism/selftest.txt")
+        ev_status = h.syscall_events.index("rename:/tmp_bt/prism/status.json")
+        ev_clone = h.syscall_events.index("clone")
+        self.assertLess(ev_selftest, ev_clone)
+        self.assertLess(ev_status, ev_clone)
+
+        st = json.loads(h.files["/tmp_bt/prism/status.json"].decode())
+        self.assertEqual(st["ver"], 2)
+        self.assertTrue(st["ml_ctrl_en"])
+        self.assertEqual(len(h.ui_drains), 1)
+        self.assertIn("shot", st["cmds"])
+        self.assertIn("gfx-off", st["cmds"])
+
+        # USB GOT override: pcremote -> msc -> Bkup_Write auto-clear -> stock restore
+        h.files["/tmp_bt/prism/cmd"] = b"@70 usb pcremote\n@end\n"
+        h.call(h.sym("pl_test_tick"))
+        self.assertIn("usb_pcremote", h.files["/tmp_bt/prism/results.txt"].decode())
+        out_slot = h.DATA + 0x700
+        vr, vw, or_, ow = h.GOT_MAP[0]
+        self.assertEqual(h.read_u32(h.VIEW + vr), h.read_u32(h.LIBOBJ + or_))
+        wrap_r = h.read_u32(h.VIEW + vr)
+        wrap_w = h.read_u32(h.VIEW + vw)
+        self.assertEqual(h.call(wrap_r, 0x0107001F, out_slot), 0)
+        self.assertEqual(bytes(h.uc.mem_read(out_slot, 1)), b"\x04")  # USBREMOTEPC
+        self.assertEqual(h.call(wrap_r, 0x01071C92, out_slot), 0)
+        self.assertEqual(bytes(h.uc.mem_read(out_slot, 1)), b"\x01")  # On
+        self.assertEqual(h.call(wrap_r, 0x01071C93, out_slot), 0)
+        self.assertEqual(bytes(h.uc.mem_read(out_slot, 1)), b"\x00")  # USB
+        self.assertEqual(h.call(wrap_r, 0x01070001, out_slot), 0)
+        self.assertEqual(bytes(h.uc.mem_read(out_slot, 1)), b"\x5A")  # passthrough
+        h.files["/tmp_bt/prism/cmd"] = b"@71 usb msc\n@end\n"
+        h.call(h.sym("pl_test_tick"))
+        self.assertEqual(h.call(wrap_r, 0x0107001F, out_slot), 0)
+        self.assertEqual(bytes(h.uc.mem_read(out_slot, 1)), b"\x02")  # USBMASSSTORAGE
+        # Manual Bkup_Write clears usb_override back to 0!
+        h.call(wrap_w, 0x0107001F, out_slot)
+        self.assertEqual(h.read_u32(h.bss + PL_OFF_USB_OVERRIDE), 0)
+        self.assertEqual(h.call(wrap_r, 0x0107001F, out_slot), 0)
+        self.assertEqual(bytes(h.uc.mem_read(out_slot, 1)), b"\x5A")
+        h.files["/tmp_bt/prism/cmd"] = b"@72 usb stock\n@end\n"
+        h.call(h.sym("pl_test_tick"))
+        self.assertEqual(h.read_u32(h.VIEW + vr), h.orig_bkup_r)
+        self.assertEqual(h.read_u32(h.LIBOBJ + or_), h.orig_bkup_r)
+        self.assertEqual(h.read_u32(h.VIEW + vw), h.orig_bkup_w)
+        self.assertEqual(h.read_u32(h.LIBOBJ + ow), h.orig_bkup_w)
+
+        # g_gfx_ctx probe: bad offset safely returns 0; valid chain resolves 640x480 RGBA4444.
+        h.files["/tmp_bt/prism/cmd"] = b"@73 gfx-off 0x100\n@end\n"
+        h.call(h.sym("pl_test_tick"))
+        self.assertIn("gfx_miss", h.files["/tmp_bt/prism/results.txt"].decode())
+
+        ctx, rt, surf, nwin, dwin = h.DATA + 0xA00, h.DATA + 0xB00, h.DATA + 0xD00, h.DATA + 0xE00, h.DATA + 0xF00
+        vec, bmp, info = h.DATA + 0x1100, h.DATA + 0x1200, h.DATA + 0x1300
+        h.uc.mem_write(h.LIBOBJ + 0x200, struct.pack("<I", ctx))
+        h.uc.mem_write(ctx + 0x10, struct.pack("<I", rt))
+        h.uc.mem_write(rt + 0x16C, struct.pack("<I", surf))
+        h.uc.mem_write(surf + 0x70, struct.pack("<I", nwin))
+        h.uc.mem_write(nwin + 0x04, struct.pack("<I", 0))
+        h.uc.mem_write(nwin + 0x0C, struct.pack("<I", dwin))
+        h.uc.mem_write(dwin + 0xB0, struct.pack("<2I", vec, vec + 8))
+        h.uc.mem_write(vec, struct.pack("<2I", bmp, 0))
+        h.uc.mem_write(bmp + 0x04, struct.pack("<2I", info, h.OSD))
+        h.uc.mem_write(info + 0x10, struct.pack("<2H", 640, 480))
+        h.uc.mem_write(info + 0x18, struct.pack("<2H", 640, 480))
+        h.uc.mem_write(info + 0x1C, struct.pack("<I", 1))
+        # Seed OSD pixel 0 with RGBA4444 red (0xF00F) and pixel 1 with green (0x0F0F).
+        h.uc.mem_write(h.OSD, struct.pack("<2H", 0xF00F, 0x0F0F))
+
+        h.files["/tmp_bt/prism/cmd"] = b"@74 gfx-off 0x200\n@end\n"
+        h.call(h.sym("pl_test_tick"))
+        st = json.loads(h.files["/tmp_bt/prism/status.json"].decode())
+        self.assertEqual((st["osd_src"], st["osd_w"], st["osd_h"]), (1, 640, 480))
+
+        # HUD pixel drawing on PPF when live_view == 1
+        h.live_view = 1
+        h.files["/tmp_bt/prism/cmd"] = b"@75 hud full\n@end\n"
+        h.call(h.sym("pl_test_tick"))
+        _owner, ppf_cb, ppf_user = next(iter(h.ppf_subs.values()))
+        h.call(ppf_cb, 0, ppf_user)
+        h.files["/tmp_bt/prism/cmd"] = b"@76 status\n@end\n"
+        h.call(h.sym("pl_test_tick"))
+        st = json.loads(h.files["/tmp_bt/prism/status.json"].decode())
+        self.assertEqual(st["hud_draws"], 1)
+
+        # Async shot to RAM: arm -> PPF copy -> helper PPM P6 flush
+        h.files["/tmp_bt/prism/cmd"] = b"@77 shot ram\n@end\n"
+        h.call(h.sym("pl_test_tick"))
+        self.assertIn("shot_armed_ram", h.files["/tmp_bt/prism/results.txt"].decode())
+        h.call(ppf_cb, 0, ppf_user, max_insns=5_000_000)
+        h.call(h.sym("pl_test_tick"), max_insns=20_000_000)
+        ppm = h.files["/tmp_bt/prism/shot.ppm"]
+        self.assertTrue(ppm.startswith(b"P6\n640 480\n255\n"))
+        self.assertEqual(len(ppm), len(b"P6\n640 480\n255\n") + 640 * 480 * 3)
+        self.assertEqual(ppm[len(b"P6\n640 480\n255\n") : len(b"P6\n640 480\n255\n") + 6], bytes([0xFF, 0, 0, 0, 0xFF, 0]))
+
+        # Async shot to SD refuses when only nflash is mounted
+        h.files["/proc/mounts"] = b"/dev/nflasha23 /mnt/flash vfat rw 0 0\n"
+        h.files["/tmp_bt/prism/cmd"] = b"@78 shot\n@end\n"
+        h.call(h.sym("pl_test_tick"))
+        self.assertIn("no_sd", h.files["/tmp_bt/prism/results.txt"].decode())
+
+        # events uxc passive registration & flush
+        h.files["/tmp_bt/prism/cmd"] = b"@79 events uxc\n@end\n"
+        h.call(h.sym("pl_test_tick"))
+        self.assertEqual(len(h.uxc_subs), 1)
+        _o, pat, uxc_cb, uxc_user = next(iter(h.uxc_subs.values()))
+        self.assertEqual(pat, "*")
+        nm_ptr = h.DATA + 0x1600
+        h.uc.mem_write(nm_ptr, b"MENU_MAIN.uxc\0")
+        self.assertEqual(h.call(uxc_cb, nm_ptr, h.DATA + 0x1700, 0, uxc_user), 0)
+        h.files["/tmp_bt/prism/cmd"] = b"@80 events flush\n@80 status\n@end\n"
+        h.call(h.sym("pl_test_tick"))
+        self.assertIn("UXC 0x", h.files["/tmp_bt/prism/events.txt"].decode())
+        st = json.loads(h.files["/tmp_bt/prism/status.json"].decode())
+        self.assertEqual(st["last_uxc"], "MENU_MAIN.uxc")
+
+        # BUS1 v2 ui_drain executes even when ev_tid != ui_tid
+        _o, drain_cb, drain_user = next(iter(h.ui_drains.values()))
+        h.cur_tid = 999  # Simulate different event thread
+        h.files["/tmp_bt/prism/cmd"] = b"@81 unload-all\n@end\n"
+        h.call(h.sym("pl_test_tick"))
+        h.cur_tid = 157  # Back on UI thread inside core_before_set_root
+        h.call(drain_cb, drain_user)
+        self.assertEqual(h.mods_list[0]["enabled"], 1)  # self protected
+        self.assertEqual(h.mods_list[1]["enabled"], 0)  # sibling disabled
+
+        # Debugger launch with allow_dbg flag + A6400_EPHEMERAL_RAM=1
+        h.files["/tmp_bt/prism/allow_dbg"] = b"1"
+        h.files["/tmp_bt/usb_debugd.elf"] = b"\x7fELF"
+        h.files["/tmp_bt/prism/cmd"] = b"@82 debugger on\n@end\n"
+        h.call(h.sym("pl_test_tick"))
+        self.assertIn("dbg_running", h.files["/tmp_bt/prism/results.txt"].decode())
+        self.assertIn("vfork", h.syscall_events)
+        h.files["/tmp_bt/prism/cmd"] = b"@83 debugger off\n@end\n"
+        h.call(h.sym("pl_test_tick"))
+        self.assertEqual(h.killed_pids, [(999, 15)])
+
+        # BUS1 v1 with ev_tid != ui_tid must refuse UI-thread commands!
+        h1 = PrismLinkUnicorn(0x48123000, tgt_idx=0, bus_ver=1, ev_tid=157)
+        h1.call(h1.sym("pl_on"), 1)
+        _o, ev_cb, ev_user = next(iter(h1.ev_subs.values()))
+        h1.cur_tid = 444
+        sp_arg = h1.STACK + 0x18000
+        h1.uc.mem_write(sp_arg, struct.pack("<I", ev_user))
+        h1.uc.reg_write(A.UC_ARM_REG_SP, sp_arg)
+        h1.uc.reg_write(A.UC_ARM_REG_LR, h1.STOP | 1)
+        for reg, val in zip((A.UC_ARM_REG_R0, A.UC_ARM_REG_R1, A.UC_ARM_REG_R2, A.UC_ARM_REG_R3), (0x15010102, 0, 0, 1)):
+            h1.uc.reg_write(reg, val)
+        h1.uc.emu_start(ev_cb | 1, h1.STOP, count=500000)  # record ev_tid=444 != ui_tid=157
+        h1.files["/tmp_bt/prism/cmd"] = b"@90 mods\n@end\n"
+        h1.call(h1.sym("pl_test_tick"))
+        self.assertIn("ev_thread_mismatch", h1.files["/tmp_bt/prism/results.txt"].decode())
+
+        h.call(h.sym("pl_off"), 0)
+        self.assertEqual(h.uxc_subs, {})
+        self.assertEqual(h.ui_drains, {})
+
     def test_services_guards_hud_and_teardown(self) -> None:
         for base in (0x40000000, 0x48123000):
             h = PrismLinkUnicorn(base, tgt_idx=0)
@@ -738,13 +1038,15 @@ class TestPrismLinkUnicorn(unittest.TestCase):
                 h.call(h.sym("pl_test_tick"))
                 self.assertIn("ERR_RANGE", h.files["/tmp_bt/prism/results.txt"].decode(), hex(bad_va))
 
-            # Fail-closed debugger & usb on ilce_7c_203
+            # Fail-closed debugger on ilce_7c_203 (no allow_dbg flag); usb fails closed on tools-only body.
             h.files["/tmp_bt/prism/cmd"] = b"@47 debugger on\n@end\n"
             h.call(h.sym("pl_test_tick"))
             self.assertIn("ERR_UNSUPPORTED", h.files["/tmp_bt/prism/results.txt"].decode())
-            h.files["/tmp_bt/prism/cmd"] = b"@48 usb pcremote\n@end\n"
-            h.call(h.sym("pl_test_tick"))
-            self.assertIn("ERR_UNSUPPORTED", h.files["/tmp_bt/prism/results.txt"].decode())
+            ht = PrismLinkUnicorn(0x40000000, tgt_idx=5)
+            ht.call(ht.sym("pl_on"), 1)
+            ht.files["/tmp_bt/prism/cmd"] = b"@48 usb pcremote\n@end\n"
+            ht.call(ht.sym("pl_test_tick"))
+            self.assertIn("ERR_UNSUPPORTED", ht.files["/tmp_bt/prism/results.txt"].decode())
 
             # Sibling mod control (only if PL_ENABLE_ML_CTRL=1)
             if st["ml_ctrl_en"]:
