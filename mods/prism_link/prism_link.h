@@ -81,6 +81,8 @@
 #define PL_UI_EMIT           8u
 #define PL_UI_TAP            9u
 #define PL_UI_WIDGET         10u
+#define PL_UI_USB_START_REMOTE 11u
+#define PL_UI_USB_STOP_REMOTE  12u
 
 /* Feature flags reported in status.json */
 #define PL_DBG_OFF           0u
@@ -117,7 +119,9 @@
 #define PL_DBG_BIN_ALT       "/setting/a6400_usb_debugd.elf"
 #define PL_DBG_BIN_TMP       "/tmp_bt/a6400_usb_debugd.elf"
 #define PL_DBG_BIN_TMP_ALT   "/tmp_bt/usb_debugd.elf"
+#define PL_DBG_BIN_PRISM     "/tmp_bt/prism_usb_debugd.elf"
 #define PL_DBG_ALLOW_FLAG    "/tmp_bt/prism/allow_dbg"
+#define PL_MAX_OSD_MAPS      8u
 #define PL_DBG_NODE          "/dev/usb/usb_extcmd"
 #define PL_SHOT_RAM_PATH     "/tmp_bt/prism/shot.ppm"
 #define PL_SHOT_RAM_TMP      "/tmp_bt/prism/shot.ppm.tmp"
@@ -297,6 +301,16 @@ typedef struct {
     volatile uint32_t ptp_rd_chan;
     volatile uint32_t ptp_rd_off;
     volatile uint32_t ptp_io_hits;
+
+    /* Active front-buffer render OSD map cache & live USB switch trigger */
+    uint32_t osd_map_count;
+    uint32_t osd_map_pa[PL_MAX_OSD_MAPS];
+    uint32_t osd_map_va[PL_MAX_OSD_MAPS];
+    uint32_t osd_map_sz[PL_MAX_OSD_MAPS];
+    volatile uint32_t osd_miss_pa;
+    volatile uint32_t render_hits;
+    uint32_t hud_was_drawn;
+    volatile uint32_t usb_apply_pending; /* 0=idle, 1=pcremote, 2=msc, 3=stock */
 } PrismLinkState;
 
 _Static_assert(__builtin_offsetof(PrismLinkState, tgt_idx) == PL_OFF_TGT_IDX, "tgt_idx off");
@@ -331,6 +345,7 @@ static inline uint32_t pl_gettid(void) { return (uint32_t)ml_sc3(224, 0, 0, 0); 
 static inline int pl_pipe(int fds[2]) { return pl_sc1(42, (int)fds); }
 static inline int pl_kill(int pid, int sig) { return pl_sc2(37, pid, sig); }
 static inline int pl_wait4(int pid, int *status, int opts) { return pl_sc4(114, pid, (int)status, opts, 0); }
+static inline int pl_chmod(const char *path, uint32_t mode) { return pl_sc2(15, (int)path, (int)mode); }
 static inline int pl_execve(const char *path, char *const argv[], char *const envp[]) {
     return ml_sc3(11, (int)path, (int)argv, (int)envp);
 }

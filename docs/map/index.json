@@ -5907,7 +5907,8 @@
         "C2600003",
         "C2600004",
         "C2600005",
-        "C2600006"
+        "C2600006",
+        "C2600007"
       ],
       "inactive_claims": [
         "C18",
@@ -37794,6 +37795,15 @@
         "kind": "claim",
         "id": "C2600006",
         "file": "2600006-prism-link-bidirectional-pcremote-and-align8.md",
+        "status": "verified-physical"
+      }
+    ],
+    "E2600007": [
+      {
+        "area": "mods",
+        "kind": "claim",
+        "id": "C2600007",
+        "file": "2600007-prism-link-streamlining-live-usb-silent-ui-hud-and-debugd-a7c.md",
         "status": "verified-physical"
       }
     ],
@@ -70301,6 +70311,9 @@
       "mods"
     ],
     "2600006-prism-link-bidirectional-pcremote-and-align8.md": [
+      "mods"
+    ],
+    "2600007-prism-link-streamlining-live-usb-silent-ui-hud-and-debugd-a7c.md": [
       "mods"
     ],
     "2601-avcam-photometric-correction-selection-and-publication.md": [

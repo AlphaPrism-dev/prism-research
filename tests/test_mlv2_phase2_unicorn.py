@@ -213,6 +213,51 @@ class TestMlv2Phase2Unicorn(unittest.TestCase):
         caps = h.u32(new_bus2 + 8)
         self.assertEqual(caps & 0x01, 0)  # MLV2_BUS_CAP_EV cleared on non-stock site
 
+    def test_ui_dispatch_lazy_hook_and_silent_drain(self) -> None:
+        orig_ui_disp = bytes.fromhex("f0b5c1b0044600af0d46a164")
+        h = BusHarness(self._builds["a7c_203"], "a7c_203")
+        h.open_menu()
+        _bus_ptr, api = self._bus_api(h)
+        self.assertTrue(api["caps"] & 64, f"expected MLV2_BUS_CAP_UI_DISPATCH, got caps={api['caps']:#x}")
+
+        disp_va = h.libobj_base + 0x008A2D8C
+        pg = disp_va & ~0xFFF
+        try:
+            h.m.mem_map(pg, 0x2000)
+        except Exception:
+            pass
+        # Put stock 12-byte prologue followed by `add sp, #0x104; pop {r4-r7, pc}` at disp_va+12
+        # so orig_tramp executes cleanly and returns to caller.
+        # add sp, #0x104 -> 41 b0; pop {r4-r7, pc} -> f0 bd
+        h.m.mem_write(disp_va, orig_ui_disp + bytes.fromhex("41b0f0bd"))
+
+        cb_base = 0x38400000
+        h.m.mem_map(cb_base, 0x1000)
+        # ldr r1, [r0]; adds r1, #1; str r1, [r0]; bx lr
+        h.m.mem_write(cb_base, bytes.fromhex("0168013101607047"))
+        cnt_va = cb_base + 0x100
+        ev_va = cb_base + 0x200
+        vm_va = cb_base + 0x300
+        h.m.mem_write(cnt_va, struct.pack("<I", 0))
+
+        handle = h.call_at(api["ui_drain_reg"], 0xCAFE0042, cb_base | 1, cnt_va)
+        self.assertGreaterEqual(handle, 0)
+        self.assertNotEqual(bytes(h.m.mem_read(disp_va, 12)), orig_ui_disp)
+
+        # Non-matching event ID must NOT invoke ui_drain callback.
+        h.m.mem_write(ev_va, struct.pack("<4I", 0, 0x15010001, 0, 0))
+        h.call_at(disp_va | 1, vm_va, ev_va)
+        self.assertEqual(h.u32(cnt_va), 0)
+
+        # MLV2_UI_DRAIN_EVENT (0x150FFF01) MUST invoke ui_drain callback.
+        h.m.mem_write(ev_va, struct.pack("<4I", 0, 0x150FFF01, 0, 0))
+        h.call_at(disp_va | 1, vm_va, ev_va)
+        self.assertEqual(h.u32(cnt_va), 1)
+
+        # Unregister restores stock 12-byte prologue cleanly.
+        self.assertEqual(h.call_at(api["ui_drain_unreg"], handle), 0)
+        self.assertEqual(bytes(h.m.mem_read(disp_va, 12)), orig_ui_disp)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

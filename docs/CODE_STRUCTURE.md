@@ -422,7 +422,7 @@ any `/dev/mem` access).
 
 | Path | Contents |
 | --- | --- |
-| `tools/native_camera/` | C/ARM helpers pushed to the camera (`ro_page.c`, debugger patches, `mlv2/`, `hook/`, `emunand/`, `zve10/`), WSL build scripts. |
+| `tools/native_camera/` | C/ARM helpers pushed to the camera (`ro_page.c`, `prism_usb_debugd.c` + `build_prism_usb_debugd_macos.sh`, debugger patches, `mlv2/`, `hook/`, `emunand/`, `zve10/`), WSL/macOS build scripts. |
 | `tools/kits/` | Installable diagnostic kits (`camera_lab.py`, `opengate_a6400.py`). |
 | `tools/fw_profiles/` | Firmware profile ingest/resolve/report plus `profiles/*.json` per body/build (e.g. `ilce6400-fw200-8257.json`). |
 | `tools/codec10/` | High-bit-depth Cortex-A5 codec work (E0758). |
@@ -465,7 +465,7 @@ Runtime camera mods (RAM-only; no firmware flashing). Two organizing axes:
   `film_sims/`, `menu_touch_full/`, `arri_isp/arrivederci/`, `open_gate/`, `cine422/`,
   `pp_unlock/`, `photon_bin_6mp/`, `silent_shutter_unlock/`, `silent_flash_unlock/`,
   `wifisync/`, `bitrate_boost/`, `movie_nr/`, `dcv_soft/`, `slog3_ext/`, `mods_tab_look/`,
-  `mods_ui/`, `remote_keypad/`, `prism_link/` (`PrismLink.mod` developer/agent backplane, `E2600002`–`E2600006` bidirectional PC Remote `0x9209`/`0x9205` + `BUS1 v2` + 7 `TGT1` targets + `mod_v2.ld` `ALIGN(8)`, CLI `tools/research/prism_link.py`), `liveview_quality/`, `rear_lcd_60fps/`, `hd_comp0/`,
+  `mods_ui/`, `remote_keypad/`, `prism_link/` (`PrismLink.mod` developer/agent backplane, `E2600002`–`E2600007`: `30,160 B`, bidirectional PC Remote `0x9209`/`0x9205`, silent `ui_drain` `MLV2_BUS_CAP_UI_DISPATCH`, active front-buffer HUD `osd_src=3`, live USB re-enumeration + MSC `prism_usb_debugd.elf`, full PC Remote CLI parity + touchless `a2` cold-boot `stage`, CLI `tools/research/prism_link.py`), `liveview_quality/`, `rear_lcd_60fps/`, `hd_comp0/`,
   `iso_min_ss/`, `perf_fix/`, `focus_bracket_a6100/`, `focus_bracket_a7c/`, ...
   (`mlv2.h`/`core.c` support `EXC1` mutual exclusion and the `MlBusApi` `"BUS1"` shared
   event/render/PPF/touch/widget/UXC bus (`CTX_VERSION 7`, `SMOD_V2_FLAG_BUS = 256`, `E9905`);
@@ -703,5 +703,5 @@ Before committing or opening a PR, every agentic change must satisfy:
    `docs/map/sources/<area>.toml` and run `python -m tools.research.knowledge_map build`
    and `check` in the same change.
 6. **Full CI guardrail pass:** `python -m tools.research.ci_check --summary` must report
-   **6/6 PASS** (`py_compile`, `test_discovery_guard`, `binary_and_size_guard`,
-   `markdown_links`, `status_svg_sync`, `guardrail_tests`).
+   **7/7 PASS** (`py_compile`, `test_discovery_guard`, `binary_and_size_guard`,
+   `markdown_links`, `stale_repo_urls`, `status_svg_sync`, `guardrail_tests`).

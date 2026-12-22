@@ -249,27 +249,39 @@ typedef struct {
     uint32_t view_wgot;
     uint32_t obj_got;
     uint32_t obj_wgot;
+    uint32_t usb_get_inst;
+    uint32_t usb_send_jack;
+    uint32_t start_remote_usb;
+    uint32_t stop_remote_usb;
 } UsbGotTarget;
 
 static int usb_got_target(uint32_t idx, UsbGotTarget *out) {
     if (idx == PL_TGT_A7C_203) {
         out->view_got = 0xb84de8u; out->view_wgot = 0xb84ebcu;
         out->obj_got  = 0x13d3918u; out->obj_wgot = 0x13d39f0u;
+        out->usb_get_inst = 0x11c20u; out->usb_send_jack = 0x12f08u;
+        out->start_remote_usb = 0x474ac0u; out->stop_remote_usb = 0x474402u;
         return 1;
     }
     if (idx == PL_TGT_A64_8260 || idx == PL_TGT_A64_8257) {
         out->view_got = 0x945104u; out->view_wgot = 0x9451bcu;
         out->obj_got  = 0x136ae9cu; out->obj_wgot = 0x136af6cu;
+        out->usb_get_inst = 0x11968u; out->usb_send_jack = 0x12b24u;
+        out->start_remote_usb = 0u; out->stop_remote_usb = 0u;
         return 1;
     }
     if (idx == PL_TGT_A7M3_404) {
         out->view_got = 0x8e42e4u; out->view_wgot = 0x8e43a0u;
         out->obj_got  = 0x126b9b0u; out->obj_wgot = 0x126ba84u;
+        out->usb_get_inst = 0x11984u; out->usb_send_jack = 0x12b40u;
+        out->start_remote_usb = 0u; out->stop_remote_usb = 0u;
         return 1;
     }
     if (idx == PL_TGT_ZVE10_203) {
         out->view_got = 0xc1af78u; out->view_wgot = 0xc1b04cu;
         out->obj_got  = 0x13d87b8u; out->obj_wgot = 0x13d8890u;
+        out->usb_get_inst = 0u; out->usb_send_jack = 0u;
+        out->start_remote_usb = 0u; out->stop_remote_usb = 0u;
         return 1;
     }
     return 0;
@@ -672,6 +684,7 @@ static void pl_write_status(PrismLinkState *st) {
     pb_str(&b, ",\"shot_count\":"); pb_u32(&b, st->shot_count);
     pb_str(&b, ",\"shot_ready\":"); pb_u32(&b, st->shot_ready);
     pb_str(&b, ",\"ptp_io_hits\":"); pb_u32(&b, st->ptp_io_hits);
+    pb_str(&b, ",\"render_hits\":"); pb_u32(&b, st->render_hits);
     pb_str(&b, ",\"live_view\":"); pb_u32(&b, (uint32_t)(lv >= 0 ? lv : 0));
     pb_str(&b, ",\"on_mods_tab\":"); pb_u32(&b, ui ? ui->on_mods_tab : 0u);
     pb_str(&b, ",\"enter_seq\":"); pb_u32(&b, ui ? ui->enter_seq : 0u);
@@ -738,6 +751,7 @@ static int probe_maps_osd(PrismLinkState *st) {
     int fd = ml_open("/proc/self/maps", ML_O_RDONLY | PL_O_NONBLOCK);
     if (fd < 0) return 0;
     uint32_t a96 = 0, fb96 = 0, a78 = 0, a6a = 0, a81 = 0;
+    uint32_t mcnt = 0;
     uint32_t lp = 0;
     for (;;) {
         int n = ml_read(fd, st->io_buf, sizeof(st->io_buf));
@@ -753,6 +767,12 @@ static int probe_maps_osd(PrismLinkState *st) {
                     perms[0] == 'r' && perms[1] == 'w' && perms[3] == 's' &&
                     pl_contains(mp, "/dev/stream")) {
                     uint32_t sz = (hi > lo) ? (hi - lo) : 0u;
+                    if (mcnt < PL_MAX_OSD_MAPS && sz >= 0x00040000u && sz <= 0x00200000u) {
+                        st->osd_map_pa[mcnt] = off;
+                        st->osd_map_va[mcnt] = lo;
+                        st->osd_map_sz[mcnt] = sz;
+                        mcnt++;
+                    }
                     if (sz >= 0x00096000u && off == 0x23a80000u) a96 = lo;
                     else if (sz == 0x00096000u && !fb96) fb96 = lo;
                     else if (sz == 0x00078000u && !a78) a78 = lo;
@@ -766,6 +786,8 @@ static int probe_maps_osd(PrismLinkState *st) {
         }
     }
     ml_close(fd);
+    st->osd_map_count = mcnt;
+    if (st->osd_src == 3u && st->osd_va) return 1;
     if (a96 || fb96) {
         st->osd_va = a96 ? a96 : fb96; st->osd_w = 640u; st->osd_h = 480u; st->osd_stride = 1280u;
     } else if (a78) {
@@ -925,8 +947,18 @@ static uint16_t glyph_3x5(char c) {
     }
 }
 
-static void hud_draw(PrismLinkState *st) {
-    if (!st->hud_mode || !st->osd_va || st->osd_w < 160u || st->osd_h < 60u || st->osd_stride < st->osd_w * 2u) return;
+static void hud_clear_to(uint32_t va, uint32_t w, uint32_t h, uint32_t stride) {
+    if (!va || w < 160u || h < 60u || stride < w * 2u) return;
+    uint32_t box_w = 160u;
+    if (box_w > w - 8u) box_w = w - 8u;
+    for (uint32_t y = 0; y < 12u; y++) {
+        uint16_t *row = (uint16_t *)(va + (4u + y) * stride) + 4u;
+        for (uint32_t x = 0; x < box_w; x++) row[x] = 0x0000u;
+    }
+}
+
+static void hud_draw_to(PrismLinkState *st, uint32_t va, uint32_t w, uint32_t h, uint32_t stride) {
+    if (!st->hud_mode || !va || w < 160u || h < 60u || stride < w * 2u) return;
     MlBusApi *bus = (MlBusApi *)st->bus_api_va;
     if (!bus || !bus->query_live_view || bus->query_live_view() != 1) return;
 
@@ -946,23 +978,28 @@ static void hud_draw(PrismLinkState *st) {
 
     uint32_t box_h = 10u;
     uint32_t box_w = 4u + b.len * 4u;
-    if (box_w > st->osd_w - 8u) box_w = st->osd_w - 8u;
+    if (box_w > w - 8u) box_w = w - 8u;
     for (uint32_t y = 0; y < box_h; y++) {
-        uint16_t *row = (uint16_t *)(st->osd_va + (4u + y) * st->osd_stride) + 4u;
+        uint16_t *row = (uint16_t *)(va + (4u + y) * stride) + 4u;
         for (uint32_t x = 0; x < box_w; x++) row[x] = 0x112Cu; /* RGBA4444 dark bg */
     }
     for (uint32_t i = 0; i < b.len; i++) {
         uint32_t x0 = 6u + i * 4u;
-        if (x0 + 3u >= st->osd_w) break;
+        if (x0 + 3u >= w) break;
         uint16_t g = glyph_3x5(txt[i]);
         for (uint32_t gy = 0; gy < 5u; gy++) {
-            uint16_t *row = (uint16_t *)(st->osd_va + (6u + gy) * st->osd_stride) + x0;
+            uint16_t *row = (uint16_t *)(va + (6u + gy) * stride) + x0;
             for (uint32_t gx = 0; gx < 3u; gx++) {
                 if ((g >> (gy * 3u + gx)) & 1u) row[gx] = 0xFFFFu;
             }
         }
     }
     st->hud_draws++;
+    st->hud_was_drawn = 1u;
+}
+
+static void hud_draw(PrismLinkState *st) {
+    hud_draw_to(st, st->osd_va, st->osd_w, st->osd_h, st->osd_stride);
 }
 
 /* ---------------- BUS1 callbacks ---------------- */
@@ -1005,7 +1042,66 @@ static uint32_t pl_tch_cb(uint32_t kind, int32_t px, int32_t py, int32_t rx, int
     return 0u;
 }
 
+static void pl_render_cb(void *cmd, const void *records, int count, uint32_t phase, void *user) {
+    (void)cmd;
+    if (phase != MLV2_RENDER_BEFORE) return;
+    PrismLinkState *st = (PrismLinkState *)user;
+    st->render_hits++;
+    if ((uint32_t)records < 0x00100000u || (((uint32_t)records & 3u) != 0u) || count <= 0) return;
+    int lim = count > 8 ? 8 : count;
+    for (int i = 0; i < lim; i++) {
+        uint32_t rec = (uint32_t)records + (uint32_t)i * 32u;
+        uint16_t src_h = *(const volatile uint16_t *)(rec + 8u);
+        uint16_t src_w = *(const volatile uint16_t *)(rec + 10u);
+        int16_t  rec_fmt = *(const volatile int16_t *)(rec + 12u);
+        uint32_t pa = *(const volatile uint32_t *)(rec + 20u);
+        if (rec_fmt != 2 || src_w < 320u || src_w > 1280u || src_h < 240u || src_h > 1024u || !pa) continue;
+        uint32_t need = (uint32_t)src_w * (uint32_t)src_h * 2u;
+        uint32_t target_va = 0u;
+        for (uint32_t k = 0; k < st->osd_map_count && k < PL_MAX_OSD_MAPS; k++) {
+            uint32_t mpa = st->osd_map_pa[k];
+            uint32_t msz = st->osd_map_sz[k];
+            if (pa >= mpa && (pa - mpa) <= msz && need <= msz - (pa - mpa)) {
+                target_va = st->osd_map_va[k] + (pa - mpa);
+                break;
+            }
+        }
+        if (!target_va) {
+            st->osd_miss_pa = pa;
+            continue;
+        }
+        uint32_t stride = (uint32_t)src_w * 2u;
+        st->osd_va = target_va;
+        st->osd_w = src_w;
+        st->osd_h = src_h;
+        st->osd_stride = stride;
+        st->osd_src = 3u;
+        if (__atomic_load_n(&st->shot_state, __ATOMIC_ACQUIRE) == 1u &&
+            st->shot_buf_va && need <= st->shot_buf_cap) {
+            const uint32_t *src = (const uint32_t *)target_va;
+            uint32_t *dst = (uint32_t *)st->shot_buf_va;
+            uint32_t words = need >> 2;
+            for (uint32_t w = 0; w < words; w++) dst[w] = src[w];
+            st->shot_w = src_w;
+            st->shot_h = src_h;
+            st->shot_stride = stride;
+            st->shot_bytes = need;
+            __asm__ volatile("dmb ish" ::: "memory");
+            __atomic_store_n(&st->shot_state, 2u, __ATOMIC_RELEASE);
+        }
+        if (st->hud_mode) {
+            hud_draw_to(st, target_va, src_w, src_h, stride);
+            __asm__ volatile("dsb" ::: "memory");
+        } else if (st->hud_was_drawn) {
+            hud_clear_to(target_va, src_w, src_h, stride);
+            __asm__ volatile("dsb" ::: "memory");
+            st->hud_was_drawn = 0u;
+        }
+    }
+}
+
 static void pl_ppf_cb(void *job, void *user) {
+    (void)job;
     PrismLinkState *st = (PrismLinkState *)user;
     st->ppf_frames++;
     st->ppf_win_frames++;
@@ -1019,7 +1115,7 @@ static void pl_ppf_cb(void *job, void *user) {
         __asm__ volatile("dmb ish" ::: "memory");
         __atomic_store_n(&st->shot_state, 2u, __ATOMIC_RELEASE);
     }
-    if (st->hud_mode) hud_draw(st);
+    if (st->hud_mode && !(st->rnd_h >= 0 && st->osd_src == 3u)) hud_draw(st);
 }
 
 static void pl_sync_bus_subs(PrismLinkState *st) {
@@ -1046,7 +1142,15 @@ static void pl_sync_bus_subs(PrismLinkState *st) {
         bus->uxc_unregister_override(st->uxc_h);
         st->uxc_h = -1;
     }
-    int need_ppf = (st->hud_mode != 0u) || (__atomic_load_n(&st->shot_state, __ATOMIC_ACQUIRE) == 1u);
+    int shot_armed = (__atomic_load_n(&st->shot_state, __ATOMIC_ACQUIRE) == 1u);
+    int need_rnd = (st->hud_mode != 0u) || (st->hud_was_drawn != 0u) || shot_armed;
+    if (need_rnd && st->rnd_h < 0 && (bus->caps & MLV2_BUS_CAP_RENDER) && bus->render_subscribe) {
+        st->rnd_h = bus->render_subscribe(st->owner_tok, MLV2_RENDER_BEFORE, 120, pl_render_cb, st);
+    } else if (!need_rnd && st->rnd_h >= 0 && bus->render_unsubscribe) {
+        bus->render_unsubscribe(st->rnd_h);
+        st->rnd_h = -1;
+    }
+    int need_ppf = (st->hud_mode != 0u) || shot_armed;
     if (need_ppf && st->ppf_h < 0 && (bus->caps & MLV2_BUS_CAP_PPF)) {
         st->ppf_h = bus->ppf_subscribe(st->owner_tok, 120, pl_ppf_cb, st);
     } else if (!need_ppf && st->ppf_h >= 0) {
@@ -1134,6 +1238,10 @@ static void pl_queue_ui(PrismLinkState *st, uint32_t kind, uint32_t a, uint32_t 
     pl_copy_str(q->arg, sizeof(q->arg), arg ? arg : "");
     __asm__ volatile("dmb ish" ::: "memory");
     st->ui_head = next + 1u;
+    MlBusApi *bus = (MlBusApi *)st->bus_api_va;
+    if (bus && (bus->caps & MLV2_BUS_CAP_UI_DISPATCH) && (bus->caps & MLV2_BUS_CAP_EV) && bus->push_event) {
+        bus->push_event(MLV2_UI_DRAIN_EVENT, 4u, 3u);
+    }
     pl_write_result(st, st->ack_seq, PL_RC_OK, "queued_ui");
 #endif
 }
@@ -1205,7 +1313,9 @@ static void pl_drain_ui_queue(PrismLinkState *st) {
                         pl_rename("/tmp_bt/mlv2/reload.tmp", MLV2_RELOAD_REQ);
                     }
                 }
-                if (ui->post_menu_key) ui->post_menu_key();
+                if (!(bus && (bus->caps & MLV2_BUS_CAP_UI_DISPATCH)) && ui->post_menu_key) {
+                    ui->post_menu_key();
+                }
                 pl_write_result(st, q->seq, PL_RC_OK, "reload_queued");
             }
             break;
@@ -1250,6 +1360,16 @@ static void pl_drain_ui_queue(PrismLinkState *st) {
                 pl_write_result(st, q->seq, PL_RC_OK, msg);
             } else pl_write_result(st, q->seq, PL_RC_ERR_UNSUP, "no_view");
             break;
+        case PL_UI_USB_START_REMOTE:
+        case PL_UI_USB_STOP_REMOTE: {
+            UsbGotTarget t;
+            uint32_t off = 0u;
+            if (usb_got_target(st->tgt_idx, &t) && st->view_base) {
+                off = (q->kind == PL_UI_USB_START_REMOTE) ? t.start_remote_usb : t.stop_remote_usb;
+            }
+            if (off) ((void (*)(void))(st->view_base + off + 1u))();
+            break;
+        }
         default:
             break;
         }
@@ -1679,6 +1799,7 @@ uint32_t pl_ptp_get_desc_c(uint8_t **out_ptr, uint32_t max_buf_len) {
 
 static void usb_got_restore(PrismLinkState *st) {
     st->usb_override = 0u;
+    ml_unlink("/tmp_bt/mlv2/usb_pc_remote");
     __asm__ volatile("dmb ish" ::: "memory");
     if (!st->usb_got_installed) return;
     UsbGotTarget t;
@@ -1747,15 +1868,22 @@ static void cmd_debugger(PrismLinkState *st, int on) {
         return;
     }
     if (st->dbg_pid) {
-        pl_write_result(st, st->ack_seq, PL_RC_OK, "dbg_already_running");
-        return;
+        int ws = 0;
+        if (pl_wait4((int)st->dbg_pid, &ws, PL_WNOHANG) > 0) {
+            st->dbg_pid = 0;
+            st->dbg_state = PL_DBG_OFF;
+        } else {
+            pl_write_result(st, st->ack_seq, PL_RC_OK, "dbg_already_running");
+            return;
+        }
     }
     const char *bin = 0;
     if (try_open_ro(PL_DBG_BIN)) bin = PL_DBG_BIN;
     else if (try_open_ro(PL_DBG_BIN_ALT)) bin = PL_DBG_BIN_ALT;
+    else if (try_open_ro(PL_DBG_BIN_PRISM)) bin = PL_DBG_BIN_PRISM;
     else if (try_open_ro(PL_DBG_BIN_TMP)) bin = PL_DBG_BIN_TMP;
     else if (try_open_ro(PL_DBG_BIN_TMP_ALT)) bin = PL_DBG_BIN_TMP_ALT;
-    int allowed = (st->tgt_idx == PL_TGT_A64_8257 || st->tgt_idx == PL_TGT_A64_8260);
+    int allowed = (st->tgt_idx == PL_TGT_A7C_203 || st->tgt_idx == PL_TGT_A64_8257 || st->tgt_idx == PL_TGT_A64_8260);
     if (!allowed && try_open_ro(PL_DBG_ALLOW_FLAG)) allowed = 1;
     if (!allowed) {
         st->dbg_state = PL_DBG_UNQUALIFIED;
@@ -1767,6 +1895,7 @@ static void cmd_debugger(PrismLinkState *st, int on) {
         pl_write_result(st, st->ack_seq, PL_RC_ERR_UNSUP, "dbg_no_bin");
         return;
     }
+    pl_chmod(bin, 0755u);
     static const char env_ephem[] = "A6400_EPHEMERAL_RAM=1";
     char *argv[2];
     char *envp[2];
@@ -1775,6 +1904,14 @@ static void cmd_debugger(PrismLinkState *st, int on) {
     __asm__ volatile("" : "+m"(argv), "+m"(envp));
     int pid = pl_vfork_exec(bin, argv, envp);
     if (pid > 0) {
+        pl_nanosleep(0u, 50000000u);
+        int ws = 0;
+        if (pl_wait4(pid, &ws, PL_WNOHANG) > 0) {
+            st->dbg_pid = 0;
+            st->dbg_state = PL_DBG_ERR;
+            pl_write_result(st, st->ack_seq, PL_RC_ERR_IO, "dbg_exited");
+            return;
+        }
         st->dbg_pid = (uint32_t)pid;
         st->dbg_state = PL_DBG_RUNNING;
         pl_write_result(st, st->ack_seq, PL_RC_OK, "dbg_running");
@@ -1784,28 +1921,85 @@ static void cmd_debugger(PrismLinkState *st, int on) {
     }
 }
 
-static void cmd_usb(PrismLinkState *st, const char *mode) {
-    if (pl_eq(mode, "stock")) {
-        usb_got_restore(st);
-        st->usb_state = PL_USB_STOCK;
-        pl_write_result(st, st->ack_seq, PL_RC_OK, "usb_stock");
-        return;
+static void usb_send_jack(PrismLinkState *st, const UsbGotTarget *t, uint32_t connect) {
+    if (!st->usb_base || !t->usb_get_inst || !t->usb_send_jack) return;
+    void *inst = ((void *(*)(void))(st->usb_base + t->usb_get_inst + 1u))();
+    if (inst) {
+        ((void (*)(void *, uint32_t, uint32_t))(st->usb_base + t->usb_send_jack + 1u))(inst, 1u, connect);
     }
+}
+
+static void run_usb_apply(PrismLinkState *st, uint32_t req) {
+    UsbGotTarget t;
+    uint32_t base = req & 0x0fu;
+    uint32_t want_dbg = (req & 0x10u) != 0u;
+    if (!usb_got_target(st->tgt_idx, &t) || !st->usb_base || !t.usb_get_inst || !t.usb_send_jack) return;
+    pl_nanosleep(1u, 200000000u); /* let host read ACK & close USB cleanly */
+    if (st->dbg_pid) {
+        pl_stop_debugger(st);     /* close /dev/usb/usb_extcmd before gadget teardown */
+        pl_nanosleep(0u, 300000000u);
+    }
+    usb_send_jack(st, &t, 0u);    /* synthetic USB disconnect */
+    pl_nanosleep(2u, 0u);         /* let active USB view tear down */
+    if (base == 1u && t.start_remote_usb && st->view_base) {
+        pl_queue_ui(st, PL_UI_USB_START_REMOTE, 0, 0, 0, "");
+        pl_nanosleep(1u, 0u);
+    } else if (base == 2u && t.stop_remote_usb && st->view_base) {
+        pl_queue_ui(st, PL_UI_USB_STOP_REMOTE, 0, 0, 0, "");
+        pl_nanosleep(1u, 0u);
+    }
+    usb_send_jack(st, &t, 1u);    /* synthetic USB reconnect -> Bkup_Read re-eval */
+    if (want_dbg && base == 2u) {
+        pl_nanosleep(2u, 500000000u); /* let stock MSC 054C:0D29 bind before USB_REG */
+        cmd_debugger(st, 1);
+    }
+    st->ui_need_status = 1u;
+}
+
+static void cmd_usb(PrismLinkState *st, const char *mode, int apply) {
+    int is_stock = pl_eq(mode, "stock");
     int is_pc = pl_eq(mode, "pcremote");
     int is_msc = pl_eq(mode, "msc");
-    if (!is_pc && !is_msc) {
+    if (!is_stock && !is_pc && !is_msc) {
         pl_write_result(st, st->ack_seq, PL_RC_ERR_ARGS, "usb_arg");
         return;
     }
-    if (!usb_got_install(st)) {
-        st->usb_state = PL_USB_UNSUPPORTED;
-        pl_write_result(st, st->ack_seq, PL_RC_ERR_UNSUP, "usb_unsupported");
+    if (is_stock) {
+        usb_got_restore(st);
+        st->usb_state = PL_USB_STOCK;
+    } else {
+        if (is_msc) ml_unlink("/tmp_bt/mlv2/usb_pc_remote");
+        if (!usb_got_install(st)) {
+            st->usb_state = PL_USB_UNSUPPORTED;
+            pl_write_result(st, st->ack_seq, PL_RC_ERR_UNSUP, "usb_unsupported");
+            return;
+        }
+        st->usb_override = is_pc ? PL_USB_PCREMOTE : PL_USB_MSC;
+        __asm__ volatile("dmb ish" ::: "memory");
+        st->usb_state = st->usb_override;
+    }
+    if (!apply) {
+        pl_write_result(st, st->ack_seq, PL_RC_OK, is_stock ? "usb_stock" : (is_pc ? "usb_pcremote" : "usb_msc"));
         return;
     }
-    st->usb_override = is_pc ? PL_USB_PCREMOTE : PL_USB_MSC;
-    __asm__ volatile("dmb ish" ::: "memory");
-    st->usb_state = st->usb_override;
-    pl_write_result(st, st->ack_seq, PL_RC_OK, is_pc ? "usb_pcremote" : "usb_msc");
+    UsbGotTarget t;
+    if (!st->usb_base) st->usb_base = maps_find_lib_base(st, "/libUsbControl.so");
+    if (!st->view_base) st->view_base = maps_find_lib_base(st, "/viewUnified2.so");
+    if (!usb_got_target(st->tgt_idx, &t) || !st->usb_base || !t.usb_get_inst || !t.usb_send_jack ||
+        !maps_allow_peek(st, st->usb_base + t.usb_get_inst, 8u) ||
+        !maps_allow_peek(st, st->usb_base + t.usb_send_jack, 8u)) {
+        pl_write_result(st, st->ack_seq, PL_RC_ERR_UNSUP, "usb_apply_unavail");
+        return;
+    }
+    if (t.start_remote_usb && st->view_base && !maps_allow_peek(st, st->view_base + t.start_remote_usb, 8u)) {
+        pl_write_result(st, st->ack_seq, PL_RC_ERR_UNSUP, "usb_apply_unavail");
+        return;
+    }
+    pl_write_status(st);
+    pl_write_result(st, st->ack_seq, PL_RC_OK, "usb_apply_started");
+    uint32_t req = is_pc ? 1u : (is_msc ? 2u : 3u);
+    if (apply == 2 && is_msc) req |= 0x10u;
+    __atomic_store_n(&st->usb_apply_pending, req, __ATOMIC_RELEASE);
 }
 
 /* ---------------- Command dispatcher ---------------- */
@@ -1899,8 +2093,12 @@ static void exec_line(PrismLinkState *st, const char *raw) {
         else pl_write_result(st, st->ack_seq, PL_RC_ERR_ARGS, "dbg_arg");
         pl_write_status(st);
     } else if (pl_eq(tok, "usb")) {
-        char a[16]; next_tok(p, a, sizeof(a));
-        cmd_usb(st, a);
+        char a[16], b[16], c[16];
+        p = next_tok(p, a, sizeof(a));
+        p = next_tok(p, b, sizeof(b));
+        next_tok(p, c, sizeof(c));
+        int apply = pl_eq(b, "apply") ? (pl_eq(c, "dbg") ? 2 : 1) : 0;
+        cmd_usb(st, a, apply);
         pl_write_status(st);
     } else if (pl_eq(tok, "read")) {
         char a[128], b[24], c[24];
@@ -2011,7 +2209,11 @@ static void exec_ptp_cmd16(PrismLinkState *st, uint16_t cmd16) {
         else if ((arg & 0xC0u) == 0x40u) pl_queue_ui(st, PL_UI_MOD_ON, arg & 0x3Fu, 0, 0, "");
         else if ((arg & 0xC0u) == 0x80u) pl_queue_ui(st, PL_UI_MOD_OFF, arg & 0x3Fu, 0, 0, "");
         break;
-    case PL_OP_USB:          cmd_usb(st, arg == 0u ? "stock" : (arg == 1u ? "pcremote" : "msc")); break;
+    case PL_OP_USB: {
+        uint32_t m = arg & 0x7fu;
+        cmd_usb(st, m == 0u ? "stock" : (m == 1u ? "pcremote" : "msc"), (arg & 0x80u) != 0u);
+        break;
+    }
     case PL_OP_KEYPAD:       st->keypad_en = arg ? 1u : 0u; pl_write_status(st); break;
     case PL_OP_DEBUGGER:     cmd_debugger(st, arg != 0u); pl_write_status(st); break;
     case PL_OP_BREADCRUMBS:  st->breadcrumbs_en = arg ? 1u : 0u; pl_write_status(st); break;
@@ -2061,6 +2263,18 @@ static void pl_helper_tick(PrismLinkState *st) {
         exec_ptp_cmd16(st, cmd16);
     }
     poll_cmd_file(st);
+    if (st->osd_miss_pa != 0u) {
+        st->osd_miss_pa = 0u;
+        probe_maps_osd(st);
+    }
+    if (!st->hud_mode && !st->hud_was_drawn && st->rnd_h >= 0 &&
+        __atomic_load_n(&st->shot_state, __ATOMIC_ACQUIRE) != 1u) {
+        pl_sync_bus_subs(st);
+    }
+    uint32_t usb_req = __atomic_exchange_n(&st->usb_apply_pending, 0u, __ATOMIC_ACQ_REL);
+    if (usb_req != 0u) {
+        run_usb_apply(st, usb_req);
+    }
     if (__atomic_load_n(&st->shot_state, __ATOMIC_ACQUIRE) == 2u) {
         flush_shot_ppm(st);
     }

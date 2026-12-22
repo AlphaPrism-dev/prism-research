@@ -2352,14 +2352,17 @@ typedef struct MlBusState {
     uint32_t render_entry_stub[2] __attribute__((aligned(4)));
     uint32_t ppf_entry_stub[2]    __attribute__((aligned(4)));
     uint32_t uxc_entry_stub[2]    __attribute__((aligned(4)));
+    uint32_t ui_dispatch_entry_stub[2] __attribute__((aligned(4)));
     uint8_t  ev_orig_tramp[20]     __attribute__((aligned(4))); /* 12B orig + ldr.w pc,[pc,#0] + resume */
     uint8_t  render_orig_tramp[20] __attribute__((aligned(4)));
     uint8_t  ppf_orig_tramp[20]    __attribute__((aligned(4)));
     uint8_t  uxc_orig_tramp[20]    __attribute__((aligned(4)));
+    uint8_t  ui_dispatch_orig_tramp[20] __attribute__((aligned(4)));
     BusHookSlot ev_hook;
     BusHookSlot render_hook;
     BusHookSlot ppf_hook;
     BusHookSlot uxc_hook;
+    BusHookSlot ui_dispatch_hook;
     BusSub      ev_subs[MLV2_BUS_MAX_SUBS];
     BusSub      render_subs[MLV2_BUS_MAX_SUBS];
     BusSub      ppf_subs[MLV2_BUS_MAX_SUBS];
@@ -2591,6 +2594,30 @@ static void bus_ui_drain_run(void) {
     for (uint32_t i = 0; i < n; i++) {
         ((MlBusUiDrainCb)snap[i].cb)(snap[i].user);
     }
+}
+
+/* ViewManager::dispatchEvent(vm, ev) detour: runs strictly on ui_tid even in Live View
+ * and MSC mode. Only MLV2_UI_DRAIN_EVENT triggers ui_drain + widget-free process_reload(). */
+static void bus_ui_dispatch_handler(void *vm, void *ev) {
+    MlBusState *b = bus_state_get();
+    if (!b) return;
+    uint32_t event_id = (ev && (uint32_t)ev >= 0x00100000u)
+        ? *(const volatile uint32_t *)((uint32_t)ev + 4u)
+        : 0u;
+    if (event_id == MLV2_UI_DRAIN_EVENT) {
+        bus_ui_drain_run();
+        Ctx *c = ctx_get();
+        if (c && !sd_disabled(c)) {
+            int rfd = ml_open(MLV2_RELOAD_REQ, ML_O_RDONLY);
+            if (rfd >= 0) {
+                ml_close(rfd);
+                rescan(c);
+                process_reload(c);
+                ui_api_sync(c);
+            }
+        }
+    }
+    ((void (*)(void *, void *))((uint32_t)b->ui_dispatch_orig_tramp | 1u))(vm, ev);
 }
 
 /* ---- MlBusApi exported methods ---- */
@@ -2865,6 +2892,10 @@ static int bus_ui_drain_register(uint32_t owner, MlBusUiDrainCb cb, void *user) 
     for (uint32_t i = 0; i < MLV2_BUS_MAX_UI_DRAIN; i++)
         if (!b->ui_drain_subs[i].active) { free_idx = i; break; }
     if (free_idx >= MLV2_BUS_MAX_UI_DRAIN) { bus_unlock(b); return -4; }
+    if (b->ui_dispatch_hook.target) {
+        int hrc = bus_hook_acquire(&b->ui_dispatch_hook, b->ui_dispatch_orig_tramp, b->ui_dispatch_entry_stub);
+        if (hrc < 0) b->pub.caps &= ~MLV2_BUS_CAP_UI_DISPATCH;
+    }
     BusUiDrainSub *s = &b->ui_drain_subs[free_idx];
     s->owner = owner;
     s->cb = (void *)cb;
@@ -2889,6 +2920,7 @@ static int bus_ui_drain_unregister(int handle) {
     s->owner = 0u;
     s->cb = 0;
     s->user = 0;
+    if (b->ui_dispatch_hook.refcount > 0u) bus_hook_release(&b->ui_dispatch_hook);
     bus_unlock(b);
     return 0;
 }
@@ -2928,6 +2960,7 @@ static uint32_t bus_cleanup_owner(uint32_t owner) {
     for (uint32_t i = 0; i < MLV2_BUS_MAX_UI_DRAIN; i++) {
         if (b->ui_drain_subs[i].active && b->ui_drain_subs[i].owner == owner) {
             b->ui_drain_subs[i].active = 0u; b->ui_drain_subs[i].owner = 0u; b->ui_drain_subs[i].cb = 0;
+            if (b->ui_dispatch_hook.refcount > 0u) bus_hook_release(&b->ui_dispatch_hook);
             removed++;
         }
     }
@@ -2942,12 +2975,14 @@ static void bus_resolve_targets(Ctx *c, MlBusState *b, int check_v1_busy) {
     static const uint8_t orig_render[12] = { 0x2d, 0xe9, 0xf0, 0x47, 0x00, 0xf1, 0x08, 0x08, 0x00, 0xaf, 0x04, 0x46 };
     static const uint8_t orig_ppf[12]    = { 0x2d, 0xe9, 0xf0, 0x41, 0x84, 0xb0, 0x05, 0x46, 0x04, 0xaf, 0x03, 0x6b };
     static const uint8_t orig_uxc[12]    = { 0x2d, 0xe9, 0xf0, 0x47, 0x86, 0xb0, 0x05, 0x46, 0x02, 0xaf, 0x08, 0x46 };
-    if (!b->ev_hook.installed)     ml_memcpy(b->ev_hook.orig, orig_ev, 12u);
-    if (!b->render_hook.installed) ml_memcpy(b->render_hook.orig, orig_render, 12u);
-    if (!b->ppf_hook.installed)    ml_memcpy(b->ppf_hook.orig, orig_ppf, 12u);
-    if (!b->uxc_hook.installed)    ml_memcpy(b->uxc_hook.orig, orig_uxc, 12u);
+    static const uint8_t orig_ui_disp[12] = { 0xf0, 0xb5, 0xc1, 0xb0, 0x04, 0x46, 0x00, 0xaf, 0x0d, 0x46, 0xa1, 0x64 };
+    if (!b->ev_hook.installed)          ml_memcpy(b->ev_hook.orig, orig_ev, 12u);
+    if (!b->render_hook.installed)      ml_memcpy(b->render_hook.orig, orig_render, 12u);
+    if (!b->ppf_hook.installed)         ml_memcpy(b->ppf_hook.orig, orig_ppf, 12u);
+    if (!b->uxc_hook.installed)         ml_memcpy(b->uxc_hook.orig, orig_uxc, 12u);
+    if (!b->ui_dispatch_hook.installed) ml_memcpy(b->ui_dispatch_hook.orig, orig_ui_disp, 12u);
 
-    uint32_t ev_off = 0u, render_off = 0u, ppf_off = 0u, uxc_off = 0u;
+    uint32_t ev_off = 0u, render_off = 0u, ppf_off = 0u, uxc_off = 0u, ui_disp_off = 0u;
     uint32_t vm_off = 0u, idg_off = 0u, wgt_off = 0u;
     if (core_libobj_ok) {
         uint32_t lo = REF_LIBOBJ_BASE + core_libobj_bias;
@@ -2972,6 +3007,7 @@ static void bus_resolve_targets(Ctx *c, MlBusState *b, int check_v1_busy) {
         render_off = 0x006f6e0eu;
         ppf_off = 0x00774ff0u;
         uxc_off = 0x008539ecu;
+        ui_disp_off = 0x008a2d8cu;
         vm_off = 0x0148d34cu;
         idg_off = 0x0015193bu;
         wgt_off = 0x005f05efu;
@@ -2981,6 +3017,7 @@ static void bus_resolve_targets(Ctx *c, MlBusState *b, int check_v1_busy) {
         render_off = 0x006badfeu;
         ppf_off = 0x0073a100u;
         uxc_off = 0x008161ccu;
+        ui_disp_off = 0x00865474u;
         vm_off = 0x013289f4u;
         idg_off = 0x0014518du;
         wgt_off = 0x005bc42fu;
@@ -3010,6 +3047,7 @@ static void bus_resolve_targets(Ctx *c, MlBusState *b, int check_v1_busy) {
             render_off = 0x0070ab9au;
             ppf_off = 0x0072b430u;
             uxc_off = 0x0079dcf4u;
+            ui_disp_off = 0x00843a84u;
             vm_off = 0x01424eacu;
             idg_off = 0x00402db5u;
             wgt_off = 0x005ca857u;
@@ -3022,18 +3060,20 @@ static void bus_resolve_targets(Ctx *c, MlBusState *b, int check_v1_busy) {
             wgt_off = 0x005ca7dfu;
         }
 #endif
-        if (!b->ev_hook.installed)     b->ev_hook.target     = ev_off     ? (lo + ev_off)     : 0u;
-        if (!b->render_hook.installed) b->render_hook.target = render_off ? (lo + render_off) : 0u;
-        if (!b->ppf_hook.installed)    b->ppf_hook.target    = ppf_off    ? (lo + ppf_off)    : 0u;
-        if (!b->uxc_hook.installed)    b->uxc_hook.target    = uxc_off    ? (lo + uxc_off)    : 0u;
+        if (!b->ev_hook.installed)          b->ev_hook.target          = ev_off      ? (lo + ev_off)      : 0u;
+        if (!b->render_hook.installed)      b->render_hook.target      = render_off  ? (lo + render_off)  : 0u;
+        if (!b->ppf_hook.installed)         b->ppf_hook.target         = ppf_off     ? (lo + ppf_off)     : 0u;
+        if (!b->uxc_hook.installed)         b->uxc_hook.target         = uxc_off     ? (lo + uxc_off)     : 0u;
+        if (!b->ui_dispatch_hook.installed) b->ui_dispatch_hook.target = ui_disp_off ? (lo + ui_disp_off) : 0u;
         b->view_mgr_va   = vm_off  ? (lo + vm_off)  : 0u;
         b->id_gen_get_va = idg_off ? (lo + idg_off) : 0u;
         b->wgt_lookup_va = wgt_off ? (lo + wgt_off) : 0u;
     } else {
-        if (!b->ev_hook.installed)     b->ev_hook.target = 0u;
-        if (!b->render_hook.installed) b->render_hook.target = 0u;
-        if (!b->ppf_hook.installed)    b->ppf_hook.target = 0u;
-        if (!b->uxc_hook.installed)    b->uxc_hook.target = 0u;
+        if (!b->ev_hook.installed)          b->ev_hook.target = 0u;
+        if (!b->render_hook.installed)      b->render_hook.target = 0u;
+        if (!b->ppf_hook.installed)         b->ppf_hook.target = 0u;
+        if (!b->uxc_hook.installed)         b->uxc_hook.target = 0u;
+        if (!b->ui_dispatch_hook.installed) b->ui_dispatch_hook.target = 0u;
         b->view_mgr_va = 0u;
         b->id_gen_get_va = 0u;
         b->wgt_lookup_va = 0u;
@@ -3059,6 +3099,13 @@ static void bus_resolve_targets(Ctx *c, MlBusState *b, int check_v1_busy) {
             busy_mask |= MLV2_BUS_CAP_PPF;
     }
     if (b->uxc_hook.target) caps |= MLV2_BUS_CAP_UXC;
+    if (b->ui_dispatch_hook.target) {
+        if (!check_v1_busy || b->ui_dispatch_hook.installed ||
+            ml_memcmp((void *)b->ui_dispatch_hook.target, b->ui_dispatch_hook.orig, 12u) == 0)
+            caps |= MLV2_BUS_CAP_UI_DISPATCH;
+        else
+            busy_mask |= MLV2_BUS_CAP_UI_DISPATCH;
+    }
     if (busy_mask) ml_log("bus_site_busy", busy_mask);
     if (b->view_mgr_va && b->id_gen_get_va && b->wgt_lookup_va) caps |= MLV2_BUS_CAP_VIEW;
     b->pub.caps = caps;
@@ -3092,9 +3139,11 @@ static void bus_init(ShimState *s, Ctx *c) {
     b->render_entry_stub[1] = (uint32_t)bus_render_handler | 1u;
     b->ppf_entry_stub[0]    = 0xf000f8dfu;
     b->ppf_entry_stub[1]    = (uint32_t)bus_ppf_handler | 1u;
-    b->uxc_entry_stub[0]    = 0xf000f8dfu;
-    b->uxc_entry_stub[1]    = (uint32_t)bus_uxc_handler | 1u;
-    ml_flush_all((uint32_t)b->ev_entry_stub, (uint32_t)&b->uxc_entry_stub[2]);
+    b->uxc_entry_stub[0]         = 0xf000f8dfu;
+    b->uxc_entry_stub[1]         = (uint32_t)bus_uxc_handler | 1u;
+    b->ui_dispatch_entry_stub[0] = 0xf000f8dfu;
+    b->ui_dispatch_entry_stub[1] = (uint32_t)bus_ui_dispatch_handler | 1u;
+    ml_flush_all((uint32_t)b->ev_entry_stub, (uint32_t)&b->ui_dispatch_entry_stub[2]);
 
     b->pub.magic                   = marker_magic;
     b->pub.version                 = MLV2_BUS_API_VER;

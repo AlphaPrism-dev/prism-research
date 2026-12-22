@@ -241,6 +241,7 @@ class PrismLinkUnicorn:
         self.bkup_write_calls: list[tuple[int, int]] = []
         self.vfork_calls: list[tuple[str, list[str], list[str]]] = []
         self.killed_pids: list[tuple[int, int]] = []
+        self.chmod_calls: list[tuple[str, int]] = []
         self.syscall_events: list[str] = []
         self.next_sub = 1
         self._setup_apis()
@@ -609,6 +610,9 @@ class PrismLinkUnicorn:
             self.fds[rfd] = ["pr", rfd]
             self.fds[wfd] = ["pw", rfd]
             uc.mem_write(a0, struct.pack("<2I", rfd, wfd))
+            res = 0
+        elif nr == 15:  # chmod
+            self.chmod_calls.append((self._read_cstr(a0), a1))
             res = 0
         elif nr == 37:  # kill
             self.killed_pids.append((a0, a1))
@@ -1062,6 +1066,7 @@ class TestPrismLinkUnicorn(unittest.TestCase):
         h.files["/tmp_bt/prism/cmd"] = b"@82 debugger on\n@end\n"
         h.call(h.sym("pl_test_tick"))
         self.assertIn("dbg_running", h.files["/tmp_bt/prism/results.txt"].decode())
+        self.assertIn(("/tmp_bt/usb_debugd.elf", 0o755), h.chmod_calls)
         self.assertIn("vfork", h.syscall_events)
         h.files["/tmp_bt/prism/cmd"] = b"@83 debugger off\n@end\n"
         h.call(h.sym("pl_test_tick"))
@@ -1137,12 +1142,15 @@ class TestPrismLinkUnicorn(unittest.TestCase):
                 h.call(h.sym("pl_test_tick"))
                 self.assertIn("ERR_RANGE", h.files["/tmp_bt/prism/results.txt"].decode(), hex(bad_va))
 
-            # Fail-closed debugger on ilce_7c_203 (no allow_dbg flag); usb fails closed on tools-only body.
+            # Qualified ILCE-7C returns dbg_no_bin when binary is absent; unqualified body returns dbg_unqualified.
             h.files["/tmp_bt/prism/cmd"] = b"@47 debugger on\n@end\n"
             h.call(h.sym("pl_test_tick"))
-            self.assertIn("ERR_UNSUPPORTED", h.files["/tmp_bt/prism/results.txt"].decode())
+            self.assertIn("dbg_no_bin", h.files["/tmp_bt/prism/results.txt"].decode())
             ht = PrismLinkUnicorn(0x40000000, tgt_idx=5)
             ht.call(ht.sym("pl_on"), 1)
+            ht.files["/tmp_bt/prism/cmd"] = b"@47 debugger on\n@end\n"
+            ht.call(ht.sym("pl_test_tick"))
+            self.assertIn("dbg_unqualified", ht.files["/tmp_bt/prism/results.txt"].decode())
             ht.files["/tmp_bt/prism/cmd"] = b"@48 usb pcremote\n@end\n"
             ht.call(ht.sym("pl_test_tick"))
             self.assertIn("ERR_UNSUPPORTED", ht.files["/tmp_bt/prism/results.txt"].decode())

@@ -411,6 +411,10 @@ typedef struct {
 #define MLV2_BUS_CAP_TOUCH     (1u << 3)    /* 8:  in-memory priority touch dispatch bus */
 #define MLV2_BUS_CAP_VIEW      (1u << 4)    /* 16: ViewManager live-view query + widget lookup */
 #define MLV2_BUS_CAP_UXC       (1u << 5)    /* 32: UXC override registration hook slot */
+#define MLV2_BUS_CAP_UI_DISPATCH (1u << 6)  /* 64: ViewManager::dispatchEvent silent ui_drain hook */
+
+/* Private sentinel event ID used to wake ui_tid silently for BUS1 v2 ui_drain callbacks. */
+#define MLV2_UI_DRAIN_EVENT    0x150FFF01u
 
 /* Event bus callback return codes and safety-critical unswallowable event ID (H01). */
 #define MLV2_EVT_PASS          0
