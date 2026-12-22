@@ -1986,6 +1986,11 @@ def main(argv: list[str] | None = None) -> int:
     p_dbg = _add_sub("debugger", help="Start or stop prism_usb_debugd.elf (MSC mode)")
     p_dbg.add_argument("action", choices=["on", "off"])
     p_dbg.add_argument("--bin", type=Path, default=None, help="Stage prism_usb_debugd.elf over Senser before launching")
+    p_dbg.add_argument(
+        "--allow-senser-debugger",
+        action="store_true",
+        help="Override the safety guard against launching debugd while Senser (054C:0336) holds /dev/usb/usb_extcmd",
+    )
     p_kp = _add_sub("keypad", help="Enable or disable virtual PTP keypad interception")
     p_kp.add_argument("action", choices=["on", "off"])
     p_bc = _add_sub("breadcrumbs", help="Enable or disable diagnostic breadcrumb logging")
@@ -3445,6 +3450,18 @@ def main(argv: list[str] | None = None) -> int:
             if args.command == "unload-all":
                 return _emit_reply_or_err(_senser_cmd(sess, ["unload-all"], wait_s=1.5), json_mode=args.json, quiet=args.quiet)
             if args.command == "debugger":
+                if args.action == "on" and not getattr(args, "allow_senser_debugger", False):
+                    msg = (
+                        "Refusing `debugger on` over an active Senser (054C:0336) session: "
+                        "prism_usb_debugd.elf contends with Senser on /dev/usb/usb_extcmd and drops USB (E2600008). "
+                        "Use `prism_link --ptp usb msc --apply --debugger` from PC Remote instead "
+                        "(or pass --allow-senser-debugger to override)."
+                    )
+                    if args.json:
+                        print(json.dumps({"ok": False, "error": "senser_debugger_contention", "detail": msg}, indent=2))
+                    else:
+                        print(msg, file=sys.stderr)
+                    return 2
                 dbg_bin = args.bin if args.bin is not None else (_default_debugger_bin() if args.action == "on" else None)
                 if args.action == "on" and dbg_bin is not None:
                     dbg_bytes = dbg_bin.read_bytes()

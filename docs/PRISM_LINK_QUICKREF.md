@@ -106,3 +106,4 @@ python -m tools.research.prism_check --compare /tmp/sim.json /tmp/usb.json --sum
 - Routine tests are hermetic (`--backend sim`); never access live USB in CI.
 - `phys-peek` routes through `tools/ro_page.py` + `tools/devmem_policy.py` (`<= 256 B`, single 4 KiB page, 32-bit PA only, `E0647`).
 - `SubmenuTest.mod` is denylisted across all push/stage/reload paths (`E0846`).
+- Launch `prism_usb_debugd.elf` from PC Remote via `prism_link --ptp usb msc --apply --debugger`; bare `debugger on` over an active Senser (`054C:0336`) session is refused by default (exit `2`) to avoid `/dev/usb/usb_extcmd` contention (`E2600008`).

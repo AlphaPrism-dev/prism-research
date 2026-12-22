@@ -32,6 +32,10 @@ def atomic_write_bytes(path: Path, data: bytes) -> Path:
                 fh.write(data)
                 fh.flush()
                 os.fsync(fh.fileno())
+            if os.name != "nt":
+                # mkstemp creates 0600 files; make receipts/state world-readable so
+                # non-sudo callers (e.g. `prism_check --compare`) can read sudo outputs.
+                os.chmod(tmp_path, 0o644)
             os.replace(tmp_path, target)
         except Exception:
             try:

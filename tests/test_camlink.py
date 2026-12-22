@@ -478,6 +478,20 @@ class TestCamlinkQemuStage(unittest.TestCase):
         with mock.patch.dict(sys.modules, {"usb": fake_usb, "usb.core": fake_core}):
             self.assertEqual(detect_sony_usb(), ("senser", 0x0336))
 
+    def test_atomic_write_bytes_mode_0644_posix(self) -> None:
+        import os
+        import stat
+        import tempfile
+        from pathlib import Path
+        from tools.research.camlink.receipts import atomic_write_bytes
+
+        if os.name == "nt":
+            self.skipTest("POSIX file mode check")
+        with tempfile.TemporaryDirectory() as td:
+            out = Path(td) / "receipt.json"
+            atomic_write_bytes(out, b'{"ok":true}\n')
+            self.assertEqual(stat.S_IMODE(out.stat().st_mode), 0o644)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

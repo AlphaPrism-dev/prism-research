@@ -5908,7 +5908,8 @@
         "C2600004",
         "C2600005",
         "C2600006",
-        "C2600007"
+        "C2600007",
+        "C2600008"
       ],
       "inactive_claims": [
         "C18",
@@ -37804,6 +37805,15 @@
         "kind": "claim",
         "id": "C2600007",
         "file": "2600007-prism-link-streamlining-live-usb-silent-ui-hud-and-debugd-a7c.md",
+        "status": "verified-physical"
+      }
+    ],
+    "E2600008": [
+      {
+        "area": "mods",
+        "kind": "claim",
+        "id": "C2600008",
+        "file": "2600008-prism-link-audit-hardening-and-physical-a7c-verification.md",
         "status": "verified-physical"
       }
     ],
@@ -70314,6 +70324,9 @@
       "mods"
     ],
     "2600007-prism-link-streamlining-live-usb-silent-ui-hud-and-debugd-a7c.md": [
+      "mods"
+    ],
+    "2600008-prism-link-audit-hardening-and-physical-a7c-verification.md": [
       "mods"
     ],
     "2601-avcam-photometric-correction-selection-and-publication.md": [

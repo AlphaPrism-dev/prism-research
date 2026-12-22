@@ -137,6 +137,15 @@ class TestPrismLinkModPackaging(unittest.TestCase):
 
 
 class TestPrismLinkHostCliHelpers(unittest.TestCase):
+    def setUp(self) -> None:
+        from unittest import mock
+        from tools.research import prism_link
+
+        # Keep CLI tests 100% hermetic even when a physical Sony camera is plugged in.
+        p = mock.patch.object(prism_link, "_detect_sony_usb", return_value=(None, None))
+        p.start()
+        self.addCleanup(p.stop)
+
     def test_encode_ptp_pair(self) -> None:
         self.assertEqual(encode_ptp_pair(0x0A, 0x43), ((0xD2FF, 0x43), (0xD2FE, 0x0A)))
         self.assertEqual(encode_ptp_pair(0x09, 0x01), ((0xD2FF, 0x01), (0xD2FE, 0x09)))
@@ -1116,6 +1125,31 @@ class TestPrismLinkHostCliHelpers(unittest.TestCase):
             self.assertIn("error", td_json["pre"])
             self.assertIn("error", td_json["post"])
             self.assertIsNone(td_json["warm_reboot_detected"])
+
+    def test_senser_debugger_on_refused_without_override(self) -> None:
+        import contextlib
+        import io
+        from contextlib import nullcontext
+        from unittest import mock
+        from tools.research import prism_link
+
+        class _FakeSenser:
+            def close(self) -> None:
+                pass
+
+        buf = io.StringIO()
+        with (
+            mock.patch.object(prism_link, "_ensure_msc_mode", return_value=0x0D29),
+            mock.patch.object(prism_link, "_open_senser", return_value=_FakeSenser()),
+            mock.patch.object(prism_link, "_close_senser_bounded", return_value=True),
+            mock.patch.object(prism_link, "_host_lock", return_value=nullcontext()),
+            contextlib.redirect_stdout(buf),
+        ):
+            rc = prism_link.main(["--msc-pid", "0x0D29", "--json", "debugger", "on"])
+        self.assertEqual(rc, 2)
+        payload = json.loads(buf.getvalue())
+        self.assertFalse(payload["ok"])
+        self.assertEqual(payload["error"], "senser_debugger_contention")
 
 
 if __name__ == "__main__":

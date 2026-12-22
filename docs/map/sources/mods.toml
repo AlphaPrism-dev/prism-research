@@ -40,6 +40,7 @@ records = [
   "E2600005",
   "E2600006",
   "E2600007",
+  "E2600008",
   "E0575-E0577",
   "E0592",
   "E9101-E9104",
@@ -965,3 +966,10 @@ entities = ["mod.loader-v2"]
 status = "verified-physical"
 text = "PrismLink.mod (30,160 B, 2,608 B headroom to 32 KiB, code 26,528 B, sha256 b8bdce24...) + BUS1 v2 core.bin (MLV2_BUS_CAP_UI_DISPATCH, a7c_203 33,648 B sha256 77ab28d8...) + freestanding zero-libc prism_usb_debugd.elf (6,424 B sha256 b3707540..., feature 0x23 MSC-only per E0401 §7) + full PC Remote CLI parity (tools/research/prism_link.py) are verified offline (40/40 Unicorn/unit tests), in sony-a7c QEMU (streamline 98.2 s, USB switch + usb_debugd 133.2 s), and on physical ILCE-7C FW 2.03 hardware (volatile /tmp_bt only): live MSC 054C:0D29 -> PC Remote 054C:0D2B stage auto-hop (bus_caps=127, usb_mode=1, STAGE_AND_HOP_OK), silent ViewManager::dispatchEvent ui_drain mods (zero Menu flash), active front-buffer HUD (osd_src=3, live_e2600007_hud_full.png PL 162 525 R65680 T197, cleanly cleared in live_e2600007_hud_off.png), live PC Remote -> stock MSC + post-MSC prism_usb_debugd.elf (usb msc --apply --debugger, camera_debugger.py ping/info/dmesg pid=860), and zero-Senser MSC -> PC Remote return (debugger=0, constant pid=162 / helper_tid=827, monotonic uptime_ms 77060->111210, usb_hits 521->1652). Fixed three real bugs: LLVM 22 .thumb_func offset in usb_pc_remote_stub.S (+1 -> |1), pl_chmod(0755) + 50 ms wait4 liveness check for Senser-staged debugger binaries, and stopping prism_usb_debugd.elf before USB gadget teardown (usb msc apply dbg). Touchless a2 cold boot is unit/Unicorn-verified (bare SD-boot still needs 1 initial MENU press); ILCE-6400 remains QEMU-only."
 evidence = ["E2600007"]
+
+[[claim]]
+id = "C2600008"
+entities = ["mod.loader-v2"]
+status = "verified-physical"
+text = "PrismLink.mod (31,432 B, 1,336 B headroom to 32 KiB, code 27,800 B mod 8 == 0, sha256 0a7615a1...) + Layer-1 tools/research/camlink/ + tools/research/prism_check.py (prism_check/1, --compare) + prism_usb_debugd.elf (7,452 B, OP_PS/OP_THREADS, v2 header, lockfile unlink, unsigned llseek, E0647-safe) passed offline/Unicorn verification (Unicorn 7/7, 9 host modules 118/118, prism_check sim 18/18, ci_check 7/7) and physical ILCE-7C FW 2.03 verification (054C:0D2B PC Remote, pid=162, monotonic uptime_ms 429710->485040, zero reboots): prism_check --backend usb --suite all passed 15/18 (1 skipped --allow-usb-switch; 2 failed mods_json/events_uxc solely because persistent boot loaded an older 21,900 B bus_caps=63 core.bin), providing the first physical silicon proof of PLU0 .uxc upload/readback (plu0_uxc_roundtrip 16 B), shot cancel (OK shot_cancelled), persistent shell --jsonl (72-93 ms/cmd), and enriched status.json fields (usb_got, dbg_pid, shot_bytes, cmd_drops, plu0_errs, last_msg). Surfaced and fixed two host issues: atomic_write_bytes() now chmods temp files 0644 before os.replace() so non-sudo --compare can read sudo receipts, and prism_link.py refuses bare `debugger on` over an active Senser (054C:0336) session to avoid /dev/usb/usb_extcmd contention and USB disconnects (directing callers to `usb msc --apply --debugger`). ILCE-6400 remains QEMU-only."
+evidence = ["E2600008"]
