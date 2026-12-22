@@ -52,6 +52,7 @@ Following the 2026-12-09 `AlphaPrism-dev` split, do **not** commit downstream pr
   2. Search tracked mass-research corpora (`docs/*-map*/`, `docs/phase2-deep/`) and local SQLite indexes (`artifacts/analysis/*-map*/*.sqlite`).
   3. Check [`docs/RELATED_REPOSITORIES.md`](docs/RELATED_REPOSITORIES.md) for upstream leads (treat as leads, not verified local contracts).
 - **Module invocation:** Always run first-party tools as modules from the repo root (`python -m tools.research.<tool>`), using shared path helpers in `project_paths.py`.
+- **Prism Link (`prism_link` & `prism_check`):** When available (live access authorized), prefer over ad-hoc Senser/`camera_debugger.py` ([`docs/PRISM_LINK_QUICKREF.md`](docs/PRISM_LINK_QUICKREF.md)): `shell --jsonl`/`doctor --json`/`batch`/`teardown`; verified `stage`/`push` (`--watch`, `reload.result` + `AUTO_ON`)/`uxc-push`/`mods`; `maps`/`peek`/`diff`/`watch --symbolicate`, `read`, `logs`, `phys-peek`, `events uxc`, `hud`, `shot --buf`/`liveview`/`composite`/`snapshot-bundle`; `key`/`wheel`, `props`/`prop-set`, `usb --apply [--debugger]`; `prism_check --compare`. Never run bare `debugger on` over Senser (`E2600008`).
 - **Standard checks:**
   ```bash
   python -m tools.research.ci_check --summary
