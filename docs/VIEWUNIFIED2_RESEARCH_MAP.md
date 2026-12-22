@@ -63,6 +63,12 @@ widget positioning. Which layout the camera selects under each panel
 setting remains open. The `ACT_HLG` tag has four static logging consumers.
 [E9377](evidence/9377-viewunified2-v2b-movie-rec-and-hlg.md)
 
+### Per-orientation AF getters (`V2D`)
+
+Ten `CmnWrpOrientationRegisterAF` getters are replayed from updater files alone, through their
+singleton and vtable, with `tools.research.viewunified2_orientation_replay`.
+[E3700002](evidence/3700002-viewunified2-orientation-af-getters-replay.md)
+
 ## 3. Domain Shards (`V1A`–`V9R`)
 
 | Domain | Phase | Functions | Exports | Imports | Tags | ABI |
