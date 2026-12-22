@@ -129,11 +129,11 @@ FIRMWARE_ERROR_HINTS: dict[str, str] = {
     "widget_miss": "No UI widget matched (grp, lay, wid); ensure the target screen is visible.",
 }
 
-_SEQ_COUNTER = itertools.count(int(time.time() * 1000) & 0x3FFFFFFF)
+_SEQ_COUNTER = itertools.count((int(time.time() * 1000) & 0x3FFFFFFE) | 1, 2)
 
 
 def _next_seq() -> int:
-    """Return a monotonically increasing positive 31-bit command sequence number."""
+    """Return a strictly increasing positive 31-bit odd command sequence number."""
     return (next(_SEQ_COUNTER) & 0x7FFFFFFE) | 1
 
 
@@ -1675,6 +1675,27 @@ class PtpLinkSession:
                             confirmed = True
                             break
                 time.sleep(0.15)
+            if not confirmed:
+                # Newly staged mods trigger scan_mods() + AUTO_ON without writing reload.result;
+                # verify whether the mod is now present in live mods.json before failing.
+                want_mod_name = ""
+                try:
+                    from src.a6400.mod_manager.smod import parse_smod
+
+                    want_mod_name = str(parse_smod(p.read_bytes()).name or "").strip()
+                except Exception:
+                    want_mod_name = ""
+                if want_mod_name:
+                    try:
+                        r_mc = self.ui_cmd(["mods"], auto_menu=auto_menu)
+                        if parse_cmd_reply(r_mc)[0]:
+                            time.sleep(0.25)
+                            mj = json.loads(self.read_channel(PL_CH_MODS).decode("utf-8", errors="replace"))
+                            if any(str(m.get("name", "")).strip() == want_mod_name for m in mj.get("mods", [])):
+                                last_res = f"{last_res.strip()} (loaded:{want_mod_name})"
+                                confirmed = True
+                    except Exception:
+                        pass
             if not confirmed:
                 detail = f"unchanged ({pre_rr!r})" if saw_stale else "missing/unwritten"
                 raise RuntimeError(

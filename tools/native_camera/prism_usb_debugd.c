@@ -594,7 +594,9 @@ static void daemon_main(void) {
 
         mem_zero(&g_resp, 32u);
         g_resp.magic = MAGIC;
-        g_resp.version = 2u;
+        /* Wire header version stays 1 (camera_debugger.py PROTOCOL_VERSION);
+         * OP_INFO payload advertises "protocol=2" feature-set capability. */
+        g_resp.version = 1u;
         g_resp.op = g_req.op;
         g_resp.id = g_req.id;
         g_resp.arg0 = g_req.arg0;
