@@ -5906,7 +5906,8 @@
         "C2600002",
         "C2600003",
         "C2600004",
-        "C2600005"
+        "C2600005",
+        "C2600006"
       ],
       "inactive_claims": [
         "C18",
@@ -37784,6 +37785,15 @@
         "kind": "claim",
         "id": "C2600005",
         "file": "2600005-prism-link-phase2-physical-a7c-203.md",
+        "status": "verified-physical"
+      }
+    ],
+    "E2600006": [
+      {
+        "area": "mods",
+        "kind": "claim",
+        "id": "C2600006",
+        "file": "2600006-prism-link-bidirectional-pcremote-and-align8.md",
         "status": "verified-physical"
       }
     ],
@@ -70288,6 +70298,9 @@
       "mods"
     ],
     "2600005-prism-link-phase2-physical-a7c-203.md": [
+      "mods"
+    ],
+    "2600006-prism-link-bidirectional-pcremote-and-align8.md": [
       "mods"
     ],
     "2601-avcam-photometric-correction-selection-and-publication.md": [

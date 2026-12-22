@@ -698,11 +698,23 @@ class TestPrismLinkUnicorn(unittest.TestCase):
         self.assertEqual(info["aux"][1], 0xFA005A12)
         self.assertEqual(info["aux"][3], 0xFA0072F6)
         self.assertEqual(info["aux"][6], 0xFA006288)
-        # Cave-first ordering checks
-        self.assertEqual([h[1] for h in info["entries"][0]["hooks"]], [0x81AE68, 0x81AE70, 0x691D8C, 0x6930BE])
-        self.assertEqual([h[1] for h in info["entries"][1]["hooks"]], [0x11110, 0xD23E, 0xB522, 0xD28C])
-        self.assertEqual([h[1] for h in info["entries"][3]["hooks"]], [0x110EC, 0xD212, 0xB4FE, 0xD230])
-        self.assertEqual([h[1] for h in info["entries"][6]["hooks"]], [0x81E394, 0x81E39C, 0x694794, 0x695ACE])
+        # Cave-first ordering checks (all 8 hooks per target: 4 keypad + 4 PTP 0x9209/0x9205)
+        self.assertEqual(
+            [h[1] for h in info["entries"][0]["hooks"]],
+            [0x81AE68, 0x81AE70, 0x691D8C, 0x6930BE, 0x81AE78, 0x81AE80, 0x6AF990, 0x6B1FB8],
+        )
+        self.assertEqual(
+            [h[1] for h in info["entries"][1]["hooks"]],
+            [0x11110, 0xD23E, 0xB522, 0xD28C, 0x11118, 0x11120, 0xFE46, 0xFC3C],
+        )
+        self.assertEqual(
+            [h[1] for h in info["entries"][3]["hooks"]],
+            [0x110EC, 0xD212, 0xB4FE, 0xD230, 0x110F4, 0x110FC, 0xFE22, 0xFC18],
+        )
+        self.assertEqual(
+            [h[1] for h in info["entries"][6]["hooks"]],
+            [0x81E394, 0x81E39C, 0x694794, 0x695ACE, 0x81E3A4, 0x81E3AC, 0x6B2378, 0x6B4A2C],
+        )
         # Non-zero RX tail caves must record real original bytes!
         self.assertNotEqual(info["entries"][1]["hooks"][0][4], b"\x00" * 8)
         self.assertNotEqual(info["entries"][3]["hooks"][0][4], b"\x00" * 8)
@@ -915,8 +927,18 @@ class TestPrismLinkUnicorn(unittest.TestCase):
         st = json.loads(h.files["/tmp_bt/prism/status.json"].decode())
         self.assertEqual(st["hud_draws"], 1)
 
-        # Async shot to RAM: arm -> PPF copy -> helper PPM P6 flush
+        # Default shot ram: 320x240 raw RGBA4444 (153,616 B PLSH — fits comfortably in 1 MiB /tmp_bt)
         h.files["/tmp_bt/prism/cmd"] = b"@77 shot ram\n@end\n"
+        h.call(h.sym("pl_test_tick"))
+        self.assertIn("shot_armed_ram_raw", h.files["/tmp_bt/prism/results.txt"].decode())
+        h.call(ppf_cb, 0, ppf_user, max_insns=5_000_000)
+        h.call(h.sym("pl_test_tick"), max_insns=20_000_000)
+        raw_shot = h.files["/tmp_bt/prism/shot.bin"]
+        self.assertEqual(struct.unpack_from("<IIII", raw_shot, 0), (0x48534C50, 320, 240, 1))
+        self.assertEqual(len(raw_shot), 16 + 320 * 240 * 2)
+
+        # Backwards-compat full P6 PPM (640x480)
+        h.files["/tmp_bt/prism/cmd"] = b"@770 shot ram ppm\n@end\n"
         h.call(h.sym("pl_test_tick"))
         self.assertIn("shot_armed_ram", h.files["/tmp_bt/prism/results.txt"].decode())
         h.call(ppf_cb, 0, ppf_user, max_insns=5_000_000)
@@ -935,6 +957,73 @@ class TestPrismLinkUnicorn(unittest.TestCase):
         ppm_half = h.files["/tmp_bt/prism/shot.ppm"]
         self.assertTrue(ppm_half.startswith(b"P6\n320 240\n255\n"))
         self.assertEqual(len(ppm_half), len(b"P6\n320 240\n255\n") + 320 * 240 * 3)
+
+        # Zero-tmpfs shot buf: sets shot_ready=1 with NO /tmp_bt write, streamed via 0x9203 chan 8
+        h.files.pop("/tmp_bt/prism/shot.bin", None)
+        h.files.pop("/tmp_bt/prism/shot.ppm", None)
+        h.files["/tmp_bt/prism/cmd"] = b"@772 shot buf\n@end\n"
+        h.call(h.sym("pl_test_tick"))
+        self.assertIn("shot_armed_buf", h.files["/tmp_bt/prism/results.txt"].decode())
+        h.call(ppf_cb, 0, ppf_user, max_insns=5_000_000)
+        h.call(h.sym("pl_test_tick"), max_insns=20_000_000)
+        self.assertIn("shot_buf_ready", h.files["/tmp_bt/prism/results.txt"].decode())
+        self.assertNotIn("/tmp_bt/prism/shot.bin", h.files)
+        self.assertNotIn("/tmp_bt/prism/shot.ppm", h.files)
+
+        # Bidirectional PTP 0x9203/0x9205 (0xD2FE) trampolines
+        in_ptr = h.DATA + 0x8000
+        out_ptr_slot = h.DATA + 0x8400
+        out_buf = h.DATA + 0x9000
+        h.uc.mem_map(0x28000000, 0x10000)
+        orig_gd_stub = 0x28000000
+        orig_sv_stub = 0x28000020
+        # Return 0x12345678 / 0x23456789 from stock stubs (ARM Thumb: ldr r0, [pc, #0]; bx lr)
+        h.uc.mem_write(orig_gd_stub, struct.pack("<HHI", 0x4800, 0x4770, 0x12345678))
+        h.uc.mem_write(orig_sv_stub, struct.pack("<HHI", 0x4800, 0x4770, 0x23456789))
+        h.uc.mem_write(h.sym("wp_orig_get_desc"), struct.pack("<I", orig_gd_stub | 1))
+        h.uc.mem_write(h.sym("wp_orig_set_val"), struct.pack("<I", orig_sv_stub | 1))
+        get_desc_fn = h.sym("pl_ptp_get_desc") | 1
+        set_val_fn = h.sym("pl_ptp_set_val") | 1
+        # Disarmed 0x9209 and non-0xD2FE 0x9205 pass straight through to stock
+        self.assertEqual(h.call(get_desc_fn, out_ptr_slot, 0x1000), 0x12345678)
+        self.assertEqual(h.call(set_val_fn, 0x5005, 8, out_ptr_slot), 0x23456789)
+        # PLW0 writes /tmp_bt/prism/cmd
+        plw = struct.pack("<I", 0x30574C50) + b"@773 status\n@end\n"
+        h.uc.mem_write(in_ptr, plw)
+        h.uc.mem_write(out_ptr_slot, struct.pack("<I", in_ptr))
+        self.assertEqual(h.call(set_val_fn, 0xD2FE, len(plw), out_ptr_slot), 0)
+        self.assertEqual(h.files["/tmp_bt/prism/cmd"], b"@773 status\n@end\n")
+        h.call(h.sym("pl_test_tick"))
+        # PLS0 seek chan=8 (shot_buf) arms 0x9209 -> returns PLR0 + PLSH header
+        pls = struct.pack("<III", 0x30534C50, 8, 0)
+        h.uc.mem_write(in_ptr, pls)
+        h.uc.mem_write(out_ptr_slot, struct.pack("<I", in_ptr))
+        self.assertEqual(h.call(set_val_fn, 0xD2FE, len(pls), out_ptr_slot), 0)
+        h.uc.mem_write(out_ptr_slot, struct.pack("<I", out_buf))
+        self.assertEqual(h.call(get_desc_fn, out_ptr_slot, 128), 0)
+        new_end = struct.unpack("<I", h.uc.mem_read(out_ptr_slot, 4))[0]
+        pkt = bytes(h.uc.mem_read(out_buf, new_end - out_buf))
+        pmag, ptot, poff, pchk = struct.unpack_from("<IIII", pkt, 0)
+        self.assertEqual((pmag, ptot, poff, pchk), (0x30524C50, 16 + 640 * 480 * 2, 0, 100))
+        self.assertEqual(struct.unpack_from("<IIII", pkt, 16), (0x48534C50, 640, 480, 1))
+        # Disarm via PLS0(0xFFFFFFFF, 0) -> 0x9209 returns to stock passthrough
+        pls_off = struct.pack("<III", 0x30534C50, 0xFFFFFFFF, 0)
+        h.uc.mem_write(in_ptr, pls_off)
+        h.uc.mem_write(out_ptr_slot, struct.pack("<I", in_ptr))
+        self.assertEqual(h.call(set_val_fn, 0xD2FE, len(pls_off), out_ptr_slot), 0)
+        self.assertEqual(h.call(get_desc_fn, out_ptr_slot, 0x1000), 0x12345678)
+        # PLU0 uploads valid .mod chunk and rejects path traversal
+        plu_bad = struct.pack("<III", 0x30554C50, 1, 0) + b"../evil.mod\0ABCD"
+        h.uc.mem_write(in_ptr, plu_bad)
+        h.uc.mem_write(out_ptr_slot, struct.pack("<I", in_ptr))
+        self.assertEqual(h.call(set_val_fn, 0xD2FE, len(plu_bad), out_ptr_slot), 0)
+        self.assertFalse(any("evil" in k for k in h.files))
+        plu_ok = struct.pack("<III", 0x30554C50, 1, 0) + b"PtpTest.mod\0HELLO"
+        h.uc.mem_write(in_ptr, plu_ok)
+        h.uc.mem_write(out_ptr_slot, struct.pack("<I", in_ptr))
+        self.assertEqual(h.call(set_val_fn, 0xD2FE, len(plu_ok), out_ptr_slot), 0)
+        self.assertEqual(h.files["/tmp_bt/mods/PtpTest.mod"], b"HELLO")
+        h.uc.mem_unmap(0x28000000, 0x10000)
 
         # Async shot to SD refuses when only nflash is mounted
         h.files["/proc/mounts"] = b"/dev/nflasha23 /mnt/flash vfat rw 0 0\n"

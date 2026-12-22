@@ -38,6 +38,7 @@ records = [
   "E2600003",
   "E2600004",
   "E2600005",
+  "E2600006",
   "E0575-E0577",
   "E0592",
   "E9101-E9104",
@@ -949,3 +950,10 @@ entities = ["mod.loader-v2"]
 status = "verified-physical"
 text = "On physical ILCE-7C FW 2.03 hardware (volatile /tmp_bt only, zero NAND/SD writes), PrismLink.mod Phase 2 (PL_ABI_VER=2, PL_ENABLE_ML_CTRL=1) + BUS1 v2 core.bin (32,724 B, sha256 117470e9...) passed 18/18 Senser checks (ver=2, ml_ctrl_en=True, SUMMARY 6/6, @end framing, /dev/mem and /sys ERR_RANGE, peek libtestcmd.so=7f454c46, 10 /dev/stream VMAs osd_src=2 640x480, debugger ERR_UNSUPPORTED dbg_unqualified, usb GOT 1->2->0), events uxc (evt_count=256, last_uxc='lang_cmn.uxc'), /dev/stream OSD pixel capture (37,762 non-zero bytes across 399 rows, truncated at 888,832 B / 0xd9000 by 1 MiB /tmp_bt), and BUS1 v2 ui_drain mods.json, with constant pid=162, threads=196, ppf_frames=2093, and monotonic uptime_ms 322280->389030->986090->1122300. Fixed three defects surfaced on hardware: core.c bus_init() v1->v2 state reuse crash on MENU (regression test 4/4 OK), prism_link.c flush_shot_ppm() missing ml_write() check & tmp unlink on ENOSPC (rebuilt PrismLink.mod 29,968 B sha256 ea782fb6..., 7/7 OK), and tools/research/prism_link.py macOS libusb sess.close() hang (2 s daemon-thread bound). hud_draws=0 while live_view=0; full-res uncompressed shot ram exceeds 1 MiB /tmp_bt; ILCE-6400 remains QEMU-only."
 evidence = ["E2600005"]
+
+[[claim]]
+id = "C2600006"
+entities = ["mod.loader-v2"]
+status = "verified-physical"
+text = "PrismLink.mod (28,408 B, 4,360 B headroom to 32 KiB, code 24,776 B = 0x60c8, flags=0x140, 7 TGT1 entries / 8 hooks per hooked target, sha256 a1c1ea98...) adds bidirectional single-mode PC Remote transport over stock Sony PTP 0x9209 (self-disarming GetAllExtDevicePropInfo Data-In via PL_OFF_PTP_RD_ARMED=18; legacy 0x9203 stalled EP3 in ver=200) and 0x9205 (SetExtDevicePropValue 0xD2FE Data-Out: PLS0/PLW0/PLU0 + cmd_kick fast wake), 1 MiB-safe shot ram (153,616 B 320x240 RGBA4444 PLSH) and zero-tmpfs shot buf (614,416 B 640x480 RGBA4444 streamed via 0x9209 chan 8), and fixes an ARMv7 Cortex-A5 silicon STRD alignment crash in tools/native_camera/mlv2/mod_v2.ld (ALIGN(4) -> ALIGN(8) + csz % 8 == 0 build guard). Verified across Unicorn/unit tests (29/29 OK), strict DWC3 sony-a7c QEMU (101.8 s ALL_A7C_C2_PTP_CHECKS_PASS: 0x9202 15/15, status/maps/peek 7f454c46, stock 0x9209 passthrough len=2990, auto-Menu mods.json, zero-tmpfs shot buf 640x480 PNG, PLU0 upload + ../evil.mod rejection), and physical ILCE-7C FW 2.03 in PC Remote 054C:0D2B (status ver=2 pid=162 live_view=1 ptp_io_hits=1, hands-free auto-Menu mods.json, zero-tmpfs shot --buf 6,344 B 640x480 RGBA PNG with 8,322 nonzero px, and 77 ms batch selftest+status). ILCE-6400 remains QEMU-only."
+evidence = ["E2600006"]

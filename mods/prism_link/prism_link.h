@@ -33,6 +33,7 @@
 #define PL_OFF_KEYPAD_EN       12
 #define PL_OFF_PTP_ARG_LATCH   16
 #define PL_OFF_PTP_ARG_VALID   17
+#define PL_OFF_PTP_RD_ARMED    18
 #define PL_OFF_HOOK_HITS       20
 #define PL_OFF_CMD_HEAD        24
 #define PL_OFF_CMD_TAIL        28
@@ -120,7 +121,29 @@
 #define PL_DBG_NODE          "/dev/usb/usb_extcmd"
 #define PL_SHOT_RAM_PATH     "/tmp_bt/prism/shot.ppm"
 #define PL_SHOT_RAM_TMP      "/tmp_bt/prism/shot.ppm.tmp"
+#define PL_SHOT_RAW_PATH     "/tmp_bt/prism/shot.bin"
+#define PL_SHOT_RAW_TMP      "/tmp_bt/prism/shot.bin.tmp"
+#define PL_CMD_TMP           "/tmp_bt/prism/cmd.tmp"
+#define PL_SHOT_RAW_MAGIC    0x48534C50u /* "PLSH" */
+#define PL_PTP_RD_MAGIC      0x30524C50u /* "PLR0" */
+#define PL_PTP_SEEK_MAGIC    0x30534C50u /* "PLS0" */
+#define PL_PTP_WR_MAGIC      0x30574C50u /* "PLW0" */
+#define PL_PTP_UP_MAGIC      0x30554C50u /* "PLU0" */
 #define PL_SHOT_MAX_BYTES    (640u * 480u * 2u)
+
+/* PTP 0x9203 (0xD2FE) Data-In channel IDs */
+#define PL_CH_STATUS         0u
+#define PL_CH_RESULTS        1u
+#define PL_CH_MODS           2u
+#define PL_CH_EVENTS         3u
+#define PL_CH_MAPS           4u
+#define PL_CH_PEEK           5u
+#define PL_CH_READ           6u
+#define PL_CH_SELFTEST       7u
+#define PL_CH_SHOT_BUF       8u
+#define PL_CH_LOADER_LOG     9u
+
+#define PL_O_WR_APPEND       0x401
 
 /* ARM Linux syscall constants */
 #define PL_O_NONBLOCK        0x800
@@ -168,7 +191,8 @@ typedef struct {
     volatile uint32_t keypad_en;        /* +12  */
     volatile uint8_t  ptp_arg_latch;    /* +16  */
     volatile uint8_t  ptp_arg_valid;    /* +17  */
-    uint8_t  pad_hdr[2];                /* +18  */
+    volatile uint8_t  ptp_rd_armed;     /* +18  */
+    uint8_t  pad_hdr;                   /* +19  */
     volatile uint32_t hook_hits;        /* +20  */
     volatile uint32_t cmd_head;         /* +24  */
     volatile uint32_t cmd_tail;         /* +28  */
@@ -266,12 +290,20 @@ typedef struct {
     char     io_buf[2048];
     char     line_buf[256];
     char     path_buf[128];
+
+    /* Bidirectional PTP 0x9203/0x9205 (0xD2FE) + fast wakeup (appended to keep fixed asm offsets intact) */
+    volatile uint32_t cmd_kick;
+    volatile uint32_t shot_ready;
+    volatile uint32_t ptp_rd_chan;
+    volatile uint32_t ptp_rd_off;
+    volatile uint32_t ptp_io_hits;
 } PrismLinkState;
 
 _Static_assert(__builtin_offsetof(PrismLinkState, tgt_idx) == PL_OFF_TGT_IDX, "tgt_idx off");
 _Static_assert(__builtin_offsetof(PrismLinkState, keypad_en) == PL_OFF_KEYPAD_EN, "keypad_en off");
 _Static_assert(__builtin_offsetof(PrismLinkState, ptp_arg_latch) == PL_OFF_PTP_ARG_LATCH, "latch off");
 _Static_assert(__builtin_offsetof(PrismLinkState, ptp_arg_valid) == PL_OFF_PTP_ARG_VALID, "valid off");
+_Static_assert(__builtin_offsetof(PrismLinkState, ptp_rd_armed) == PL_OFF_PTP_RD_ARMED, "rd_armed off");
 _Static_assert(__builtin_offsetof(PrismLinkState, hook_hits) == PL_OFF_HOOK_HITS, "hook_hits off");
 _Static_assert(__builtin_offsetof(PrismLinkState, cmd_head) == PL_OFF_CMD_HEAD, "cmd_head off");
 _Static_assert(__builtin_offsetof(PrismLinkState, cmd_tail) == PL_OFF_CMD_TAIL, "cmd_tail off");
@@ -304,6 +336,7 @@ static inline int pl_execve(const char *path, char *const argv[], char *const en
 }
 static inline int pl_fcntl(int fd, int cmd, int arg) { return ml_sc3(55, fd, cmd, arg); }
 static inline int pl_lseek_set(int fd, uint32_t off) { return ml_sc3(19, fd, (int)off, 0); }
+static inline int pl_lseek_end(int fd) { return ml_sc3(19, fd, 0, 2); }
 static inline int pl_nanosleep(uint32_t sec, uint32_t nsec) {
     uint32_t req[2] = { sec, nsec };
     uint32_t rem[2] = { 0, 0 };

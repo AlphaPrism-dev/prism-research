@@ -13,9 +13,15 @@ from tools.research.pack_mod_v2 import FLAG_AUTO_ON, FLAG_BUS, FLAG_SUBMENU, FLA
 from tools.research.prism_link import (
     _close_senser_bounded,
     check_warm_reboot,
+    decode_plsh_rgba4444,
+    encode_ptp_cmd_write,
     encode_ptp_pair,
+    encode_ptp_seek,
+    encode_ptp_upload_chunk,
+    encode_rgba_png,
     format_diff,
     frame_cmd,
+    parse_ptp_read_packet,
     senser_path,
 )
 
@@ -113,10 +119,10 @@ class TestPrismLinkModPackaging(unittest.TestCase):
             entries.append(hooks)
 
         expected_checks = (
-            (0, [0x81AE68, 0x81AE70, 0x691D8C, 0x6930BE], A7C_LIB),
-            (1, [0x11110, 0xD23E, 0xB522, 0xD28C], A64_LIB),
-            (3, [0x110EC, 0xD212, 0xB4FE, 0xD230], A7M3_LIB),
-            (6, [0x81E394, 0x81E39C, 0x694794, 0x695ACE], ZVE10_LIB),
+            (0, [0x81AE68, 0x81AE70, 0x691D8C, 0x6930BE, 0x81AE78, 0x81AE80, 0x6AF990, 0x6B1FB8], A7C_LIB),
+            (1, [0x11110, 0xD23E, 0xB522, 0xD28C, 0x11118, 0x11120, 0xFE46, 0xFC3C], A64_LIB),
+            (3, [0x110EC, 0xD212, 0xB4FE, 0xD230, 0x110F4, 0x110FC, 0xFE22, 0xFC18], A7M3_LIB),
+            (6, [0x81E394, 0x81E39C, 0x694794, 0x695ACE, 0x81E3A4, 0x81E3AC, 0x6B2378, 0x6B4A2C], ZVE10_LIB),
         )
         for idx, offs, lib_path in expected_checks:
             hooks = entries[idx]
@@ -159,6 +165,22 @@ class TestPrismLinkHostCliHelpers(unittest.TestCase):
         b = struct.pack("<3I", 1, 0x1234, 3)
         diffs = format_diff(a, b, 0x40001000)
         self.assertEqual(diffs, ["+0x0004 (0x40001004): 0x00000002 -> 0x00001234"])
+
+    def test_plsh_rgba4444_and_ptp_wire_helpers(self) -> None:
+        blob = struct.pack("<IIIIHH", 0x48534C50, 2, 1, 1, 0xF00F, 0x00F8)
+        w, h, rgba = decode_plsh_rgba4444(blob)
+        self.assertEqual((w, h), (2, 1))
+        self.assertEqual(rgba, bytes([0xFF, 0x00, 0x00, 0xFF, 0x00, 0x00, 0xFF, 0x88]))
+        png = encode_rgba_png(w, h, rgba)
+        self.assertTrue(png.startswith(b"\x89PNG\r\n\x1a\n"))
+        self.assertEqual(encode_ptp_seek(8, 128), struct.pack("<III", 0x30534C50, 8, 128))
+        self.assertEqual(encode_ptp_cmd_write(["status"], seq=7), struct.pack("<I", 0x30574C50) + b"@7 status\n@end\n")
+        pkt = struct.pack("<IIII", 0x30524C50, 4, 0, 4) + b"OK!\n"
+        self.assertEqual(parse_ptp_read_packet(pkt), (4, 0, b"OK!\n"))
+        up = encode_ptp_upload_chunk("Foo.mod", 0, b"XYZ", final=True)
+        self.assertEqual(up, struct.pack("<III", 0x30554C50, 1, 0) + b"Foo.mod\x00XYZ")
+        with self.assertRaises(ValueError):
+            encode_ptp_upload_chunk("../bad.mod", 0, b"x")
 
     def test_senser_path(self) -> None:
         self.assertEqual(senser_path("/tmp_bt/prism/status.json"), "/tmp/jiritsu/../../tmp_bt/prism/status.json")

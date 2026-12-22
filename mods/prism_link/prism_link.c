@@ -670,6 +670,8 @@ static void pl_write_status(PrismLinkState *st) {
     pb_str(&b, ",\"debugger\":"); pb_u32(&b, st->dbg_state);
     pb_str(&b, ",\"shot_state\":"); pb_u32(&b, st->shot_state);
     pb_str(&b, ",\"shot_count\":"); pb_u32(&b, st->shot_count);
+    pb_str(&b, ",\"shot_ready\":"); pb_u32(&b, st->shot_ready);
+    pb_str(&b, ",\"ptp_io_hits\":"); pb_u32(&b, st->ptp_io_hits);
     pb_str(&b, ",\"live_view\":"); pb_u32(&b, (uint32_t)(lv >= 0 ? lv : 0));
     pb_str(&b, ",\"on_mods_tab\":"); pb_u32(&b, ui ? ui->on_mods_tab : 0u);
     pb_str(&b, ",\"enter_seq\":"); pb_u32(&b, ui ? ui->enter_seq : 0u);
@@ -1367,7 +1369,7 @@ static void cmd_dump(PrismLinkState *st) {
     pl_write_result(st, st->ack_seq, PL_RC_OK, dst);
 }
 
-static void cmd_shot(PrismLinkState *st, int ram, int half) {
+static void cmd_shot(PrismLinkState *st, uint32_t mode) {
     if (__atomic_load_n(&st->shot_state, __ATOMIC_ACQUIRE) != 0u) {
         pl_write_result(st, st->ack_seq, PL_RC_ERR_BUSY, "shot_busy");
         return;
@@ -1381,7 +1383,7 @@ static void cmd_shot(PrismLinkState *st, int ram, int half) {
         pl_write_result(st, st->ack_seq, PL_RC_ERR_RANGE, "shot_geom");
         return;
     }
-    if (!ram) {
+    if (!(mode & 1u)) {
         resolve_sd_mount(st);
         if (!st->sd_mount[0] || pl_contains(st->sd_mount, "nflash") || pl_starts(st->sd_mount, "/dev/")) {
             pl_write_result(st, st->ack_seq, PL_RC_ERR_IO, "no_sd");
@@ -1393,25 +1395,39 @@ static void cmd_shot(PrismLinkState *st, int ram, int half) {
         if (!st->shot_buf_va) { pl_write_result(st, st->ack_seq, PL_RC_ERR_IO, "shot_mmap"); return; }
         st->shot_buf_cap = PL_SHOT_MAX_BYTES;
     }
-    st->shot_ram = (ram ? 1u : 0u) | (half ? 2u : 0u);
+    st->shot_ram = mode;
     st->shot_w = st->osd_w;
     st->shot_h = st->osd_h;
     st->shot_stride = st->osd_stride;
     st->shot_bytes = bytes;
+    __atomic_store_n(&st->shot_ready, 0u, __ATOMIC_RELEASE);
     __asm__ volatile("dmb ish" ::: "memory");
     __atomic_store_n(&st->shot_state, 1u, __ATOMIC_RELEASE);
     pl_sync_bus_subs(st);
-    pl_write_result(st, st->ack_seq, PL_RC_OK,
-                    ram ? (half ? "shot_armed_ram_half" : "shot_armed_ram")
-                        : (half ? "shot_armed_sd_half" : "shot_armed_sd"));
+    const char *msg = "shot_armed_sd";
+    if (mode & 8u) msg = "shot_armed_buf";
+    else if (mode & 1u) msg = (mode & 4u) ? "shot_armed_ram_raw" : ((mode & 2u) ? "shot_armed_ram_half" : "shot_armed_ram");
+    else if (mode & 2u) msg = "shot_armed_sd_half";
+    pl_write_result(st, st->ack_seq, PL_RC_OK, msg);
 }
 
 static void flush_shot_ppm(PrismLinkState *st) {
+    /* Zero-tmpfs buffer-only capture: stream st->shot_buf_va via 0x9203 PL_CH_SHOT_BUF. */
+    if (st->shot_ram & 8u) {
+        __atomic_store_n(&st->shot_ready, 1u, __ATOMIC_RELEASE);
+        st->shot_count++;
+        __atomic_store_n(&st->shot_state, 0u, __ATOMIC_RELEASE);
+        pl_sync_bus_subs(st);
+        st->ui_need_status = 1u;
+        pl_write_result(st, st->ack_seq, PL_RC_OK, "shot_buf_ready");
+        return;
+    }
     char tmp[128], dst[128];
     uint32_t step = (st->shot_ram & 2u) ? 2u : 1u;
+    uint32_t is_raw = (st->shot_ram & 4u) ? 1u : 0u;
     if (st->shot_ram & 1u) {
-        pl_copy_str(tmp, sizeof(tmp), PL_SHOT_RAM_TMP);
-        pl_copy_str(dst, sizeof(dst), PL_SHOT_RAM_PATH);
+        pl_copy_str(tmp, sizeof(tmp), is_raw ? PL_SHOT_RAW_TMP : PL_SHOT_RAM_TMP);
+        pl_copy_str(dst, sizeof(dst), is_raw ? PL_SHOT_RAW_PATH : PL_SHOT_RAM_PATH);
     } else {
         if (!st->sd_mount[0] || pl_contains(st->sd_mount, "nflash") || pl_starts(st->sd_mount, "/dev/")) {
             __atomic_store_n(&st->shot_state, 0u, __ATOMIC_RELEASE);
@@ -1440,32 +1456,49 @@ static void flush_shot_ppm(PrismLinkState *st) {
     int write_ok = 1;
     uint32_t out_w = (step == 2u) ? (st->shot_w >> 1) : st->shot_w;
     uint32_t out_h = (step == 2u) ? (st->shot_h >> 1) : st->shot_h;
-    char hdr[48];
-    PlBuf hb = { hdr, sizeof(hdr), 0 };
-    pb_str(&hb, "P6\n"); pb_u32(&hb, out_w); pb_ch(&hb, ' '); pb_u32(&hb, out_h); pb_str(&hb, "\n255\n");
-    if (ml_write(fd, hb.buf, hb.len) != (int)hb.len) write_ok = 0;
-    for (uint32_t oy = 0; write_ok && oy < out_h; oy++) {
-        const uint16_t *row = (const uint16_t *)(st->shot_buf_va + (oy * step) * st->shot_stride);
-        uint32_t ox = 0;
-        while (ox < out_w) {
-            uint8_t rgb[960];
-            uint32_t chunk = out_w - ox;
-            if (chunk > 320u) chunk = 320u;
-            for (uint32_t i = 0; i < chunk; i++) {
-                uint16_t px = row[(ox + i) * step];
-                /* RGBA4444: (R<<12)|(G<<8)|(B<<4)|A -> 8-bit RGB */
-                uint32_t r = (px >> 12) & 0xfu;
-                uint32_t g = (px >> 8) & 0xfu;
-                uint32_t b = (px >> 4) & 0xfu;
-                rgb[i * 3u + 0u] = (uint8_t)(r | (r << 4));
-                rgb[i * 3u + 1u] = (uint8_t)(g | (g << 4));
-                rgb[i * 3u + 2u] = (uint8_t)(b | (b << 4));
+    if (is_raw) {
+        uint32_t shdr[4] = { PL_SHOT_RAW_MAGIC, out_w, out_h, 1u /* RGBA4444 */ };
+        if (ml_write(fd, shdr, 16u) != 16) write_ok = 0;
+        for (uint32_t oy = 0; write_ok && oy < out_h; oy++) {
+            const uint16_t *row = (const uint16_t *)(st->shot_buf_va + (oy * step) * st->shot_stride);
+            uint16_t rbuf[320];
+            uint32_t ox = 0;
+            while (ox < out_w) {
+                uint32_t chunk = out_w - ox;
+                if (chunk > 320u) chunk = 320u;
+                for (uint32_t i = 0; i < chunk; i++) rbuf[i] = row[(ox + i) * step];
+                if (ml_write(fd, rbuf, chunk * 2u) != (int)(chunk * 2u)) { write_ok = 0; break; }
+                ox += chunk;
             }
-            if (ml_write(fd, rgb, chunk * 3u) != (int)(chunk * 3u)) {
-                write_ok = 0;
-                break;
+        }
+    } else {
+        char hdr[48];
+        PlBuf hb = { hdr, sizeof(hdr), 0 };
+        pb_str(&hb, "P6\n"); pb_u32(&hb, out_w); pb_ch(&hb, ' '); pb_u32(&hb, out_h); pb_str(&hb, "\n255\n");
+        if (ml_write(fd, hb.buf, hb.len) != (int)hb.len) write_ok = 0;
+        for (uint32_t oy = 0; write_ok && oy < out_h; oy++) {
+            const uint16_t *row = (const uint16_t *)(st->shot_buf_va + (oy * step) * st->shot_stride);
+            uint32_t ox = 0;
+            while (ox < out_w) {
+                uint8_t rgb[960];
+                uint32_t chunk = out_w - ox;
+                if (chunk > 320u) chunk = 320u;
+                for (uint32_t i = 0; i < chunk; i++) {
+                    uint16_t px = row[(ox + i) * step];
+                    /* RGBA4444: (R<<12)|(G<<8)|(B<<4)|A -> 8-bit RGB */
+                    uint32_t r = (px >> 12) & 0xfu;
+                    uint32_t g = (px >> 8) & 0xfu;
+                    uint32_t b = (px >> 4) & 0xfu;
+                    rgb[i * 3u + 0u] = (uint8_t)(r | (r << 4));
+                    rgb[i * 3u + 1u] = (uint8_t)(g | (g << 4));
+                    rgb[i * 3u + 2u] = (uint8_t)(b | (b << 4));
+                }
+                if (ml_write(fd, rgb, chunk * 3u) != (int)(chunk * 3u)) {
+                    write_ok = 0;
+                    break;
+                }
+                ox += chunk;
             }
-            ox += chunk;
         }
     }
     if (write_ok) pl_fsync(fd);
@@ -1479,11 +1512,169 @@ static void flush_shot_ppm(PrismLinkState *st) {
         return;
     }
     pl_rename(tmp, dst);
+    __atomic_store_n(&st->shot_ready, 1u, __ATOMIC_RELEASE);
     st->shot_count++;
     __atomic_store_n(&st->shot_state, 0u, __ATOMIC_RELEASE);
     pl_sync_bus_subs(st);
     st->ui_need_status = 1u;
     pl_write_result(st, st->ack_seq, PL_RC_OK, dst);
+}
+
+/* ---------------- Bidirectional PTP 0x9203/0x9205 (0xD2FE) handlers ---------------- */
+static inline uint32_t pl_u32_le(const uint8_t *p) {
+    return (uint32_t)p[0] | ((uint32_t)p[1] << 8) | ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24);
+}
+static inline void pl_put_u32_le(uint8_t *p, uint32_t v) {
+    p[0] = (uint8_t)(v & 0xffu);
+    p[1] = (uint8_t)((v >> 8) & 0xffu);
+    p[2] = (uint8_t)((v >> 16) & 0xffu);
+    p[3] = (uint8_t)((v >> 24) & 0xffu);
+}
+static int pl_valid_mod_name(const char *s, uint32_t max_len) {
+    uint32_t n = 0;
+    if (!s || !s[0]) return 0;
+    while (n < max_len && s[n]) {
+        char c = s[n];
+        int ok = (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') ||
+                 (c >= '0' && c <= '9') || c == '_' || c == '-' || c == '.';
+        if (!ok) return 0;
+        if (c == '.' && s[n + 1] == '.') return 0;
+        n++;
+    }
+    if (n < 5u || n >= max_len || s[n] != 0) return 0;
+    return s[n - 4u] == '.' && s[n - 3u] == 'm' && s[n - 2u] == 'o' && s[n - 1u] == 'd';
+}
+static const char *pl_chan_path(uint32_t chan) {
+    switch (chan) {
+    case PL_CH_STATUS:     return PL_STATUS_PATH;
+    case PL_CH_RESULTS:    return PL_RESULTS_PATH;
+    case PL_CH_MODS:       return "/tmp_bt/prism/mods.json";
+    case PL_CH_EVENTS:     return PL_EVENTS_PATH;
+    case PL_CH_MAPS:       return PL_MAPS_PATH;
+    case PL_CH_PEEK:       return PL_PEEK_PATH;
+    case PL_CH_READ:       return PL_READ_PATH;
+    case PL_CH_SELFTEST:   return PL_SELFTEST_PATH;
+    case PL_CH_LOADER_LOG: return "/tmp_bt/mods/mod_loader.log";
+    default:               return 0;
+    }
+}
+
+__attribute__((visibility("default")))
+uint32_t pl_ptp_set_val_c(uint16_t code, uint32_t data_len, uint8_t **data_ptr) {
+    (void)code;
+    PrismLinkState *st = pl_get_bss_ptr();
+    if (!st || st->magic != PL_MAGIC || !data_ptr || !*data_ptr || data_len < 4u) return 0u;
+    const uint8_t *p = *data_ptr;
+    uint32_t tag = pl_u32_le(p);
+    st->ptp_io_hits++;
+    if (tag == PL_PTP_SEEK_MAGIC && data_len >= 12u) {
+        uint32_t chan = pl_u32_le(p + 4u);
+        st->ptp_rd_chan = chan;
+        st->ptp_rd_off = pl_u32_le(p + 8u);
+        st->ptp_rd_armed = (chan == 0xFFFFFFFFu) ? 0u : 1u;
+        __asm__ volatile("dmb ish" ::: "memory");
+    } else if (tag == PL_PTP_WR_MAGIC && data_len >= 5u && data_len <= 1024u) {
+        pl_atomic_write(PL_CMD_TMP, PL_CMD_PATH, p + 4u, data_len - 4u);
+        __atomic_store_n(&st->cmd_kick, 1u, __ATOMIC_RELEASE);
+    } else if (tag == PL_PTP_UP_MAGIC && data_len >= 18u) {
+        uint32_t flags = pl_u32_le(p + 4u);
+        uint32_t off = pl_u32_le(p + 8u);
+        uint32_t max_n = data_len - 12u;
+        if (max_n > 40u) max_n = 40u;
+        uint32_t nlen = 0;
+        while (nlen < max_n && p[12u + nlen] != 0u) nlen++;
+        if (nlen >= max_n || !pl_valid_mod_name((const char *)(p + 12u), 40u)) return 0u;
+        uint32_t pay_off = 12u + nlen + 1u;
+        if (pay_off > data_len) return 0u;
+        uint32_t chunk_len = data_len - pay_off;
+        if (off > 65536u || chunk_len > 65536u || off + chunk_len > 65536u) return 0u;
+        char tmp[80], dst[80];
+        PlBuf tb = { tmp, sizeof(tmp), 0 };
+        pb_str(&tb, "/tmp_bt/mods/"); pb_str(&tb, (const char *)(p + 12u)); pb_str(&tb, ".tmp"); pb_end(&tb);
+        PlBuf db = { dst, sizeof(dst), 0 };
+        pb_str(&db, "/tmp_bt/mods/"); pb_str(&db, (const char *)(p + 12u)); pb_end(&db);
+        int fd = ml_open(tmp, (off == 0u) ? PL_O_WR_CREAT_TRUNC : PL_O_WR_APPEND);
+        if (fd < 0) return 0u;
+        int ok = 1;
+        if (off > 0u) {
+            int cur = pl_lseek_end(fd);
+            if (cur != (int)off) ok = 0;
+        }
+        if (ok && chunk_len > 0u && ml_write(fd, p + pay_off, chunk_len) != (int)chunk_len) ok = 0;
+        ml_close(fd);
+        if (!ok) {
+            ml_unlink(tmp);
+            return 0u;
+        }
+        if (flags & 1u) pl_rename(tmp, dst);
+    }
+    return 0u;
+}
+
+__attribute__((visibility("default")))
+uint32_t pl_ptp_get_desc_c(uint8_t **out_ptr, uint32_t max_buf_len) {
+    PrismLinkState *st = pl_get_bss_ptr();
+    if (!st || st->magic != PL_MAGIC || !out_ptr || !*out_ptr || max_buf_len < 48u) return 0u;
+    uint8_t *out = *out_ptr;
+    uint32_t cap = max_buf_len - 28u;
+    if (cap > 16384u) cap = 16384u;
+    uint32_t chan = st->ptp_rd_chan;
+    uint32_t off = st->ptp_rd_off;
+    uint32_t total = 0u, got = 0u;
+    st->ptp_io_hits++;
+    if (chan == PL_CH_SHOT_BUF) {
+        if (st->shot_ready && st->shot_buf_va && st->shot_bytes) {
+            uint8_t hdr[16];
+            pl_put_u32_le(hdr + 0u, PL_SHOT_RAW_MAGIC);
+            pl_put_u32_le(hdr + 4u, st->shot_w);
+            pl_put_u32_le(hdr + 8u, st->shot_h);
+            pl_put_u32_le(hdr + 12u, 1u /* RGBA4444 */);
+            total = 16u + st->shot_bytes;
+            if (off < total) {
+                uint32_t want = total - off;
+                if (want > cap) want = cap;
+                if (off < 16u) {
+                    uint32_t htake = 16u - off;
+                    if (htake > want) htake = want;
+                    ml_memcpy(out + 16u, hdr + off, htake);
+                    got += htake;
+                    want -= htake;
+                    if (want > 0u) {
+                        ml_memcpy(out + 16u + got, (const void *)st->shot_buf_va, want);
+                        got += want;
+                    }
+                } else {
+                    ml_memcpy(out + 16u, (const void *)(st->shot_buf_va + (off - 16u)), want);
+                    got = want;
+                }
+            }
+        }
+    } else {
+        const char *path = pl_chan_path(chan);
+        if (path) {
+            int fd = ml_open(path, ML_O_RDONLY);
+            if (fd >= 0) {
+                int end = pl_lseek_end(fd);
+                if (end > 0) {
+                    total = (uint32_t)end;
+                    if (off < total && pl_lseek_set(fd, off) >= 0) {
+                        int n = ml_read(fd, out + 16u, cap);
+                        if (n > 0) got = (uint32_t)n;
+                    }
+                }
+                ml_close(fd);
+            }
+        }
+    }
+    pl_put_u32_le(out + 0u, PL_PTP_RD_MAGIC);
+    pl_put_u32_le(out + 4u, total);
+    pl_put_u32_le(out + 8u, off);
+    pl_put_u32_le(out + 12u, got);
+    *out_ptr = out + 16u + got;
+    st->ptp_rd_off = off + got;
+    if (got == 0u || (off + got) >= total) st->ptp_rd_armed = 0u;
+    __asm__ volatile("dmb ish" ::: "memory");
+    return 0u;
 }
 
 static void usb_got_restore(PrismLinkState *st) {
@@ -1646,9 +1837,19 @@ static void exec_line(PrismLinkState *st, const char *raw) {
         char a[16], b[16];
         p = next_tok(p, a, sizeof(a));
         next_tok(p, b, sizeof(b));
-        int ram = pl_eq(a, "ram") || pl_eq(a, "half") || pl_eq(b, "ram");
-        int half = pl_eq(a, "half") || pl_eq(b, "half");
-        cmd_shot(st, ram, half);
+        uint32_t mode = 0u;
+        if (pl_eq(a, "buf") || pl_eq(b, "buf")) {
+            mode = 1u | 8u; /* zero-tmpfs buffer-only capture for 0x9203 PL_CH_SHOT_BUF */
+        } else if (pl_eq(a, "ram") || pl_eq(a, "half") || pl_eq(b, "ram")) {
+            int half = pl_eq(a, "half") || pl_eq(b, "half");
+            int ppm = pl_eq(b, "ppm") || pl_eq(a, "ppm");
+            if (ppm) mode = 1u | (half ? 2u : 0u);
+            else if (half) mode = 1u | 2u; /* backwards-compat: shot ram half -> 320x240 P6 PPM */
+            else mode = 1u | 2u | 4u;      /* default shot ram -> 320x240 raw RGBA4444 (153,616 B) */
+        } else if (pl_eq(a, "sd") && pl_eq(b, "half")) {
+            mode = 2u;
+        }
+        cmd_shot(st, mode);
         pl_write_status(st);
     } else if (pl_eq(tok, "gfx-off")) {
         char a[24]; next_tok(p, a, sizeof(a));
@@ -1796,7 +1997,15 @@ static void exec_ptp_cmd16(PrismLinkState *st, uint16_t cmd16) {
     case PL_OP_HUD:          if (arg <= 2u) { st->hud_mode = arg; pl_sync_bus_subs(st); pl_write_status(st); } break;
     case PL_OP_EVENTS_MODE:  if (arg <= 7u) { st->evt_mode = arg; pl_sync_bus_subs(st); pl_write_status(st); } break;
     case PL_OP_EVENTS_FLUSH: evt_flush(st); break;
-    case PL_OP_SHOT:         cmd_shot(st, arg != 0u, arg == 2u); pl_write_status(st); break;
+    case PL_OP_SHOT: {
+        uint32_t mode = 0u;
+        if (arg == 1u) mode = 1u | 2u | 4u; /* 320x240 raw RGBA4444 */
+        else if (arg == 2u) mode = 1u | 2u; /* 320x240 P6 PPM */
+        else if (arg == 3u) mode = 1u | 8u; /* zero-tmpfs buffer-only */
+        cmd_shot(st, mode);
+        pl_write_status(st);
+        break;
+    }
     case PL_OP_MODS:
         if (arg == 0u) pl_queue_ui(st, PL_UI_MODS, 0, 0, 0, "");
         else if ((arg & 0xC0u) == 0x40u) pl_queue_ui(st, PL_UI_MOD_ON, arg & 0x3Fu, 0, 0, "");
@@ -1845,6 +2054,7 @@ static void poll_cmd_file(PrismLinkState *st) {
 }
 
 static void pl_helper_tick(PrismLinkState *st) {
+    __atomic_store_n(&st->cmd_kick, 0u, __ATOMIC_RELEASE);
     while (st->cmd_tail != st->cmd_head) {
         uint16_t cmd16 = st->cmd_ring[st->cmd_tail & (PL_CMD_RING_CAP - 1u)];
         st->cmd_tail++;
@@ -1892,7 +2102,9 @@ static void pl_helper_main(void *arg) {
     pl_write_status(st);
     while (!__atomic_load_n(&st->stop_flag, __ATOMIC_ACQUIRE)) {
         pl_helper_tick(st);
-        for (int i = 0; i < 10 && !__atomic_load_n(&st->stop_flag, __ATOMIC_ACQUIRE); i++) {
+        for (int i = 0; i < 10 && !__atomic_load_n(&st->stop_flag, __ATOMIC_ACQUIRE) &&
+                        !__atomic_load_n(&st->cmd_kick, __ATOMIC_ACQUIRE) &&
+                        st->cmd_tail == st->cmd_head; i++) {
             pl_nanosleep(0u, 50000000u); /* 50 ms x 10 = 500 ms idle wakeup */
         }
     }

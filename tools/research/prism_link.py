@@ -37,9 +37,32 @@ PL_PEEK = f"{PL_DIR}/peek.bin"
 PL_READ = f"{PL_DIR}/read.bin"
 PL_MODS_JSON = f"{PL_DIR}/mods.json"
 PL_SHOT = f"{PL_DIR}/shot.ppm"
+PL_SHOT_RAW = f"{PL_DIR}/shot.bin"
 
 PTP_ARG_CODE = 0xD2FF
 PTP_OP_CODE = 0xD2FE
+PTP_MENU_CODE = 0xD2F1
+
+PL_SHOT_RAW_MAGIC = 0x48534C50  # "PLSH"
+PL_PTP_RD_MAGIC = 0x30524C50    # "PLR0"
+PL_PTP_SEEK_MAGIC = 0x30534C50  # "PLS0"
+PL_PTP_WR_MAGIC = 0x30574C50    # "PLW0"
+PL_PTP_UP_MAGIC = 0x30554C50    # "PLU0"
+
+PL_CH_STATUS = 0
+PL_CH_RESULTS = 1
+PL_CH_MODS = 2
+PL_CH_EVENTS = 3
+PL_CH_MAPS = 4
+PL_CH_PEEK = 5
+PL_CH_READ = 6
+PL_CH_SELFTEST = 7
+PL_CH_SHOT_BUF = 8
+PL_CH_LOADER_LOG = 9
+
+SONY_VID = 0x054C
+PC_REMOTE_PIDS = (0x0D2B, 0x0CAA, 0x0C93, 0x0D9A)
+MSC_PIDS = (0x0D29, 0x0CA8, 0x0C91, 0x0D98)
 
 DEFAULT_STATE_FILE = ROOT / "artifacts" / "tests" / "prism-link-session" / "last_state.json"
 
@@ -81,6 +104,101 @@ def encode_ptp_pair(op: int, arg: int = 0) -> tuple[tuple[int, int], tuple[int, 
     if not (0 <= op <= 0xFF and 0 <= arg <= 0xFF):
         raise ValueError(f"op={op:#x} arg={arg:#x} must fit in uint8")
     return ((PTP_ARG_CODE, arg), (PTP_OP_CODE, op))
+
+
+def encode_ptp_seek(chan: int, offset: int = 0) -> bytes:
+    """Build a 12-byte `PLS0` Data-Out payload for PTP `0x9205(0xD2FE)`."""
+    return struct.pack("<III", PL_PTP_SEEK_MAGIC, chan & 0xFFFFFFFF, offset & 0xFFFFFFFF)
+
+
+def encode_ptp_cmd_write(lines: list[str], seq: int | None = None) -> bytes:
+    """Build a `PLW0` Data-Out payload writing an `@end`-framed command to `/tmp_bt/prism/cmd`."""
+    return struct.pack("<I", PL_PTP_WR_MAGIC) + frame_cmd(lines, seq=seq)
+
+
+def encode_ptp_upload_chunk(name: str, offset: int, chunk: bytes, *, final: bool = False) -> bytes:
+    """Build a `PLU0` Data-Out payload uploading one `.mod` chunk to `/tmp_bt/mods/<name>`."""
+    if not name or "/" in name or ".." in name or not name.endswith(".mod"):
+        raise ValueError(f"invalid mod filename: {name!r}")
+    name_b = name.encode("ascii") + b"\x00"
+    flags = 1 if final else 0
+    return struct.pack("<III", PL_PTP_UP_MAGIC, flags, offset & 0xFFFFFFFF) + name_b + chunk
+
+
+def parse_ptp_read_packet(blob: bytes) -> tuple[int, int, bytes]:
+    """Parse a `PLR0` Data-In packet from PTP `0x9203(0xD2FE)` -> `(total_len, offset, chunk)`."""
+    if len(blob) < 16:
+        raise ValueError(f"short PLR0 packet: {len(blob)} B")
+    magic, total_len, offset, chunk_len = struct.unpack_from("<IIII", blob, 0)
+    if magic != PL_PTP_RD_MAGIC:
+        raise ValueError(f"bad PLR0 magic: {magic:#x}")
+    if 16 + chunk_len > len(blob):
+        raise ValueError(f"truncated PLR0 payload: need {16 + chunk_len}, got {len(blob)}")
+    return total_len, offset, blob[16 : 16 + chunk_len]
+
+
+def decode_plsh_rgba4444(blob: bytes) -> tuple[int, int, bytes]:
+    """Decode a `PLSH` RGBA4444 blob into `(width, height, rgba8888_bytes)`."""
+    if len(blob) < 16:
+        raise ValueError(f"short PLSH header: {len(blob)} B")
+    magic, width, height, fmt = struct.unpack_from("<IIII", blob, 0)
+    if magic != PL_SHOT_RAW_MAGIC or fmt != 1:
+        raise ValueError(f"unsupported PLSH header: magic={magic:#x} fmt={fmt}")
+    need = width * height * 2
+    if len(blob) < 16 + need:
+        raise ValueError(f"truncated PLSH pixels: need {16 + need}, got {len(blob)}")
+    pix = blob[16 : 16 + need]
+    out = bytearray(width * height * 4)
+    j = 0
+    for i in range(0, need, 2):
+        px = pix[i] | (pix[i + 1] << 8)
+        r = (px >> 12) & 0xF
+        g = (px >> 8) & 0xF
+        b = (px >> 4) & 0xF
+        a = px & 0xF
+        out[j] = r | (r << 4)
+        out[j + 1] = g | (g << 4)
+        out[j + 2] = b | (b << 4)
+        out[j + 3] = a | (a << 4)
+        j += 4
+    return width, height, bytes(out)
+
+
+def encode_rgba_png(width: int, height: int, rgba: bytes) -> bytes:
+    """Encode RGBA8888 bytes to PNG (Pillow if available, pure-stdlib zlib fallback)."""
+    import zlib
+
+    if len(rgba) != width * height * 4:
+        raise ValueError(f"RGBA length mismatch: {len(rgba)} != {width * height * 4}")
+    def _chunk(ctype: bytes, data: bytes) -> bytes:
+        return struct.pack(">I", len(data)) + ctype + data + struct.pack(">I", zlib.crc32(ctype + data) & 0xFFFFFFFF)
+
+    stride = width * 4
+    raw = b"".join(b"\x00" + rgba[y * stride : (y + 1) * stride] for y in range(height))
+    ihdr = struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0)
+    return b"\x89PNG\r\n\x1a\n" + _chunk(b"IHDR", ihdr) + _chunk(b"IDAT", zlib.compress(raw, 6)) + _chunk(b"IEND", b"")
+
+
+def save_shot_output(data: bytes, out_path: Path | None, *, raw_ppm: bool = False) -> tuple[bytes, str]:
+    """Convert `PLSH` RGBA4444 to transparent PNG by default (or pass through PPM)."""
+    if len(data) >= 16 and struct.unpack_from("<I", data, 0)[0] == PL_SHOT_RAW_MAGIC:
+        w, h, rgba = decode_plsh_rgba4444(data)
+        if raw_ppm:
+            rgb = bytearray(w * h * 3)
+            for i in range(w * h):
+                rgb[i * 3 : i * 3 + 3] = rgba[i * 4 : i * 4 + 3]
+            payload = f"P6\n{w} {h}\n255\n".encode("ascii") + bytes(rgb)
+            fmt = f"ppm {w}x{h}"
+        else:
+            payload = encode_rgba_png(w, h, rgba)
+            fmt = f"png {w}x{h}"
+    else:
+        payload = data
+        fmt = "raw"
+    if out_path is not None:
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_bytes(payload)
+    return payload, fmt
 
 
 def frame_cmd(lines: list[str], seq: int | None = None) -> bytes:
@@ -226,12 +344,181 @@ def _senser_cmd(sess: Any, lines: list[str], wait_s: float = 0.8) -> str:
     return _senser_read_text(sess, PL_RESULTS)
 
 
-def _ptp_send_code(code: int, value: int, *, pid: int | None = None) -> int:
+def _reclaim_macos_ptp() -> None:
+    if sys.platform != "darwin":
+        return
+    import subprocess
+
+    subprocess.run(["killall", "-9", "ptpcamerad", "icdd"], capture_output=True, check=False)
+    time.sleep(0.2)
+
+
+def _detect_sony_usb() -> tuple[str | None, int | None]:
+    """Detect connected Sony USB body: prefer PC Remote over MSC."""
+    try:
+        import usb.core
+    except Exception:
+        return None, None
+    for pid in PC_REMOTE_PIDS:
+        if usb.core.find(idVendor=SONY_VID, idProduct=pid) is not None:
+            return "ptp", pid
+    for pid in MSC_PIDS:
+        if usb.core.find(idVendor=SONY_VID, idProduct=pid) is not None:
+            return "msc", pid
+    return None, None
+
+
+def _ptp_open_with_reclaim(pid: int | None = None):
     from tools.research.filmsim_auto_eval import _reopen_ptp_no_close
 
-    client, _ = _reopen_ptp_no_close(None, pid=pid)
+    if sys.platform == "darwin":
+        _reclaim_macos_ptp()
+    last_exc: Exception | None = None
+    for attempt in range(2):
+        try:
+            client, _ = _reopen_ptp_no_close(None, pid=pid)
+            return client
+        except Exception as exc:
+            last_exc = exc
+            ctx = getattr(exc, "__context__", None)
+            err_hit = (
+                getattr(exc, "errno", None) == 13
+                or getattr(ctx, "errno", None) == 13
+                or "Access denied" in str(exc)
+                or "Access denied" in str(ctx)
+                or type(exc).__name__ == "GenericUsbException"
+            )
+            if attempt == 0 and sys.platform == "darwin" and err_hit:
+                _reclaim_macos_ptp()
+                continue
+            raise
+    assert last_exc is not None
+    raise last_exc
+
+
+class PtpLinkSession:
+    """Persistent bidirectional PC Remote session using Sony PTP 0x9203/0x9205/0x9207 on 0xD2FE."""
+
+    def __init__(self, pid: int | None = None) -> None:
+        self.client = _ptp_open_with_reclaim(pid=pid)
+
+    def close(self) -> None:
+        close = getattr(self.client, "close", None)
+        if callable(close):
+            try:
+                close()
+            except Exception:
+                pass
+
+    def _set_prop_u8(self, code: int, value: int) -> int:
+        payload = struct.pack("<H", value & 0xFFFF)
+        drv = getattr(self.client, "drv", None)
+        if drv is not None and hasattr(drv, "sendWriteCommand"):
+            return int(drv.sendWriteCommand(0x9207, [code], payload))
+        resp = self.client.transact(0x9207, (code,), payload)
+        return int(resp[0]) if isinstance(resp, tuple) else int(resp)
+
+    def _write_d2fe(self, payload: bytes) -> int:
+        drv = getattr(self.client, "drv", None)
+        if drv is not None and hasattr(drv, "sendWriteCommand"):
+            return int(drv.sendWriteCommand(0x9205, [PTP_OP_CODE], payload))
+        resp = self.client.transact(0x9205, (PTP_OP_CODE,), payload)
+        return int(resp[0]) if isinstance(resp, tuple) else int(resp)
+
+    def _read_d2fe(self) -> bytes:
+        drv = getattr(self.client, "drv", None)
+        if drv is not None and hasattr(drv, "sendReadCommand"):
+            rc, data = drv.sendReadCommand(0x9209, [])
+            if int(rc) != 0x2001:
+                raise RuntimeError(f"PTP 0x9209 rc={int(rc):#x}")
+            return bytes(data or b"")
+        resp = self.client.transact(0x9209, (), None)
+        if isinstance(resp, tuple):
+            rc, data = resp[0], resp[1]
+            if int(rc) != 0x2001:
+                raise RuntimeError(f"PTP 0x9209 rc={int(rc):#x}")
+            return bytes(data or b"")
+        return bytes(resp or b"")
+
+    def read_channel(self, chan: int, *, max_bytes: int = 2 * 1024 * 1024) -> bytes:
+        rc = self._write_d2fe(encode_ptp_seek(chan, 0))
+        if rc != 0x2001:
+            raise RuntimeError(f"PTP seek chan={chan} rc={rc:#x}")
+        out = bytearray()
+        total_len: int | None = None
+        completed = False
+        try:
+            while len(out) < max_bytes:
+                pkt = self._read_d2fe()
+                tot, off, chunk = parse_ptp_read_packet(pkt)
+                total_len = tot
+                if off == 0 and len(out) > 0:
+                    out.clear()
+                out.extend(chunk)
+                if not chunk or (total_len is not None and len(out) >= total_len):
+                    completed = True
+                    break
+        finally:
+            if not completed:
+                try:
+                    self._write_d2fe(encode_ptp_seek(0xFFFFFFFF, 0))
+                except Exception:
+                    pass
+        return bytes(out)
+
+    def cmd(self, lines: list[str], *, wait_s: float = 2.0) -> str:
+        seq = int(time.time() * 1000) & 0x7FFFFFFF
+        rc = self._write_d2fe(encode_ptp_cmd_write(lines, seq=seq))
+        if rc != 0x2001:
+            raise RuntimeError(f"PTP cmd write rc={rc:#x}")
+        deadline = time.monotonic() + wait_s
+        last = ""
+        prefix = f"{seq} "
+        while True:
+            time.sleep(0.06)
+            try:
+                last = self.read_channel(PL_CH_RESULTS).decode("utf-8", errors="replace")
+            except Exception:
+                last = ""
+            if last.startswith(prefix) or time.monotonic() >= deadline:
+                return last
+
+    def pulse_menu(self, hold_s: float = 0.85) -> None:
+        self._set_prop_u8(PTP_MENU_CODE, 1)
+        time.sleep(hold_s)
+        self._set_prop_u8(PTP_MENU_CODE, 1)
+        time.sleep(0.35)
+
+    def push_mod(self, mod_path: Path, *, auto_on: bool = True, auto_menu: bool = True, chunk_sz: int = 1536) -> str:
+        raw = bytearray(mod_path.read_bytes())
+        if auto_on and len(raw) >= 12:
+            flags = struct.unpack_from("<I", raw, 8)[0] | 8
+            struct.pack_into("<I", raw, 8, flags)
+        total = len(raw)
+        off = 0
+        while off < total:
+            chunk = bytes(raw[off : off + chunk_sz])
+            final = (off + len(chunk)) >= total
+            rc = self._write_d2fe(encode_ptp_upload_chunk(mod_path.name, off, chunk, final=final))
+            if rc != 0x2001:
+                raise RuntimeError(f"PTP upload off={off} rc={rc:#x}")
+            off += len(chunk)
+        res = self.cmd([f"reload {mod_path.name}"], wait_s=1.5)
+        if auto_menu:
+            self.pulse_menu()
+            time.sleep(0.25)
+            res = self.cmd(["mods"], wait_s=1.5)
+            self.pulse_menu()
+        return res
+
+
+def _ptp_send_code(code: int, value: int, *, pid: int | None = None) -> int:
+    client = _ptp_open_with_reclaim(pid=pid)
     try:
         payload = struct.pack("<H", value & 0xFFFF)
+        drv = getattr(client, "drv", None)
+        if drv is not None and hasattr(drv, "sendWriteCommand"):
+            return int(drv.sendWriteCommand(0x9207, [code], payload))
         resp = client.transact(0x9207, (code,), payload)
         return int(resp[0]) if isinstance(resp, tuple) else int(resp)
     finally:
@@ -253,8 +540,10 @@ def _cmd_selftest_unicorn() -> int:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Host CLI for Prism Link (Dev)")
     ap.add_argument("--msc-pid", type=lambda x: int(x, 0), default=None, help="USB MSC PID for Senser")
-    ap.add_argument("--ptp", action="store_true", help="Send supported ops via PTP 0x9207 (0xD2FF/0xD2FE)")
+    ap.add_argument("--ptp", action="store_true", help="Use PC Remote PTP 0x9203/0x9205/0x9207")
     ap.add_argument("--ptp-pid", type=lambda x: int(x, 0), default=None, help="USB PC Remote PID")
+    ap.add_argument("--no-auto-menu", action="store_true", help="Do not auto-pulse MENU (0xD2F1) for UI commands over PTP")
+    ap.add_argument("--reset-state", action="store_true", help="Clear saved warm-reboot tracker state before running")
     ap.add_argument("--state-file", type=Path, default=DEFAULT_STATE_FILE)
     sub = ap.add_subparsers(dest="command", required=True)
 
@@ -306,7 +595,11 @@ def main(argv: list[str] | None = None) -> int:
     p_shot = sub.add_parser("shot")
     p_shot.add_argument("--ram", action="store_true")
     p_shot.add_argument("--half", action="store_true", help="2x2 decimated 320x240 PPM (~225 KiB, fits in 1 MiB /tmp_bt)")
+    p_shot.add_argument("--buf", action="store_true", help="Zero-tmpfs RAM capture streamed via PTP 0x9203")
+    p_shot.add_argument("--ppm", action="store_true", help="Emit P6 PPM instead of transparent RGBA PNG")
     p_shot.add_argument("--out", type=Path, default=None)
+    p_batch = sub.add_parser("batch", help="Run multiple commands over one persistent session")
+    p_batch.add_argument("commands", nargs="+")
     p_gfx = sub.add_parser("gfx-off")
     p_gfx.add_argument("offset_hex")
     sub.add_parser("dump")
@@ -318,33 +611,132 @@ def main(argv: list[str] | None = None) -> int:
 
     args = ap.parse_args(argv)
 
+    if args.reset_state and args.state_file.exists():
+        args.state_file.unlink()
+
     if args.command == "selftest" and args.mode == "unicorn":
         return _cmd_selftest_unicorn()
     if args.command == "selftest" and args.mode == "qemu":
         print("Use the QEMU harness under artifacts/tests/prism-link-qemu/ for mode=qemu.", file=sys.stderr)
         return 2
 
-    if args.ptp:
-        key = args.command
-        if key == "events":
-            key = f"events-{args.action}"
-        elif key == "shot":
-            if args.half:
-                key = "shot-ram-half"
-            else:
-                key = "shot-ram" if args.ram else "shot-sd"
-        if key not in PTP_OPS:
-            print(f"Command {key!r} is file-only; omit --ptp to send via Senser.", file=sys.stderr)
-            return 2
-        op, arg = PTP_OPS[key]
-        for code, val in encode_ptp_pair(op, arg):
-            rc = _ptp_send_code(code, val, pid=args.ptp_pid)
-            print(f"0x9207 {code:#x}={val:#x} -> rc={rc:#x}")
-            if rc != 0x2001:
-                return 1
-        return 0
+    use_ptp = args.ptp
+    ptp_pid = args.ptp_pid
+    msc_pid = args.msc_pid
+    if not use_ptp and msc_pid is None and ptp_pid is None:
+        kind, det_pid = _detect_sony_usb()
+        if kind == "ptp":
+            use_ptp = True
+            ptp_pid = det_pid
+        elif kind == "msc":
+            msc_pid = det_pid
+    elif ptp_pid is not None:
+        use_ptp = True
 
-    sess = _open_senser(args.msc_pid)
+    if use_ptp:
+        sess_p = PtpLinkSession(pid=ptp_pid)
+        auto_menu = not args.no_auto_menu
+        try:
+            if args.command == "status":
+                sess_p.cmd(["status"], wait_s=1.0)
+                st = json.loads(sess_p.read_channel(PL_CH_STATUS).decode("utf-8", errors="replace"))
+                if check_warm_reboot(st, args.state_file):
+                    print("WARM_REBOOT_DETECTED", file=sys.stderr)
+                print(json.dumps(st, indent=2))
+                return 0
+            if args.command == "cmd":
+                print(sess_p.cmd([" ".join(args.text)]))
+                return 0
+            if args.command == "batch":
+                for line in args.commands:
+                    print(f">>> {line}")
+                    print(sess_p.cmd([line]))
+                return 0
+            if args.command == "mods":
+                print(sess_p.cmd(["mods"], wait_s=1.0))
+                if auto_menu:
+                    sess_p.pulse_menu()
+                txt = ""
+                deadline = time.monotonic() + 1.5
+                while time.monotonic() < deadline:
+                    txt = sess_p.read_channel(PL_CH_MODS).decode("utf-8", errors="replace").strip()
+                    if txt:
+                        break
+                    time.sleep(0.1)
+                print(txt)
+                return 0
+            if args.command in ("enable", "disable", "set"):
+                c = (
+                    f"mod-on {args.mod}"
+                    if args.command == "enable"
+                    else (f"mod-off {args.mod}" if args.command == "disable" else f"mod-set {args.mod} {args.sub_idx} {args.val}")
+                )
+                print(sess_p.cmd([c], wait_s=1.0))
+                if auto_menu:
+                    sess_p.pulse_menu()
+                return 0
+            if args.command == "push":
+                print(sess_p.push_mod(args.mod_path, auto_on=not args.no_auto_on, auto_menu=auto_menu))
+                return 0
+            if args.command == "peek":
+                print(sess_p.cmd([f"peek {args.va} {args.length}"]))
+                data = sess_p.read_channel(PL_CH_PEEK)
+                if args.out:
+                    args.out.write_bytes(data)
+                else:
+                    print(data.hex())
+                return 0
+            if args.command == "read":
+                print(sess_p.cmd([f"read {args.path} {args.offset} {args.length}"]))
+                sys.stdout.buffer.write(sess_p.read_channel(PL_CH_READ))
+                return 0
+            if args.command == "events":
+                print(sess_p.cmd([f"events {args.action}"]))
+                if args.action == "flush":
+                    print(sess_p.read_channel(PL_CH_EVENTS).decode("utf-8", errors="replace"))
+                return 0
+            if args.command == "shot":
+                cmd_txt = "shot buf" if (args.buf or not (args.half or args.ppm)) else ("shot ram half" if args.half else "shot ram ppm")
+                print(sess_p.cmd([cmd_txt], wait_s=2.0))
+                chan = PL_CH_SHOT_BUF
+                deadline = time.monotonic() + 2.0
+                data = b""
+                while time.monotonic() < deadline:
+                    if cmd_txt == "shot buf":
+                        st = json.loads(sess_p.read_channel(PL_CH_STATUS).decode("utf-8", errors="replace"))
+                        if st.get("shot_ready"):
+                            data = sess_p.read_channel(chan)
+                            break
+                    else:
+                        data = sess_p.read_channel(chan)
+                        if data:
+                            break
+                    time.sleep(0.08)
+                payload, fmt = save_shot_output(data, args.out, raw_ppm=args.ppm)
+                if args.out:
+                    print(f"SAVED {args.out} ({len(payload)} B, {fmt})")
+                else:
+                    sys.stdout.buffer.write(payload)
+                return 0
+            if args.command == "selftest":
+                print(sess_p.cmd(["selftest"], wait_s=1.5))
+                print(sess_p.read_channel(PL_CH_SELFTEST).decode("utf-8", errors="replace"))
+                return 0
+            key = args.command
+            if key not in PTP_OPS:
+                print(f"Command {key!r} is not mapped over PTP.", file=sys.stderr)
+                return 2
+            op, arg = PTP_OPS[key]
+            for code, val in encode_ptp_pair(op, arg):
+                rc = sess_p._set_prop_u8(code, val)
+                print(f"0x9207 {code:#x}={val:#x} -> rc={rc:#x}")
+                if rc != 0x2001:
+                    return 1
+            return 0
+        finally:
+            sess_p.close()
+
+    sess = _open_senser(msc_pid)
     try:
         if args.command == "status":
             _senser_cmd(sess, ["status"])
@@ -437,22 +829,40 @@ def main(argv: list[str] | None = None) -> int:
                 if st == 0:
                     print(data.decode("utf-8", errors="replace"))
             return 0
+        if args.command == "batch":
+            for line in args.commands:
+                print(f">>> {line}")
+                print(_senser_cmd(sess, [line]))
+            return 0
         if args.command == "shot":
+            if args.buf:
+                print(_senser_cmd(sess, ["shot buf"], wait_s=1.2))
+                return 0
             if args.half:
                 cmd_txt = "shot ram half"
+                remote_shot = PL_SHOT
+            elif args.ram:
+                cmd_txt = "shot ram ppm" if args.ppm else "shot ram"
+                remote_shot = PL_SHOT if args.ppm else PL_SHOT_RAW
             else:
-                cmd_txt = "shot ram" if args.ram else "shot"
+                cmd_txt = "shot"
+                remote_shot = ""
             print(_senser_cmd(sess, [cmd_txt], wait_s=1.2))
-            if args.ram or args.half:
-                st, data = _senser_read_bytes(sess, PL_SHOT)
+            if remote_shot:
+                st, data = _senser_read_bytes(sess, remote_shot)
                 if st != 0:
                     print(f"shot read failed: 0x{st:08x}", file=sys.stderr)
                     return 1
+                try:
+                    sess.j_delete(senser_path(remote_shot))
+                    sess.j_delete(senser_path(remote_shot + ".tmp"))
+                except Exception:
+                    pass
+                payload, fmt = save_shot_output(data, args.out, raw_ppm=args.ppm)
                 if args.out:
-                    args.out.write_bytes(data)
-                    print(f"SAVED {args.out} ({len(data)} B)")
+                    print(f"SAVED {args.out} ({len(payload)} B, {fmt})")
                 else:
-                    sys.stdout.buffer.write(data)
+                    sys.stdout.buffer.write(payload)
             return 0
         if args.command == "gfx-off":
             print(_senser_cmd(sess, [f"gfx-off {args.offset_hex}"]))

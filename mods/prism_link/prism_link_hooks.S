@@ -41,6 +41,12 @@ wp_a7c_vec_push:
     .global wp_a64_memcpy
 wp_a64_memcpy:
     .word 0
+    .global wp_orig_get_desc
+wp_orig_get_desc:
+    .word 0
+    .global wp_orig_set_val
+wp_orig_set_val:
+    .word 0
 
     .text
     .balign 4
@@ -521,6 +527,47 @@ a64_adv_done:
     pop     {r4, r5, pc}
     .balign 4
 91: .word   __smod_bss - (90b + 4)
+
+    .ltorg
+    .balign 4
+@ ---- Bidirectional PTP 0x9209/0x9205 Data-In / Data-Out trampolines ----
+@ 0x9209 is gated by self-disarming bss->ptp_rd_armed (0 = stock Sony property list).
+@ 0x9205 checks r0 == 0xD2FE; non-0xD2FE codes tail-branch straight to stock with r0..r2 preserved.
+    .global pl_ptp_get_desc
+    .type pl_ptp_get_desc, %function
+    .thumb_func
+pl_ptp_get_desc:
+    ldr     r12, 4f
+    .balign 4
+5:  add     r12, pc
+    ldrb    r12, [r12, #PL_OFF_PTP_RD_ARMED]
+    cmp     r12, #0
+    beq     1f
+    b       pl_ptp_get_desc_c
+1:  ldr     r12, 3f
+    .balign 4
+2:  add     r12, pc
+    ldr     r12, [r12]
+    bx      r12
+    .balign 4
+3:  .word   wp_orig_get_desc - (2b + 4)
+4:  .word   __smod_bss - (5b + 4)
+
+    .global pl_ptp_set_val
+    .type pl_ptp_set_val, %function
+    .thumb_func
+pl_ptp_set_val:
+    movw    r12, #0xD2FE
+    cmp     r0, r12
+    bne     1f
+    b       pl_ptp_set_val_c
+1:  ldr     r12, 3f
+    .balign 4
+2:  add     r12, pc
+    ldr     r12, [r12]
+    bx      r12
+    .balign 4
+3:  .word   wp_orig_set_val - (2b + 4)
 
     .ltorg
     .balign 2

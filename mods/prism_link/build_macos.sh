@@ -39,7 +39,8 @@ done
 CFLAGS=(
     --target=thumbv7-linux-gnueabi
     -mthumb -mcpu=cortex-a5 -mfpu=vfpv4-d16 -mfloat-abi=softfp -mno-movt
-    -Os -ffreestanding -fno-builtin -nostdlib
+    -Oz -ffreestanding -fno-builtin -nostdlib
+    -ffunction-sections -fdata-sections
     -fno-unwind-tables -fno-asynchronous-unwind-tables -fno-stack-protector
     -fomit-frame-pointer -Wall -Wextra -Werror -Wno-unused-parameter
     -fno-jump-tables -fpie -fvisibility=hidden
@@ -57,7 +58,11 @@ for o in "$OUT/prism_link_hooks.o" "$OUT/prism_link.o"; do
     fi
 done
 
-"$LD" --build-id=none -T tools/native_camera/mlv2/mod_v2.ld \
+"$LD" --build-id=none --gc-sections \
+    -u pl_mod_base -u pl_on -u pl_off -u pl_test_tick \
+    -u pl_a7c_ctrl -u pl_a7c_adv -u pl_a64_c2k -u pl_a7m3_c2k -u pl_a64_adv \
+    -u pl_ptp_get_desc -u pl_ptp_set_val \
+    -T tools/native_camera/mlv2/mod_v2.ld \
     "$OUT/prism_link_hooks.o" "$OUT/prism_link.o" -o "$OUT/prism_link.elf"
 
 if "$OBJDUMP" -d "$OUT/prism_link.elf" | grep -qE "<(memcpy|memset|__aeabi_[a-z]*div[a-z]*)>"; then
@@ -110,23 +115,31 @@ def thumb_bw(src: int, dst: int) -> str:
     return struct.pack("<HH", hi, lo).hex()
 
 # Verify stock cave & hook bytes.
-assert a7c_raw[0x81AE68:0x81AE78] == b"\x00" * 16, "a7c cave not zero"
+assert a7c_raw[0x81AE68:0x81AE88] == b"\x00" * 32, "a7c cave not zero"
 assert a7c_raw[0x691D8C:0x691D90].hex() == "2de9f043"
 assert a7c_raw[0x6930BE:0x6930C2].hex() == "d6f7beee"
+assert a7c_raw[0x6AF990:0x6AF994].hex() == "99f7a8e8", a7c_raw[0x6AF990:0x6AF994].hex()
+assert a7c_raw[0x6B1FB8:0x6B1FBC].hex() == "95f728eb", a7c_raw[0x6B1FB8:0x6B1FBC].hex()
 
-# ILCE-6400 RX tail cave 0x11110 is NOT zero-filled!
+# ILCE-6400 RX tail cave 0x11110..0x11127 is NOT zero-filled!
 assert a64_raw[0x0D23E:0x0D242].hex() == "0bf1010a"
 assert a64_raw[0x0D28C:0x0D290].hex() == "fbf7c0ee"
+assert a64_raw[0x0FE46:0x0FE4A].hex() == "f8f7f8ee", a64_raw[0x0FE46:0x0FE4A].hex()
+assert a64_raw[0x0FC3C:0x0FC40].hex() == "f9f738eb", a64_raw[0x0FC3C:0x0FC40].hex()
 
-# ILCE-7M3 4.04 RX tail cave 0x110ec is NOT zero-filled!
+# ILCE-7M3 4.04 RX tail cave 0x110ec..0x11103 is NOT zero-filled!
 assert a7m3_raw[0x0D212:0x0D216].hex() == "0bf1010a"
 assert a7m3_raw[0x0B4FE:0x0B508].hex() == "4df2c823984280b500af"
 assert a7m3_raw[0x0D230:0x0D234].hex() == "fbf7eeee"
+assert a7m3_raw[0x0FE22:0x0FE26].hex() == "f8f70aef", a7m3_raw[0x0FE22:0x0FE26].hex()
+assert a7m3_raw[0x0FC18:0x0FC1C].hex() == "f9f74aeb", a7m3_raw[0x0FC18:0x0FC1C].hex()
 
-# ZV-E10 2.03 cave 0x81e394 is zero-filled!
-assert zve10_raw[0x81E394:0x81E3A4] == b"\x00" * 16, "zve10 cave not zero"
+# ZV-E10 2.03 cave 0x81e394..0x81e3b3 is zero-filled!
+assert zve10_raw[0x81E394:0x81E3B4] == b"\x00" * 32, "zve10 cave not zero"
 assert zve10_raw[0x694794:0x694798].hex() == "2de9f043"
 assert zve10_raw[0x695ACE:0x695AD2].hex() == "d5f75eeb"
+assert zve10_raw[0x6B2378:0x6B237C].hex() == "97f7feec", zve10_raw[0x6B2378:0x6B237C].hex()
+assert zve10_raw[0x6B4A2C:0x6B4A30].hex() == "93f73cef", zve10_raw[0x6B4A2C:0x6B4A30].hex()
 
 a64_hooks = [
     # [0] 8 B cave veneer for pl_a64_adv (real file bytes as orig_hex!)
@@ -161,12 +174,45 @@ a64_hooks = [
         "tmpl_hex": thumb_bl(0xD28C, 0x11110),
         "fixup_off": 0xFF,
     },
+    # [4..7] Bidirectional PTP 0x9203/0x9205 (0xD2FE) cave veneers + bl hooks
+    {
+        "lib": "libInfraRemote.so",
+        "offset": "0x11118",
+        "orig_hex": a64_raw[0x11118:0x11120].hex(),
+        "tmpl_hex": "dff800f000000000",
+        "fixup_off": 4,
+        "fixup_sym": "pl_ptp_get_desc",
+    },
+    {
+        "lib": "libInfraRemote.so",
+        "offset": "0x11120",
+        "orig_hex": a64_raw[0x11120:0x11128].hex(),
+        "tmpl_hex": "dff800f000000000",
+        "fixup_off": 4,
+        "fixup_sym": "pl_ptp_set_val",
+    },
+    {
+        "lib": "libInfraRemote.so",
+        "offset": "0xfe46",
+        "orig_hex": a64_raw[0x0FE46:0x0FE4A].hex(),
+        "tmpl_hex": thumb_bl(0x0FE46, 0x11118),
+        "fixup_off": 0xFF,
+    },
+    {
+        "lib": "libInfraRemote.so",
+        "offset": "0xfc3c",
+        "orig_hex": a64_raw[0x0FC3C:0x0FC40].hex(),
+        "tmpl_hex": thumb_bl(0x0FC3C, 0x11120),
+        "fixup_off": 0xFF,
+    },
 ]
 
 a64_patches = [
     {"symbol": "wp_valloc", "lib": "libInfraRemote.so", "value": "0x9004"},
     {"symbol": "wp_snd", "lib": "libInfraRemote.so", "value": "0x90c8"},
     {"symbol": "wp_a64_memcpy", "lib": "libInfraRemote.so", "value": "0x9010"},
+    {"symbol": "wp_orig_get_desc", "lib": "libInfraRemote.so", "value": "0x00cb39"},
+    {"symbol": "wp_orig_set_val", "lib": "libInfraRemote.so", "value": "0x00dd69"},
 ]
 
 a7m3_hooks = [
@@ -198,6 +244,44 @@ a7m3_hooks = [
         "tmpl_hex": thumb_bl(0x0D230, 0x110EC),
         "fixup_off": 0xFF,
     },
+    {
+        "lib": "libInfraRemote.so",
+        "offset": "0x110f4",
+        "orig_hex": a7m3_raw[0x110F4:0x110FC].hex(),
+        "tmpl_hex": "dff800f000000000",
+        "fixup_off": 4,
+        "fixup_sym": "pl_ptp_get_desc",
+    },
+    {
+        "lib": "libInfraRemote.so",
+        "offset": "0x110fc",
+        "orig_hex": a7m3_raw[0x110FC:0x11104].hex(),
+        "tmpl_hex": "dff800f000000000",
+        "fixup_off": 4,
+        "fixup_sym": "pl_ptp_set_val",
+    },
+    {
+        "lib": "libInfraRemote.so",
+        "offset": "0xfe22",
+        "orig_hex": a7m3_raw[0x0FE22:0x0FE26].hex(),
+        "tmpl_hex": thumb_bl(0x0FE22, 0x110F4),
+        "fixup_off": 0xFF,
+    },
+    {
+        "lib": "libInfraRemote.so",
+        "offset": "0xfc18",
+        "orig_hex": a7m3_raw[0x0FC18:0x0FC1C].hex(),
+        "tmpl_hex": thumb_bl(0x0FC18, 0x110FC),
+        "fixup_off": 0xFF,
+    },
+]
+
+a7m3_patches = [
+    {"symbol": "wp_valloc", "lib": "libInfraRemote.so", "value": "0x9004"},
+    {"symbol": "wp_snd", "lib": "libInfraRemote.so", "value": "0x90c8"},
+    {"symbol": "wp_a64_memcpy", "lib": "libInfraRemote.so", "value": "0x9010"},
+    {"symbol": "wp_orig_get_desc", "lib": "libInfraRemote.so", "value": "0x00cb0d"},
+    {"symbol": "wp_orig_set_val", "lib": "libInfraRemote.so", "value": "0x00dd31"},
 ]
 
 targets = [
@@ -236,12 +320,44 @@ targets = [
                 "tmpl_hex": thumb_bl(0x6930BE, 0x81AE70),
                 "fixup_off": 0xFF,
             },
+            {
+                "lib": "libInfraRemote.so",
+                "offset": "0x81ae78",
+                "orig_hex": a7c_raw[0x81AE78:0x81AE80].hex(),
+                "tmpl_hex": "dff800f000000000",
+                "fixup_off": 4,
+                "fixup_sym": "pl_ptp_get_desc",
+            },
+            {
+                "lib": "libInfraRemote.so",
+                "offset": "0x81ae80",
+                "orig_hex": a7c_raw[0x81AE80:0x81AE88].hex(),
+                "tmpl_hex": "dff800f000000000",
+                "fixup_off": 4,
+                "fixup_sym": "pl_ptp_set_val",
+            },
+            {
+                "lib": "libInfraRemote.so",
+                "offset": "0x6af990",
+                "orig_hex": a7c_raw[0x6AF990:0x6AF994].hex(),
+                "tmpl_hex": thumb_bl(0x6AF990, 0x81AE78),
+                "fixup_off": 0xFF,
+            },
+            {
+                "lib": "libInfraRemote.so",
+                "offset": "0x6b1fb8",
+                "orig_hex": a7c_raw[0x6B1FB8:0x6B1FBC].hex(),
+                "tmpl_hex": thumb_bl(0x6B1FB8, 0x81AE80),
+                "fixup_off": 0xFF,
+            },
         ],
         "word_patches": [
             {"symbol": "wp_a7c_ctrl_next", "lib": "libInfraRemote.so", "value": "0x691d91"},
             {"symbol": "wp_valloc", "lib": "libInfraRemote.so", "value": "0x65feec"},
             {"symbol": "wp_snd", "lib": "libInfraRemote.so", "value": "0x67412c"},
             {"symbol": "wp_a7c_vec_push", "lib": "libInfraRemote.so", "value": "0x669e3c"},
+            {"symbol": "wp_orig_get_desc", "lib": "libInfraRemote.so", "value": "0x6910e1"},
+            {"symbol": "wp_orig_set_val", "lib": "libInfraRemote.so", "value": "0x691eb9"},
         ],
     },
     # 1: ILCE-6400 2.00 (8.2.6.0 QEMU) — aux disambiguates from ILCE-6100 1.00 (E9106)
@@ -265,7 +381,7 @@ targets = [
         "oril_bc": "0x000bcc34",
         "oril_aux": "0xfa0072f6",
         "hooks": a7m3_hooks,
-        "word_patches": a64_patches,
+        "word_patches": a7m3_patches,
     },
     # 4..5: Tools-only entries (no local libInfraRemote.so unpacked)
     {"oril_b8": "0x644f5b80", "oril_bc": "0x000d079c", "hooks": [], "word_patches": []},
@@ -306,12 +422,44 @@ targets = [
                 "tmpl_hex": thumb_bl(0x695ACE, 0x81E39C),
                 "fixup_off": 0xFF,
             },
+            {
+                "lib": "libInfraRemote.so",
+                "offset": "0x81e3a4",
+                "orig_hex": zve10_raw[0x81E3A4:0x81E3AC].hex(),
+                "tmpl_hex": "dff800f000000000",
+                "fixup_off": 4,
+                "fixup_sym": "pl_ptp_get_desc",
+            },
+            {
+                "lib": "libInfraRemote.so",
+                "offset": "0x81e3ac",
+                "orig_hex": zve10_raw[0x81E3AC:0x81E3B4].hex(),
+                "tmpl_hex": "dff800f000000000",
+                "fixup_off": 4,
+                "fixup_sym": "pl_ptp_set_val",
+            },
+            {
+                "lib": "libInfraRemote.so",
+                "offset": "0x6b2378",
+                "orig_hex": zve10_raw[0x6B2378:0x6B237C].hex(),
+                "tmpl_hex": thumb_bl(0x6B2378, 0x81E3A4),
+                "fixup_off": 0xFF,
+            },
+            {
+                "lib": "libInfraRemote.so",
+                "offset": "0x6b4a2c",
+                "orig_hex": zve10_raw[0x6B4A2C:0x6B4A30].hex(),
+                "tmpl_hex": thumb_bl(0x6B4A2C, 0x81E3AC),
+                "fixup_off": 0xFF,
+            },
         ],
         "word_patches": [
             {"symbol": "wp_a7c_ctrl_next", "lib": "libInfraRemote.so", "value": "0x694799"},
             {"symbol": "wp_valloc", "lib": "libInfraRemote.so", "value": "0x66120c"},
             {"symbol": "wp_snd", "lib": "libInfraRemote.so", "value": "0x675488"},
             {"symbol": "wp_a7c_vec_push", "lib": "libInfraRemote.so", "value": "0x66b18c"},
+            {"symbol": "wp_orig_get_desc", "lib": "libInfraRemote.so", "value": "0x693ae9"},
+            {"symbol": "wp_orig_set_val", "lib": "libInfraRemote.so", "value": "0x6948c1"},
         ],
     },
 ]
@@ -338,6 +486,7 @@ assert magic == 0x444F4D53 and ver == 2
 assert flags == (64 | 256), f"unexpected flags {flags:#x} (want TGT1|BUS1, NO AUTO_ON, NO SMNU)"
 assert name.rstrip(b"\0") == b"Prism Link (Dev)"
 assert nh == 0 and bss == 16384
+assert csz % 8 == 0, f"code_bytes {csz:#x} not 8-byte aligned (breaks ARMv7 LDRD/STRD on __smod_bss)"
 assert len(raw) < 32768, f"PrismLink.mod {len(raw)} B exceeds 32 KiB budget"
 print(f"OK PrismLink.mod: {len(raw)} bytes (headroom {32768 - len(raw)} B to 32 KiB, code {csz} B, flags {flags:#x}, on {on_off:#x}, off {off_off:#x})")
 PYEOF
