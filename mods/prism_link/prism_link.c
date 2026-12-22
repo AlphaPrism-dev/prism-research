@@ -678,13 +678,19 @@ static void pl_write_status(PrismLinkState *st) {
     pb_str(&b, ",\"last_uxc\":"); pb_jstr(&b, st->last_uxc);
     pb_str(&b, ",\"breadcrumbs\":"); pb_str(&b, st->breadcrumbs_en ? "true" : "false");
     pb_str(&b, ",\"usb_mode\":"); pb_u32(&b, usb_mode);
+    pb_str(&b, ",\"usb_got\":"); pb_u32(&b, st->usb_got_installed);
     pb_str(&b, ",\"usb_hits\":"); pb_u32(&b, st->usb_hits);
     pb_str(&b, ",\"debugger\":"); pb_u32(&b, st->dbg_state);
+    pb_str(&b, ",\"dbg_pid\":"); pb_u32(&b, st->dbg_pid);
     pb_str(&b, ",\"shot_state\":"); pb_u32(&b, st->shot_state);
     pb_str(&b, ",\"shot_count\":"); pb_u32(&b, st->shot_count);
     pb_str(&b, ",\"shot_ready\":"); pb_u32(&b, st->shot_ready);
+    pb_str(&b, ",\"shot_bytes\":"); pb_u32(&b, st->shot_bytes);
     pb_str(&b, ",\"ptp_io_hits\":"); pb_u32(&b, st->ptp_io_hits);
+    pb_str(&b, ",\"cmd_drops\":"); pb_u32(&b, st->cmd_drops);
+    pb_str(&b, ",\"plu0_errs\":"); pb_u32(&b, st->plu0_errs);
     pb_str(&b, ",\"render_hits\":"); pb_u32(&b, st->render_hits);
+    pb_str(&b, ",\"last_msg\":"); pb_jstr(&b, st->last_msg);
     pb_str(&b, ",\"live_view\":"); pb_u32(&b, (uint32_t)(lv >= 0 ? lv : 0));
     pb_str(&b, ",\"on_mods_tab\":"); pb_u32(&b, ui ? ui->on_mods_tab : 0u);
     pb_str(&b, ",\"enter_seq\":"); pb_u32(&b, ui ? ui->enter_seq : 0u);
@@ -1194,8 +1200,14 @@ static int pl_write_mods_json(PrismLinkState *st, MlUiApi *ui) {
         first = 0;
         pb_str(&b, "{\"idx\":"); pb_u32(&b, i);
         pb_str(&b, ",\"name\":"); pb_jstr(&b, info.name);
+        pb_str(&b, ",\"folder\":"); pb_jstr(&b, info.folder);
+        pb_str(&b, ",\"status\":"); pb_jstr(&b, info.status_text);
         pb_str(&b, ",\"on\":"); pb_str(&b, info.enabled ? "true" : "false");
         pb_str(&b, ",\"inv\":"); pb_str(&b, info.invalid ? "true" : "false");
+        pb_str(&b, ",\"stale\":"); pb_str(&b, info.stale ? "true" : "false");
+        pb_str(&b, ",\"flags\":"); pb_u32(&b, info.flags);
+        pb_str(&b, ",\"act\":"); pb_u32(&b, info.is_action);
+        pb_str(&b, ",\"has_off\":"); pb_u32(&b, info.has_off);
         pb_str(&b, ",\"subs\":[");
         for (uint32_t s = 0; s < info.sub_count && s < SMOD_SUBMENU_MAX_ITEMS; s++) {
             if (s) pb_ch(&b, ',');
@@ -1248,13 +1260,24 @@ static void pl_queue_ui(PrismLinkState *st, uint32_t kind, uint32_t a, uint32_t 
 
 static void pl_stop_debugger(PrismLinkState *st) {
     if (st->dbg_pid) {
-        pl_kill((int)st->dbg_pid, PL_SIGTERM);
+        int pid = (int)st->dbg_pid;
         int ws = 0;
-        pl_wait4((int)st->dbg_pid, &ws, PL_WNOHANG);
+        pl_kill(pid, PL_SIGTERM);
+        int reaped = 0;
+        for (int i = 0; i < 10; i++) {
+            if (pl_wait4(pid, &ws, PL_WNOHANG) > 0) { reaped = 1; break; }
+            pl_nanosleep(0u, 50000000u); /* 50 ms x 10 = 500 ms */
+        }
+        if (!reaped) {
+            pl_kill(pid, 9 /* SIGKILL */);
+            pl_wait4(pid, &ws, PL_WNOHANG);
+        }
         st->dbg_pid = 0;
     }
     st->dbg_state = PL_DBG_OFF;
 }
+
+static void usb_got_restore(PrismLinkState *st);
 
 static void pl_drain_ui_queue(PrismLinkState *st) {
     MlUiApi *ui = (MlUiApi *)st->ui_api_va;
@@ -1297,6 +1320,15 @@ static void pl_drain_ui_queue(PrismLinkState *st) {
             {
                 char req[64];
                 PlBuf rb = { req, sizeof(req), 0 };
+                ml_unlink(MLV2_RELOAD_RESULT);
+                if (!q->arg[0] && q->a != 0u) {
+                    if (q->a < ui->mod_count && ui->get_mod(q->a, &info) == 0 && info.name[0]) {
+                        pl_copy_str(q->arg, sizeof(q->arg), info.name);
+                    } else {
+                        pl_write_result(st, q->seq, PL_RC_ERR_ARGS, "mod_not_found");
+                        break;
+                    }
+                }
                 if (q->arg[0] && !pl_eq(q->arg, "all")) {
                     pb_str(&rb, q->arg); pb_ch(&rb, '\n');
                     pl_atomic_write("/tmp_bt/mlv2/reload.tmp", MLV2_RELOAD_REQ, rb.buf, rb.len);
@@ -1329,6 +1361,13 @@ static void pl_drain_ui_queue(PrismLinkState *st) {
                 }
             }
             if (q->kind == PL_UI_PREPARE_OFF) {
+                st->keypad_en = 0u;
+                st->hud_mode = 0u;
+                st->evt_mode = 0u;
+                st->breadcrumbs_en = 0u;
+                __atomic_store_n(&st->shot_state, 0u, __ATOMIC_RELEASE);
+                usb_got_restore(st);
+                pl_sync_bus_subs(st);
                 pl_stop_debugger(st);
                 append_breadcrumb(st, "prepare_off");
                 pl_write_result(st, q->seq, PL_RC_OK, "prepare_off");
@@ -1367,7 +1406,13 @@ static void pl_drain_ui_queue(PrismLinkState *st) {
             if (usb_got_target(st->tgt_idx, &t) && st->view_base) {
                 off = (q->kind == PL_UI_USB_START_REMOTE) ? t.start_remote_usb : t.stop_remote_usb;
             }
-            if (off) ((void (*)(void))(st->view_base + off + 1u))();
+            if (off) {
+                ((void (*)(void))(st->view_base + off + 1u))();
+                pl_write_result(st, st->ack_seq, PL_RC_OK,
+                                q->kind == PL_UI_USB_START_REMOTE ? "usb_start_ok" : "usb_stop_ok");
+            } else {
+                pl_write_result(st, st->ack_seq, PL_RC_ERR_UNSUP, "usb_unsupported");
+            }
             break;
         }
         default:
@@ -1521,6 +1566,7 @@ static void cmd_shot(PrismLinkState *st, uint32_t mode) {
     st->shot_stride = st->osd_stride;
     st->shot_bytes = bytes;
     __atomic_store_n(&st->shot_ready, 0u, __ATOMIC_RELEASE);
+    st->shot_armed_ms = read_uptime_ms();
     __asm__ volatile("dmb ish" ::: "memory");
     __atomic_store_n(&st->shot_state, 1u, __ATOMIC_RELEASE);
     pl_sync_bus_subs(st);
@@ -1650,18 +1696,22 @@ static inline void pl_put_u32_le(uint8_t *p, uint32_t v) {
     p[2] = (uint8_t)((v >> 16) & 0xffu);
     p[3] = (uint8_t)((v >> 24) & 0xffu);
 }
-static int pl_valid_mod_name(const char *s, uint32_t max_len) {
+static int pl_valid_upload_name(const char *s, uint32_t max_len, int is_uxc) {
     uint32_t n = 0;
-    if (!s || !s[0]) return 0;
+    if (!s || max_len < 5u || !s[0] || s[0] == '.' || s[0] == '-') return 0;
     while (n < max_len && s[n]) {
         char c = s[n];
         int ok = (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') ||
                  (c >= '0' && c <= '9') || c == '_' || c == '-' || c == '.';
         if (!ok) return 0;
-        if (c == '.' && s[n + 1] == '.') return 0;
+        if (c == '.' && (n + 1u) < max_len && s[n + 1u] == '.') return 0;
         n++;
     }
     if (n < 5u || n >= max_len || s[n] != 0) return 0;
+    if (is_uxc) {
+        return s[n - 4u] == '.' && s[n - 3u] == 'u' && s[n - 2u] == 'x' &&
+               (s[n - 1u] == 'c' || s[n - 1u] == 'd');
+    }
     return s[n - 4u] == '.' && s[n - 3u] == 'm' && s[n - 2u] == 'o' && s[n - 1u] == 'd';
 }
 static const char *pl_chan_path(uint32_t chan) {
@@ -1674,8 +1724,10 @@ static const char *pl_chan_path(uint32_t chan) {
     case PL_CH_PEEK:       return PL_PEEK_PATH;
     case PL_CH_READ:       return PL_READ_PATH;
     case PL_CH_SELFTEST:   return PL_SELFTEST_PATH;
-    case PL_CH_LOADER_LOG: return "/tmp_bt/mods/mod_loader.log";
-    default:               return 0;
+    case PL_CH_LOADER_LOG:   return "/tmp_bt/mods/mod_loader.log";
+    case PL_CH_RELOAD_RES:   return MLV2_RELOAD_RESULT;
+    case PL_CH_AUTOBOOT_LOG: return "/tmp_bt/mlv2/prism_autoboot.log";
+    default:                 return 0;
     }
 }
 
@@ -1698,23 +1750,35 @@ uint32_t pl_ptp_set_val_c(uint16_t code, uint32_t data_len, uint8_t **data_ptr) 
         __atomic_store_n(&st->cmd_kick, 1u, __ATOMIC_RELEASE);
     } else if (tag == PL_PTP_UP_MAGIC && data_len >= 18u) {
         uint32_t flags = pl_u32_le(p + 4u);
+        int is_uxc = (flags & 2u) != 0u;
         uint32_t off = pl_u32_le(p + 8u);
         uint32_t max_n = data_len - 12u;
         if (max_n > 40u) max_n = 40u;
         uint32_t nlen = 0;
         while (nlen < max_n && p[12u + nlen] != 0u) nlen++;
-        if (nlen >= max_n || !pl_valid_mod_name((const char *)(p + 12u), 40u)) return 0u;
+        if (nlen >= max_n || !pl_valid_upload_name((const char *)(p + 12u), 40u, is_uxc)) {
+            st->plu0_errs++;
+            return 0u;
+        }
         uint32_t pay_off = 12u + nlen + 1u;
-        if (pay_off > data_len) return 0u;
+        if (pay_off > data_len) { st->plu0_errs++; return 0u; }
         uint32_t chunk_len = data_len - pay_off;
-        if (off > 65536u || chunk_len > 65536u || off + chunk_len > 65536u) return 0u;
+        if (off > 65536u || chunk_len > 65536u || off + chunk_len > 65536u) {
+            st->plu0_errs++;
+            return 0u;
+        }
+        const char *base_dir = is_uxc ? "/tmp_bt/mods/uxc/" : "/tmp_bt/mods/";
+        if (is_uxc && off == 0u) {
+            pl_mkdir("/tmp_bt/mods", 0755);
+            pl_mkdir("/tmp_bt/mods/uxc", 0755);
+        }
         char tmp[80], dst[80];
         PlBuf tb = { tmp, sizeof(tmp), 0 };
-        pb_str(&tb, "/tmp_bt/mods/"); pb_str(&tb, (const char *)(p + 12u)); pb_str(&tb, ".tmp"); pb_end(&tb);
+        pb_str(&tb, base_dir); pb_str(&tb, (const char *)(p + 12u)); pb_str(&tb, ".tmp"); pb_end(&tb);
         PlBuf db = { dst, sizeof(dst), 0 };
-        pb_str(&db, "/tmp_bt/mods/"); pb_str(&db, (const char *)(p + 12u)); pb_end(&db);
+        pb_str(&db, base_dir); pb_str(&db, (const char *)(p + 12u)); pb_end(&db);
         int fd = ml_open(tmp, (off == 0u) ? PL_O_WR_CREAT_TRUNC : PL_O_WR_APPEND);
-        if (fd < 0) return 0u;
+        if (fd < 0) { st->plu0_errs++; return 0u; }
         int ok = 1;
         if (off > 0u) {
             int cur = pl_lseek_end(fd);
@@ -1724,9 +1788,13 @@ uint32_t pl_ptp_set_val_c(uint16_t code, uint32_t data_len, uint8_t **data_ptr) 
         ml_close(fd);
         if (!ok) {
             ml_unlink(tmp);
+            st->plu0_errs++;
             return 0u;
         }
-        if (flags & 1u) pl_rename(tmp, dst);
+        if ((flags & 1u) && pl_rename(tmp, dst) < 0) {
+            ml_unlink(tmp);
+            st->plu0_errs++;
+        }
     }
     return 0u;
 }
@@ -2031,6 +2099,13 @@ static void exec_line(PrismLinkState *st, const char *raw) {
         char a[16], b[16];
         p = next_tok(p, a, sizeof(a));
         next_tok(p, b, sizeof(b));
+        if (pl_eq(a, "cancel")) {
+            __atomic_store_n(&st->shot_state, 0u, __ATOMIC_RELEASE);
+            pl_sync_bus_subs(st);
+            pl_write_status(st);
+            pl_write_result(st, st->ack_seq, PL_RC_OK, "shot_cancelled");
+            return;
+        }
         uint32_t mode = 0u;
         if (pl_eq(a, "buf") || pl_eq(b, "buf")) {
             mode = 1u | 8u; /* zero-tmpfs buffer-only capture for 0x9203 PL_CH_SHOT_BUF */
@@ -2141,7 +2216,12 @@ static void exec_line(PrismLinkState *st, const char *raw) {
         }
         pl_queue_ui(st, PL_UI_MOD_SET, 0, sub, val, a);
     } else if (pl_eq(tok, "reload")) {
-        char a[44]; next_tok(p, a, sizeof(a));
+        char a[44];
+        const char *q = next_tok(p, a, sizeof(a));
+        if (pl_strlen(a) >= 43u || (*skip_ws(q) != 0)) {
+            pl_write_result(st, st->ack_seq, PL_RC_ERR_ARGS, "reload_name_len");
+            return;
+        }
         pl_queue_ui(st, PL_UI_RELOAD, 0, 0, 0, a);
     } else if (pl_eq(tok, "unload-all")) {
         pl_queue_ui(st, PL_UI_UNLOAD_ALL, 0, 0, 0, "");
@@ -2277,6 +2357,14 @@ static void pl_helper_tick(PrismLinkState *st) {
     }
     if (__atomic_load_n(&st->shot_state, __ATOMIC_ACQUIRE) == 2u) {
         flush_shot_ppm(st);
+    } else if (__atomic_load_n(&st->shot_state, __ATOMIC_ACQUIRE) == 1u) {
+        uint32_t now_s = read_uptime_ms();
+        if (now_s - st->shot_armed_ms >= 5000u) {
+            __atomic_store_n(&st->shot_state, 0u, __ATOMIC_RELEASE);
+            pl_sync_bus_subs(st);
+            pl_write_result(st, st->ack_seq, PL_RC_ERR_IO, "shot_timeout");
+            st->ui_need_status = 1u;
+        }
     }
     if (st->dbg_pid) {
         int ws = 0;
@@ -2422,9 +2510,24 @@ void pl_off(int arg) {
     MlBusApi *bus = (MlBusApi *)st->bus_api_va;
     if (bus && bus->cleanup_owner) bus->cleanup_owner(st->owner_tok);
     st->ev_h = st->ppf_h = st->tch_h = st->rnd_h = st->uxc_h = st->ui_drain_h = -1;
-    pl_write_result(st, st->ack_seq,
-                    __atomic_load_n(&st->thread_alive, __ATOMIC_ACQUIRE) ? PL_RC_ERR_THREAD : PL_RC_OK,
-                    __atomic_load_n(&st->thread_alive, __ATOMIC_ACQUIRE) ? "thread_timeout" : "off");
+    uint32_t alive = __atomic_load_n(&st->thread_alive, __ATOMIC_ACQUIRE);
+    ml_unlink(PL_MAPS_PATH);
+    ml_unlink(PL_PEEK_PATH);
+    ml_unlink(PL_READ_PATH);
+    ml_unlink(PL_EVENTS_PATH);
+    ml_unlink(PL_MODS_PATH);
+    ml_unlink(PL_SHOT_RAM_PATH);
+    ml_unlink(PL_SHOT_RAW_PATH);
+    if (!alive) {
+        st->magic = 0u;
+    }
+    pl_write_result(st, st->ack_seq, alive ? PL_RC_ERR_THREAD : PL_RC_OK,
+                    alive ? "thread_timeout" : "off");
+    if (!alive) {
+        ml_unlink(PL_STATUS_PATH);
+    } else {
+        pl_write_status(st);
+    }
 }
 
 /* Test-only synchronous tick entry for Unicorn harnesses without Linux clone(). */

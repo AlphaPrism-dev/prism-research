@@ -1960,7 +1960,7 @@ static int reload_targets_ok(const Mod *old, const Mod *n) {
 }
 
 static void reload_result(const char *msg, uint32_t val) {
-    ml_log_to(MLV2_RELOAD_RESULT, ML_O_WR_CREAT_TRUNC, msg, val);
+    ml_log_to(MLV2_RELOAD_RESULT, ML_O_WR_CREAT_APP, msg, val);
     ml_log(msg, val);
 }
 
@@ -2011,6 +2011,19 @@ static void reload_mod(Ctx *c, const char *name) {
 }
 
 /* Consume pending reload request(s) (one .mod filename per line). Returns 1 if a file was present. */
+static void reload_result_named(const char *msg, const char *mod_name, uint32_t val) {
+    char line[128];
+    uint32_t pos = 0;
+    while (msg[pos] && pos < 36u) { line[pos] = msg[pos]; pos++; }
+    if (mod_name && mod_name[0] && pos + 2u < sizeof(line)) {
+        line[pos++] = ' ';
+        uint32_t k = 0;
+        while (mod_name[k] && pos + 1u < sizeof(line) && k < 48u) line[pos++] = mod_name[k++];
+    }
+    line[pos] = 0;
+    reload_result(line, val);
+}
+
 static int process_reload(Ctx *c) {
     int fd = ml_open(MLV2_RELOAD_REQ, ML_O_RDONLY);
     if (fd < 0) return 0;
@@ -2039,11 +2052,16 @@ static int process_reload(Ctx *c) {
         ml_memcpy(name, buf + start, (uint32_t)len);
         name[len] = 0;
         if (!ends_with_mod(name)) {
-            reload_result("reload_err_request", (uint32_t)len);
+            reload_result_named("reload_err_request", name, (uint32_t)len);
             any = 1;
             continue;
         }
+        uint32_t pre_i = 0;
+        while (pre_i < c->mod_count && ml_strcmp(base_name(c->mods[pre_i].path), name)) pre_i++;
         reload_mod(c, name);
+        if (pre_i < c->mod_count && c->mods[pre_i].enabled) {
+            reload_result_named("reload_mod_tag", name, c->mods[pre_i].addr);
+        }
         any = 1;
     }
     if (!any) reload_result("reload_err_request", (uint32_t)n);
@@ -2613,6 +2631,15 @@ static void bus_ui_dispatch_handler(void *vm, void *ev) {
                 ml_close(rfd);
                 rescan(c);
                 process_reload(c);
+                for (uint32_t i = 0; i < c->mod_count; i++) {
+                    Mod *m = &c->mods[i];
+                    if (m->present != 3) continue;
+                    m->present = 1;
+                    if (!m->enabled && !m->invalid) {
+                        toggle_arg(m, is_action(m) ? 2 : 1);
+                        ml_log("auto_on", m->enabled ? m->addr : 0u);
+                    }
+                }
                 ui_api_sync(c);
             }
         }

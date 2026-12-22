@@ -34,6 +34,7 @@
 #define PL_OFF_PTP_ARG_LATCH   16
 #define PL_OFF_PTP_ARG_VALID   17
 #define PL_OFF_PTP_RD_ARMED    18
+#define PL_OFF_CMD_DROPS       19
 #define PL_OFF_HOOK_HITS       20
 #define PL_OFF_CMD_HEAD        24
 #define PL_OFF_CMD_TAIL        28
@@ -146,6 +147,8 @@
 #define PL_CH_SELFTEST       7u
 #define PL_CH_SHOT_BUF       8u
 #define PL_CH_LOADER_LOG     9u
+#define PL_CH_RELOAD_RES     10u
+#define PL_CH_AUTOBOOT_LOG   11u
 
 #define PL_O_WR_APPEND       0x401
 
@@ -196,7 +199,7 @@ typedef struct {
     volatile uint8_t  ptp_arg_latch;    /* +16  */
     volatile uint8_t  ptp_arg_valid;    /* +17  */
     volatile uint8_t  ptp_rd_armed;     /* +18  */
-    uint8_t  pad_hdr;                   /* +19  */
+    volatile uint8_t  cmd_drops;        /* +19  (saturating CMD_RING drop counter) */
     volatile uint32_t hook_hits;        /* +20  */
     volatile uint32_t cmd_head;         /* +24  */
     volatile uint32_t cmd_tail;         /* +28  */
@@ -309,8 +312,10 @@ typedef struct {
     uint32_t osd_map_sz[PL_MAX_OSD_MAPS];
     volatile uint32_t osd_miss_pa;
     volatile uint32_t render_hits;
-    uint32_t hud_was_drawn;
+    volatile uint32_t hud_was_drawn;
     volatile uint32_t usb_apply_pending; /* 0=idle, 1=pcremote, 2=msc, 3=stock */
+    uint32_t shot_armed_ms;
+    volatile uint32_t plu0_errs;
 } PrismLinkState;
 
 _Static_assert(__builtin_offsetof(PrismLinkState, tgt_idx) == PL_OFF_TGT_IDX, "tgt_idx off");

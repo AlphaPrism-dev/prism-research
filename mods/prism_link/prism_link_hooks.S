@@ -274,8 +274,14 @@ pl_handle_kp_or_cmd:
     ldr     r1, [r3, #PL_OFF_CMD_TAIL]
     subs    r6, r2, r1
     cmp     r6, #PL_CMD_RING_CAP
-    bhs     kp_ret0                 @ ring full -> drop cleanly
-    and     r6, r2, #(PL_CMD_RING_CAP - 1)
+    blo     11f
+    ldrb    r6, [r3, #PL_OFF_CMD_DROPS]
+    cmp     r6, #255
+    bhs     kp_ret0
+    adds    r6, #1
+    strb    r6, [r3, #PL_OFF_CMD_DROPS]
+    b       kp_ret0                 @ ring full -> count & drop cleanly
+11: and     r6, r2, #(PL_CMD_RING_CAP - 1)
     add     r7, r3, #PL_OFF_CMD_RING
     strh    r0, [r7, r6, lsl #1]
     dmb     ish

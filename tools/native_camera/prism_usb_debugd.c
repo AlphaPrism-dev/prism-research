@@ -19,6 +19,8 @@
 #define OP_READ      2u
 #define OP_EXEC      3u
 #define OP_MEM       4u
+#define OP_PS        6u
+#define OP_THREADS   7u
 #define OP_USB_STATE 8u
 #define OP_DMESG     10u
 #define OP_PING      13u
@@ -53,6 +55,7 @@
 #define SYS_write        4
 #define SYS_open         5
 #define SYS_close        6
+#define SYS_unlink       10
 #define SYS_execve       11
 #define SYS_lseek        19
 #define SYS_getpid       20
@@ -64,9 +67,11 @@
 #define SYS_dup2         63
 #define SYS_syslog       103
 #define SYS_wait4        114
+#define SYS__llseek      140
 #define SYS_nanosleep    162
 #define SYS_poll         168
 #define SYS_rt_sigaction 174
+#define SYS_getdents64   217
 
 struct packet {
     uint32_t magic;
@@ -302,6 +307,104 @@ static void handle_read(const struct packet *q, struct packet *r) {
     else r->length = (uint32_t)n;
 }
 
+static inline int32_t sc5(int32_t n, int32_t a, int32_t b, int32_t c, int32_t d, int32_t e) {
+    register int32_t r0 __asm__("r0") = a;
+    register int32_t r1 __asm__("r1") = b;
+    register int32_t r2 __asm__("r2") = c;
+    register int32_t r3 __asm__("r3") = d;
+    register int32_t r4 __asm__("r4") = e;
+    register int32_t r7 __asm__("r7") = n;
+    __asm__ volatile("svc #0" : "+r"(r0) : "r"(r1), "r"(r2), "r"(r3), "r"(r4), "r"(r7) : "memory");
+    return r0;
+}
+
+static int32_t read_all_retry(int32_t fd, uint8_t *dst, uint32_t want) {
+    uint32_t got = 0u;
+    while (got < want) {
+        int32_t n = sc3(SYS_read, fd, (int32_t)(uintptr_t)(dst + got), (int32_t)(want - got));
+        if (n > 0) { got += (uint32_t)n; continue; }
+        if (n == -4 /* -EINTR */) continue;
+        if (n < 0) return got > 0u ? (int32_t)got : n;
+        break;
+    }
+    return (int32_t)got;
+}
+
+struct linux_dirent64 {
+    uint64_t d_ino;
+    int64_t  d_off;
+    uint16_t d_reclen;
+    uint8_t  d_type;
+    char     d_name[];
+};
+
+static int is_digits(const char *s) {
+    if (!s[0]) return 0;
+    for (uint32_t i = 0; s[i]; i++) {
+        if (s[i] < '0' || s[i] > '9') return 0;
+    }
+    return 1;
+}
+
+static void list_proc_comm(const char *dir_path, struct packet *r) {
+    int32_t dfd = sc3(SYS_open, (int32_t)(uintptr_t)dir_path, O_RDONLY | O_NONBLOCK, 0);
+    if (dfd < 0) { r->status = dfd; return; }
+    uint32_t pos = 0u;
+    char *o = (char *)r->data;
+    for (;;) {
+        int32_t n = sc3(SYS_getdents64, dfd, (int32_t)(uintptr_t)g_buf, (int32_t)sizeof(g_buf));
+        if (n <= 0) break;
+        int32_t off = 0;
+        while (off < n && pos + 64u < DATA) {
+            const struct linux_dirent64 *ent = (const struct linux_dirent64 *)(g_buf + off);
+            if (ent->d_reclen == 0u) break;
+            if (is_digits(ent->d_name)) {
+                char cpath[96];
+                uint32_t cp = 0u;
+                cp = app_str(cpath, cp, 95u, dir_path);
+                cp = app_str(cpath, cp, 95u, "/");
+                cp = app_str(cpath, cp, 95u, ent->d_name);
+                cp = app_str(cpath, cp, 95u, "/comm");
+                cpath[cp] = 0;
+                pos = app_str(o, pos, DATA, ent->d_name);
+                pos = app_str(o, pos, DATA, " ");
+                int32_t cfd = sc3(SYS_open, (int32_t)(uintptr_t)cpath, O_RDONLY | O_NONBLOCK, 0);
+                if (cfd >= 0) {
+                    int32_t cn = sc3(SYS_read, cfd, (int32_t)(uintptr_t)(o + pos), 48);
+                    sc1(SYS_close, cfd);
+                    if (cn > 0) {
+                        pos += (uint32_t)cn;
+                        if (o[pos - 1u] != '\n' && pos < DATA) o[pos++] = '\n';
+                    } else if (pos < DATA) {
+                        o[pos++] = '\n';
+                    }
+                } else if (pos < DATA) {
+                    o[pos++] = '\n';
+                }
+            }
+            off += ent->d_reclen;
+        }
+        if (pos + 64u >= DATA) { r->flags |= TRUNCATED; break; }
+    }
+    sc1(SYS_close, dfd);
+    r->length = pos;
+}
+
+static void handle_ps(struct packet *r) {
+    list_proc_comm("/proc", r);
+}
+
+static void handle_threads(const struct packet *q, struct packet *r) {
+    if (q->arg0 == 0u || q->arg0 > 0x7fffffffu) { r->status = -22; return; }
+    char tdir[48];
+    uint32_t p = 0u;
+    p = app_str(tdir, p, 47u, "/proc/");
+    p = app_u32(tdir, p, 47u, q->arg0);
+    p = app_str(tdir, p, 47u, "/task");
+    tdir[p] = 0;
+    list_proc_comm(tdir, r);
+}
+
 static void handle_vmem(const struct packet *q, struct packet *r) {
     if (q->arg0 == 0u || q->arg0 > 0x7fffffffu) { r->status = -22; return; }
     uint32_t want = 4u;
@@ -320,12 +423,13 @@ static void handle_vmem(const struct packet *q, struct packet *r) {
     path[p] = 0;
     int32_t fd = sc3(SYS_open, (int32_t)(uintptr_t)path, O_RDONLY, 0);
     if (fd < 0) { r->status = fd; return; }
-    if (sc3(SYS_lseek, fd, (int32_t)q->arg1, SEEK_SET) < 0) {
+    int64_t lres = 0;
+    if (sc5(SYS__llseek, fd, 0, (int32_t)q->arg1, (int32_t)(uintptr_t)&lres, SEEK_SET) < 0) {
         sc1(SYS_close, fd);
         r->status = -14;
         return;
     }
-    int32_t n = sc3(SYS_read, fd, (int32_t)(uintptr_t)r->data, (int32_t)want);
+    int32_t n = read_all_retry(fd, r->data, want);
     sc1(SYS_close, fd);
     if (n < 0) r->status = n;
     else r->length = (uint32_t)n;
@@ -490,7 +594,7 @@ static void daemon_main(void) {
 
         mem_zero(&g_resp, 32u);
         g_resp.magic = MAGIC;
-        g_resp.version = 1u;
+        g_resp.version = 2u;
         g_resp.op = g_req.op;
         g_resp.id = g_req.id;
         g_resp.arg0 = g_req.arg0;
@@ -500,10 +604,14 @@ static void daemon_main(void) {
         if (g_req.op == OP_PING) handle_ping(&g_req, &g_resp);
         else if (g_req.op == OP_INFO) handle_info(&g_resp);
         else if (g_req.op == OP_USB_STATE) handle_usb_state(&g_resp);
+        else if (g_req.op == OP_PS) handle_ps(&g_resp);
+        else if (g_req.op == OP_THREADS) handle_threads(&g_req, &g_resp);
         else if (g_req.op == OP_READ) handle_read(&g_req, &g_resp);
         else if (g_req.op == OP_MEM) handle_vmem(&g_req, &g_resp);
         else if (g_req.op == OP_DMESG) handle_dmesg(&g_req, &g_resp);
         else if (g_req.op == OP_EXEC) handle_exec(&g_req, &g_resp);
+        /* OP_RECOVER (9) and OP_RING_DUMP/INFO (11/12) intentionally stay unsupported here:
+         * prism_usb_debugd never opens /dev/mem or /dev/stream (AGENTS.md §2 E0647). */
         else if (g_req.op == OP_STOP) stop_now = 1;
         else g_resp.status = -95; /* -EOPNOTSUPP */
 
@@ -515,6 +623,7 @@ static void daemon_main(void) {
     uint16_t feat = 0x23u;
     sc3(SYS_ioctl, ext_fd, (int32_t)USB_UNREG, (int32_t)(uintptr_t)&feat);
     sc1(SYS_close, ext_fd);
+    sc1(SYS_unlink, (int32_t)(uintptr_t)lock_path);
     sc1(SYS_close, lock_fd);
     sc1(SYS_exit, 0);
 }

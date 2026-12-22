@@ -4,7 +4,7 @@
 Verifies real linked machine code from mods/prism_link/PrismLink.mod at TWO load bases
 (0x40000000 and 0x48123000) across both ILCE-7C FW 2.03 (MrpwDeviceManager) and
 ILCE-6400 FW 2.00 (CtrlCode2InputKey), covering:
-  - Header/TGT1 layout (6 entries, aux=0xFA005A12 on ILCE-6400 8.2.6.0, cave-first order)
+  - Header/TGT1 layout (7 entries, aux=0xFA005A12 on ILCE-6400 8.2.6.0, cave-first order)
   - 65,536-code pass-through when keypad_en=0 (both bodies)
   - 0xD2F1..0xD2FD dispatch (keys & signed wheels) + 0xD2FF/0xD2FE 8-bit latch & enqueue
   - adv_hook 15-code advertisement when keypad_en=1 and 0 codes when keypad_en=0
@@ -30,6 +30,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from src.a6400.testing.align_guard import install_arm_align8_trap
 from tools.research.pack_mod import extract_elf_text, fnv1a_32
 
 MOD_PATH = ROOT / "mods" / "prism_link" / "PrismLink.mod"
@@ -47,6 +48,7 @@ PL_OFF_USB_OVERRIDE = 64
 PL_OFF_ORIG_BKUP_READ = 68
 PL_OFF_ORIG_BKUP_WRITE = 72
 PL_OFF_USB_HITS = 76
+PL_OFF_THREAD_ALIVE = 604  # after ui_head/ui_tail + 8*64 B ui_q + stop_flag
 
 QUEUE_ID = 0x7A0020
 MSG_ID = 0x016A8471
@@ -277,6 +279,7 @@ class PrismLinkUnicorn:
         self.fds: dict[int, list] = {}
         self.next_fd = 10
         self.pipe_bufs: dict[int, bytearray] = {}
+        self.fail_vfork = False
         self.renames: list[tuple[str, str]] = []
         self.msg_pool = self.DATA + 0x10000
         self.msg_idx = 0
@@ -287,6 +290,9 @@ class PrismLinkUnicorn:
 
         self.uc.hook_add(UC_HOOK_CODE, self._on_code)
         self.uc.hook_add(UC_HOOK_INTR, self._on_intr)
+        # align=4 matches Cortex-A5 SCTLR.A=0 runtime semantics for mod code (see T-75).
+        # Struct alignment and strict LDRD/STRD 8-byte checks are verified via pack_mod_v2/smod.py.
+        install_arm_align8_trap(self.uc, begin=self.mod_base, end=self.mod_base + total_mod, align=4)
 
     def _alloc_stub(self, fn) -> int:
         addr = self.STUBS + 0x200 + len(self.stubs_map) * 4
@@ -588,11 +594,26 @@ class PrismLinkUnicorn:
             res = 0
         elif nr == 19:  # lseek
             ent = self.fds.get(a0)
-            if ent and ent[0] == "r":
-                ent[2] = a1
-                res = a1
+            off = struct.unpack("<i", struct.pack("<I", a1))[0]
+            if ent and ent[0] in ("r", "w"):
+                cur = ent[2] if ent[0] == "r" else len(self.files.get(ent[1], b""))
+                end = len(self.files.get(ent[1], b""))
+                if a2 == 0:  # SEEK_SET
+                    new_off = off
+                elif a2 == 1:  # SEEK_CUR
+                    new_off = cur + off
+                elif a2 == 2:  # SEEK_END
+                    new_off = end + off
+                else:
+                    new_off = -22  # -EINVAL
+                if new_off < 0:
+                    res = -22
+                else:
+                    if ent[0] == "r":
+                        ent[2] = new_off
+                    res = new_off
             else:
-                res = 0
+                res = -9
         elif nr == 38:  # rename
             oldp, newp = self._read_cstr(a0), self._read_cstr(a1)
             self.renames.append((oldp, newp))
@@ -636,8 +657,12 @@ class PrismLinkUnicorn:
             res = 0
         elif nr == 120:  # clone (thread returns fake tid 777; vfork records child intent)
             if a0 & 0x4000:
-                self.syscall_events.append("vfork")
-                res = 999
+                if self.fail_vfork:
+                    self.syscall_events.append("vfork_fail")
+                    res = -12  # -ENOMEM
+                else:
+                    self.syscall_events.append("vfork")
+                    res = 999
             else:
                 self.syscall_events.append("clone")
                 res = 777
@@ -693,6 +718,7 @@ class TestPrismLinkUnicorn(unittest.TestCase):
     def test_header_and_tgt1_contract(self) -> None:
         raw = MOD_PATH.read_bytes()
         self.assertLess(len(raw), 32768)
+        self.assertEqual(struct.unpack_from("<I", raw, 44)[0] % 8, 0)  # code_size aligned 8 (E2600006)
         info = parse_mod_header_and_tgt1(raw)
         self.assertEqual(info["name"], "Prism Link (Dev)")
         self.assertEqual(info["flags"], 64 | 256)  # TGT1 | BUS1, NO AUTO_ON, NO SMNU
@@ -1016,6 +1042,40 @@ class TestPrismLinkUnicorn(unittest.TestCase):
         h.uc.mem_write(out_ptr_slot, struct.pack("<I", in_ptr))
         self.assertEqual(h.call(set_val_fn, 0xD2FE, len(pls_off), out_ptr_slot), 0)
         self.assertEqual(h.call(get_desc_fn, out_ptr_slot, 0x1000), 0x12345678)
+        # Multi-chunk PLR0 EOF auto-disarm + re-seek + out-of-order PLU0 error counter (T-78)
+        h.files["/tmp_bt/prism/read.bin"] = b"A" * 200
+        h.uc.mem_write(in_ptr, struct.pack("<III", 0x30534C50, 6, 0))
+        h.uc.mem_write(out_ptr_slot, struct.pack("<I", in_ptr))
+        self.assertEqual(h.call(set_val_fn, 0xD2FE, 12, out_ptr_slot), 0)
+        for expect_off, expect_len in ((0, 100), (100, 100)):
+            h.uc.mem_write(out_ptr_slot, struct.pack("<I", out_buf))
+            self.assertEqual(h.call(get_desc_fn, out_ptr_slot, 128), 0)
+            end_p = struct.unpack("<I", h.uc.mem_read(out_ptr_slot, 4))[0]
+            pkt_c = bytes(h.uc.mem_read(out_buf, end_p - out_buf))
+            pmag_c, ptot_c, poff_c, pchk_c = struct.unpack_from("<IIII", pkt_c, 0)
+            self.assertEqual((pmag_c, ptot_c, poff_c, pchk_c), (0x30524C50, 200, expect_off, expect_len))
+        # At EOF, rd_armed auto-disarms -> 0x9209 passes back to stock
+        self.assertEqual(h.call(get_desc_fn, out_ptr_slot, 0x1000), 0x12345678)
+        # Re-seek to offset 50 reads trailing 150 B (capped by buf)
+        h.uc.mem_write(in_ptr, struct.pack("<III", 0x30534C50, 6, 50))
+        h.uc.mem_write(out_ptr_slot, struct.pack("<I", in_ptr))
+        self.assertEqual(h.call(set_val_fn, 0xD2FE, 12, out_ptr_slot), 0)
+        h.uc.mem_write(out_ptr_slot, struct.pack("<I", out_buf))
+        self.assertEqual(h.call(get_desc_fn, out_ptr_slot, 128), 0)
+        end_r = struct.unpack("<I", h.uc.mem_read(out_ptr_slot, 4))[0]
+        self.assertEqual(struct.unpack_from("<IIII", bytes(h.uc.mem_read(out_buf, end_r - out_buf)), 0), (0x30524C50, 200, 50, 100))
+        h.uc.mem_write(in_ptr, pls_off)
+        h.uc.mem_write(out_ptr_slot, struct.pack("<I", in_ptr))
+        self.assertEqual(h.call(set_val_fn, 0xD2FE, len(pls_off), out_ptr_slot), 0)
+        # PLU0 out-of-order offset aborts temp file and increments plu0_errs
+        plu_ooo = struct.pack("<III", 0x30554C50, 1, 99) + b"BadOff.mod\0ABCD"
+        h.uc.mem_write(in_ptr, plu_ooo)
+        h.uc.mem_write(out_ptr_slot, struct.pack("<I", in_ptr))
+        self.assertEqual(h.call(set_val_fn, 0xD2FE, len(plu_ooo), out_ptr_slot), 0)
+        self.assertNotIn("/tmp_bt/mods/BadOff.mod", h.files)
+        h.files["/tmp_bt/prism/cmd"] = b"@774 status\n@end\n"
+        h.call(h.sym("pl_test_tick"))
+        self.assertGreaterEqual(json.loads(h.files["/tmp_bt/prism/status.json"].decode())["plu0_errs"], 1)
         # PLU0 uploads valid .mod chunk and rejects path traversal
         plu_bad = struct.pack("<III", 0x30554C50, 1, 0) + b"../evil.mod\0ABCD"
         h.uc.mem_write(in_ptr, plu_bad)
@@ -1027,6 +1087,28 @@ class TestPrismLinkUnicorn(unittest.TestCase):
         h.uc.mem_write(out_ptr_slot, struct.pack("<I", in_ptr))
         self.assertEqual(h.call(set_val_fn, 0xD2FE, len(plu_ok), out_ptr_slot), 0)
         self.assertEqual(h.files["/tmp_bt/mods/PtpTest.mod"], b"HELLO")
+        # PLU0 flags & 2 uploads valid .uxc/.uxd to /tmp_bt/mods/uxc/ and rejects traversal/dotfiles/bare/oversize
+        for bad_name in (b"../bad.uxc", b".hidden.uxc", b".uxc", b"-bad.uxc"):
+            plu_uxc_bad = struct.pack("<III", 0x30554C50, 3, 0) + bad_name + b"\0NOPE"
+            h.uc.mem_write(in_ptr, plu_uxc_bad)
+            h.uc.mem_write(out_ptr_slot, struct.pack("<I", in_ptr))
+            self.assertEqual(h.call(set_val_fn, 0xD2FE, len(plu_uxc_bad), out_ptr_slot), 0)
+            self.assertFalse(any(bad_name.decode() in k for k in h.files))
+        plu_uxc_big = struct.pack("<III", 0x30554C50, 3, 65536) + b"BIG_TEST.uxc\0ABCD"
+        h.uc.mem_write(in_ptr, plu_uxc_big)
+        h.uc.mem_write(out_ptr_slot, struct.pack("<I", in_ptr))
+        self.assertEqual(h.call(set_val_fn, 0xD2FE, len(plu_uxc_big), out_ptr_slot), 0)
+        self.assertNotIn("/tmp_bt/mods/uxc/BIG_TEST.uxc", h.files)
+        plu_uxc_ok = struct.pack("<III", 0x30554C50, 3, 0) + b"MENU_TEST.uxc\0UXC1"
+        h.uc.mem_write(in_ptr, plu_uxc_ok)
+        h.uc.mem_write(out_ptr_slot, struct.pack("<I", in_ptr))
+        self.assertEqual(h.call(set_val_fn, 0xD2FE, len(plu_uxc_ok), out_ptr_slot), 0)
+        self.assertEqual(h.files["/tmp_bt/mods/uxc/MENU_TEST.uxc"], b"UXC1")
+        plu_uxd_ok = struct.pack("<III", 0x30554C50, 3, 0) + b"RES_TEST.uxd\0UXD1"
+        h.uc.mem_write(in_ptr, plu_uxd_ok)
+        h.uc.mem_write(out_ptr_slot, struct.pack("<I", in_ptr))
+        self.assertEqual(h.call(set_val_fn, 0xD2FE, len(plu_uxd_ok), out_ptr_slot), 0)
+        self.assertEqual(h.files["/tmp_bt/mods/uxc/RES_TEST.uxd"], b"UXD1")
         h.uc.mem_unmap(0x28000000, 0x10000)
 
         # Async shot to SD refuses when only nflash is mounted
@@ -1175,19 +1257,65 @@ class TestPrismLinkUnicorn(unittest.TestCase):
                 self.assertEqual(h.taps, [(1, 120, 80), (2, 120, 80)])
                 self.assertIn("libObj.so+0x1234", h.files["/tmp_bt/prism/results.txt"].decode())
 
-            # HUD draws ONLY when live_view == 1
-            h.uc.mem_write(h.bss + h.syms.get("_unused", 0), b"")  # noop
+            # HUD draws ONLY when live_view == 1 (T-77: assert live_view==0 draws nothing)
             h.files["/tmp_bt/prism/cmd"] = b"@60 hud full\n@end\n"
             h.call(h.sym("pl_test_tick"))
-            # Point OSD fields inside PrismLinkState using known offset check via mod symbol? Read via struct offsets from ELF not needed if we set live_view=0 then 1 and check hud_draws.
             self.assertEqual(len(h.ppf_subs), 1)
-            # Clear & test pl_off cleanup
+            _o_p, ppf_cb, ppf_user = next(iter(h.ppf_subs.values()))
+            h.live_view = 0
+            h.call(ppf_cb, 0, ppf_user)
+            h.files["/tmp_bt/prism/cmd"] = b"@61 status\n@end\n"
+            h.call(h.sym("pl_test_tick"))
+            self.assertEqual(json.loads(h.files["/tmp_bt/prism/status.json"].decode())["hud_draws"], 0)
+            # Verify thread_alive==1 refuses to clear magic/status.json (T-145).
+            ht.call(ht.sym("pl_off"), 0)
+            self.assertEqual(ht.read_u32(ht.bss + 4), 0x4B4E4C50)
+            self.assertIn("thread_timeout", ht.files["/tmp_bt/prism/results.txt"].decode())
+            self.assertIn("/tmp_bt/prism/status.json", ht.files)
+
+            # Clear thread_alive to simulate clean helper exit & test pl_off cleanup (T-87/T-145).
+            h.uc.mem_write(h.bss + PL_OFF_THREAD_ALIVE, struct.pack("<I", 0))
             h.call(h.sym("pl_off"), 0)
             self.assertEqual(h.read_u32(h.bss + PL_OFF_KEYPAD_EN), 0)
+            self.assertEqual(h.read_u32(h.bss + 4), 0)  # st->magic cleared
+            self.assertNotIn("/tmp_bt/prism/status.json", h.files)
             self.assertIn(base, h.cleanups)
             self.assertEqual(h.ev_subs, {})
             self.assertEqual(h.ppf_subs, {})
             self.assertEqual(h.tch_subs, {})
+
+    def test_phase2_multi_target_and_new_guards(self) -> None:
+        # Parameterized Phase 2 smoke for ILCE-6400 (1), ILCE-7M3 (3), ZV-E10 (6) (T-76)
+        for tid in (1, 3, 6):
+            ht = PrismLinkUnicorn(0x40000000, tgt_idx=tid, bus_ver=2)
+            ht.call(ht.sym("pl_on"), 1)
+            st = json.loads(ht.files["/tmp_bt/prism/status.json"].decode())
+            self.assertEqual(st["tgt_idx"], tid)
+            self.assertIn("SUMMARY 6/6", ht.files["/tmp_bt/prism/selftest.txt"].decode())
+            self.assertIn("plu0_errs", st)
+            self.assertIn("cmd_drops", st)
+            # shot cancel & prepare-off state reset (T-82 / T-83)
+            ht.files["/tmp_bt/prism/cmd"] = b"@91 shot cancel\n@92 prepare-off\n@end\n"
+            ht.call(ht.sym("pl_test_tick"))
+            self.assertIn("prepare_off", ht.files["/tmp_bt/prism/results.txt"].decode())
+            # Overlong reload name rejected cleanly (T-95)
+            long_mod = b"A" * 44 + b".mod"
+            ht.files["/tmp_bt/prism/cmd"] = b"@93 reload " + long_mod + b"\n@end\n"
+            ht.call(ht.sym("pl_test_tick"))
+            self.assertIn("reload_name_len", ht.files["/tmp_bt/prism/results.txt"].decode())
+            ht.call(ht.sym("pl_off"), 0)
+
+        # Negative syscall mock: vfork failure & PLU0/file ENOSPC surface errors cleanly (T-76)
+        hn = PrismLinkUnicorn(0x40000000, tgt_idx=0, bus_ver=2)
+        hn.call(hn.sym("pl_on"), 1)
+        hn.files["/tmp_bt/prism/allow_dbg"] = b"1"
+        hn.files["/tmp_bt/usb_debugd.elf"] = b"\x7fELF"
+        hn.fail_vfork = True
+        hn.files["/tmp_bt/prism/cmd"] = b"@95 debugger on\n@end\n"
+        hn.call(hn.sym("pl_test_tick"))
+        self.assertIn("ERR_IO", hn.files["/tmp_bt/prism/results.txt"].decode())
+        hn.uc.mem_write(hn.bss + PL_OFF_THREAD_ALIVE, struct.pack("<I", 0))
+        hn.call(hn.sym("pl_off"), 0)
 
 
 if __name__ == "__main__":
