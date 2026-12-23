@@ -1401,6 +1401,19 @@ class SioCutLockstepTest(unittest.TestCase):
         self.assertEqual(trace, StaggeredLockstepTest._expected(result["boundaries"], None))
 
 
+class HostTimeTest(unittest.TestCase):
+    def test_epochs_go_to_their_size_class_and_guest_100ms(self):
+        host = a6700.HostTime()
+        host.boundary(None, 0, now=10.0)
+        host.boundary(1_000, 1_000, now=11.0)
+        host.boundary(20_000_000, 120_000_000, now=13.0)     # starts in the first 100 ms of guest time
+        host.boundary(250_000, 120_250_000, now=13.5)
+        report = host.report()
+        self.assertEqual({k: (v["epochs"], v["host_s"]) for k, v in report["epoch_classes"].items()},
+                         {"<=1us": (1, 1.0), ">1ms": (1, 2.0), "<=250us": (1, 0.5)})
+        self.assertEqual(report["host_s_per_guest_100ms"], [3.0, 0.5])
+
+
 class CpSioCutTest(unittest.TestCase):
     """Plan AR: the CP's stop that does not end its epoch is the cut at the end of its SIO frame; Darwin follows it and
     the CP goes on, once per frame block (two per 256-byte request), until the CP reaches the boundary."""

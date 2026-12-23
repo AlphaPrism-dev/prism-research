@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import functools
 import json
 import os
 import platform
@@ -485,6 +486,83 @@ def first_failure(lines: list[str], steps: list[dict]) -> dict | None:
 BOUNDARY_GET = {"path": "/machine", "property": "timebase-boundary"}
 
 
+#: Epoch-size classes of the host-time record: upper bound of the epoch's quantum in ns, label.
+EPOCH_CLASSES = ((1_000, "<=1us"), (250_000, "<=250us"), (1_000_000, "<=1ms"), (float("inf"), ">1ms"))
+
+
+class HostTime:
+    """Where the host seconds of a run go (summary.json "host_time"); always on, a few clock reads per epoch.
+    seconds: time blocked on each machine's stop ("wait_<name>") and in each link drain ("drain_<link>"); "sio_cut"
+    is the whole time of the SIO cut stops and overlaps both. The waits of a parallel epoch count the CP only for
+    what it needs after the AP."""
+
+    def __init__(self) -> None:
+        self.seconds: dict[str, float] = {}
+        self.classes: dict[str, list] = {}       # label -> [epochs, host_s, guest_ns]
+        self.per_100ms: dict[int, float] = {}    # AP guest time // 100 ms -> host_s
+        self.last: tuple[float, int] | None = None
+
+    def add(self, key: str, seconds: float) -> None:
+        self.seconds[key] = self.seconds.get(key, 0.0) + seconds
+
+    def boundary(self, quantum_ns: int | None, ap_ns: int, now: float | None = None) -> None:
+        """A boundary at AP time ap_ns, after an epoch of quantum_ns (None: the start, nothing is counted)."""
+        now = time.monotonic() if now is None else now
+        if quantum_ns is not None and self.last is not None:
+            host, guest = now - self.last[0], ap_ns - self.last[1]
+            entry = self.classes.setdefault(next(label for top, label in EPOCH_CLASSES if quantum_ns <= top),
+                                            [0, 0.0, 0])
+            entry[0] += 1
+            entry[1] += host
+            entry[2] += guest
+            slot = max(self.last[1], 0) // 100_000_000
+            self.per_100ms[slot] = self.per_100ms.get(slot, 0.0) + host
+        self.last = (now, ap_ns)
+
+    def report(self) -> dict:
+        return {"seconds": {k: round(v, 3) for k, v in sorted(self.seconds.items())},
+                "epoch_classes": {k: {"epochs": v[0], "host_s": round(v[1], 3), "guest_s": v[2] / 1e9}
+                                  for k, v in self.classes.items()},
+                "host_s_per_guest_100ms": [round(self.per_100ms.get(i, 0.0), 3)
+                                           for i in range(max(self.per_100ms, default=-1) + 1)]}
+
+
+#: The record of the current run (lockstep() starts a new one); wait_stop and the drains add to it.
+HOST = HostTime()
+
+
+def timed(key: str):
+    """Add the whole time of each call to HOST under key."""
+    def wrap(function):
+        @functools.wraps(function)
+        def timed_call(*args, **kwargs):
+            start = time.monotonic()
+            try:
+                return function(*args, **kwargs)
+            finally:
+                HOST.add(key, time.monotonic() - start)
+        return timed_call
+    return wrap
+
+
+def process_cpu_s(procs: dict) -> dict[str, float]:
+    """CPU seconds each machine process has used so far (one ps call); {} when ps fails."""
+    pids = {str(p.pid): name for name, p in procs.items()}
+    try:
+        out = subprocess.run(["ps", "-o", "pid=,time=", "-p", ",".join(pids)], capture_output=True, text=True,
+                             timeout=10, check=False).stdout
+        cpu = {}
+        for line in out.splitlines():
+            pid, spent = line.split()
+            seconds = 0.0
+            for part in spent.replace("-", ":").split(":"):
+                seconds = 60 * seconds + float(part)
+            cpu[pids[pid]] = round(seconds, 2)
+        return cpu
+    except (OSError, ValueError, KeyError, subprocess.SubprocessError):
+        return {}
+
+
 def read_boundaries(clients: dict, names) -> dict[str, str]:
     """The timebase-boundary sample of each named (paused) machine. Over the boundary control channel every request
     goes out before the first reply is read, so the machines answer in parallel; over QMP the reads run in turn,
@@ -726,6 +804,7 @@ def sio_boundary_stop(run: Path) -> tuple[str, str] | None:
     return (match.group(1), match.group(0)) if match else None
 
 
+@timed("drain_sio")
 def drain_sio(clients: dict, budget_s: float = DRAIN_HOST_S, *, pre: bool, first: dict | None = None,
               answered: bool = False) -> dict:
     """Plan U.2 drain of the stamped SIO link with the AP and Darwin paused: pre (before Darwin's part of a cut stop)
@@ -753,6 +832,7 @@ def drain_sio(clients: dict, budget_s: float = DRAIN_HOST_S, *, pre: bool, first
         time.sleep(DRAIN_POLL_S)
 
 
+@timed("drain_spi0")
 def drain_spi0(clients: dict, budget_s: float = DRAIN_HOST_S) -> dict:
     """P.2.1 apply loop at one boundary, after both SPI0 ends are paused: read their counters; while the link is not
     drained, write spi0-apply on every end with queued frames. Each write flushes that end's TX FIFO before it
@@ -847,6 +927,7 @@ def reverse_applied(boundary: dict) -> bool:
     return boundary["ap"]["rev_pending"] == 0 and boundary["cp"]["rev_wr_tx"] == boundary["ap"]["rev_wr_rx"]
 
 
+@timed("drain_pcie")
 def drain_pcie(clients: dict, budget_s: float = DRAIN_HOST_S) -> dict:
     """Plan Q.4.1 (b) at one staggered boundary, with the AP and the CP paused: poll both PCIe MEM views until the AP's
     posted writes have all arrived at the CP (its chardev handler receives them while it is paused). Returns {"polls",
@@ -868,6 +949,7 @@ def drain_pcie(clients: dict, budget_s: float = DRAIN_HOST_S) -> dict:
         time.sleep(DRAIN_POLL_S)
 
 
+@timed("drain_pcie")
 def drain_rev(clients: dict, budget_s: float = DRAIN_HOST_S) -> dict:
     """Plan AM at one staggered boundary, after the CP's epoch with the AP paused: the CP's reverse posted writes and
     doorbell pulses are received by the AP's chardev handler; once they all have arrived, spi0-apply on the AP applies
@@ -979,9 +1061,11 @@ def make_run_dir(arg: str | None) -> Path:
 
 
 def wait_stop(client: QmpClient, proc: subprocess.Popen, name: str, end: float) -> None:
+    start = time.monotonic()
     while True:
         client.pump()
         if client.take_events("STOP"):
+            HOST.add(f"wait_{name}", time.monotonic() - start)
             return
         if proc.poll() is not None:
             raise MachineExit(f"{name} exited with status {proc.returncode} before its next boundary")
@@ -1051,6 +1135,7 @@ def darwin_power_gate(clients: dict, procs: dict, end_wall: float, flags: dict, 
         client.send_requests([("cont", None)], expect_reply=False)
 
 
+@timed("sio_cut")
 def sio_follow(clients: dict, procs: dict, gate: dict, result: dict, master: str = "ap") -> bool:
     """Plan U.2 at one SIO cut stop of a master (its epoch goes on, no boundary): the XFERs must have reached Darwin
     (pre drain); Darwin then runs to the same stop (it cuts its own stop at the frame's stamp plus the offset); its
@@ -1202,6 +1287,8 @@ def lockstep(clients: dict, procs: dict, budget_ns: int, end_wall: float, flags:
     runs the CP; the SPI0 apply and the quantum
     decision stay at the boundary. Before that the epochs are parallel. A stop line of the AP's PCIe MEM link ends the
     run as pcie-mem-timeout or pcie-mem-unstaggered (pcie_mem_stop)."""
+    global HOST
+    HOST = HostTime()
     names = list(LOCKSTEP)
     result = {"reason": None, "detail": "", "boundaries": 0, "max_skew_ns": 0, "epoch": 0,
               "vclock_ns": {}, "history": [], "drift_policy": "adaptive", "quantum_ns": QUANTUM_NS,
@@ -1227,6 +1314,7 @@ def lockstep(clients: dict, procs: dict, budget_ns: int, end_wall: float, flags:
             # Plan U.2: Darwin's clock is the AP's plus the phase-1 offset (the gate's nominal Darwin time); set while paused.
             clients["dw"].command("qom-set", {"path": "/machine", "property": "sio-vclock-offset-ns",
                                               "value": gate["darwin_ns_at_ap_power_on"]})
+        HOST.boundary(None, 0)
         while True:
             if flags["signal"]:
                 result["reason"] = "signal"
@@ -1298,6 +1386,7 @@ def lockstep(clients: dict, procs: dict, budget_ns: int, end_wall: float, flags:
                                         f"{epochs['ap']}: counts {drained['counts']}")
                     break
             result["boundaries"] = epochs["ap"]
+            HOST.boundary(quantum, vclocks["ap"])
             by_quantum = result["epochs_by_quantum"]
             by_quantum[str(quantum)] = by_quantum.get(str(quantum), 0) + epochs["ap"] - last_epoch
             last_epoch = epochs["ap"]
@@ -1636,6 +1725,8 @@ def cmd_power_on(args: argparse.Namespace) -> int:
     old = {s: signal.signal(s, on_signal) for s in (signal.SIGINT, signal.SIGTERM)}
     result: dict = {}
     state: dict = {}
+    setup_s = lockstep_s = None
+    cpu_s: dict = {}
     try:
         if webui_off is None:
             flags["keys"] = a6700_keys.KeyServer(run)
@@ -1661,7 +1752,10 @@ def cmd_power_on(args: argparse.Namespace) -> int:
               + ("" if summary["boundary_channel"]["mode"] == "ctl" else f" ({summary['boundary_channel']['reason']})"),
               file=sys.stderr, flush=True)
         end_wall = time.monotonic() + args.max_wall
+        setup_s = time.monotonic() - wall_start
         result = lockstep(clients, procs, int(args.budget * 1_000_000_000), end_wall, flags, run)
+        lockstep_s = time.monotonic() - wall_start - setup_s
+        cpu_s = process_cpu_s(procs)
         print(f"lockstep: reason={result['reason']} epoch={result.get('epoch')} "
               f"detail={result.get('detail', '')}", file=sys.stderr, flush=True)
         # Every member is paused at a boundary when the barrier ended on the budget; anything else pauses them now.
@@ -1779,6 +1873,12 @@ def cmd_power_on(args: argparse.Namespace) -> int:
     summary["errors"] = errors
     summary["finished_utc"] = now_utc()
     summary["wall_host_s"] = round(time.monotonic() - wall_start, 3)
+    # setup: inputs and process start; lockstep: Darwin's phase 1 and all epochs; teardown: dumps and reports.
+    summary["host_time"] = {"setup_s": None if setup_s is None else round(setup_s, 3),
+                            "lockstep_s": None if lockstep_s is None else round(lockstep_s, 3),
+                            "teardown_s": None if lockstep_s is None else
+                            round(summary["wall_host_s"] - setup_s - lockstep_s, 3),
+                            "process_cpu_s": cpu_s, **HOST.report()}
     write_json(run / "summary.json", summary)
     a6700_webui_hook.stop(webui)
 
