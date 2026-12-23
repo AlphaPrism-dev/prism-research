@@ -103,6 +103,7 @@ CP_HW_ON_FILE_SCOPE = {
     "cp-tlb-retention": "static bool cp_tlb_retention = true;",   # plan V: retained stage-1 translations, AArch64 walks only
     "cp-camcore": "static bool cp_camcore = true;",                 # plan AG: CamCore register space, 64 pages + L2 +0x810
     "cp-slvsec": "static bool cp_slvsec = true;",                   # SLVS-EC M-PHY 0xF1248000 + link 0xF3490000 (C28)
+    "cp-camcore-events": "static bool cp_camcore_events = true;",   # sensor frame events: CLV/CamLV PIG start and end
     "cp-imager-p2s": "static bool cp_imager_p2s = true;",           # sensor control channel P2S in cp-hs (INTID 36)
     "cp-isp": "static bool cp_isp = true;",                          # ISP register space F4n00000 + resizer/F348 pages, storage only
     "cp-stp": "static bool cp_stp = true;",                        # plan AJ: STP block, seven 0x2000 windows at 0xF4030000 + n*0x100000
