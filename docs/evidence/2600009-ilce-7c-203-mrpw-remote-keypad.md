@@ -1,4 +1,6 @@
-# E2600001 — ILCE-7C FW 2.03 `MrpwDeviceManager` remote-keypad port (`kpguard_mrpw`)
+# E2600009 — ILCE-7C FW 2.03 `MrpwDeviceManager` remote-keypad port (`kpguard_mrpw`)
+
+> *Renumbered from `E2600001` to `E2600009` when merging `origin/main` PR #22 (`EShutterSpeed`, which owns `E2600001`).*
 
 - **Date:** 2026-12-21
 - **Status:** `verified-physical`

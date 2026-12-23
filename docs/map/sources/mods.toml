@@ -41,6 +41,7 @@ records = [
   "E2600006",
   "E2600007",
   "E2600008",
+  "E2600009",
   "E0575-E0577",
   "E0592",
   "E9101-E9104",
@@ -92,6 +93,14 @@ records = [
   "E0904:ilce-7rm4a",
   "0904-filmsim-hardware/*",
 ]
+
+[[entity]]
+id = "mod.eshutter-speed"
+kind = "module"
+name = "EShutterSpeed (ILCE-7C FW 2.03)"
+aliases = ["EShutterSpeed.mod", "eshutter_speed", "Hybrid M+E"]
+related = ["mod.loader-v2"]
+summary = "Hardware-verified SMOD v2 + SMNU mod lifting ILCE-7C FW 2.03 electronic shutter to 1/8000, 1/16000, or 1/25000 s (EXIF 1/25600) with Hybrid Mechanical/EFCS <-> Silent switching and zero BK4/im.elf hooks (1/32000 excluded at ~1/25600 s IMX410 floor)."
 
 [[entity]]
 id = "mod.loader-v2"
@@ -920,9 +929,9 @@ evidence = ["E0888:automated-filmsims"]
 
 [[claim]]
 id = "C2600001"
-entities = ["mod.loader-v2"]
+entities = ["mod.loader-v2", "mod.eshutter-speed"]
 status = "verified-physical"
-text = "Ported remote_keypad/kpguard to ILCE-7C FW 2.03's MrpwDeviceManager architecture (libInfraRemote.so 8,692,096 B, sha256 86f9ef5109233102b5e574412007b04aebfdad6e3e0e6cf9f256bc04a2bad858) via a 210 B Thumb-2 cave payload (mrpw_c2k.S at RX tail 0x81ae68..0x81afff; hooks 0x691d8c ControlDevice and 0x6930be MakeSupportedCodeListFromBoard, 8 B stock .text modified; InfraInput queue 0x7A0020 / msg 0x016A8471; kpguard_mrpw 12,724 B). Verified in Unicorn (build_mrpw_macos.sh VERDICT PASS, 15/15 unit tests OK with 1 skip), sony-a7c QEMU (ALL_PASS 168.4 s: 0x9202 props 65->78/controls 15, all 0xD2F1..0xD2FD, 0x9207 MENU/wheel/Fn LCD diffs, clean remove rollback to 65/15), and physical ILCE-7C FW 2.03 hardware over volatile /tmp_bt (pid=162 base=0x2070d000, FREEZE threads=192, INSTALLED mrpw-v1, 054C:0D2B 0x9202 props=78 controls=15 keypad_present=13/13, 0x9207 all rc=0x2001 with LCD opening Menu to Playback1 first entry, REMOVED mrpw-v1 -> STATE stock, monotonic /proc/uptime 1877.49->1878.01->2449.49->2449.75 s)."
+text = "On a physical ILCE-7C FW 2.03 (a7c_203, ORIL 0x64588400), EShutterSpeed.mod (mods/ilce_7c_203/EShutterSpeed.mod, 7,924 B, sha256:df65a78873a7d6e1..., SMOD v2 + SMNU 1-tap radio, zero im.elf hooks, zero BK4 mutation, lock-free av-cam.bin cave at PA 0x035c6600) is verified physically via automated PC Remote .ARW linearity sweeps at ISO 8000 and outdoor daylight ISO 100 across 1/8000, 1/16000, 1/20000, and 1/25600 s (1/25000 dial, ~4.5-4.9 us pulse offset, sub-1 DN banding, zero daylight charge-leakage gradient), confirms Mechanical/EFCS stays strictly capped at 1/4000 s when Silent Shooting is Off, excludes 1/32000 s at the measured ~1/25600 s (~41.6 us) IMX410 physical floor, verifies live Auto On/Off and Hybrid M+E switching in A and M modes over MlBusApi BUS1, and is registered in the ILCE-7C FW 2.03 Mod Manager catalog (eshutter_speed) with release-combination coexistence tests alongside SilentShutterUnlock, FilmSimulations, and MenuTouchFull. Shorter electronic exposure does not reduce rolling-shutter distortion (~36 ms readout) or LED/PWM banding."
 evidence = ["E2600001"]
 
 [[claim]]
@@ -973,3 +982,10 @@ entities = ["mod.loader-v2"]
 status = "verified-physical"
 text = "PrismLink.mod (31,432 B, 1,336 B headroom to 32 KiB, code 27,800 B mod 8 == 0, sha256 0a7615a1...) + rebuilt BUS1 v2 core.bin (34,368 B, sha256 16fa96ab..., bus_caps=127, warm AUTO_ON + reload_mod_tag) + Layer-1 tools/research/camlink/ + tools/research/prism_check.py (prism_check/1, --compare) + prism_usb_debugd.elf (7,452 B, sha256 cd3f84c9..., OP_PS/OP_THREADS, wire v1 / protocol=2, lockfile unlink, unsigned llseek, E0647-safe) passed full offline verification (Unicorn 7/7, 9 host modules 118/118, prism_check sim 18/18, ci_check 7/7) and full touchless physical ILCE-7C FW 2.03 verification (volatile /tmp_bt, pid=162, monotonic uptime_ms 178350->191470->197250->264230, zero reboots): MSC 054C:0D29 -> PC Remote 054C:0D2B (usb pcremote --apply), prism_check --backend usb --suite all --allow-usb-switch 18/18 PASS + non-sudo --compare OK (0 unexpected deltas), PTP push BitrateBoost.mod warm AUTO_ON + reload_mod_tag (642 ms), PC Remote -> MSC + prism_usb_debugd.elf (usb msc --apply --debugger: ping/usb-state/info/OP_PS/OP_THREADS pid=1006), and zero-Senser MSC -> PC Remote return (debugger=0, mod_count=2). Fixed five silicon-caught issues: prism_usb_debugd.c g_resp.version=1u wire header, _next_seq() step=2, push_mod() new-mod mods.json fallback, atomic_write_bytes() chmod 0644, and Senser debugger on /dev/usb/usb_extcmd guard. ILCE-6400 remains QEMU-only."
 evidence = ["E2600008"]
+
+[[claim]]
+id = "C2600009"
+entities = ["mod.loader-v2"]
+status = "verified-physical"
+text = "Ported remote_keypad/kpguard to ILCE-7C FW 2.03's MrpwDeviceManager architecture (libInfraRemote.so 8,692,096 B, sha256 86f9ef5109233102b5e574412007b04aebfdad6e3e0e6cf9f256bc04a2bad858) via a 210 B Thumb-2 cave payload (mrpw_c2k.S at RX tail 0x81ae68..0x81afff; hooks 0x691d8c ControlDevice and 0x6930be MakeSupportedCodeListFromBoard, 8 B stock .text modified; InfraInput queue 0x7A0020 / msg 0x016A8471; kpguard_mrpw 12,724 B). Verified in Unicorn (build_mrpw_macos.sh VERDICT PASS, 15/15 unit tests OK with 1 skip), sony-a7c QEMU (ALL_PASS 168.4 s: 0x9202 props 65->78/controls 15, all 0xD2F1..0xD2FD, 0x9207 MENU/wheel/Fn LCD diffs, clean remove rollback to 65/15), and physical ILCE-7C FW 2.03 hardware over volatile /tmp_bt (pid=162 base=0x2070d000, FREEZE threads=192, INSTALLED mrpw-v1, 054C:0D2B 0x9202 props=78 controls=15 keypad_present=13/13, 0x9207 all rc=0x2001 with LCD opening Menu to Playback1 first entry, REMOVED mrpw-v1 -> STATE stock, monotonic /proc/uptime 1877.49->1878.01->2449.49->2449.75 s)."
+evidence = ["E2600009"]

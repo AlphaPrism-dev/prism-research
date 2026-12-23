@@ -8,7 +8,7 @@
     - `mlv2-a7c203/core.bin`: `32,716 B`, SHA-256 `388b8fb83bc9d64d11647e997efac3e0f4fbfcec739b2b40528b0023e4924607`
     - `mlv2-a6400/core.bin`: `34,644 B`, SHA-256 `dc19b7404c016257bd8efca0bfff92033cef6f5d788c42ee48a3c1c284b14f6c`
     - `mlv2-a7m3/core.bin`: `32,788 B`, SHA-256 `4591bc3e9bed2b12b44f2f5b2c8a495082d7b3b26e73be119fa2767bb1f704a7`
-- **Related:** `E2600001`, `E2600002`, `E2600003`, `E0222`, `E0297`, `E0298`, `E0589`, `E0647`, `E9905`
+- **Related:** `E2600009`, `E2600002`, `E2600003`, `E0222`, `E0297`, `E0298`, `E0589`, `E0647`, `E9905`
 
 ## Claim
 

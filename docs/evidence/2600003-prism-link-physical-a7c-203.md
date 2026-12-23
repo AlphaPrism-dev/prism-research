@@ -4,7 +4,7 @@
 - **Status:** `verified-physical` (`ILCE-7C` FW 2.03 only; `ILCE-6400` remains QEMU-only, and `ILCE-7M3` / `ILCE-6400A` / `ILCE-7RM4A` tools-only targets remain unverified)
 - **Target:** `ILCE-7C` FW 2.03 (`ilce_7c_203`, `tgt_idx=0`, `im.elf` `pid=162`, `ui_tid=404`, `helper_tid=1407`, `libtestcmd.so` `0400c000-0400e000`)
 - **Artifact:** `mods/ilce_7c_203/PrismLink.mod` (`22,568 B`, code `21,288 B`, SHA-256 `74530631e8d9626389a614863fa976d1e6af38670f16f23785452e3bb8d1efa0`, volatile `/tmp_bt` only)
-- **Related:** `E2600002` (implementation, Unicorn, and QEMU verification), `E2600001` (`MrpwDeviceManager` remote-keypad port)
+- **Related:** `E2600002` (implementation, Unicorn, and QEMU verification), `E2600009` (`MrpwDeviceManager` remote-keypad port)
 
 ## Claim
 
