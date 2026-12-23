@@ -1,7 +1,7 @@
 """Real-QEMU receipts for the CamCore frame events (cp-camcore-events), driven over qtest (no guest code).
 
-With the sensor awake (register 0x019E = 1, sent as a P2S frame), the link start word 0xF34906D0 set and the MTG
-CAM0_1 camera V running, each frame sets CLV PIG start/end (0xF3Cn0068 bits 26/27, INTID 0x34) and CamLV PIG
+With the sensor awake (register 0x019E = 1, sent as a P2S frame), the link start word 0xF34906D0 set, a lane
+enabled (0xF3490670, cleared through +0x674 by the stop) and the MTG CAM0_1 camera V running, each frame sets CLV PIG start/end (0xF3Cn0068 bits 26/27, INTID 0x34) and CamLV PIG
 start/end (0xF3580794 bits 28/29, INTID 0x6A) where enabled, and clears GO only on a link port (format bit 12).
 Without the sensor or with the option off nothing happens. The line levels are read in the GIC pending registers.
 
@@ -54,12 +54,49 @@ class CpCamcoreEventsQtest(unittest.TestCase):
         q.w32(PIG_EN, 0x30000000)
         q.w32(LINK_PORT, 0x1803)
         q.w32(DRAM_PORT, 0x50803)
+        for head in (CLV[0], CLV[2]):
+            q.w32(head + 0x400, 1)              # head run
         q.w32(MTG + 0x888, 0x80000000 | 900899)  # CAM0_1 on, 33.4 ms
+
+    def start_link(self, q):
+        q.w32(LINK + 0x670, 1)                  # lane enable set (0x38DDB8), then Link::start
+        q.w32(LINK + 0x6D0, 1)
+
+    def test_link_stop_ends_events(self):
+        q = self.q()
+        self.wake_sensor(q)
+        self.start_link(q)
+        self.arm(q)
+        self.step(q, 2 * FRAME_NS)
+        self.assertEqual(q.r32(PIG), 0x30000000)
+        q.w32(LINK + 0x674, 1)                  # lane enable clear (0x96FFA0), then Link::stop
+        q.w32(LINK + 0x6D0, 1)
+        q.w32(PIG, 0x30000000)
+        for base in CLV:
+            q.w32(base + 0x68, 0x0C000000)
+        self.step(q, 2 * FRAME_NS)
+        self.assertEqual(q.r32(PIG), 0)
+        for base in CLV:
+            self.assertEqual(q.r32(base + 0x68), 0)
+
+    def test_port_of_stopped_stage_keeps_go(self):
+        q = self.q()
+        self.wake_sensor(q)
+        self.start_link(q)
+        self.arm(q)
+        q.w32(CLV[0] + 0x400, 0)                # L0 head not running
+        q.w32(CLV[1] + 0x70, 0)                 # L1 frame events off
+        q.w32(0xF3C11480, 0x11803)
+        q.w32(0xF3C32200, 0x21803)
+        self.step(q, 2 * FRAME_NS)
+        self.assertEqual(q.r32(0xF3C11480) & 1, 1)
+        self.assertEqual(q.r32(LINK_PORT) & 1, 1)
+        self.assertEqual(q.r32(0xF3C32200) & 1, 0)      # L2 is started
 
     def test_frame_events_and_clear(self):
         q = self.q()
         self.wake_sensor(q)
-        q.w32(LINK + 0x6D0, 1)
+        self.start_link(q)
         self.arm(q)
         self.step(q, 2 * FRAME_NS)
         for base in CLV:

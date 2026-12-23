@@ -84,13 +84,22 @@ class CpSlvsecQtest(unittest.TestCase):
         q = self.q()
         try:
             self.frame(q, bytes([0x81, 0x04, 0x81, 0x01, 0x9E, 0xA5, 0x00]), 2)
-            self.frame(q, bytes([0x81, 0x05, 0x82, 0x01, 0x9E, 0, 0, 0x00]), 1)
+            self.frame(q, bytes([0x81, 0x07, 0x82, 0x01, 0x9E, 0, 0, 0, 0, 0x00]), 1)
             rx = q.r32(P2S + 0xA00)
             self.assertEqual(rx & 0xFF, 0xA5)                       # wire byte 3 = register 0x019E
+            self.assertEqual(q.r32(P2S + 0xA04) >> 24, 0)           # not read
+            # two registers: one element, 4 dummy bytes each; values at wire bytes 3 and 4
+            self.frame(q, bytes([0x81, 0x0B, 0x82, 0x01, 0x9E]) + bytes(8) + b"\0", 1)
+            self.assertEqual(q.r32(P2S + 0xA00) & 0xFF, 0xA5)
             self.assertEqual(q.r32(P2S + 0xA04) >> 24, 0)           # 0x019F never written reads 0 [U]
+            self.frame(q, bytes([0x81, 0x05, 0x81, 0x01, 0x9E, 0xA5, 0x5A, 0x00]), 2)
+            self.frame(q, bytes([0x81, 0x0B, 0x82, 0x01, 0x9E]) + bytes(8) + b"\0", 1)
+            self.assertEqual(q.r32(P2S + 0xA00) & 0xFF, 0xA5)
+            self.assertEqual(q.r32(P2S + 0xA04) >> 24, 0x5A)
         finally:
             q.close()
         self.assertIn("SENSOR_REG_0x019f never written", self.err.read_text())
+        self.assertIn("read SENSOR_REG_0x019e x2", self.err.read_text())
 
     def test_p2s_off_is_plain_storage(self):
         q = self.q(",cp-imager-p2s=off")

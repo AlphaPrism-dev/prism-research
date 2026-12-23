@@ -56,6 +56,19 @@ class CpIspQtest(unittest.TestCase):
         finally:
             q.close()
 
+    def test_containers_follow_their_models(self):
+        for opt, cmd, line in (
+                (",cp-camcore=off", "writel 0xf3410158 0x1", "UNMAPPED write addr=0xf3410158"),
+                (",cp-aif-window=off", "readl 0xf3411008", "UNMAPPED read addr=0xf3411008")):
+            q = self.q(opt)
+            try:
+                q.cmd(cmd)                  # the fail-closed rule may end the process
+            except RuntimeError:
+                pass
+            finally:
+                q.close()
+            self.assertIn(line, self.err.read_text())
+
     def test_off_is_unmapped(self):
         q = self.q(",cp-isp=off")
         try:
