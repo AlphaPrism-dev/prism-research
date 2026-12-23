@@ -24,7 +24,9 @@ from tests.test_a6700_cpjpeg_qtest import Qtest
 U0 = 0xF5540000
 PORT = {"R0": 0x200, "R1": 0x280, "W0": 0x380}
 SRC0, SRC1, OUT = 0x02000000, 0x02100000, 0x02200000
+R4 = 0xF42A1400
 R5 = 0xF42A1480
+WINDOW = 0xF42AE230
 MTG_VPH_PNL = 0xF54109A0
 
 
@@ -138,9 +140,84 @@ class CpDisplayQtest(unittest.TestCase):
         q.w32(MTG_VPH_PNL, 0x800DBF23)
 
     def arm(self, q, addr, lb, lines, gap=0):
-        for off, val in regs(0, addr, lb, lines, gap):
-            q.w32(R5 + off, val)
-        q.w32(R5, 1)
+        self.arm_vph(q, R5, addr, lb, lines, gap)
+
+    def arm_vph(self, q, port, addr, lb, lines, gap=0):
+        # a VPH port splits the address: +0x18 = bits 33:24, +0x20 = bits 23:0
+        for off, val in ((0x18, addr >> 24), (0x20, addr & 0xFFFFFF), (0x24, lb), (0x28, gap), (0x2C, lines - 1)):
+            q.w32(port + off, val)
+        q.w32(port, 1)
+
+    def shown(self):
+        meta = json.loads(self.frames()[-1].read_text())
+        raw = (self.scan / meta["raw_file"]).read_bytes()
+        w = meta["width"]
+        return meta, lambda x, y: int.from_bytes(raw[2 * (y * w + x):2 * (y * w + x) + 2], "little")
+
+    def video_setup(self, q):
+        # 4 x 2 luminance plane above 16 MB (needs both address registers), 8 x 4 window
+        q.write(SRC1, bytes([0, 255, 0x88, 0x44, 255, 0, 0x22, 0xCC]))
+        q.w32(WINDOW, 4 << 16 | 8)
+        self.start_sync(q)
+
+    def test_video_scaled_under_the_osd(self):
+        q = self.q()
+        try:
+            self.video_setup(q)
+            self.arm_vph(q, R4, SRC1, 4, 2)
+            self.assertEqual(q.r32(R4) & 1, 1)
+            q.assertok(q.cmd("clock_step 40000000"))
+            self.assertEqual(q.r32(R4) & 1, 0)                          # consumed at the panel frame
+            meta, px = self.shown()
+            self.assertEqual((meta["width"], meta["height"]), (8, 4))
+            self.assertEqual([px(0, 0), px(7, 0), px(0, 3), px(7, 3)],
+                             [0x000F, 0x444F, 0xFFFF, 0xCCCF])          # the four corners
+            self.assertEqual([px(2, 0), px(3, 1), px(4, 0)], [0xFFFF, 0xFFFF, 0x888F])
+            # OSD 2 x 1 over the window: opaque red left, transparent right
+            q.write(SRC0, le16(0xF00F, 0x0F00))
+            self.arm(q, SRC0, 4, 1)
+            q.assertok(q.cmd("clock_step 40000000"))
+            meta, px = self.shown()
+            self.assertEqual([px(0, 0), px(3, 3), px(4, 0), px(7, 3)], [0xF00F, 0xF00F, 0x888F, 0xCCCF])
+        finally:
+            q.close()
+
+    def test_video_without_go_leaves_the_picture(self):
+        q = self.q()
+        try:
+            self.video_setup(q)
+            self.arm_vph(q, R4, SRC1, 4, 2)
+            q.assertok(q.cmd("clock_step 40000000"))
+            count = len(self.frames())
+            q.write(SRC1, b"\x10" * 8)                                  # changed memory, no new GO
+            q.w32(R4 + 0x20, SRC0 & 0xFFFFFF)
+            q.assertok(q.cmd("clock_step 40000000"))
+            self.assertEqual(len(self.frames()), count)
+        finally:
+            q.close()
+
+    def test_video_unmapped_address_is_refused(self):
+        q = self.q()
+        try:
+            self.video_setup(q)
+            self.arm_vph(q, R4, 0xE0000000, 4, 2)
+            q.assertok(q.cmd("clock_step 40000000"))
+            self.assertEqual(q.r32(R4) & 1, 1)
+            self.assertTrue(self.shown()[0]["no_buffer"])
+        finally:
+            q.close()
+        self.assertIn("R4 keeps GO", self.err.read_text(errors="replace"))
+
+    def test_video_off_leaves_go_set(self):
+        q = self.q(",cp-panel-video=off")
+        try:
+            self.video_setup(q)
+            self.arm_vph(q, R4, SRC1, 4, 2)
+            q.assertok(q.cmd("clock_step 40000000"))
+            self.assertEqual(q.r32(R4) & 1, 1)
+            self.assertTrue(self.shown()[0]["no_buffer"])
+        finally:
+            q.close()
 
     def test_panel_latch_flip_and_black(self):
         q = self.q()
