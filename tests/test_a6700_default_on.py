@@ -102,7 +102,9 @@ CP_HW_ON_FILE_SCOPE = {
     "cp-pcie-b-alias": "static bool cp_pcie_b_alias = true;",     # plan Q.2: CPU-only view with the 0xB_ RAM alias
     "cp-tlb-retention": "static bool cp_tlb_retention = true;",   # plan V: retained stage-1 translations, AArch64 walks only
     "cp-camcore": "static bool cp_camcore = true;",                 # plan AG: CamCore register space, 64 pages + L2 +0x810
-    "cp-stp": "static bool cp_stp = true;",                         # plan AJ: STP block, seven 0x2000 windows at 0xF4030000 + n*0x100000
+    "cp-slvsec": "static bool cp_slvsec = true;",                   # SLVS-EC M-PHY 0xF1248000 + link 0xF3490000 (C28)
+    "cp-imager-p2s": "static bool cp_imager_p2s = true;",           # sensor control channel P2S in cp-hs (INTID 36)
+    "cp-stp": "static bool cp_stp = true;",                        # plan AJ: STP block, seven 0x2000 windows at 0xF4030000 + n*0x100000
     "cp-hdmitx": "static bool cp_hdmitx = true;",                   # plan AL (E6700047): HDMI TX window 0xF1280000..0xF129FFFF, replaces 0xF128C000 of cp-reg-store
     "adam": "static bool cp_adam_model = true;",                     # plan AI: real Adam cores, needs cp-ospi-model and -icount
 }
