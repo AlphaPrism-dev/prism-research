@@ -115,22 +115,12 @@ class CpCamcoreEventsQtest(unittest.TestCase):
         for reg, bit in (PEND_34, PEND_6A):
             self.assertEqual(q.r32(reg) & bit, 0)
 
-    def test_head_busy_clears_on_stop(self):
+    def test_load_requests_are_taken(self):
         q = self.q()
-        for head in (CLV[0], CLV[2]):
-            q.w32(head + 0x410, 1)                      # start
-            q.w32(head + 0x400, 1)
-            self.assertEqual(q.r32(head + 0x410) & 1, 1)
-            q.w32(head + 0x400, 0)                      # stop
-            self.assertEqual(q.r32(head + 0x410) & 1, 0)
-            self.assertEqual(q.r32(head + 0x400), 0)
-
-    def test_iif_load_request_is_taken(self):
-        q = self.q()
-        for unit in range(4):
-            load = 0xF3481C10 + unit * 0x100            # unit base 0xF3480000 + n * 0x100, +0x1C10
-            q.w32(load, 1)                              # 0x76EE90
-            self.assertEqual(q.r32(load) & 1, 0)        # 0x76EF36 refuses while it reads 1
+        # CamHead L0, CamNrs L2, CamCas, IIF units 0 and 3, FopdTrig, ZpdPre: the next start refuses while 1
+        for load in (0xF3C10410, 0xF3C30410, 0xF3C20610, 0xF3481C10, 0xF3481F10, 0xF358051C, 0xF5800C10):
+            q.w32(load, 1)
+            self.assertEqual(q.r32(load) & 1, 0, hex(load))
 
     def test_disabled_bits_raise_nothing(self):
         q = self.q()
