@@ -189,6 +189,8 @@ def main(argv: list[str] | None = None):
         if not name.endswith(".mod") or "/" in name or len(name) > 47:
             raise ValueError("mod file name must be NAME.mod, at most 47 characters")
         core = a.core.read_bytes() if a.core else None
+        # Validate primary mod capability against core.bin before target/dep resolution.
+        validate_reload_capabilities([(a.mod.name, smod_meta)], core)
         eff_target = _infer_target_or_default(a.target)
         _all_paths, auto_deps = resolve_required_mod_paths([a.mod], target_id=eff_target, deps_first=True)
         dep_payloads: list[tuple[str, Path, bytes, object]] = []

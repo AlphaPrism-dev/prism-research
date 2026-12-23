@@ -3,13 +3,13 @@
 - **Date:** 2026-12-21
 - **Status:** `verified` (Unicorn, host unit tests, `sony-a7c` QEMU file/service + strict DWC3 PC Remote PTP, `sony-a6400` QEMU file/service; **not yet run on physical hardware**)
 - **Targets:** 6 `TGT1` entries in one `SMOD v2` file (`flags=0x140`, `TGT1 | BUS1`, `AUTO_ON=0`, no `SMNU`):
-  - `0`: `ILCE-7C` FW 2.03 `(0x64588400, 0x000CA5C4)` — `MrpwDeviceManager` hooks (`E2600001`)
+  - `0`: `ILCE-7C` FW 2.03 `(0x64588400, 0x000CA5C4)` — `MrpwDeviceManager` hooks (`E2600009`)
   - `1`: `ILCE-6400` FW 2.00 `8.2.6.0` `(0x644F1000, 0x000D0798, aux=0xFA005A12)` — `CtrlCode2InputKey` hooks
   - `2`: `ILCE-6400` FW 2.00 `8.2.5.7` `(0x644D3380, 0x000CEE64)` — `CtrlCode2InputKey` hooks
   - `3`: `ILCE-7M3` FW 4.04 `(0x64696C80, 0x000BCC34)` — tools-only (`verified: false`)
   - `4`: `ILCE-6400A` `(0x644F5B80, 0x000D079C)` — tools-only (`verified: false`)
   - `5`: `ILCE-7RM4A` `(0x645B1A00, 0x000C8B1C)` — tools-only (`verified: false`)
-- **Related:** `E0818` (`libInfraRemote.so` lazy load on `ILCE-6400`), `E0825` (`CtrlCode2InputKey`), `E0828`/`E0902` (`psm_dig_level_m`), `E2600001` (`MrpwDeviceManager`)
+- **Related:** `E0818` (`libInfraRemote.so` lazy load on `ILCE-6400`), `E0825` (`CtrlCode2InputKey`), `E0828`/`E0902` (`psm_dig_level_m`), `E2600009` (`MrpwDeviceManager`)
 
 ## Claim
 
