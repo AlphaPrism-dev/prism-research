@@ -40,17 +40,40 @@ DARWIN_OFF_REASON = ("Darwin frames do not reach the CP continuously yet (sio-st
 
 #: Darwin pin per key (plan AT section 1, all [I]: bit position and polarity, no record names the pins) and the
 #: pin level while pressed (the frame byte holds NOT pin, so pressed = low).
-DARWIN_KEYS = {"power": ("P2A", 0), "play": ("P2B", 0), "menu": ("P30", 0),
-               "shutter-half": ("P32", 0), "af-on": ("P32", 0)}
+#: "power" (P2A) is not offered: P2A low is the idle ON level, so its release (high) turns the power switch OFF and
+#: starts the power-off path (plan AT section 1; bv-controls.md section 6).
+DARWIN_KEYS = {"play": ("P2B", 0), "menu": ("P30", 0), "shutter-half": ("P32", 0), "af-on": ("P32", 0)}
+
+#: CP controls (bv-controls.md), driven through the CP machine's setters ``cp-gpio-pin`` (port.pin=level) and
+#: ``cp-adc-port`` (unit.port=code). Momentary keys: key -> (pin, pressed level); idle is the other level.
+#: Pins are [I] names (the map B GPIO records give polarity [O]: pressed = line reads 0).
+CP_GPIO_KEYS = {"cp-af-on": ("17.6", 0), "cp-s1": ("17.13", 0), "shutter-full": ("17.14", 0),
+                "movie": ("17.9", 0), "c2": ("17.10", 0), "fn": ("17.12", 0), "c3": ("17.18", 0),
+                "eye": ("17.23", 0)}
+_IDLE_ADC = {"1.4": 0x3FF, "1.5": 0x3FF}
+_DIAL = {  # position -> (port, band midpoint); the other port of unit 1 reads 0x3FF
+    "p": ("1.4", 0x2D), "auto": ("1.4", 0xB6), "mr3": ("1.4", 0x164), "mr2": ("1.4", 0x208),
+    "mr1": ("1.5", 0x2D), "m": ("1.5", 0xB6), "s": ("1.5", 0x164), "a": ("1.5", 0x208)}
+_LEVER = {"sq": 0x080, "photo": 0x200, "movie": 0x380}
+#: hinge pins (P7.18, P7.19, P7.20, P11.20) per state; stowed is the idle state (0x71BC = 5)
+_HINGE = {"stowed": (1, 0, 1, 0), "out": (1, 0, 1, 1), "selfie": (0, 0, 1, 1), "turned": (0, 1, 0, 1)}
+_HINGE_PINS = ("7.18", "7.19", "7.20", "11.20")
+#: State controls (set by "press" only): name -> (cp property, "/"-separated settings)
+CP_STATES = {
+    **{f"mode-dial-{p}": ("cp-adc-port", "/".join(f"{k}={v:#x}" for k, v in
+                                                  {**_IDLE_ADC, port: mid}.items()))
+       for p, (port, mid) in _DIAL.items()},
+    **{f"lever-{n}": ("cp-adc-port", f"0.11={v:#x}") for n, v in _LEVER.items()},
+    **{f"hinge-{n}": ("cp-gpio-pin", "/".join(f"{p}={lv}" for p, lv in zip(_HINGE_PINS, lvs)))
+       for n, lvs in _HINGE.items()},
+}
 #: AP keys: the names the AP's own hello offers over ADC 0.0 / GPIO 17.18 (E6700008).
 AP_KEYS = ("enter", "up", "left", "down", "right", "custom")
 
 _UNPROVEN = "no proven input path [U]: "
 UNPROVEN = {
-    "shutter-full": _UNPROVEN + "S2 has no front bit",
-    "movie": _UNPROVEN + "producer unknown", "fn": _UNPROVEN + "producer unknown",
+    "power": _UNPROVEN + "Darwin P2A low is the ON level; a release would switch the camera off",
     "c1": _UNPROVEN + "body position of GPIO 17.18 not decoded (use custom)",
-    "c2": _UNPROVEN + "producer unknown", "c3": _UNPROVEN + "producer unknown",
     "trash": _UNPROVEN + "producer unknown",
     "wheel-cw": _UNPROVEN + "encoder chip and pins unknown", "wheel-ccw": _UNPROVEN + "encoder chip and pins unknown",
     "dial-front-cw": _UNPROVEN + "encoder chip and pins unknown",
@@ -60,8 +83,6 @@ UNPROVEN = {
     "power-on": _UNPROVEN + "power switch position; power-off path not offered",
     "power-off": _UNPROVEN + "power-off path not offered",
     "touch": _UNPROVEN + "controller bus and report layout unknown",
-    **{f"mode-dial-{n}": _UNPROVEN + "CP ADC ports and bands unknown"
-       for n in ("auto", "p", "a", "s", "m", "mr1", "mr2", "mr3", "movie", "sq")},
 }
 
 
@@ -91,11 +112,30 @@ def route(key: str, ap_names=AP_KEYS, darwin_on: bool | None = None) -> tuple[st
     darwin_on = DARWIN_KEYS_ENABLED if darwin_on is None else darwin_on
     if key in DARWIN_KEYS:
         return "darwin", None if darwin_on else DARWIN_OFF_REASON
+    if key in CP_GPIO_KEYS or key in CP_STATES:
+        return "cp", None
     if key in ap_names:
         return "ap", None
     if key in UNPROVEN:
         return "none", UNPROVEN[key]
     return "none", f"unknown key '{key}'"
+
+
+def cp_events(key: str, action: str, hold: int | None, ap_ns: int, seq0: int) -> list[dict]:
+    """The CP setter events of one request (same timing as darwin_events). A state control (dial, lever, hinge)
+    is set by "press" and has no release; ValueError carries the refusal text."""
+    ms = ap_ns // 1_000_000
+    if key in CP_STATES:
+        if action != "press":
+            raise ValueError(f"{key} is a state: send 'press' to select it (it has no release)")
+        prop, val = CP_STATES[key]
+        return [{"seq": seq0, "key": key, "action": "press", "guest_ms": ms, "prop": prop, "value": val}]
+    pin, pressed = CP_GPIO_KEYS[key]
+    plan = [("press", ms)] if action in ("press", "tap") else [("release", ms)]
+    if action == "tap":
+        plan.append(("release", ms + hold))
+    return [{"seq": seq0 + i, "key": key, "action": a, "guest_ms": t, "prop": "cp-gpio-pin",
+             "value": f"{pin}={pressed if a == 'press' else 1 - pressed}"} for i, (a, t) in enumerate(plan)]
 
 
 def darwin_events(key: str, action: str, hold: int | None, ap_ns: int, seq0: int) -> list[dict]:
@@ -114,7 +154,8 @@ def schedule_text(ev: dict) -> str:
     return f"{ev['guest_ms']} {ev['key']} {ev['action']}"
 
 
-def build_hello(ap_hello: dict | None, guest_ns: int, icount: int, epoch: int, darwin_on: bool | None = None) -> dict:
+def build_hello(ap_hello: dict | None, guest_ns: int, icount: int, epoch: int, darwin_on: bool | None = None,
+                cp_on: bool = True) -> dict:
     """The hello the panel reads: the AP's own entries (copied, or unavailable while the AP socket is down),
     the Darwin keys (available only with DARWIN_KEYS_ENABLED) and every other control as unavailable."""
     darwin_on = DARWIN_KEYS_ENABLED if darwin_on is None else darwin_on
@@ -127,6 +168,12 @@ def build_hello(ap_hello: dict | None, guest_ns: int, icount: int, epoch: int, d
         entry = {"name": name, "input": f"darwin {pin}", "available": darwin_on}
         if not darwin_on:
             entry["needs"] = DARWIN_OFF_REASON
+        keys.append(entry)
+    for name in [*CP_GPIO_KEYS, *CP_STATES]:
+        prop, val = CP_STATES[name] if name in CP_STATES else ("cp-gpio-pin", CP_GPIO_KEYS[name][0])
+        entry = {"name": name, "input": f"cp {prop} {val}", "available": cp_on}
+        if not cp_on:
+            entry["needs"] = "the CP machine client is not connected"
         keys.append(entry)
     keys += [{"name": n, "input": "none", "available": False, "needs": why} for n, why in UNPROVEN.items()]
     return {"ap_keys_live": "hello", "version": 1, "lead_ms": LEAD_MS, "hold_ms": list(HOLD_MS),
@@ -156,6 +203,8 @@ class KeyServer:
         self.epoch = 0
         self.ns = 0
         self.icount = None
+        self.cp_seen = False      # the launcher passed a CP client at a boundary
+        self.cp = None
 
     def close(self) -> None:
         for s in (self.panel, self.ap, self.listener):
@@ -227,16 +276,17 @@ class KeyServer:
     # ---- the boundary
     def hello(self) -> dict:
         self.hello_has_ap = self.ap_hello is not None
-        return build_hello(self.ap_hello, self.ns, self.icount or 0, self.epoch)
+        return build_hello(self.ap_hello, self.ns, self.icount or 0, self.epoch, cp_on=self.cp_seen)
 
     def _icount(self, ap) -> int:
         if self.icount is None:
             self.icount = ap.icount()
         return self.icount
 
-    def boundary(self, epoch: int, ap_ns: int, ap, dw) -> None:
-        """All machines are paused. ap and dw are the drive clients (icount, qom-set)."""
+    def boundary(self, epoch: int, ap_ns: int, ap, dw, cp=None) -> None:
+        """All machines are paused. ap, dw and cp are the drive clients (icount, qom-set); the CP controls need cp."""
         self.epoch, self.ns, self.icount = epoch, ap_ns, None
+        self.cp, self.cp_seen = cp, cp is not None
         self._ap_connect()
         self._from_ap()
         if self.panel is None:
@@ -283,7 +333,15 @@ class KeyServer:
             return
         if len(self.pending) + (2 if action == "tap" else 1) > MAX_PENDING:
             return self._refuse(line, f"{MAX_PENDING} events are already pending")
-        events = darwin_events(key, action, hold, self.ns, self.seq)
+        if where == "cp":
+            if self.cp is None:
+                return self._refuse(line, "the CP machine client is not connected")
+            try:
+                events = cp_events(key, action, hold, self.ns, self.seq)
+            except ValueError as exc:
+                return self._refuse(line, str(exc))
+        else:
+            events = darwin_events(key, action, hold, self.ns, self.seq)
         self.seq += len(events)
         for ev in events:
             ev["request_epoch"] = self.epoch
@@ -298,9 +356,16 @@ class KeyServer:
             self._apply(ev, ap, dw)
 
     def _apply(self, ev: dict, ap, dw) -> None:
-        dw.command("qom-set", {"path": "/machine", "property": "board-pin", "value": f"{ev['pin']}={ev['level']}"})
+        if "prop" in ev:      # a CP control: one setter call (hold ADC states at least 120 ms: key debounce)
+            if self.cp is None:
+                return self._refuse(schedule_text(ev), "the CP machine client is not connected")
+            self.cp.command("qom-set", {"path": "/machine", "property": ev["prop"], "value": ev["value"]})
+            effect = f"cp {ev['prop']} {ev['value']}"
+        else:
+            dw.command("qom-set", {"path": "/machine", "property": "board-pin", "value": f"{ev['pin']}={ev['level']}"})
+            effect = f"darwin pin {ev['pin']} = {ev['level']}"
         self._send({"ap_keys_live": "fired", "seq": ev["seq"], "key": ev["key"], "action": ev["action"],
                     "guest_ms": ev["guest_ms"], "schedule": schedule_text(ev), "guest_ns": self.ns,
                     "icount": self._icount(ap), "late_ns": self.ns - ev["guest_ms"] * 1_000_000,
-                    "effect": f"darwin pin {ev['pin']} = {ev['level']}", "epoch": self.epoch,
+                    "effect": effect, "epoch": self.epoch,
                     "request_epoch": ev.get("request_epoch", self.epoch)})

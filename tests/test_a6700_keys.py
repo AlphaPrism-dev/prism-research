@@ -44,7 +44,9 @@ class ProtocolTests(unittest.TestCase):
         self.assertEqual(where, "darwin")
         self.assertIn("Darwin frames", why)
         self.assertFalse(k.DARWIN_KEYS_ENABLED)
-        self.assertIn("no proven input path", k.route("shutter-full")[1])
+        self.assertEqual(k.route("shutter-full"), ("cp", None))
+        self.assertIn("switch the camera off", k.route("power")[1])
+        self.assertNotIn("power", k.DARWIN_KEYS)
         self.assertIn("unknown key", k.route("nonsense")[1])
 
     def test_hello_lists_every_non_ap_key_unavailable_with_a_reason(self):
@@ -53,7 +55,7 @@ class ProtocolTests(unittest.TestCase):
         by = {e["name"]: e for e in hello["keys"]}
         self.assertTrue(by["enter"]["available"])
         self.assertFalse(by["up"]["available"])          # the AP's hello did not list it
-        for name in ("play", "menu", "shutter-half", "af-on", "power", "movie", "touch", "mode-dial-p"):
+        for name in ("play", "menu", "shutter-half", "af-on", "power", "touch"):
             self.assertFalse(by[name]["available"], name)
             self.assertTrue(by[name]["needs"], name)
         self.assertEqual((hello["guest_ns"], hello["icount"], hello["epoch"], hello["lead_ms"]), (5, 6, 7, 10))
@@ -67,6 +69,40 @@ class ProtocolTests(unittest.TestCase):
         self.assertEqual([(e["seq"], e["action"], e["guest_ms"], e["level"]) for e in tap],
                          [(200, "press", 12, 0), (201, "release", 62, 1)])
         self.assertEqual(k.schedule_text(tap[1]), "62 menu release")
+
+
+class CpControlTests(unittest.TestCase):
+    def test_cp_events_and_states(self):
+        tap = k.cp_events("movie", "tap", 50, 12_345_678, 7)
+        self.assertEqual([(e["action"], e["guest_ms"], e["prop"], e["value"]) for e in tap],
+                         [("press", 12, "cp-gpio-pin", "17.9=0"), ("release", 62, "cp-gpio-pin", "17.9=1")])
+        self.assertEqual(k.cp_events("lever-photo", "press", None, 0, 1)[0]["value"], "0.11=0x200")
+        self.assertEqual(k.CP_STATES["mode-dial-s"], ("cp-adc-port", "1.4=0x3ff/1.5=0x164"))
+        self.assertEqual(k.CP_STATES["mode-dial-p"][1], "1.4=0x2d/1.5=0x3ff")
+        self.assertEqual(k.CP_STATES["hinge-stowed"], ("cp-gpio-pin", "7.18=1/7.19=0/7.20=1/11.20=0"))
+        self.assertEqual(k.CP_STATES["hinge-turned"][1], "7.18=0/7.19=1/7.20=0/11.20=1")
+        with self.assertRaises(ValueError):
+            k.cp_events("mode-dial-a", "release", None, 0, 1)
+
+    def test_boundary_drives_the_cp_setter(self):
+        with tempfile.TemporaryDirectory(dir="/tmp") as d:
+            srv = k.KeyServer(Path(d))
+            ap, dw, cp = FakeClient(), FakeClient(), FakeClient()
+            pn = Panel(srv.path)
+            try:
+                srv.boundary(1, 0, ap, dw, cp)
+                pn.read()
+                pn.send("fn tap 20")
+                srv.boundary(2, 10_500_000, ap, dw, cp)
+                got = [pn.read() for _ in range(3)]
+                self.assertEqual(got[2]["effect"], "cp cp-gpio-pin 17.12=0")
+                self.assertEqual(cp.commands[-1][1]["value"], "17.12=0")
+                self.assertEqual(dw.commands, [])
+                srv.boundary(3, 31_000_000, ap, dw, cp)
+                self.assertEqual(cp.commands[-1][1]["value"], "17.12=1")
+            finally:
+                pn.s.close()
+                srv.close()
 
 
 class LauncherWiringTests(unittest.TestCase):
@@ -126,7 +162,8 @@ class BoundaryTests(unittest.TestCase):
     def test_unavailable_and_unknown_keys_are_refused_with_their_reason(self):
         self.boundary(1, 0)
         self.panel.read()
-        for line, text in (("shutter-full press", "no proven input path"), ("zzz press", "unknown key"),
+        for line, text in (("shutter-full press", "CP machine client"),
+                           ("power press", "switch the camera off"), ("zzz press", "unknown key"),
                            ("enter tap 5", "hold"), ("enter press", "not connected")):
             self.panel.send(line)
             self.boundary(2, 0)
