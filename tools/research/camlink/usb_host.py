@@ -235,6 +235,18 @@ def unmount_sony_disks_macos(*, retries: int = 1, timeout_s: float = 15.0) -> li
                 break
             if attempt < retries:
                 time.sleep(0.4)
+        if last_rc != 0:
+            try:
+                uf = subprocess.run(
+                    ["diskutil", "unmountDisk", "force", disk],
+                    capture_output=True, text=True, check=False, timeout=timeout_s,
+                )
+                last_rc = uf.returncode
+                last_msg = f"force: {(uf.stdout or uf.stderr).strip()}"
+                if last_rc == 0:
+                    unmounted.append(disk)
+            except subprocess.TimeoutExpired:
+                last_rc, last_msg = -1, f"force timed out after {timeout_s:.1f}s"
         print(f"unmountDisk {disk}: rc={last_rc} {last_msg}", file=sys.stderr)
     return unmounted
 
@@ -359,6 +371,28 @@ def wait_for_usb_mode(
             return pid
         time.sleep(poll_s)
     return None
+
+
+def is_usb_permission_error(exc: BaseException) -> bool:
+    """True when a libusb/pyusb exception indicates insufficient privileges (Errno 13)."""
+    if getattr(exc, "errno", None) == 13:
+        return True
+    low = str(exc).lower()
+    return (
+        "errno 13" in low
+        or "access denied" in low
+        or "insufficient permissions" in low
+        or "operation not permitted" in low
+    )
+
+
+def usb_permission_hint() -> str:
+    """Actionable privilege hint for the active host OS."""
+    if sys.platform == "darwin":
+        return "macOS denied USB access (Errno 13); re-run with sudo (e.g. `sudo venv/bin/python -m tools.research.prism_link ...`)."
+    if sys.platform == "linux":
+        return "Linux denied USB access (Errno 13); add a udev rule for VID 054C or re-run with sudo."
+    return "USB access denied (Errno 13); bind WinUSB via Mod Manager or run elevated."
 
 
 def is_senser_enospc(exc_or_status: object) -> bool:
