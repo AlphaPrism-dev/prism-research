@@ -50,6 +50,7 @@ AP_HW_ON = {
     "ddr-phy",                          # 2026-12-14: DDRC latches, DDR PHY 0xF105E000 and eFuse 0xF13B8000
     "ap-dram-lo-alias",                 # plan L: AP cores see DRAM at its 32-bit bus address (CPU view only)
     "ddrc-cmd",                         # plan R.2: command-driven AP DDRC (WRMODE, INTSTAT, LPSTATE); no prerequisite
+    "sd-slot",                          # E9453: removable SD controller always present, slot empty without a card image
 }
 # CP property name -> state field
 CP_HW_ON = {
@@ -115,7 +116,7 @@ AP_OPT_IN = {
     "cp-adf-probe-0329-zero": "probe", "cp-adf-probe-0327-zero": "probe", "cp-adf-svc033f": "stand-in",
     "cp-adf-vdf020b": "stand-in",
     "ap-send-trace": "debug",
-    "dwc3-gadget": "alternative", "sd-slot": "input-bound", "sd-card-detect": "input-bound",
+    "dwc3-gadget": "alternative",
     "cp-link-snap": "harness-managed",
     "ap-rom-boot": "alternative",    # E6700004 boot mode: cores reset into ap-bootrom
     "emmc-rom-warm": "stand-in", "crypt-emmc-xts": "stand-in", "spacc-id": "stand-in",
@@ -156,6 +157,7 @@ AP_FRONTIER_ON = {
     "sio-boundary-apply": "sio_boundary_apply",     # plan U.1: stamped AP<->Darwin SIO link, drops without darwin-link or timebase-quantum-ns
     "sio-xfer-time": "sio_xfer_time",               # plan Y.1: AP SIO BUSY for the frame time, drops without darwin-link or sio-boundary-apply
     "ap-ccg-hpi": "ap_ccg_hpi",                     # plan AE: CCG HPI target at i2c0 0x08, drops without i2c-designware
+    "sd-card-detect": "sd_card_detect",             # E9453: SCU media word follows the slot, drops without sd-slot
 }
 CP_FRONTIER_ON = {"cp-sio-window": "cp_sio_window", "cp-sio-xfer": "cp_sio_xfer",
                   "cp-sio-peer-bonobo": "cp_sio_peer_bonobo"}
@@ -172,7 +174,7 @@ CP_OPT_IN = {
 }
 # properties registered with the add_bool helper of a macro or through a non-bool type are out of scope
 AP_MODEL_DEFAULT_OFF_MUST_STAY = {"cp-front-key", "ap-send-trace",
-                                  "cp-link-snap", "dwc3-gadget", "sd-slot"}
+                                  "cp-link-snap", "dwc3-gadget"}
 
 
 def _registered_bools(src: str) -> set:
