@@ -125,6 +125,13 @@ class CpCamcoreEventsQtest(unittest.TestCase):
             self.assertEqual(q.r32(head + 0x410) & 1, 0)
             self.assertEqual(q.r32(head + 0x400), 0)
 
+    def test_iif_load_request_is_taken(self):
+        q = self.q()
+        for unit in range(4):
+            load = 0xF3481C10 + unit * 0x100            # unit base 0xF3480000 + n * 0x100, +0x1C10
+            q.w32(load, 1)                              # 0x76EE90
+            self.assertEqual(q.r32(load) & 1, 0)        # 0x76EF36 refuses while it reads 1
+
     def test_disabled_bits_raise_nothing(self):
         q = self.q()
         self.wake_sensor(q)
