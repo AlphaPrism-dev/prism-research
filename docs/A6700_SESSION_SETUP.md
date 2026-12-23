@@ -2563,6 +2563,15 @@ follow in E6700027 (plans N and O: the GPIO seed fix and bootmode `0x131`), E670
 receipts `s-det1`..`s-det3`, `r-rep1`..`r-rep3`) and E6700029 (the next stop: the CP MINI Loader's `2ND!` abort, run
 `t-cpexc`). The kernel log readout of plan M is E6700026.
 
+Memory card image: `a6700 power-on` has no card input yet (its AP argv attaches only the eMMC), so the slot stays empty
+there. `a6700_run` and `a6700_gate_run --sd-card IMAGE` take a raw image (`A6700_SD`), attach a qcow2 overlay of it as
+IF_SD index 1 (the original is never written) and the default-on `sd-slot`/`sd-card-detect` models follow it. The image is a
+sparse MBR + one FAT32 SDHC partition above 2 GiB (QEMU wants a power-of-two size [A]); build it with
+`python -m tools.research.a6700_sd_fixture` (4 GiB, two synthetic JPEGs) or `qemu_media.create_sdhc_fat32_image`. The
+firmware accepted that layout and created PRIVATE/DATABASE and M4ROOT itself (E9462); a blank image, a smaller size and the
+camera's own format step are [U]. The AP learns of a card through the CP's front-media notice (not the SD word alone;
+`artifacts/a6700-work/cg-media.md`).
+
 ## 4. Where the current state lives
 
 Tracked:
