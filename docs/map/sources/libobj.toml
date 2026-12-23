@@ -29,6 +29,7 @@ records = [
   "E2400004",
   "E2400002",
   "E2400003",
+  "E2400005",
 ]
 deep_reviewed = [
   "E0483",
@@ -49,6 +50,7 @@ deep_reviewed = [
   "E2400004",
   "E2400002",
   "E2400003",
+  "E2400005",
 ]
 
 [[entity]]
@@ -339,3 +341,10 @@ entities = ["libObj.so", "libobj.shard-map", "libobj.o9r"]
 status = "verified-offline"
 text = "Wave 5 live im.elf 55-DSO snapshot vtable/container/callback replay (269/269 .init_array + WidgetLayouter::sys_initialize warmup, 3,682 real .rel.dyn vtables, 16 fail-closed profiles) and parallel recursive-descent CFG + strict Tarjan SCC closure (E2400002) promote 50,909 libObj.so functions to SPEC_READY (38,519 LIVE_VTABLE_OBJ_REPLAY + 12,390 REC_DAG_CLOSED_OBJ; 1,002 POSIX-IO/U/V/S functions explicitly blocked fail-closed), lifting Exported C++ API from 56.44 % to 93.87 % (1,661/1,853 SPEC_READY) and .ARM.exidx Functions from 29.89 % to 92.89 % (53,939/60,213 SPEC_READY, 0 UNMAPPED)."
 evidence = ["E2400002"]
+
+[[claim]]
+id = "C2400002"
+entities = ["libObj.so", "libobj.shard-map", "libobj.o1b", "libobj.o1c", "libobj.o9r"]
+status = "verified-offline"
+text = "In the ILCE-6400 2.00 updater libObj.so, 28 exports (17 of O1C, 6 of O1B, 5 of O9R) set sprite rectangles, panel edges, scroll-bar and progress-bar layout, index and list geometry, button state and layer order as stated in E2400005. Unicorn 2.1.4 replay on widgets built by the original constructors, with no Sony function replaced, matched every return value and every changed byte of writable memory in 823 of 823 cases. The widgets were not attached to a screen; drawing, fonts, images and the listed error paths were not run."
+evidence = ["E2400005"]

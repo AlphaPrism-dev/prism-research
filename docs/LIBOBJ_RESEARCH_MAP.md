@@ -51,3 +51,10 @@ to one of ten domain shards (`O1A`–`O1C`, `O2A`–`O2F`, `O9R`).
 | `O2E` `ObjSpeaker`, `AudioProcessor` & `ObjMixer` | 2 | 14 | 14 | 2 | 12 | 0 |
 | `O2F` USB, PTP, Network & External Interfaces | 2 | 48 | 48 | 74 | 18 | 0 |
 | `O9R` Residue: unclassified tags, exports, imports & functions | 2 | 58,992 | 630 | 1,247 | 1,363 | 0 |
+
+## 4. Widget replay (`O1B`, `O1C`, `O9R`)
+
+`tools.research.libobj_widget_replay` starts the original widget system, builds widgets with their
+own constructors and replays 28 exports that set sprite rectangles, panel edges, bars, list
+geometry, button state and layer order. Each case compares every changed byte of writable memory
+with a written rule. [E2400005](evidence/2400005-libobj-widget-replay.md)
