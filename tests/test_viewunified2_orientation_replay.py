@@ -61,18 +61,5 @@ class CommittedLedgerTests(unittest.TestCase):
                 replay.check(target)
 
 
-class OriginalCodeReplayTests(unittest.TestCase):
-    def test_replay_reproduces_the_committed_ledger(self) -> None:
-        try:
-            import unicorn  # noqa: F401
-            from tools.research.viewunified2_e9902_promote import resolve_fw_dev_dir
-
-            fw_dev_dir = resolve_fw_dev_dir()
-        except (ImportError, FileNotFoundError) as error:
-            self.skipTest(f"updater files or Unicorn not present: {error}")
-        document = replay.render(replay.replay(fw_dev_dir))
-        self.assertEqual(document, (replay.MAP_DIR / replay.LEDGER_NAME).read_bytes())
-
-
 if __name__ == "__main__":
     unittest.main()

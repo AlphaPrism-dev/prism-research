@@ -1,0 +1,343 @@
+{
+  "schema": "viewunified2-orientation-af-requests/1",
+  "evidence": "E3700003",
+  "inputs": {
+    "viewUnified2.so": "1e2867b6bff2d4fd4d3b93bacf8c7da0b9a86f266b4ba1763230e33badb6e7f2",
+    "CautionConfig.so": "bfd1bd7bad0ab3478b894da5dbb51c15464b1bedc4201240ccb61cd743150ef7",
+    "libObj.so": "60ffd2b0f31f4bc139a7c13a4f62c25cdeb6a531ad5ef35df48471e6e36e88b1",
+    "libMWF.so": "a79dc0d558e6454e31e57ea3b026364be924d0e78c1b6101015125a249f7e274",
+    "libbackup.so": "ab3ad7b492a1654bfa3f1468106785f933539fffcbe709f808af8dc2c59bbc15",
+    "libosal_uipc.so": "b6ded35add9582413b401cf4db78ec2c9a201b632e78c2731d6bbb379249b3eb",
+    "libosal_utm.so": "dcdb2ac0cae38fe6a1960e3bc9d9aca9cfdf117068db06fecf76ffbaab1023e8",
+    "libosal_ulogio.so": "41d7e6c96537cb50619a733cf8732428c9ce2f0cbc7800d16792ae66d48a0f86",
+    "libpthread-2.11.2.so": "938387093567f5721bdeafa5bf68275d3a8705c8c6536745358e229af27fcab8",
+    "libc-2.11.2.so": "bceb5cfb7769b54bf9c9d178b8a5f4579531c0f60e673cbcae872a8c7a3508fb",
+    "libstdc++.so.6.0.14": "aee778e0f0d6a4dc6031d3e50940ff831a4222d9efa438fcdd28599e07e75918",
+    "libm-2.11.2.so": "242ead6d18e4daf0654e77dacab176a6bda111e2471295a90c41e1808e01dcf2",
+    "libgcc_s.so.1": "8bd5d5090857668a81b23077a662a7749279ff1c729fb205b9c886d2178a51a9",
+    "libdl-2.11.2.so": "ec86a3438cf7df1951be3023b3ddc90d5b6360fa48e60d20cc8b497a6345ef35",
+    "vmlinux.bin": "12eeec829407595e28265f7d0db3b88c56f63a9f0fdd725c9c53c66a49643707",
+    "osal_uipc.ko": "3743275bc964a2804b80cde4f589f60876b795fbeeccd3cbf2c18a0da2dc8567",
+    "osal_ulogio.ko": "9645f7bfc8148a5fcf52829dd3161fcbf95c58b246691e5d24ec5e302237c074",
+    "backup.ko": "63c69e991a8da77e301a7090c8ba6e4dcced43921e88415e3591cf0e96dbb2c6",
+    "CX62600_UC2.bin": "241c8521035bc9ff1edbe66cf3d42d81879a4bef8ff9e21cbfb84530a1446154"
+  },
+  "init_array": {
+    "libstdc++.so.6.0.14": {
+      "returned": 11,
+      "rolled_back": 0
+    },
+    "libObj.so": {
+      "returned": 253,
+      "rolled_back": 16
+    },
+    "CautionConfig.so": {
+      "returned": 4,
+      "rolled_back": 2
+    },
+    "viewUnified2.so": {
+      "returned": 1360,
+      "rolled_back": 69
+    }
+  },
+  "sony_functions_replaced": 0,
+  "control_without_backup_service": "svc:54 at libc-2.11.2.so+0x9b07c",
+  "cases_passed": 300,
+  "exports": [
+    {
+      "symbol": "_ZN27CmnWrpOrientationRegisterAF29setParamsForContrastAfZonePosEi",
+      "vaddr": "0x0035f568",
+      "size": 20,
+      "vtable_slot": "0x28",
+      "target": "0x0031063c",
+      "cases": 66,
+      "request_events": [
+        "0x16"
+      ],
+      "request_params": [
+        "0x153",
+        "0x316",
+        "0x4ae",
+        "0x5ce",
+        "0x5e0",
+        "0x5e9",
+        "0x5ef",
+        "0x601",
+        "0x60a"
+      ],
+      "partly_uninitialized_writes": [],
+      "backup_writes": []
+    },
+    {
+      "symbol": "_ZN27CmnWrpOrientationRegisterAF18setCoordForZonePosEi",
+      "vaddr": "0x0035f57c",
+      "size": 20,
+      "vtable_slot": "0x2c",
+      "target": "0x0030b3d4",
+      "cases": 34,
+      "request_events": [
+        "0x16"
+      ],
+      "request_params": [
+        "0x316",
+        "0x5e0",
+        "0x601"
+      ],
+      "partly_uninitialized_writes": [],
+      "backup_writes": []
+    },
+    {
+      "symbol": "_ZN27CmnWrpOrientationRegisterAF33setParamsForContrastAfFlexSpotPosEiiii",
+      "vaddr": "0x0035f590",
+      "size": 40,
+      "vtable_slot": "0x30",
+      "target": "0x00310020",
+      "cases": 66,
+      "request_events": [
+        "0x16"
+      ],
+      "request_params": [
+        "0x153",
+        "0x319",
+        "0x444",
+        "0x4ae",
+        "0x5ce",
+        "0x5d4",
+        "0x5e6",
+        "0x5e9",
+        "0x5ef",
+        "0x5f5",
+        "0x607",
+        "0x60a"
+      ],
+      "partly_uninitialized_writes": [],
+      "backup_writes": [
+        "0x010718ec",
+        "0x010718ed",
+        "0x010718ee",
+        "0x010718ef",
+        "0x010718f0",
+        "0x010718f1"
+      ]
+    },
+    {
+      "symbol": "_ZN27CmnWrpOrientationRegisterAF28setParamsForresetZoneAreaPosEv",
+      "vaddr": "0x0035f5e8",
+      "size": 16,
+      "vtable_slot": "0x3c",
+      "target": "0x003137a8",
+      "cases": 24,
+      "request_events": [
+        "0x16",
+        "0xbb"
+      ],
+      "request_params": [
+        "0x316",
+        "0x57a",
+        "0x59b",
+        "0x5bc",
+        "0x5e0",
+        "0x601"
+      ],
+      "partly_uninitialized_writes": [],
+      "backup_writes": []
+    },
+    {
+      "symbol": "_ZN27CmnWrpOrientationRegisterAF26setRecallRegisteredAfFrameEi",
+      "vaddr": "0x0035f656",
+      "size": 22,
+      "vtable_slot": "0x98",
+      "target": "0x0030b784",
+      "cases": 5,
+      "request_events": [
+        "0xbc"
+      ],
+      "request_params": [
+        "0x5cb"
+      ],
+      "partly_uninitialized_writes": [],
+      "backup_writes": []
+    },
+    {
+      "symbol": "_ZN27CmnWrpOrientationRegisterAF31setParamsForPhaseAfGPMALocalNumEh",
+      "vaddr": "0x0035f67e",
+      "size": 22,
+      "vtable_slot": "0x9c",
+      "target": "0x0030f7dc",
+      "cases": 66,
+      "request_events": [
+        "0x16"
+      ],
+      "request_params": [
+        "0x156",
+        "0x2f5",
+        "0x4e1",
+        "0x5d7",
+        "0x5dd",
+        "0x5ec",
+        "0x5f8",
+        "0x5fe",
+        "0x60d"
+      ],
+      "partly_uninitialized_writes": [
+        "0x01070004"
+      ],
+      "backup_writes": [
+        "0x01070004",
+        "0x01070d0e",
+        "0x010714a3",
+        "0x0107175a",
+        "0x0107175b",
+        "0x01071940",
+        "0x01071941"
+      ]
+    },
+    {
+      "symbol": "_ZN27CmnWrpOrientationRegisterAF25executeResetForHorizontalEv",
+      "vaddr": "0x0035f6a4",
+      "size": 16,
+      "vtable_slot": "0x64",
+      "target": "0x0030d004",
+      "cases": 6,
+      "request_events": [
+        "0xbb"
+      ],
+      "request_params": [
+        "0x568",
+        "0x56e",
+        "0x57a",
+        "0x580",
+        "0x583"
+      ],
+      "partly_uninitialized_writes": [],
+      "backup_writes": [
+        "0x010718f2",
+        "0x010718f3",
+        "0x0107196b"
+      ]
+    },
+    {
+      "symbol": "_ZN27CmnWrpOrientationRegisterAF25executeResetForVertical90Ev",
+      "vaddr": "0x0035f6b4",
+      "size": 16,
+      "vtable_slot": "0x68",
+      "target": "0x0030ce40",
+      "cases": 6,
+      "request_events": [
+        "0xbb"
+      ],
+      "request_params": [
+        "0x589",
+        "0x58f",
+        "0x59b",
+        "0x5a1",
+        "0x5a4"
+      ],
+      "partly_uninitialized_writes": [],
+      "backup_writes": [
+        "0x010718f6",
+        "0x010718f7",
+        "0x0107196d"
+      ]
+    },
+    {
+      "symbol": "_ZN27CmnWrpOrientationRegisterAF26executeResetForVertical270Ev",
+      "vaddr": "0x0035f6c4",
+      "size": 16,
+      "vtable_slot": "0x6c",
+      "target": "0x0030cc7c",
+      "cases": 6,
+      "request_events": [
+        "0xbb"
+      ],
+      "request_params": [
+        "0x5aa",
+        "0x5b0",
+        "0x5bc",
+        "0x5c2",
+        "0x5c5"
+      ],
+      "partly_uninitialized_writes": [],
+      "backup_writes": [
+        "0x010718f4",
+        "0x010718f5",
+        "0x0107196c"
+      ]
+    },
+    {
+      "symbol": "_ZN27CmnWrpOrientationRegisterAF30executeResetForPhaseHorizontalEv",
+      "vaddr": "0x0035f6d4",
+      "size": 16,
+      "vtable_slot": "0x7c",
+      "target": "0x0030b698",
+      "cases": 3,
+      "request_events": [
+        "0xbb"
+      ],
+      "request_params": [
+        "0x571",
+        "0x574",
+        "0x577",
+        "0x586"
+      ],
+      "partly_uninitialized_writes": [],
+      "backup_writes": [
+        "0x0107196e"
+      ]
+    },
+    {
+      "symbol": "_ZN27CmnWrpOrientationRegisterAF30executeResetForPhaseVertical90Ev",
+      "vaddr": "0x0035f6e4",
+      "size": 18,
+      "vtable_slot": "0x80",
+      "target": "0x0030b5ac",
+      "cases": 3,
+      "request_events": [
+        "0xbb"
+      ],
+      "request_params": [
+        "0x592",
+        "0x595",
+        "0x598",
+        "0x5a7"
+      ],
+      "partly_uninitialized_writes": [],
+      "backup_writes": [
+        "0x01071970"
+      ]
+    },
+    {
+      "symbol": "_ZN27CmnWrpOrientationRegisterAF31executeResetForPhaseVertical270Ev",
+      "vaddr": "0x0035f6f6",
+      "size": 18,
+      "vtable_slot": "0x84",
+      "target": "0x0030b4c0",
+      "cases": 3,
+      "request_events": [
+        "0xbb"
+      ],
+      "request_params": [
+        "0x5b3",
+        "0x5b6",
+        "0x5b9",
+        "0x5c8"
+      ],
+      "partly_uninitialized_writes": [],
+      "backup_writes": [
+        "0x0107196f"
+      ]
+    },
+    {
+      "symbol": "_ZN27CmnWrpOrientationRegisterAF22isAFAreaCyclesupportedEv",
+      "vaddr": "0x0035f92e",
+      "size": 16,
+      "vtable_slot": "0x54",
+      "target": "0x0030e990",
+      "cases": 12,
+      "request_events": [],
+      "request_params": [],
+      "partly_uninitialized_writes": [],
+      "backup_writes": []
+    }
+  ]
+}

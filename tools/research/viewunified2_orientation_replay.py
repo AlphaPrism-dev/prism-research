@@ -71,7 +71,7 @@ HOST_SERVICES = frozenset({
 ALLOCATORS = frozenset({"malloc", "calloc", "realloc", "_Znwj", "_Znaj"})
 
 HEAP, HEAP_SIZE = 0x40000000, 0x04000000
-STACK, STACK_SIZE = 0x60000000, 0x00100000
+STACK, STACK_SIZE = 0x52000000, 0x00100000
 TLS, STUB, SENTINEL = 0x61000000, 0x62000000, 0x63000000
 STACK_TOP = STACK + 0xF0000
 TLS_POINTER = TLS + 0x1000
@@ -205,7 +205,7 @@ class UpdaterMachine:
                 elf = ELFFile(handle)
                 loads = [s for s in elf.iter_segments() if s["p_type"] == "PT_LOAD"]
                 end = (max(s["p_vaddr"] + s["p_memsz"] for s in loads) + 0xFFF) & ~0xFFF
-                uc.mem_map(base, end)
+                self.map_ram(base, end)
                 self.ranges.append((base, base + end, name))
                 for s in loads:
                     if s["p_flags"] & 2:
@@ -228,7 +228,7 @@ class UpdaterMachine:
             images.append((name, base, symbols, relocs, span))
         for start, size in ((HEAP, HEAP_SIZE), (STACK, STACK_SIZE), (TLS, 0x10000),
                             (STUB, 0x10000), (SENTINEL, 0x1000), (0xFFFF0000, 0x1000)):
-            uc.mem_map(start, size)
+            self.map_ram(start, size)
         # ARM Linux kuser helpers: memory barrier, cmpxchg, get_tls.
         uc.mem_write(0xFFFF0FA0, struct.pack("<I", 0xE12FFF1E))
         uc.mem_write(0xFFFF0FC0, struct.pack("<4I", 0xE5923000, 0xE0530000, 0x05821000, 0xE12FFF1E))
@@ -248,6 +248,9 @@ class UpdaterMachine:
             base, (start, size) = spans[name]
             entries = struct.unpack(f"<{size // 4}I", uc.mem_read(base + start, size))
             self.ctors[name] = self._run_constructors(entries)
+
+    def map_ram(self, start: int, size: int) -> None:
+        self.uc.mem_map(start, size)
 
     def _run_constructors(self, entries: tuple[int, ...]) -> dict[str, int]:
         """Run .init_array in order. A constructor that cannot return leaves no trace."""
@@ -384,7 +387,7 @@ class UpdaterMachine:
         self.must(OBJ_BASE + EVENT_MANAGER_CTOR | 1, manager, OBJ_BASE + EVENT_NOTIFY | 1, config)
         self.uc.mem_write(self.exports["g_pEvtMgr"], struct.pack("<I", manager))
 
-    def store_model_info(self, info: int, params: dict[int, int]) -> None:
+    def store_model_info(self, info: int, params: dict[int, int], model: int = MODEL_ID) -> None:
         """Store a ParamList through libObj.so's own override setter."""
         plist = self.alloc(0x40)
         self.must(self.exports["_ZN9ParamListC1Ej"], plist, 0)
@@ -392,7 +395,7 @@ class UpdaterMachine:
             number = self.alloc(0x14)
             self.must(OBJ_BASE + PRM_NUMBER_CTOR | 1, number, value)
             self.must(self.exports["_ZN9ParamList3addEmP9ParamBase"], plist, param, number)
-        if self.must(OBJ_BASE + MODEL_INFO_OVERRIDE | 1, MODEL_ID, info, plist, 0) != 1:
+        if self.must(OBJ_BASE + MODEL_INFO_OVERRIDE | 1, model, info, plist, 0) != 1:
             raise ReplayError("model-info override setter refused the ParamList")
 
 
@@ -520,19 +523,19 @@ def check(map_dir: Path = MAP_DIR) -> int:
     return len(pinned)
 
 
-def apply(map_dir: Path = MAP_DIR) -> None:
+def apply(map_dir: Path = MAP_DIR, names: frozenset[str] = frozenset(CLASS + g.method for g in GETTERS),
+          evidence: str = EVIDENCE) -> None:
     """Credit the replayed exports in their one shard."""
     from tools.research.viewunified2_e9902_promote import sync_non_v9r_functions_from_exports
 
     path = map_dir / "shards" / SHARD_NAME
     before = path.read_bytes()
     shard = json.loads(before)
-    names = {CLASS + g.method for g in GETTERS}
     for export in shard["exports"]:
         if export["symbol"] in names:
             export["state"] = "SPEC_READY"
-            if EVIDENCE not in export["evidence"]:
-                export["evidence"].append(EVIDENCE)
+            if evidence not in export["evidence"]:
+                export["evidence"].append(evidence)
     sync_non_v9r_functions_from_exports(shard)
     indent = 2 if b'\n  "schema"' in before else 1
     path.write_bytes((json.dumps(shard, indent=indent, ensure_ascii=False) + "\n").encode("utf-8"))

@@ -122,6 +122,7 @@ other system call, unbound import or invalid access ends the case as a failure.
 
 ## Still open
 
-- Thirteen `CmnWrpOrientationRegisterAF` exports of V2D remain `DECOMPILED`: six setters, six
-  `executeReset...` requests and `isAFAreaCyclesupported`.
+- The other thirteen `CmnWrpOrientationRegisterAF` exports (six setters, six `executeReset...`
+  requests and `isAFAreaCyclesupported`) are covered by
+  [E3700003](3700003-viewunified2-orientation-af-setters-and-resets-replay.md).
 - The normal `ViewManager` branch, and the meaning of the returned values.

@@ -67,7 +67,10 @@ setting remains open. The `ACT_HLG` tag has four static logging consumers.
 
 Twenty-seven `CmnWrpOrientationRegisterAF` getters are replayed from updater files alone, through their
 singleton and vtable, with `tools.research.viewunified2_orientation_replay`.
-[E3700002](evidence/3700002-viewunified2-orientation-af-getters-replay.md)
+[E3700002](evidence/3700002-viewunified2-orientation-af-getters-replay.md). The other thirteen
+exports of the class (setters, resets and one predicate) are replayed against original `backup.ko`
+with `tools.research.viewunified2_orientation_requests`.
+[E3700003](evidence/3700003-viewunified2-orientation-af-setters-and-resets-replay.md)
 
 ## 3. Domain Shards (`V1A`–`V9R`)
 
