@@ -78,6 +78,15 @@ class CpCamcoreEventsQtest(unittest.TestCase):
         for reg, bit in (PEND_34, PEND_6A):
             self.assertEqual(q.r32(reg) & bit, 0)
 
+    def test_head_busy_clears_on_stop(self):
+        q = self.q()
+        q.w32(CLV[2] + 0x410, 1)                        # start
+        q.w32(CLV[2] + 0x400, 1)
+        self.assertEqual(q.r32(CLV[2] + 0x410) & 1, 1)
+        q.w32(CLV[2] + 0x400, 0)                        # stop
+        self.assertEqual(q.r32(CLV[2] + 0x410) & 1, 0)
+        self.assertEqual(q.r32(CLV[2] + 0x400), 0)
+
     def test_disabled_bits_raise_nothing(self):
         q = self.q()
         self.wake_sensor(q)
