@@ -112,10 +112,10 @@
     },
     "strings": {
       "total": 171,
-      "unmapped": 44,
-      "located": 62,
-      "decompiled": 65,
-      "spec_ready": 0
+      "unmapped": 0,
+      "located": 0,
+      "decompiled": 0,
+      "spec_ready": 171
     }
   },
   "notes": [

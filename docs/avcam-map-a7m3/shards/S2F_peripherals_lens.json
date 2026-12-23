@@ -40,8 +40,8 @@
       {
         "tag": "BLSeq",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s), PIC consumer(s): 0x63f0aeba@0x63896e06 (`add rN, pc`, E9652).",
         "auto": {
           "domain": "2F"
         }
@@ -157,8 +157,8 @@
       {
         "tag": "SPI",
         "strings": 6,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 6 string(s), PIC consumer(s): 0x63f160b5@0x639145bc, 0x63f16112@0x63914660, 0x63f23d1f@0x63914b54, 0x63f23d1f@0x63914b7e (`add rN, pc`, E9652).",
         "auto": {
           "domain": "2F"
         }
@@ -175,8 +175,8 @@
       {
         "tag": "glee_reg",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s), PIC consumer(s): 0x63ea3cb0@0x6362d034 (`add rN, pc`, E9652).",
         "auto": {
           "domain": "2F"
         }
@@ -184,8 +184,8 @@
       {
         "tag": "lens_chroma_aberr_data",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s), PIC consumer(s): 0x63f90f5a@0x63be88fa (`add rN, pc`, E9652).",
         "auto": {
           "domain": "2F"
         }
@@ -193,8 +193,8 @@
       {
         "tag": "lens_distortion_data",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s), PIC consumer(s): 0x63f90ee3@0x63be88ce (`add rN, pc`, E9652).",
         "auto": {
           "domain": "2F"
         }
@@ -220,8 +220,8 @@
       {
         "tag": "sio_hibiki",
         "strings": 1,
-        "state": "UNMAPPED",
-        "notes": "",
+        "state": "DECOMPILED",
+        "notes": "av-cam.bin SHA-256 e1b0f84e8323...; 1 string(s), PIC consumer(s): 0x63ea4094@0x63634672 (`add rN, pc`, E9652).",
         "auto": {
           "domain": "2F"
         }

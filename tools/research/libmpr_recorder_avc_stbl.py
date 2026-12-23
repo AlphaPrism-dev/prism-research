@@ -215,7 +215,7 @@ REJECT = 0x7DA80A
 WIDTHS = (480, 640, 800, 1280, 1440, 1920, 3840, 1620, 3240)
 
 
-def width_guard(m, width, media):
+def width_guard(m, width, media, height=1080):
     """Stop before mode-specific construction or the unrelated diagnostic sink."""
     fit = width not in (1620, 3240)
     recorder = m.reserve(0x2500)
@@ -224,7 +224,7 @@ def width_guard(m, width, media):
     m.put(recorder, media_fields)
     m.put(media_fields + 0xC, media)
     m.put(recorder + 0x60, 3)
-    m.uc.mem_write(recorder + 0x64, pack('<HH', width, 1080))
+    m.uc.mem_write(recorder + 0x64, pack('<HH', width, height))
     m.put(recorder + 0x104, 1)
     m.put(ob.STACK_INIT, 0, 0, 0, 0)
     cpu, arm = m.uc, m.arm
@@ -253,7 +253,7 @@ def width_guard(m, width, media):
     frame = cpu.reg_read(arm.UC_ARM_REG_R7)
     observed = m.read(frame, 0x14)
     assert stopped == (ADMIT if fit else REJECT) and m.stop_reason is None
-    assert observed[:12] == pack('<IIHH', 2, 1, width, 1080)
+    assert observed[:12] == pack('<IIHH', 2, 1, width, height)
     assert not read_media and 0x7DA89A not in m.trace and 0x7DAB30 not in m.trace
     assert m.trace.count(0x7DA778) == 1 and m.trace.count(0x7DA77E) == 1
     assert m.trace.count(0x7DA788) == 1 and m.trace.count(0x7DA782) == 1

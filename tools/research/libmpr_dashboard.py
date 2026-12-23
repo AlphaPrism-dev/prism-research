@@ -4,12 +4,15 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter
+import hashlib
 import json
 from pathlib import Path
 
 try:
+    from tools.research import libmpr_denom_curation as curation_mod
     from tools.research import libmpr_domains as domains
 except ImportError:
+    import libmpr_denom_curation as curation_mod  # type: ignore
     import libmpr_domains as domains  # type: ignore
 
 MATURITY = {"UNMAPPED": 0.0, "LOCATED": 0.25, "DECOMPILED": 0.6, "SPEC_READY": 1.0}
@@ -19,7 +22,7 @@ FUNCTION_FIELDS = ("unmapped", "located", "decompiled", "spec_ready")
 
 
 class DashboardError(RuntimeError):
-    """The shard set does not match ``denominators.json``."""
+    """The shard set does not match ``denominators.json`` or curation manifest."""
 
 
 def load_denominators(out_dir: Path) -> dict:
@@ -69,6 +72,8 @@ def compute_summary(out_dir: Path) -> dict:
     seen_exp: set[str] = set()
     seen_imp: set[str] = set()
     seen_tag: set[str] = set()
+    imports_by_sym: dict[str, dict] = {}
+    tags_by_name: dict[str, dict] = {}
 
     tot_scores = Counter({k: 0.0 for k, _ in WEIGHTS})
     tot_states = {k: Counter() for k, _ in WEIGHTS}
@@ -85,6 +90,11 @@ def compute_summary(out_dir: Path) -> dict:
         e_sc, e_st = _score_list(s.get("exports", []), "symbol", seen_exp, "export")
         t_sc, t_st = _score_list(s.get("tags", []), "tag", seen_tag, "tag")
         i_sc, i_st = _score_list(s.get("imports", []), "symbol", seen_imp, "import")
+
+        for it in s.get("imports", []):
+            imports_by_sym[it["symbol"]] = it
+        for it in s.get("tags", []):
+            tags_by_name[it["tag"]] = it
 
         fblock = s.get("functions", {})
         f_counts = {k: int(fblock.get(k, 0)) for k in FUNCTION_FIELDS}
@@ -158,11 +168,104 @@ def compute_summary(out_dir: Path) -> dict:
             "states": dict(tot_states[key]),
         }
 
+    curation_path = out_dir / "curation_e9659.json"
+    curation_summary = None
+    curated_metrics = {}
+    curated_overall = overall
+
+    if curation_path.exists():
+        curation_bytes = curation_path.read_bytes()
+        curation_data = json.loads(curation_bytes.decode("utf-8"))
+        try:
+            validated = curation_mod.validate_curation(
+                curation_data, denom, imports_by_sym, tags_by_name
+            )
+        except curation_mod.CurationError as exc:
+            raise DashboardError(str(exc)) from exc
+
+        excl_imps = validated["excluded_imports"]
+        excl_tags = validated["excluded_tags"]
+        verified_tags = validated["verified_spec_ready_tags"]
+
+        cur_scores = dict(tot_scores)
+        cur_states = {k: Counter(tot_states[k]) for k, _ in WEIGHTS}
+        cur_denoms = dict(denoms)
+
+        for sym in excl_imps:
+            st = imports_by_sym[sym]["state"]
+            cur_scores["imports"] -= MATURITY[st]
+            cur_states["imports"][st] -= 1
+            if cur_states["imports"][st] <= 0:
+                cur_states["imports"].pop(st, None)
+        cur_denoms["imports"] -= len(excl_imps)
+
+        for tstr in excl_tags:
+            st = tags_by_name[tstr]["state"]
+            cur_scores["tags"] -= MATURITY[st]
+            cur_states["tags"][st] -= 1
+            if cur_states["tags"][st] <= 0:
+                cur_states["tags"].pop(st, None)
+        cur_denoms["tags"] -= len(excl_tags)
+
+        promoted_tags = 0
+        for tstr in verified_tags:
+            st = tags_by_name[tstr]["state"]
+            if st == "DECOMPILED":
+                cur_scores["tags"] += MATURITY["SPEC_READY"] - MATURITY["DECOMPILED"]
+                cur_states["tags"]["DECOMPILED"] -= 1
+                if cur_states["tags"]["DECOMPILED"] <= 0:
+                    cur_states["tags"].pop("DECOMPILED", None)
+                cur_states["tags"]["SPEC_READY"] += 1
+                promoted_tags += 1
+
+        curated_overall = 0.0
+        for key, w in WEIGHTS:
+            raw_n = denoms[key]
+            act_n = cur_denoms[key]
+            act_pct = (100.0 * cur_scores[key] / act_n) if act_n else 0.0
+            curated_overall += w * act_pct
+            curated_metrics[key] = {
+                "weight": w,
+                "raw_denominator": raw_n,
+                "excluded_count": raw_n - act_n,
+                "active_denominator": act_n,
+                "raw_maturity_pct": metrics[key]["maturity_pct"],
+                "curated_maturity_pct": act_pct,
+                "promoted_spec_ready": promoted_tags if key == "tags" else 0,
+                "states": dict(cur_states[key]),
+            }
+
+        curation_summary = {
+            "evidence": curation_data.get("evidence", "E2300005"),
+            "manifest": curation_path.name,
+            "manifest_sha256": hashlib.sha256(curation_bytes).hexdigest(),
+            "excluded_imports": len(excl_imps),
+            "excluded_tags": len(excl_tags),
+            "e2752_preserved_imports": curation_data.get("e2752_preserved_imports", {}).get("count", 0),
+            "verified_spec_ready_tags": promoted_tags,
+        }
+    else:
+        for key, w in WEIGHTS:
+            m = metrics[key]
+            curated_metrics[key] = {
+                "weight": w,
+                "raw_denominator": m["denominator"],
+                "excluded_count": 0,
+                "active_denominator": m["denominator"],
+                "raw_maturity_pct": m["maturity_pct"],
+                "curated_maturity_pct": m["maturity_pct"],
+                "promoted_spec_ready": 0,
+                "states": dict(m["states"]),
+            }
+
     return {
         "image_sha256": denom["image_sha256"],
         "image_bytes": denom["image_bytes"],
         "overall_pct": overall,
+        "curated_overall_pct": curated_overall,
         "metrics": metrics,
+        "curated_metrics": curated_metrics,
+        "curation": curation_summary,
         "domains": domain_rows,
     }
 
@@ -178,11 +281,22 @@ def write(out_dir: Path) -> dict:
         f"- image `libmpr.so` (`{summary['image_bytes']:,}` B)",
         f"- sha256 `{summary['image_sha256']}`",
         "",
-        f"**Overall maturity: {summary['overall_pct']:.2f} %**",
-        "",
-        "| Metric | Weight | Maturity | Denominator |",
-        "| --- | ---: | ---: | ---: |",
+        f"**Raw overall maturity: {summary['overall_pct']:.2f} %**",
     ]
+    if summary.get("curation"):
+        cur = summary["curation"]
+        lines.append(
+            f"**Curated active-denominator maturity ({cur['evidence']}): "
+            f"{summary['curated_overall_pct']:.2f} %** "
+            f"(excluded {cur['excluded_imports']} dead imports, {cur['excluded_tags']} CLI/non-subsystem tags; "
+            f"preserved {cur['e2752_preserved_imports']} E2752 imports; "
+            f"+{cur['verified_spec_ready_tags']} Unicorn-verified SPEC_READY tags)"
+        )
+    lines.extend([
+        "",
+        "| Metric | Weight | Raw Maturity | Raw Denom | Excluded | Active Denom | Curated Maturity |",
+        "| --- | ---: | ---: | ---: | ---: | ---: | ---: |",
+    ])
     labels = {
         "abi": "ELF ABI & Init",
         "exports": "Exported C++ API",
@@ -192,7 +306,11 @@ def write(out_dir: Path) -> dict:
     }
     for k, _ in WEIGHTS:
         m = summary["metrics"][k]
-        lines.append(f"| {labels[k]} | {int(m['weight']*100)}% | {m['maturity_pct']:.2f} % | {m['denominator']:,} |")
+        cm = summary["curated_metrics"][k]
+        lines.append(
+            f"| {labels[k]} | {int(m['weight']*100)}% | {m['maturity_pct']:.2f} % | {m['denominator']:,} | "
+            f"{cm['excluded_count']:,} | {cm['active_denominator']:,} | {cm['curated_maturity_pct']:.2f} % |"
+        )
     lines.extend([
         "",
         "## Domains",
@@ -218,10 +336,17 @@ def main(argv: list[str] | None = None) -> int:
     if args.check:
         s = compute_summary(out_dir)
         d = {k: s["metrics"][k]["denominator"] for k, _ in WEIGHTS}
-        print(f"libmpr shards ok: {d}, overall {s['overall_pct']:.2f} %")
+        if s.get("curation"):
+            cd = {k: s["curated_metrics"][k]["active_denominator"] for k, _ in WEIGHTS}
+            print(
+                f"libmpr shards ok: raw={d} ({s['overall_pct']:.2f} %), "
+                f"curated={cd} ({s['curated_overall_pct']:.2f} %)"
+            )
+        else:
+            print(f"libmpr shards ok: {d}, overall {s['overall_pct']:.2f} %")
         return 0
     s = write(out_dir)
-    print(f"overall maturity {s['overall_pct']:.2f} % -> {out_dir / 'libmpr_progress.md'}")
+    print(f"overall maturity raw={s['overall_pct']:.2f} %, curated={s['curated_overall_pct']:.2f} % -> {out_dir / 'libmpr_progress.md'}")
     return 0
 
 

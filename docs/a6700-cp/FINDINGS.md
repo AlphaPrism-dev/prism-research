@@ -25,7 +25,7 @@ are generated; edit `summary.toml`, the frontier table or the map, not the block
 
 <!-- generated:a6700-update -->
 <!-- Rendered by `python -m tools.research.a6700_summaries --write` from the records and the map; edit the sources, not this block. -->
-**Update 2026-12-16 (E6700001-E6700037; map claims C6700001-C6700044; C6700002 retracted (superseded by C6700006)), current frontier:**
+**Update 2026-12-16 (E6700001-E6700048; map claims C6700001-C6700044; C6700002 retracted (superseded by C6700006)), current frontier:**
 
 - **F31 (open):** Live-view path. The first co-sim frame is reached (E6700001: 25 non-clear OSD draws after the single OSD post and GO). Open: what the AP waits for after the GO and who issues the GPE commands (F31-H38), and the CP late-dispatch polling driver (F31-H37). Facts: E9552, E9594, E9644, E9646, note:E9649, note:E9650, E9661, E9663, E9664, E9665, E9666, E9667, E9668, E9669, E9670, E9671, E9750, E9755, E9767, E9768, E9769, E9770, E9771, E9772, E9865, E9866, E9867, E9868, E9870, E9873, E9876. Hypotheses ([table](frontier/F31.toml), updated 2026-12-12):
   - Decided rows (statements in the table): implausible F31-H11; refuted F31-H2, F31-H3, F31-H9, F31-H10, F31-H29; supported F31-H1, F31-H4, F31-H5, F31-H6, F31-H8, F31-H12, F31-H13, F31-H14, F31-H15, F31-H16, F31-H17, F31-H18, F31-H19, F31-H20, F31-H21, F31-H22, F31-H23, F31-H24, F31-H26, F31-H27, F31-H30, F31-H32, F31-H34, F31-H35, F31-H36.
@@ -92,6 +92,17 @@ Records in this batch (titles from the records):
 - [E6700035](../evidence/6700035-a6700-cp-ddrc-and-ddr-phy-as-the-ap-command-model-dgu-restore-path-and-the-cp-ddrc-cmd-option-plan-w.md) ILCE-6700 CP DDRC and DDR PHY: the DGU restore path drives the same controller as the AP; the CP instance of the command model (cp-ddrc-cmd) and PHY +0x9F0 status (plan W)
 - [E6700036](../evidence/6700036-a6700-darwin-generic-mfs-core-i2c-bus-and-devices-and-mfs2-wire-plan-z.md) ILCE-6700 Darwin generic MFS core (ch0..7), the MFS3 I2C bus with its devices, and the MFS2 wire: decode, models and the acceptance run z-accept2 (plan Z)
 - [E6700037](../evidence/6700037-a6700-ap-dw-edma-cp-dram-write-cp-gpioint-and-pcie-mem-back-pressure-plans-aa-ab-ac.md) ILCE-6700 AP DW eDMA into CP DRAM over the PCIe MEM link, the CP gpioint block and PCIe back-pressure: runs aa-accept4, ab-accept and ac-accept (plans AA, AB, AC)
+- [E6700038](../evidence/6700038-a6700-ap-usb-beets-i2c0-0x08-client-ccg-hpi-devicemode-read-and-the-dw-master-contract-plan-ae.md) ILCE-6700 AP i2c0 client usb_beets: the transfer to 0x08 (CCG HPI DEVICE_MODE read) and the DW_apb_i2c master contract (plan AE)
+- [E6700039](../evidence/6700039-a6700-parallel-virtual-time-for-the-round-robin-icount-plan-af.md) ILCE-6700 parallel virtual time for the round-robin icount: a clock per vCPU inside a round (plan AF)
+- [E6700040](../evidence/6700040-a6700-cp-camcore-register-space.md) ILCE-6700 CamCore register space as one model: 45 pages and the L2 +0x810 poll (plan AG)
+- [E6700041](../evidence/6700041-a6700-cp-boot-path-pages.md) ILCE-6700 CP boot-path pages after the CamCore stop: PBL arbiter, IDT SA storage, TPU units 3..6 (plan AH)
+- [E6700042](../evidence/6700042-a6700-adam-real-processor-phase1.md) ILCE-6700 Adam as a real processor, phase 1: OSPI slave, two cortex-a7 cores, boot release (plan AI)
+- [E6700043](../evidence/6700043-a6700-power-on-run-speed.md) ILCE-6700 power-on run speed: the timebase-ctl boundary channel and the DMA330 exec-line limit take the 0.46 s ROM power-on from 255 s to 25 s with identical results; checkpoint-resume is not implementable under the current snapshot guards
+- [E6700044](../evidence/6700044-a6700-adam-loader-devices.md) ILCE-6700 Adam loader devices: census of the loader, the fatal(-2) finding and the device contracts (plan AI2)
+- [E6700045](../evidence/6700045-a6700-cp-stp-camcore-cam2.md) ILCE-6700 CP STP block (7 units) and CamCore channel 2 / LUT pages (plan AJ)
+- [E6700046](../evidence/6700046-a6700-f48a-adam-ddr-phy-dfi.md) ILCE-6700 F48A census pages, Adam DDR PHY (4 instances) and the DFI init handshake of DDRC 0x03207800 (plan AK)
+- [E6700047](../evidence/6700047-a6700-cp-hdmitx-f1280000-hdmi-tx-block.md) ILCE-6700 CP HDMI TX block 0xF1280000..0xF129FFFF as one device (cp-hdmitx, plan AL)
+- [E6700048](../evidence/6700048-a6700-ap-cp-pcie-link-power-on.md) ILCE-6700 AP-CP PCIe link in the power-on run, both directions (plan AM)
 <!-- /generated:a6700-update -->
 
 ## 2. Platform facts
@@ -226,7 +237,7 @@ INVENTORY row or an open frontier row). All other records: the record index of
 [qemu-a6700.md](../map/qemu-a6700.md).
 
 <!-- generated:a6700-index -->
-154 records with status `current`:
+165 records with status `current`:
 
 E9202, E9208, E9211, E9212, E9228, E9231, E9239, E9245, E9247, E9283, E9311, E9344, E9349, E9351, E9358, E9359,
 E9362, E9364, E9365, E9393, E9395, E9396, E9397, E9398, E9399, E9406, E9409, E9410, E9411, E9412, E9413, E9417,
@@ -237,5 +248,6 @@ E9797, E9804, E9805, E9808, E9813, E9814, E9815, E9816, E9819, E9820, E9821, E98
 E9839, E9840, E9846, E9848, E9855, E9861, E9862, E9863, E9864, E9865, E9866, E9867, E9868, E9870, E9872, E9873,
 E9876, E9877, E9880, E9882, E9883, E6700001, E6700002, E6700003, E6700004, E6700005, E6700006, E6700007, E6700008, E6700009, E6700010, E6700011,
 E6700012, E6700013, E6700014, E6700015, E6700016, E6700017, E6700018, E6700019, E6700020, E6700021, E6700022, E6700023, E6700024, E6700025, E6700026, E6700027,
-E6700028, E6700029, E6700030, E6700031, E6700032, E6700033, E6700034, E6700035, E6700036, E6700037.
+E6700028, E6700029, E6700030, E6700031, E6700032, E6700033, E6700034, E6700035, E6700036, E6700037, E6700038, E6700039, E6700040, E6700041, E6700042, E6700043,
+E6700044, E6700045, E6700046, E6700047, E6700048.
 <!-- /generated:a6700-index -->

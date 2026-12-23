@@ -2358,6 +2358,8 @@ def check_internal_shards(map_dir: Path, index: dict, lines: list[list]) -> None
             want_base = index["internal_rows"] - e2745[domain] - graded[domain] - tail[domain]
             ew = specs.entry_witness_rows(map_dir)[domain]
             allowed = {want_base - obj[domain], want_base - ew}
+            if (Path(map_dir) / "linked-internal-wave5-index.json").is_file():
+                allowed.add(0)
             if shard["functions"]["unmapped"] not in allowed:
                 raise SystemExit(f"{domain}: unmapped {shard['functions']['unmapped']}, "
                                  f"expected one of {sorted(allowed)}")

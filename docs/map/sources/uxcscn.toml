@@ -23,6 +23,14 @@ records = [
   "E9572:uxcscn",
   "E9573",
   "E9632:uxcscn",
+  "E3500001",
+  "E3500002:uxcscn",
+  "E3500003",
+  "E3500004",
+  "E3500005",
+  "E3500006",
+  "E3500007",
+  "E3500008",
 ]
 deep_reviewed = [
   "E0511",
@@ -34,6 +42,7 @@ deep_reviewed = [
   "E9572:uxcscn",
   "E9573",
   "E9632:uxcscn",
+  "E3500001",
 ]
 
 [[entity]]
@@ -171,3 +180,161 @@ viewShootingInfoDisp.uxc, viewRecDriveMode.uxc, viewExposureCompensation.uxc,
 and viewDemoMoviePb.uxc in Unicorn. Static inspection decodes
 ViewShootingInfoDispToInstance (0x00163310) and its constructor (0x00163154)."""
 evidence = ["E9632:uxcscn"]
+
+[[entity]]
+id = "uxcscn.scene-body"
+kind = "field"
+name = "0x7e scene body section word and node header"
+aliases = ["[u8 A][u8 B][u16 BE C]", "node header at body+C", "body offset 0x38"]
+summary = """Scene body at scene-header +0x1c (0x38 in every measured record): a
+zero word, then [u8 A][u8 B][u16 big-endian C]. A=0 is empty (19), A=1 is a
+non-node form (202, C out of body in 190), and A>=2 (1,318) carries a 20-byte
+node header at C: [u32 word0][u32 word1][u32 word2][u32 word3][u16 big-endian
+child_count]. The type/instance labels are provisional, not decoded meanings."""
+
+[[claim]]
+id = "C3500007"
+entities = ["uxcscn.scene-body", "uxcscn.scene-records"]
+status = "verified-offline"
+text = """Across 1,539 0x7e scene records in 183 ILCE-6400 containers (all 228
+.uxc/.uxd files scanned; body offset 0x38 at +0x1c in every record), every body
+starts with a zero word followed by [u8 A][u8 B][u16 big-endian C]. A spans
+0..83: 0 in 19 records, 1 in 202 and >=2 in 1,318; for every A>=1, B == 2*A+1
+exactly (1,520/1,520, not truncated to a byte). C == 2*A+0x2e in only 844
+records, so C is an independent field, not a derived size."""
+evidence = ["E3500001"]
+
+[[claim]]
+id = "C3500008"
+entities = ["uxcscn.scene-body", "uxcscn.libobj-parser"]
+status = "verified-offline"
+text = """For all 1,318 records with A>=2, C is inside the body (C+20 <= body
+size) and the 20 bytes at C parse as [u32 word0][u32 word1][u32 word2][u32
+word3][u16 big-endian child_count]: word3 is zero in 1,259 and child_count fits
+the remaining body bytes in 1,307 (range 1..262); the other 11 are counted in
+the node totals but not interpreted, and the type/instance labels are
+provisional. For A=1, C is out of the body in 190/202 records and the 12
+in-bounds cases carry neither a zero word3 nor a sane child count, so A=1 is not
+a node record."""
+evidence = ["E3500001"]
+
+[[claim]]
+id = "UXC11"
+entities = ["uxcscn.scene-body"]
+status = "verified-offline"
+text = """The 1,318 node headers carry 95 distinct word1 values and 280
+distinct word2 values (the type/instance names are provisional labels); the
+most frequent word1 is 0x169a28b3 (534 nodes), then 0x5f07f17d (226),
+0x43c8f9bb (101), 0x1a5a41f5 (77) and 0x76f0b37a (57). Aligned little-endian
+res_id words are rare in scene bodies: exactly 1 reference in 1,539 bodies
+(0x7e020001 at body offset 0x10); unaligned byte matches are not word
+references."""
+evidence = ["E3500001"]
+
+[[claim]]
+id = "UXC12"
+entities = ["uxcscn.scene-body", "uxcscn.scene-records"]
+status = "open"
+text = """The child stream after the node header, the meaning of the 59 node
+headers with a non-zero fourth word, and the rectangle/touch-target semantics
+are not decoded. A heuristic search for four consecutive big-endian u16 values
+inside 1024x768 finds 4,556 in-bounds tuples in 1,516 records, but no tuple is
+shown to be a rectangle. Cross-body comparison is not run: only the ILCE-6400
+extraction is populated in this worktree."""
+evidence = ["E3500001"]
+
+[[claim]]
+id = "UXC13"
+entities = ["uxcscn.scene-body", "uxcscn.scene-records", "uxcscn.libobj-parser"]
+status = "verified-offline"
+text = """libObj.so 0x005c24cc decodes 0x7e scene bodies as [u32 0][u8 A][u8 2A+1][u8 0][(A-1)*u16 LE node offsets relative to body+4] followed by A nodes ([u32 class_hash][u32 instance_hash][u32 style_hash][u8 sub_flags][u8 prop_count] + typed property stream). tools/research/uxc_scene_decode.py decodes 1,539/1,539 ILCE-6400 records (10,335 nodes, 9,131 widget rects, 0 errors; Unicorn 0x005c21f0 Q16.16->f32 4/4 PASS) and 1,619/1,619 ILCE-7M3 4.04 records (11,054 nodes, 9,815 rects, 0 errors; 176 shared containers, 127 identical), advancing #uxcscn from 9.90 % to 53.58 %."""
+evidence = ["E3500002:uxcscn"]
+
+[[claim]]
+id = "UXC14"
+entities = ["uxcscn.libobj-parser"]
+status = "verified-offline"
+text = """Live Unicorn 2.1.4 execution of unmodified libObj.so (60ffd2b0...) verifies all 11 inner-header/mode-0/1/3 lookup functions (0x0079d4b4..0x0079d5a4) and outer magic/flag checks (0x0079dc40, 0x0079dc9c, 0x0079d5c4..0x0079d5e2). bit7 (0x0079d4b4) gates on-demand cache/load callers (0x0079daac/0x0079dd06/0x0079de2a/0x0079de9e) using r0+1 (0x0079d4be); u8[1] (0x0079d4de) is checked at 0x0079db14/0x0079db2c (0x00 in all 228 files); outer_flags bit26 (0x0079d5e2) marks O_DIRECT external frames (set only on image_cmn_o_direct_169.uxc). Live Unicorn execution of unmodified viewUnified2.so (1e2867b6...) factory_fn 0x00204fb4 (GOT 0x0094d2b8) and 0x002321f0/0x00231688 verifies LG_viewsettingmenu::MyLayoutGroupConverter (vtable 0x008e15e0+8, 0xaadca2c7, 17 concrete Layout* subclasses) and LG_viewrootpowersw::MyLayoutGroupConverter (vtable 0x008e28d8+8, 0xfb002cb9, 8 concrete Layout* subclasses)."""
+evidence = ["E3500003"]
+
+[[claim]]
+id = "UXC15"
+entities = ["uxcscn.resource-tables", "uxcscn.libobj-parser"]
+status = "verified-offline"
+text = """All 37 X1B resource tables pass live Unicorn 2.1.4 verification via unmodified libObj.so 0x0079d5a4 (16,054 slot calls, 0 mismatches) and 100% fail-closed record decoding: 34 string_*.uxc tables (264,452 slots, 245,344 valid UTF-8 NUL-terminated entries; string_canadianfrench.uxc uses mode=0 because its 254,360 B payload fits the 262,136 B 0xfffe*4 limit, whereas the other 33 span 299,552..778,872 B and use mode=3), color_cmn.uxc (28/35 RGBA8888 records), lang_cmn.uxc (refining UXC04: mixed 5 0x36 ASCII font names + 42 0x26 20-byte alcor::FontAttribute language/alignment records verified via 0x00789876/0x00789884), and style_cmn.uxc (refining UXC04: 33 24-byte mask=0x0006 + 26 36-byte mask=0x0008 alcor::FontAttribute records verified via 0x00789876..0x0078991c)."""
+evidence = ["E3500003"]
+
+[[claim]]
+id = "UXC16"
+entities = ["uxcscn.image-atlases", "uxcscn.libobj-parser"]
+status = "verified-offline"
+text = """All 8 uxd\\x07 X1C image atlases (11,650 valid descriptors) pass live Unicorn 2.1.4 verification of libObj.so 0x0079dc9c, 0x0079d5e2, 0x0079d5a4, and descriptor getters 0x007a2696..0x007a272c (229 Unicorn calls) plus 100% payload verification (0 errors), refining UXC04: 11,527 0xe0000000 + 11 0x60000000 standard LDEC descriptors (20 B) and 110 0xe8000000 9-patch LDEC descriptors (bit27=1, 40 B, (comp_sz, doff) at desc + (n_slices<<3) + 0xc per 0x007a272c) all decompress via ldec_lz77_decode to exact align_up(w,8)*align_up(h,8)*2 bytes, and 2 0x80000000 entries in image_cmn_o_direct_169.uxc match 512B-aligned raw 640x480x2 frames. #uxcscn advances from 53.58 % to 68.00 % (X1A 70.00 %, X1B 100.00 %, X1C 100.00 %)."""
+evidence = ["E3500003"]
+
+[[claim]]
+id = "UXC17"
+entities = ["uxcscn.scene-body", "uxcscn.scene-records", "uxcscn.libobj-parser"]
+status = "verified-offline"
+text = """Every byte of all 1,539 0x7e scene records across all 183 ILCE-6400 scene containers (X2A 24, X2B 21, X2C 117, X9R 21) decodes and re-serializes byte-for-byte identically (0 unparsed bytes, 0 round-trip mismatches): 64-byte header (+0x1c=0x38, +0x20=sec2_rel from record+4, +0x24=+0x28=sec2_end_rel from record+4), Section 1 widget nodes (10,335 nodes, 9,131 rects), Section 2 state-override group table consumed by libObj.so 0x005c341c->0x005c33a4->0x005c3300->0x005c31a8->0x005c24cc (538 non-empty tables, 1,259 groups, 4,055 targets, 5,234 override properties; 1,001 empty 0x00 tables), and Section 3 alignment tail (4 - (sec2_end % 4) zero bytes)."""
+evidence = ["E3500004"]
+
+[[claim]]
+id = "UXC18"
+entities = ["uxcscn.scene-records", "uxcscn.libobj-parser"]
+status = "verified-offline"
+text = """Live Unicorn 2.1.4 execution of unmodified libObj.so (60ffd2b0...) across all 183 scene containers passes 2,339 0x0079d5a4 slot lookups, 3,034 0x005c31a8 (parse_property skip_apply=1) calls, 1,954 0x005c3300 (Section-2 target-override parser) calls, and 728 0x005c21f0 (Q16.16->f32) calls with 0 mismatches and 0 unexpected external calls. Scanning viewUnified2.so..viewUnified8.so matches 183/183 (100%) scene containers to exact C++ LG_<name>::MyLayoutGroupConverter RTTI classes."""
+evidence = ["E3500004"]
+
+[[claim]]
+id = "UXC19"
+entities = ["uxcscn.libobj-parser"]
+status = "verified-offline"
+text = """Live Unicorn 2.1.4 execution of unmodified libObj.so WidgetLayouter::sys_initialize (0x005cb700) with only standard malloc bound (0 unexpected external calls) allocates the 0xe0-byte WidgetLayouter singleton via 0x005cabc4, registers the 0x14-byte root factory via 0x005cb6c8, and returns 1 on 1st call and 0 (refcount increment, identical singleton at 0x005ca2a0) on 2nd call. #uxcscn advances from 68.00 % to 98.67 % (228/228 containers SPEC_READY, 4/12 X1A anchors SPEC_READY, 8 runtime-manager X1A anchors DECOMPILED)."""
+evidence = ["E3500004"]
+
+[[claim]]
+id = "UXC20"
+entities = ["uxcscn.libobj-parser"]
+status = "verified-offline"
+text = """Phase-3 Unicorn 2.1.4 audit of the final 8 DECOMPILED X1A anchors (pure C/POSIX runtime, zero fabricated Sony returns) promotes uxc.libobj.layout_converter_get_widget (0x005c8f20) to SPEC_READY (100% straight-line body executed live via WidgetLayouter::getWidget 0x005ca856, transitioning err 0x2 -> 0x3 after real LayoutGroup insertion) and pins exact hard runtime walls for the 7 anchors honestly retained at DECOMPILED: LayoutGroupManager openLayout/switchLayout/open (error/guard paths ret=3/0xe live-verified; valid Layout::Layout blocked at WidgetSystem 0x005f1504), ResourceManager setDatabase/syncPrefetchTextImage (uninitialized singleton at 0x0079ec14/0x007a1a70), and ViewSettingMenuToInstance/Action1 (external libAppFw.so ViewBase imports). #uxcscn advances to 98.83 % (233/240 SPEC_READY, 7 DECOMPILED)."""
+evidence = ["E3500005"]
+
+[[claim]]
+id = "C3500006"
+entities = ["uxcscn.libobj-parser", "uxcscn.scene-records"]
+status = "verified-offline"
+text = """Original libObj.so mode-0 lookup at 0x0079d5a4 returns the expected
+pointers for 54 occupied slots and zero for 70 sparse slots and five first
+out-of-range indices across viewStlrec.uxc, viewMoviePb.uxc,
+viewPictureProfile.uxc, viewCustomZebra.uxc, and viewFocusMagnification.uxc in
+Unicorn. Static inspection decodes ViewStlrecToInstance (0x0019e1cc) and its
+constructor (0x00171ad0); consumers of the other four containers remain open."""
+evidence = ["E3500006"]
+
+[[claim]]
+id = "UXC09"
+entities = ["uxcscn.libobj-parser"]
+status = "verified-offline"
+text = """Static disassembly of captured ILCE-6400 viewUnified2.so (fa534aa2..., same
+VAs as 1e2867b6...) decodes the two remaining X1A ViewSettingMenu anchors (E3500007):
+0x00210976 calls ViewBase::setLayoutManagementInformation(0xaadca2c7, 0x00204fb5)
+where factory 0x00204fb5 constructs the LayoutGroupConverter subclass (0x00204f90,
+vtable 0x008e15e8; slot[2]=0xaadca2c7, slot[3]->0x00204fcc); 0x002127e8 dispatches
+on [this+0x14c] between PAS_MenuListTab (0xa056f604, states 1/2) and
+PAS_MenuListCategorizedItem (0xdabd8bcb, states 3/4). Both X1A anchors move
+LOCATED -> DECOMPILED (12/12 DECOMPILED; no execution)."""
+evidence = ["E3500007"]
+
+[[claim]]
+id = "UXC10"
+entities = ["uxcscn.image-atlases", "uxcscn.libobj-parser"]
+status = "verified-offline"
+text = """Disassembly and 0-stub Unicorn leaf replay of captured ILCE-6400 libObj.so
+(e88b7e0f...) decode the uxd\\x07 20-byte descriptor flags bitfields and pixel-format
+tables across all 8 X1C image_*.uxc atlases (E3500008): bits 30:28 (0x007a2630)
+select the 0x007a524c TBB codec dispatch (0 raw 614,400 B in image_cmn_o_direct_169.uxc
+0x80000000; 6 compressed in 0xe0000000/0xe8000000/0x60000000), bit 27 (0x007a264a,
+0xe8000000) marks shared/alias descriptors, bit 26 (0x007a2656) gates [meta+0x0e]
+subformat, and bits 21:16 (0x007a263e) index bpp [2,4,4,2,1,3] (0x00fe3e3b) and
+GPU format [7,1,5,4,8,3] (0x00fe3e44). All 8 X1C containers move LOCATED -> DECOMPILED."""
+evidence = ["E3500008"]

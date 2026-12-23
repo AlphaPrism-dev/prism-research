@@ -1,0 +1,473 @@
+{
+  "schema": "dmmko-shard-v1",
+  "domain": "K1A",
+  "phase": 1,
+  "milestone": "K1",
+  "title": "Module lifecycle, config load & direct-call ABI",
+  "description": "init_module, cleanup_module, dmm_module_*, dmm_config_* (DmmConfig.bin & DmmConfigExtra.bin), crc32, dmm_pre_suspend, and dmm_direct_call / udif_dmm.",
+  "image_sha256": "c5cb62579f4719bed9248b8e3dabe4d95c6fa57481e07908f10b68098e54a74f",
+  "contracts": [
+    {
+      "id": "dmm-config-crc32-validation",
+      "description": "CRC32 / version header verification on DmmConfig.bin load",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": "dmm-config-extra-overlay",
+      "description": "How dmm_config_* loads /setting/DmmConfig.bin and optional /setting/DmmConfigExtra.bin",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": "dmm-direct-call-ksym-abi",
+      "description": "Exported __ksymtab ABI of udif_dmm, dmm_direct_call, and dmm_pre_suspend",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": "dmm-init-and-module-params",
+      "description": "init_module / dmm_module_InitModule boot sequence and __param kernel arguments",
+      "state": "UNMAPPED",
+      "evidence": []
+    }
+  ],
+  "functions": [
+    {
+      "name": "dmm_module_ExitModule",
+      "section": ".exit.text",
+      "offset": "0x00000",
+      "size": 168,
+      "global": false,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "cleanup_module",
+      "section": ".exit.text",
+      "offset": "0x000a8",
+      "size": 48,
+      "global": true,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "init_module",
+      "section": ".init.text",
+      "offset": "0x00000",
+      "size": 48,
+      "global": true,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_module_InitModule",
+      "section": ".init.text",
+      "offset": "0x00030",
+      "size": 268,
+      "global": false,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_module_ResumeModule",
+      "section": ".text",
+      "offset": "0x00000",
+      "size": 36,
+      "global": false,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_module_SuspendModule",
+      "section": ".text",
+      "offset": "0x00024",
+      "size": 76,
+      "global": false,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_module_BootCore",
+      "section": ".text",
+      "offset": "0x00070",
+      "size": 20,
+      "global": false,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "osal_abort.clone.1",
+      "section": ".text",
+      "offset": "0x00084",
+      "size": 128,
+      "global": false,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_module_GetConfigData",
+      "section": ".text",
+      "offset": "0x00104",
+      "size": 280,
+      "global": true,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "crc32",
+      "section": ".text",
+      "offset": "0x0021c",
+      "size": 76,
+      "global": true,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_module_FreeConfigBuf",
+      "section": ".text",
+      "offset": "0x00268",
+      "size": 48,
+      "global": true,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_module_LoadConfigBuf",
+      "section": ".text",
+      "offset": "0x00298",
+      "size": 308,
+      "global": true,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_pre_suspend",
+      "section": ".text",
+      "offset": "0x042ec",
+      "size": 136,
+      "global": true,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_config_Init",
+      "section": ".text",
+      "offset": "0x0495c",
+      "size": 16,
+      "global": true,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_config_GetConfigData",
+      "section": ".text",
+      "offset": "0x0496c",
+      "size": 20,
+      "global": true,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_config_SetVerInfo",
+      "section": ".text",
+      "offset": "0x04980",
+      "size": 32,
+      "global": true,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_config_GetVerInfo",
+      "section": ".text",
+      "offset": "0x049a0",
+      "size": 24,
+      "global": true,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "_osal_utimer_cb",
+      "section": ".text",
+      "offset": "0x04ba0",
+      "size": 256,
+      "global": false,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_direct_call",
+      "section": ".text",
+      "offset": "0x06fd8",
+      "size": 36,
+      "global": true,
+      "state": "UNMAPPED",
+      "evidence": []
+    }
+  ],
+  "objects": [
+    {
+      "name": "__this_module",
+      "kind": "elf-object",
+      "section": ".gnu.linkonce.this_module",
+      "offset": "0x00000",
+      "size": 316,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "msg_hdlr",
+      "kind": "elf-object",
+      "section": ".rodata",
+      "offset": "0x00080",
+      "size": 116,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "s_lock",
+      "kind": "elf-object",
+      "section": ".bss",
+      "offset": "0x00110",
+      "size": 8,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "s_prelock",
+      "kind": "elf-object",
+      "section": ".bss",
+      "offset": "0x00118",
+      "size": 8,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "s_sync_cb_handle",
+      "kind": "elf-object",
+      "section": ".bss",
+      "offset": "0x96298",
+      "size": 4,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "sync_msg_hdlr",
+      "kind": "elf-object",
+      "section": ".rodata",
+      "offset": "0x000f4",
+      "size": 116,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "udif_dmm",
+      "kind": "elf-object",
+      "section": ".data",
+      "offset": "0x00000",
+      "size": 100,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "ksym:dmm_direct_call",
+      "kind": "ksymtab-export",
+      "section": "__ksymtab_strings",
+      "offset": "0x00019",
+      "size": 15,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "ksym:dmm_pre_suspend",
+      "kind": "ksymtab-export",
+      "section": "__ksymtab_strings",
+      "offset": "0x00009",
+      "size": 15,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "ksym:udif_dmm",
+      "kind": "ksymtab-export",
+      "section": "__ksymtab_strings",
+      "offset": "0x00000",
+      "size": 8,
+      "state": "UNMAPPED",
+      "evidence": []
+    }
+  ],
+  "imports": [
+    {
+      "symbol": "Backup_read",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "symbol": "__aeabi_idivmod",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "symbol": "__aeabi_uidiv",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "symbol": "__aeabi_uidivmod",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "symbol": "__aeabi_uldivmod",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "symbol": "__copy_from_user",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "symbol": "__memzero",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "symbol": "filp_close",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "symbol": "filp_open",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "symbol": "kmem_cache_alloc",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "symbol": "malloc_sizes",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "symbol": "memcpy",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "symbol": "memset",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "symbol": "param_ops_charp",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "symbol": "param_ops_string",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "symbol": "strlen",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "symbol": "udif_driver_register",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "symbol": "udif_driver_unregister",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "symbol": "vfree",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "symbol": "vfs_read",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "symbol": "vfs_write",
+      "state": "UNMAPPED",
+      "evidence": []
+    }
+  ],
+  "strings": [
+    {
+      "id": ".rodata.str1.1:0x0000",
+      "section": ".rodata.str1.1",
+      "offset": "0x0000",
+      "keyword": "module/",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x0014",
+      "section": ".rodata.str1.1",
+      "offset": "0x0014",
+      "keyword": "dmm_config",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x001f",
+      "section": ".rodata.str1.1",
+      "offset": "0x001f",
+      "keyword": "DmmConfig",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x0082",
+      "section": ".rodata.str1.1",
+      "offset": "0x0082",
+      "keyword": "ver    :",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x009b",
+      "section": ".rodata.str1.1",
+      "offset": "0x009b",
+      "keyword": "ver    :",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x00b0",
+      "section": ".rodata.str1.1",
+      "offset": "0x00b0",
+      "keyword": "ver    :",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata:0x0000",
+      "section": ".rodata",
+      "offset": "0x0000",
+      "keyword": "DmmConfig",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata:0x000a",
+      "section": ".rodata",
+      "offset": "0x000a",
+      "keyword": "DmmConfig",
+      "state": "UNMAPPED",
+      "evidence": []
+    }
+  ]
+}

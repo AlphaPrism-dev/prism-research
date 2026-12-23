@@ -19,8 +19,22 @@ records = [
   "E0339-E0353",
   "E0407:b1",
   "E0900:infraremote",
+  "external-zve10-raw-usb3/README.md",
 ]
 deep_reviewed = ["E0900:infraremote"]
+
+[[entity]]
+id = "usb.zve10-pc-only-raw"
+kind = "process"
+name = "ZV-E10 2.03 PC Only RAW capture over USB 3"
+summary = "PC Remote still export through a capture-only DWC3 backend and a pipelined WinUSB receiver."
+
+[[claim]]
+id = "zve10-pc-only-arw-burst"
+entities = ["usb.zve10-pc-only-raw"]
+status = "verified-physical"
+text = "A PC Only Hi+ test received 53 consecutively numbered, decodable ARWs. At WinUSB read depth eight, the first 32 files arrived at 5.34 fps."
+evidence = ["doc:external-zve10-raw-usb3/README.md"]
 
 [[entity]]
 id = "usb.liveview-source"

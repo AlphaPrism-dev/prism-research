@@ -1183,6 +1183,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--data-dir", type=Path, help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
 
+    # Camera-debugger receipts: every debugger request made in this process (and by children
+    # inheriting the env) appends one JSON line to a per-session file under artifacts/.
+    if not args.driver_broker:
+        receipt_dir = Path(__file__).resolve().parent.parent / "artifacts" / "debugger-receipts"
+        os.environ.setdefault(
+            "BIONZX_DEBUGGER_RECEIPT",
+            str(receipt_dir / ("receipt-" + datetime.now().strftime("%Y%m%dT%H%M%S") + ".jsonl")),
+        )
+
     if args.driver_broker:
         from src.a6400.mod_manager.driver_broker import run_broker
 

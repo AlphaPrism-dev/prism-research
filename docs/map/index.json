@@ -22,7 +22,7 @@
     "avcam": {
       "title": "av-cam.bin (ORIL RTOS) static index, cross-build translation, and shard maturity",
       "doc": "docs/map/avcam.md",
-      "reviewed": "2026-12-07",
+      "reviewed": "2026-12-14",
       "evidence_span": "see record index"
     },
     "bionz-xr": {
@@ -88,7 +88,7 @@
     "libobj": {
       "title": "libObj.so: the ILCE-6400 2.00 application, UI, and model library",
       "doc": "docs/map/libobj.md",
-      "reviewed": "2026-12-07",
+      "reviewed": "2026-12-14",
       "evidence_span": "see record index"
     },
     "menu-touch-ui": {
@@ -371,7 +371,8 @@
       ],
       "anchor": "a6700-cp.md#cpapp-b-bin",
       "active_claims": [
-        "CPM01"
+        "CPM01",
+        "A6700CP_ISP_PIPE_WORKPACK"
       ],
       "inactive_claims": []
     },
@@ -388,7 +389,8 @@
       "anchor": "a6700-cp.md#cpmap-shard-map",
       "active_claims": [
         "CPM02",
-        "CPM03"
+        "CPM03",
+        "A6700CP_ISP_PIPE_WORKPACK"
       ],
       "inactive_claims": []
     },
@@ -578,7 +580,11 @@
         "AVC01",
         "AVC03",
         "AVC04",
-        "AVC05"
+        "AVC05",
+        "C1300001",
+        "C1300002",
+        "C1300003",
+        "C1300004"
       ],
       "inactive_claims": []
     },
@@ -610,7 +616,8 @@
       "anchor": "avcam.md#avcam-a7m3-404",
       "active_claims": [
         "AVC06",
-        "AVC07"
+        "AVC07",
+        "AVC08"
       ],
       "inactive_claims": []
     },
@@ -990,7 +997,8 @@
         "DMM2805",
         "DMM2806",
         "DMM2807",
-        "DMM2808"
+        "DMM2808",
+        "DMM2782"
       ],
       "inactive_claims": [
         "DMM05",
@@ -1030,7 +1038,8 @@
         "DMM39",
         "DMM44",
         "DMM2780A",
-        "DMM2783"
+        "DMM2783",
+        "DMM2782"
       ],
       "inactive_claims": [
         "DMM05",
@@ -1094,7 +1103,8 @@
         "DMM2805",
         "DMM2806",
         "DMM2807",
-        "DMM2808"
+        "DMM2808",
+        "DMM2782"
       ],
       "inactive_claims": []
     },
@@ -4687,7 +4697,43 @@
         "MPR201",
         "MPR202",
         "MPR203",
-        "MPR204"
+        "MPR204",
+        "MPR01",
+        "MPR02",
+        "MPR03",
+        "MPR04",
+        "C2300012",
+        "C2300013",
+        "MPR205",
+        "MPR206",
+        "MPR207",
+        "MPR208",
+        "MPR209",
+        "MPR210",
+        "MPR211",
+        "MPR212",
+        "C2300014",
+        "C2300015",
+        "C2300016",
+        "C2300017",
+        "C2300018",
+        "C2300019",
+        "C2300020",
+        "C2300021",
+        "C2300022",
+        "C2300023",
+        "C2300024",
+        "C2300025",
+        "C2300026",
+        "C2300027",
+        "C2300028",
+        "C2300029",
+        "C2300030",
+        "C2300031",
+        "C2300032",
+        "C2300033",
+        "C2300034",
+        "C2300035"
       ],
       "inactive_claims": [
         "MPR38",
@@ -4777,7 +4823,8 @@
         "MPR173",
         "MPR180",
         "MPR182",
-        "MPR184"
+        "MPR184",
+        "MPR01"
       ],
       "inactive_claims": [
         "MPR38",
@@ -4847,7 +4894,9 @@
         "MPR183",
         "MPR185",
         "MPR187",
-        "MPR188"
+        "MPR188",
+        "MPR05",
+        "MPR06"
       ],
       "inactive_claims": [
         "MPR40",
@@ -4976,7 +5025,8 @@
       "active_claims": [
         "MPR2",
         "MPR118",
-        "MPR155"
+        "MPR155",
+        "MPR02"
       ],
       "inactive_claims": []
     },
@@ -5002,7 +5052,8 @@
         "MPR113",
         "MPR118",
         "MPR155",
-        "MPR175"
+        "MPR175",
+        "MPR03"
       ],
       "inactive_claims": []
     },
@@ -5023,7 +5074,8 @@
         "MPR126",
         "MPR131",
         "MPR163",
-        "MPR169"
+        "MPR169",
+        "MPR07"
       ],
       "inactive_claims": []
     },
@@ -5045,7 +5097,8 @@
         "MPR167",
         "MPR170",
         "MPR177",
-        "MPR178"
+        "MPR178",
+        "MPR08"
       ],
       "inactive_claims": []
     },
@@ -5067,7 +5120,8 @@
         "MPR158",
         "MPR162",
         "MPR166",
-        "MPR186"
+        "MPR186",
+        "MPR09"
       ],
       "inactive_claims": []
     },
@@ -5115,7 +5169,9 @@
         "MPR185",
         "MPR186",
         "MPR187",
-        "MPR188"
+        "MPR188",
+        "MPR05",
+        "MPR06"
       ],
       "inactive_claims": []
     },
@@ -5159,7 +5215,8 @@
         "MPR171",
         "MPR174",
         "MPR176",
-        "MPR179"
+        "MPR179",
+        "MPR04"
       ],
       "inactive_claims": []
     },
@@ -5296,7 +5353,11 @@
         "OBJ03",
         "OBJ04",
         "OBJ05",
-        "OBJ15"
+        "OBJ15",
+        "C2400001",
+        "OBJ16",
+        "OBJ17",
+        "OBJ18"
       ],
       "inactive_claims": [
         "OBJ14"
@@ -5331,7 +5392,10 @@
       "active_claims": [
         "OBJ02",
         "OBJ04",
-        "OBJ06"
+        "OBJ06",
+        "OBJ16",
+        "OBJ17",
+        "OBJ18"
       ],
       "inactive_claims": []
     },
@@ -5349,7 +5413,8 @@
         "OBJ02",
         "OBJ03",
         "OBJ07",
-        "OBJ08"
+        "OBJ08",
+        "OBJ17"
       ],
       "inactive_claims": []
     },
@@ -5366,7 +5431,8 @@
       "active_claims": [
         "OBJ02",
         "OBJ05",
-        "OBJ09"
+        "OBJ09",
+        "OBJ17"
       ],
       "inactive_claims": []
     },
@@ -5383,7 +5449,8 @@
       "active_claims": [
         "OBJ02",
         "OBJ05",
-        "OBJ10"
+        "OBJ10",
+        "OBJ17"
       ],
       "inactive_claims": []
     },
@@ -5399,7 +5466,8 @@
       "anchor": "libobj.md#libobj-o2a",
       "active_claims": [
         "OBJ02",
-        "OBJ05"
+        "OBJ05",
+        "OBJ17"
       ],
       "inactive_claims": []
     },
@@ -5416,7 +5484,8 @@
       "active_claims": [
         "OBJ02",
         "OBJ11",
-        "OBJ12"
+        "OBJ12",
+        "OBJ17"
       ],
       "inactive_claims": []
     },
@@ -5449,7 +5518,8 @@
       "active_claims": [
         "OBJ02",
         "OBJ05",
-        "OBJ13"
+        "OBJ13",
+        "OBJ17"
       ],
       "inactive_claims": []
     },
@@ -5497,7 +5567,10 @@
       "active_claims": [
         "OBJ02",
         "OBJ05",
-        "OBJ06"
+        "OBJ06",
+        "C2400001",
+        "OBJ17",
+        "OBJ18"
       ],
       "inactive_claims": []
     },
@@ -10326,6 +10399,18 @@
       ],
       "inactive_claims": []
     },
+    "usb.zve10-pc-only-raw": {
+      "area": "usb-composite",
+      "name": "ZV-E10 2.03 PC Only RAW capture over USB 3",
+      "kind": "process",
+      "address": null,
+      "aliases": [],
+      "anchor": "usb-composite.md#usb-zve10-pc-only-raw",
+      "active_claims": [
+        "zve10-pc-only-arw-burst"
+      ],
+      "inactive_claims": []
+    },
     "usb.liveview-source": {
       "area": "usb-composite",
       "name": "Live-view JPEG source and DMM/ScalarInfra path",
@@ -10876,7 +10961,19 @@
         "UXC02",
         "UXC06",
         "UXC07",
-        "UXC08"
+        "UXC08",
+        "C3500008",
+        "UXC13",
+        "UXC14",
+        "UXC15",
+        "UXC16",
+        "UXC17",
+        "UXC18",
+        "UXC19",
+        "UXC20",
+        "C3500006",
+        "UXC09",
+        "UXC10"
       ],
       "inactive_claims": []
     },
@@ -10894,7 +10991,8 @@
       "anchor": "uxcscn.md#uxcscn-resource-tables",
       "active_claims": [
         "UXC03",
-        "UXC04"
+        "UXC04",
+        "UXC15"
       ],
       "inactive_claims": []
     },
@@ -10910,7 +11008,9 @@
       ],
       "anchor": "uxcscn.md#uxcscn-image-atlases",
       "active_claims": [
-        "UXC04"
+        "UXC04",
+        "UXC16",
+        "UXC10"
       ],
       "inactive_claims": []
     },
@@ -10930,7 +11030,34 @@
         "UXC05",
         "UXC06",
         "UXC07",
-        "UXC08"
+        "UXC08",
+        "C3500007",
+        "UXC12",
+        "UXC13",
+        "UXC17",
+        "UXC18",
+        "C3500006"
+      ],
+      "inactive_claims": []
+    },
+    "uxcscn.scene-body": {
+      "area": "uxcscn",
+      "name": "0x7e scene body section word and node header",
+      "kind": "field",
+      "address": null,
+      "aliases": [
+        "[u8 A][u8 B][u16 BE C]",
+        "node header at body+C",
+        "body offset 0x38"
+      ],
+      "anchor": "uxcscn.md#uxcscn-scene-body",
+      "active_claims": [
+        "C3500007",
+        "C3500008",
+        "UXC11",
+        "UXC12",
+        "UXC13",
+        "UXC17"
       ],
       "inactive_claims": []
     },
@@ -10962,7 +11089,26 @@
         "VCD37",
         "VCD38",
         "VCD40",
-        "VCD41"
+        "VCD41",
+        "VCD42",
+        "VCD43",
+        "VCD44",
+        "VCD45",
+        "VCD46",
+        "VCD47",
+        "VCD48",
+        "VCD49",
+        "VCD50",
+        "VCD51",
+        "VCD52",
+        "VCD53",
+        "VCD54",
+        "VCD55",
+        "VCD56",
+        "VCD58",
+        "VCD57",
+        "VCD59",
+        "VCD60"
       ],
       "inactive_claims": [
         "VCD35",
@@ -11005,7 +11151,16 @@
         "VCD33",
         "VCD34",
         "VCD40",
-        "VCD41"
+        "VCD41",
+        "VCD42",
+        "VCD43",
+        "VCD46",
+        "VCD47",
+        "VCD49",
+        "VCD51",
+        "VCD54",
+        "VCD57",
+        "VCD59"
       ],
       "inactive_claims": [
         "VCD35",
@@ -11376,7 +11531,8 @@
       "active_claims": [
         "VWU01",
         "VWU02",
-        "VWU03"
+        "VWU03",
+        "VWU08"
       ],
       "inactive_claims": []
     },
@@ -11392,7 +11548,8 @@
       ],
       "anchor": "viewunified2.md#viewunified2-shard-map",
       "active_claims": [
-        "VWU02"
+        "VWU02",
+        "VWU08"
       ],
       "inactive_claims": []
     },
@@ -11540,7 +11697,8 @@
       ],
       "anchor": "wifi-and-remote.md#fn-im-elf-power-state-writer",
       "active_claims": [
-        "C0895W"
+        "C0895W",
+        "C3800001"
       ],
       "inactive_claims": []
     },
@@ -12386,6 +12544,13 @@
         "area": "qemu-a6400",
         "kind": "claim",
         "id": "C967",
+        "file": "0043-wbi-memory-and-recovered-logging-input.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "wifi-and-remote",
+        "kind": "claim",
+        "id": "C3800001",
         "file": "0043-wbi-memory-and-recovered-logging-input.md",
         "status": "verified-offline"
       }
@@ -16966,6 +17131,13 @@
         "id": "C1255",
         "file": "0413-cxd90045-updater-mode-offline-analysis.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "wifi-and-remote",
+        "kind": "claim",
+        "id": "C3800001",
+        "file": "0413-cxd90045-updater-mode-offline-analysis.md",
+        "status": "verified-offline"
       }
     ],
     "E0414": [
@@ -17038,6 +17210,13 @@
         "area": "platform-multidevice",
         "kind": "claim",
         "id": "C14",
+        "file": "0415-nflasha-boot-decode-and-full-emulation-roadmap.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "wifi-and-remote",
+        "kind": "claim",
+        "id": "C3800001",
         "file": "0415-nflasha-boot-decode-and-full-emulation-roadmap.md",
         "status": "verified-offline"
       }
@@ -24440,6 +24619,13 @@
         "id": "C0895W",
         "file": "0866-ilce-7m3-404-slot2-card-reader-and-preload-loader-not-reached-after-resume.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "wifi-and-remote",
+        "kind": "claim",
+        "id": "C3800001",
+        "file": "0866-ilce-7m3-404-slot2-card-reader-and-preload-loader-not-reached-after-resume.md",
+        "status": "verified-offline"
       }
     ],
     "E0867": [
@@ -25243,6 +25429,13 @@
         "id": "C0895W",
         "file": "0895-ilce-6400-8260-power-switch-off-is-suspend-to-ram-with-ddr-self-refresh.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "wifi-and-remote",
+        "kind": "claim",
+        "id": "C3800001",
+        "file": "0895-ilce-6400-8260-power-switch-off-is-suspend-to-ram-with-ddr-self-refresh.md",
+        "status": "verified-offline"
       }
     ],
     "E0896": [
@@ -25380,6 +25573,85 @@
         "kind": "claim",
         "id": "C8169",
         "file": "0902-zve10-chroma-grid-entry-and-tables.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1200001": [
+      {
+        "area": "a6700-cp",
+        "kind": "claim",
+        "id": "A6700CP_ISP_PIPE_WORKPACK",
+        "file": "1200001-a6700-cp-isp-pipe-offline-workpack.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1300001": [
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "AVC08",
+        "file": "1300001-a7m3-avcam-2c-2f-tags-and-unicorn-verification.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1300002": [
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300003",
+        "file": "1300002-avcam-concolic-v16-s1c-s2b-upgrades.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "avcam",
+        "kind": "frontier",
+        "id": "F02",
+        "file": "1300002-avcam-concolic-v16-s1c-s2b-upgrades.md"
+      }
+    ],
+    "E1300003": [
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300004",
+        "file": "1300003-avcam-concolic-v16-s9r-deep-pass.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "avcam",
+        "kind": "frontier",
+        "id": "F02",
+        "file": "1300003-avcam-concolic-v16-s9r-deep-pass.md"
+      }
+    ],
+    "E1300004": [
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300001",
+        "file": "1300004-avcam-concolic-v16-s9r-upgrades.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300002",
+        "file": "1300004-avcam-concolic-v16-s9r-upgrades.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "avcam",
+        "kind": "frontier",
+        "id": "F02",
+        "file": "1300004-avcam-concolic-v16-s9r-upgrades.md"
+      }
+    ],
+    "E1600001": [
+      {
+        "area": "dmm-idt",
+        "kind": "claim",
+        "id": "DMM2782",
+        "file": "1600001-dmm-f03-rule0-headroom-and-dynamic-pool-resizing.md",
         "status": "verified-offline"
       }
     ],
@@ -27333,6 +27605,13 @@
         "area": "qemu-a6400",
         "kind": "claim",
         "id": "C212",
+        "file": "1908-avcam-oril-resume-entry-and-boot-handshake.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "wifi-and-remote",
+        "kind": "claim",
+        "id": "C3800001",
         "file": "1908-avcam-oril-resume-entry-and-boot-handshake.md",
         "status": "verified-offline"
       }
@@ -32865,6 +33144,285 @@
         "status": "verified-offline"
       }
     ],
+    "E2300012": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300012",
+        "file": "2300012-avchd-m2ps-chapter-division-end-position.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2300013": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300013",
+        "file": "2300013-dvavi-wav-gps-folder-date-adapters.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2300014": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR205",
+        "file": "2300014-clip-name-construction-number-decoding.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2300015": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR206",
+        "file": "2300015-dpof-media-dispatch-entry-id.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2300016": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR207",
+        "file": "2300016-still-image-request-layouts.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2300017": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR208",
+        "file": "2300017-internal-output-and-predicate-contracts.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2300018": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR209",
+        "file": "2300018-chapter-division-entry-ids.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2300019": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR210",
+        "file": "2300019-movie-capacity-overload-defaults.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2300020": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR211",
+        "file": "2300020-next-clip-name-return-handling.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2300021": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR212",
+        "file": "2300021-three-by-two-container-roundtrip.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2300022": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300014",
+        "file": "2300022-chapter-position-width-and-status.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2300023": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300015",
+        "file": "2300023-thumbnail-start-divide-relay.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2300024": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300016",
+        "file": "2300024-recordable-and-proxy-clip-counts.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2300025": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300017",
+        "file": "2300025-recording-stop-close-edit-checks.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2300026": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300018",
+        "file": "2300026-playback-speed-seamless-thresholds.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2300027": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300019",
+        "file": "2300027-avchd-chapter-status-folder-date.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2300028": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300020",
+        "file": "2300028-clip-navigation-direction-endpoints.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2300029": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300021",
+        "file": "2300029-decoder-and-postproc-completion.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2300030": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300022",
+        "file": "2300030-original-record-pointer-sort.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2300031": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300023",
+        "file": "2300031-recording-target-mask-stop-dispatch.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2300032": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300024",
+        "file": "2300032-mp4-numbering-mxf-property-initialization.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2300033": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300025",
+        "file": "2300033-first-mount-layout-suspend-content-flags.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2300034": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300026",
+        "file": "2300034-record-pointer-sort-helpers.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2300035": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300027",
+        "file": "2300035-hash-table-queries.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2300036": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300029",
+        "file": "2300036-last-clip-flags-planning-output.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2300037": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300030",
+        "file": "2300037-highlight-paired-lookups.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2300038": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300031",
+        "file": "2300038-m9r-callback-argument-layouts.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2300039": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300032",
+        "file": "2300039-m9r-record-adapters.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2300040": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300033",
+        "file": "2300040-playback-dimensions-inclusive-range.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2300041": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300034",
+        "file": "2300041-relay-media-post-stop-flags.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2300042": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300035",
+        "file": "2300042-indexed-dispatch-status-routing.md",
+        "status": "verified-offline"
+      }
+    ],
     "E2301": [
       {
         "area": "imaging-pipeline",
@@ -34288,6 +34846,42 @@
         "kind": "claim",
         "id": "C625",
         "file": "2398-avcam-gamma-work-record-selection.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2400001": [
+      {
+        "area": "libobj",
+        "kind": "claim",
+        "id": "OBJ16",
+        "file": "2400001-libobj-o2e-o2f-decode-and-unicorn-verification.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2400002": [
+      {
+        "area": "libobj",
+        "kind": "claim",
+        "id": "OBJ18",
+        "file": "2400002-libobj-wave5-live-vtable-cfg-and-tarjan-scc-promotion.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2400003": [
+      {
+        "area": "libobj",
+        "kind": "claim",
+        "id": "OBJ17",
+        "file": "2400003-libobj-abi-imports-and-tag-subsystems-verification.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2400004": [
+      {
+        "area": "libobj",
+        "kind": "claim",
+        "id": "C2400001",
+        "file": "2400004-libobj-o9r-out-of-closure-import-callers.md",
         "status": "verified-offline"
       }
     ],
@@ -38455,6 +39049,20 @@
       },
       {
         "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR01",
+        "file": "2741-libmpr-libobj-import-providers.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR03",
+        "file": "2741-libmpr-libobj-import-providers.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
         "kind": "frontier",
         "id": "F03",
         "file": "2741-libmpr-libobj-import-providers.md"
@@ -38570,6 +39178,20 @@
         "area": "libmpr",
         "kind": "claim",
         "id": "MPR179",
+        "file": "2742-libmpr-libobj-tag-string-xrefs.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR01",
+        "file": "2742-libmpr-libobj-tag-string-xrefs.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR04",
         "file": "2742-libmpr-libobj-tag-string-xrefs.md",
         "status": "verified-offline"
       },
@@ -38705,6 +39327,27 @@
         "id": "MPR3",
         "file": "2746-libmpr-libobj-init-array-and-plt-abi-tables.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR01",
+        "file": "2746-libmpr-libobj-init-array-and-plt-abi-tables.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR02",
+        "file": "2746-libmpr-libobj-init-array-and-plt-abi-tables.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR03",
+        "file": "2746-libmpr-libobj-init-array-and-plt-abi-tables.md",
+        "status": "verified-offline"
       }
     ],
     "E2747": [
@@ -38768,6 +39411,34 @@
         "area": "libmpr",
         "kind": "claim",
         "id": "MPR170",
+        "file": "2747-libmpr-osal-uipc-feacore-lifecycle-wfs-fileif-abi.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR01",
+        "file": "2747-libmpr-osal-uipc-feacore-lifecycle-wfs-fileif-abi.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR07",
+        "file": "2747-libmpr-osal-uipc-feacore-lifecycle-wfs-fileif-abi.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR08",
+        "file": "2747-libmpr-osal-uipc-feacore-lifecycle-wfs-fileif-abi.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR09",
         "file": "2747-libmpr-osal-uipc-feacore-lifecycle-wfs-fileif-abi.md",
         "status": "verified-offline"
       },
@@ -38930,6 +39601,13 @@
       },
       {
         "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR05",
+        "file": "2751-libmpr-libobj-linked-internal-row-replay.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
         "kind": "frontier",
         "id": "F03",
         "file": "2751-libmpr-libobj-linked-internal-row-replay.md"
@@ -38987,6 +39665,13 @@
       },
       {
         "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR03",
+        "file": "2752-libmpr-im-elf-process-scope-import-providers.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
         "kind": "frontier",
         "id": "F03",
         "file": "2752-libmpr-im-elf-process-scope-import-providers.md"
@@ -39025,6 +39710,13 @@
         "area": "libmpr",
         "kind": "claim",
         "id": "MPR114",
+        "file": "2753-libmpr-tail-branch-entry-witnesses.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR06",
         "file": "2753-libmpr-tail-branch-entry-witnesses.md",
         "status": "verified-offline"
       },
@@ -41180,6 +41872,310 @@
         "kind": "claim",
         "id": "C3113",
         "file": "3113-avcam-9r-s1-band-v19-kolink-etmout-and-2pair-upgrades.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E3500001": [
+      {
+        "area": "uxcscn",
+        "kind": "claim",
+        "id": "C3500007",
+        "file": "3500001-uxcscn-scene-body-section-and-node-headers.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "uxcscn",
+        "kind": "claim",
+        "id": "C3500008",
+        "file": "3500001-uxcscn-scene-body-section-and-node-headers.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "uxcscn",
+        "kind": "claim",
+        "id": "UXC11",
+        "file": "3500001-uxcscn-scene-body-section-and-node-headers.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "uxcscn",
+        "kind": "claim",
+        "id": "UXC12",
+        "file": "3500001-uxcscn-scene-body-section-and-node-headers.md",
+        "status": "open"
+      }
+    ],
+    "E3500002": [
+      {
+        "area": "uxcscn",
+        "kind": "claim",
+        "id": "UXC13",
+        "file": "3500002-uxcscn-scene-payload-decode-and-cross-body-extractor.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E3500003": [
+      {
+        "area": "uxcscn",
+        "kind": "claim",
+        "id": "UXC14",
+        "file": "3500003-uxcscn-phase1-parser-tables-and-uxd-atlas-verification.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "uxcscn",
+        "kind": "claim",
+        "id": "UXC15",
+        "file": "3500003-uxcscn-phase1-parser-tables-and-uxd-atlas-verification.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "uxcscn",
+        "kind": "claim",
+        "id": "UXC16",
+        "file": "3500003-uxcscn-phase1-parser-tables-and-uxd-atlas-verification.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E3500004": [
+      {
+        "area": "uxcscn",
+        "kind": "claim",
+        "id": "UXC17",
+        "file": "3500004-uxcscn-phase2-scene-roundtrip-section2-and-sys-init-verification.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "uxcscn",
+        "kind": "claim",
+        "id": "UXC18",
+        "file": "3500004-uxcscn-phase2-scene-roundtrip-section2-and-sys-init-verification.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "uxcscn",
+        "kind": "claim",
+        "id": "UXC19",
+        "file": "3500004-uxcscn-phase2-scene-roundtrip-section2-and-sys-init-verification.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E3500005": [
+      {
+        "area": "uxcscn",
+        "kind": "claim",
+        "id": "UXC20",
+        "file": "3500005-uxcscn-phase3-x1a-runtime-anchor-boundary-and-getwidget-verification.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E3500006": [
+      {
+        "area": "uxcscn",
+        "kind": "claim",
+        "id": "C3500006",
+        "file": "3500006-uxcscn-x2c-movie-rec-display-scene-records.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E3500007": [
+      {
+        "area": "uxcscn",
+        "kind": "claim",
+        "id": "UXC09",
+        "file": "3500007-uxcscn-x1a-viewsettingmenu-layout-and-action1.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E3500008": [
+      {
+        "area": "uxcscn",
+        "kind": "claim",
+        "id": "UXC10",
+        "file": "3500008-uxcscn-x1c-uxd-flags-and-pixel-formats.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E3600001": [
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "VCD42",
+        "file": "3600001-vcdcodec-f01-vcd10-f03-f04-contracts.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "VCD43",
+        "file": "3600001-vcdcodec-f01-vcd10-f03-f04-contracts.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "VCD44",
+        "file": "3600001-vcdcodec-f01-vcd10-f03-f04-contracts.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "VCD45",
+        "file": "3600001-vcdcodec-f01-vcd10-f03-f04-contracts.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E3600002": [
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "VCD46",
+        "file": "3600002-vcdcodec-cxd-mips-custom-ops-and-deep-replay.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E3600003": [
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "VCD47",
+        "file": "3600003-vcdcodec-cxd-mips32-custom-isa-and-unicorn-promotion.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E3600004": [
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "VCD48",
+        "file": "3600004-vcdcodec-zima-sabin-dsp-isa-and-replay.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E3600005": [
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "VCD49",
+        "file": "3600005-vcdcodec-unmapped-taxonomy-vtable-replay-and-rec-dag-promotion.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E3600006": [
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "VCD50",
+        "file": "3600006-vcdcodec-zima-pe-vliw-and-handshake.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E3600007": [
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "VCD52",
+        "file": "3600007-vcdcodec-zima-pe-vliw-isa-and-crypto-replay.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E3600008": [
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "VCD51",
+        "file": "3600008-vcdcodec-curated-active-denominator-rtos-ucp-and-string-replay.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E3600009": [
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "VCD53",
+        "file": "3600009-vcdcodec-zima-pe-vliw-wave3-replays.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E3600010": [
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "VCD54",
+        "file": "3600010-vcdcodec-concolic-vtable-ucp-fifo-and-fallthrough-dag.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E3600011": [
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "VCD55",
+        "file": "3600011-vcdcodec-zima-audio-video-codec-pe-isa-and-replays.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E3600012": [
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "VCD56",
+        "file": "3600012-vcdcodec-zima-pe-vliw-wave4-replays.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E3600013": [
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "VCD57",
+        "file": "3600013-vcdcodec-boot-warmup-rec-dag-v3-and-curated-strings.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E3600014": [
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "VCD58",
+        "file": "3600014-vcdcodec-zima-audio-codec-full-pe-isa-and-spec-ready.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E3600015": [
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "VCD59",
+        "file": "3600015-vcdcodec-mbp-boot-warmup-rec-dag-v4-and-hoisted-strings.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E3600016": [
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "VCD60",
+        "file": "3600016-vcdcodec-zima-pe-vliw-wave5-replays.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E3700001": [
+      {
+        "area": "viewunified2",
+        "kind": "claim",
+        "id": "VWU08",
+        "file": "3700001-viewunified2-live-snapshot-vtable-and-rec-dag-promotion.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E3800001": [
+      {
+        "area": "wifi-and-remote",
+        "kind": "claim",
+        "id": "C3800001",
+        "file": "3800001-ilce-6400-8260-wbi-coverage-and-boot-loader-reload-of-av-cam.md",
         "status": "verified-offline"
       }
     ],
@@ -46076,6 +47072,13 @@
         "area": "libobj",
         "kind": "claim",
         "id": "OBJ03",
+        "file": "8518-libobj-o1a-plt-slot-providers.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libobj",
+        "kind": "claim",
+        "id": "C2400001",
         "file": "8518-libobj-o1a-plt-slot-providers.md",
         "status": "verified-offline"
       }
@@ -63177,6 +64180,13 @@
         "file": "external-smaph-s30-driver-map-retail-200/README.md"
       },
       {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300028",
+        "file": "external-a6400-8260-libmpr-replay-map/README.md",
+        "status": "inference"
+      },
+      {
         "area": "menu-touch-ui",
         "kind": "claim",
         "id": "C18",
@@ -63443,6 +64453,13 @@
         "id": "C25",
         "file": "external-a6000-emulator/README.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "usb-composite",
+        "kind": "claim",
+        "id": "zve10-pc-only-arw-burst",
+        "file": "external-zve10-raw-usb3/README.md",
+        "status": "verified-physical"
       }
     ],
     "a6400-scalarwebapi-session": [
@@ -66560,6 +67577,27 @@
     "0904-ilce-7rm4a-113-filmsimulations-on-hardware.md": [
       "mods"
     ],
+    "1200001-a6700-cp-isp-pipe-offline-workpack.md": [
+      "a6700-cp"
+    ],
+    "1300001-a7m3-avcam-2c-2f-tags-and-unicorn-verification.md": [
+      "avcam"
+    ],
+    "1300002-avcam-concolic-v16-s1c-s2b-upgrades.md": [
+      "avcam"
+    ],
+    "1300003-avcam-concolic-v16-s9r-deep-pass.md": [
+      "avcam"
+    ],
+    "1300004-avcam-concolic-v16-s9r-upgrades.md": [
+      "avcam"
+    ],
+    "1600001-dmm-f03-rule0-headroom-and-dynamic-pool-resizing.md": [
+      "dmm-idt"
+    ],
+    "1600002-idtdmm-d2b-mass-dmm-ko-grant-verification.md": [
+      "dmm-idt"
+    ],
     "1777-avcam-compound-imaging-and-lens-correction.md": [
       "qemu-a6400"
     ],
@@ -68395,6 +69433,132 @@
       "imaging-pipeline",
       "qemu-a6400"
     ],
+    "2300001-libmpr-f02-non169-mp4-and-f05-cross-body-gates.md": [
+      "libmpr"
+    ],
+    "2300002-libmpr-deep-abi-import-tag-and-tls-unicorn-replay.md": [
+      "libmpr"
+    ],
+    "2300003-libmpr-qemu-im-elf-avcam-ipc-and-abi-contracts.md": [
+      "libmpr"
+    ],
+    "2300004-libmpr-symbolic-call-dag-and-stateful-cpp-replay.md": [
+      "libmpr"
+    ],
+    "2300005-libmpr-dead-import-and-cli-tag-curation.md": [
+      "libmpr"
+    ],
+    "2300006-libmpr-live-qemu-a6400-im-elf-ipc-and-coverage.md": [
+      "libmpr"
+    ],
+    "2300007-libmpr-recursive-cfg-console-warmup-and-vtable-promotion.md": [
+      "libmpr"
+    ],
+    "2300008-libmpr-tags-abi-uipc-peers-and-e2752-imports.md": [
+      "libmpr"
+    ],
+    "2300009-libmpr-wave2-constream-mp4cb-and-vtable-promotion.md": [
+      "libmpr"
+    ],
+    "2300010-libmpr-wave2-tag-replay-and-uipc-mediadetect-server.md": [
+      "libmpr"
+    ],
+    "2300011-libmpr-wave3-3hop-constream-zero-vtable-and-callback-promotion.md": [
+      "libmpr"
+    ],
+    "2300012-avchd-m2ps-chapter-division-end-position.md": [
+      "libmpr"
+    ],
+    "2300013-dvavi-wav-gps-folder-date-adapters.md": [
+      "libmpr"
+    ],
+    "2300014-clip-name-construction-number-decoding.md": [
+      "libmpr"
+    ],
+    "2300015-dpof-media-dispatch-entry-id.md": [
+      "libmpr"
+    ],
+    "2300016-still-image-request-layouts.md": [
+      "libmpr"
+    ],
+    "2300017-internal-output-and-predicate-contracts.md": [
+      "libmpr"
+    ],
+    "2300018-chapter-division-entry-ids.md": [
+      "libmpr"
+    ],
+    "2300019-movie-capacity-overload-defaults.md": [
+      "libmpr"
+    ],
+    "2300020-next-clip-name-return-handling.md": [
+      "libmpr"
+    ],
+    "2300021-three-by-two-container-roundtrip.md": [
+      "libmpr"
+    ],
+    "2300022-chapter-position-width-and-status.md": [
+      "libmpr"
+    ],
+    "2300023-thumbnail-start-divide-relay.md": [
+      "libmpr"
+    ],
+    "2300024-recordable-and-proxy-clip-counts.md": [
+      "libmpr"
+    ],
+    "2300025-recording-stop-close-edit-checks.md": [
+      "libmpr"
+    ],
+    "2300026-playback-speed-seamless-thresholds.md": [
+      "libmpr"
+    ],
+    "2300027-avchd-chapter-status-folder-date.md": [
+      "libmpr"
+    ],
+    "2300028-clip-navigation-direction-endpoints.md": [
+      "libmpr"
+    ],
+    "2300029-decoder-and-postproc-completion.md": [
+      "libmpr"
+    ],
+    "2300030-original-record-pointer-sort.md": [
+      "libmpr"
+    ],
+    "2300031-recording-target-mask-stop-dispatch.md": [
+      "libmpr"
+    ],
+    "2300032-mp4-numbering-mxf-property-initialization.md": [
+      "libmpr"
+    ],
+    "2300033-first-mount-layout-suspend-content-flags.md": [
+      "libmpr"
+    ],
+    "2300034-record-pointer-sort-helpers.md": [
+      "libmpr"
+    ],
+    "2300035-hash-table-queries.md": [
+      "libmpr"
+    ],
+    "2300036-last-clip-flags-planning-output.md": [
+      "libmpr"
+    ],
+    "2300037-highlight-paired-lookups.md": [
+      "libmpr"
+    ],
+    "2300038-m9r-callback-argument-layouts.md": [
+      "libmpr"
+    ],
+    "2300039-m9r-record-adapters.md": [
+      "libmpr"
+    ],
+    "2300040-playback-dimensions-inclusive-range.md": [
+      "libmpr"
+    ],
+    "2300041-relay-media-post-stop-flags.md": [
+      "libmpr"
+    ],
+    "2300042-indexed-dispatch-status-routing.md": [
+      "libmpr"
+    ],
     "2301-avcam-yc-shading-shape-color-lanes.md": [
       "imaging-pipeline",
       "qemu-a6400"
@@ -68749,6 +69913,18 @@
     "2398-avcam-gamma-work-record-selection.md": [
       "imaging-pipeline",
       "qemu-a6400"
+    ],
+    "2400001-libobj-o2e-o2f-decode-and-unicorn-verification.md": [
+      "libobj"
+    ],
+    "2400002-libobj-wave5-live-vtable-cfg-and-tarjan-scc-promotion.md": [
+      "libobj"
+    ],
+    "2400003-libobj-abi-imports-and-tag-subsystems-verification.md": [
+      "libobj"
+    ],
+    "2400004-libobj-o9r-out-of-closure-import-callers.md": [
+      "libobj"
     ],
     "2401-avcam-panorama-sweep-end-record-producer.md": [
       "imaging-pipeline",
@@ -70363,6 +71539,84 @@
     ],
     "3113-avcam-9r-s1-band-v19-kolink-etmout-and-2pair-upgrades.md": [
       "qemu-a6400"
+    ],
+    "3500001-uxcscn-scene-body-section-and-node-headers.md": [
+      "uxcscn"
+    ],
+    "3500002-uxcscn-scene-payload-decode-and-cross-body-extractor.md": [
+      "uxcscn"
+    ],
+    "3500003-uxcscn-phase1-parser-tables-and-uxd-atlas-verification.md": [
+      "uxcscn"
+    ],
+    "3500004-uxcscn-phase2-scene-roundtrip-section2-and-sys-init-verification.md": [
+      "uxcscn"
+    ],
+    "3500005-uxcscn-phase3-x1a-runtime-anchor-boundary-and-getwidget-verification.md": [
+      "uxcscn"
+    ],
+    "3500006-uxcscn-x2c-movie-rec-display-scene-records.md": [
+      "uxcscn"
+    ],
+    "3500007-uxcscn-x1a-viewsettingmenu-layout-and-action1.md": [
+      "uxcscn"
+    ],
+    "3500008-uxcscn-x1c-uxd-flags-and-pixel-formats.md": [
+      "uxcscn"
+    ],
+    "3600001-vcdcodec-f01-vcd10-f03-f04-contracts.md": [
+      "vcdcodec"
+    ],
+    "3600002-vcdcodec-cxd-mips-custom-ops-and-deep-replay.md": [
+      "vcdcodec"
+    ],
+    "3600003-vcdcodec-cxd-mips32-custom-isa-and-unicorn-promotion.md": [
+      "vcdcodec"
+    ],
+    "3600004-vcdcodec-zima-sabin-dsp-isa-and-replay.md": [
+      "vcdcodec"
+    ],
+    "3600005-vcdcodec-unmapped-taxonomy-vtable-replay-and-rec-dag-promotion.md": [
+      "vcdcodec"
+    ],
+    "3600006-vcdcodec-zima-pe-vliw-and-handshake.md": [
+      "vcdcodec"
+    ],
+    "3600007-vcdcodec-zima-pe-vliw-isa-and-crypto-replay.md": [
+      "vcdcodec"
+    ],
+    "3600008-vcdcodec-curated-active-denominator-rtos-ucp-and-string-replay.md": [
+      "vcdcodec"
+    ],
+    "3600009-vcdcodec-zima-pe-vliw-wave3-replays.md": [
+      "vcdcodec"
+    ],
+    "3600010-vcdcodec-concolic-vtable-ucp-fifo-and-fallthrough-dag.md": [
+      "vcdcodec"
+    ],
+    "3600011-vcdcodec-zima-audio-video-codec-pe-isa-and-replays.md": [
+      "vcdcodec"
+    ],
+    "3600012-vcdcodec-zima-pe-vliw-wave4-replays.md": [
+      "vcdcodec"
+    ],
+    "3600013-vcdcodec-boot-warmup-rec-dag-v3-and-curated-strings.md": [
+      "vcdcodec"
+    ],
+    "3600014-vcdcodec-zima-audio-codec-full-pe-isa-and-spec-ready.md": [
+      "vcdcodec"
+    ],
+    "3600015-vcdcodec-mbp-boot-warmup-rec-dag-v4-and-hoisted-strings.md": [
+      "vcdcodec"
+    ],
+    "3600016-vcdcodec-zima-pe-vliw-wave5-replays.md": [
+      "vcdcodec"
+    ],
+    "3700001-viewunified2-live-snapshot-vtable-and-rec-dag-promotion.md": [
+      "viewunified2"
+    ],
+    "3800001-ilce-6400-8260-wbi-coverage-and-boot-loader-reload-of-av-cam.md": [
+      "wifi-and-remote"
     ],
     "4000-avcam-mmio-scanner-in-extent-deref-hardening.md": [
       "qemu-a6400"
@@ -73552,6 +74806,12 @@
     "external-a6000-mods/README.md": [
       "mods"
     ],
+    "external-a6400-8260-libmpr-replay-map/README.md": [
+      "libmpr"
+    ],
+    "external-a6400-8260-libmpr-replay-map/address-map.tsv": [
+      "libmpr"
+    ],
     "external-a6400-key-codes-retail-200/README.md": [
       "menu-touch-ui"
     ],
@@ -73612,6 +74872,9 @@
     ],
     "external-zve10-menu/upstream-receipt.json": [
       "mods"
+    ],
+    "external-zve10-raw-usb3/README.md": [
+      "usb-composite"
     ],
     "manifests/0110-local-evidence-inventory.json": [
       "platform-multidevice"

@@ -10,6 +10,25 @@ The ILCE-6400 firmware 2.00 libmpr.so shared library as a subject: its build ide
 evidence_span = "see record index"
 reviewed = "2026-12-11"
 records = [
+  "E2300022",
+  "E2300023",
+  "E2300024",
+  "E2300025",
+  "E2300026",
+  "E2300027",
+  "E2300028",
+  "E2300029",
+  "E2300030",
+  "E2300031",
+  "E2300032",
+  "E2300033",
+  "E2300036",
+  "E2300037",
+  "E2300038",
+  "E2300039",
+  "E2300040",
+  "E2300041",
+  "E2300042",
   "E2941",
   "E2942",
   "E2944",
@@ -114,9 +133,6 @@ records = [
   "E0886",
   "E9631:libmpr",
   "E9632:libmpr",
-  "E9650",
-  "E9651",
-  "E9652",
   "E9801:libmpr",
   "E9802:libmpr",
   "E9803:libmpr",
@@ -201,6 +217,105 @@ records = [
   "E9886",
   "E9889",
   "E9890",
+  "E9650:libmpr",
+  "E9651:libmpr",
+  "E9652:libmpr",
+  "E2300001:libmpr",
+  "E2300002:libmpr",
+  "E2300003:libmpr",
+  "E2300004:libmpr",
+  "E2300005:libmpr",
+  "E2300006:libmpr",
+  "E2300007:libmpr",
+  "E2300008",
+  "E2300009:libmpr",
+  "E2300010:libmpr",
+  "E2300011",
+  "E2300012",
+  "E9650",
+  "E9651",
+  "E9652",
+  "E2300013",
+  "E2300014",
+  "E9801:libmpr",
+  "E9802:libmpr",
+  "E9803:libmpr",
+  "E9804:libmpr",
+  "E9805:libmpr",
+  "E9806:libmpr",
+  "E9807:libmpr",
+  "E9808:libmpr",
+  "E9809:libmpr",
+  "E9810:libmpr",
+  "E9811:libmpr",
+  "E9812:libmpr",
+  "E9813:libmpr",
+  "E9814:libmpr",
+  "E9815:libmpr",
+  "E9816:libmpr",
+  "E9817:libmpr",
+  "E9818:libmpr",
+  "E9819:libmpr",
+  "E9821:libmpr",
+  "E9822:libmpr",
+  "E9823:libmpr",
+  "E9828:libmpr",
+  "E9829:libmpr",
+  "E9830:libmpr",
+  "E9831:libmpr",
+  "E9832:libmpr",
+  "E9833:libmpr",
+  "E9835:libmpr",
+  "E9836:libmpr",
+  "E9837:libmpr",
+  "E9838:libmpr",
+  "E9839:libmpr",
+  "E9840:libmpr",
+  "E9842:libmpr",
+  "E9843:libmpr",
+  "E9844:libmpr",
+  "E9845:libmpr",
+  "E9846:libmpr",
+  "E9847:libmpr",
+  "E9848:libmpr",
+  "E9849:libmpr",
+  "E9850:libmpr",
+  "E9851:libmpr",
+  "E9852:libmpr",
+  "E9853:libmpr",
+  "E9854:libmpr",
+  "E9855:libmpr",
+  "E9856:libmpr",
+  "E9857:libmpr",
+  "E9858:libmpr",
+  "E9859:libmpr",
+  "E9860:libmpr",
+  "E9861:libmpr",
+  "E9862:libmpr",
+  "E9863:libmpr",
+  "E9864:libmpr",
+  "E9866:libmpr",
+  "E9868:libmpr",
+  "E9869:libmpr",
+  "E9870:libmpr",
+  "E9871:libmpr",
+  "E9872:libmpr",
+  "E9873:libmpr",
+  "E9876:libmpr",
+  "E9877:libmpr",
+  "E9880:libmpr",
+  "E9881:libmpr",
+  "E9882:libmpr",
+  "E2300015",
+  "E2300016",
+  "E2300017",
+  "E2300018",
+  "E2300019",
+  "E2300020",
+  "E2300021",
+  "E2300034",
+  "E2300035",
+  "external-a6400-8260-libmpr-replay-map/*",
 ]
 deep_reviewed = [
   "E0795:a6400-libmpr",
@@ -231,9 +346,6 @@ deep_reviewed = [
   "E0886",
   "E9631:libmpr",
   "E9632:libmpr",
-  "E9650",
-  "E9651",
-  "E9652",
   "E9801:libmpr",
   "E9802:libmpr",
   "E9803:libmpr",
@@ -318,6 +430,78 @@ deep_reviewed = [
   "E9886",
   "E9889",
   "E9890",
+  "E9650",
+  "E9651",
+  "E9652",
+  "E9801:libmpr",
+  "E9802:libmpr",
+  "E9803:libmpr",
+  "E9804:libmpr",
+  "E9805:libmpr",
+  "E9806:libmpr",
+  "E9807:libmpr",
+  "E9808:libmpr",
+  "E9809:libmpr",
+  "E9810:libmpr",
+  "E9811:libmpr",
+  "E9812:libmpr",
+  "E9813:libmpr",
+  "E9814:libmpr",
+  "E9815:libmpr",
+  "E9816:libmpr",
+  "E9817:libmpr",
+  "E9818:libmpr",
+  "E9819:libmpr",
+  "E9821:libmpr",
+  "E9822:libmpr",
+  "E9823:libmpr",
+  "E9828:libmpr",
+  "E9829:libmpr",
+  "E9830:libmpr",
+  "E9831:libmpr",
+  "E9832:libmpr",
+  "E9833:libmpr",
+  "E9835:libmpr",
+  "E9836:libmpr",
+  "E9837:libmpr",
+  "E9838:libmpr",
+  "E9839:libmpr",
+  "E9840:libmpr",
+  "E9842:libmpr",
+  "E9843:libmpr",
+  "E9844:libmpr",
+  "E9845:libmpr",
+  "E9846:libmpr",
+  "E9847:libmpr",
+  "E9848:libmpr",
+  "E9849:libmpr",
+  "E9850:libmpr",
+  "E9851:libmpr",
+  "E9852:libmpr",
+  "E9853:libmpr",
+  "E9854:libmpr",
+  "E9855:libmpr",
+  "E9856:libmpr",
+  "E9857:libmpr",
+  "E9858:libmpr",
+  "E9859:libmpr",
+  "E9860:libmpr",
+  "E9861:libmpr",
+  "E9862:libmpr",
+  "E9863:libmpr",
+  "E9864:libmpr",
+  "E9866:libmpr",
+  "E9868:libmpr",
+  "E9869:libmpr",
+  "E9870:libmpr",
+  "E9871:libmpr",
+  "E9872:libmpr",
+  "E9873:libmpr",
+  "E9876:libmpr",
+  "E9877:libmpr",
+  "E9880:libmpr",
+  "E9881:libmpr",
+  "E9882:libmpr",
 ]
 
 [[entity]]
@@ -1948,3 +2132,290 @@ entities = ["libmpr.so"]
 status = "verified-offline"
 text = "The MP4 and XAVC creation-date wrappers call 0x848de4 and 0x6c81a8 with entry ID words +4 and +16 and a result record at entry SP minus 44. DCF first selects the entry using 0x464488, with a zero second argument and the same two ID words. After successful selection it calls 0x4695c8 with a result record at entry SP minus 56."
 evidence = ["E2957"]
+
+[[claim]]
+id = "MPR01"
+entities = ["libmpr.so", "libmpr.shard-map"]
+status = "verified-offline"
+text = "libmpr.so in the packaged ILCE-6400 2.00 updater is 12,740,352 B with SHA-256 40a86215a4a03d30be0f12a492739898c509a5eb221586e774478c545b09bb12, an ELF32 little-endian ARM ET_DYN object in Thumb-2 whose exported FUNC symbols all have st_value bit 0 set, and it carries DT_TEXTREL and DT_SYMBOLIC. The tracked map measures 12 ABI items, 3,020 exports, 998 tags, 37,576 .ARM.exidx function rows and 586 undefined imports."
+evidence = ["E2741", "E2742", "E2746", "E2747"]
+
+[[claim]]
+id = "MPR02"
+entities = ["libmpr.so", "libmpr.abi-tables"]
+status = "verified-offline"
+text = "Every init, fini and PLT/GOT table word of libmpr.so is enumerated: DT_INIT is .init 0x1919b9, DT_INIT_ARRAY has 711 words and DT_FINI_ARRAY one, every array word has exactly one R_ARM_RELATIVE relocation to a Thumb function start, and 5 libmpr.so init/fini entry points are not map-index rows (the 59 entry points E2746 reports also cover libObj.so). The .rel.plt table has 571 R_ARM_JUMP_SLOT slots (DT_PLTGOT 0xc08750, slot n at +12+4n, every slot loaded by PLT entry n and initially holding PLT0 0x1919c4) plus 48 Thumb bx-pc veneers, and the updater 2.00 loader's call_init order replays over both tables."
+evidence = ["E2746"]
+
+[[claim]]
+id = "MPR03"
+entities = ["libmpr.so", "libmpr.import-providers"]
+status = "verified-offline"
+text = "Walking libmpr.so's DT_NEEDED closure breadth-first identifies a provider for 279 of its 586 imports. The provider ledger has 307 null entries (the 3 XavcMultiplexFilter names are graded separately by E0795), 306 JUMP_SLOT symbols have no provider in the closure, and of those 288 are defined by no ELF file of the nflasha15, nflasha7 and nflasha3 trees while 18 are defined by one library outside the closure."
+evidence = ["E2741", "E2746", "E2752"]
+
+[[claim]]
+id = "MPR04"
+entities = ["libmpr.so", "libmpr.tag-strings"]
+status = "verified-offline"
+text = "998 [TAG] tokens are indexed for libmpr.so. A capstone flow-following pass finds verified code references for 876 of the 984 UNMAPPED tokens; those newly located tags account for 3,625 distinct verified sites, in 1,575 functions and 118 exported symbols, while 8,411 is the total verified-site count for the whole pass (Thumb LDR loads of R_ARM_RELATIVE literal words). The tag metric rises from 0.35 % to 22.29 %; 102 tokens keep only relocated data pointers and 6 have code candidates that flow decoding does not reach. A located string is not a decoded behaviour."
+evidence = ["E2742"]
+
+[[claim]]
+id = "MPR05"
+entities = ["libmpr.function-rows", "libmpr.m9r"]
+status = "verified-offline"
+text = "E2751 examines every internal (.ARM.exidx-only) function row of shard M9R, 33,702 rows in address order, with the two linked tiers unchanged: 6 reach SPEC_READY, 6,093 are DECOMPILED and 27,603 stay unmapped (no entry witness, already cited, fewer than two clean runs, or a refused decode). The functions metric moves from 5.71 % to 15.46 %."
+evidence = ["E2751"]
+
+[[claim]]
+id = "MPR06"
+entities = ["libmpr.function-rows", "libmpr.m9r"]
+status = "verified-offline"
+text = "A Thumb B or B.W whose exact target is an .ARM.exidx row start is an entry witness, because a Thumb branch never changes the instruction set. Following it from Thumb-known rows witnesses 2,041 of the 12,188 rows E2751 left unwitnessed (1,128 tail, 913 call) and grades 462 DECOMPILED; M9R moves from unmapped 27,603 to 27,141 and decompiled 6,185 to 6,647, and the functions metric from 15.46 % to 16.20 % (M9R 13.86 % to 14.62 %)."
+evidence = ["E2753"]
+
+[[claim]]
+id = "MPR07"
+entities = ["libmpr.osal-uipc"]
+status = "verified-offline"
+text = "Fourteen osal_* imports (9 from libosal_uipc.so, 5 from libosal_utm.so) are called from 128 sites in 45 libmpr.so rows, all reached by recursive descent, in seven wrapper families: request/reply over a private reply queue, synchronous direct calls (osal_snd_sync_direct takes the queue and a block whose word +0 is the size), log records, queries, codec messages, queue callbacks and waitable threads. The 90 queue-id literal loads carry no relocation, and no other branch, relocation or data word refers to an osal_* PLT entry; the av-cam.bin end is not established."
+evidence = ["E2747"]
+
+[[claim]]
+id = "MPR08"
+entities = ["libmpr.fea-core"]
+status = "verified-offline"
+text = "FeaCore is constructed at 0x51b698 from FeaIf's constructor and destroyed at 0x51b374, which start and release a utimer.ko 0x910040 timer whose callback is 0x51b2b9. MprIf facades post API ids 0x4000000c/0d/98/99 through FeaIf into a 32-slot ring queue built by 0x51aea8, and the core-thread step 0x51bf6c dispatches through 0x51c54c to handlers such as FeaCore::PreRecStart 0x532a30, which stops at the codec-reply wait. The replayed 220-case accept matrix accepts everything when the ready byte is set and otherwise applies a six-API whitelist."
+evidence = ["E2747"]
+
+[[claim]]
+id = "MPR09"
+entities = ["libmpr.wfs-fileif"]
+status = "verified-offline"
+text = "CreateFileAccessCtrl builds MMgrWfsFileAccessCtrl only for /dev/sxs_blk0, /dev/sxs_blk1, /dev/mssdadp0 and /dev/mssdadp1, and the CanAccess tables hold one Sony private-root row each. MprFileIfCore routes a path by case-insensitive mount prefix to MMgr virtual slots +0x2b8..+0x300 over 18 file operations, through the registry Init, RegisterMMgrIf and ClearRegisteredMMgrIf."
+evidence = ["E2747"]
+
+[[claim]]
+id = "C2300012"
+entities = ["libmpr.so"]
+status = "verified-offline"
+text = "AVCHD calls 0x685d74 with the receiver at +0x3c, point+4 and both entry IDs. The first 24-byte ID is intact at dispatch. M2PS sets the first ID words at +4 to zero and +16/+20 to all ones before its capability check. It calls 0x6eb904 with the receiver at +0x44, the original point and the second ID. Both wrappers pass the backend status to 0x7b7c36 with tag 0x19b."
+evidence = ["E2300012"]
+
+[[claim]]
+id = "C2300013"
+entities = ["libmpr.so"]
+status = "verified-offline"
+text = "DV AVI and WAV GPS queries copy the full 24-byte entry ID to a private stack buffer. Both call 0x6c85b4 with the +0x40 receiver and original flag and output pointers, then forward the status with tag 0x7b."
+evidence = ["E2300013"]
+
+[[claim]]
+id = "MPR205"
+entities = ["libmpr.so"]
+status = "verified-offline"
+text = "Both constructor exports share one body. Types 0 through 3 accept up to 129 name bytes at object +4 and store the length at +136. Oversize names and unsupported tested types yield type 4 and length zero. GetClipNumber processes four trailing digits for type 0 and five for type 2. A parenthesized suffix can follow those digits."
+evidence = ["E2300014"]
+
+[[claim]]
+id = "MPR206"
+entities = ["libmpr.so"]
+status = "verified-offline"
+text = "CheckDpofContents forwards a 24-byte EntryId by value. Its first two words reach r2 and r3; the remaining four words precede the buffer pointer and length on the outgoing stack. WriteDpofFile moves the first entry pointer into r2, its count into r3 and the five remaining arguments to outgoing SP. ClearDpofFile forwards its buffer and length in r2 and r3."
+evidence = ["E2300015"]
+
+[[claim]]
+id = "MPR207"
+entities = ["libmpr.so"]
+status = "verified-offline"
+text = "MakeWriteStillImage, IsSpfFile and SucceedSoundDataToStillImage request 20 bytes and pass the returned pointer to the common constructor at 0x46b634. Their initial operation tags are 10, 16 and 18. With the optional setup gate clear, MakeWriteStillImage projects input bytes +0 to +8 into r1 through r3 and bytes +10 to +18 into the outgoing stack for 0x46478c."
+evidence = ["E2300016"]
+
+[[claim]]
+id = "MPR208"
+entities = ["libmpr.so"]
+status = "verified-offline"
+text = "At 0x00837bc4 a call through receiver vtable +0xc receives a pointer to an initially zero eight-byte temporary. The wrapper copies that value to the caller only when the call succeeds and the unsigned value is below 0xffffffff. Otherwise it clears both output words and returns 0xffffffff."
+evidence = ["E2300017"]
+
+[[claim]]
+id = "MPR209"
+entities = ["libmpr.so"]
+status = "verified-offline"
+text = "All three DivideChapter wrappers initialize three words in the first EntryId before checking capability: +4 becomes zero and +16 and +20 become 0xffffffff. The other twelve bytes retain their original values. The second EntryId and RSMPoint pointers are forwarded to the division backend."
+evidence = ["E2300018"]
+
+[[claim]]
+id = "MPR210"
+entities = ["libmpr.so"]
+status = "verified-offline"
+text = "The two-content GetMovieRemain overload resolves each content type independently through 0x89d49c. The common call at 0x8a3ac4 receives the first picture-size selector in r3 and five stack words: first codec, second content type, second picture size, quality and second codec. The replay checks asymmetric content types so swapping their codecs is observable."
+evidence = ["E2300019"]
+
+[[claim]]
+id = "MPR211"
+entities = ["libmpr.so"]
+status = "verified-offline"
+text = "The next-name setter and notification call separate functions on the subobject at manager +0x20. The setter calls 0x7c6ce4 with the clip name and two more pointers. On the replayed successful setup path it discards that operation's return and calls 0x799854 with (manager, 0). The notification calls 0x7c71c0 with the name and selects its success or error branch from the operation result."
+evidence = ["E2300020"]
+
+[[claim]]
+id = "MPR212"
+entities = ["libmpr.so"]
+status = "verified-offline"
+text = "With host-supplied 1920x1280 and 3840x2560 geometry, the updater recorder projection preserves coded and display dimensions, its width check admits both inputs, and separate original sample-table and track-header writers emit matching dimensions. Substituting the firmware-generated avc1 entry into the corresponding one-frame host MP4 preserves the decoded frame."
+evidence = ["E2300021"]
+
+[[claim]]
+id = "C2300014"
+entities = ["libmpr.so"]
+status = "verified-offline"
+text = "XAVC, MCF and DCF pass the low 16 bits of status and position to 0x4cd814 with selector 4. Their chapter calls preserve all 32 position bits. XAVC distinguishes status 11 from 0x1000b even though both yield the same trace value."
+evidence = ["E2300022"]
+
+[[claim]]
+id = "C2300015"
+entities = ["libmpr.so"]
+status = "verified-offline"
+text = "Recording start, mux auto-divide and relay pass selectors 0, 1 and 2 to 0x3e4912. At MovieEncoderMgr::Thm (0x3e343c), only recording start places 255 in both stack words +0 and +20. Auto-divide and relay repeat the lookup result at +16 and +20."
+evidence = ["E2300023"]
+
+[[claim]]
+id = "C2300016"
+entities = ["libmpr.so"]
+status = "verified-offline"
+text = "AviMMgr subtracts the backend count from 600 with 32-bit wraparound for recordable clips. Synthetic counts 599, 600 and 601 give 1, 0 and 0xffffffff. Proxy queries retain the backend count and exclude content bit 0x400000."
+evidence = ["E2300024"]
+
+[[claim]]
+id = "C2300017"
+entities = ["libmpr.so"]
+status = "verified-offline"
+text = "FeaCore RecStop and CloseClip accept target counts 1 through 4 in states 3 and 4 at receiver +0x2bc. State 14 sends RecStop directly to 0x53222e with a zero local status, including for null requests. CloseClip records 10 at frame +0 and branches to 0x5323f0 in state 14."
+evidence = ["E2300025"]
+
+[[claim]]
+id = "C2300018"
+entities = ["libmpr.so"]
+status = "verified-offline"
+text = "PlaybackManager::setPbSpeed stores the speed at +0x1e12bc, writes byte 1 at +0x1e15f4 and copies +0x5fe98 to +0x5fea4 for IDs 6, 7, 8, 9, 12, 13, 15, 17 and 18. Other tested IDs select +0x5fe9c. The selected group matches the negative entries returned by 0x5be390."
+evidence = ["E2300026"]
+
+[[claim]]
+id = "C2300019"
+entities = ["libmpr.so"]
+status = "verified-offline"
+text = "AVCHD DubbingPostProcess tests the word at +0xdc. Zero skips the chapter call. After a synthetic zero converted result, mode 1 sets the working status to 11, mode 3 sets it to 26 and modes 2 and 4 preserve the input. Each nonzero path clears +0xdc before 0x4c8306."
+evidence = ["E2300027"]
+
+[[claim]]
+id = "C2300020"
+entities = ["libmpr.so"]
+status = "verified-offline"
+text = "PlaybackManager uses speed IDs 6, 7, 8, 9, 12, 13, 15, 17 and 18 to select the reverse branch in three clip operations. With range checking enabled and the final flag clear, checkLastClip tests range +0x14 >= clip +0x18 in reverse and range +0x2c <= clip +0x18 otherwise. Both unsigned comparisons include equality."
+evidence = ["E2300028"]
+
+[[claim]]
+id = "C2300021"
+entities = ["libmpr.so"]
+status = "verified-offline"
+text = "MprLibCore::AudioDecClose and AudioDecStop both run 0x87f264 after dispatch. It preserves zero and maps any nonzero word to 8. PostProc instead sets r0 to zero at 0x87f406 after its call to 0x35f574, including when the supplied result has its high bit set."
+evidence = ["E2300029"]
+
+[[claim]]
+id = "C2300022"
+entities = ["libmpr.so"]
+status = "verified-offline"
+text = "Five previously LOCATED M9R functions sort four-byte record pointers. Original execution from 0x92d7f8 reaches insertion sorting through 16 records and adds pivoting and partitioning at 17. The firmware comparator orders signed fields at +10 through +16, then a four-digit key at +1 through +4. All 532 cases returned with zero stubbed calls."
+evidence = ["E2300030"]
+
+[[claim]]
+id = "C2300023"
+entities = ["libmpr.so"]
+status = "verified-offline"
+text = "FeaCore::RecStart tests each selected target at core + 0x1640 + target * 0x108 against 0x4ffc00. A one-bit match reaches 0x5319a0. With only nonmatching words the scan reaches 0x531ad6. EncStart and EncStop store the requested target words at +0x1a90 and the count at +0x1aa0 at different points in validation."
+evidence = ["E2300031"]
+
+[[claim]]
+id = "C2300024"
+entities = ["libmpr.so"]
+status = "verified-offline"
+text = "MMgrMp4IfoAcsr::GetInhInfo clears 60 output bytes, then passes a Boolean numbering value and a cleared 76-byte record to 0x8499fc. With a zero backend result and empty record, it sets bit 2 of the first output word for the pairs (0, 1) and (1, 0) from 0x2715ec and virtual slot +0x144."
+evidence = ["E2300032"]
+
+[[claim]]
+id = "C2300025"
+entities = ["libmpr.so"]
+status = "verified-offline"
+text = "Both AviMMgr::FirstMountExec overloads initialize eight 12-byte slots starting at FirstMountInfo +8. Within each slot they clear words at +0 and +8 and one byte at +4. The first eight output bytes and three bytes at +5 through +7 of each slot retain their original values at the tested boundary."
+evidence = ["E2300033"]
+
+[[claim]]
+id = "C2300026"
+entities = ["libmpr.so"]
+status = "verified-offline"
+text = "Six DECOMPILED M9R functions are the libstdc++ sort helpers for record-pointer arrays: unguarded linear insert 0x92d3cc, unguarded insertion sort 0x92d3fe, pop_heap 0x92d53c, heap_select 0x92d560, partial_sort 0x92d5ba and move_median_first 0x92d5fe. Entered directly with the original comparator 0x92cb08 at two load bases, all 484 cases per base matched an independent port of the algorithms in final order and comparator-call count, with zero stubbed calls."
+evidence = ["E2300034"]
+
+[[claim]]
+id = "C2300027"
+entities = ["libmpr.so"]
+status = "verified-offline"
+text = "Four DECOMPILED M9R hash-table queries (find link 0x251a2c, contains 0x251b88, update-if-present 0x251cd2, lookup 0x251d00) use the default hash 0x2519c6 that the original setter 0x251b48 installs at table +0x20: h = 17, h = 37h + byte, bucket = h mod count. On declared header and chain fixtures, all 854 cases per load base matched an independent oracle with zero stubbed calls."
+evidence = ["E2300035"]
+
+[[claim]]
+id = "C2300028"
+entities = ["libmpr.so"]
+status = "inference"
+text = "External contributor report (issue #1405): with a 496-row per-record address map, the original-code replays of 46 libmpr records (E2902, E2919-E2942, E2944-E2964) pass on the captured ILCE-6400 8.2.6.0 libmpr.so (bb31351c...). That camera-build run is not reproduced here. Checked on the updater build only: every mapped updater address occurs in its record, and the porting script runs all 46 replays unchanged under an identity map."
+evidence = ["doc:external-a6400-8260-libmpr-replay-map/README.md"]
+
+[[claim]]
+id = "C2300029"
+entities = ["libmpr.so"]
+status = "verified-offline"
+text = "MXF GetLastClipInfo forwards both flag pointers and ClipName to the sequence at receiver +4. The sequence clears both bytes on entry and sets both before the +0x9c callback only when the result at 0x8c5980 is zero and the word at frame +0x140 is nonzero."
+evidence = ["E2300036"]
+
+[[claim]]
+id = "C2300030"
+entities = ["libmpr.so"]
+status = "verified-offline"
+text = "MakeHighlightMovie, SetScenarioInfo and LoadHighlightMovie call 0x54101c twice through the receiver at +0x9c when the first lookup succeeds. Make and Load use incoming R1 first. SetScenarioInfo uses incoming R3."
+evidence = ["E2300037"]
+
+[[claim]]
+id = "C2300031"
+entities = ["libmpr.so"]
+status = "verified-offline"
+text = "Three unnamed M9R entries propagate the indirect call result in R0. At 0x57dfd0 the receiver is loaded from object +0x54 and the target from receiver +0x44. Incoming R1 and R2 survive. At 0x594444 the corresponding offsets are +0x64 and +0x5c, with R1 pointing to a 16-byte stack record and R2 set to 16. At 0x8c81f4 the target comes from object +0x10 and the argument registers become incoming R1, the word at object +0x0c and the original object."
+evidence = ["E2300038"]
+
+[[claim]]
+id = "C2300032"
+entities = ["libmpr.so"]
+status = "verified-offline"
+text = "Three M9R Thumb entries subtract four from R0 and tail-branch. The pairs are 0x670e64 to 0x670e44, 0x690c7c to 0x690c5c and 0x67ca08 to 0x67c9b4. Each returns the adjusted pointer on the tested cleanup paths. The first two destinations write a pair of words to the adjusted object at offsets 0 and 4 before calling 0x67c9b4."
+evidence = ["E2300039"]
+
+[[claim]]
+id = "C2300033"
+entities = ["libmpr.so"]
+status = "verified-offline"
+text = "Two playback blocks read the same 32-bit selector at R5+0x5fe88. All 16 recognized codes produce matching dimensions. updateBasicVpiSyncInfo stores two halfwords at R4+0x10 and +0x12. updateBasicVideoPI stores two words at R4+0x0c and +0x10."
+evidence = ["E2300040"]
+
+[[claim]]
+id = "C2300034"
+entities = ["libmpr.so"]
+status = "verified-offline"
+text = "FeaCore reads state at +0x2bc. PrepareRelayMedia accepts states 3 and 4 for initial request validation. ClearRelayMedia reaches its loop in states 2, 3, 4 and 14. PostRecStop treats 14 specially, clearing byte +0x1a8a but preserving +0x1a8b on a non-null request."
+evidence = ["E2300041"]
+
+[[claim]]
+id = "C2300035"
+entities = ["libmpr.so"]
+status = "verified-offline"
+text = "Ten adjacent M9R functions select the receiver at object +0x34 + 4 times the word at +0x30. They preserve incoming R1 and R2 for the call and load consecutive slots +0x08 through +0x2c from the table at receiver +0. The callback result returns unchanged in R0, including after the nonzero status path with mask bit 1 clear."
+evidence = ["E2300042"]

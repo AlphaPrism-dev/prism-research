@@ -31,6 +31,8 @@ from pathlib import Path
 from tools.research.qemu_boot_probe import Qmp
 from tools.research.qemu_ep0_host import Ep0Host
 from tools.research.qemu_ptp_device_info import get_device_info
+from tools.research.qemu_runtime import socket_tempdir
+from tools.research.qemu_runtime import require_qemu_run_script
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 FIRMWARE_MARKER = b"Created HeapAllocator:"
@@ -159,7 +161,7 @@ def run(args) -> dict:
             raise ValueError("Powered sub-micro replay identity mismatch")
         if args.capture_dwc3_context and digest(args.inputs / "nflasha3-Image") != CAPTURED_KERNEL_SHA256:
             raise ValueError("Kernel identity mismatch for DWC3 context capture")
-    with tempfile.TemporaryDirectory(prefix="a6400-usbhost-") as temp:
+    with socket_tempdir("a6400-usbhost") as temp:
         scratch = Path(temp)
         monitor, host_path, console = scratch / "qmp", scratch / "usbhost", scratch / "console"
         plugin = None
@@ -216,7 +218,7 @@ def run(args) -> dict:
             report["events"].append(dict(t=round(time.monotonic() - started, 3), kind=kind, **data))
 
         with console.open("wb") as log:
-            proc = subprocess.Popen(["bash", str(PROJECT_ROOT / "emulators/qemu-a6400/run.sh")], cwd=PROJECT_ROOT,
+            proc = subprocess.Popen(["bash", str(require_qemu_run_script())], cwd=PROJECT_ROOT,
                                     env=env, stdin=subprocess.PIPE, stdout=log, stderr=subprocess.STDOUT,
                                     start_new_session=True)
             qmp, host = None, None

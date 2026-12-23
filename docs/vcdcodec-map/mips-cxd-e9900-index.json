@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "evidence": "E9900",
+  "delta_by_shard": {
+    "C9R": {
+      "located": -97,
+      "decompiled": -47,
+      "spec_ready": 144
+    }
+  },
+  "vcd_sha256": "18b06ba859d7849c702b3d77c9e86c9141f29b70c0989aa036758dc8f1c09cb2",
+  "rows": 207,
+  "new_spec_ready_from_located": 34,
+  "new_spec_ready_from_decompiled": 110,
+  "new_decompiled_from_located": 63,
+  "unicorn_mismatches": 0,
+  "mbp_boot_warmup_words": 4,
+  "rodata_vtables_discovered": 287,
+  "method_counts": {
+    "MBP_WARMUP_CONCOLIC_V5_CP0": 28,
+    "MBP_WARMUP_CONCOLIC_V5_MMIO": 20,
+    "MBP_WARMUP_CONCOLIC_V5_UCP": 15,
+    "REC_DAG_V4_CFG_PURE": 25,
+    "REC_DAG_V4_LIVE_ASSERT": 119
+  },
+  "parts": [
+    {
+      "file": "mips-cxd-e9900-01.jsonl",
+      "rows": 207,
+      "bytes": 60216,
+      "sha256": "f9539a5f431a00271df1b8dc2d4dca340c4ff7373daacfd8a9734ee4fb73e1e2"
+    }
+  ]
+}

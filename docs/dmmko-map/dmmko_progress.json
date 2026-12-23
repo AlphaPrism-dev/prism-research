@@ -1,0 +1,149 @@
+{
+  "image_sha256": "c5cb62579f4719bed9248b8e3dabe4d95c6fa57481e07908f10b68098e54a74f",
+  "image_bytes": 84896,
+  "overall_pct": 12.268162393162394,
+  "metrics": {
+    "contracts": {
+      "weight": 0.25,
+      "denominator": 18,
+      "maturity_pct": 40.27777777777778,
+      "states": {
+        "UNMAPPED": 10,
+        "SPEC_READY": 7,
+        "LOCATED": 1
+      }
+    },
+    "functions": {
+      "weight": 0.35,
+      "denominator": 195,
+      "maturity_pct": 6.282051282051282,
+      "states": {
+        "UNMAPPED": 182,
+        "SPEC_READY": 12,
+        "LOCATED": 1
+      }
+    },
+    "objects": {
+      "weight": 0.1,
+      "denominator": 17,
+      "maturity_pct": 0.0,
+      "states": {
+        "UNMAPPED": 17
+      }
+    },
+    "imports": {
+      "weight": 0.15,
+      "denominator": 56,
+      "maturity_pct": 0.0,
+      "states": {
+        "UNMAPPED": 56
+      }
+    },
+    "strings": {
+      "weight": 0.15,
+      "denominator": 145,
+      "maturity_pct": 0.0,
+      "states": {
+        "UNMAPPED": 145
+      }
+    }
+  },
+  "domains": [
+    {
+      "id": "K1A",
+      "phase": 1,
+      "milestone": "K1",
+      "title": "Module lifecycle, config load & direct-call ABI",
+      "contracts": 4,
+      "functions": 19,
+      "objects": 10,
+      "imports": 21,
+      "strings": 8,
+      "maturity_pct": 0.0
+    },
+    {
+      "id": "K1B",
+      "phase": 1,
+      "milestone": "K1",
+      "title": "Extent table & DRAM pool allocator (dmm_ext_*)",
+      "contracts": 3,
+      "functions": 38,
+      "objects": 1,
+      "imports": 8,
+      "strings": 8,
+      "maturity_pct": 10.344827586206897
+    },
+    {
+      "id": "K1C",
+      "phase": 1,
+      "milestone": "K1",
+      "title": "Unit table & pipeline unit mapping (dmm_unit_*)",
+      "contracts": 2,
+      "functions": 29,
+      "objects": 1,
+      "imports": 0,
+      "strings": 17,
+      "maturity_pct": 18.367346938775512
+    },
+    {
+      "id": "K2A",
+      "phase": 2,
+      "milestone": "K2",
+      "title": "Core DMM controller & reservation FSM (dmm_ctrl_*)",
+      "contracts": 3,
+      "functions": 43,
+      "objects": 1,
+      "imports": 16,
+      "strings": 15,
+      "maturity_pct": 2.5641025641025643
+    },
+    {
+      "id": "K2B",
+      "phase": 2,
+      "milestone": "K2",
+      "title": "UIPC & Senser IPC command bridge (dmm_uipc/senser)",
+      "contracts": 2,
+      "functions": 16,
+      "objects": 0,
+      "imports": 5,
+      "strings": 13,
+      "maturity_pct": 2.7777777777777777
+    },
+    {
+      "id": "K2C",
+      "phase": 2,
+      "milestone": "K2",
+      "title": "Memplug, power management & timers (memplug/upm/timer)",
+      "contracts": 2,
+      "functions": 16,
+      "objects": 1,
+      "imports": 0,
+      "strings": 23,
+      "maturity_pct": 1.1904761904761905
+    },
+    {
+      "id": "K2D",
+      "phase": 2,
+      "milestone": "K2",
+      "title": "Procfs diagnostics & ring logging (dmm_udm/log)",
+      "contracts": 2,
+      "functions": 34,
+      "objects": 3,
+      "imports": 6,
+      "strings": 61,
+      "maturity_pct": 0.9433962264150944
+    },
+    {
+      "id": "K9R",
+      "phase": 2,
+      "milestone": "none",
+      "title": "Residue: unclassified dmm.ko symbols & strings",
+      "contracts": 0,
+      "functions": 0,
+      "objects": 0,
+      "imports": 0,
+      "strings": 0,
+      "maturity_pct": 0.0
+    }
+  ]
+}

@@ -855,7 +855,9 @@ def main():
     memory=sub.add_parser('mem'); memory.add_argument('pid',type=int)
     memory.add_argument('address',type=lambda x:int(x,0)); memory.add_argument('size',type=lambda x:int(x,0))
     memory.add_argument('--output',type=Path)
-    command=sub.add_parser('exec'); command.add_argument('command')
+    command=sub.add_parser('exec', help='Run a camera shell command (daemon-bound 5 s; the host busy '
+                                         'deadline aborts the whole request with no retry: exec is not idempotent)')
+    command.add_argument('command')
     push=sub.add_parser('push'); push.add_argument('local',type=Path); push.add_argument('remote')
     snapshot=sub.add_parser('snapshot')
     snapshot.add_argument('pid',nargs='?',type=int,default=None)

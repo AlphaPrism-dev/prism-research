@@ -1,0 +1,14 @@
+{
+  "evidence": "E9655",
+  "library": "libmpr",
+  "shard": "M9R",
+  "promoted_from_located": 3171,
+  "parts": [
+    {
+      "file": "linked-internal-deep-01.jsonl",
+      "rows": 3171,
+      "bytes": 378215,
+      "sha256": "f8c821b65f9a27b8a5c8744dd6250a5de78b44e2f8ae454ea00571a4760694e9"
+    }
+  ]
+}

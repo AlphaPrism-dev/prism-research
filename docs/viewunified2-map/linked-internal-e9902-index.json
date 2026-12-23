@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "evidence": "E9902",
+  "image_sha256": "1e2867b6bff2d4fd4d3b93bacf8c7da0b9a86f266b4ba1763230e33badb6e7f2",
+  "image_bytes": 11530552,
+  "profiles": [
+    "args-zero",
+    "this-obj-zero",
+    "obj-zero",
+    "vt-zero-cls",
+    "vt-zero-cls-ptrs",
+    "vt-zero-vbp-n1",
+    "1lvl-cls-ptrs",
+    "1lvl-cls-n0",
+    "1lvl-vbp-n1",
+    "2lvl-cls-ptrs"
+  ],
+  "run_budget": 60000,
+  "vtables_discovered": 4821,
+  "warmup_status": {
+    "libobj_init_array_ok": 269,
+    "libobj_init_array_fail": 0,
+    "libobj_subsystem_inits_ok": 5,
+    "libobj_subsystem_inits_fail": 0,
+    "vu2_init_array_ok": 1427,
+    "vu2_init_array_fail": 2
+  },
+  "reloc_stats": {
+    "plt_glob_ok": 87693,
+    "hooked": 301,
+    "abs32_ok": 249474,
+    "unbound": 18
+  },
+  "blocked_vas_count": 1982,
+  "proof_counts": {
+    "LIVE_VTABLE_REPLAY": 17346,
+    "REC_DAG_CLOSED": 8655
+  },
+  "exports_newly_promoted": 1023,
+  "v9r_spec_ready_total": 24809,
+  "parts": [
+    {
+      "file": "linked-internal-e9902-01.jsonl",
+      "rows": 17319,
+      "bytes": 1399915,
+      "sha256": "adc23dc0c17e9348f012b911c88c16ab07230ed42a0aa336deb2bbc9eed07a38"
+    },
+    {
+      "file": "linked-internal-e9902-02.jsonl",
+      "rows": 8682,
+      "bytes": 697223,
+      "sha256": "b3bf08e95f78181e144fa845d1769d010c593646b3629bae84cb354b5a7d45d7"
+    }
+  ],
+  "rows": 26001
+}

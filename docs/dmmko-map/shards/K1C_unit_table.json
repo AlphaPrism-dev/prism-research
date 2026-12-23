@@ -1,0 +1,460 @@
+{
+  "schema": "dmmko-shard-v1",
+  "domain": "K1C",
+  "phase": 1,
+  "milestone": "K1",
+  "title": "Unit table & pipeline unit mapping (dmm_unit_*)",
+  "description": "dmm_unit_* (29 functions): dmm_unit_tbl_Init, unit ID lookup (e.g. 0x4092e), extent-chain binding, and Open Gate 3:2 unit sizing rules.",
+  "image_sha256": "c5cb62579f4719bed9248b8e3dabe4d95c6fa57481e07908f10b68098e54a74f",
+  "contracts": [
+    {
+      "id": "dmm-unit-opengate-override",
+      "description": "Whether DmmConfigExtra.bin or runtime unit overrides can expand 4K/3:2 buffers safely",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": "dmm-unit-tbl-init-parser",
+      "description": "Exact binary parser contract of dmm_unit_tbl_Init and unit->extent chains",
+      "state": "SPEC_READY",
+      "evidence": [
+        "E0035",
+        "E0847"
+      ]
+    }
+  ],
+  "functions": [
+    {
+      "name": "dmm_unit_ctrl_Init",
+      "section": ".text",
+      "offset": "0x08648",
+      "size": 176,
+      "global": true,
+      "state": "SPEC_READY",
+      "evidence": [
+        "E0035"
+      ]
+    },
+    {
+      "name": "dmm_unit_ctrl_Share",
+      "section": ".text",
+      "offset": "0x086f8",
+      "size": 160,
+      "global": true,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_unit_ctrl_Reuse",
+      "section": ".text",
+      "offset": "0x08798",
+      "size": 336,
+      "global": true,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_unit_ctrl_Open",
+      "section": ".text",
+      "offset": "0x088e8",
+      "size": 396,
+      "global": true,
+      "state": "SPEC_READY",
+      "evidence": [
+        "E0532:a6400a"
+      ]
+    },
+    {
+      "name": "dmm_unit_ctrl_Close",
+      "section": ".text",
+      "offset": "0x08a74",
+      "size": 244,
+      "global": true,
+      "state": "SPEC_READY",
+      "evidence": [
+        "E0532:a6400a"
+      ]
+    },
+    {
+      "name": "dmm_unit_ctrl_Free",
+      "section": ".text",
+      "offset": "0x08b68",
+      "size": 496,
+      "global": true,
+      "state": "SPEC_READY",
+      "evidence": [
+        "E0148",
+        "E0532:a6400a"
+      ]
+    },
+    {
+      "name": "dmm_unit_ctrl_SetAllocRule",
+      "section": ".text",
+      "offset": "0x08d58",
+      "size": 36,
+      "global": true,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_unit_ctrl_GetCurrentRuleAttribute",
+      "section": ".text",
+      "offset": "0x08d7c",
+      "size": 20,
+      "global": true,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_unit_ctrl_Memplug",
+      "section": ".text",
+      "offset": "0x08d90",
+      "size": 120,
+      "global": true,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_unit_ctrl_FreeRendezvous",
+      "section": ".text",
+      "offset": "0x08e08",
+      "size": 180,
+      "global": true,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_unit_ctrl_GetUnitInfo",
+      "section": ".text",
+      "offset": "0x08ebc",
+      "size": 232,
+      "global": true,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_unit_ctrl_InvalidateReleationID",
+      "section": ".text",
+      "offset": "0x08fa4",
+      "size": 124,
+      "global": true,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_unit_ctrl_GetUnitType",
+      "section": ".text",
+      "offset": "0x09020",
+      "size": 84,
+      "global": true,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_unit_ctrl_GetUnitStatus",
+      "section": ".text",
+      "offset": "0x09074",
+      "size": 88,
+      "global": true,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_unit_ctrl_GetUnitTop",
+      "section": ".text",
+      "offset": "0x090cc",
+      "size": 24,
+      "global": true,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_unit_ctrl_SetUnitAccInfo",
+      "section": ".text",
+      "offset": "0x090e4",
+      "size": 436,
+      "global": true,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_unit_ctrl_SetUnitAccInfoTimeout",
+      "section": ".text",
+      "offset": "0x09298",
+      "size": 172,
+      "global": true,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_unit_ctrl_FreeRendezvousTimeout",
+      "section": ".text",
+      "offset": "0x09344",
+      "size": 160,
+      "global": true,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_unit_ctrl_GetUnitSize",
+      "section": ".text",
+      "offset": "0x093e4",
+      "size": 104,
+      "global": true,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_unit_ctrl_GetUnitMaxAlloc",
+      "section": ".text",
+      "offset": "0x0944c",
+      "size": 124,
+      "global": true,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_unit_ctrl_MakeHandle",
+      "section": ".text",
+      "offset": "0x094c8",
+      "size": 68,
+      "global": true,
+      "state": "SPEC_READY",
+      "evidence": [
+        "E0047",
+        "E0532:a6400a"
+      ]
+    },
+    {
+      "name": "dmm_unit_ctrl_SearchExistUnitFree",
+      "section": ".text",
+      "offset": "0x0950c",
+      "size": 232,
+      "global": true,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_unit_ctrl_InitBootUnit",
+      "section": ".text",
+      "offset": "0x095f4",
+      "size": 528,
+      "global": true,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_unit_ctrl_SearchUnitTypeToHandle",
+      "section": ".text",
+      "offset": "0x09804",
+      "size": 108,
+      "global": true,
+      "state": "SPEC_READY",
+      "evidence": [
+        "E0047"
+      ]
+    },
+    {
+      "name": "dmm_unit_ctrl_Rendezvous",
+      "section": ".text",
+      "offset": "0x09870",
+      "size": 324,
+      "global": true,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_unit_ctrl_Alloc",
+      "section": ".text",
+      "offset": "0x099b4",
+      "size": 716,
+      "global": true,
+      "state": "SPEC_READY",
+      "evidence": [
+        "E0047",
+        "E0147",
+        "E0148"
+      ]
+    },
+    {
+      "name": "dmm_unit_ctrl_SetPoweronUnit",
+      "section": ".text",
+      "offset": "0x09c80",
+      "size": 196,
+      "global": true,
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "name": "dmm_unit_tbl_Init",
+      "section": ".text",
+      "offset": "0x09dc4",
+      "size": 188,
+      "global": true,
+      "state": "SPEC_READY",
+      "evidence": [
+        "E0035",
+        "E0847"
+      ]
+    },
+    {
+      "name": "dmm_unit_tbl_GetUnitTbl",
+      "section": ".text",
+      "offset": "0x09e80",
+      "size": 28,
+      "global": true,
+      "state": "UNMAPPED",
+      "evidence": []
+    }
+  ],
+  "objects": [
+    {
+      "name": "s_UnitInit",
+      "kind": "elf-object",
+      "section": ".rodata",
+      "offset": "0x00db8",
+      "size": 336,
+      "state": "UNMAPPED",
+      "evidence": []
+    }
+  ],
+  "imports": [],
+  "strings": [
+    {
+      "id": ".rodata.str1.1:0x01eb",
+      "section": ".rodata.str1.1",
+      "offset": "0x01eb",
+      "keyword": "unit",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x0201",
+      "section": ".rodata.str1.1",
+      "offset": "0x0201",
+      "keyword": "Unit",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x039c",
+      "section": ".rodata.str1.1",
+      "offset": "0x039c",
+      "keyword": "unit",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x03b4",
+      "section": ".rodata.str1.1",
+      "offset": "0x03b4",
+      "keyword": "Unit",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x080b",
+      "section": ".rodata.str1.1",
+      "offset": "0x080b",
+      "keyword": "unit",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x0828",
+      "section": ".rodata.str1.1",
+      "offset": "0x0828",
+      "keyword": "unit",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x089c",
+      "section": ".rodata.str1.1",
+      "offset": "0x089c",
+      "keyword": "unit",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x08bb",
+      "section": ".rodata.str1.1",
+      "offset": "0x08bb",
+      "keyword": "unit",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x093e",
+      "section": ".rodata.str1.1",
+      "offset": "0x093e",
+      "keyword": "Unit",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x0988",
+      "section": ".rodata.str1.1",
+      "offset": "0x0988",
+      "keyword": "Unit",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x0bb6",
+      "section": ".rodata.str1.1",
+      "offset": "0x0bb6",
+      "keyword": "unit",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x0bc1",
+      "section": ".rodata.str1.1",
+      "offset": "0x0bc1",
+      "keyword": "unit",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x0cee",
+      "section": ".rodata.str1.1",
+      "offset": "0x0cee",
+      "keyword": "unit",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x0d02",
+      "section": ".rodata.str1.1",
+      "offset": "0x0d02",
+      "keyword": "unit",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x0df4",
+      "section": ".rodata.str1.1",
+      "offset": "0x0df4",
+      "keyword": "unit",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x0e1a",
+      "section": ".rodata.str1.1",
+      "offset": "0x0e1a",
+      "keyword": "unit",
+      "state": "UNMAPPED",
+      "evidence": []
+    },
+    {
+      "id": ".rodata.str1.1:0x109c",
+      "section": ".rodata.str1.1",
+      "offset": "0x109c",
+      "keyword": "unit",
+      "state": "UNMAPPED",
+      "evidence": []
+    }
+  ]
+}

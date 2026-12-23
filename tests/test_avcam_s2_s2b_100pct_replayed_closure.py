@@ -153,7 +153,8 @@ class SyntheticS2b100PctReplayedAccountingTests(unittest.TestCase):
         self.assertEqual(shard["domain"], "2B")
         fn = shard["functions"]
         self.assertEqual(fn["total"], 167)
-        self.assertEqual((fn["unmapped"], fn["located"], fn["decompiled"], fn["spec_ready"]), (0, 0, 88, 79))
+        # E1300002 promotes 51 1C / 39 2B DECOMPILED functions to SPEC_READY.
+        self.assertEqual((fn["unmapped"], fn["located"], fn["decompiled"], fn["spec_ready"]), (0, 0, 49, 118))
         self.assertEqual(fn["unmapped"] + fn["located"] + fn["decompiled"] + fn["spec_ready"], 167)
         self.assertTrue(any("E4011" in note for note in shard["notes"]))
 

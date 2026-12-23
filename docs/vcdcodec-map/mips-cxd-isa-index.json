@@ -1,0 +1,110 @@
+{
+  "schema": "vcdcodec-mips-cxd-isa-v1",
+  "evidence": "E9663",
+  "image_sha256": "18b06ba859d7849c702b3d77c9e86c9141f29b70c0989aa036758dc8f1c09cb2",
+  "rows": 490,
+  "unicorn_mismatches_excluded": 0,
+  "newly_verified_functions": {
+    "SPEC_READY": 266,
+    "DECOMPILED": 224,
+    "executing_custom_ops": 241,
+    "custom_op_counts": {
+      "mtic": 160,
+      "mfic": 127,
+      "max": 18,
+      "min": 14,
+      "madd": 56,
+      "wsbw": 4,
+      "msub": 2
+    }
+  },
+  "strings": {
+    "total": 1937,
+    "static_materialized": 1211,
+    "unicorn_spec_ready": 1074,
+    "sample_verified": [
+      [
+        "0x8016fe1c",
+        "0x8000528c",
+        "0x80005294",
+        "$a0"
+      ],
+      [
+        "0x8016fe68",
+        "0x8000566c",
+        "0x80005670",
+        "$a1"
+      ],
+      [
+        "0x8016ff4c",
+        "0x80005804",
+        "0x8000581c",
+        "$a0"
+      ],
+      [
+        "0x80170074",
+        "0x8011b6d8",
+        "0x8011b6e0",
+        "$a0"
+      ],
+      [
+        "0x80170094",
+        "0x8011b6dc",
+        "0x8011b6e4",
+        "$a1"
+      ],
+      [
+        "0x801700fc",
+        "0x8011b80c",
+        "0x8011b814",
+        "$a0"
+      ],
+      [
+        "0x80170164",
+        "0x8011b97c",
+        "0x8011b984",
+        "$a1"
+      ],
+      [
+        "0x801701a8",
+        "0x8011b9b0",
+        "0x8011b9b8",
+        "$a0"
+      ],
+      [
+        "0x801701c4",
+        "0x8011ba34",
+        "0x8011ba3c",
+        "$a0"
+      ],
+      [
+        "0x801701e4",
+        "0x8011bb28",
+        "0x8011bb30",
+        "$a0"
+      ]
+    ]
+  },
+  "delta_by_shard": {
+    "C9R": {
+      "located": -489,
+      "unmapped": 0,
+      "decompiled": 224,
+      "spec_ready": 265
+    },
+    "C2E": {
+      "located": -1,
+      "unmapped": 0,
+      "decompiled": 0,
+      "spec_ready": 1
+    }
+  },
+  "parts": [
+    {
+      "file": "mips-cxd-isa-01.jsonl",
+      "rows": 490,
+      "bytes": 45073,
+      "sha256": "02cf9f23a9554b0aa9f295394540144b04ad14b0ff1428f4e954bc9d8bd52fff"
+    }
+  ]
+}
