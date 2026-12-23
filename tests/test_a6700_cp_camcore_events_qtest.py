@@ -2,7 +2,8 @@
 
 With the sensor awake (register 0x019E = 1, sent as a P2S frame), the link start word 0xF34906D0 set, a lane
 enabled (0xF3490670, cleared through +0x674 by the stop) and the MTG CAM0_1 camera V running, each frame sets CLV PIG start/end (0xF3Cn0068 bits 26/27, INTID 0x34) and CamLV PIG
-start/end (0xF3580794 bits 28/29, INTID 0x6A) where enabled, and clears GO only on a link port (format bit 12).
+start/end (0xF3580794 bits 28/29, INTID 0x6A) where enabled, and at the frame end clears GO of the on-chip ports
+(format bit 11 or 12) and of a DRAM write port after writing the test-pattern scene into its buffer.
 Without the sensor or with the option off nothing happens. The line levels are read in the GIC pending registers.
 
 Run deliberately: A6700_QEMU_TESTS=1, QBIN pointing at a binary with cp-camcore-events.
@@ -21,7 +22,7 @@ CLV = (0xF3C10000, 0xF3C20000, 0xF3C30000)
 PIG, PIG_EN = 0xF3580794, 0xF3580798
 PEND_34 = (0xF13A1204, 1 << (0x34 - 32))
 PEND_6A = (0xF13A120C, 1 << (0x6A - 96))
-LINK_PORT, DRAM_PORT = 0xF3C22200, 0xF3C11400
+LINK_PORT, IIB_PORT, SMALL_PORT = 0xF3C22200, 0xF3C11400, 0xF3C32480
 FRAME_NS = 40_000_000
 
 
@@ -53,7 +54,7 @@ class CpCamcoreEventsQtest(unittest.TestCase):
             q.w32(base + 0x70, 0x0C000000)
         q.w32(PIG_EN, 0x30000000)
         q.w32(LINK_PORT, 0x1803)
-        q.w32(DRAM_PORT, 0x50803)
+        q.w32(IIB_PORT, 0x50803)
         for head in (CLV[0], CLV[2]):
             q.w32(head + 0x400, 1)              # head run
         q.w32(MTG + 0x888, 0x80000000 | 900899)  # CAM0_1 on, 33.4 ms
@@ -93,6 +94,80 @@ class CpCamcoreEventsQtest(unittest.TestCase):
         self.assertEqual(q.r32(LINK_PORT) & 1, 1)
         self.assertEqual(q.r32(0xF3C32200) & 1, 0)      # L2 is started
 
+    def dram_port(self, q, port, lb, lines, lo, hi=0x3FE):
+        q.w32(port + 0x18, hi)                          # space 3 = eSRAM
+        q.w32(port + 0x20, lo)
+        q.w32(port + 0x24, lb)
+        q.w32(port + 0x2C, lines - 1)
+        q.w32(port, 3)
+
+    def run_frames(self, q):
+        self.wake_sensor(q)
+        self.start_link(q)
+        self.arm(q)
+        self.step(q, 2 * FRAME_NS)
+
+    def test_dram_port_gets_the_scene_then_ends(self):
+        q = self.q(",cp-loader=on")                             # maps the eSRAM windows
+        lo, lb, lines = 0x8F0000, 256, 170
+        self.dram_port(q, SMALL_PORT, lb, lines, lo)
+        self.run_frames(q)
+        self.assertEqual(q.r32(SMALL_PORT) & 1, 0)
+        pic = q.read(0xFE000000 + lo, lb * lines)
+
+        def at(x, y):
+            return pic[y * lb + x]
+
+        # 8 bars, each 32 pixels wide: white, yellow, cyan, green, magenta, red, blue, black
+        for k, luma in enumerate((255, 237, 201, 182, 73, 54, 18, 0)):
+            self.assertAlmostEqual(at(32 * k + 16, 60), luma, delta=1, msg=f"bar {k}")
+        for x, luma in ((0, 0), (128, 128), (255, 254)):        # grey ramp in the lower third
+            self.assertAlmostEqual(at(x, 150), luma, delta=2, msg=f"ramp {x}")
+        self.assertEqual(at(5, 16), 0)                          # the corner mark on the white bar
+        self.assertEqual(at(12, 16), 255)                       # and not mirrored
+
+    def test_display_strips_form_one_picture(self):
+        q = self.q(",cp-loader=on")
+        lo, lines = 0x800000, 682
+        for port, off in ((0xF3C91380, 0), (0xF3D91380, 512)):  # DSTLV0/1 W ports: 512 bytes at pitch 1024
+            q.w32(port + 0x18, 0x3FE)
+            q.w32(port + 0x20, lo + off)
+            q.w32(port + 0x24, 512)
+            q.w32(port + 0x28, 512)
+            q.w32(port + 0x2C, lines - 1)
+            q.w32(port, 3)
+        q.w32(0xF3C32300 + 0x18, 0x3FE)                         # ch44, a DRAM read port
+        q.w32(0xF3C32300 + 0x20, lo)
+        q.w32(0xF3C32300 + 0x24, 256)
+        q.w32(0xF3C32300, 3)
+        self.run_frames(q)
+        for port in (0xF3C91380, 0xF3D91380, 0xF3C32300):
+            self.assertEqual(q.r32(port) & 1, 0, hex(port))
+        row = q.read(0xFE000000 + lo + 300 * 1024, 1024)
+        for k, luma in enumerate((255, 237, 201, 182, 73, 54, 18, 0)):     # 8 bars over both strips
+            self.assertAlmostEqual(row[128 * k + 64], luma, delta=1, msg=f"bar {k}")
+
+    def test_port_of_stopped_stage_writes_nothing(self):
+        q = self.q(",cp-loader=on")
+        q.w32(0xFE8F0000, 0x5A5A5A5A)
+        self.dram_port(q, SMALL_PORT, 256, 170, 0x8F0000)
+        self.wake_sensor(q)
+        self.start_link(q)
+        self.arm(q)
+        q.w32(CLV[2] + 0x400, 0)                        # L2 head not running
+        self.step(q, 2 * FRAME_NS)
+        self.assertEqual(q.r32(SMALL_PORT) & 1, 1)
+        self.assertEqual(q.r32(0xFE8F0000), 0x5A5A5A5A)
+
+    def test_dram_port_outside_ram_keeps_go(self):
+        q = self.q(",cp-loader=on")
+        q.w32(0xFE8F0000, 0x5A5A5A5A)
+        self.dram_port(q, SMALL_PORT, 256, 170, 0xF00000)       # past the mapped eSRAM
+        self.run_frames(q)
+        self.assertEqual(q.r32(SMALL_PORT) & 1, 1)
+        self.assertEqual(q.r32(0xFE8F0000), 0x5A5A5A5A)
+        self.assertIn("keeps GO: address is not backed by memory", self.err.read_text())
+
     def test_frame_events_and_clear(self):
         q = self.q()
         self.wake_sensor(q)
@@ -103,7 +178,7 @@ class CpCamcoreEventsQtest(unittest.TestCase):
             self.assertEqual(q.r32(base + 0x68), 0x0C000000)
         self.assertEqual(q.r32(PIG), 0x30000000)
         self.assertEqual(q.r32(LINK_PORT) & 1, 0)
-        self.assertEqual(q.r32(DRAM_PORT) & 1, 1)       # no data written, so not done
+        self.assertEqual(q.r32(IIB_PORT) & 1, 0)        # on-chip buffer: no memory to write
         for reg, bit in (PEND_34, PEND_6A):
             self.assertEqual(q.r32(reg) & bit, bit)
         q.w32(MTG + 0x888, 0)
