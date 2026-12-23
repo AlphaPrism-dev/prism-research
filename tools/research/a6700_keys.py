@@ -1,0 +1,302 @@
+"""Plan AT: the power-on launcher's key socket (the protocol server of the panel's ``KeysLink``).
+
+Python, not Rust: runner orchestration glue next to a6700.py; the pure parts (request parse, route table, hello
+builder, Darwin event schedule) have unit tests.
+
+The panel connects to ``<run>/keys.sock`` and speaks the ``ap-keys-live`` JSON lines (E6700008). The launcher
+queues every request and handles the queue only at a lockstep boundary (all machines paused), in arrival order:
+- AP keys (control wheel, C1): the same line goes to the AP's own ``ap-keys-live`` chardev (``apk.sock``); the AP
+  answers and applies the event itself at ceil(AP guest ms) + 10 ms, and its answers are relayed verbatim.
+- Darwin keys: the pin level is set at this boundary with ``qom-set dw board-pin`` (press = pin low, release = high;
+  the machine re-samples the EXTI). A tap releases at the first boundary at or after the hold.
+The two routes do NOT act at one guest instant: the Darwin pin changes at the boundary, the AP key up to 10 ms later
+(its fixed lead, plus the rounding up to a whole ms). Nothing compensates for that. Every answer carries
+``request_epoch`` (the boundary that took the request); a Darwin ``fired`` answer also carries ``epoch`` (the
+boundary that applied it) and its guest_ns. Darwin events have no ap-keys schedule input (no replay).
+"""
+from __future__ import annotations
+
+import json
+import select
+import socket
+import time
+from pathlib import Path
+
+PANEL_SOCK = "keys.sock"
+AP_SOCK = "apk.sock"
+AP_CHARDEV = "apk"
+LEAD_MS = 10                        # the AP's fixed lead (A6700_AP_KEYS_LIVE_LEAD_MS), reported in the hello
+HOLD_MS = (10, 10000)
+MAX_LINE = 120
+MAX_PENDING = 64
+AP_ANSWER_WAIT_S = 2.0
+DARWIN_SEQ0 = 1_000_000             # Darwin events number apart from the AP's own seq
+
+#: Darwin-routed keys are wired but off until the CP receives Darwin frames continuously (STEERING: stop at
+#: sio-stale-answer, bit 1 of 0x20000009, darwin-cfg-bit.md D6). Set True to switch them on.
+DARWIN_KEYS_ENABLED = False
+DARWIN_OFF_REASON = ("Darwin frames do not reach the CP continuously yet (sio-stale-answer, "
+                     "0x20000009 bit 1, darwin-cfg-bit.md D6)")
+
+#: Darwin pin per key (plan AT section 1, all [I]: bit position and polarity, no record names the pins) and the
+#: pin level while pressed (the frame byte holds NOT pin, so pressed = low).
+DARWIN_KEYS = {"power": ("P2A", 0), "play": ("P2B", 0), "menu": ("P30", 0),
+               "shutter-half": ("P32", 0), "af-on": ("P32", 0)}
+#: AP keys: the names the AP's own hello offers over ADC 0.0 / GPIO 17.18 (E6700008).
+AP_KEYS = ("enter", "up", "left", "down", "right", "custom")
+
+_UNPROVEN = "no proven input path [U]: "
+UNPROVEN = {
+    "shutter-full": _UNPROVEN + "S2 has no front bit",
+    "movie": _UNPROVEN + "producer unknown", "fn": _UNPROVEN + "producer unknown",
+    "c1": _UNPROVEN + "body position of GPIO 17.18 not decoded (use custom)",
+    "c2": _UNPROVEN + "producer unknown", "c3": _UNPROVEN + "producer unknown",
+    "trash": _UNPROVEN + "producer unknown",
+    "wheel-cw": _UNPROVEN + "encoder chip and pins unknown", "wheel-ccw": _UNPROVEN + "encoder chip and pins unknown",
+    "dial-front-cw": _UNPROVEN + "encoder chip and pins unknown",
+    "dial-front-ccw": _UNPROVEN + "encoder chip and pins unknown",
+    "dial-rear-cw": _UNPROVEN + "encoder chip and pins unknown",
+    "dial-rear-ccw": _UNPROVEN + "encoder chip and pins unknown",
+    "power-on": _UNPROVEN + "power switch position; power-off path not offered",
+    "power-off": _UNPROVEN + "power-off path not offered",
+    "touch": _UNPROVEN + "controller bus and report layout unknown",
+    **{f"mode-dial-{n}": _UNPROVEN + "CP ADC ports and bands unknown"
+       for n in ("auto", "p", "a", "s", "m", "mr1", "mr2", "mr3", "movie", "sq")},
+}
+
+
+def parse_request(line: str) -> tuple[str, str, int | None]:
+    """One request line -> (key, action, hold_ms); ("keys", "hello", None) for the hello request.
+    action is press, release or tap. ValueError carries the refusal text."""
+    if len(line) > MAX_LINE:
+        raise ValueError(f"request longer than {MAX_LINE} bytes")
+    tok = line.split()
+    if tok == ["keys"]:
+        return "keys", "hello", None
+    if len(tok) == 3 and tok[1] == "tap":
+        if not tok[2].isdigit() or not HOLD_MS[0] <= int(tok[2]) <= HOLD_MS[1]:
+            raise ValueError(f"tap needs a hold of {HOLD_MS[0]}..{HOLD_MS[1]} guest ms")
+        hold = int(tok[2])
+    elif len(tok) == 2 and tok[1] in ("press", "release"):
+        hold = None
+    else:
+        raise ValueError("expected '<key> press|release' or '<key> tap <hold_ms>'")
+    if len(tok[0]) > 39:
+        raise ValueError("key name longer than 39 characters")
+    return tok[0], tok[1], hold
+
+
+def route(key: str, ap_names=AP_KEYS, darwin_on: bool | None = None) -> tuple[str, str | None]:
+    """(route, refusal): route is "ap" or "darwin"; the refusal is None when the key can be sent."""
+    darwin_on = DARWIN_KEYS_ENABLED if darwin_on is None else darwin_on
+    if key in DARWIN_KEYS:
+        return "darwin", None if darwin_on else DARWIN_OFF_REASON
+    if key in ap_names:
+        return "ap", None
+    if key in UNPROVEN:
+        return "none", UNPROVEN[key]
+    return "none", f"unknown key '{key}'"
+
+
+def darwin_events(key: str, action: str, hold: int | None, ap_ns: int, seq0: int) -> list[dict]:
+    """The Darwin pin events of one request taken at a boundary at AP guest time ap_ns. A press (and a tap's first
+    event) is due now; a tap's release is due hold ms after the boundary's whole ms."""
+    pin, pressed = DARWIN_KEYS[key]
+    ms = ap_ns // 1_000_000
+    plan = [("press", ms)] if action in ("press", "tap") else [("release", ms)]
+    if action == "tap":
+        plan.append(("release", ms + hold))
+    return [{"seq": seq0 + i, "key": key, "action": a, "guest_ms": t, "pin": pin,
+             "level": pressed if a == "press" else 1 - pressed} for i, (a, t) in enumerate(plan)]
+
+
+def schedule_text(ev: dict) -> str:
+    return f"{ev['guest_ms']} {ev['key']} {ev['action']}"
+
+
+def build_hello(ap_hello: dict | None, guest_ns: int, icount: int, epoch: int, darwin_on: bool | None = None) -> dict:
+    """The hello the panel reads: the AP's own entries (copied, or unavailable while the AP socket is down),
+    the Darwin keys (available only with DARWIN_KEYS_ENABLED) and every other control as unavailable."""
+    darwin_on = DARWIN_KEYS_ENABLED if darwin_on is None else darwin_on
+    ap_entries = {k.get("name"): k for k in (ap_hello or {}).get("keys", []) if isinstance(k, dict)}
+    keys = []
+    for name in AP_KEYS:
+        keys.append(ap_entries.get(name) or {"name": name, "input": "ap", "available": False,
+                                              "needs": "the AP key socket (apk.sock) is not connected yet"})
+    for name, (pin, _level) in DARWIN_KEYS.items():
+        entry = {"name": name, "input": f"darwin {pin}", "available": darwin_on}
+        if not darwin_on:
+            entry["needs"] = DARWIN_OFF_REASON
+        keys.append(entry)
+    keys += [{"name": n, "input": "none", "available": False, "needs": why} for n, why in UNPROVEN.items()]
+    return {"ap_keys_live": "hello", "version": 1, "lead_ms": LEAD_MS, "hold_ms": list(HOLD_MS),
+            "guest_ns": guest_ns, "icount": icount, "epoch": epoch, "keys": keys, "raw": []}
+
+
+class KeyServer:
+    """The listener and the boundary queue. ``boundary`` is the only place that reads or writes a socket."""
+
+    def __init__(self, run: Path):
+        self.path = Path(run) / PANEL_SOCK
+        self.ap_path = Path(run) / AP_SOCK
+        self.path.unlink(missing_ok=True)
+        self.listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        self.listener.bind(str(self.path))
+        self.listener.listen(1)
+        self.listener.setblocking(False)
+        self.panel: socket.socket | None = None
+        self.ap: socket.socket | None = None
+        self.pbuf = b""
+        self.abuf = b""
+        self.ap_hello: dict | None = None
+        self.pending: list[dict] = []     # Darwin events not yet applied (a tap's release)
+        self.request_epoch: dict[int, int] = {}   # AP seq -> boundary that took the request
+        self.seq = DARWIN_SEQ0
+        self.epoch = 0
+        self.ns = 0
+        self.icount = None
+
+    def close(self) -> None:
+        for s in (self.panel, self.ap, self.listener):
+            if s is not None:
+                s.close()
+        self.path.unlink(missing_ok=True)
+
+    # ---- sockets
+    def _send(self, obj: dict) -> None:
+        if self.panel is None:
+            return
+        try:
+            self.panel.sendall(json.dumps(obj, separators=(",", ":")).encode() + b"\n")
+        except OSError:
+            self.panel.close()
+            self.panel = None
+
+    def _lines(self, sock: socket.socket | None, buf: bytes, timeout: float = 0.0):
+        """(lines, rest, sock): non-blocking read of one socket; sock becomes None on EOF."""
+        if sock is None:
+            return [], buf, None
+        while select.select([sock], [], [], timeout)[0]:
+            timeout = 0.0
+            try:
+                data = sock.recv(65536)
+            except OSError:
+                data = b""
+            if not data:
+                sock.close()
+                return [], b"", None
+            buf += data
+        lines = buf.split(b"\n")
+        return [x.decode("utf-8", "replace") for x in lines[:-1]], lines[-1], sock
+
+    def _ap_connect(self) -> None:
+        if self.ap is None and self.ap_path.exists():
+            s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+            try:
+                s.connect(str(self.ap_path))
+            except OSError:
+                s.close()
+                return
+            self.ap, self.abuf = s, b""
+
+    def _from_ap(self, timeout: float = 0.0) -> int:
+        """Relay the AP's answers to the panel; returns the number of scheduled/refused lines relayed."""
+        lines, self.abuf, self.ap = self._lines(self.ap, self.abuf, timeout)
+        answers = 0
+        for line in lines:
+            try:
+                obj = json.loads(line)
+            except ValueError:
+                continue
+            kind = obj.get("ap_keys_live")
+            if kind == "hello":
+                self.ap_hello = obj
+                continue
+            if kind == "scheduled":
+                self.request_epoch[obj.get("seq")] = self.epoch
+            if kind in ("scheduled", "fired"):
+                obj["request_epoch"] = self.request_epoch.get(obj.get("seq"), self.epoch)
+            if kind == "fired":
+                obj["relay_epoch"] = self.epoch
+            if kind in ("scheduled", "refused"):
+                answers += 1
+            self._send(obj)
+        return answers
+
+    # ---- the boundary
+    def hello(self) -> dict:
+        return build_hello(self.ap_hello, self.ns, self.icount or 0, self.epoch)
+
+    def _icount(self, ap) -> int:
+        if self.icount is None:
+            self.icount = ap.icount()
+        return self.icount
+
+    def boundary(self, epoch: int, ap_ns: int, ap, dw) -> None:
+        """All machines are paused. ap and dw are the drive clients (icount, qom-set)."""
+        self.epoch, self.ns, self.icount = epoch, ap_ns, None
+        self._ap_connect()
+        self._from_ap()
+        if self.panel is None:
+            try:
+                self.panel, _ = self.listener.accept()
+                self.panel.setblocking(False)
+                self.pbuf = b""
+                self._send(self.hello())
+            except BlockingIOError:
+                pass
+        for ev in [e for e in self.pending if e["guest_ms"] * 1_000_000 <= ap_ns]:
+            self.pending.remove(ev)
+            self._apply(ev, ap, dw)
+        lines, self.pbuf, self.panel = self._lines(self.panel, self.pbuf)
+        for line in lines:
+            self._request(line.strip(), ap, dw)
+
+    def _refuse(self, line: str, why: str) -> None:
+        self._send({"ap_keys_live": "refused", "request": line, "error": why})
+
+    def _request(self, line: str, ap, dw) -> None:
+        if not line:
+            return
+        try:
+            key, action, hold = parse_request(line)
+        except ValueError as exc:
+            return self._refuse(line, str(exc))
+        if key == "keys":
+            return self._send(self.hello())
+        where, why = route(key)
+        if why:
+            return self._refuse(line, why)
+        if where == "ap":
+            if self.ap is None:
+                return self._refuse(line, "the AP key socket is not connected")
+            self.ap.sendall(line.encode() + b"\n")
+            want, got, end = (2 if action == "tap" else 1), 0, time.monotonic() + AP_ANSWER_WAIT_S
+            while got < want and time.monotonic() < end and self.ap is not None:
+                got += self._from_ap(0.05)
+            if got < want:      # a refusal already counts as the answer; a silent AP does not
+                self._refuse(line, "the AP did not answer in time")
+            return
+        if len(self.pending) + (2 if action == "tap" else 1) > MAX_PENDING:
+            return self._refuse(line, f"{MAX_PENDING} events are already pending")
+        events = darwin_events(key, action, hold, self.ns, self.seq)
+        self.seq += len(events)
+        for ev in events:
+            ev["request_epoch"] = self.epoch
+        for ev in events:
+            self._send({"ap_keys_live": "scheduled", "seq": ev["seq"], "key": key, "action": ev["action"],
+                        "guest_ms": ev["guest_ms"], "schedule": schedule_text(ev),
+                        "request_guest_ns": self.ns, "request_icount": self._icount(ap),
+                        "request_epoch": self.epoch})
+        self.pending += events
+        for ev in [e for e in self.pending if e["guest_ms"] * 1_000_000 <= self.ns]:
+            self.pending.remove(ev)
+            self._apply(ev, ap, dw)
+
+    def _apply(self, ev: dict, ap, dw) -> None:
+        dw.command("qom-set", {"path": "/machine", "property": "board-pin", "value": f"{ev['pin']}={ev['level']}"})
+        self._send({"ap_keys_live": "fired", "seq": ev["seq"], "key": ev["key"], "action": ev["action"],
+                    "guest_ms": ev["guest_ms"], "schedule": schedule_text(ev), "guest_ns": self.ns,
+                    "icount": self._icount(ap), "late_ns": self.ns - ev["guest_ms"] * 1_000_000,
+                    "effect": f"darwin pin {ev['pin']} = {ev['level']}", "epoch": self.epoch,
+                    "request_epoch": ev.get("request_epoch", self.epoch)})

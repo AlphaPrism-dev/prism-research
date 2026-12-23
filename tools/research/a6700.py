@@ -27,7 +27,7 @@ import time
 from pathlib import Path
 
 from project_paths import PROJECT_ROOT, emulator_dir
-from tools.research import a6700_inputs, a6700_run
+from tools.research import a6700_inputs, a6700_keys, a6700_run, a6700_webui_hook
 from tools.research.a6700_timebase import CtlClient, QmpClient, QmpClosed, TimebaseError
 
 SCHEMA = "a6700-power-on/1"
@@ -268,6 +268,8 @@ def machine_argv(binary: str, name: str, run: Path, props: dict[str, str],
     else:
         chardev = ["-chardev", f"socket,id=dw,path={run}/dw.sock",
                    "-chardev", f"socket,id=spi0,path={run}/spi0.sock"]
+        if "ap-keys-live" in props:       # plan AT: the launcher is the client of the AP's key chardev
+            chardev += ["-chardev", f"socket,id={props['ap-keys-live']},path={run}/{a6700_keys.AP_SOCK},server=on,wait=off"]
         extra = ["-drive", f"if=sd,format=qcow2,file={run}/emmc.qcow2",
                  "-serial", f"file:{run}/ap-uart0.log",
                  "-d", "unimp,guest_errors", "-D", f"{run}/ap-unimp.log",
@@ -928,7 +930,8 @@ def make_run_dir(arg: str | None) -> Path:
     if len(os.fsencode(str(run))) >= RUN_PATH_MAX:
         raise PowerOnError(f"run directory path is {len(os.fsencode(str(run)))} bytes (limit {RUN_PATH_MAX}); "
                            "pass a shorter --run-dir")
-    for sock in ("qmp-dw.sock", "qmp-cp.sock", "qmp-ap.sock", "dw.sock", "dwcp.sock", "spi0.sock", CTL_SOCK):
+    for sock in ("qmp-dw.sock", "qmp-cp.sock", "qmp-ap.sock", "dw.sock", "dwcp.sock", "spi0.sock", CTL_SOCK,
+                 a6700_keys.PANEL_SOCK, a6700_keys.AP_SOCK):
         if len(os.fsencode(f"{run}/{sock}")) >= SOCK_PATH_MAX:
             raise PowerOnError(f"socket path {run}/{sock} exceeds {SOCK_PATH_MAX} bytes; pass a shorter --run-dir")
     run.mkdir(parents=True)
@@ -1258,6 +1261,8 @@ def lockstep(clients: dict, procs: dict, budget_ns: int, end_wall: float, flags:
             if vclocks["ap"] >= budget_ns:
                 result["reason"] = "budget"
                 break
+            if flags.get("keys") is not None:      # plan AT: queued key requests are taken only here, all paused
+                flags["keys"].boundary(epochs["ap"], raw_vclocks["ap"], clients["ap"], clients["dw"])
             if result["drift_policy"] == "adaptive":
                 # All machines are paused here, so the new quantum is set before cont and applies from the
                 # next epoch (a6700-timebase.h, timebase-quantum-ns setter).
@@ -1488,6 +1493,11 @@ def cmd_power_on(args: argparse.Namespace) -> int:
     paths = {"ap_bootrom": by_name["ap_bootrom"]["abs"], "cp_bootrom": by_name["cp_bootrom"]["abs"],
              "darwin_fw": by_name["darwin_fw"]["abs"]}
     props = rom_props({k: str(v) for k, v in paths.items()})
+    webui_off = a6700_webui_hook.disabled_reason(args.no_webui)
+    if webui_off is None:    # plan AT: web UI by default; the AP gets its key chardev and the scanout tap
+        (run / "scanout").mkdir(exist_ok=True)
+        props["ap"].update({"ap-keys-live": a6700_keys.AP_CHARDEV, "scanout-dir": f"{run}/scanout",
+                            "scanout-max-frames": "512"})
     for name, key, value in overrides:
         props[name][key] = value
     if props["cp"].get("cp-sio-link") == "off":      # plan AR: no second link without the option
@@ -1548,7 +1558,8 @@ def cmd_power_on(args: argparse.Namespace) -> int:
     qmp: dict[str, QmpClient] = {}
     clients: dict = {}           # the drive clients: CtlClient (boundary control channel) or the QmpClient
     listener = None
-    flags = {"signal": False}
+    flags = {"signal": False, "keys": None}
+    webui = None
 
     def on_signal(signum, _frame):
         flags["signal"] = True
@@ -1557,6 +1568,12 @@ def cmd_power_on(args: argparse.Namespace) -> int:
     result: dict = {}
     state: dict = {}
     try:
+        if webui_off is None:
+            flags["keys"] = a6700_keys.KeyServer(run)
+            webui = a6700_webui_hook.start(run, side="power-on", no_webui=False, keys_socket=flags["keys"].path)
+            summary["webui"] = {"url": webui.url, "skipped": webui.skipped, "keys_socket": str(flags["keys"].path)}
+        else:
+            summary["webui"] = {"url": None, "skipped": webui_off}
         for name in MACHINES:
             if name in ("cp", "ap"):
                 for sock in (("dwcp.sock",) if "cp-sio-link-chardev" in props["cp"] and name == "cp" else ()) + \
@@ -1607,6 +1624,8 @@ def cmd_power_on(args: argparse.Namespace) -> int:
                 client.close()
         if listener is not None:
             listener.close()
+        if flags["keys"] is not None:
+            flags["keys"].close()
         for s, handler in old.items():
             signal.signal(s, handler)
 
@@ -1692,6 +1711,7 @@ def cmd_power_on(args: argparse.Namespace) -> int:
     summary["finished_utc"] = now_utc()
     summary["wall_host_s"] = round(time.monotonic() - wall_start, 3)
     write_json(run / "summary.json", summary)
+    a6700_webui_hook.stop(webui)
 
     loader = summary["loader"]
     print(f"power-on: stop={summary['stop']['reason']} ap_guest_ns={ap_ns} "
@@ -1740,6 +1760,8 @@ def build_parser() -> argparse.ArgumentParser:
     po.add_argument("--boundary-channel", choices=BOUNDARY_CHANNELS, default="ctl",
                     help="lockstep boundary transport: ctl (default; the machines' timebase-ctl channel, QMP for a "
                          "binary without it) or qmp (the =off control: every boundary request over QMP)")
+    po.add_argument("--no-webui", action="store_true",
+                    help="no web UI, key socket or scanout tap (also A6700_WEBUI=0); the default starts the panel")
     po.add_argument("--set", action="append", default=[], metavar="{ap,cp,dw}:OPT=VAL",
                     help="override one option of a machine's ROM path (repeatable)")
     po.add_argument("--window-trace", metavar="ARGS", default=None,

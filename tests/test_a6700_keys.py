@@ -1,0 +1,185 @@
+"""Plan AT: the power-on launcher's key socket (tools/research/a6700_keys.py), no QEMU.
+
+Covers the request protocol, the route table and the refusal of unavailable keys, the hello, and the boundary
+queue on fake machine clients and real unix sockets in a temporary directory.
+"""
+
+import json
+import socket
+import tempfile
+import threading
+import unittest
+from pathlib import Path
+from unittest import mock
+
+from tools.research import a6700, a6700_keys as k
+
+
+class FakeClient:
+    def __init__(self):
+        self.commands = []
+
+    def command(self, name, args=None):
+        self.commands.append((name, args))
+
+    def icount(self):
+        return 12345
+
+
+class ProtocolTests(unittest.TestCase):
+    def test_parse(self):
+        self.assertEqual(k.parse_request("enter press"), ("enter", "press", None))
+        self.assertEqual(k.parse_request("play tap 100"), ("play", "tap", 100))
+        self.assertEqual(k.parse_request("keys"), ("keys", "hello", None))
+        for bad in ("enter", "enter hold", "enter tap 5", "enter tap 10001", "enter tap x", "a" * 121,
+                    ("x" * 40) + " press"):
+            with self.assertRaises(ValueError, msg=bad):
+                k.parse_request(bad)
+
+    def test_routes_and_refusal_of_unavailable_keys(self):
+        self.assertEqual(k.route("enter"), ("ap", None))
+        self.assertEqual(k.route("play", darwin_on=True), ("darwin", None))
+        where, why = k.route("play", darwin_on=False)
+        self.assertEqual(where, "darwin")
+        self.assertIn("Darwin frames", why)
+        self.assertFalse(k.DARWIN_KEYS_ENABLED)
+        self.assertIn("no proven input path", k.route("shutter-full")[1])
+        self.assertIn("unknown key", k.route("nonsense")[1])
+
+    def test_hello_lists_every_non_ap_key_unavailable_with_a_reason(self):
+        ap = {"keys": [{"name": "enter", "input": "adc0.0", "available": True}]}
+        hello = k.build_hello(ap, 5, 6, 7, darwin_on=False)
+        by = {e["name"]: e for e in hello["keys"]}
+        self.assertTrue(by["enter"]["available"])
+        self.assertFalse(by["up"]["available"])          # the AP's hello did not list it
+        for name in ("play", "menu", "shutter-half", "af-on", "power", "movie", "touch", "mode-dial-p"):
+            self.assertFalse(by[name]["available"], name)
+            self.assertTrue(by[name]["needs"], name)
+        self.assertEqual((hello["guest_ns"], hello["icount"], hello["epoch"], hello["lead_ms"]), (5, 6, 7, 10))
+        self.assertTrue({e["name"]: e for e in k.build_hello(ap, 0, 0, 0, darwin_on=True)["keys"]}["play"]["available"])
+
+    def test_darwin_events(self):
+        press = k.darwin_events("play", "press", None, 12_345_678, 100)
+        self.assertEqual([(e["action"], e["guest_ms"], e["pin"], e["level"]) for e in press],
+                         [("press", 12, "P2B", 0)])
+        tap = k.darwin_events("menu", "tap", 50, 12_345_678, 200)
+        self.assertEqual([(e["seq"], e["action"], e["guest_ms"], e["level"]) for e in tap],
+                         [(200, "press", 12, 0), (201, "release", 62, 1)])
+        self.assertEqual(k.schedule_text(tap[1]), "62 menu release")
+
+
+class LauncherWiringTests(unittest.TestCase):
+    def test_ap_argv_gets_the_key_chardev_only_with_the_option(self):
+        paths = {"ap_bootrom": "/a", "cp_bootrom": "/b", "darwin_fw": "/c"}
+        props = a6700.rom_props(paths)["ap"]
+        plain = a6700.machine_argv("/q", "ap", Path("/r"), props)
+        self.assertFalse(any("apk" in a for a in plain))
+        argv = a6700.machine_argv("/q", "ap", Path("/r"), {**props, "ap-keys-live": "apk"})
+        self.assertIn("socket,id=apk,path=/r/apk.sock,server=on,wait=off", argv)
+
+
+class Panel:
+    """A panel stand-in: connects to keys.sock and reads JSON lines."""
+
+    def __init__(self, path):
+        self.s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        self.s.connect(str(path))
+        self.s.settimeout(2)
+        self.buf = b""
+
+    def send(self, text):
+        self.s.sendall(text.encode() + b"\n")
+
+    def read(self):
+        while b"\n" not in self.buf:
+            self.buf += self.s.recv(65536)
+        line, self.buf = self.buf.split(b"\n", 1)
+        return json.loads(line)
+
+
+class BoundaryTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory(dir="/tmp")
+        self.run = Path(self.tmp.name)
+        self.srv = k.KeyServer(self.run)
+        self.ap, self.dw = FakeClient(), FakeClient()
+        self.panel = Panel(self.srv.path)
+
+    def tearDown(self):
+        self.srv.close()
+        self.panel.s.close()
+        self.tmp.cleanup()
+
+    def boundary(self, epoch, ns):
+        self.srv.boundary(epoch, ns, self.ap, self.dw)
+
+    def test_requests_wait_for_a_boundary_and_the_hello_comes_first(self):
+        self.panel.send("play tap 20")
+        self.assertEqual(self.dw.commands, [])           # nothing is read between boundaries
+        self.boundary(3, 1_000_000)
+        self.assertEqual(self.panel.read()["ap_keys_live"], "hello")
+        self.boundary(4, 2_000_000)                      # the request is taken at the next boundary
+        self.assertEqual(self.panel.read()["ap_keys_live"], "refused")   # Darwin keys are off: refused, not queued
+        self.assertEqual(self.dw.commands, [])
+
+    def test_unavailable_and_unknown_keys_are_refused_with_their_reason(self):
+        self.boundary(1, 0)
+        self.panel.read()
+        for line, text in (("shutter-full press", "no proven input path"), ("zzz press", "unknown key"),
+                           ("enter tap 5", "hold"), ("enter press", "not connected")):
+            self.panel.send(line)
+            self.boundary(2, 0)
+            answer = self.panel.read()
+            self.assertEqual(answer["ap_keys_live"], "refused", line)
+            self.assertIn(text, answer["error"], line)
+        self.assertEqual(self.dw.commands, [])
+
+    def test_darwin_tap_applies_press_now_and_release_at_the_first_boundary_after_the_hold(self):
+        with mock.patch.object(k, "DARWIN_KEYS_ENABLED", True):
+            self.boundary(1, 0)
+            self.panel.read()
+            self.panel.send("menu tap 20")
+            self.boundary(5, 10_500_000)
+            got = [self.panel.read() for _ in range(3)]
+            self.assertEqual([g["ap_keys_live"] for g in got], ["scheduled", "scheduled", "fired"])
+            self.assertEqual(got[2]["schedule"], "10 menu press")
+            self.assertEqual((got[2]["epoch"], got[2]["request_epoch"], got[2]["guest_ns"]), (5, 5, 10_500_000))
+            self.assertEqual(got[2]["effect"], "darwin pin P30 = 0")
+            self.assertEqual(self.dw.commands[-1][1]["value"], "P30=0")
+            self.boundary(6, 29_999_999)                 # release due at 30 ms
+            self.assertEqual(len(self.dw.commands), 1)
+            self.boundary(7, 31_000_000)
+            fired = self.panel.read()
+            self.assertEqual((fired["schedule"], fired["epoch"], fired["request_epoch"]), ("30 menu release", 7, 5))
+            self.assertEqual(self.dw.commands[-1][1]["value"], "P30=1")
+
+    def test_ap_key_goes_to_the_ap_socket_and_its_answers_are_relayed_with_the_request_epoch(self):
+        lst = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        lst.bind(str(self.srv.ap_path))
+        lst.listen(1)
+        seen = []
+
+        def fake_ap():
+            conn, _ = lst.accept()
+            conn.sendall(b'{"ap_keys_live":"hello","version":1,"keys":[{"name":"enter","input":"adc0.0","available":true}]}\n')
+            seen.append(conn.recv(200))
+            conn.sendall(b'{"ap_keys_live":"scheduled","seq":1,"key":"enter","action":"press","guest_ms":40,"schedule":"40 enter press"}\n')
+            self.addCleanup(conn.close)
+        t = threading.Thread(target=fake_ap)
+        t.start()
+        self.boundary(1, 0)
+        self.panel.read()                                # hello (before the AP's hello was read)
+        self.boundary(2, 0)
+        self.panel.send("enter press")
+        self.boundary(9, 30_000_000)
+        t.join()
+        answer = self.panel.read()
+        self.assertEqual(seen, [b"enter press\n"])
+        self.assertEqual((answer["ap_keys_live"], answer["schedule"], answer["request_epoch"]),
+                         ("scheduled", "40 enter press", 9))
+        self.assertEqual(self.dw.commands, [])
+        lst.close()
+
+
+if __name__ == "__main__":
+    unittest.main()
