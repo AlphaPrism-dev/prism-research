@@ -1275,7 +1275,8 @@ def lockstep(clients: dict, procs: dict, budget_ns: int, end_wall: float, flags:
                 result["reason"] = "budget"
                 break
             if flags.get("keys") is not None:      # plan AT: queued key requests are taken only here, all paused
-                flags["keys"].boundary(epochs["ap"], raw_vclocks["ap"], clients["ap"], clients["dw"])
+                flags["keys"].boundary(epochs["ap"], raw_vclocks["ap"], clients["ap"], clients["dw"],
+                                       clients["cp"])
             line_at = result.pop("line_at_ns", None)      # plan AV: the end of a CP frame in this epoch, plus 5 ms
             if result["drift_policy"] == "adaptive":
                 # All machines are paused here, so the new quantum is set before cont and applies from the
