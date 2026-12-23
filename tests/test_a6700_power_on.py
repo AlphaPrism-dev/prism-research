@@ -1275,6 +1275,19 @@ class SioQuantumTest(unittest.TestCase):
         self.assertEqual(seen[-1], a6700.Q_MAX_NS)
 
 
+class LineBoundaryTest(unittest.TestCase):
+    """Plan AV: the boundary after a CP frame falls 5 ms after the frame's end; a late line is its own named stop."""
+
+    def test_the_quantum_puts_the_next_boundary_at_the_frame_end_plus_5_ms(self):
+        end = 10_000_000
+        self.assertEqual(a6700.line_quantum_ns(end + a6700.LINE_BOUNDARY_NS, end + 200_000), 4_800_000)
+
+    def test_no_frame_or_a_boundary_already_past_it_keeps_the_quantum(self):
+        self.assertIsNone(a6700.line_quantum_ns(None, 1_000_000))
+        self.assertIsNone(a6700.line_quantum_ns(15_000_000, 15_000_000))
+        self.assertIsNone(a6700.line_quantum_ns(15_000_000, 16_000_000))
+
+
 class SioBoundaryStopTest(unittest.TestCase):
     """Plan U.1.2 / U.2: Darwin's named fail-stops in dw.log; other Darwin refusals and the AP's lines are not these."""
 

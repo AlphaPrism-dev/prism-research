@@ -47,6 +47,10 @@ Q_SPI_NS = 1_000
 Q_SIO_NS = 250_000
 #: Plan AR: Darwin's stop at a CP frame lies this much after the CP's (a6700-sio.h A6700_SIO_SETTLE_NS).
 SIO_SETTLE_NS = 64
+#: Plan AV: after a CP frame the next boundary falls this much after the frame's end (Darwin's P09 write follows the frame by
+#: ~0.37 ms, 13 times less); Darwin's line is applied by the CP at that boundary. The CP's tick is 33.3 ms (the stop
+#: "link-line-late" of hw/misc/a6700-sio.c).
+LINE_BOUNDARY_NS = 5_000_000
 #: Plan U.2.2: SIO traffic within this much guest time (the AP's clock) keeps the SIO quantum.
 SIO_RECENT_NS = 5_000_000
 #: Plan P.2.1: host-time limit of one boundary's apply loop (stop reason "link-drain-timeout") and the host pause
@@ -504,6 +508,14 @@ def next_quantum_ns(current_ns: int, traffic: bool, q_min_ns: int, q_max_ns: int
     if traffic:
         return q_min_ns
     return min(2 * current_ns, q_max_ns)
+
+
+def line_quantum_ns(line_at: int | None, boundary_ns: int) -> int | None:
+    """Plan AV: the quantum that puts the next boundary at line_at (the end of a CP frame plus LINE_BOUNDARY_NS), measured from
+    the boundary just reached; None when there is no frame, or the boundary is already at or past it."""
+    if line_at is None or line_at - boundary_ns < 1_000:
+        return None
+    return line_at - boundary_ns
 
 
 def frame_counts_from_boundary(text: str) -> dict | None:
@@ -1040,6 +1052,7 @@ def sio_follow(clients: dict, procs: dict, gate: dict, result: dict, master: str
     epochs, vclocks = power_on_offsets({n: v[0] for n, v in seen.items()}, {n: v[1] for n, v in seen.items()}, gate)
     if master == "cp":
         vclocks["dw"] -= SIO_SETTLE_NS
+        result["line_at_ns"] = vclocks["cp"] + LINE_BOUNDARY_NS      # plan AV: the next boundary falls here
     if len(set(epochs.values())) != 1:
         result["reason"], result["detail"] = "skew", f"epochs differ at an SIO cut: {epochs}"
         return False
@@ -1263,6 +1276,7 @@ def lockstep(clients: dict, procs: dict, budget_ns: int, end_wall: float, flags:
                 break
             if flags.get("keys") is not None:      # plan AT: queued key requests are taken only here, all paused
                 flags["keys"].boundary(epochs["ap"], raw_vclocks["ap"], clients["ap"], clients["dw"])
+            line_at = result.pop("line_at_ns", None)      # plan AV: the end of a CP frame in this epoch, plus 5 ms
             if result["drift_policy"] == "adaptive":
                 # All machines are paused here, so the new quantum is set before cont and applies from the
                 # next epoch (a6700-timebase.h, timebase-quantum-ns setter).
@@ -1288,6 +1302,7 @@ def lockstep(clients: dict, procs: dict, budget_ns: int, end_wall: float, flags:
                     else:
                         nxt = next_quantum_ns(quantum, link_crossed(last_counts, counts), QUANTUM_NS, Q_MAX_NS)
                     last_counts = counts
+                    nxt = line_quantum_ns(line_at, vclocks["cp"]) or nxt     # plan AV: one boundary at the frame end + 5 ms
                     if nxt != quantum:
                         set_quantum(clients, names, nxt)
                         quantum = nxt
@@ -1303,7 +1318,8 @@ def lockstep(clients: dict, procs: dict, budget_ns: int, end_wall: float, flags:
         if boundary_stop is not None:
             result["reason"], result["detail"] = boundary_stop
         elif sio_line:
-            result["reason"], result["detail"] = "sio-timeout", sio_line
+            # plan AV: a CP line applied more than one tick after its frame is its own named stop
+            result["reason"], result["detail"] = ("link-line-late" if "link-line-late" in sio_line else "sio-timeout"), sio_line
     # Plan Q.3.2 / Q.4: the AP's PCIe MEM fail-stops name themselves in its log (the stop, not a timebase fault).
     pcie_stop = pcie_mem_stop(ap_log_text(run))
     if pcie_stop is not None and result["reason"] != "sio-timeout":
