@@ -1,9 +1,9 @@
 """E6700011 Darwin machine (``sony-a6700-darwin``) option policy (AGENTS.md section 10).
 
-No QEMU. The Darwin research machine registers no boolean property, so it has no hardware-model
-toggle to default on and ``test_a6700_default_on`` needs no Darwin entry; a new bool property
-fails here until it is classified. Its options are listed in the option manifest without a
-``model`` group.
+No QEMU. Every boolean property the Darwin machine registers is classified here and in the option
+manifest (``model`` = hardware model, default on with an ``=off`` control; ``stand-in`` = labelled
+stand-in). A new bool property fails here until it is classified, and the manifest group must
+agree with the classification.
 """
 
 import json
@@ -18,8 +18,21 @@ if emulators_location()[1] == "in-tree":
 QEMU = emulator_dir("qemu-a6700")
 DARWIN_SRC = QEMU / "hw/arm/sony-a6700-darwin.c"
 
-#: Darwin bool properties and why they are opt-in (none yet).
-DARWIN_OPT_IN: dict = {}
+#: Darwin bool properties and their manifest group.
+DARWIN_BOOLS: dict = {
+    "base-timer": "model",
+    "board-power-on": "model",
+    "darwin-exti-fm3": "model",
+    "darwin-i2c-0x6b": "model",
+    "darwin-mfs-fm3": "model",
+    "darwin-mfs2-wire": "stand-in",
+    "darwin-mfs3-i2c": "model",
+    "darwin-pd-ccg": "model",
+    "darwin-pmbus-rails": "model",
+    "darwin-pmic": "model",
+    "darwin-pwrmon": "model",
+    "sio-boundary-apply": "model",
+}
 
 
 class DarwinOptionTests(unittest.TestCase):
@@ -30,12 +43,13 @@ class DarwinOptionTests(unittest.TestCase):
 
     def test_every_darwin_bool_property_is_classified(self):
         bools = set(re.findall(r'object_class_property_add_bool\(oc,\s*"([^"]+)"', self.src))
-        self.assertEqual(bools - set(DARWIN_OPT_IN), set())
+        self.assertEqual(bools, set(DARWIN_BOOLS))
 
-    def test_manifest_lists_the_darwin_machine_without_model_options(self):
+    def test_manifest_groups_match_the_classification(self):
         machines = json.loads((QEMU / "a6700_options.json").read_text(encoding="utf-8"))["machines"]
         self.assertIn("sony-a6700-darwin", machines)
-        self.assertEqual([n for n, o in machines["sony-a6700-darwin"].items() if o["group"] == "model"], [])
+        opts = machines["sony-a6700-darwin"]
+        self.assertEqual({n: opts[n]["group"] for n in DARWIN_BOOLS if n in opts}, DARWIN_BOOLS)
 
 
 if __name__ == "__main__":
