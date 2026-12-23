@@ -1,0 +1,56 @@
+"""Real-QEMU receipts for the CP image processing register space (cp-isp), driven over qtest (no guest code).
+
+The windows are plain storage: writes read back, nothing completes by itself. With cp-isp=off the first
+access of the CP boot (RcHwAccess interrupt-enable clear at 0xF4340004, run cf-slvs2) is unmapped again.
+
+Run deliberately: A6700_QEMU_TESTS=1, QBIN pointing at a binary with cp-isp.
+"""
+
+import os
+import tempfile
+import unittest
+from pathlib import Path
+
+from tools.research import a6700_cp_run as cp
+from tests.test_a6700_cpjpeg_qtest import Qtest
+
+# one word per family: core unit 3 resizer, core 6 sub-block C, a front resizer unit, an F348 page
+SAMPLES = (0xF4340004, 0xF46C0100, 0xF3E90000, 0xF3486000)
+
+
+@unittest.skipUnless(os.environ.get("A6700_QEMU_TESTS") == "1",
+                     "real-QEMU receipts; set A6700_QEMU_TESTS=1 to run")
+class CpIspQtest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.err = Path(self.tmp.name) / "stderr.log"
+
+    def q(self, extra=""):
+        return Qtest(cp.QBIN, f"sony-a6700-cp,cp-image={cp.DEFAULT_IMAGE}{extra}", self.err)
+
+    def test_windows_store_and_nothing_completes(self):
+        q = self.q()
+        try:
+            for addr in SAMPLES:
+                self.assertEqual(q.r32(addr), 0)
+                q.w32(addr, 0x303)
+                self.assertEqual(q.r32(addr), 0x303)
+            q.assertok(q.cmd("clock_step 100000000"))
+            self.assertEqual(q.r32(0xF4341010), 0)      # no status appears by itself
+        finally:
+            q.close()
+
+    def test_off_is_unmapped(self):
+        q = self.q(",cp-isp=off")
+        try:
+            q.cmd("readl 0xf4340004")       # the fail-closed rule may end the process
+        except RuntimeError:
+            pass
+        finally:
+            q.close()
+        self.assertIn("UNMAPPED read addr=0xf4340004", self.err.read_text())
+
+
+if __name__ == "__main__":
+    unittest.main()
