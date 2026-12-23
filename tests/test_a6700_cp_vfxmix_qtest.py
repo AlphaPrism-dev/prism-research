@@ -60,6 +60,40 @@ class CpVfxmixQtest(unittest.TestCase):
         finally:
             q.close()
 
+    def _transfer(self, q, w0):
+        q.w32(U0 + 0x1080, 0x130011)
+        q.w32(U0 + 0x1100, 0x1020016B)
+        for port, addr in ((0x200, 0x02000000), (0x380, w0)):   # one 2-pixel line, R0 -> W0
+            q.w32(U0 + port + 0x20, addr)
+            q.w32(U0 + port + 0x24, 4)
+        q.w32(U0 + 0x200, 1)
+        q.w32(U0 + 0x380, 1)
+        q.assertok(q.cmd("clock_step 2000000"))
+
+    def test_identical_transfers_write_w0_each_time(self):
+        q = self.q(",cp-vfxmix=on")
+        try:
+            q.write(0x02000000, bytes([0x11, 0x22, 0x33, 0x44]))
+            self._transfer(q, 0x02100000)
+            self.assertEqual(q.read(0x02100000, 4), bytes([0x11, 0x22, 0x33, 0x44]))
+            self.assertEqual(q.r32(U0), 0x1001)
+            q.w32(U0, 0x1001)
+            q.write(0x02100000, bytes([0xEE] * 4))              # the guest reuses the W0 buffer
+            self._transfer(q, 0x02100000)                       # same ports, same inputs
+            self.assertEqual(q.read(0x02100000, 4), bytes([0x11, 0x22, 0x33, 0x44]))
+            self.assertEqual(q.r32(U0), 0x1001)
+        finally:
+            q.close()
+
+    def test_w0_in_a_device_region_sets_the_error_bit(self):
+        q = self.q(",cp-vfxmix=on")
+        try:
+            self._transfer(q, U0 + 0x1000)                      # W0 inside the unit's own register page
+            self.assertEqual(q.r32(U0) & 0x3000, 0x2000)        # W0 nibble bit 1 = error, no done bit
+            self.assertEqual(q.r32(U0 + 0x380) & 1, 0)
+        finally:
+            q.close()
+
     def test_off_is_unmapped(self):
         q = self.q(",cp-vfxmix=off")
         try:
