@@ -6,7 +6,7 @@
 area = "viewunified2"
 title = "viewUnified2.so: the ILCE-6400 2.00 unified view and UI library"
 scope = """
-The ILCE-6400 firmware 2.00 viewUnified2.so shared library as a subject: its build identity and ELF shape, the ten-domain shard map (V1A-V1C, V2A-V2F, V9R) and its maturity (97.37 %), the im.elf process-scope import providers, the V2A panel/aspect/display-device contracts, the V2B Movie REC 16:9 layout and ACT_HLG/MovieRecView consumers, the V2C still/drive/WB/ISO predicates, and the V2F BT remote and network UI contracts. Not covered: libObj.so internals (see l3-userspace), av-cam.bin or kernel-side behaviour, and runtime camera execution."""
+The ILCE-6400 firmware 2.00 viewUnified2.so shared library as a subject: its build identity and ELF shape, the ten-domain shard map (V1A-V1C, V2A-V2F, V9R) and its maturity (97.45 %), the im.elf process-scope import providers, the V2A panel/aspect/display-device contracts, the V2B Movie REC 16:9 layout and ACT_HLG/MovieRecView consumers, the V2C still/drive/WB/ISO predicates, and the V2F BT remote and network UI contracts. Not covered: libObj.so internals (see l3-userspace), av-cam.bin or kernel-side behaviour, and runtime camera execution."""
 evidence_span = "see record index"
 reviewed = "2026-12-07"
 records = [
@@ -136,5 +136,5 @@ evidence = ["E3700001:viewunified2"]
 id = "C3700001"
 entities = ["viewunified2.so"]
 status = "verified-offline"
-text = "In the ILCE-6400 2.00 updater, ten CmnWrpOrientationRegisterAF getters (camera orientation, and focus area, tracking mode and flexible-spot size for horizontal/vertical-90/vertical-270) dispatch through the singleton at .bss 0xB2EFF4 to AfImplForOrientationRegisterAF (vtable 0x8E6228), which returns one parameter of model 0x00B (info 0xDB or 0x18) or a fixed default (1, 0, 2 or 3). Unicorn 2.1.4 replay from updater files alone, with no Sony function replaced, returned the stored value or default in 60 of 60 cases through libObj.so's model-info override store (setter 0x41CA10); the normal ViewManager branch and the meaning of the values remain open."
+text = "In the ILCE-6400 2.00 updater, 27 CmnWrpOrientationRegisterAF getters (camera orientation, recall state, and per-orientation and registered focus area, tracking mode, flexible-spot size and zone position) dispatch through the singleton at .bss 0xB2EFF4 to AfImplForOrientationRegisterAF (vtable 0x8E6228), which returns one parameter of model 0x00B (info 0x18, 0xD8, 0xD9, 0xDA or 0xDB) or a fixed default (0 to 3). Six Phase getters switch parameter on isGPMAPhaseDetectSensorAvailable; five index a three-entry parameter table. Unicorn 2.1.4 replay from updater files alone, with no Sony function replaced, returned the expected value in 320 of 320 cases through libObj.so's model-info override store (setter 0x41CA10); the normal ViewManager branch and the meaning of the values remain open."
 evidence = ["E3700002"]

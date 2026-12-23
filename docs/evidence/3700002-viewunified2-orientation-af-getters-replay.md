@@ -1,11 +1,11 @@
-# E3700002 - viewUnified2.so V2D: ten per-orientation AF getters replayed from updater files only
+# E3700002 - viewUnified2.so V2D: 27 per-orientation AF getters replayed from updater files only
 
-Date: 2026-12-22
+Date: 2026-12-22, extended 2026-12-23
 
 Offline Unicorn replay of packaged ILCE-6400 2.00 updater files. No camera, USB, network or
-live memory capture was used. Ten exports of shard V2D
+live memory capture was used. Twenty-seven exports of shard V2D
 (`docs/viewunified2-map/shards/V2D_focus_af_magnify.json`) move `DECOMPILED -> SPEC_READY`.
-Overall `viewUnified2.so` maturity moves from 97.33 % to 97.37 %, and V2D from 89.02 % to 91.46 %.
+Overall `viewUnified2.so` maturity moves from 97.33 % to 97.45 %, and V2D from 89.02 % to 95.61 %.
 
 ## Inputs and command
 
@@ -30,7 +30,7 @@ Addresses below are image virtual addresses. Function addresses are Thumb.
 
 Each `CmnWrpOrientationRegisterAF` getter calls the instance accessor `0x35F424`, loads one
 vtable slot and calls it. E3700001 closes call graphs only over direct calls and did not count
-these ten as replayed, so they stayed `DECOMPILED`.
+these as replayed, so they stayed `DECOMPILED`.
 
 ## Observed
 
@@ -42,11 +42,21 @@ the singleton and its first word equal to that vtable.
 
 **The contract.** Each target builds an empty `ParamList`, asks
 `CmnViewModelIfWrapper::getModelInfo` for model `0x00B`, and returns the 32-bit value of one
-parameter. If that parameter is absent it returns a fixed default.
+parameter. If that parameter is absent it returns a fixed default. Three variations occur:
+
+- The six `...Phase` getters first call `CmnViewFeatureManager::isGPMAPhaseDetectSensorAvailable`
+  and read a second parameter when it is true. It is true when the byte at `+0x2E` of
+  `FeatureManager::TARGET_SETS_val` is 4 or 5 and model info `0x66` parameter `0x2DB` is 1 or 2.
+- The five getters that take an `int` choose the parameter from a three-entry table for
+  arguments 1, 2 and 3. Any other argument reads the same parameter as 1.
+- The three zone-position getters return only the low 8 bits.
 
 | Getter | Wrapper | Slot | Target | Model info | Parameter | Default |
 | --- | --- | --- | --- | --- | --- | ---: |
 | `getCameraOrientation` | `0x35F494` | `+0x08` | `0x30C9F4` | `0xDB` | `0x612` | 1 |
+| `getRecallRegisteredAfFrame` | `0x35F66C` | `+0x94` | `0x30C578` | `0xD9` | `0x5CD` | 0 |
+| `getStsCameraOrientation` | `0x35F75E` | `+0xAC` | `0x30C524` | `0xDA` | `0x62D` | 1 |
+| `getStsRecallRegisteredMode` | `0x35F770` | `+0xB0` | `0x30C4D4` | `0xDA` | `0x621` | 0 |
 | `getFocusAreaHorizontal` | `0x35F782` | `+0xB4` | `0x30C484` | `0x18` | `0x155` | 0 |
 | `getFocusAreaVertical90` | `0x35F794` | `+0xB8` | `0x30C434` | `0x18` | `0x5D0` | 0 |
 | `getFocusAreaVertical270` | `0x35F7A6` | `+0xBC` | `0x30C3E4` | `0x18` | `0x5F1` | 0 |
@@ -56,6 +66,20 @@ parameter. If that parameter is absent it returns a fixed default.
 | `getFlexibleSpotSizeHorizontal` | `0x35F7EE` | `+0xCC` | `0x30C294` | `0x18` | `0x446` | 3 |
 | `getFlexibleSpotSizeVertical90` | `0x35F800` | `+0xD4` | `0x30C240` | `0x18` | `0x5E8` | 3 |
 | `getFlexibleSpotSizeVertical270` | `0x35F812` | `+0xD8` | `0x30C1EC` | `0x18` | `0x609` | 3 |
+| `getFocusAreaHorizontalPhase` | `0x35F824` | `+0xDC` | `0x30C18C` | `0x18` | `0x155`, gate `0x2F7` | 0 |
+| `getFocusAreaVertical90Phase` | `0x35F836` | `+0xE0` | `0x30C12C` | `0x18` | `0x5D0`, gate `0x5DF` | 0 |
+| `getFocusAreaVertical270Phase` | `0x35F848` | `+0xE4` | `0x30C0CC` | `0x18` | `0x5F1`, gate `0x600` | 0 |
+| `getTrackingModeHorizontalPhase` | `0x35F85A` | `+0xE8` | `0x30C068` | `0x18` | `0x4B0`, gate `0x4E3` | 2 |
+| `getTrackingModeVertical90Phase` | `0x35F86C` | `+0xEC` | `0x30C004` | `0x18` | `0x5EB`, gate `0x5EE` | 2 |
+| `getTrackingModeVertical270Phase` | `0x35F87E` | `+0xF0` | `0x30BFA0` | `0x18` | `0x60C`, gate `0x60F` | 2 |
+| `getZoneAreaPosHorizontalOrientation` | `0x35F8FE` | `+0x48` | `0x30BEF8` | `0x18` | `0x317` | 1 |
+| `getZoneAreaPosVertical90Orientation` | `0x35F90E` | `+0x4C` | `0x30BEA4` | `0x18` | `0x5E1` | 1 |
+| `getZoneAreaPosVertical270Orientation` | `0x35F91E` | `+0x50` | `0x30BE50` | `0x18` | `0x602` | 1 |
+| `getModelInfoRegAFArea(int)` | `0x35F93E` | `+0x70` | `0x30BD18` | `0xD8` | `0x569`, `0x58A`, `0x5AB` | 0 |
+| `getModelInfoRegTrackingMode(int)` | `0x35F952` | `+0x74` | `0x30BD80` | `0xD8` | `0x584`, `0x5A5`, `0x5C6` | 2 |
+| `getModelInfoRegFlexSpotSize(int)` | `0x35F966` | `+0x78` | `0x30BDE8` | `0xD8` | `0x581`, `0x5A2`, `0x5C3` | 0 |
+| `getRegAFAreaForPhase(int)` | `0x35F97A` | `+0x88` | `0x30BC48` | `0xD8` | `0x578`, `0x599`, `0x5BA` | 0 |
+| `getRegTrackingModeForPhase(int)` | `0x35F990` | `+0x8C` | `0x30BCB0` | `0xD8` | `0x587`, `0x5A8`, `0x5C9` | 2 |
 
 **An override store in libObj.so.** `viewManagerIf::getModelInfo` (`0x3F2A10`) calls `0x41C644`
 before it asks `ViewManager`. When the flag at `0x13EF3B4` is set, `0x41C644` looks up
@@ -69,13 +93,16 @@ list, sets the flag and pushes one event through `g_pEvtMgr`.
   libObj.so, 2 of 6 in CautionConfig.so and 69 of 1,429 in viewUnified2.so.
 - `g_pEvtMgr` is built by libObj.so's own `EventManager` constructor (`0x84248C`) with the
   library's built-in config object (`0x667BF4`, `0x667BC0`).
-- The test value is stored through `0x41CA10`. The other nine parameter ids hold different wrong
-  values, so reading the wrong parameter changes the result.
-- Each getter returned all five stored values (`0`, `1`, `7`, `0xA5A5`, `0xFFFFFFFF`) and its
-  default when its parameter was left out: 60 of 60 cases. The defaults were read from the
-  disassembly before the replay.
+- The test value is stored through `0x41CA10`. Every other parameter id in the table
+  holds a different wrong value, so reading the wrong parameter changes the result.
+- Each getter returned all five stored values (`0`, `1`, `7`, `0xA5A5`, `0xFFFFFFFF`; low 8 bits
+  for the zone getters) and its default when its parameter was left out. The `Phase` getters
+  ran under ten gate settings, four open and six closed, and the `int` getters with arguments
+  1, 2, 3, 0, 4 and `0xFFFFFFFF`. All five values were used for the first setting or argument;
+  each other one used `0xA5A5` and the absent case. In total 320 of 320 cases passed. Parameters and
+  defaults were read from the disassembly before the replay.
 - Every byte of each wrapper executed, and SP and `r4`-`r11` were preserved.
-- Control: with nothing stored, all ten getters stop at `ViewManager::getModelInfo`
+- Control: with nothing stored, all 27 getters stop at `ViewManager::getModelInfo`
   (`0x8448F8`), because no `ViewManager` exists. The returned values therefore come from the store.
 
 No Sony function is replaced. The harness supplies only the allocator, `pthread_mutex_*`,
@@ -89,10 +116,12 @@ other system call, unbound import or invalid access ends the case as a failure.
 - Whether production code ever uses the override store was not traced.
 - The numeric values are opaque here. Which focus area, tracking mode, spot size or orientation
   a number means is not established, and no camera setting was compared.
+- The mount byte of the gate was written directly by the harness. What sets it on a camera, and
+  which lens mounts 4 and 5 stand for, was not traced.
 - The rolled-back constructors were not repaired. None was needed by the replayed paths.
 
 ## Still open
 
-- The other thirty `CmnWrpOrientationRegisterAF` exports of V2D remain `DECOMPILED`. Some use the
-  same lookup; others read or write backup items or send model requests.
+- Thirteen `CmnWrpOrientationRegisterAF` exports of V2D remain `DECOMPILED`: six setters, six
+  `executeReset...` requests and `isAFAreaCyclesupported`.
 - The normal `ViewManager` branch, and the meaning of the returned values.

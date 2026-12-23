@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """E3700002: replay the per-orientation AF getters of viewUnified2.so from updater files only.
 
-Ten ``CmnWrpOrientationRegisterAF`` exports are thin wrappers: they fetch a function-local
+The ``CmnWrpOrientationRegisterAF`` getters covered here are thin wrappers: they fetch a function-local
 singleton and call one virtual slot. Shared-library call-graph closure cannot follow that
 indirect call, so they stayed DECOMPILED. This tool runs each wrapper, its virtual target and
 the libObj.so model-info lookup below it as unmodified original code in Unicorn.
@@ -101,22 +101,76 @@ class Getter(NamedTuple):
     slot: int         # byte offset from the vtable address point
     target: int
     info: int         # model-info id
-    param: int        # parameter id read from the returned ParamList
+    params: tuple[int, ...]  # parameter id read; indexed getters list arguments 1, 2, 3, other
     default: int      # result when the parameter is absent
+    phase_param: int = 0     # parameter read instead when the phase-detect gate is open
+    mask: int = 0xFFFFFFFF   # bits of the stored value that reach the caller
 
 
 GETTERS: tuple[Getter, ...] = (
-    Getter("20getCameraOrientationEv", 0x35F494, 16, 0x08, 0x30C9F4, 0xDB, 0x612, 1),
-    Getter("22getFocusAreaHorizontalEv", 0x35F782, 18, 0xB4, 0x30C484, 0x18, 0x155, 0),
-    Getter("22getFocusAreaVertical90Ev", 0x35F794, 18, 0xB8, 0x30C434, 0x18, 0x5D0, 0),
-    Getter("23getFocusAreaVertical270Ev", 0x35F7A6, 18, 0xBC, 0x30C3E4, 0x18, 0x5F1, 0),
-    Getter("25getTrackingModeHorizontalEv", 0x35F7B8, 18, 0xC0, 0x30C390, 0x18, 0x4B0, 2),
-    Getter("25getTrackingModeVertical90Ev", 0x35F7CA, 18, 0xC4, 0x30C33C, 0x18, 0x5EB, 2),
-    Getter("26getTrackingModeVertical270Ev", 0x35F7DC, 18, 0xC8, 0x30C2E8, 0x18, 0x60C, 2),
-    Getter("29getFlexibleSpotSizeHorizontalEv", 0x35F7EE, 18, 0xCC, 0x30C294, 0x18, 0x446, 3),
-    Getter("29getFlexibleSpotSizeVertical90Ev", 0x35F800, 18, 0xD4, 0x30C240, 0x18, 0x5E8, 3),
-    Getter("30getFlexibleSpotSizeVertical270Ev", 0x35F812, 18, 0xD8, 0x30C1EC, 0x18, 0x609, 3),
+    Getter("20getCameraOrientationEv", 0x35F494, 16, 0x08, 0x30C9F4, 0xDB, (0x612,), 1),
+    Getter("26getRecallRegisteredAfFrameEv", 0x35F66C, 18, 0x94, 0x30C578, 0xD9, (0x5CD,), 0),
+    Getter("23getStsCameraOrientationEv", 0x35F75E, 18, 0xAC, 0x30C524, 0xDA, (0x62D,), 1),
+    Getter("26getStsRecallRegisteredModeEv", 0x35F770, 18, 0xB0, 0x30C4D4, 0xDA, (0x621,), 0),
+    Getter("22getFocusAreaHorizontalEv", 0x35F782, 18, 0xB4, 0x30C484, 0x18, (0x155,), 0),
+    Getter("22getFocusAreaVertical90Ev", 0x35F794, 18, 0xB8, 0x30C434, 0x18, (0x5D0,), 0),
+    Getter("23getFocusAreaVertical270Ev", 0x35F7A6, 18, 0xBC, 0x30C3E4, 0x18, (0x5F1,), 0),
+    Getter("25getTrackingModeHorizontalEv", 0x35F7B8, 18, 0xC0, 0x30C390, 0x18, (0x4B0,), 2),
+    Getter("25getTrackingModeVertical90Ev", 0x35F7CA, 18, 0xC4, 0x30C33C, 0x18, (0x5EB,), 2),
+    Getter("26getTrackingModeVertical270Ev", 0x35F7DC, 18, 0xC8, 0x30C2E8, 0x18, (0x60C,), 2),
+    Getter("29getFlexibleSpotSizeHorizontalEv", 0x35F7EE, 18, 0xCC, 0x30C294, 0x18, (0x446,), 3),
+    Getter("29getFlexibleSpotSizeVertical90Ev", 0x35F800, 18, 0xD4, 0x30C240, 0x18, (0x5E8,), 3),
+    Getter("30getFlexibleSpotSizeVertical270Ev", 0x35F812, 18, 0xD8, 0x30C1EC, 0x18, (0x609,), 3),
+    Getter("27getFocusAreaHorizontalPhaseEv", 0x35F824, 18, 0xDC, 0x30C18C, 0x18, (0x155,), 0, 0x2F7),
+    Getter("27getFocusAreaVertical90PhaseEv", 0x35F836, 18, 0xE0, 0x30C12C, 0x18, (0x5D0,), 0, 0x5DF),
+    Getter("28getFocusAreaVertical270PhaseEv", 0x35F848, 18, 0xE4, 0x30C0CC, 0x18, (0x5F1,), 0, 0x600),
+    Getter("30getTrackingModeHorizontalPhaseEv", 0x35F85A, 18, 0xE8, 0x30C068, 0x18, (0x4B0,), 2, 0x4E3),
+    Getter("30getTrackingModeVertical90PhaseEv", 0x35F86C, 18, 0xEC, 0x30C004, 0x18, (0x5EB,), 2, 0x5EE),
+    Getter("31getTrackingModeVertical270PhaseEv", 0x35F87E, 18, 0xF0, 0x30BFA0, 0x18, (0x60C,), 2, 0x60F),
+    Getter("35getZoneAreaPosHorizontalOrientationEv", 0x35F8FE, 16, 0x48, 0x30BEF8, 0x18, (0x317,), 1, 0, 0xFF),
+    Getter("35getZoneAreaPosVertical90OrientationEv", 0x35F90E, 16, 0x4C, 0x30BEA4, 0x18, (0x5E1,), 1, 0, 0xFF),
+    Getter("36getZoneAreaPosVertical270OrientationEv", 0x35F91E, 16, 0x50, 0x30BE50, 0x18, (0x602,), 1, 0, 0xFF),
+    Getter("21getModelInfoRegAFAreaEi", 0x35F93E, 20, 0x70, 0x30BD18, 0xD8, (0x569, 0x58A, 0x5AB, 0x569), 0),
+    Getter("27getModelInfoRegTrackingModeEi", 0x35F952, 20, 0x74, 0x30BD80, 0xD8, (0x584, 0x5A5, 0x5C6, 0x584), 2),
+    Getter("27getModelInfoRegFlexSpotSizeEi", 0x35F966, 20, 0x78, 0x30BDE8, 0xD8, (0x581, 0x5A2, 0x5C3, 0x581), 0),
+    Getter("20getRegAFAreaForPhaseEi", 0x35F97A, 22, 0x88, 0x30BC48, 0xD8, (0x578, 0x599, 0x5BA, 0x578), 0),
+    Getter("26getRegTrackingModeForPhaseEi", 0x35F990, 22, 0x8C, 0x30BCB0, 0xD8, (0x587, 0x5A8, 0x5C9, 0x587), 2),
 )
+
+# isGPMAPhaseDetectSensorAvailable: mount byte, model-info 0x66 parameter 0x2DB (None: absent),
+# and whether the gate opens.
+MOUNT_BYTE = 0x2E  # in FeatureManager::TARGET_SETS_val
+GATE_INFO, GATE_PARAM = 0x66, 0x2DB
+GATES: tuple[tuple[int, int | None, bool], ...] = (
+    (4, 1, True), (4, 2, True), (5, 1, True), (5, 2, True),
+    (0, 1, False), (3, 2, False), (6, 1, False), (4, 0, False), (4, 3, False), (4, None, False),
+)
+OTHER_ARGUMENTS = (0, 4, 0xFFFFFFFF)
+
+
+class Variant(NamedTuple):
+    argument: int
+    gate: tuple[int, int | None, bool] | None
+    param: int
+
+
+def variants(getter: Getter) -> list[Variant]:
+    """List every way the arguments and the gate can select a parameter."""
+    if getter.phase_param:
+        return [Variant(0, gate, getter.phase_param if gate[2] else getter.params[0]) for gate in GATES]
+    if len(getter.params) == 1:
+        return [Variant(0, None, getter.params[0])]
+    return [Variant(index + 1, None, param) for index, param in enumerate(getter.params[:3])] + [
+        Variant(argument, None, getter.params[3]) for argument in OTHER_ARGUMENTS]
+
+
+def cases(getter: Getter) -> list[tuple[Variant, int | None]]:
+    """Every variant runs with a stored value and an absent one; the first runs all values."""
+    listed = []
+    for position, variant in enumerate(variants(getter)):
+        values = VALUES if position == 0 else (0xA5A5,)
+        listed += [(variant, value) for value in (*values, None)]
+    return listed
 
 
 class ReplayError(RuntimeError):
@@ -342,14 +396,14 @@ class UpdaterMachine:
             raise ReplayError("model-info override setter refused the ParamList")
 
 
-def decoys(getter: Getter) -> dict[int, int]:
-    """Give every other parameter of this batch a distinct wrong value."""
-    others = sorted({g.param for g in GETTERS} - {getter.param})
-    return {param: 0x0DEC0000 + index for index, param in enumerate(others)}
+def decoys(param: int) -> dict[int, int]:
+    """Give every other parameter used by any getter a distinct wrong value."""
+    used = {p for g in GETTERS for p in (*g.params, g.phase_param) if p}
+    return {other: 0x0DEC0011 + 0x101 * index for index, other in enumerate(sorted(used - {param}))}
 
 
 def run_getter(machine: UpdaterMachine, state: Any, getter: Getter,
-               stored: dict[int, int] | None) -> dict[str, Any]:
+               variant: Variant, stored: dict[int, int] | None) -> dict[str, Any]:
     """Run one wrapper from a clean state and report what the original code did."""
     u, a, uc = machine.u, machine.a, machine.uc
     executed: set[int] = set()
@@ -367,7 +421,12 @@ def run_getter(machine: UpdaterMachine, state: Any, getter: Getter,
     try:
         if stored is not None:
             machine.store_model_info(getter.info, stored)
-        outcome, result = machine.call(start | 1)
+            if variant.gate:
+                mount, level, _open = variant.gate
+                machine.uc.mem_write(
+                    machine.exports["_ZN14FeatureManager15TARGET_SETS_valE"] + MOUNT_BYTE, bytes([mount]))
+                machine.store_model_info(GATE_INFO, {} if level is None else {GATE_PARAM: level})
+        outcome, result = machine.call(start | 1, variant.argument)
     finally:
         for hook in hooks:
             uc.hook_del(hook)
@@ -379,36 +438,49 @@ def run_getter(machine: UpdaterMachine, state: Any, getter: Getter,
     }
 
 
+def describe(getter: Getter) -> dict[str, Any]:
+    """Return the ledger row a passing replay of this getter earns."""
+    row: dict[str, Any] = {
+        "symbol": CLASS + getter.method, "vaddr": f"0x{getter.va:08x}", "size": getter.size,
+        "vtable_slot": f"0x{getter.slot:x}", "target": f"0x{getter.target:08x}",
+        "model_info": f"0x{getter.info:x}", "params": [f"0x{param:x}" for param in getter.params],
+        "absent_param_result": getter.default, "result_mask": f"0x{getter.mask:x}",
+        "cases": len(cases(getter)),
+    }
+    if getter.phase_param:
+        row["phase_param"] = f"0x{getter.phase_param:x}"
+    return row
+
+
 def replay(fw_dev_dir: Path) -> dict[str, Any]:
     """Replay every getter; raise unless each case gives the pinned result."""
     machine = UpdaterMachine(fw_dev_dir)
     machine.bring_up_event_manager()
+    machine.must(machine.exports["_ZN9CmnMRUtil11getInstanceEv"])
     state = machine.snapshot()
+    total = 0
     rows = []
     boundary = f"fault:0x18 at libObj.so+0x{VIEW_MANAGER_GET_INFO + 4:x}"
     for getter in GETTERS:
         table = struct.unpack("<I", machine.uc.mem_read(VU_BASE + IMPL_VTABLE + getter.slot, 4))[0]
         if table != (VU_BASE + getter.target | 1):
             raise ReplayError(f"{getter.method}: vtable slot does not hold the pinned target")
-        cases = [(value, {**decoys(getter), getter.param: value}) for value in VALUES]
-        cases.append((getter.default, decoys(getter)))
-        for expected, stored in cases:
-            got = run_getter(machine, state, getter, stored)
+        for variant, value in cases(getter):
+            stored = decoys(variant.param)
+            if value is not None:
+                stored[variant.param] = value
+            expected = getter.default if value is None else value & getter.mask
+            got = run_getter(machine, state, getter, variant, stored)
             if got != {"outcome": "R", "result": expected, "whole_body_ran": True, "dispatched": True}:
-                raise ReplayError(f"{getter.method}: expected {expected:#x}, got {got}")
+                raise ReplayError(f"{getter.method} {variant}: expected {expected:#x}, got {got}")
+            total += 1
         # Control: with nothing stored the lookup must reach the absent ViewManager and stop.
-        control = run_getter(machine, state, getter, None)
+        control = run_getter(machine, state, getter, variants(getter)[0], None)
         if control["outcome"] != boundary:
             raise ReplayError(f"{getter.method}: control ended with {control}")
-        rows.append({
-            "symbol": CLASS + getter.method, "vaddr": f"0x{getter.va:08x}", "size": getter.size,
-            "vtable_slot": f"0x{getter.slot:x}", "target": f"0x{getter.target:08x}",
-            "model_info": f"0x{getter.info:x}", "param": f"0x{getter.param:x}",
-            "stored_and_returned": [f"0x{value:x}" for value in VALUES],
-            "absent_param_result": getter.default,
-        })
+        rows.append(describe(getter))
     return {
-        "schema": "viewunified2-orientation-af-replay/1",
+        "schema": "viewunified2-orientation-af-replay/2",
         "evidence": EVIDENCE,
         "inputs": {name: digest for name, _part, _base, digest in LIBS},
         "init_array": machine.ctors,
@@ -418,6 +490,7 @@ def replay(fw_dev_dir: Path) -> dict[str, Any]:
         "singleton": f"0x{SINGLETON:08x}",
         "impl_vtable": f"0x{IMPL_VTABLE:08x}",
         "control_without_stored_value": boundary,
+        "cases_passed": total,
         "getters": rows,
     }
 
@@ -436,16 +509,13 @@ def check(map_dir: Path = MAP_DIR) -> int:
         raise ReplayError("ledger inputs differ from the pinned files")
     if ledger["evidence"] != EVIDENCE or ledger["sony_functions_replaced"] != 0:
         raise ReplayError("ledger header is wrong")
-    pinned = [(CLASS + g.method, f"0x{g.va:08x}", g.size, f"0x{g.slot:x}", f"0x{g.target:08x}",
-               f"0x{g.info:x}", f"0x{g.param:x}", g.default) for g in GETTERS]
-    recorded = [(r["symbol"], r["vaddr"], r["size"], r["vtable_slot"], r["target"],
-                 r["model_info"], r["param"], r["absent_param_result"]) for r in ledger["getters"]]
-    if recorded != pinned:
+    pinned = [describe(getter) for getter in GETTERS]
+    if ledger["getters"] != pinned or ledger["cases_passed"] != sum(row["cases"] for row in pinned):
         raise ReplayError("ledger rows differ from the pinned getters")
     shard = json.loads((map_dir / "shards" / SHARD_NAME).read_text(encoding="utf-8"))
     credited = {e["symbol"]: (e["vaddr"], e["size"], e["state"]) for e in shard["exports"]
                 if EVIDENCE in e["evidence"]}
-    if credited != {row[0]: (row[1], row[2], "SPEC_READY") for row in pinned}:
+    if credited != {row["symbol"]: (row["vaddr"], row["size"], "SPEC_READY") for row in pinned}:
         raise ReplayError("shard credits differ from the ledger")
     return len(pinned)
 

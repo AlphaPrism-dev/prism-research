@@ -22,21 +22,29 @@ class CommittedLedgerTests(unittest.TestCase):
 
     def test_ledger_pins_and_shard_agree(self) -> None:
         self.assertEqual(replay.check(), len(replay.GETTERS))
-        self.assertEqual(len({g.va for g in replay.GETTERS}), 10)
-        self.assertEqual(len({g.param for g in replay.GETTERS}), 10)
+        self.assertEqual(len({g.va for g in replay.GETTERS}), len(replay.GETTERS))
 
-    def test_decoys_never_hold_a_tested_value(self) -> None:
+    def test_decoys_never_pass_for_a_tested_value(self) -> None:
         for getter in replay.GETTERS:
-            stored = replay.decoys(getter)
-            self.assertNotIn(getter.param, stored)
-            self.assertEqual(len(stored), len(replay.GETTERS) - 1)
-            self.assertFalse(set(stored.values()) & {*replay.VALUES, getter.default})
+            for variant, _value in replay.cases(getter):
+                stored = replay.decoys(variant.param)
+                self.assertNotIn(variant.param, stored)
+                for param in (*getter.params, getter.phase_param):
+                    self.assertTrue(param in stored or param in (0, variant.param))
+                seen = {value & getter.mask for value in stored.values()}
+                self.assertEqual(len(seen), len(stored))
+                self.assertFalse(seen & {getter.default, *(v & getter.mask for v in replay.VALUES)})
+
+    def test_both_gate_outcomes_and_every_index_are_covered(self) -> None:
+        for getter in replay.GETTERS:
+            covered = {variant.param for variant in replay.variants(getter)}
+            self.assertEqual(covered, {p for p in (*getter.params, getter.phase_param) if p})
 
     def test_changed_ledger_row_is_rejected(self) -> None:
         with tempfile.TemporaryDirectory() as folder:
             target = self._copy(folder)
             ledger = json.loads((target / replay.LEDGER_NAME).read_text(encoding="ascii"))
-            ledger["getters"][0]["param"] = "0x1"
+            ledger["getters"][0]["params"] = ["0x1"]
             (target / replay.LEDGER_NAME).write_bytes(replay.render(ledger))
             with self.assertRaisesRegex(replay.ReplayError, "rows differ"):
                 replay.check(target)

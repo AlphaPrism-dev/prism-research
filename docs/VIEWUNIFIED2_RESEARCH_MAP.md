@@ -65,7 +65,7 @@ setting remains open. The `ACT_HLG` tag has four static logging consumers.
 
 ### Per-orientation AF getters (`V2D`)
 
-Ten `CmnWrpOrientationRegisterAF` getters are replayed from updater files alone, through their
+Twenty-seven `CmnWrpOrientationRegisterAF` getters are replayed from updater files alone, through their
 singleton and vtable, with `tools.research.viewunified2_orientation_replay`.
 [E3700002](evidence/3700002-viewunified2-orientation-af-getters-replay.md)
 
