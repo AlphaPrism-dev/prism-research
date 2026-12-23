@@ -1553,6 +1553,8 @@ def cmd_power_on(args: argparse.Namespace) -> int:
         print(f"a6700 power-on: refused: {exc}", file=sys.stderr)
         return 2
     for name, key, value in overrides:
+        if sd_card and (name, key) == ("dw", "darwin-pins"):      # other pins must not drop the card
+            value = f"{SD_CARD_DARWIN_PIN}/{value}"
         props[name][key] = value
     if props["cp"].get("cp-sio-link") == "off":      # plan AR: no second link without the option
         props["cp"].pop("cp-sio-link-chardev")
