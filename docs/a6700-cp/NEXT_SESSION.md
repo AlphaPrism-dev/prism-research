@@ -1,4 +1,4 @@
-# ILCE-6700 AP/CP co-sim: next-session handoff (2026-12-15, current through E6700034)
+# ILCE-6700 AP/CP co-sim: next-session handoff (2026-12-23, current through E6700050)
 
 This file is the handoff only: current state, open items, next steps. It holds no rules; the rules are in
 [AGENTS.md](AGENTS.md) (ILCE-6700 research) and `emulators/qemu-a6700/AGENTS.md` (emulators checkout).
@@ -128,6 +128,15 @@ T.1; `x-gates`, `x-e3-default`, `x-e3-scuoff`; run identities in E6700034 sectio
 - **Observation to keep in view:** the P-path runs carry one SIO frame each way at the stop (E6700028 section 6); run
   `x-gates` carries 208 Darwin XFERs with 20 TX-underrun lines on the on-arrival delivery (E6700034 section 5), with no
   repeat, so the SIO determinism is open.
+
+## Next stop (2026-12-23, through E6700050)
+
+- **Darwin stop:** `REFUSE adc unit 0 ch 7: conversion without a darwin-adc value` at icount 51633570 (run `ar0-diag`, E6700050). The power sequencer's step reaches the ADC averaging read (0x153f0..0x1543e). Next: a value for unit 0 channel 7 with a source, or an owner-decided [A] value, then the other channels of the config table 0x37788. What channel 7 measures is [U]; the callers 0x973a and 0x9c44 are not decoded.
+- **Darwin already passed:** the flash-store drop (`6af2637`): four stores to 0x0 and 0x4 are logged as dropped and the run goes on past icount 32.6M. The sequencer reaches 0x29 and creates tasks (STEERING M3; not re-decoded in E6700050).
+- **Adam:** the tick handler 0xFE65C48 has not run in any run read (`ar0-diag`, never-ran). `ar0-diag/cp.log` has no `adam: boot 2` line, while `ao-acc3`, `ap-acc` and `ap-diag` have one. Check that difference (cause [U]) before a further Adam change. B004 = 3 is not reached.
+- **AP:** `First Event From Front` is not printed in any run read (AO, AP, AQ, AR). The AP kernel log ends at `Restarting tasks ... done.` in each run.
+- **Open record work:** the link model files A34, A25, C6, C7, C10 and L1 are not updated for E6700048 and E6700049 (see E6700049 section 8). The Base Timer is not seen in a run yet.
+- The "Next steps (ranked)" list below predates E6700049 and E6700050. Items 1 to 7 still hold where they name an open row; re-check each against these notes before use.
 
 ## Next steps (ranked)
 

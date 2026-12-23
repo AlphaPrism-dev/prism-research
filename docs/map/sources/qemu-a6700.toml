@@ -737,6 +737,10 @@ records = [
   "E6700047",
   # E6700048 (2026-12-16): AP-CP PCIe link in the power-on run (plan AM): the spi0 board link to HELLO v4 with reverse MEM and doorbell lines 3..6, CP DMAC bank A/B and AP GPL-slot routing under pcie-mem-link (emulators 6f17b0d..9b4a3ed; launcher bd4a7dc69); am-b3 consumes 8 messages and does not reach First Event From Front; BUILD_ID 9b4a3ed205a2-e1f7ec36
   "E6700048",
+  # E6700049 (2026-12-23 record of 2026-12-16..17): Adam boot 2, Adam app devices (SP804 x4 with per-timer interrupts, PL330 x2, PL022 x2, GPIO ports, NPU/JNP/AIF storage, key block, DDRC bit 31) and the PCIe link gaps G1-G12 (plans AO and AP; emulators ceadadf..611740f); ao-acc3 78.213 s wall, ap-acc 256.718 s; B004 = 3 and First Event From Front not reached
+  "E6700049",
+  # E6700050 (2026-12-23): Adam GIC idle EOIR (patch 0024), Darwin Base Timer (base-timer) and the Darwin flash-store drop (emulators 83e1197, 6af2637); runs aq-acc, aq-diag, ar0-diag: the Darwin run stops at REFUSE adc unit 0 ch 7 (icount 51633570); the Adam tick handler 0xFE65C48 has not run
+  "E6700050",
 ]
 
 [[entity]]
@@ -7990,6 +7994,27 @@ status = "open"
 text = "E6700037 [O run ac-accept: the AP is in its loader at PC 0xFE05B15C; the CP has left its 2nd loader and runs the CP application (AArch32, PC 0x0060E760)]: the next stop, the AP loader at 0xFE05B15C with the CP application running, is not analysed [U]."
 evidence = ["E6700037"]
 
+[[claim]]
+id = "C6700045"
+entities = ["qemu.a6700-cp-machine", "qemu.a6700-pcie-mem-link"]
+status = "open"
+text = "E6700049 [O ao-acc3, ap-acc, ap-diag]: Adam boot 2 is logged (adam: boot 2 request entry=0x0fe10000), the 0x93 read request is accepted and not stored, and the link has no pciedma transfer failure (ap-klog); B004 = 3 is not reached and First Event From Front is not printed in the runs read [O-neg]; the wall time 256.7 s of ap-acc is outside the plan bound."
+evidence = ["E6700049"]
+
+[[claim]]
+id = "C6700046"
+entities = ["qemu.a6700-darwin", "qemu.a6700-cp-machine"]
+status = "open"
+text = "E6700050 [O aq-diag, ar0-diag]: the Darwin run stops at REFUSE adc unit 0 ch 7 (icount 51633570) after four dropped stores to the flash below the image; unit 0 channel 7 has no value and its meaning is [U]. The Adam tick handler 0xFE65C48 has not run in ar0-diag [O-neg], and ar0-diag cp.log has no adam: boot 2 line [O], cause [U]."
+evidence = ["E6700050"]
+
+[[claim]]
+id = "C6700047"
+entities = ["qemu.a6700-cp-machine"]
+status = "open"
+text = "E6700048 correction [O am-b3 ap.log]: the 8 in its messages count is not a message count (owner: the log limit prints the first 8; the code path was not located); epoch 29179 holds 11 pciedma issues (6 bank B, 5 bank A), the log holds 16 issues in total, 11 of them in that epoch."
+evidence = ["E6700048", "E6700049"]
+
 # ---------------------------------------------------------------- record status layer
 # Owner decision 2026-12-14 (consolidation phase 2): the evidence records are immutable; their
 # status lives here (docs/map/README.md "Record status"; checked by knowledge_map check, rendered in
@@ -8017,6 +8042,7 @@ current = [
   "E9876-E9877", "E9880:a6700", "E9882-E9883", "E6700001-E6700019", "E6700020-E6700025", "E6700026-E6700029",
   "E6700030-E6700034", "E6700035", "E6700036", "E6700037", "E6700038", "E6700039", "E6700040", "E6700041", "E6700042",
   "E6700043", "E6700044", "E6700045", "E6700046", "E6700047", "E6700048",
+  "E6700049", "E6700050",
 ]
 historical = [
   "E9200-E9201", "E9205-E9207", "E9209-E9210", "E9213-E9216", "E9218-E9221", "E9223-E9227", "E9229", "E9233",
@@ -8051,6 +8077,7 @@ unreviewed = [
 "E9854:a6700" = "E9855:a6700"
 
 [record_status.corrected_in_part]
+"E6700048" = ["E6700049"]
 "E9207" = ["E9208"]
 "E9209" = ["E9210"]
 "E9210" = ["E9211"]

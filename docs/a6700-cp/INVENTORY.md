@@ -108,7 +108,7 @@ the boot ([R5](research/R5-ldec-and-missing-modules.md) section 1).
 
 ## 3. Adam (AI unit, booted by the CP over OSPI)
 
-Adam is a model from plan AI phase 1 (E6700042, owner decision 2026-12-16, default on): two cortex-a7 cores, the register page and the boot GPIOs. Plan AI2 (E6700044, default on under `adam`) adds the devices the loader needs: GIC, timers, UART, copy engine, DDR, DDR controller, PHY and the CP 0xF8 RAM. The model text is in [AD1](models/AD1-adam-core.md) to [AD5](models/AD5-adam-peripherals.md).
+Adam is a model from plan AI phase 1 (E6700042, owner decision 2026-12-16, default on): two cortex-a7 cores, the register page and the boot GPIOs. Plan AI2 (E6700044, default on under `adam`) adds the devices the loader needs: GIC, timers, UART, copy engine, DDR, DDR controller, PHY and the CP 0xF8 RAM. The model text is in [AD1](models/AD1-adam-core.md) to [AD5](models/AD5-adam-peripherals.md). Plan AO and plan AP (E6700049) add the SP804 x4 with per-timer interrupts, the NPU, JNP, AIF and key-block pages, the NB archive writes, the 0x93 read request and the DDRC bit 31; plan AQ (E6700050) adds the Adam GIC idle-EOIR rule. Status and Audit of the rows below are unchanged.
 
 | # | Block | Status | Audit | Model file |
 | --- | --- | --- | --- | --- |
@@ -122,7 +122,7 @@ Adam is a model from plan AI phase 1 (E6700042, owner decision 2026-12-16, defau
 
 | # | Block | Status | Audit | Model file |
 | --- | --- | --- | --- | --- |
-| X1 | Darwin power IC, Cortex-M3 | model | partial | [X1](models/X1-darwin.md) |
+| X1 | Darwin power IC, Cortex-M3 (Base Timer 0x40025000 and `base-timer`, E6700050) | model | partial | [X1](models/X1-darwin.md) |
 | X2 | Bonobo IS/lens MCU, Renesas H8 | stand-in | not audited | [X2](models/X2-bonobo.md) |
 | X3 | Two ST QFNs | missing | not audited | [X3](models/X3-st-qfns.md) |
 | X4 | Wi-Fi/BT module Type1DR (Murata) | missing | not audited | [X4](models/X4-wifi-bt.md) |

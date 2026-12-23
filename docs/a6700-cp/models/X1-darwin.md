@@ -38,6 +38,7 @@ Index: [INVENTORY.md](../INVENTORY.md), section 4. Row text moved here unchanged
 - Options (plan T.1): `board-power-on` [model], default on; `=off` restores the values before T.1 (P5B high, battery 0x800, ladder 0xE00, no other pin set). `darwin-adc` and `darwin-pins` [param] override per channel and per pin on top of the board inputs (an override of one input keeps the others).
 - Options (plan X.1/X.2): `darwin-mfs-fm3` [model], default on; `=off` is the pre-X.1 slave (ORE is cleared by SCR bit 2, UPCL and REC do nothing, the ORE lock of run uv-gates). `darwin-exti-fm3` [model], default on; `=off` stores the EXTI and IRQ batch registers only (pre-X.2). `board-pin` [harness] sets a pad level at run time (`board-pin=P2A=1`, values `P<port><pin>=<0|1>` separated by `/`).
 - Options (plan Z, 2026-12-16): `darwin-mfs-fm3` now covers all eight channels ([X6](X6-darwin-mfs.md)); its `=off` gives the pre-Z.1 behaviour for every channel (plan R4), which supersedes the pre-X.1 wording above for the generic core. The I2C devices and the MFS2 wire have their own options in [X7](X7-darwin-i2c-bus.md) to [X13](X13-mfs2-peer.md): `darwin-mfs3-i2c`, `darwin-i2c-0x6b`, `darwin-pmbus-rails`, `darwin-pmbus-nvm`, `darwin-pmic`, `darwin-pmic-addr`, `darwin-pd-ccg`, `darwin-pwrmon`, `darwin-pwrmon-shunt-uv`, `darwin-mfs2-wire`, `darwin-mfs2-wiring` and `darwin-mfs2-pull`.
+- Options (plan AQ, E6700050): `base-timer` [model], default on; `=off` is the stored block (pre-AQ). The Base Timer block at 0x40025000 has 14 channels with reload-timer, PPG and PWM modes (table 0x394D4), NVIC lines 28..31, 39, 40 and 46 and the IRQ031MON batch word at +0x90. Refused by name: start with FMD 0 or 4..7, T32, EGS and RTGEN, undefined CKS, IO select other than 0, PCSR or PDUT written while counting, TMR write, and accesses across registers. Source: commit `83e1197`; the test is `tests/test_a6700_darwin_bt.py` (emulators checkout).
 
 ## Sources audited
 
@@ -82,6 +83,8 @@ Checked items (the audit as a whole is not complete):
 | XCS chip select: AP P4.2 edges to Darwin pin SCS5 | AP side only (A12, Backup map A [O]) | not seen by Darwin | no | [U] the Darwin pin is not decoded; no LINE frames are added (plan U.3.2) |
 | Deep standby (DSRAMR retention, WIER/WILVR wake, reset type 3) | E6700011 (storage only) | after power-off | no | [O] storage only; next plan (T.3) |
 | Debounce timing of P2A | none | P2A ext-int | no | [U] |
+| Base Timer block 0x40025000 (14 channels; ch11 armed by the power sequencer's step 0x0A, 8.5 ms one-shot, IRQ 39; reload-timer, PPG and PWM modes; NVIC lines 28..31, 39, 40, 46; IRQ031MON +0x90) | commit 83e1197 (E6700050); step 0x0A not seen in the runs read | power sequencer | partial | [O] step 0x0A arm (commit message); [W] register rules MP 7-3 Table 4-1; [I] count clock 10 MHz; refused modes named, see the option above |
+| Store to the code flash 0x0..0x3FFF in read mode | commit 6af2637; `ar0-diag` dw.log (4 drops) | Darwin code (icount 32603055) | yes | [O] dropped and logged; whether the firmware depends on the store is [U] |
 
 ## Code
 
@@ -104,6 +107,8 @@ Checked items (the audit as a whole is not complete):
 - Deep standby, wake and reset type 3 not modelled (T.3).
 - the supply-enable signal the Seton gate stands for [U] (F32-H8); the 0x6B device identity (BQ25703A by register layout [I], [X10](X10-charger-bq25703a.md)); TX underruns on XFER #2..#15 on the ROM path [U] (F32-H9, F32-H15); the SIO exchange is stamped and applied at the stamp with `sio-boundary-apply` on (plan U.1), its determinism and the overrun and underrun counts are for the acceptance run (gates-u3-dw.txt, coordinator).
 - XFER #1 (InitCom) held unconsumed in the RX FIFO for about 2.1M Darwin instructions (broken run): cause [U] (plan U.3.3). Plan X: the overrun at XFER #2 is the FIFO2 rule (CM p.119); the acceptance gates (gates-x-dw.txt) show whether the firmware's ISRs and completion explain the XFER #1 stay.
+- Darwin ADC unit 0 channel 7 has no value (E6700050, `ar0-diag`): the run stops at `REFUSE adc unit 0 ch 7` (icount 51633570). The config table 0x37788 lists the unit and channel pairs; their values need a source or are [A]. What channel 7 measures is [U] (the averaging read is at 0x153f0..0x1543e; callers 0x973a and 0x9c44 not decoded).
+- Base Timer: the channel the sequencer arms (ch11) and the step 0x0A wait are not seen in the runs read for E6700050 [U]; the block is not yet checked in a run.
 
 ## Records
 
@@ -113,3 +118,4 @@ Checked items (the audit as a whole is not complete):
 - plan X (2026-12-15, emulators commits 58574a1 and 6c3cda5): MFS5 CSIO per CM (UPCL, REC/ORE, FIFO2 overrun, FRIIE idle detection, FDRQ), one shared shift for answer and apply, `darwin-mfs-fm3`; EXTI per MP ch.8 with the EPFR routing (alternative 0 pins from the EPFR setup list 0x369DC and table 0x39240), IRQCMODE / RCINTSEL / IRQ batch registers, `darwin-exti-fm3`, `board-pin`; the layout conflict is in Open. 6c3cda5 corrects the pin map (the first draft missed the setup list).
 - plan Y (2026-12-15, emulators commit of plan Y): per-character apply of the stamped XFER (csio_char_start / csio_char_end, TBI after the last bit, FCR1 FDRQ rule), the TX event before the RX event of each character; the two-flag completion test in test_a6700_darwin_fm3 (equal-priority tie). Acceptance run: coordinator.
 - plan Z (2026-12-16, E6700036): the generic MFS core (emulators commit 304a34b), the I2C devices (097a57f) and the MFS2 wire (23e5300, 7076141, a48b2cd) are in X6 to X13. The MFS5 rules are unchanged. Acceptance run z-accept2 is recorded in E6700036.
+- plan AQ (2026-12-17 to 2026-12-23, E6700050): Base Timer block and `base-timer` (emulators 83e1197), the flash-store drop below the image (6af2637); runs aq-acc, aq-diag and ar0-diag; the stop at the ADC unit 0 channel 7 value.

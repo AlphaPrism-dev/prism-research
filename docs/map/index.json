@@ -8388,7 +8388,10 @@
         "C6700030",
         "C6700032",
         "C6700036",
-        "C6700044"
+        "C6700044",
+        "C6700045",
+        "C6700046",
+        "C6700047"
       ],
       "inactive_claims": [
         "C49",
@@ -9928,7 +9931,8 @@
         "C6700035",
         "C6700037",
         "C6700038",
-        "C6700039"
+        "C6700039",
+        "C6700046"
       ],
       "inactive_claims": []
     },
@@ -9983,7 +9987,8 @@
         "C6700032",
         "C6700036",
         "C6700041",
-        "C6700043"
+        "C6700043",
+        "C6700045"
       ],
       "inactive_claims": []
     },
@@ -44348,6 +44353,40 @@
         "status": "open"
       }
     ],
+    "E6700048": [
+      {
+        "area": "qemu-a6700",
+        "kind": "claim",
+        "id": "C6700047",
+        "file": "6700048-a6700-ap-cp-pcie-link-power-on.md",
+        "status": "open"
+      }
+    ],
+    "E6700049": [
+      {
+        "area": "qemu-a6700",
+        "kind": "claim",
+        "id": "C6700045",
+        "file": "6700049-a6700-adam-boot2-app-devices-and-link-gaps.md",
+        "status": "open"
+      },
+      {
+        "area": "qemu-a6700",
+        "kind": "claim",
+        "id": "C6700047",
+        "file": "6700049-a6700-adam-boot2-app-devices-and-link-gaps.md",
+        "status": "open"
+      }
+    ],
+    "E6700050": [
+      {
+        "area": "qemu-a6700",
+        "kind": "claim",
+        "id": "C6700046",
+        "file": "6700050-a6700-adam-gic-eoir-darwin-base-timer-and-adc-stop.md",
+        "status": "open"
+      }
+    ],
     "E7000": [
       {
         "area": "qemu-a6400",
@@ -72087,6 +72126,12 @@
     "6700048-a6700-ap-cp-pcie-link-power-on.md": [
       "qemu-a6700"
     ],
+    "6700049-a6700-adam-boot2-app-devices-and-link-gaps.md": [
+      "qemu-a6700"
+    ],
+    "6700050-a6700-adam-gic-eoir-darwin-base-timer-and-adc-stop.md": [
+      "qemu-a6700"
+    ],
     "7000-avcam-leaf-function-contracts-batch-3.md": [
       "qemu-a6400"
     ],
@@ -75133,6 +75178,17 @@
       "status": "current"
     },
     "6700048-a6700-ap-cp-pcie-link-power-on.md": {
+      "area": "qemu-a6700",
+      "status": "current",
+      "corrected_in_part": [
+        "E6700049"
+      ]
+    },
+    "6700049-a6700-adam-boot2-app-devices-and-link-gaps.md": {
+      "area": "qemu-a6700",
+      "status": "current"
+    },
+    "6700050-a6700-adam-gic-eoir-darwin-base-timer-and-adc-stop.md": {
       "area": "qemu-a6700",
       "status": "current"
     },

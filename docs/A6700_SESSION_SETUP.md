@@ -2377,6 +2377,7 @@ Two QEMU processes: the Darwin sub-MCU runs the unmodified `darwin_core.bin` on 
 | `darwin-pins=PXY:L/...` | `sony-a6700-darwin` | param | input pin levels, overriding the board inputs per pin (P5B:1 = XPWR_OFF high [I]) |
 | `darwin-mfs-fm3=on\|off` | `sony-a6700-darwin` | model | MFS5 CSIO slave per FM3 CM (plan X.1: UPCL, REC/ORE, FIFO2 overrun, FRIIE idle detection); default on; `off` = the pre-X.1 slave with the ORE lock; plan Y.2: `off` (or `sio-xfer-time=off`) applies each SIO frame in one step at its stamp instead of character by character |
 | `darwin-exti-fm3=on\|off` | `sony-a6700-darwin` | model | EXTI per FM3 MP ch.8 with the EPFR pin routing and the IRQ batch block (plan X.2); default on; `off` = EXTI registers stored only |
+| `base-timer=on\|off` | `sony-a6700-darwin` | model | Darwin Base Timer block 0x40025000 (plan AQ, E6700050): 14 channels, reload-timer, PPG and PWM modes, NVIC lines 28..31, 39, 40, 46; default on; `off` = the stored block (pre-AQ) |
 | `board-pin=PXY=L/...` | `sony-a6700-darwin` | harness | runtime pad levels at run time (plan X.2.3, e.g. `P2A=1` = power switch released [I]); the EXTI sees them through the routing |
 
 Board inputs (plan T.1, default on; the machine's defaults, the launcher passes none): pins P2A 0 (power switch ON [I]),

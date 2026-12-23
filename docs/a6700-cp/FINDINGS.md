@@ -25,7 +25,7 @@ are generated; edit `summary.toml`, the frontier table or the map, not the block
 
 <!-- generated:a6700-update -->
 <!-- Rendered by `python -m tools.research.a6700_summaries --write` from the records and the map; edit the sources, not this block. -->
-**Update 2026-12-16 (E6700001-E6700048; map claims C6700001-C6700044; C6700002 retracted (superseded by C6700006)), current frontier:**
+**Update 2026-12-17 (E6700001-E6700050; map claims C6700001-C6700047; C6700002 retracted (superseded by C6700006)), current frontier:**
 
 - **F31 (open):** Live-view path. The first co-sim frame is reached (E6700001: 25 non-clear OSD draws after the single OSD post and GO). Open: what the AP waits for after the GO and who issues the GPE commands (F31-H38), and the CP late-dispatch polling driver (F31-H37). Facts: E9552, E9594, E9644, E9646, note:E9649, note:E9650, E9661, E9663, E9664, E9665, E9666, E9667, E9668, E9669, E9670, E9671, E9750, E9755, E9767, E9768, E9769, E9770, E9771, E9772, E9865, E9866, E9867, E9868, E9870, E9873, E9876. Hypotheses ([table](frontier/F31.toml), updated 2026-12-12):
   - Decided rows (statements in the table): implausible F31-H11; refuted F31-H2, F31-H3, F31-H9, F31-H10, F31-H29; supported F31-H1, F31-H4, F31-H5, F31-H6, F31-H8, F31-H12, F31-H13, F31-H14, F31-H15, F31-H16, F31-H17, F31-H18, F31-H19, F31-H20, F31-H21, F31-H22, F31-H23, F31-H24, F31-H26, F31-H27, F31-H30, F31-H32, F31-H34, F31-H35, F31-H36.
@@ -103,6 +103,8 @@ Records in this batch (titles from the records):
 - [E6700046](../evidence/6700046-a6700-f48a-adam-ddr-phy-dfi.md) ILCE-6700 F48A census pages, Adam DDR PHY (4 instances) and the DFI init handshake of DDRC 0x03207800 (plan AK)
 - [E6700047](../evidence/6700047-a6700-cp-hdmitx-f1280000-hdmi-tx-block.md) ILCE-6700 CP HDMI TX block 0xF1280000..0xF129FFFF as one device (cp-hdmitx, plan AL)
 - [E6700048](../evidence/6700048-a6700-ap-cp-pcie-link-power-on.md) ILCE-6700 AP-CP PCIe link in the power-on run, both directions (plan AM)
+- [E6700049](../evidence/6700049-a6700-adam-boot2-app-devices-and-link-gaps.md) ILCE-6700 Adam boot 2, Adam app devices and the PCIe link gaps G1-G12 (plans AO and AP)
+- [E6700050](../evidence/6700050-a6700-adam-gic-eoir-darwin-base-timer-and-adc-stop.md) ILCE-6700 Adam GIC idle EOIR, Darwin Base Timer, the Darwin flash-store drop and the Darwin ADC stop (plan AQ)
 <!-- /generated:a6700-update -->
 
 ## 2. Platform facts
@@ -237,7 +239,7 @@ INVENTORY row or an open frontier row). All other records: the record index of
 [qemu-a6700.md](../map/qemu-a6700.md).
 
 <!-- generated:a6700-index -->
-165 records with status `current`:
+167 records with status `current`:
 
 E9202, E9208, E9211, E9212, E9228, E9231, E9239, E9245, E9247, E9283, E9311, E9344, E9349, E9351, E9358, E9359,
 E9362, E9364, E9365, E9393, E9395, E9396, E9397, E9398, E9399, E9406, E9409, E9410, E9411, E9412, E9413, E9417,
@@ -249,5 +251,5 @@ E9839, E9840, E9846, E9848, E9855, E9861, E9862, E9863, E9864, E9865, E9866, E98
 E9876, E9877, E9880, E9882, E9883, E6700001, E6700002, E6700003, E6700004, E6700005, E6700006, E6700007, E6700008, E6700009, E6700010, E6700011,
 E6700012, E6700013, E6700014, E6700015, E6700016, E6700017, E6700018, E6700019, E6700020, E6700021, E6700022, E6700023, E6700024, E6700025, E6700026, E6700027,
 E6700028, E6700029, E6700030, E6700031, E6700032, E6700033, E6700034, E6700035, E6700036, E6700037, E6700038, E6700039, E6700040, E6700041, E6700042, E6700043,
-E6700044, E6700045, E6700046, E6700047, E6700048.
+E6700044, E6700045, E6700046, E6700047, E6700048, E6700049, E6700050.
 <!-- /generated:a6700-index -->
