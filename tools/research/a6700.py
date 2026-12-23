@@ -253,10 +253,34 @@ def rom_props(paths: dict[str, str]) -> dict[str, dict[str, str]]:
     }
 
 
+#: Darwin input level that tells the CP "card in the SD slot" (RM2): P3E low = present [I], high = empty (the
+#: sony-a6700-darwin default). Set together with the card image, which only the AP side attaches.
+SD_CARD_DARWIN_PIN = "P3E:0"
+SD_OVERLAY_NAME = "sd.qcow2"
+
+
+def sd_card_setup(image: str | None, run: Path, props: dict[str, dict[str, str]]) -> dict | None:
+    """--sd-card IMAGE: a qcow2 overlay of the raw image in the run directory (the file is never written, as in
+    a6700_run / a6700_gate_run) and the Darwin card-present pin. Returns the summary record, None without the option."""
+    if not image:
+        return None
+    path = Path(image).expanduser()
+    if not path.is_file():
+        raise PowerOnError(f"--sd-card: image not found: {image}")
+    path = path.resolve()
+    overlay = run / SD_OVERLAY_NAME
+    if "," in str(overlay):
+        raise PowerOnError(f"a comma in the run path would split the -drive option: {overlay}")
+    subprocess.run(a6700_run.make_overlay_cmd(path, overlay), check=True)
+    props["dw"]["darwin-pins"] = SD_CARD_DARWIN_PIN
+    return {"image": str(path), "overlay": str(overlay), "darwin_pin": SD_CARD_DARWIN_PIN}
+
+
 def machine_argv(binary: str, name: str, run: Path, props: dict[str, str],
-                 window_trace: str | None = None) -> list[str]:
+                 window_trace: str | None = None, sd_card: bool = False) -> list[str]:
     """The QEMU argv of one machine. Chardev servers use server=on,wait=off; the AP connects as client.
-    window_trace is the -plugin value of the log-only window_trace plugin (None: no plugin, argv unchanged)."""
+    window_trace is the -plugin value of the log-only window_trace plugin (None: no plugin, argv unchanged).
+    sd_card: the AP also attaches the run's card overlay as IF_SD index 1 (the eMMC is index 0)."""
     for key, value in props.items():
         if "," in value or "=" in value:
             raise PowerOnError(f"{name}: option {key}={value!r} cannot be passed on the -M line")
@@ -280,6 +304,8 @@ def machine_argv(binary: str, name: str, run: Path, props: dict[str, str],
                  "-serial", f"file:{run}/ap-uart0.log",
                  "-d", "unimp,guest_errors", "-D", f"{run}/ap-unimp.log",
                  "-trace", "sdcard_rpmb_*"]  # plan C: any guest RPMB access is an open finding (ap.log)
+        if sd_card:
+            extra += ["-drive", f"if=sd,index=1,format=qcow2,file={run}/{SD_OVERLAY_NAME}"]
     argv = [binary, "-M", machine, "-S", "-display", "none", "-no-reboot",
             "-qmp", f"unix:{run}/qmp-{name}.sock,server=on,wait=off"]
     argv += chardev + extra + ["-icount", ICOUNT[name]]
@@ -1521,6 +1547,11 @@ def cmd_power_on(args: argparse.Namespace) -> int:
         props["cp"]["scanout-dir"] = f"{run}/scanout"
         props["ap"].update({"ap-keys-live": a6700_keys.AP_CHARDEV, "scanout-dir": f"{run}/scanout-gpe0",
                             "scanout-max-frames": "512"})
+    try:
+        sd_card = sd_card_setup(args.sd_card, run, props)
+    except PowerOnError as exc:
+        print(f"a6700 power-on: refused: {exc}", file=sys.stderr)
+        return 2
     for name, key, value in overrides:
         props[name][key] = value
     if props["cp"].get("cp-sio-link") == "off":      # plan AR: no second link without the option
@@ -1565,10 +1596,11 @@ def cmd_power_on(args: argparse.Namespace) -> int:
     subprocess.run(["qemu-img", "create", "-q", "-f", "qcow2", "-b", str(run / "emmc.vmdk"),
                     "-F", "vmdk", str(run / "emmc.qcow2")], check=True)
 
-    argv = {name: machine_argv(binary["path"], name, run, props[name], window.get(name)) for name in MACHINES}
+    argv = {name: machine_argv(binary["path"], name, run, props[name], window.get(name),
+                               sd_card=sd_card is not None and name == "ap") for name in MACHINES}
     summary = {"schema": SCHEMA, "started_utc": started, "run_dir": str(run), "host": platform.platform(),
                "budget_s": args.budget, "max_wall_s": args.max_wall, "overrides": overrides,
-               "input_overrides": input_overrides,
+               "input_overrides": input_overrides, "sd_card": sd_card,
                "binary": binary, "start_line": line, "snapshot_blockers": ["no snapshots on the ROM path "
                                                                             "(accepted for now)"],
                "inputs": [{k: (str(v) if k == "abs" else v) for k, v in item.items()} for item in inputs],
@@ -1787,6 +1819,10 @@ def build_parser() -> argparse.ArgumentParser:
                     help="no web UI, key socket or scanout tap (also A6700_WEBUI=0); the default starts the panel")
     po.add_argument("--set", action="append", default=[], metavar="{ap,cp,dw}:OPT=VAL",
                     help="override one option of a machine's ROM path (repeatable)")
+    po.add_argument("--sd-card", metavar="IMAGE", default=None,
+                    help="raw SD card image: the AP attaches a qcow2 overlay of it in the run directory (the file is "
+                         "not changed) and Darwin reports the SD slot as occupied (darwin-pins=P3E:0); without the "
+                         "option the slot is empty")
     po.add_argument("--window-trace", metavar="ARGS", default=None,
                     help="load the log-only window_trace plugin on all three machines with these plugin arguments "
                          "(e.g. insn=LO-HI; side=ap/cp/darwin is added per machine unless ARGS names one). Each machine writes "

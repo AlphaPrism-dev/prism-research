@@ -118,6 +118,28 @@ class RomArgvTest(unittest.TestCase):
         self.assertNotIn("darwin-pins", machine)
         self.assertNotIn("board-power-on", machine)
 
+    def test_sd_card_overlay_on_the_ap_and_the_card_present_pin_on_darwin(self):
+        props = a6700.rom_props(self.PATHS)
+        ap = a6700.machine_argv("/bin/qemu", "ap", Path("/r"), props["ap"])
+        self.assertNotIn("sd.qcow2", " ".join(ap))                     # no option: the slot stays empty
+        self.assertNotIn("darwin-pins", props["dw"])
+        with tempfile.TemporaryDirectory() as tmp:
+            image = Path(tmp) / "card.img"
+            image.write_bytes(bytes(512))
+            with mock.patch.object(a6700.subprocess, "run") as run:
+                record = a6700.sd_card_setup(str(image), Path(tmp), props)
+            self.assertEqual(run.call_args.args[0][-1], str(Path(tmp) / "sd.qcow2"))
+            self.assertIn(str(image.resolve()), run.call_args.args[0])  # backing file: the original, never written
+            self.assertEqual(record["darwin_pin"], "P3E:0")
+            with self.assertRaises(a6700.PowerOnError):
+                a6700.sd_card_setup(str(Path(tmp) / "none.img"), Path(tmp), props)
+        self.assertEqual(props["dw"]["darwin-pins"], "P3E:0")
+        self.assertIsNone(a6700.sd_card_setup(None, Path("/r"), props))
+        ap = a6700.machine_argv("/bin/qemu", "ap", Path("/r"), props["ap"], sd_card=True)
+        self.assertIn("if=sd,index=1,format=qcow2,file=/r/sd.qcow2", ap)
+        dw = a6700.machine_argv("/bin/qemu", "dw", Path("/r"), props["dw"])
+        self.assertIn("darwin-pins=P3E:0", dw[dw.index("-M") + 1].split(","))
+
     def test_servers_use_server_on_wait_off(self):
         props = a6700.rom_props(self.PATHS)
         dw = a6700.machine_argv("/bin/qemu", "dw", Path("/r"), props["dw"])

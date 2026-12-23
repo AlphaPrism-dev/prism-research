@@ -2563,8 +2563,11 @@ follow in E6700027 (plans N and O: the GPIO seed fix and bootmode `0x131`), E670
 receipts `s-det1`..`s-det3`, `r-rep1`..`r-rep3`) and E6700029 (the next stop: the CP MINI Loader's `2ND!` abort, run
 `t-cpexc`). The kernel log readout of plan M is E6700026.
 
-Memory card image: `a6700 power-on` has no card input yet (its AP argv attaches only the eMMC), so the slot stays empty
-there. `a6700_run` and `a6700_gate_run --sd-card IMAGE` take a raw image (`A6700_SD`), attach a qcow2 overlay of it as
+Memory card image: `a6700 power-on --sd-card IMAGE` attaches a qcow2 overlay of the raw image (`<run>/sd.qcow2`, backing
+file the original, which is never written) to the AP as IF_SD index 1 and sets `darwin-pins=P3E:0` on Darwin: P3E low is
+"card in the SD slot" [I], which the CP firmware passes on as rm2 port_state 1 in its front-media notice to the AP. Without
+the option the slot is empty (the Darwin default is P3E high, so the CP sends rm2 = 0; an explicit `--set dw:darwin-pins=...`
+wins over the option). `a6700_run` and `a6700_gate_run --sd-card IMAGE` take a raw image (`A6700_SD`), attach a qcow2 overlay of it as
 IF_SD index 1 (the original is never written) and the default-on `sd-slot`/`sd-card-detect` models follow it. The image is a
 sparse MBR + one FAT32 SDHC partition above 2 GiB (QEMU wants a power-of-two size [A]); build it with
 `python -m tools.research.a6700_sd_fixture` (4 GiB, two synthetic JPEGs) or `qemu_media.create_sdhc_fat32_image`. The
