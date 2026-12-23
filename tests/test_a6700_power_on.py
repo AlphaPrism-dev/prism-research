@@ -584,8 +584,8 @@ class DriftGuardTest(unittest.TestCase):
         for _ in range(8):
             quantum = a6700.next_quantum_ns(quantum, False, self.LO, self.HI)
             seen.append(quantum)
-        self.assertEqual(seen, [2_000_000, 4_000_000, 8_000_000, 16_000_000, 32_000_000, 64_000_000,
-                                self.HI, self.HI])
+        self.assertEqual(seen, [2_000_000, 4_000_000, 8_000_000, 16_000_000] + [self.HI] * 4)
+        self.assertLess(self.HI + a6700.LINE_BOUNDARY_NS, 33_333_333)      # the CP's tick, stop "link-line-late"
 
     @staticmethod
     def _counts(dw_sio=(0, 0), ap_sio=(0, 0), cp_sio=(0, 0), spi0=(0, 0, 0, 0)):

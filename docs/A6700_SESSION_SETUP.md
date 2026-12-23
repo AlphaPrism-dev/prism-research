@@ -2483,7 +2483,7 @@ The default-on tests (`tests/test_a6700_default_on.py`) classify the AP options 
 Summary fields the launcher writes (names as in `tools/research/a6700.py`):
 
 - `timebase`: `drift_policy` (`adaptive`, or `fixed-fallback` with `drift_note` when a binary has no SPI0/SIO counters),
-  `q_min_ns` (1 ms), `q_max_ns` (100 ms), `quantum_ns` and `quantum_ns_at_stop`, `epochs_by_quantum_ns` (keys are the
+  `q_min_ns` (1 ms), `q_max_ns` (20 ms, below the CP's 33.3 ms tick), `quantum_ns` and `quantum_ns_at_stop`, `epochs_by_quantum_ns` (keys are the
   quantum in ns as strings), `lockstep_members` (`dw`, `cp`, `ap`),
   `frame_counts_at_stop` (per member `{"spi0": {"tx", "rx"}, "sio": {"tx", "rx"}}`), `boundaries`, `max_skew_ns`, `epoch`.
   The counters are frame counts: `spi0` is the AP-CP link, `sio` the AP-Darwin link (E6700022).
@@ -2496,7 +2496,7 @@ Summary fields the launcher writes (names as in `tools/research/a6700.py`):
   today's behaviour; the first boundary prints `a6700 power-on: spi0 policy ...` (the start line is printed before any
   boundary, so it cannot carry the policy). `timebase` adds `spi0_policy` (`boundary-apply` or `on-arrival`), `q_spi_ns`
   (1000 ns for the epoch after a boundary at which SPI0 counters moved; SIO traffic gives 1 ms; a quiet stretch doubles
-  from the current quantum up to 100 ms), `apply_iterations_total` and `apply_iterations_max_per_boundary` (passes that wrote an `spi0-apply`), and
+  from the current quantum up to 20 ms), `apply_iterations_total` and `apply_iterations_max_per_boundary` (passes that wrote an `spi0-apply`), and
   `drain_host_s_max` (the slowest boundary's drain, host seconds). `delivery` is `boundary-apply (SPI0), stamped
   boundary-apply (SIO)` when the SIO policy is `boundary-apply` (plan U), else `boundary-apply (SPI0), on-arrival (SIO)`. The run ends with a `wall:` line (host seconds, boundaries, `spi0_policy`,
   `apply_iterations_total`); the same host seconds are `wall_host_s` at the top level of `summary.json`.
@@ -2521,7 +2521,7 @@ Summary fields the launcher writes (names as in `tools/research/a6700.py`):
   `link-drain-timeout`), Darwin's run to that stop, a post-drain (`dw.due == 0`: no frame event due before Darwin's clock is unfired) and a check that the epochs and clocks
   agree within the icount grain (`skew`). Darwin never runs while the AP runs. At the full boundary the SIO queue is
   drained again. The quantum: SPI0 traffic gives `Q_SPI_NS`; SIO traffic within 5 ms of guest time gives `Q_SIO_NS`
-  (250 us, fixed, no doubling); otherwise the quantum doubles up to 100 ms. `timebase.sio` carries `policy`, `cut_ns`,
+  (250 us, fixed, no doubling); otherwise the quantum doubles up to 20 ms. `timebase.sio` carries `policy`, `cut_ns`,
   `recent_ns`, `cut_stops`, `counters_at_stop`, `drain_host_s_max`, `stale_answer_stops` (expected 0) and `invariant`
   (the epoch holds one frame; a boundary falls between Darwin's re-arm and the next frame; a violation is
   `sio-stale-answer`). Darwin's own fail-stops are named in `dw.log` (`REFUSE sio-stale-answer`,

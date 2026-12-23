@@ -39,7 +39,9 @@ CONNECT_S = 60.0
 #: Start and minimum quantum of the drift guard (see next_quantum_ns). Owner decision 2026-12-14: no fixed
 #: 1 ms lockstep; the quantum grows while the chips are quiet and returns to this value when they talk.
 QUANTUM_NS = 1_000_000
-Q_MAX_NS = 100_000_000
+#: Below the CP's 33.3 ms tick: a CP frame can end anywhere in a quiet epoch, and Darwin's P09 line that follows it is applied
+#: only at that epoch's end; a longer epoch makes it late (run cd-board: 64 ms, stop "link-line-late").
+Q_MAX_NS = 20_000_000
 #: Plan P.2.3: the quantum after an SPI0 frame epoch, one 16-bit word at the 16 MHz SCK (E6700006 Init SPI).
 Q_SPI_NS = 1_000
 #: Plan U.2.2: the quantum while SIO traffic runs, fixed (no doubling). Equals the emulator's A6700_SIO_CUT_NS
