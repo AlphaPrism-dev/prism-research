@@ -149,6 +149,7 @@ class KeyServer:
         self.pbuf = b""
         self.abuf = b""
         self.ap_hello: dict | None = None
+        self.hello_has_ap = False         # the last hello sent to the panel carried the AP's entries
         self.pending: list[dict] = []     # Darwin events not yet applied (a tap's release)
         self.request_epoch: dict[int, int] = {}   # AP seq -> boundary that took the request
         self.seq = DARWIN_SEQ0
@@ -225,6 +226,7 @@ class KeyServer:
 
     # ---- the boundary
     def hello(self) -> dict:
+        self.hello_has_ap = self.ap_hello is not None
         return build_hello(self.ap_hello, self.ns, self.icount or 0, self.epoch)
 
     def _icount(self, ap) -> int:
@@ -248,6 +250,8 @@ class KeyServer:
         for ev in [e for e in self.pending if e["guest_ms"] * 1_000_000 <= ap_ns]:
             self.pending.remove(ev)
             self._apply(ev, ap, dw)
+        if self.panel is not None and self.ap_hello is not None and not self.hello_has_ap:
+            self._send(self.hello())            # the AP's hello came after the panel's: send the keys again
         lines, self.pbuf, self.panel = self._lines(self.panel, self.pbuf)
         for line in lines:
             self._request(line.strip(), ap, dw)

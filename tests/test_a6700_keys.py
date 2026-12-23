@@ -8,6 +8,7 @@ import json
 import socket
 import tempfile
 import threading
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -168,12 +169,20 @@ class BoundaryTests(unittest.TestCase):
         t = threading.Thread(target=fake_ap)
         t.start()
         self.boundary(1, 0)
-        self.panel.read()                                # hello (before the AP's hello was read)
-        self.boundary(2, 0)
+        self.panel.read()                                # hello
+        for n in range(200):                             # until the AP's hello has been read
+            self.boundary(2 + n, 0)
+            if self.srv.ap_hello:
+                break
+            time.sleep(0.01)
+        hello = self.srv.hello()
+        self.assertTrue({e["name"]: e for e in hello["keys"]}["enter"]["available"])
         self.panel.send("enter press")
         self.boundary(9, 30_000_000)
         t.join()
         answer = self.panel.read()
+        while answer["ap_keys_live"] == "hello":         # the keys sent again once the AP's hello was known
+            answer = self.panel.read()
         self.assertEqual(seen, [b"enter press\n"])
         self.assertEqual((answer["ap_keys_live"], answer["schedule"], answer["request_epoch"]),
                          ("scheduled", "40 enter press", 9))
