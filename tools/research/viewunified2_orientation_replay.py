@@ -29,7 +29,7 @@ import json
 from pathlib import Path
 import struct
 import sys
-from typing import Any, NamedTuple
+from typing import Any, Iterable, NamedTuple
 
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
@@ -523,12 +523,19 @@ def check(map_dir: Path = MAP_DIR) -> int:
     return len(pinned)
 
 
+def credits(map_dir: Path, evidence: str, shards: Iterable[str]) -> dict[str, tuple[str, int, str]]:
+    """Return the exports that these shards credit to one evidence id."""
+    rows = (e for name in shards
+            for e in json.loads((map_dir / "shards" / name).read_text(encoding="utf-8"))["exports"])
+    return {e["symbol"]: (e["vaddr"], e["size"], e["state"]) for e in rows if evidence in e["evidence"]}
+
+
 def apply(map_dir: Path = MAP_DIR, names: frozenset[str] = frozenset(CLASS + g.method for g in GETTERS),
-          evidence: str = EVIDENCE) -> None:
-    """Credit the replayed exports in their one shard."""
+          evidence: str = EVIDENCE, shard_name: str = SHARD_NAME) -> None:
+    """Credit the replayed exports in one shard."""
     from tools.research.viewunified2_e9902_promote import sync_non_v9r_functions_from_exports
 
-    path = map_dir / "shards" / SHARD_NAME
+    path = map_dir / "shards" / shard_name
     before = path.read_bytes()
     shard = json.loads(before)
     for export in shard["exports"]:

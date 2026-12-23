@@ -42,7 +42,7 @@
   },
   "sony_functions_replaced": 0,
   "control_without_backup_service": "svc:54 at libc-2.11.2.so+0x9b07c",
-  "cases_passed": 300,
+  "cases_passed": 311,
   "exports": [
     {
       "symbol": "_ZN27CmnWrpOrientationRegisterAF29setParamsForContrastAfZonePosEi",
@@ -51,6 +51,7 @@
       "vtable_slot": "0x28",
       "target": "0x0031063c",
       "cases": 66,
+      "uses_backup": true,
       "request_events": [
         "0x16"
       ],
@@ -75,6 +76,7 @@
       "vtable_slot": "0x2c",
       "target": "0x0030b3d4",
       "cases": 34,
+      "uses_backup": true,
       "request_events": [
         "0x16"
       ],
@@ -93,6 +95,7 @@
       "vtable_slot": "0x30",
       "target": "0x00310020",
       "cases": 66,
+      "uses_backup": true,
       "request_events": [
         "0x16"
       ],
@@ -127,6 +130,7 @@
       "vtable_slot": "0x3c",
       "target": "0x003137a8",
       "cases": 24,
+      "uses_backup": true,
       "request_events": [
         "0x16",
         "0xbb"
@@ -149,6 +153,7 @@
       "vtable_slot": "0x98",
       "target": "0x0030b784",
       "cases": 5,
+      "uses_backup": true,
       "request_events": [
         "0xbc"
       ],
@@ -165,6 +170,7 @@
       "vtable_slot": "0x9c",
       "target": "0x0030f7dc",
       "cases": 66,
+      "uses_backup": true,
       "request_events": [
         "0x16"
       ],
@@ -199,6 +205,7 @@
       "vtable_slot": "0x64",
       "target": "0x0030d004",
       "cases": 6,
+      "uses_backup": true,
       "request_events": [
         "0xbb"
       ],
@@ -223,6 +230,7 @@
       "vtable_slot": "0x68",
       "target": "0x0030ce40",
       "cases": 6,
+      "uses_backup": true,
       "request_events": [
         "0xbb"
       ],
@@ -247,6 +255,7 @@
       "vtable_slot": "0x6c",
       "target": "0x0030cc7c",
       "cases": 6,
+      "uses_backup": true,
       "request_events": [
         "0xbb"
       ],
@@ -271,6 +280,7 @@
       "vtable_slot": "0x7c",
       "target": "0x0030b698",
       "cases": 3,
+      "uses_backup": true,
       "request_events": [
         "0xbb"
       ],
@@ -292,6 +302,7 @@
       "vtable_slot": "0x80",
       "target": "0x0030b5ac",
       "cases": 3,
+      "uses_backup": true,
       "request_events": [
         "0xbb"
       ],
@@ -313,6 +324,7 @@
       "vtable_slot": "0x84",
       "target": "0x0030b4c0",
       "cases": 3,
+      "uses_backup": true,
       "request_events": [
         "0xbb"
       ],
@@ -334,10 +346,80 @@
       "vtable_slot": "0x54",
       "target": "0x0030e990",
       "cases": 12,
+      "uses_backup": true,
       "request_events": [],
       "request_params": [],
       "partly_uninitialized_writes": [],
       "backup_writes": []
+    },
+    {
+      "symbol": "_ZN27CmnWrpOrientationRegisterAF35getCurrentOrientationAFPointSettingEv",
+      "vaddr": "0x0035f4b4",
+      "size": 16,
+      "vtable_slot": "0xc",
+      "target": "0x0030c9a0",
+      "cases": 6,
+      "uses_backup": false,
+      "request_events": [],
+      "request_params": [],
+      "partly_uninitialized_writes": [],
+      "backup_writes": []
+    },
+    {
+      "symbol": "_ZN27CmnWrpOrientationRegisterAF26doResetRegisteredAfSettingEv",
+      "vaddr": "0x0035f694",
+      "size": 16,
+      "vtable_slot": "0x60",
+      "target": "0x0030d490",
+      "cases": 5,
+      "uses_backup": true,
+      "request_events": [
+        "0xbb"
+      ],
+      "request_params": [
+        "0x568",
+        "0x56e",
+        "0x571",
+        "0x574",
+        "0x577",
+        "0x57a",
+        "0x580",
+        "0x583",
+        "0x586",
+        "0x589",
+        "0x58f",
+        "0x592",
+        "0x595",
+        "0x598",
+        "0x59b",
+        "0x5a1",
+        "0x5a4",
+        "0x5a7",
+        "0x5aa",
+        "0x5b0",
+        "0x5b3",
+        "0x5b6",
+        "0x5b9",
+        "0x5bc",
+        "0x5c2",
+        "0x5c5",
+        "0x5c8"
+      ],
+      "partly_uninitialized_writes": [],
+      "backup_writes": [
+        "0x010718f2",
+        "0x010718f3",
+        "0x010718f4",
+        "0x010718f5",
+        "0x010718f6",
+        "0x010718f7",
+        "0x0107196b",
+        "0x0107196c",
+        "0x0107196d",
+        "0x0107196e",
+        "0x0107196f",
+        "0x01071970"
+      ]
     }
   ]
 }

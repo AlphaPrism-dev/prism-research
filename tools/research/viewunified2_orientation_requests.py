@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """E3700003: replay the orientation AF setters, resets and one predicate against original backup.ko.
 
-These thirteen ``CmnWrpOrientationRegisterAF`` exports read or write backup items or send
+These fifteen ``CmnWrpOrientationRegisterAF`` exports read or write backup items or send
 model requests, and every request first reads the shooting mode from backup. The backup
 service is a kernel module, so the E3700002 machine alone stops at its ioctl. This tool
 connects that machine to the E9858 kernel fixture: the stock osal_uipc.ko and backup.ko code
@@ -30,7 +30,7 @@ import json
 from pathlib import Path
 import struct
 from types import SimpleNamespace
-from typing import Any, Callable, Iterator, NamedTuple
+from typing import Any, Callable, Iterable, Iterator, NamedTuple
 
 from tools.research import viewunified2_orientation_replay as base
 from tools.research.viewunified2_orientation_replay import CLASS, MAP_DIR, OBJ_BASE, VU_BASE, ReplayError
@@ -40,6 +40,7 @@ LEDGER_NAME = "orientation-af-requests.json"
 
 OSAL_FD, OSAL_FD_SLOT = 17, 0x2510EF80        # libosal_uipc.so client state, as in E9809
 VIEW_MANAGER_POINTER = OBJ_BASE + 0x13EF0C0   # read by viewManagerIf::requestModelExecute
+MENU_SHARD = "V1C_menus_fn_settings.json"      # two exports of the class are filed there
 FEATURE_FLAG = 0x1D6                          # in FeatureManager::TARGET_SETS_val
 MODEL_NAME_SHA256 = "43f368190b94c78b14fe4f6b845d98d1d5dbe8cbb47d4fe4f613a1eee27e4831"
 # Stock kernel leaves that the write path needs beyond the E9858 read set.
@@ -80,6 +81,8 @@ class Export(NamedTuple):
     slot: int
     target: int
     cases: Callable[[], Iterator[Case]]
+    shard: str = base.SHARD_NAME
+    uses_backup: bool = True
 
 
 def num(*pairs: tuple[int, int]) -> Params:
@@ -229,6 +232,33 @@ def expect_phase_reset(flag: int, params: tuple[int, int, int, int]) -> Callable
     return cases
 
 
+def expect_reset_all() -> Iterator[Case]:
+    """One request with the parameters of all six single resets; it clears all six flags."""
+    flags = {key: b"\0" for key in range(0x0107196B, 0x01071971)}
+    spots = {0x010717CB: (0x568, 0x589, 0x5AA), 0x01071908: (0x577, 0x598, 0x5B9),
+             0x010718FC: (0x583, 0x5A4, 0x5C5), 0x010718FD: (0x586, 0x5A7, 0x5C8),
+             0x01071902: (0x580, 0x5A1, 0x5C2), 0x01071905: (0x571, 0x592, 0x5B3),
+             0x01071912: (0x574, 0x595, 0x5B6), 0x0107190D: (0x57A, 0x59B, 0x5BC)}
+    for index, (pattern, hdmi, item) in enumerate(((0, 0, 0), (1, 0, 0), (5, 0, 1), (1, 4, 1), (2, 4, 1))):
+        x, y = 3204 + 11 * index, 1801 + 7 * index
+        column = (x + 5) // 10
+        if pattern in (1, 5) and not (hdmi == 4 and item == 1):
+            column = 640 - column
+        items = {key: bytes([0x11 * (k + 1) + index]) for k, key in enumerate(spots)}
+        out = {param: (items[key][0],) for key, params in spots.items() for param in params}
+        out |= dict.fromkeys((0x56E, 0x58F, 0x5B0), (column, (y + 5) // 10))
+        items |= {0x0107193C: struct.pack("<H", x), 0x0107193D: struct.pack("<H", y), HDMI_ITEM: bytes([item])}
+        writes = flags | {key + i: struct.pack("<H", (x, y)[i]) for key in (0x010718F2, 0x010718F4, 0x010718F6)
+                          for i in (0, 1)}
+        yield Case((), {VIEW_PATTERN: pattern, HDMI_STATE: hdmi}, items, [(0xBB, out)], writes)
+
+
+def expect_mode() -> Iterator[Case]:
+    for value in (0, 1, 2, 3, 0x5A):
+        yield Case((), {MODE: value, (0x00B, 0xDC, 0x700): 9}, {}, [], {}, value)
+    yield Case((), {(0x00B, 0xDC, 0x700): 9}, {}, [], {}, 1)
+
+
 def expect_cycle() -> Iterator[Case]:
     for item, feature in product((0, 1, 2, 0xFF), (0, 1, 2)):
         yield Case((), {}, {0x01071B81: bytes([item])}, [], {}, int(item == 1 and feature == 1),
@@ -255,6 +285,9 @@ EXPORTS: tuple[Export, ...] = (
     Export("31executeResetForPhaseVertical270Ev", 0x35F6F6, 18, 0x84, 0x30B4C0,
            expect_phase_reset(0x0107196F, (0x5B9, 0x5C8, 0x5B3, 0x5B6))),
     Export("22isAFAreaCyclesupportedEv", 0x35F92E, 16, 0x54, 0x30E990, expect_cycle),
+    Export("35getCurrentOrientationAFPointSettingEv", 0x35F4B4, 16, 0x0C, 0x30C9A0, expect_mode, MENU_SHARD,
+           uses_backup=False),
+    Export("26doResetRegisteredAfSettingEv", 0x35F694, 16, 0x60, 0x30D490, expect_reset_all, MENU_SHARD),
 )
 
 
@@ -385,51 +418,42 @@ class BackupMachine(base.UpdaterMachine):
         return self.kernel.read(*self.preset_span)
 
 
-def run_case(machine: BackupMachine, state: Any, export: Export, case: Case) -> dict[str, Any]:
-    """Run one wrapper from a clean state and return everything it did."""
-    u, a, uc = machine.u, machine.a, machine.uc
-    start, target = VU_BASE + export.va, VU_BASE + export.target
-    executed: set[int] = set()
-    entries: list[tuple[int, int]] = []
-    requests: list[tuple[int, Params]] = []
-    names: set[str] = set()
-    pushed: list[Params] = []
+def observe(machine: BackupMachine, state: Any, features: dict[int, int], info: Info, items: dict[int, bytes],
+            writes: Iterable[tuple[int, int]], call: Callable[[], tuple[str, int]]) -> dict[str, Any]:
+    """Run one call from a clean state; return its requests, pushed events and backup changes.
 
-    def on_target(*_: Any) -> None:
-        this = uc.reg_read(a.UC_ARM_REG_R0)
-        entries.append((this, machine.words(this, 1)[0]))
+    ``writes`` lists the (item, size) pairs that may change. Each starts as SEED bytes unless
+    ``items`` sets it.
+    """
+    u, a, uc = machine.u, machine.a, machine.uc
+    requests: list[tuple[int, Params]] = []
+    names: list[str] = []
+    pushed: list[Params] = []
 
     def on_request(*_: Any) -> None:
         name, event, plist = (uc.reg_read(r) for r in (a.UC_ARM_REG_R0, a.UC_ARM_REG_R1, a.UC_ARM_REG_R2))
-        names.add(hashlib.sha256(bytes(uc.mem_read(name, 64)).split(b"\0")[0]).hexdigest())
-        requests.append((event, machine.params(plist)))
+        names.append(hashlib.sha256(bytes(uc.mem_read(name, 64)).split(b"\0")[0]).hexdigest())
+        requests.append((event, machine.params(plist) if plist else {}))
 
     def on_push(*_: Any) -> None:
         pushed.append(machine.params(machine.words(uc.reg_read(a.UC_ARM_REG_R1) + 0xC, 1)[0]))
 
     machine.restore(state)
-    machine.uc.mem_write(machine.exports["_ZN14FeatureManager15TARGET_SETS_valE"] + base.MOUNT_BYTE,
-                         bytes([case.mount]))
-    machine.uc.mem_write(machine.exports["_ZN14FeatureManager15TARGET_SETS_valE"] + FEATURE_FLAG,
-                         bytes([case.feature]))
-    machine.store_all(case.info)
-    for key, value in case.items.items():
+    for offset, value in features.items():
+        uc.mem_write(machine.exports["_ZN14FeatureManager15TARGET_SETS_valE"] + offset, bytes([value]))
+    machine.store_all(info)
+    for key, size in writes:
+        machine.write_item(key, bytes([SEED]) * size)
+    for key, value in items.items():
         machine.write_item(key, value)
-    for key, value in case.writes.items():
-        machine.write_item(key, bytes([SEED]) * len(value))
     before = machine.preset()
     machine.replies.clear()
-    request = machine.exports["_ZN13viewManagerIf19requestModelExecuteEPKcmP9ParamList"] & ~1
-    push = machine.exports["_ZN12EventManager4pushEP5Eventb"] & ~1
     hooks = [
-        uc.hook_add(u.UC_HOOK_CODE, lambda _u, pc, size, _d: executed.update(range(pc, pc + size)),
-                    begin=start, end=start + export.size - 1),
-        uc.hook_add(u.UC_HOOK_CODE, on_target, begin=target, end=target),
-        uc.hook_add(u.UC_HOOK_CODE, on_request, begin=request, end=request),
-        uc.hook_add(u.UC_HOOK_CODE, on_push, begin=push, end=push),
-    ]
+        uc.hook_add(u.UC_HOOK_CODE, handler, begin=machine.exports[name] & ~1, end=machine.exports[name] & ~1)
+        for name, handler in (("_ZN13viewManagerIf19requestModelExecuteEPKcmP9ParamList", on_request),
+                              ("_ZN12EventManager4pushEP5Eventb", on_push))]
     try:
-        outcome, result = machine.call(start | 1, *case.args)
+        outcome, result = call()
     finally:
         for hook in hooks:
             uc.hook_del(hook)
@@ -437,34 +461,60 @@ def run_case(machine: BackupMachine, state: Any, export: Export, case: Case) -> 
     # Undo the expected writes in the result: anything left over is an unexpected change.
     rest = bytearray(after)
     written = {}
-    for key, value in case.writes.items():
+    for key, _size in writes:
         unit = machine.layout.search_id(key)
-        written[key] = after[unit.data_offset:unit.data_offset + unit.size]
-        if len(written[key]) == OVERREAD_ITEMS.get(key):
-            written[key] = written[key][:1]
-        rest[unit.data_offset:unit.data_offset + unit.size] = before[unit.data_offset:unit.data_offset + unit.size]
+        span = slice(unit.data_offset, unit.data_offset + unit.size)
+        written[key], rest[span] = after[span], before[span]
     return {
-        "outcome": outcome,
-        "result": result if case.result is not None else None,
-        "whole_body_ran": executed == set(range(start, start + export.size)),
-        "dispatched": entries == [(VU_BASE + base.SINGLETON, VU_BASE + base.IMPL_VTABLE)],
-        "requests": requests,
-        "names": names,
-        "pushed": pushed,
-        "writes": written,
-        "other_backup_change": bytes(rest) != before,
+        "outcome": outcome, "result": result, "requests": requests, "names": names, "pushed": pushed,
+        "writes": written, "other_backup_change": bytes(rest) != before,
         "backup_errors": [reply for reply in machine.replies if reply[1] < 0],
     }
 
 
+def run_case(machine: BackupMachine, state: Any, export: Export, case: Case) -> dict[str, Any]:
+    """Run one wrapper from a clean state and return everything it did."""
+    u, a, uc = machine.u, machine.a, machine.uc
+    start, target = VU_BASE + export.va, VU_BASE + export.target
+    executed: set[int] = set()
+    entries: list[tuple[int, int]] = []
+
+    def on_target(*_: Any) -> None:
+        this = uc.reg_read(a.UC_ARM_REG_R0)
+        entries.append((this, machine.words(this, 1)[0]))
+
+    hooks = [
+        uc.hook_add(u.UC_HOOK_CODE, lambda _u, pc, size, _d: executed.update(range(pc, pc + size)),
+                    begin=start, end=start + export.size - 1),
+        uc.hook_add(u.UC_HOOK_CODE, on_target, begin=target, end=target),
+    ]
+    try:
+        got = observe(machine, state, {base.MOUNT_BYTE: case.mount, FEATURE_FLAG: case.feature}, case.info,
+                      case.items, [(key, len(value)) for key, value in case.writes.items()],
+                      lambda: machine.call(start | 1, *case.args))
+    finally:
+        for hook in hooks:
+            uc.hook_del(hook)
+    for key, size in OVERREAD_ITEMS.items():
+        if len(got["writes"].get(key, b"")) == size:
+            got["writes"][key] = got["writes"][key][:1]
+    return got | {
+        "result": got["result"] if case.result is not None else None,
+        "whole_body_ran": executed == set(range(start, start + export.size)),
+        "dispatched": entries == [(VU_BASE + base.SINGLETON, VU_BASE + base.IMPL_VTABLE)],
+    }
+
+
+# The event adds 7 = model id, 8 = event id and 6 = 0. Both ids are -1: the table that resolves
+# them by name is registered at run time by code this process does not run.
+EVENT_PARAMS: Params = {7: (0xFFFFFFFF,), 8: (0xFFFFFFFF,), 6: (0,)}
+
+
 def wanted(case: Case) -> dict[str, Any]:
-    # The event adds 7 = model id, 8 = event id and 6 = 0. Both ids are -1: the table that
-    # resolves them by name is registered at run time by code this process does not run.
-    extra: Params = {7: (0xFFFFFFFF,), 8: (0xFFFFFFFF,), 6: (0,)}
     return {
         "outcome": "R", "result": case.result, "whole_body_ran": True, "dispatched": True,
-        "requests": case.requests, "names": {MODEL_NAME_SHA256} if case.requests else set(),
-        "pushed": [params | extra for _event, params in case.requests],
+        "requests": case.requests, "names": [MODEL_NAME_SHA256] * len(case.requests),
+        "pushed": [params | EVENT_PARAMS for _event, params in case.requests],
         "writes": case.writes, "other_backup_change": False, "backup_errors": [],
     }
 
@@ -475,6 +525,7 @@ def describe(export: Export) -> dict[str, Any]:
     return {
         "symbol": CLASS + export.method, "vaddr": f"0x{export.va:08x}", "size": export.size,
         "vtable_slot": f"0x{export.slot:x}", "target": f"0x{export.target:08x}", "cases": len(cases),
+        "uses_backup": export.uses_backup,
         "request_events": sorted({f"0x{event:x}" for case in cases for event, _ in case.requests}),
         "request_params": sorted({f"0x{p:x}" for case in cases for _, params in case.requests for p in params}),
         "partly_uninitialized_writes": sorted(
@@ -520,7 +571,7 @@ def replay(fw_dev_dir: Path) -> dict[str, Any]:
         kernel, machine.kernel = machine.kernel, None
         outcome, _ = machine.call(VU_BASE + export.va | 1, *first.args)
         machine.kernel = kernel
-        if outcome != CONTROL:
+        if outcome != (CONTROL if export.uses_backup else "R"):
             raise ReplayError(f"{export.method}: control ended with {outcome}")
     return document(machine.ctors)
 
@@ -533,9 +584,7 @@ def check(map_dir: Path = MAP_DIR) -> int:
         raise ReplayError("ledger is not in canonical form")
     if ledger != document(ledger["init_array"]):
         raise ReplayError("ledger differs from the pinned exports")
-    shard = json.loads((map_dir / "shards" / base.SHARD_NAME).read_text(encoding="utf-8"))
-    credited = {e["symbol"]: (e["vaddr"], e["size"], e["state"]) for e in shard["exports"]
-                if EVIDENCE in e["evidence"]}
+    credited = base.credits(map_dir, EVIDENCE, {export.shard for export in EXPORTS})
     if credited != {row["symbol"]: (row["vaddr"], row["size"], "SPEC_READY") for row in ledger["exports"]}:
         raise ReplayError("shard credits differ from the ledger")
     return len(credited)
@@ -555,7 +604,8 @@ def main(argv: list[str] | None = None) -> int:
         rendered = base.render(replay(resolve_fw_dev_dir(args.fw_dev)))
         if args.write:
             (MAP_DIR / LEDGER_NAME).write_bytes(rendered)
-            base.apply(MAP_DIR, frozenset(CLASS + e.method for e in EXPORTS), EVIDENCE)
+            for shard in sorted({e.shard for e in EXPORTS}):
+                base.apply(MAP_DIR, frozenset(CLASS + e.method for e in EXPORTS), EVIDENCE, shard)
         elif rendered != (MAP_DIR / LEDGER_NAME).read_bytes():
             raise ReplayError("replay differs from the committed ledger")
     print(f"OK: {check()} exports, evidence {EVIDENCE}")

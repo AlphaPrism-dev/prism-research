@@ -11290,7 +11290,8 @@
         "VWU03",
         "VWU08",
         "C3700001",
-        "C3700002"
+        "C3700002",
+        "C3700003"
       ],
       "inactive_claims": []
     },
@@ -41939,6 +41940,15 @@
         "status": "verified-offline"
       }
     ],
+    "E3700004": [
+      {
+        "area": "viewunified2",
+        "kind": "claim",
+        "id": "C3700003",
+        "file": "3700004-viewunified2-focus-cursor-replay.md",
+        "status": "verified-offline"
+      }
+    ],
     "E3800001": [
       {
         "area": "wifi-and-remote",
@@ -70782,6 +70792,9 @@
       "viewunified2"
     ],
     "3700003-viewunified2-orientation-af-setters-and-resets-replay.md": [
+      "viewunified2"
+    ],
+    "3700004-viewunified2-focus-cursor-replay.md": [
       "viewunified2"
     ],
     "3800001-ilce-6400-8260-wbi-coverage-and-boot-loader-reload-of-av-cam.md": [

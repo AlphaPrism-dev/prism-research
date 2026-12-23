@@ -3,9 +3,10 @@
 Date: 2026-12-23
 
 Offline Unicorn replay of packaged ILCE-6400 2.00 updater files. No camera, USB, network or live
-memory capture was used. The last thirteen `CmnWrpOrientationRegisterAF` exports of shard V2D
-move `DECOMPILED -> SPEC_READY`, which completes all forty exports of that class. Overall
-`viewUnified2.so` maturity moves from 97.45 % to 97.51 %, and V2D from 95.61 % to 98.78 %.
+memory capture was used. The last fifteen `CmnWrpOrientationRegisterAF` exports move
+`DECOMPILED -> SPEC_READY`: thirteen in shard V2D and two in V1C. With the twenty-seven of E3700002,
+all forty-two exports of the class are now covered. Overall `viewUnified2.so` maturity moves from
+97.45 % to 97.52 %, V2D from 95.61 % to 98.78 % and V1C from 97.74 % to 97.91 %.
 
 ## Inputs and command
 
@@ -31,9 +32,10 @@ Ledger: [`orientation-af-requests.json`](../viewunified2-map/orientation-af-requ
 ## Why the E3700002 machine was not enough
 
 `CmnViewModelIfWrapper::requestModelExecute` reads the shooting mode before every request, and
-that read goes to the backup service in the kernel. Without the service all thirteen exports stop
-at the same `ioctl`. This is also the control: with the service disconnected, each one ends at
-`libc-2.11.2.so+0x9B07C`.
+that read goes to the backup service in the kernel. Without the service, fourteen of the
+fifteen exports stop at the same `ioctl`. This is also the control: with the service disconnected,
+each one ends at `libc-2.11.2.so+0x9B07C`. `getCurrentOrientationAFPointSetting` reads only model
+info, so its control still returns.
 
 ## Observed
 
@@ -64,6 +66,8 @@ means recall equals 2. Triples are horizontal / vertical-90 / vertical-270.
 | `executeResetForPhaseHorizontal()` | `0x35F6D4` | `+0x7C` | `0x30B698` | `0xBB` | `0x577`, `0x586`, `0x571`, `0x574` |
 | `executeResetForPhaseVertical90()` | `0x35F6E4` | `+0x80` | `0x30B5AC` | `0xBB` | `0x598`, `0x5A7`, `0x592`, `0x595` |
 | `executeResetForPhaseVertical270()` | `0x35F6F6` | `+0x84` | `0x30B4C0` | `0xBB` | `0x5B9`, `0x5C8`, `0x5B3`, `0x5B6` |
+| `doResetRegisteredAfSetting()` | `0x35F694` | `+0x60` | `0x30D490` | `0xBB` | the parameters of all six resets above in one request |
+| `getCurrentOrientationAFPointSetting()` | `0x35F4B4` | `+0x0C` | `0x30C9A0` | none | returns mode |
 | `isAFAreaCyclesupported()` | `0x35F92E` | `+0x54` | `0x30E990` | none | returns 1 only if backup item `0x01071B81` and `TARGET_SETS_val+0x1D6` are both 1 |
 
 - **Unknown mode.** For a mode outside 1 to 3, the zone and coordinate setters send an empty
@@ -84,6 +88,8 @@ means recall equals 2. Triples are horizontal / vertical-90 / vertical-270.
   point `0x0107193C`/`0x0107193D`. They clear one flag (`0x0107196B`, `0x0107196D`, `0x0107196C`) and copy the
   raw point to `0x010718F2/F3`, `0x010718F6/F7` or `0x010718F4/F5`. The phase resets read `0x01071908`,
   `0x010718FD`, `0x01071905`, `0x01071912` and clear `0x0107196E`, `0x01071970` or `0x0107196F`.
+  `doResetRegisteredAfSetting` does all of this at once: it clears the six flags and copies the raw
+  point to all three pairs.
 
 **A one-byte local written to a two-byte item.** Item `0x01070004` is two bytes wide, but
 `setParamsForPhaseAfGPMALocalNum` passes the address of a one-byte stack local. The second stored
@@ -95,7 +101,7 @@ the contract. Whether any reader uses the second byte was not traced.
 - The [E9858](9858-libmpr-original-backup-read-ipc.md) fixture runs the stock `osal_uipc.ko` and
   `backup.ko`. Process memory is shared with it, so every backup call goes through original
   `libbackup.so`, UIPC and module code. Here it also serves writes, into a private copy of the preset.
-- 300 of 300 cases passed. The three setters that use every input cover each combination of mode
+- 311 of 311 cases passed. The three setters that use every input cover each combination of mode
   (1, 2, 3, other), status (1, 2, 3, other), recall (2, other) and two track values, plus the open
   gate and absent inputs.
 - Each case compares the event number and complete parameter list at `requestModelExecute`, the
