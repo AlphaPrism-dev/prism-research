@@ -132,10 +132,10 @@ T.1; `x-gates`, `x-e3-default`, `x-e3-scuoff`; run identities in E6700034 sectio
 ## Next stop (2026-12-23, through E6700050)
 
 - **Darwin stop:** `REFUSE adc unit 0 ch 7: conversion without a darwin-adc value` at icount 51633570 (run `ar0-diag`, E6700050). The power sequencer's step reaches the ADC averaging read (0x153f0..0x1543e). Next: a value for unit 0 channel 7 with a source, or an owner-decided [A] value, then the other channels of the config table 0x37788. What channel 7 measures is [U]; the callers 0x973a and 0x9c44 are not decoded.
-- **Darwin already passed:** the flash-store drop (`6af2637`): four stores to 0x0 and 0x4 are logged as dropped and the run goes on past icount 32.6M. The sequencer reaches 0x29 and creates tasks (STEERING M3; not re-decoded in E6700050).
-- **Adam:** the tick handler 0xFE65C48 has not run in any run read (`ar0-diag`, never-ran). `ar0-diag/cp.log` has no `adam: boot 2` line, while `ao-acc3`, `ap-acc` and `ap-diag` have one. Check that difference (cause [U]) before a further Adam change. B004 = 3 is not reached.
+- **Darwin already passed:** the flash-store drop (`6af2637`): four stores to 0x0 and 0x4 are logged as dropped and the run goes on past icount 32.6M. The aq-diag trace writes 0x29 to 0x200039d1 (last write at pc 0x2729e, ic 1440006); task creation starts at 0x9A16 and 0x9A52 never ran in that window (E6700050 section 3).
+- **Adam:** the tick handler 0xFE65C48 has not run in any run read (`ar0-diag`, never-ran). `ar0-diag/cp.log` has no `adam: boot 2` line. This is explained by its early stop [I]: ar0 stopped at CP vclock 1.728 s, and the line appears in `ap-acc` and `ap-diag` at CP guest time 2.527 to 2.827 s (E6700050 section 6). B004 = 3 is not reached.
 - **AP:** `First Event From Front` is not printed in any run read (AO, AP, AQ, AR). The AP kernel log ends at `Restarting tasks ... done.` in each run.
-- **Open record work:** the link model files A34, A25, C6, C7, C10 and L1 are not updated for E6700048 and E6700049 (see E6700049 section 8). The Base Timer is not seen in a run yet.
+- **Open record work:** the link model files A34, A25, C6, C7, C10 and L1 are not updated for E6700048 and E6700049 (see E6700049 section 8). The aq-diag trace shows the Base Timer ISR 0x1A7EC running 4 times; which channel each run served is not shown by the trace.
 - The "Next steps (ranked)" list below predates E6700049 and E6700050. Items 1 to 7 still hold where they name an open row; re-check each against these notes before use.
 
 ## Next steps (ranked)

@@ -35,7 +35,11 @@ All three runs are default power-on with a 5 s budget. Receipts are `artifacts/a
 
 The `ar0-diag` results are also in `artifacts/a6700-work/ar0-diag.md` (written by the run's analysis) and are the source of the lists in sections 4 to 6.
 
-Darwin sequencer state: STEERING M3 records "Darwin sequencer reaches 0x29, creates tasks (aq-diag 2026-12-17)" [O STEERING]. This record does not re-decode it: `aq-diag/dw.log` contains no `0x29` text and no task text [O-neg, grep]. The 0x29 threshold in `artifacts/a6700-work/recovered/darwin-phase.md` belongs to run `ao-dw`, a different run.
+Darwin sequencer state, from the aq-diag trace (`artifacts/a6700-runs/aq-diag/window-trace/dw`, `--side cp`) [O]:
+- `a6700_trace watch --dir artifacts/a6700-runs/aq-diag/window-trace/dw --side cp --limit 100000` prints 32357 records. The last write to 0x200039d1 is `W1 0x200039d1 = 0x29 pc 0x2729e ic 1440006`. Later records are reads of 0x29 (last one at pc 0x2719a, ic 1440576).
+- `a6700_trace never-ran 0x1A7EC 0x1ABD6 0x2B1FC 0x9A16 0x9A52 --dir <same> --side cp`: 0x1A7EC ran 4 times (ic 1119568..1441769); 0x1ABD6 ran once (ic 1441654); 0x2B1FC ran once (ic 853362); 0x9A16 ran once (ic 34600586, inside block 0x9a0c+0x10); 0x9A52 NEVER RAN (1 of 5 never ran).
+- So task creation starts at 0x9A16 and has not reached 0x9A52 in this window. The command output does not show which channel each 0x1A7EC run served [U]. The label "Base Timer ISR" for 0x1A7EC is the coordinator's reading, not a trace output.
+- STEERING M3 ("Darwin sequencer reaches 0x29, creates tasks") is consistent with the 0x29 write but is not used as evidence here. The 0x29 threshold in `artifacts/a6700-work/recovered/darwin-phase.md` belongs to run `ao-dw`, a different run.
 
 ## 4 Darwin, ar0-diag [O `ar0-diag.md`]
 
@@ -58,7 +62,7 @@ Not checked in `ar0-diag.md`: which Darwin task or caller (0x973a or 0x9c44) sta
 
 - **The Adam tick handler 0xFE65C48 has not been seen running yet.** `ar0-diag.md` never-ran list: 0xFE65C48, 0xFE46080, 0xFE2693C, 0xFE1DF90 and 0xFE1DFB0 all NEVER RAN, so B004 = 3 is not reached [O-neg].
 - The GIC EOIR patch (`83e1197`, patch 0024) has no run in this record that shows its effect: the tick handler did not run in `ar0-diag` [O-neg].
-- In `ar0-diag/cp.log` there is no `adam: boot 2` line (count 0), while `ao-acc3`, `ap-acc` and `ap-diag` (E6700049) have one. The cause is not known [U]. `ar0-diag/cp.log` does have the `adam: boot 1` line.
+- **The missing `adam: boot 2` line in ar0-diag is explained by its early stop [I].** The line is at `ap-acc/cp.log` line 3381 (`ap-diag/cp.log` line 3381 too). The nearest CP timestamps around it are 2526977673 ns before it (line 3005, REF_24 tick) and 2827425000 ns after it (line 3492, camv timer), so the line falls at CP guest time between 2.527 s and 2.827 s. `ar0-diag` stopped with CP vclock 1728383000 ns (`summary.json` stop history, epoch 29268); its last CP timestamp in `cp.log` is 1651252000 ns (line 2692). ar0 stopped before the point where the boot 2 line appears in ap-acc, so it never reached it. `ar0-diag/cp.log` has the `adam: boot 1` line (line 1147), as ap-acc does (line 1145).
 - The CP in `ar0-diag` (from `ar0-diag.md`): 0x58FD94 Board_Daemon_Task ran once; the validator 0xBFBE86 ran 39 times; Board_Monitor 0xBFC908 never ran [O]. The Darwin stop ends the run by lockstep, so the CP and Adam state at the stop is not the CP's own stop [I, `ar0-diag.md` "Not checked"].
 
 ## 7 Device completeness [O]
@@ -66,7 +70,7 @@ Not checked in `ar0-diag.md`: which Darwin task or caller (0x973a or 0x9c44) sta
 Model files touched by this record: [X1](../a6700-cp/models/X1-darwin.md) (Darwin Base Timer and the flash-store rule), [AD5](../a6700-cp/models/AD5-adam-peripherals.md) (Adam GIC EOIR). Taken from them.
 
 - Modelled: the Adam GIC EOIR rule for an idle Active ID (property `a6700-eoir-idle-deactivates`, default false); the Darwin Base Timer block (14 channels, reload, PPG and PWM modes, interrupt lines 28..31, 39, 40 and 46, IRQ031MON), `base-timer` on by default [O commit].
-- Open [U]: the Base Timer channel the sequencer arms (ch11) in a run: not seen in the three runs read here; the Darwin ADC channels other than those with a value; the value of unit 0 channel 7; the Adam tick after the EOIR rule (no run shows it).
+- Open [U]: which channel each Base Timer ISR run (0x1A7EC, 4 runs in the aq-diag trace) served: not shown by the trace commands, and the arm of ch11 at step 0x0A is not checked; the Darwin ADC channels other than those with a value; the value of unit 0 channel 7; the Adam tick after the EOIR rule (no run shows it).
 - Refused by name in the Base Timer (commit list): the start modes and register accesses in section 2.
 
 ## 8 Refused and open items

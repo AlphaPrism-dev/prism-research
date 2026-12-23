@@ -8005,14 +8005,14 @@ evidence = ["E6700049"]
 id = "C6700046"
 entities = ["qemu.a6700-darwin", "qemu.a6700-cp-machine"]
 status = "open"
-text = "E6700050 [O aq-diag, ar0-diag]: the Darwin run stops at REFUSE adc unit 0 ch 7 (icount 51633570) after four dropped stores to the flash below the image; unit 0 channel 7 has no value and its meaning is [U]. The Adam tick handler 0xFE65C48 has not run in ar0-diag [O-neg], and ar0-diag cp.log has no adam: boot 2 line [O], cause [U]."
+text = "E6700050 [O aq-diag, ar0-diag]: the Darwin run stops at REFUSE adc unit 0 ch 7 (icount 51633570) after four dropped stores to the flash below the image; unit 0 channel 7 has no value and its meaning is [U]. The Adam tick handler 0xFE65C48 has not run in ar0-diag [O-neg], and ar0-diag cp.log has no adam: boot 2 line [O], explained by the early stop [I]: ar0 stopped at CP vclock 1.728 s, and the line is at CP guest 2.527 to 2.827 s in ap-acc."
 evidence = ["E6700050"]
 
 [[claim]]
 id = "C6700047"
 entities = ["qemu.a6700-cp-machine"]
 status = "open"
-text = "E6700048 correction [O am-b3 ap.log]: the 8 in its messages count is not a message count (owner: the log limit prints the first 8; the code path was not located); epoch 29179 holds 11 pciedma issues (6 bank B, 5 bank A), the log holds 16 issues in total, 11 of them in that epoch."
+text = "E6700048 correction [O am-b3 ap.log]: the 8 in its messages count was read from a log that stops early; the limiting code was not located, so it is not a message count; epoch 29179 holds 11 pciedma issues (6 bank B, 5 bank A), the log holds 16 issues in total, 11 of them in that epoch."
 evidence = ["E6700048", "E6700049"]
 
 # ---------------------------------------------------------------- record status layer

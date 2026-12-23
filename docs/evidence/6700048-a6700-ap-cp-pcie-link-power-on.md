@@ -83,7 +83,7 @@ Taken from the model file the record touches, [A34-ap-cp-link.md](../a6700-cp/mo
 
 ## Correction note (2026-12-23, E6700049)
 
-- **Superseded: the "8 messages" count.** The count of 8 in the header, in section 6 (am-b3 row), in section 7 and in the "met" line is not a message count. The owner's statement (2026-12-23) is that it is an artifact of the log limit: the logger prints only the first 8. This correction takes that cause as stated. The code path that prints only the first 8 was not located in the sources read for E6700049; the am-b3 cp.log VPH frame counters that print the first 8 are a different path.
+- **Superseded: the "8 messages" count.** The count of 8 in the header, in section 6 (am-b3 row), in section 7 and in the "met" line was read from a log that stops early (it shows the first 8 lines only). The limiting code was not located, so the number is not a message count.
 - **What `am-b3/ap.log` shows [O]:** 16 `a6700-pciedma: issue bank A/B <- q=0 (count N)` lines whose counts run 1 to 16 across epochs. Counts 1 to 5 are bank A at epochs 28329 to 28895 (the loader's DW eDMA, section 2). Epoch 29179 holds 11 issues: bank B at counts 6, 8, 10, 12, 14 and 16 (6 pulls), and bank A at counts 7, 9, 11, 13 and 15 (5 acks). So "16 slots in epoch 29179" and "8 bank-B pulls and 8 bank-A acks" are wrong for that log. The first copy in that epoch is `q=0 len=20 src=1e1ffc0 dst=408bffec0` [O].
 - **Unchanged [O]:** `am-b3/ap.log` has no `First Event From Front` line (0 matches). The consumer stop stays open [U] (section 7).
 - Not changed: the run receipts, the builds, the wall times and the section 2 to 5 facts. Records are corrected in place, not rewritten.

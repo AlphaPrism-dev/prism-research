@@ -83,7 +83,7 @@ Checked items (the audit as a whole is not complete):
 | XCS chip select: AP P4.2 edges to Darwin pin SCS5 | AP side only (A12, Backup map A [O]) | not seen by Darwin | no | [U] the Darwin pin is not decoded; no LINE frames are added (plan U.3.2) |
 | Deep standby (DSRAMR retention, WIER/WILVR wake, reset type 3) | E6700011 (storage only) | after power-off | no | [O] storage only; next plan (T.3) |
 | Debounce timing of P2A | none | P2A ext-int | no | [U] |
-| Base Timer block 0x40025000 (14 channels; ch11 armed by the power sequencer's step 0x0A, 8.5 ms one-shot, IRQ 39; reload-timer, PPG and PWM modes; NVIC lines 28..31, 39, 40, 46; IRQ031MON +0x90) | commit 83e1197 (E6700050); step 0x0A not seen in the runs read | power sequencer | partial | [O] step 0x0A arm (commit message); [W] register rules MP 7-3 Table 4-1; [I] count clock 10 MHz; refused modes named, see the option above |
+| Base Timer block 0x40025000 (14 channels; ch11 armed by the power sequencer's step 0x0A, 8.5 ms one-shot, IRQ 39; reload-timer, PPG and PWM modes; NVIC lines 28..31, 39, 40, 46; IRQ031MON +0x90) | commit 83e1197 (E6700050); aq-diag trace: ISR 0x1A7EC ran 4 times, channel not shown | power sequencer | partial | [O] step 0x0A arm (commit message); [W] register rules MP 7-3 Table 4-1; [I] count clock 10 MHz; refused modes named, see the option above |
 | Store to the code flash 0x0..0x3FFF in read mode | commit 6af2637; `ar0-diag` dw.log (4 drops) | Darwin code (icount 32603055) | yes | [O] dropped and logged; whether the firmware depends on the store is [U] |
 
 ## Code
