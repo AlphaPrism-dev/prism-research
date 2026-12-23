@@ -137,6 +137,18 @@ class RomArgvTest(unittest.TestCase):
             has_quantum = "timebase-quantum-ns=1000000" in argv[argv.index("-M") + 1].split(",")
             self.assertEqual(has_quantum, name in a6700.LOCKSTEP, name)
 
+    def test_the_cp_link_has_a_second_socket_and_cp_sio_link_off_has_none(self):
+        # plan AR: Darwin serves the CP's socket, the CP connects; the properties are the launcher's, never the user's
+        props = a6700.rom_props(self.PATHS)
+        dw = a6700.machine_argv("/bin/qemu", "dw", Path("/r"), props["dw"])
+        cp = a6700.machine_argv("/bin/qemu", "cp", Path("/r"), props["cp"])
+        self.assertIn("socket,id=dwcp,path=/r/dwcp.sock,server=on,wait=off", dw)
+        self.assertIn("socket,id=dwcp,path=/r/dwcp.sock", cp)
+        self.assertIn("darwin-link-cp=dwcp", dw[dw.index("-M") + 1].split(","))
+        self.assertIn("cp-sio-link-chardev=dwcp", cp[cp.index("-M") + 1].split(","))
+        for key in ("cp-sio-link-chardev", "darwin-link-cp"):
+            self.assertIn(key, {**props["cp"], **props["dw"]})
+
     def test_set_override_replaces_one_value_and_is_strict(self):
         overrides = a6700.parse_sets(["ap:ddr-phy=off"])
         self.assertEqual(overrides, [("ap", "ddr-phy", "off")])
@@ -757,6 +769,13 @@ class SpiBoundaryApplyTest(unittest.TestCase):
         self.assertEqual(a6700.link_kinds_crossed(quiet, self._counts(sio=(0, 1))), (False, True))
 
 
+    def test_the_cps_sio_frames_do_not_hold_the_sio_quantum(self):
+        # plan AR: one CP frame every 33 ms would keep the short quantum for the whole run
+        quiet = self._counts()
+        moved = {**quiet, "cp": {**quiet["cp"], "sio": {"tx": 2, "rx": 2}}, "dw": {**quiet["dw"], "sio": {"tx": 2, "rx": 2}}}
+        self.assertEqual(a6700.link_kinds_crossed(quiet, moved), (False, False))
+
+
 def _boundary_json(**extra) -> str:
     return json.dumps({"status": "paused", **extra})
 
@@ -1076,12 +1095,12 @@ class StaggeredLockstepTest(unittest.TestCase):
     @staticmethod
     def _expected(boundaries: int, switch) -> list:
         """The cont and run order of the whole run without SIO cuts (plan U.2): the phase-1 gate, then per epoch the AP
-        first; before the switch the CP runs alongside the AP; Darwin runs after the AP to the boundary; from the switch
-        on the CP runs last, after the AP and Darwin (the drain)."""
+        first; before the switch the CP runs alongside the AP; from the switch on the CP runs after the AP (the drain);
+        Darwin runs to the boundary last (plan AR: after the CP, whose SIO cut stops it follows)."""
         out = [("cont", "dw"), ("run", "dw")]
         for epoch in range(1, boundaries + 1):
             if switch is not None and epoch > switch:
-                out += [("cont", "ap"), ("run", "ap"), ("cont", "dw"), ("run", "dw"), ("cont", "cp"), ("run", "cp")]
+                out += [("cont", "ap"), ("run", "ap"), ("cont", "cp"), ("run", "cp"), ("cont", "dw"), ("run", "dw")]
             else:
                 out += [("cont", "ap"), ("cont", "cp"), ("run", "ap"), ("run", "cp"), ("cont", "dw"), ("run", "dw")]
         return out
@@ -1099,7 +1118,7 @@ class StaggeredLockstepTest(unittest.TestCase):
         self.assertEqual(result["stagger"], None)
         self.assertEqual(trace, self._expected(result["boundaries"], None))
 
-    def test_staggered_epochs_run_darwin_and_the_ap_then_drain_then_the_cp(self):
+    def test_staggered_epochs_run_the_ap_then_drain_then_the_cp_then_darwin(self):
         result, trace, clients = self._lockstep(prsnt_from=self.SWITCH)
         boundaries = result["boundaries"]
         self.assertEqual(result["reason"], "budget")
@@ -1118,7 +1137,7 @@ class StaggeredLockstepTest(unittest.TestCase):
         self.assertEqual(result["reason"], "link-drain-timeout")
         self.assertIn("not drained", result["detail"])
         self.assertEqual(result["boundaries"], self.SWITCH)
-        self.assertEqual(trace[-1], ("run", "dw"))     # the AP and Darwin reached the boundary; the CP was not continued
+        self.assertEqual(trace[-1], ("run", "ap"))     # the AP reached the boundary; neither the CP nor Darwin was continued
 
     def test_a_pcie_mem_stop_line_in_the_ap_log_names_the_stop(self):
         timeout = ("a6700-spi0 (AP master): pcie-mem-timeout: the CP did not answer a load within 10 s "
@@ -1177,6 +1196,17 @@ class SioDrainTest(unittest.TestCase):
         # plan Y follow-up: a frame in flight across a full boundary (queued 1, its later events not due) is drained
         spanning = {"ap": self._pair(tx=2), "dw": self._pair(rx=2, queued=1, due=0)}
         self.assertTrue(a6700.sio_drained(spanning))
+
+    def test_the_cps_frames_count_with_the_aps_at_darwin_and_its_answer_is_sent_at_the_end(self):
+        # plan AR: dw.rx = ap.tx + cp.tx; after Darwin's part of a CP cut stop every received XFER is answered
+        counts = {"ap": self._pair(tx=2), "cp": self._pair(tx=2), "dw": self._pair(rx=4, tx=3)}
+        self.assertTrue(a6700.sio_received(counts))
+        self.assertFalse(a6700.sio_received({**counts, "dw": self._pair(rx=3)}))
+        self.assertFalse(a6700.sio_answered(counts))
+        self.assertTrue(a6700.sio_answered({**counts, "dw": self._pair(rx=4, tx=4)}))
+        ends = {"ap": _SioEnd(self._pair(tx=2)), "cp": _SioEnd(self._pair(tx=2)), "dw": _SioEnd(self._pair(rx=4, tx=3))}
+        self.assertTrue(a6700.drain_sio(ends, pre=False, budget_s=0.02, answered=True)["timed_out"])
+        self.assertFalse(a6700.drain_sio(ends, pre=False, budget_s=0.02)["timed_out"])   # a boundary needs no answer
 
     def test_a_frame_in_flight_across_a_full_boundary_passes_the_boundary_drain(self):
         # plan Y follow-up: the boundary falls inside the frame's T (174 us for a 128-byte frame). Darwin fired the
@@ -1334,6 +1364,34 @@ class SioCutLockstepTest(unittest.TestCase):
         result, trace, _ = self._lockstep(cuts=0)
         self.assertEqual(result["sio_cuts"], 0)
         self.assertEqual(trace, StaggeredLockstepTest._expected(result["boundaries"], None))
+
+
+class CpSioCutTest(unittest.TestCase):
+    """Plan AR: the CP's stop that does not end its epoch is the cut at the end of its SIO frame; Darwin follows it and
+    the CP goes on, once per frame block (two per 256-byte request), until the CP reaches the boundary."""
+
+    def test_each_cut_stop_of_the_cp_is_followed_by_darwin_before_the_cp_goes_on(self):
+        trace = []
+
+        class Cp:
+            def send_requests(self, cmds, expect_reply=True):
+                trace.append("cont cp")
+
+        def follow(clients, procs, gate, result, master="ap"):
+            trace.append(f"follow {master}")
+            return True
+
+        with mock.patch.object(a6700, "stop_epoch", side_effect=[4, 4, 5]), \
+                mock.patch.object(a6700, "wait_stop", side_effect=lambda *a, **k: trace.append("wait cp")), \
+                mock.patch.object(a6700, "sio_follow", side_effect=follow):
+            ok = a6700.cp_sio_cuts({"cp": Cp()}, {"cp": _FakeProc()}, {}, {}, 4)
+        self.assertTrue(ok)
+        self.assertEqual(trace, ["follow cp", "cont cp", "wait cp", "follow cp", "cont cp", "wait cp"])
+
+    def test_a_failed_follow_ends_the_epoch_without_continuing_the_cp(self):
+        with mock.patch.object(a6700, "stop_epoch", return_value=4), \
+                mock.patch.object(a6700, "sio_follow", return_value=False):
+            self.assertFalse(a6700.cp_sio_cuts({"cp": object()}, {}, {}, {}, 4))
 
 
 if __name__ == "__main__":

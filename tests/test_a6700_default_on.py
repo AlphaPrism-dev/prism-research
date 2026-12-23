@@ -93,6 +93,7 @@ CP_HW_ON_FILE_SCOPE = {
     "parallel-time": "static bool cp_parallel_time = true;",   # plan AF: per-vCPU clocks in a round-robin round
     "cp-reset-hold": "static bool cp_reset_hold = true;",               # E6700003 CP_RESET holds the cores only
     "spi0-boundary-apply": "static bool cp_spi0_boundary_apply = true;",  # plan P.1, inert without cp-spi0-link
+    "cp-sio-link": "static bool cp_sio_link = true;",             # plan AR: CP SIO ch5 to Darwin, inert without its socket or cp-sio-xfer
     "pcie-prsnt-net": "static bool cp_pcie_prsnt_net = true;",    # plan Q.1, inert without cp-spi0-link
     "pcie-mem-link": "static bool cp_pcie_mem_link = true;",      # plan Q.3, inert without the link or cp-pcie-b-alias
     "cp-pcie-b-alias": "static bool cp_pcie_b_alias = true;",     # plan Q.2: CPU-only view with the 0xB_ RAM alias

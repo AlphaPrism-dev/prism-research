@@ -45,6 +45,8 @@ Q_SPI_NS = 1_000
 #: Plan U.2.2: the quantum while SIO traffic runs, fixed (no doubling). Equals the emulator's A6700_SIO_CUT_NS
 #: (hw/misc/a6700-sio.h): one epoch then holds one frame and a boundary falls between two frames.
 Q_SIO_NS = 250_000
+#: Plan AR: Darwin's stop at a CP frame lies this much after the CP's (a6700-sio.h A6700_SIO_SETTLE_NS).
+SIO_SETTLE_NS = 64
 #: Plan U.2.2: SIO traffic within this much guest time (the AP's clock) keeps the SIO quantum.
 SIO_RECENT_NS = 5_000_000
 #: Plan P.2.1: host-time limit of one boundary's apply loop (stop reason "link-drain-timeout") and the host pause
@@ -233,10 +235,10 @@ def rom_props(paths: dict[str, str]) -> dict[str, dict[str, str]]:
     # bit 6 in any image checked (loader DOWNLOAD gate 0xFE062068, `snd bin BootRom`) needs 0; the live 1 was read
     # with the CP running its firmware. Not modelled: bit 6 rising when the CP leaves the monitor (no later reader).
     return {
-        "dw": {"darwin-image": paths["darwin_fw"], "darwin-link": "dw", **tb},
+        "dw": {"darwin-image": paths["darwin_fw"], "darwin-link": "dw", "darwin-link-cp": "dwcp", **tb},
         "cp": {"cp-bootrom": paths["cp_bootrom"], "cp-loader": "on", "cp-loader-exec": "on",
                "cp-scu-straps": "on", "cp-bootmode": "0x4", "cp-spi0-slave": "on",
-               "cp-spi0-link": "spi0", **tb},
+               "cp-spi0-link": "spi0", "cp-sio-link-chardev": "dwcp", **tb},
         "ap": {"ap-bootrom": paths["ap_bootrom"], "ap-rom-boot": "on", "ap-bootmode": "0x131",
                "emmc-boot-op": "on", "spacc-id": "on", "spacc-engine": "on", "crypt-emmc-xts": "on",
                "emmc-boot-size": "0x400000", "emmc-rpmb-size": "0x80000", "emmc-live-regs": "on",
@@ -255,9 +257,13 @@ def machine_argv(binary: str, name: str, run: Path, props: dict[str, str],
     machine = ",".join([MACHINE_TYPE[name]] + [f"{k}={v}" for k, v in props.items()])
     if name == "dw":
         chardev = ["-chardev", f"socket,id=dw,path={run}/dw.sock,server=on,wait=off"]
+        if "darwin-link-cp" in props:      # plan AR: the CP's second link, Darwin is the server again
+            chardev += ["-chardev", f"socket,id=dwcp,path={run}/dwcp.sock,server=on,wait=off"]
         extra = ["-nodefaults"]
     elif name == "cp":
         chardev = ["-chardev", f"socket,id=spi0,path={run}/spi0.sock,server=on,wait=off"]
+        if "cp-sio-link-chardev" in props:
+            chardev += ["-chardev", f"socket,id=dwcp,path={run}/dwcp.sock"]
         extra = ["-serial", f"file:{run}/cp-uart0.log"]
     else:
         chardev = ["-chardev", f"socket,id=dw,path={run}/dw.sock",
@@ -522,7 +528,7 @@ def link_kinds_crossed(previous: dict, current: dict) -> tuple[bool, bool]:
     """(spi0, sio): whether the SPI0 counters and whether the SIO counters of any member changed since the previous
     boundary (the same comparison as link_crossed, split by link for the P.2.3 quantum policy)."""
     spi0 = any(previous[n]["spi0"] != current[n]["spi0"] for n in current)
-    sio = any(previous[n]["sio"] != current[n]["sio"] for n in current)
+    sio = previous["ap"]["sio"] != current["ap"]["sio"]     # plan AR: the CP's SIO frames (every 33 ms) keep no quantum
     return spi0, sio
 
 
@@ -618,10 +624,21 @@ def sio_policy(samples: dict[str, str]) -> str:
                         "sio-boundary-apply differs between ap and dw")
 
 
+SIO_ZERO = {"tx": 0, "rx": 0, "queued": 0, "applied": 0, "due": 0}
+
+
 def sio_received(counts: dict) -> bool:
-    """Plan U.2 pre-check (AP and Darwin paused, before Darwin's part of a cut stop): every XFER the AP sent has reached
-    Darwin's chardev (ap.tx == dw.rx). Darwin's frames are not applied yet; that is its part."""
-    return counts["ap"]["tx"] == counts["dw"]["rx"]
+    """Plan U.2 pre-check (the masters and Darwin paused, before Darwin's part of a cut stop): every XFER the AP and the
+    CP sent has reached Darwin's chardev (ap.tx + cp.tx == dw.rx; plan AR: cp is absent or zero without cp-sio-link).
+    Darwin's frames are not applied yet; that is its part."""
+    return counts["ap"]["tx"] + counts.get("cp", SIO_ZERO)["tx"] == counts["dw"]["rx"]
+
+
+def sio_answered(counts: dict) -> bool:
+    """Plan AR: Darwin has sent an XFER_RESP for every XFER it received (dw.tx == dw.rx). The CP's answer leaves when
+    Darwin has run through the frame, so after Darwin's part of a CP cut stop this holds; at a boundary a frame in flight
+    across it is not answered yet."""
+    return counts["dw"]["tx"] == counts["dw"]["rx"]
 
 
 def sio_drained(counts: dict) -> bool:
@@ -667,22 +684,27 @@ def sio_boundary_stop(run: Path) -> tuple[str, str] | None:
     return (match.group(1), match.group(0)) if match else None
 
 
-def drain_sio(clients: dict, budget_s: float = DRAIN_HOST_S, *, pre: bool, first: dict | None = None) -> dict:
+def drain_sio(clients: dict, budget_s: float = DRAIN_HOST_S, *, pre: bool, first: dict | None = None,
+              answered: bool = False) -> dict:
     """Plan U.2 drain of the stamped SIO link with the AP and Darwin paused: pre (before Darwin's part of a cut stop)
     waits for sio_received, the post check (after Darwin's part) for sio_drained. Returns {"polls", "host_s", "timed_out",
     "counts"}; timed_out once budget_s of host time has passed (the run stops as link-drain-timeout). first: boundary
-    samples taken just before (they serve as the first poll)."""
+    samples taken just before (they serve as the first poll). Plan AR: the CP is read too (its counters are zero without
+    cp-sio-link); answered (after Darwin's part of a CP cut stop) also needs sio_answered."""
     start = time.monotonic()
     polls = 0
+    names = tuple(n for n in ("ap", "cp", "dw") if n in clients)
     while True:
-        samples = ({n: first[n] for n in ("ap", "dw")} if (first is not None and polls == 0)
-                   else read_boundaries(clients, ("ap", "dw")))
+        samples = ({n: first[n] for n in names} if (first is not None and polls == 0)
+                   else read_boundaries(clients, names))
         counts = {n: sio_counts(text) for n, text in samples.items()}
-        if None in counts.values():
+        if counts.get("cp") is None:
+            counts["cp"] = dict(SIO_ZERO)
+        if counts["ap"] is None or counts["dw"] is None:
             raise TimebaseError("sio boundary sample has no queue counters during the drain")
         polls += 1
         elapsed = time.monotonic() - start
-        if (sio_received(counts) if pre else sio_drained(counts)):
+        if (sio_received(counts) if pre else sio_drained(counts) and (not answered or sio_answered(counts))):
             return {"polls": polls, "host_s": elapsed, "timed_out": False, "counts": counts}
         if elapsed >= budget_s:
             return {"polls": polls, "host_s": elapsed, "timed_out": True, "counts": counts}
@@ -906,7 +928,7 @@ def make_run_dir(arg: str | None) -> Path:
     if len(os.fsencode(str(run))) >= RUN_PATH_MAX:
         raise PowerOnError(f"run directory path is {len(os.fsencode(str(run)))} bytes (limit {RUN_PATH_MAX}); "
                            "pass a shorter --run-dir")
-    for sock in ("qmp-dw.sock", "qmp-cp.sock", "qmp-ap.sock", "dw.sock", "spi0.sock", CTL_SOCK):
+    for sock in ("qmp-dw.sock", "qmp-cp.sock", "qmp-ap.sock", "dw.sock", "dwcp.sock", "spi0.sock", CTL_SOCK):
         if len(os.fsencode(f"{run}/{sock}")) >= SOCK_PATH_MAX:
             raise PowerOnError(f"socket path {run}/{sock} exceeds {SOCK_PATH_MAX} bytes; pass a shorter --run-dir")
     run.mkdir(parents=True)
@@ -986,11 +1008,13 @@ def darwin_power_gate(clients: dict, procs: dict, end_wall: float, flags: dict, 
         client.send_requests([("cont", None)], expect_reply=False)
 
 
-def sio_follow(clients: dict, procs: dict, gate: dict, result: dict) -> bool:
-    """Plan U.2 at one SIO cut stop of the AP (its epoch goes on, no boundary): the AP's XFERs must have reached Darwin
+def sio_follow(clients: dict, procs: dict, gate: dict, result: dict, master: str = "ap") -> bool:
+    """Plan U.2 at one SIO cut stop of a master (its epoch goes on, no boundary): the XFERs must have reached Darwin
     (pre drain); Darwin then runs to the same stop (it cuts its own stop at the frame's stamp plus the offset); its
-    due frames must all be applied (post drain: dw.due == 0); and its epoch and clock must match the AP's (the phase-1
-    offset frame).
+    due frames must all be applied (post drain: dw.due == 0); and its epoch and clock must match the master's (the
+    phase-1 offset frame).
+    Plan AR, master "cp": the CP stops at stamp + T, Darwin A6700_SIO_SETTLE_NS later (SIO_SETTLE_NS), after its last
+    character event; its answer must have been sent (sio_answered).
     Returns False when result holds the stop."""
     pre = drain_sio(clients, pre=True)
     result["sio_drain_host_s_max"] = max(result["sio_drain_host_s_max"], pre["host_s"])
@@ -1001,7 +1025,7 @@ def sio_follow(clients: dict, procs: dict, gate: dict, result: dict) -> bool:
         return False
     clients["dw"].send_requests([("cont", None)], expect_reply=False)
     wait_stop(clients["dw"], procs["dw"], "dw", time.monotonic() + STALL_S)
-    post = drain_sio(clients, pre=False)
+    post = drain_sio(clients, pre=False, answered=master == "cp")
     result["sio_drain_host_s_max"] = max(result["sio_drain_host_s_max"], post["host_s"])
     result["sio_counters"] = post["counts"]
     if post["timed_out"]:
@@ -1009,8 +1033,10 @@ def sio_follow(clients: dict, procs: dict, gate: dict, result: dict) -> bool:
         result["detail"] = (f"Darwin holds SIO frame events due before its clock {DRAIN_HOST_S:.0f} s after an SIO cut: "
                             f"counts {post['counts']}")
         return False
-    seen = {n: state[:2] for n, state in read_states(clients, ("ap", "dw")).items()}
+    seen = {n: state[:2] for n, state in read_states(clients, (master, "dw")).items()}
     epochs, vclocks = power_on_offsets({n: v[0] for n, v in seen.items()}, {n: v[1] for n, v in seen.items()}, gate)
+    if master == "cp":
+        vclocks["dw"] -= SIO_SETTLE_NS
     if len(set(epochs.values())) != 1:
         result["reason"], result["detail"] = "skew", f"epochs differ at an SIO cut: {epochs}"
         return False
@@ -1024,12 +1050,13 @@ def sio_follow(clients: dict, procs: dict, gate: dict, result: dict) -> bool:
 def ap_epoch(clients: dict, procs: dict, gate: dict, result: dict, *, cp_parallel: bool) -> bool:
     """Plan U.2 (reviewer rounds 1 and 2): one epoch from the AP's stop to the next full boundary. The AP runs alone; each
     of its SIO cut stops is followed by sio_follow (Darwin runs to that same stop) before the AP continues, so Darwin
-    never runs while the AP runs. At the full boundary Darwin runs to its boundary too. cp_parallel (before the PRSNT
-    switch) runs the CP alongside the AP from the epoch's start; the CP is waited at the boundary. Returns False when
-    result holds the stop."""
+    never runs while the AP runs. Darwin's run to the boundary is darwin_boundary, after the CP (plan AR). cp_parallel
+    (before the PRSNT switch) runs the CP alongside the AP from the epoch's start; the CP is waited at the boundary, and
+    its SIO cut stops are followed by Darwin (cp_sio_cuts). Returns False when result holds the stop."""
     cont = [("cont", None)]
     ap = clients["ap"]
     start = stop_epoch(ap)
+    cp_start = stop_epoch(clients["cp"])
     ap.send_requests(cont, expect_reply=False)
     if cp_parallel:
         clients["cp"].send_requests(cont, expect_reply=False)
@@ -1042,12 +1069,30 @@ def ap_epoch(clients: dict, procs: dict, gate: dict, result: dict, *, cp_paralle
         ap.send_requests(cont, expect_reply=False)
     if cp_parallel:
         wait_stop(clients["cp"], procs["cp"], "cp", time.monotonic() + STALL_S)
-    clients["dw"].send_requests(cont, expect_reply=False)
-    wait_stop(clients["dw"], procs["dw"], "dw", time.monotonic() + STALL_S)
+        return cp_sio_cuts(clients, procs, gate, result, cp_start)
     return True
 
 
-def staggered_tail(clients: dict, procs: dict, last_epoch: int, result: dict) -> bool:
+def cp_sio_cuts(clients: dict, procs: dict, gate: dict, result: dict, start: int) -> bool:
+    """Plan AR: the CP is paused after a run. A stop that did not end its epoch (start) is the cut at the end of its SIO frame
+    (stamp + T): Darwin runs to it (sio_follow, master cp) and the CP goes on, until it reaches the boundary. Returns False when
+    result holds the stop."""
+    cp = clients["cp"]
+    while stop_epoch(cp) == start:
+        if not sio_follow(clients, procs, gate, result, master="cp"):
+            return False
+        cp.send_requests([("cont", None)], expect_reply=False)
+        wait_stop(cp, procs["cp"], "cp", time.monotonic() + STALL_S)
+    return True
+
+
+def darwin_boundary(clients: dict, procs: dict) -> None:
+    """Plan AR: Darwin runs to the boundary after the AP and the CP (their SIO frames come first, at their own cuts)."""
+    clients["dw"].send_requests([("cont", None)], expect_reply=False)
+    wait_stop(clients["dw"], procs["dw"], "dw", time.monotonic() + STALL_S)
+
+
+def staggered_tail(clients: dict, procs: dict, last_epoch: int, result: dict, gate: dict | None = None) -> bool:
     """Plan Q.4.1 (b)-(c) at the boundary of a staggered epoch, after ap_epoch brought the AP and Darwin there: drain the
     AP's posted writes at the CP while the CP is paused; then cont the CP and wait for it. Returns False when the drain
     timed out (result then holds link-drain-timeout). Plan AM: after the CP's epoch, the AP applies the CP's reverse posted
@@ -1059,8 +1104,11 @@ def staggered_tail(clients: dict, procs: dict, last_epoch: int, result: dict) ->
         result["detail"] = (f"AP posted writes not drained at the CP within {DRAIN_HOST_S:.0f} s host time in the "
                             f"staggered epoch after boundary {last_epoch}: counts {drained['counts']}")
         return False
+    cp_start = stop_epoch(clients["cp"])
     clients["cp"].send_requests([("cont", None)], expect_reply=False)
     wait_stop(clients["cp"], procs["cp"], "cp", time.monotonic() + STALL_S)
+    if not cp_sio_cuts(clients, procs, gate, result, cp_start):         # plan AR: the CP's SIO frames, Darwin follows
+        return False
     # Plan AM: the CP's epoch posted reverse writes and pulses; the AP (paused) applies them at its next boundary.
     reverse = drain_rev(clients)
     result["pcie_drain_host_s_max"] = max(result["pcie_drain_host_s_max"], reverse["host_s"])
@@ -1135,9 +1183,10 @@ def lockstep(clients: dict, procs: dict, budget_ns: int, end_wall: float, flags:
                 ok = ap_epoch(clients, procs, gate, result, cp_parallel=True)
             else:
                 ok = ap_epoch(clients, procs, gate, result, cp_parallel=False) and \
-                    staggered_tail(clients, procs, last_epoch, result)
+                    staggered_tail(clients, procs, last_epoch, result, gate)
             if not ok:
                 break
+            darwin_boundary(clients, procs)          # plan AR: after the AP and the CP, whose frames Darwin followed at their cuts
             seen = read_states(clients, names)
             raw_epochs = {n: v[0] for n, v in seen.items()}
             raw_vclocks = {n: v[1] for n, v in seen.items()}
@@ -1441,6 +1490,9 @@ def cmd_power_on(args: argparse.Namespace) -> int:
     props = rom_props({k: str(v) for k, v in paths.items()})
     for name, key, value in overrides:
         props[name][key] = value
+    if props["cp"].get("cp-sio-link") == "off":      # plan AR: no second link without the option
+        props["cp"].pop("cp-sio-link-chardev")
+        props["dw"].pop("darwin-link-cp")
     if props["ap"].get("spi0-boundary-apply") != props["cp"].get("spi0-boundary-apply"):
         print("a6700 power-on: refused: spi0-boundary-apply must be the same on ap and cp (the SPI0 link is "
               "applied at the boundary on both ends or on neither)", file=sys.stderr)
@@ -1506,8 +1558,9 @@ def cmd_power_on(args: argparse.Namespace) -> int:
     state: dict = {}
     try:
         for name in MACHINES:
-            if name == "ap":
-                for sock in ("dw.sock", "spi0.sock"):
+            if name in ("cp", "ap"):
+                for sock in (("dwcp.sock",) if "cp-sio-link-chardev" in props["cp"] and name == "cp" else ()) + \
+                        (("dw.sock", "spi0.sock") if name == "ap" else ()):
                     deadline = time.monotonic() + CONNECT_S
                     while not (run / sock).exists() and time.monotonic() < deadline:
                         time.sleep(0.05)
