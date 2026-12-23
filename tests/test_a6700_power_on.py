@@ -1473,6 +1473,50 @@ class CpSioCutTest(unittest.TestCase):
             a6700.darwin_boundary(clients, {"dw": None}, gate)
         self.assertEqual(conts, [])                                       # Darwin is not run a second epoch
 
+    def test_darwin_stopped_at_a_stale_cut_is_continued_once_more(self):
+        gate = {"darwin_epochs_phase1": 54, "darwin_ns_at_ap_power_on": 54_000_000}
+        start, cut = 1_000_000, 1_500_000
+        stops = [start + 54_000_000 + 20, cut + 54_000_000]      # the stale cut, then the frame's
+        dw_ns = [0]
+
+        class Member:
+            def __init__(self, epoch, vclock):
+                self.at, self.vclock = epoch, vclock
+
+            def epoch(self):
+                return self.at
+
+            def vclock_ns(self):
+                return self.vclock()
+
+            def status(self):
+                return "paused"
+
+            def send_requests(self, cmds, expect_reply=True):
+                dw_ns[0] = stops.pop(0)
+
+        clients = {"ap": Member(10, lambda: cut), "dw": Member(64, lambda: dw_ns[0])}
+        drained = {"host_s": 0.0, "timed_out": False, "counts": {}}
+        result = {"sio_drain_host_s_max": 0.0, "sio_cuts": 0, "reason": None,
+                  "vclock_ns": {"dw": start + 54_000_000}}
+        with mock.patch.object(a6700, "drain_sio", return_value=drained), mock.patch.object(a6700, "wait_stop"):
+            self.assertTrue(a6700.sio_follow(clients, {"dw": None}, gate, result), result.get("detail"))
+        self.assertEqual(stops, [])
+
+    def test_darwin_short_of_the_epoch_is_continued_at_most_twice(self):
+        conts = []
+
+        class Member:
+            def epoch(self):
+                return 5
+
+            def send_requests(self, cmds, expect_reply=True):
+                conts.append(cmds)
+
+        with mock.patch.object(a6700, "wait_stop"):
+            a6700.darwin_boundary({"cp": Member(), "dw": Member()}, {"dw": None}, {"darwin_epochs_phase1": 54})
+        self.assertEqual(len(conts), 2)
+
     def test_a_failed_follow_ends_the_epoch_without_continuing_the_cp(self):
         with mock.patch.object(a6700, "stop_epoch", return_value=4), \
                 mock.patch.object(a6700, "sio_follow", return_value=False):

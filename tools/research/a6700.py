@@ -1153,6 +1153,16 @@ def sio_follow(clients: dict, procs: dict, gate: dict, result: dict, master: str
         return False
     clients["dw"].send_requests([("cont", None)], expect_reply=False)
     wait_stop(clients["dw"], procs["dw"], "dw", time.monotonic() + STALL_S)
+    # A cut Darwin dropped just before the last boundary is asked for again (up to SIO_SETTLE_NS into this epoch); if
+    # Darwin stopped there, short of the master, this stop is not the frame's: continue it once more.
+    boundary_ns = result.get("vclock_ns", {}).get("dw")
+    if boundary_ns is not None:
+        now = {n: state[:2] for n, state in read_states(clients, (master, "dw")).items()}
+        epochs, vclocks = power_on_offsets({n: v[0] for n, v in now.items()}, {n: v[1] for n, v in now.items()}, gate)
+        if (epochs["dw"] == epochs[master] and now["dw"][1] - boundary_ns < SIO_SETTLE_NS + 32
+                and vclocks[master] - vclocks["dw"] > 32):
+            clients["dw"].send_requests([("cont", None)], expect_reply=False)
+            wait_stop(clients["dw"], procs["dw"], "dw", time.monotonic() + STALL_S)
     post = drain_sio(clients, pre=False, answered=master == "cp")
     result["sio_drain_host_s_max"] = max(result["sio_drain_host_s_max"], post["host_s"])
     result["sio_counters"] = post["counts"]
@@ -1226,9 +1236,12 @@ def cp_sio_cuts(clients: dict, procs: dict, gate: dict, result: dict, start: int
 def darwin_boundary(clients: dict, procs: dict, gate: dict) -> None:
     """Plan AR: Darwin runs to the boundary after the AP and the CP (their SIO frames come first, at their own cuts).
     Darwin may be there already (a CP cut just before the boundary, sio_follow), and may stop once inside the epoch
-    first: a dropped cut is asked for again at its next resume (dw_sio_vm_change), up to SIO_SETTLE_NS after it."""
+    first: a dropped cut is asked for again at its next resume (dw_sio_vm_change), up to SIO_SETTLE_NS after it.
+    At most two continues; a Darwin still short of the epoch is left to the drift guard, which reports the state."""
     target = stop_epoch(clients["cp"]) + gate["darwin_epochs_phase1"]
-    while stop_epoch(clients["dw"]) < target:
+    for _ in range(2):
+        if stop_epoch(clients["dw"]) >= target:
+            break
         clients["dw"].send_requests([("cont", None)], expect_reply=False)
         wait_stop(clients["dw"], procs["dw"], "dw", time.monotonic() + STALL_S)
 
