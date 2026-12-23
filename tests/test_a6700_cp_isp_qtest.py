@@ -41,6 +41,21 @@ class CpIspQtest(unittest.TestCase):
         finally:
             q.close()
 
+    def test_port_stop_clears_active_and_zpd_table_stores(self):
+        q = self.q()
+        try:
+            q.w32(0xF35A0110, 1)
+            q.w32(0xF35A0100, 1)
+            self.assertEqual(q.r32(0xF35A0110), 1)      # only the stop write of 0 clears it
+            q.w32(0xF35A0100, 0)
+            self.assertEqual(q.r32(0xF35A0110), 0)
+            q.w32(0xF35A0004, 0xF)                      # write-1-clear status, nothing sets it
+            self.assertEqual(q.r32(0xF35A0004), 0)
+            q.w32(0xF580FFE0, 0xFFFFFFFF)
+            self.assertEqual(q.r32(0xF580FFE0), 0xFFFFFFFF)
+        finally:
+            q.close()
+
     def test_off_is_unmapped(self):
         q = self.q(",cp-isp=off")
         try:
