@@ -1079,8 +1079,16 @@ def sio_follow(clients: dict, procs: dict, gate: dict, result: dict, master: str
     seen = {n: state[:2] for n, state in read_states(clients, (master, "dw")).items()}
     epochs, vclocks = power_on_offsets({n: v[0] for n, v in seen.items()}, {n: v[1] for n, v in seen.items()}, gate)
     if master == "cp":
-        vclocks["dw"] -= SIO_SETTLE_NS
         result["line_at_ns"] = vclocks["cp"] + LINE_BOUNDARY_NS      # plan AV: the next boundary falls here
+        # A frame ending in [B - SIO_SETTLE_NS, B) before the boundary B: the CP cuts inside its epoch, Darwin's cut
+        # (SIO_SETTLE_NS later) is at or after B, so a6700_timebase_cut drops it and Darwin runs to B. No drift: Darwin
+        # is exactly at the boundary the CP reaches next (darwin_boundary does not run it again), its frame events are
+        # all fired (post drain), and the CP takes the answer and Darwin's lines by stamp at its own resumes.
+        ahead = vclocks["dw"] - vclocks["cp"]      # < SIO_SETTLE_NS + the two icount grains (shift=5, shift=1)
+        if epochs["dw"] == epochs["cp"] + 1 and -2 < ahead < SIO_SETTLE_NS + 32:
+            result["sio_cuts"] += 1
+            return True
+        vclocks["dw"] -= SIO_SETTLE_NS
     if len(set(epochs.values())) != 1:
         result["reason"], result["detail"] = "skew", f"epochs differ at an SIO cut: {epochs}"
         return False
@@ -1130,10 +1138,14 @@ def cp_sio_cuts(clients: dict, procs: dict, gate: dict, result: dict, start: int
     return True
 
 
-def darwin_boundary(clients: dict, procs: dict) -> None:
-    """Plan AR: Darwin runs to the boundary after the AP and the CP (their SIO frames come first, at their own cuts)."""
-    clients["dw"].send_requests([("cont", None)], expect_reply=False)
-    wait_stop(clients["dw"], procs["dw"], "dw", time.monotonic() + STALL_S)
+def darwin_boundary(clients: dict, procs: dict, gate: dict) -> None:
+    """Plan AR: Darwin runs to the boundary after the AP and the CP (their SIO frames come first, at their own cuts).
+    Darwin may be there already (a CP cut just before the boundary, sio_follow), and may stop once inside the epoch
+    first: a dropped cut is asked for again at its next resume (dw_sio_vm_change), up to SIO_SETTLE_NS after it."""
+    target = stop_epoch(clients["cp"]) + gate["darwin_epochs_phase1"]
+    while stop_epoch(clients["dw"]) < target:
+        clients["dw"].send_requests([("cont", None)], expect_reply=False)
+        wait_stop(clients["dw"], procs["dw"], "dw", time.monotonic() + STALL_S)
 
 
 def staggered_tail(clients: dict, procs: dict, last_epoch: int, result: dict, gate: dict | None = None) -> bool:
@@ -1230,7 +1242,7 @@ def lockstep(clients: dict, procs: dict, budget_ns: int, end_wall: float, flags:
                     staggered_tail(clients, procs, last_epoch, result, gate)
             if not ok:
                 break
-            darwin_boundary(clients, procs)          # plan AR: after the AP and the CP, whose frames Darwin followed at their cuts
+            darwin_boundary(clients, procs, gate)    # plan AR: after the AP and the CP, whose frames Darwin followed at their cuts
             seen = read_states(clients, names)
             raw_epochs = {n: v[0] for n, v in seen.items()}
             raw_vclocks = {n: v[1] for n, v in seen.items()}

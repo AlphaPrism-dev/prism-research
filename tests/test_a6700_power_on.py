@@ -1423,6 +1423,43 @@ class CpSioCutTest(unittest.TestCase):
         self.assertTrue(ok)
         self.assertEqual(trace, ["follow cp", "cont cp", "wait cp", "follow cp", "cont cp", "wait cp"])
 
+    def test_a_cp_cut_just_before_the_boundary_leaves_darwin_at_the_boundary(self):
+        """cn-bon8: epochs cp 32540, dw 32541 (gate frame) at an SIO cut. Last boundary 11438553644 ns, quantum 250000;
+        the frame's end (not recorded in the run) lies less than SIO_SETTLE_NS before the next boundary."""
+        gate = {"darwin_epochs_phase1": 54, "darwin_ns_at_ap_power_on": 54_000_000}
+        boundary = 11_438_553_643 + 250_000
+        conts = []
+
+        class Member:
+            def __init__(self, epoch, vclock):
+                self.at = (epoch, vclock)
+
+            def epoch(self):
+                return self.at[0]
+
+            def vclock_ns(self):
+                return self.at[1]
+
+            def status(self):
+                return "paused"
+
+            def send_requests(self, cmds, expect_reply=True):
+                conts.append(cmds)
+
+        cp = Member(32540, boundary - 40 + 1)
+        dw = Member(32541 + 54, boundary + 54_000_000 + 12)
+        clients = {"cp": cp, "dw": dw}
+        drained = {"host_s": 0.0, "timed_out": False, "counts": {}}
+        result = {"sio_drain_host_s_max": 0.0, "sio_cuts": 0, "reason": None}
+        with mock.patch.object(a6700, "drain_sio", return_value=drained), \
+                mock.patch.object(a6700, "wait_stop"):
+            self.assertTrue(a6700.sio_follow(clients, {"dw": None}, gate, result, master="cp"), result.get("detail"))
+            self.assertEqual(result["sio_cuts"], 1)
+            conts.clear()
+            cp.at = (32541, boundary + 1)
+            a6700.darwin_boundary(clients, {"dw": None}, gate)
+        self.assertEqual(conts, [])                                       # Darwin is not run a second epoch
+
     def test_a_failed_follow_ends_the_epoch_without_continuing_the_cp(self):
         with mock.patch.object(a6700, "stop_epoch", return_value=4), \
                 mock.patch.object(a6700, "sio_follow", return_value=False):
