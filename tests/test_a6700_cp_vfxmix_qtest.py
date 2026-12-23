@@ -35,6 +35,11 @@ class CpVfxmixQtest(unittest.TestCase):
         try:
             q.w32(U0 + 0x1004, 0x180)                           # the first write of the driver
             self.assertEqual(q.r32(U0 + 0x1004), 0x180)
+            q.w32(U0 + 0x1080, 0x130011)                        # a decoded mode and format (see the display test)
+            q.w32(U0 + 0x1100, 0x1020016B)
+            for port in (0x200, 0x380):                         # one 2-pixel line in CP DRAM, R0 -> W0
+                q.w32(U0 + port + 0x20, 0x02000000 if port == 0x200 else 0x02100000)
+                q.w32(U0 + port + 0x24, 4)
             q.w32(U0 + 0x200, 1)                                # R0 GO
             q.w32(U0 + 0x380, 1)                                # W0 GO
             self.assertEqual(q.r32(U0 + 0x200) & 1, 1)          # busy

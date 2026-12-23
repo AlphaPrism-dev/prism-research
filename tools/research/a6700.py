@@ -1511,8 +1511,12 @@ def cmd_power_on(args: argparse.Namespace) -> int:
     props = rom_props({k: str(v) for k, v in paths.items()})
     webui_off = a6700_webui_hook.disabled_reason(args.no_webui)
     if webui_off is None:    # plan AT: web UI by default; the AP gets its key chardev and the scanout tap
+        # THE panel picture is the CP's (cp-panel: the VPH buffer the CP latched), written to <run>/scanout, the
+        # directory the web UI and the summaries read.  The AP's GPE draw tap is a debug source in its own directory.
         (run / "scanout").mkdir(exist_ok=True)
-        props["ap"].update({"ap-keys-live": a6700_keys.AP_CHARDEV, "scanout-dir": f"{run}/scanout",
+        (run / "scanout-gpe0").mkdir(exist_ok=True)
+        props["cp"]["scanout-dir"] = f"{run}/scanout"
+        props["ap"].update({"ap-keys-live": a6700_keys.AP_CHARDEV, "scanout-dir": f"{run}/scanout-gpe0",
                             "scanout-max-frames": "512"})
     for name, key, value in overrides:
         props[name][key] = value

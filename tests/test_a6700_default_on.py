@@ -71,6 +71,7 @@ CP_HW_ON = {
     "cp-vph-u2-compare": "vph_u2_compare",     # E9866
     "cp-vph-sync-frame": "vph_sync_frame",     # E9866
     "cp-vfxmix": "vfxmix",                     # VFXMIX units 0xF554-0xF556
+    "cp-panel": "cp_panel",                    # panel picture of the latched VPH OSD port R5
     "cp-adc": "cp_adc",                        # E9870
     "cp-tpu": "cp_tpu",                        # E9870
     "cp-disp-latch": "cp_disp_latch",          # E9882
