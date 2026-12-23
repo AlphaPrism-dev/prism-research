@@ -15,7 +15,7 @@ from tools.research import a6700_cp_run as cp
 from tests.test_a6700_cpjpeg_qtest import Qtest
 
 # one word per family: core unit 3 resizer, core 6 sub-block C, a front resizer unit, an F348 page
-SAMPLES = (0xF4340004, 0xF46C0100, 0xF3E90000, 0xF3486000, 0xF3C1C000)
+SAMPLES = (0xF4340004, 0xF46C0100, 0xF3E90000, 0xF3486000, 0xF3C1C000, 0xFF000000, 0xFF0DFFFC)
 
 
 @unittest.skipUnless(os.environ.get("A6700_QEMU_TESTS") == "1",
