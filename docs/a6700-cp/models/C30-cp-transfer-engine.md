@@ -1,7 +1,7 @@
 # C30 HDMI CEC controller (earlier called "CP transfer-engine page")
 
 Status: model
-Audit: audited (driver decoded 2026-12-24)
+Audit: partial
 
 Index: [INVENTORY.md](../INVENTORY.md), section 2. The file name is kept because records link to it.
 
@@ -47,6 +47,14 @@ happened again, about every 3 ms from 1.12 s on without an end. This kept the fo
 
 - cpapp: driver init 0xBE3FDC; receive 0xBE4229; transmit result 0xBE4414, 0xBE4639; byte copies 0xBEF612, 0xBEF618;
   step lists 0x11A86A8, 0x11A8798, 0x11A88B0, 0x11A8950, step type table 0xE7F80C.
+
+## Function coverage
+
+| Function | Evidence | Used by | Modelled | Label |
+| --- | --- | --- | --- | --- |
+| Transmit with status (not acknowledged) | driver step lists | CEC stack | yes | [I] |
+| Receive (no message ever arrives) | driver init and receive code | CEC stack | partial | [A] |
+| Connected HDMI sink | - | - | no | [U] |
 
 ## Code
 

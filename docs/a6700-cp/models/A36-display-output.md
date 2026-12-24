@@ -14,7 +14,7 @@ Index: [INVENTORY.md](../INVENTORY.md), section 1. Row text moved here unchanged
 
 ## Status and options
 
-- Status (as recorded): **missing** on the AP (only the host-side scanout tap); composition and scanout are CP code
+- Status (as recorded): **missing** on the AP (only the host-side scanout tap); composition and panel output are CP code, modelled in [C38](C38-cp-panel.md)
 - Options (`=off` controls; opt-in; names checked against a6700_options.json): see C26, C27, C29
 
 ## Sources audited
@@ -37,3 +37,4 @@ Index: [INVENTORY.md](../INVENTORY.md), section 1. Row text moved here unchanged
 ## Records
 
 - E9480, E9481, E9882, E9883
+- E6700053

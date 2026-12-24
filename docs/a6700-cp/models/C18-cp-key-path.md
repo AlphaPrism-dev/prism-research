@@ -1,6 +1,6 @@
 # C18 CP to AP key path
 
-Status: missing
+Status: model
 Audit: not audited
 
 Index: [INVENTORY.md](../INVENTORY.md), section 2. Row text moved here unchanged on 2026-12-15 (plan S); the index keeps one compact row.
@@ -14,8 +14,8 @@ Index: [INVENTORY.md](../INVENTORY.md), section 2. Row text moved here unchanged
 
 ## Status and options
 
-- Status (as recorded): **missing** (AP server not decoded)
-- Options (`=off` controls; opt-in; names checked against a6700_options.json): -
+- Status: **model**: no own hardware block. The CP firmware sends keys over the CP link ([C10](C10-cp-link-endpoint.md),
+  [A34](A34-ap-cp-link.md)) and the AP acts on them (menu, dials).
 
 ## Sources audited
 
@@ -32,8 +32,9 @@ Index: [INVENTORY.md](../INVENTORY.md), section 2. Row text moved here unchanged
 
 ## Open
 
-- AP-side server decode
+- AP-side server decode (not needed to operate)
 
 ## Records
 
 - E9447
+- E6700055
