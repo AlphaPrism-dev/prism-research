@@ -11,7 +11,6 @@ import threading
 import time
 import unittest
 from pathlib import Path
-from unittest import mock
 
 from tools.research import a6700, a6700_keys as k
 
@@ -39,11 +38,7 @@ class ProtocolTests(unittest.TestCase):
 
     def test_routes_and_refusal_of_unavailable_keys(self):
         self.assertEqual(k.route("enter"), ("ap", None))
-        self.assertEqual(k.route("play", darwin_on=True), ("darwin", None))
-        where, why = k.route("play", darwin_on=False)
-        self.assertEqual(where, "darwin")
-        self.assertIn("Darwin frames", why)
-        self.assertFalse(k.DARWIN_KEYS_ENABLED)
+        self.assertEqual(k.route("play"), ("darwin", None))
         self.assertEqual(k.route("shutter-full"), ("cp", None))
         self.assertIn("switch the camera off", k.route("power")[1])
         self.assertNotIn("power", k.DARWIN_KEYS)
@@ -51,15 +46,15 @@ class ProtocolTests(unittest.TestCase):
 
     def test_hello_lists_every_non_ap_key_unavailable_with_a_reason(self):
         ap = {"keys": [{"name": "enter", "input": "adc0.0", "available": True}]}
-        hello = k.build_hello(ap, 5, 6, 7, darwin_on=False)
+        hello = k.build_hello(ap, 5, 6, 7)
         by = {e["name"]: e for e in hello["keys"]}
         self.assertTrue(by["enter"]["available"])
         self.assertFalse(by["up"]["available"])          # the AP's hello did not list it
-        for name in ("play", "menu", "shutter-half", "af-on", "power", "touch"):
+        for name in ("power", "touch"):
             self.assertFalse(by[name]["available"], name)
             self.assertTrue(by[name]["needs"], name)
+        self.assertTrue(by["play"]["available"])
         self.assertEqual((hello["guest_ns"], hello["icount"], hello["epoch"], hello["lead_ms"]), (5, 6, 7, 10))
-        self.assertTrue({e["name"]: e for e in k.build_hello(ap, 0, 0, 0, darwin_on=True)["keys"]}["play"]["available"])
 
     def test_darwin_events(self):
         press = k.darwin_events("play", "press", None, 12_345_678, 100)
@@ -156,8 +151,31 @@ class BoundaryTests(unittest.TestCase):
         self.boundary(3, 1_000_000)
         self.assertEqual(self.panel.read()["ap_keys_live"], "hello")
         self.boundary(4, 2_000_000)                      # the request is taken at the next boundary
-        self.assertEqual(self.panel.read()["ap_keys_live"], "refused")   # Darwin keys are off: refused, not queued
-        self.assertEqual(self.dw.commands, [])
+        self.assertEqual(self.panel.read()["ap_keys_live"], "scheduled")
+        self.assertEqual(self.dw.commands[-1][1]["value"], "P2B=0")
+
+    def test_half_press_drives_the_darwin_pin_and_the_cp_pin(self):
+        self.srv.script = [(0, "shutter-half press")]
+        cp = FakeClient()
+        self.srv.boundary(1, 0, self.ap, self.dw, cp)
+        self.assertEqual([c[1]["value"] for c in self.dw.commands + cp.commands], ["P32=0", "17.13=0"])
+
+    def test_script_runs_beside_a_connected_panel(self):
+        with self.assertRaisesRegex(ValueError, "line 2"):
+            k.parse_script("5 menu tap 20\n6 power press\n")
+        self.srv.script = k.parse_script("# keys\n40 menu release\n10 fn tap 20  # later line first\n")
+        other = Panel(self.srv.path)
+        self.addCleanup(other.s.close)
+        cp = FakeClient()
+        for epoch, ns in ((1, 0), (2, 10_000_000), (3, 40_000_000)):
+            self.srv.boundary(epoch, ns, self.ap, self.dw, cp)
+        self.assertEqual([c[1]["value"] for c in cp.commands], ["17.12=0", "17.12=1"])
+        self.assertEqual([c[1]["value"] for c in self.dw.commands], ["P30=1"])
+        for client in (self.panel, other):     # every client sees the fired events, none the script's "scheduled"
+            got = [client.read() for _ in range(4)]
+            self.assertEqual([g["ap_keys_live"] for g in got], ["hello", "fired", "fired", "fired"])
+        log = [json.loads(x)["ap_keys_live"] for x in (self.run / k.SCRIPT_LOG).read_text().splitlines()]
+        self.assertEqual(log.count("fired"), 3)
 
     def test_unavailable_and_unknown_keys_are_refused_with_their_reason(self):
         self.boundary(1, 0)
@@ -173,23 +191,22 @@ class BoundaryTests(unittest.TestCase):
         self.assertEqual(self.dw.commands, [])
 
     def test_darwin_tap_applies_press_now_and_release_at_the_first_boundary_after_the_hold(self):
-        with mock.patch.object(k, "DARWIN_KEYS_ENABLED", True):
-            self.boundary(1, 0)
-            self.panel.read()
-            self.panel.send("menu tap 20")
-            self.boundary(5, 10_500_000)
-            got = [self.panel.read() for _ in range(3)]
-            self.assertEqual([g["ap_keys_live"] for g in got], ["scheduled", "scheduled", "fired"])
-            self.assertEqual(got[2]["schedule"], "10 menu press")
-            self.assertEqual((got[2]["epoch"], got[2]["request_epoch"], got[2]["guest_ns"]), (5, 5, 10_500_000))
-            self.assertEqual(got[2]["effect"], "darwin pin P30 = 0")
-            self.assertEqual(self.dw.commands[-1][1]["value"], "P30=0")
-            self.boundary(6, 29_999_999)                 # release due at 30 ms
-            self.assertEqual(len(self.dw.commands), 1)
-            self.boundary(7, 31_000_000)
-            fired = self.panel.read()
-            self.assertEqual((fired["schedule"], fired["epoch"], fired["request_epoch"]), ("30 menu release", 7, 5))
-            self.assertEqual(self.dw.commands[-1][1]["value"], "P30=1")
+        self.boundary(1, 0)
+        self.panel.read()
+        self.panel.send("menu tap 20")
+        self.boundary(5, 10_500_000)
+        got = [self.panel.read() for _ in range(3)]
+        self.assertEqual([g["ap_keys_live"] for g in got], ["scheduled", "scheduled", "fired"])
+        self.assertEqual(got[2]["schedule"], "10 menu press")
+        self.assertEqual((got[2]["epoch"], got[2]["request_epoch"], got[2]["guest_ns"]), (5, 5, 10_500_000))
+        self.assertEqual(got[2]["effect"], "darwin pin P30 = 0")
+        self.assertEqual(self.dw.commands[-1][1]["value"], "P30=0")
+        self.boundary(6, 29_999_999)                     # release due at 30 ms
+        self.assertEqual(len(self.dw.commands), 1)
+        self.boundary(7, 31_000_000)
+        fired = self.panel.read()
+        self.assertEqual((fired["schedule"], fired["epoch"], fired["request_epoch"]), ("30 menu release", 7, 5))
+        self.assertEqual(self.dw.commands[-1][1]["value"], "P30=1")
 
     def test_ap_key_goes_to_the_ap_socket_and_its_answers_are_relayed_with_the_request_epoch(self):
         lst = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)

@@ -3,10 +3,13 @@
 Python, not Rust: runner orchestration glue next to a6700.py; the pure parts (request parse, route table, hello
 builder, Darwin event schedule) have unit tests.
 
-The panel connects to ``<run>/keys.sock`` and speaks the ``ap-keys-live`` JSON lines (E6700008). The launcher
-queues every request and handles the queue only at a lockstep boundary (all machines paused), in arrival order:
-- AP keys (control wheel, C1): the same line goes to the AP's own ``ap-keys-live`` chardev (``apk.sock``); the AP
-  answers and applies the event itself at ceil(AP guest ms) + 10 ms, and its answers are relayed verbatim.
+Any number of clients (the web panel, a script of your own) connect to ``<run>/keys.sock`` and speak the
+``ap-keys-live`` JSON lines (E6700008); a ``power-on --keys FILE`` script feeds the same queue without a socket.
+``scheduled`` and ``refused`` go to the sender only, ``fired`` to every client. The launcher queues every request
+and handles the queue only at a lockstep boundary (all machines paused), in arrival order:
+- AP keys (control wheel, C1): these are AP hardware inputs on the real camera (wheel = AP ADC 0.0, C1 = AP
+  GPIO 17.18, E6700017), not Darwin pins. The same line goes to the AP's own ``ap-keys-live`` chardev
+  (``apk.sock``), which sets the ADC/GPIO level at ceil(AP guest ms) + 10 ms; its answers are relayed.
 - Darwin keys: the pin level is set at this boundary with ``qom-set dw board-pin`` (press = pin low, release = high;
   the machine re-samples the EXTI). A tap releases at the first boundary at or after the hold.
 The two routes do NOT act at one guest instant: the Darwin pin changes at the boundary, the AP key up to 10 ms later
@@ -31,12 +34,8 @@ MAX_LINE = 120
 MAX_PENDING = 64
 AP_ANSWER_WAIT_S = 2.0
 DARWIN_SEQ0 = 1_000_000             # Darwin events number apart from the AP's own seq
-
-#: Darwin-routed keys are wired but off until the CP receives Darwin frames continuously (STEERING: stop at
-#: sio-stale-answer, bit 1 of 0x20000009, darwin-cfg-bit.md D6). Set True to switch them on.
-DARWIN_KEYS_ENABLED = False
-DARWIN_OFF_REASON = ("Darwin frames do not reach the CP continuously yet (sio-stale-answer, "
-                     "0x20000009 bit 1, darwin-cfg-bit.md D6)")
+SCRIPT_LOG = "keys.script.jsonl"    # answers to the --keys script and, once it exists, every fired event
+SCRIPT = object()                   # KeyServer.origin of a script request
 
 #: Darwin pin per key (plan AT section 1, all [I]: bit position and polarity, no record names the pins) and the
 #: pin level while pressed (the frame byte holds NOT pin, so pressed = low).
@@ -47,7 +46,11 @@ DARWIN_KEYS = {"play": ("P2B", 0), "menu": ("P30", 0), "shutter-half": ("P32", 0
 #: CP controls (bv-controls.md), driven through the CP machine's setters ``cp-gpio-pin`` (port.pin=level) and
 #: ``cp-adc-port`` (unit.port=code). Momentary keys: key -> (pin, pressed level); idle is the other level.
 #: Pins are [I] names (the map B GPIO records give polarity [O]: pressed = line reads 0).
-CP_GPIO_KEYS = {"cp-af-on": ("17.6", 0), "cp-s1": ("17.13", 0), "shutter-full": ("17.14", 0),
+#: ``shutter-half`` and ``af-on`` are in BOTH tables: one switch, two lines.  Both set front word bit 4 on the
+#: Darwin side (E6700017, one bit for both), and only the CP pin tells them apart (XS1_BD_INT 17.13, XAFON_INT
+#: 17.6, names [O]).  Run cw-k4: P32 alone reaches the CP front word but not the AP; the CP pin alone gives the AP
+#: the half press.  That the real switch drives both lines is [I].
+CP_GPIO_KEYS = {"af-on": ("17.6", 0), "shutter-half": ("17.13", 0), "shutter-full": ("17.14", 0),
                 "movie": ("17.9", 0), "c2": ("17.10", 0), "fn": ("17.12", 0), "c3": ("17.18", 0),
                 "eye": ("17.23", 0)}
 _IDLE_ADC = {"1.4": 0x3FF, "1.5": 0x3FF}
@@ -107,11 +110,11 @@ def parse_request(line: str) -> tuple[str, str, int | None]:
     return tok[0], tok[1], hold
 
 
-def route(key: str, ap_names=AP_KEYS, darwin_on: bool | None = None) -> tuple[str, str | None]:
-    """(route, refusal): route is "ap" or "darwin"; the refusal is None when the key can be sent."""
-    darwin_on = DARWIN_KEYS_ENABLED if darwin_on is None else darwin_on
+def route(key: str, ap_names=AP_KEYS) -> tuple[str, str | None]:
+    """(route, refusal): route is "ap", "darwin", "cp", "both" (Darwin and CP) or "none"; the refusal is None when
+    the key can be sent."""
     if key in DARWIN_KEYS:
-        return "darwin", None if darwin_on else DARWIN_OFF_REASON
+        return "both" if key in CP_GPIO_KEYS else "darwin", None
     if key in CP_GPIO_KEYS or key in CP_STATES:
         return "cp", None
     if key in ap_names:
@@ -154,22 +157,42 @@ def schedule_text(ev: dict) -> str:
     return f"{ev['guest_ms']} {ev['key']} {ev['action']}"
 
 
-def build_hello(ap_hello: dict | None, guest_ns: int, icount: int, epoch: int, darwin_on: bool | None = None,
-                cp_on: bool = True) -> dict:
+def parse_script(text: str) -> list[tuple[int, str]]:
+    """A key script: lines ``<AP guest ms> <key> press|release`` or ``<AP guest ms> <key> tap <hold_ms>``; ``#``
+    starts a comment. Returns (ms, request line) sorted by time; ValueError names the line."""
+    out = []
+    for n, raw in enumerate(text.splitlines(), 1):
+        tok = raw.split("#", 1)[0].split()
+        if not tok:
+            continue
+        line = " ".join(tok[1:])
+        try:
+            if not tok[0].isdigit():
+                raise ValueError("expected '<guest_ms> <key> press|release|tap <hold_ms>'")
+            key, action, hold = parse_request(line)
+            where, why = route(key)
+            if why:
+                raise ValueError(why)
+            if where in ("cp", "both"):
+                cp_events(key, action, hold, 0, 0)
+        except ValueError as exc:
+            raise ValueError(f"key script line {n}: {exc}") from None
+        out.append((int(tok[0]), line))
+    return sorted(out, key=lambda e: e[0])
+
+
+def build_hello(ap_hello: dict | None, guest_ns: int, icount: int, epoch: int, cp_on: bool = True) -> dict:
     """The hello the panel reads: the AP's own entries (copied, or unavailable while the AP socket is down),
-    the Darwin keys (available only with DARWIN_KEYS_ENABLED) and every other control as unavailable."""
-    darwin_on = DARWIN_KEYS_ENABLED if darwin_on is None else darwin_on
+    the Darwin keys, the CP controls and every other control as unavailable."""
     ap_entries = {k.get("name"): k for k in (ap_hello or {}).get("keys", []) if isinstance(k, dict)}
     keys = []
     for name in AP_KEYS:
         keys.append(ap_entries.get(name) or {"name": name, "input": "ap", "available": False,
                                               "needs": "the AP key socket (apk.sock) is not connected yet"})
     for name, (pin, _level) in DARWIN_KEYS.items():
-        entry = {"name": name, "input": f"darwin {pin}", "available": darwin_on}
-        if not darwin_on:
-            entry["needs"] = DARWIN_OFF_REASON
-        keys.append(entry)
-    for name in [*CP_GPIO_KEYS, *CP_STATES]:
+        both = f" + cp cp-gpio-pin {CP_GPIO_KEYS[name][0]}" if name in CP_GPIO_KEYS else ""
+        keys.append({"name": name, "input": f"darwin {pin}{both}", "available": cp_on or not both})
+    for name in [n for n in [*CP_GPIO_KEYS, *CP_STATES] if n not in DARWIN_KEYS]:
         prop, val = CP_STATES[name] if name in CP_STATES else ("cp-gpio-pin", CP_GPIO_KEYS[name][0])
         entry = {"name": name, "input": f"cp {prop} {val}", "available": cp_on}
         if not cp_on:
@@ -183,20 +206,22 @@ def build_hello(ap_hello: dict | None, guest_ns: int, icount: int, epoch: int, d
 class KeyServer:
     """The listener and the boundary queue. ``boundary`` is the only place that reads or writes a socket."""
 
-    def __init__(self, run: Path):
+    def __init__(self, run: Path, script: list[tuple[int, str]] | None = None):
+        self.script = list(script or [])      # (AP guest ms, request line), sorted: parse_script
+        self.script_log = Path(run) / SCRIPT_LOG
         self.path = Path(run) / PANEL_SOCK
         self.ap_path = Path(run) / AP_SOCK
         self.path.unlink(missing_ok=True)
         self.listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
         self.listener.bind(str(self.path))
-        self.listener.listen(1)
+        self.listener.listen(8)
         self.listener.setblocking(False)
-        self.panel: socket.socket | None = None
+        self.clients: dict[socket.socket, bytes] = {}    # connected client -> unread bytes
+        self.origin: object = None        # the client (or SCRIPT) whose request is being handled
         self.ap: socket.socket | None = None
-        self.pbuf = b""
         self.abuf = b""
         self.ap_hello: dict | None = None
-        self.hello_has_ap = False         # the last hello sent to the panel carried the AP's entries
+        self.hello_has_ap = False         # the last hello sent to the clients carried the AP's entries
         self.pending: list[dict] = []     # Darwin events not yet applied (a tap's release)
         self.request_epoch: dict[int, int] = {}   # AP seq -> boundary that took the request
         self.seq = DARWIN_SEQ0
@@ -207,20 +232,29 @@ class KeyServer:
         self.cp = None
 
     def close(self) -> None:
-        for s in (self.panel, self.ap, self.listener):
+        for s in (*self.clients, self.ap, self.listener):
             if s is not None:
                 s.close()
+        self.clients.clear()
         self.path.unlink(missing_ok=True)
 
     # ---- sockets
     def _send(self, obj: dict) -> None:
-        if self.panel is None:
-            return
-        try:
-            self.panel.sendall(json.dumps(obj, separators=(",", ":")).encode() + b"\n")
-        except OSError:
-            self.panel.close()
-            self.panel = None
+        """A fired line, and a hello nobody asked for, goes to every client; any other answer to ``origin``."""
+        line = json.dumps(obj, separators=(",", ":"))
+        kind = obj.get("ap_keys_live")
+        everyone = kind == "fired" or (kind == "hello" and self.origin is None)
+        if self.origin is SCRIPT or (obj.get("ap_keys_live") == "fired" and self.script_log.exists()):
+            with open(self.script_log, "a", encoding="utf-8") as fh:
+                fh.write(line + "\n")
+        for client in list(self.clients) if everyone else [self.origin]:
+            if client not in self.clients:
+                continue
+            try:
+                client.sendall(line.encode() + b"\n")
+            except OSError:
+                client.close()
+                del self.clients[client]
 
     def _lines(self, sock: socket.socket | None, buf: bytes, timeout: float = 0.0):
         """(lines, rest, sock): non-blocking read of one socket; sock becomes None on EOF."""
@@ -288,23 +322,40 @@ class KeyServer:
         self.epoch, self.ns, self.icount = epoch, ap_ns, None
         self.cp, self.cp_seen = cp, cp is not None
         self._ap_connect()
+        self.origin = None
         self._from_ap()
-        if self.panel is None:
+        while True:
             try:
-                self.panel, _ = self.listener.accept()
-                self.panel.setblocking(False)
-                self.pbuf = b""
-                self._send(self.hello())
+                client, _ = self.listener.accept()
             except BlockingIOError:
-                pass
+                break
+            client.setblocking(False)
+            self.clients[client] = b""
+            self.origin = client
+            self._send(self.hello())
+            self.origin = None
         for ev in [e for e in self.pending if e["guest_ms"] * 1_000_000 <= ap_ns]:
             self.pending.remove(ev)
             self._apply(ev, ap, dw)
-        if self.panel is not None and self.ap_hello is not None and not self.hello_has_ap:
-            self._send(self.hello())            # the AP's hello came after the panel's: send the keys again
-        lines, self.pbuf, self.panel = self._lines(self.panel, self.pbuf)
-        for line in lines:
-            self._request(line.strip(), ap, dw)
+        if self.clients and self.ap_hello is not None and not self.hello_has_ap:
+            self._send(self.hello())            # the AP's hello came after a client's: send the keys again
+        for client in list(self.clients):
+            lines, rest, alive = self._lines(client, self.clients[client])
+            if alive is None:
+                del self.clients[client]
+                continue
+            self.clients[client] = rest
+            for line in lines:
+                self.origin = client
+                self._request(line.strip(), ap, dw)
+        while self.script and self.script[0][0] * 1_000_000 <= ap_ns:
+            line = self.script[0][1]
+            if route(line.split()[0])[0] == "ap" and self.ap_hello is None:
+                break                           # the AP's key chardev is not up yet: keep the order and wait
+            self.script.pop(0)
+            self.origin = SCRIPT
+            self._request(line, ap, dw)
+        self.origin = None
 
     def _refuse(self, line: str, why: str) -> None:
         self._send({"ap_keys_live": "refused", "request": line, "error": why})
@@ -331,17 +382,16 @@ class KeyServer:
             if got < want:      # a refusal already counts as the answer; a silent AP does not
                 self._refuse(line, "the AP did not answer in time")
             return
-        if len(self.pending) + (2 if action == "tap" else 1) > MAX_PENDING:
+        if len(self.pending) + (2 if action == "tap" else 1) * (2 if where == "both" else 1) > MAX_PENDING:
             return self._refuse(line, f"{MAX_PENDING} events are already pending")
-        if where == "cp":
-            if self.cp is None:
-                return self._refuse(line, "the CP machine client is not connected")
+        if where != "darwin" and self.cp is None:
+            return self._refuse(line, "the CP machine client is not connected")
+        events = darwin_events(key, action, hold, self.ns, self.seq) if where != "cp" else []
+        if where != "darwin":
             try:
-                events = cp_events(key, action, hold, self.ns, self.seq)
+                events += cp_events(key, action, hold, self.ns, self.seq + len(events))
             except ValueError as exc:
                 return self._refuse(line, str(exc))
-        else:
-            events = darwin_events(key, action, hold, self.ns, self.seq)
         self.seq += len(events)
         for ev in events:
             ev["request_epoch"] = self.epoch

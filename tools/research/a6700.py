@@ -1644,6 +1644,10 @@ def cmd_power_on(args: argparse.Namespace) -> int:
         by_name = {item["name"]: item for item in inputs}
         check_emmc_composition(by_name["emmc_boot0"]["bytes"], by_name["emmc_boot1"]["bytes"], RPMB_BYTES,
                                by_name["emmc_user"]["bytes"], default_user="emmc_user" not in input_overrides)
+        try:
+            key_script = a6700_keys.parse_script(Path(args.keys).read_text(encoding="utf-8")) if args.keys else []
+        except (OSError, ValueError) as exc:
+            raise PowerOnError(f"--keys {args.keys}: {exc}") from None
         run = make_run_dir(args.run_dir)
     except (PowerOnError, a6700_inputs.InputError) as exc:
         print(f"a6700 power-on: refused: {exc}", file=sys.stderr)
@@ -1652,6 +1656,8 @@ def cmd_power_on(args: argparse.Namespace) -> int:
     paths = {"ap_bootrom": by_name["ap_bootrom"]["abs"], "cp_bootrom": by_name["cp_bootrom"]["abs"],
              "darwin_fw": by_name["darwin_fw"]["abs"]}
     props = rom_props({k: str(v) for k, v in paths.items()})
+    if key_script:
+        props["ap"]["ap-keys-live"] = a6700_keys.AP_CHARDEV
     webui_off = a6700_webui_hook.disabled_reason(args.no_webui)
     if webui_off is None:    # plan AT: web UI by default; the AP gets its key chardev and the scanout tap
         # THE panel picture is the CP's (cp-panel: the VPH buffer the CP latched), written to <run>/scanout, the
@@ -1741,8 +1747,9 @@ def cmd_power_on(args: argparse.Namespace) -> int:
     setup_s = lockstep_s = None
     cpu_s: dict = {}
     try:
+        if webui_off is None or key_script:
+            flags["keys"] = a6700_keys.KeyServer(run, key_script)
         if webui_off is None:
-            flags["keys"] = a6700_keys.KeyServer(run)
             webui = a6700_webui_hook.start(run, side="power-on", no_webui=False, keys_socket=flags["keys"].path)
             summary["webui"] = {"url": webui.url, "skipped": webui.skipped, "keys_socket": str(flags["keys"].path)}
         else:
@@ -1944,6 +1951,13 @@ def build_parser() -> argparse.ArgumentParser:
                          "binary without it) or qmp (the =off control: every boundary request over QMP)")
     po.add_argument("--no-webui", action="store_true",
                     help="no web UI, key socket or scanout tap (also A6700_WEBUI=0); the default starts the panel")
+    po.add_argument("--keys", metavar="FILE", default=None,
+                    help="key script: one '<AP guest ms> <key> press|release' or '<AP guest ms> <key> tap <hold_ms>' "
+                         "per line, # comments; applied at lockstep boundaries, answers in <run>/keys.script.jsonl. "
+                         "Keys: the names of the web panel (enter up down left right custom = AP wheel and C1; play menu "
+                         "shutter-half af-on = Darwin pins; fn movie c2 c3 shutter-full eye = CP pins; state controls "
+                         "mode-dial-{p,auto,a,s,m,mr1,mr2,mr3} lever-{photo,movie,sq} hinge-* take only 'press'). "
+                         "Works beside the web panel")
     po.add_argument("--set", action="append", default=[], metavar="{ap,cp,dw}:OPT=VAL",
                     help="override one option of a machine's ROM path (repeatable)")
     po.add_argument("--sd-card", metavar="IMAGE", default=None,

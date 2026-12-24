@@ -2429,6 +2429,14 @@ seconds (default 1800), `--set {ap,cp,dw}:OPT=VAL` one machine option (repeatabl
 AP and CP then start at Darwin's nominal gate boundary. The start line ends with `order=darwin->ap+cp`, and
 `summary.json` `power_on.order` repeats it.
 
+Scripted keys: `--keys FILE` with one `<AP guest ms> <key> press|release` or `<AP guest ms> <key> tap <hold_ms>` per line
+(`#` comments; key names as on the web panel, listed in `--help`). Events are applied at lockstep boundaries, the answers
+go to `<run>/keys.script.jsonl`, and the web panel (any number of `keys.sock` clients) works beside the script. Panel
+pictures are written only with the web UI on (the default). Routes: control wheel (incl. DISP = `up`) and C1 are AP
+ADC/GPIO inputs as on the camera (E6700017); MENU and PLAY are Darwin pins; `shutter-half` and `af-on` drive the shared
+Darwin pin and their own CP pin together ([I]); Fn, MOVIE, C2, C3, S2, eye, mode dial, lever and hinge are CP pins or
+ADC codes. No model for wheel/dial rotation or touch.
+
 Boundary channel and run speed (E6700043): `--boundary-channel ctl` (default) drives the lockstep over each machine's
 `timebase-ctl` channel (emulators `hw/arm/a6700-tbctl.h`): the launcher listens on `<run>/ctl.sock`, sets
 `timebase-ctl=connect:<run>/ctl.sock` on every machine over QMP while they are paused, and then sends the boundary
