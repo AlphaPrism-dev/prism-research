@@ -221,19 +221,19 @@ STATUS_SNAPSHOT = StatusSnapshot(
     schema_version=1,
     as_of="2026-12-24",
     latest=EvidenceRef(
-        evidence_id="E6700063",
-        path="docs/evidence/6700063-a6700-lens-interface-static-decode.md",
+        evidence_id="E6700066",
+        path="docs/evidence/6700066-a6700-integration-check-and-review-of-the-shot-and-return-models.md",
         date="2026-12-24",
-        title="ILCE-6700 CP: the lens interface decoded statically",
+        title="ILCE-6700 simulator: shot without error screen and return to live view, integration check",
         demonstrated=(
-            "The CP talks to the lens itself on the UART at 0xF1001000 with DMA; pins, frame format, power-up handshake and "
-            "start-up command order are read from cpapp-b.bin."
+            "On the merged build the simulator returns from playback to live view and a shot ends in live view; a run "
+            "resumed from the boot checkpoint matches the real boot frame for frame."
         ),
         boundary=(
-            "Static analysis only: no run, no lens model, no camera. Aperture, focal length and focus fields are not decoded. "
-            "The ILCE-6700 simulator is not complete: still capture does not produce a picture."
+            "Simulator only, with assumed MCU revision and shutter times. No developed picture or file is produced and the "
+            "CP stops about 10 s after a shot. There is no lens, audio or movie recording."
         ),
-        tier="STATIC ANALYSIS",
+        tier="QEMU SIMULATION",
     ),
     headline="ILCE-6700 kernel boot & partitions | ILCE-6400A SD boot & 10 mods | ILCE-6100 MLCR & Film Sims",
     cards=(

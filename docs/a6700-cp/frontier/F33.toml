@@ -3,11 +3,11 @@
 
 [frontier]
 id = "F33"
-title = "Functions beyond the shooting screen: the still picture file, the lens and return to live view after playback."
-statement = "The simulator reaches the shooting screen with live view and operator inputs, powers off by the switch and shows card pictures upright. A still ends in the camera error screen with no file, live view does not return from playback, and there is no lens."
+title = "Functions beyond the shooting screen: the still picture file and the lens."
+statement = "The simulator reaches the shooting screen with live view and operator inputs, powers off by the switch and shows card pictures upright. Live view returns from playback (E6700065) and a shot ends without the camera error screen (E6700064), but no picture is developed or written, the CP stops after a shot, and there is no lens on main."
 status = "open"
 updated = "2026-12-24"
-facts = ["E6700061", "E6700062", "E6700063"]
+facts = ["E6700061", "E6700062", "E6700063", "E6700064", "E6700065", "E6700066"]
 
 [[hypothesis]]
 id = "F33-H1"
@@ -24,11 +24,8 @@ evidence_for = ["E6700062"]
 [[hypothesis]]
 id = "F33-H6"
 statement = "With revision 2 at 0x4002F000 the blade events come from the DMA completion, and a curtain model on that path lets the Darwin sequence pass state 7."
-status = "open"
-
-[hypothesis.discriminator]
-kind = "probe-run"
-text = "Set the revision as an assumed parameter and record which pins and INT00 the shot then uses."
+status = "supported"
+evidence_for = ["E6700064"]
 
 [[hypothesis]]
 id = "F33-H2"
@@ -45,9 +42,13 @@ evidence_for = ["E6700061"]
 [[hypothesis]]
 id = "F33-H4"
 statement = "Live view does not return from playback because a resize request that the CP side accepts is never executed."
-status = "open"
+status = "refuted"
+reason = "The CP is not the receiver of the request; the AP runs the resize on its own engines."
+evidence_against = ["E6700065"]
 evidence_for = ["E6700061"]
 
-[hypothesis.discriminator]
-kind = "static"
-text = "Find the CP receiver that accepts the request on queue 0x82830752 without giving it to the SDF handler."
+[[hypothesis]]
+id = "F33-H7"
+statement = "Live view does not return from playback because the AP has no model for the engines on which av-cam runs the VGA-cache resize."
+status = "supported"
+evidence_for = ["E6700065"]

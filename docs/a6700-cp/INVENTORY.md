@@ -60,6 +60,8 @@ One row per hardware block, per side (AP, CP, Adam, aux MCU), with its **current
 | A37 | AP key input path | stand-in | not audited | [A37](models/A37-ap-key-input.md) |
 | A38 | SYSV camera V interrupt | model | not audited | [A38](models/A38-sysv-camv-irq.md) |
 | A39 | AP CPU view of DRAM | model | not audited | [A39](models/A39-ap-cpu-dram-view.md) |
+| A40 | SABIN vector units 0xF3070000 (`apsabin`) | model | partial | [A40](models/A40-ap-sabin.md) |
+| A41 | AP rc resize engines 0xF30A0000 (`aprc`) | model | partial | [A41](models/A41-ap-rc.md) |
 
 Kernel modules: 120 `.ko` captured; `pciedma` is built in; 8 named by `insmod_drv2` are absent and none of the absences stops
 the boot ([R5](research/R5-ldec-and-missing-modules.md) section 1).
@@ -156,7 +158,7 @@ during the live dumps was mode dial A, ring on Photo, power on (archive section 
 
 | Side | model | stand-in | opt-in | stub | missing | rows |
 | --- | --- | --- | --- | --- | --- | --- |
-| AP (A1-A39) | 20 | 2 | 4 | 3 | 10 | 39 |
+| AP (A1-A41) | 22 | 2 | 4 | 3 | 10 | 41 |
 | CP (C1-C38) | 30 | 0 | 4 | 3 | 1 | 38 |
 | Adam (AD1-AD5) | 5 | 0 | 0 | 0 | 0 | 5 |
 | Aux (X1-X13) | 10 | 1 | 0 | 0 | 2 | 13 |

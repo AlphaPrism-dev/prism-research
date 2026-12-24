@@ -9225,9 +9225,11 @@
 "C8592",
 "C8593",
 "C6700057",
-"C6700059"
+"C6700063"
 ],
-"inactive_claims": []
+"inactive_claims": [
+"C6700059"
+]
 },
 "qemu.a6700-vfx": {
 "area": "qemu-a6700",
@@ -9369,9 +9371,11 @@
 "C118",
 "C6700051",
 "C6700056",
-"C6700060"
+"C6700062"
 ],
-"inactive_claims": []
+"inactive_claims": [
+"C6700060"
+]
 },
 "qemu.a6700-icdt": {
 "area": "qemu-a6700",
@@ -9815,9 +9819,11 @@
 "C6700051",
 "C6700053",
 "C6700057",
-"C6700059"
+"C6700063"
 ],
-"inactive_claims": []
+"inactive_claims": [
+"C6700059"
+]
 },
 "qemu.a6700-spi0": {
 "area": "qemu-a6700",
@@ -9924,6 +9930,24 @@
 ],
 "inactive_claims": []
 },
+"qemu.a6700-ap-engines": {
+"area": "qemu-a6700",
+"name": "AP SABIN vector units and AP rc resize engines",
+"kind": "device",
+"address": null,
+"aliases": [
+"apsabin",
+"aprc",
+"0xF3070000",
+"0xF30A0000",
+"SA_FILL_0x01"
+],
+"anchor": "qemu-a6700.md#qemu-a6700-ap-engines",
+"active_claims": [
+"C6700063"
+],
+"inactive_claims": []
+},
 "qemu.a6700-darwin": {
 "area": "qemu-a6700",
 "name": "Darwin sub-MCU machine and the AP SIO ch0 link (sony-a6700-darwin, a6700-sio, darwin-link)",
@@ -9964,9 +9988,11 @@
 "C6700054",
 "C6700056",
 "C6700058",
-"C6700060"
+"C6700062"
 ],
-"inactive_claims": []
+"inactive_claims": [
+"C6700060"
+]
 },
 "qemu.a6700-ap-ddrc": {
 "area": "qemu-a6700",
@@ -44528,6 +44554,13 @@
 "kind": "claim",
 "id": "C6700059",
 "file": "6700061-a6700-playback-upright-live-view-open.md",
+"status": "retracted"
+},
+{
+"area": "qemu-a6700",
+"kind": "claim",
+"id": "C6700063",
+"file": "6700061-a6700-playback-upright-live-view-open.md",
 "status": "verified-offline"
 },
 {
@@ -44543,7 +44576,7 @@
 "kind": "claim",
 "id": "C6700060",
 "file": "6700062-a6700-still-capture-blade-sensor-curtain-events.md",
-"status": "verified-offline"
+"status": "retracted"
 },
 {
 "area": "qemu-a6700",
@@ -44565,6 +44598,24 @@
 "kind": "frontier",
 "id": "F33",
 "file": "6700063-a6700-lens-interface-static-decode.md"
+}
+],
+"E6700064": [
+{
+"area": "qemu-a6700",
+"kind": "claim",
+"id": "C6700062",
+"file": "6700064-a6700-shot-ends-without-camera-error.md",
+"status": "verified-offline"
+}
+],
+"E6700065": [
+{
+"area": "qemu-a6700",
+"kind": "claim",
+"id": "C6700063",
+"file": "6700065-a6700-playback-return-to-live-view-ap-engines.md",
+"status": "verified-offline"
 }
 ],
 "E7000": [
@@ -72351,6 +72402,15 @@
 "6700063-a6700-lens-interface-static-decode.md": [
 "qemu-a6700"
 ],
+"6700064-a6700-shot-ends-without-camera-error.md": [
+"qemu-a6700"
+],
+"6700065-a6700-playback-return-to-live-view-ap-engines.md": [
+"qemu-a6700"
+],
+"6700066-a6700-integration-check-and-review-of-the-shot-and-return-models.md": [
+"qemu-a6700"
+],
 "7000-avcam-leaf-function-contracts-batch-3.md": [
 "qemu-a6400"
 ],
@@ -75456,13 +75516,31 @@
 },
 "6700061-a6700-playback-upright-live-view-open.md": {
 "area": "qemu-a6700",
-"status": "current"
+"status": "current",
+"corrected_in_part": [
+"E6700065"
+]
 },
 "6700062-a6700-still-capture-blade-sensor-curtain-events.md": {
 "area": "qemu-a6700",
-"status": "current"
+"status": "current",
+"corrected_in_part": [
+"E6700064"
+]
 },
 "6700063-a6700-lens-interface-static-decode.md": {
+"area": "qemu-a6700",
+"status": "current"
+},
+"6700064-a6700-shot-ends-without-camera-error.md": {
+"area": "qemu-a6700",
+"status": "current"
+},
+"6700065-a6700-playback-return-to-live-view-ap-engines.md": {
+"area": "qemu-a6700",
+"status": "current"
+},
+"6700066-a6700-integration-check-and-review-of-the-shot-and-return-models.md": {
 "area": "qemu-a6700",
 "status": "current"
 },

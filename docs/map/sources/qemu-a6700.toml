@@ -746,6 +746,8 @@ records = [
   "E6700052-E6700059",
   # E6700060..E6700063 (2026-12-24): power-off by the switch (cp-off-net, MFS RDRF, start keys), upright playback (cp-camera-posture), still capture blade sensor and curtain events (not working), lens interface static decode
   "E6700060-E6700063",
+  # E6700064..E6700066 (2026-12-24 evening): a shot ends without the camera error screen (Darwin MCU revision, curtains, cam motor, SGC1 stop), live view returns after playback (apsabin, aprc), integration check and review
+  "E6700064-E6700066",
 ]
 
 [[entity]]
@@ -5302,6 +5304,13 @@ aliases = ["a6700_webui_hook", "--no-webui", "--webui-control", "A6700_WEBUI", "
 summary = "Every a6700_run, a6700_cp_run and link-harness co-sim run starts a loopback panel that tails the run files (webui.json holds the URL); --webui-control adds the opt-in machine property ap-keys-live, whose applied keys go to keys.live.jsonl and replay exactly as an ap-keys schedule (a6700_panel.py --export-keys). Tooling only, not an evidence source (E6700008, worktree ilce7m4re/webui; merged into the emulators working tree, uncommitted, 2026-12-13)."
 
 [[entity]]
+id = "qemu.a6700-ap-engines"
+kind = "device"
+name = "AP SABIN vector units and AP rc resize engines"
+aliases = ["apsabin", "aprc", "0xF3070000", "0xF30A0000", "SA_FILL_0x01"]
+summary = "AP engines that av-cam drives for the VGA-cache resize of a return from playback: SABIN vector units (black fill only) and rc resize engines (fill and scaled resize), both default on (E6700065)."
+
+[[entity]]
 id = "qemu.a6700-darwin"
 kind = "device"
 name = "Darwin sub-MCU machine and the AP SIO ch0 link (sony-a6700-darwin, a6700-sio, darwin-link)"
@@ -8107,14 +8116,16 @@ evidence = ["E6700060"]
 [[claim]]
 id = "C6700059"
 entities = ["qemu.a6700-cp-jpeg", "qemu.a6700-panel"]
-status = "verified-offline"
+status = "retracted"
+superseded_by = "C6700063"
 text = "E6700061 [O runs pd-5, pe-1]: with about one g on the first axis in the stabiliser status (cp-camera-posture=level) playback pictures are upright. Live view does not return after a half press: the CP accepts a resize request and never answers it done (U why)."
 evidence = ["E6700061"]
 
 [[claim]]
 id = "C6700060"
 entities = ["qemu.a6700-darwin", "qemu.a6700-cp-camcore"]
-status = "verified-offline"
+status = "retracted"
+superseded_by = "C6700062"
 text = "E6700062 [O runs dw-3, dx-6, dx-7]: still capture passes the SGC1 start, link training and the blade check and still ends in the camera error screen: the three curtain events are missing, and with revision byte 1 (a model default, not measured) an earlier comparator watch holds the callback slot. Not working."
 evidence = ["E6700062"]
 
@@ -8124,6 +8135,20 @@ entities = ["qemu.a6700-cp-machine"]
 status = "verified-offline"
 text = "E6700063 [O static]: the CP talks to the lens itself on UART 0xF1001000 with DMA; frame format, power-up handshake and start-up order are decoded; aperture and focus fields are not (U). No lens model exists."
 evidence = ["E6700063"]
+
+[[claim]]
+id = "C6700062"
+entities = ["qemu.a6700-darwin", "qemu.a6700-cp-camcore"]
+status = "verified-offline"
+text = "E6700064 [O runs ea-6, ea-7, ef-2]: with darwin-mcu-rev (revision 2, A), the darwin-shutter curtains and cam motor (values and times A, P65 delay 20 ms A) and the SGC1 stop, a shot ends without the camera error screen. No development or file; the CP stops about 10 s after the shot."
+evidence = ["E6700064"]
+
+[[claim]]
+id = "C6700063"
+entities = ["qemu.a6700-cp-jpeg", "qemu.a6700-panel", "qemu.a6700-ap-engines"]
+status = "verified-offline"
+text = "E6700065 [O runs pf-1, eb-5, eb-7]: playback pictures are upright (E6700061) and live view returns after playback with the AP models apsabin and aprc. The VGA-cache resize is executed by the AP (av-cam, I receiver), not by the CP."
+evidence = ["E6700061", "E6700065"]
 
 # ---------------------------------------------------------------- record status layer
 # Owner decision 2026-12-14 (consolidation phase 2): the evidence records are immutable; their
@@ -8153,6 +8178,7 @@ current = [
   "E6700030-E6700034", "E6700035", "E6700036", "E6700037", "E6700038", "E6700039", "E6700040", "E6700041", "E6700042",
   "E6700043", "E6700044", "E6700045", "E6700046", "E6700047", "E6700048",
   "E6700049", "E6700050", "E6700051", "E6700052-E6700059", "E6700060-E6700063",
+  "E6700064-E6700066",
 ]
 historical = [
   "E9200-E9201", "E9205-E9207", "E9209-E9210", "E9213-E9216", "E9218-E9221", "E9223-E9227", "E9229", "E9233",
@@ -8189,6 +8215,8 @@ unreviewed = [
 [record_status.corrected_in_part]
 "E6700043" = ["E6700051"]
 "E6700048" = ["E6700049"]
+"E6700061" = ["E6700065"]
+"E6700062" = ["E6700064"]
 "E9207" = ["E9208"]
 "E9209" = ["E9210"]
 "E9210" = ["E9211"]

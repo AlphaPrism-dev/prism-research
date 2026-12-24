@@ -25,12 +25,10 @@ are generated; edit `summary.toml`, the frontier table or the map, not the block
 
 <!-- generated:a6700-update -->
 <!-- Rendered by `python -m tools.research.a6700_summaries --write` from the records and the map; edit the sources, not this block. -->
-**Update 2026-12-24 (E6700052-E6700063; map claims C6700050-C6700061), current frontier:**
+**Update 2026-12-24 (E6700052-E6700066; map claims C6700050-C6700063; C6700059 retracted (superseded by C6700063); C6700060 retracted (superseded by C6700062)), current frontier:**
 
-- **F33 (open):** Functions beyond the shooting screen: the still picture file, the lens and return to live view after playback. Facts: E6700061, E6700062, E6700063. Hypotheses ([table](frontier/F33.toml), updated 2026-12-24):
-  - Decided rows (statements in the table): supported F33-H1, F33-H5, F33-H2, F33-H3.
-  - **F33-H6 (open):** With revision 2 at 0x4002F000 the blade events come from the DMA completion, and a curtain model on that path lets the Darwin sequence pass state 7. *Discriminator (probe-run):* Set the revision as an assumed parameter and record which pins and INT00 the shot then uses.
-  - **F33-H4 (open):** Live view does not return from playback because a resize request that the CP side accepts is never executed. *Discriminator (static):* Find the CP receiver that accepts the request on queue 0x82830752 without giving it to the SDF handler.
+- **F33 (open):** Functions beyond the shooting screen: the still picture file and the lens. Facts: E6700061, E6700062, E6700063, E6700064, E6700065, E6700066. Hypotheses ([table](frontier/F33.toml), updated 2026-12-24):
+  - Decided rows (statements in the table): refuted F33-H4; supported F33-H1, F33-H5, F33-H6, F33-H2, F33-H3, F33-H7.
 
 Records in this batch (titles from the records):
 
@@ -46,6 +44,9 @@ Records in this batch (titles from the records):
 - [E6700061](../evidence/6700061-a6700-playback-upright-live-view-open.md) ILCE-6700 simulator: playback is upright with the camera's resting posture; live view still does not return from playback
 - [E6700062](../evidence/6700062-a6700-still-capture-blade-sensor-curtain-events.md) ILCE-6700 simulator: still capture passes the SGC1 start, the link training and the blade check, and still ends in the camera error screen because the curtain events are missing (NOT WORKING)
 - [E6700063](../evidence/6700063-a6700-lens-interface-static-decode.md) ILCE-6700 CP: the lens interface (UART, pins, frame format, power-up handshake, start-up commands) decoded statically; no model
+- [E6700064](../evidence/6700064-a6700-shot-ends-without-camera-error.md) ILCE-6700 simulator: a shot ends without the camera error screen (shutter unit model and SGC1 stop); no development yet
+- [E6700065](../evidence/6700065-a6700-playback-return-to-live-view-ap-engines.md) ILCE-6700 simulator: live view returns after playback; the AP's av-cam runs the VGA-cache resize on AP engines
+- [E6700066](../evidence/6700066-a6700-integration-check-and-review-of-the-shot-and-return-models.md) ILCE-6700 simulator: integration check of the merged shutter, SGC1 and AP engine models, and open review findings
 <!-- /generated:a6700-update -->
 
 ## 2. Platform facts
@@ -117,8 +118,8 @@ The simulator boots the way the camera does (ROM, loader, kernel, application, C
 | Keys, dials, touch, eye, hinge | Work through the firmware. Selfie touch axis [U]. | [E6700055](../evidence/6700055-a6700-operator-inputs-panel.md) |
 | Power-off | The switch ends in "powered-off"; a setting is kept on the second start. | [E6700060](../evidence/6700060-a6700-power-off-by-switch.md) |
 | Wi-Fi, Bluetooth | Modelled and idle. | [E6700057](../evidence/6700057-a6700-wifi-bluetooth.md) |
-| Still capture | **Not working:** raw frame in CP RAM and the blade check pass; camera error screen for missing curtain events; no development, no file. | [E6700058](../evidence/6700058-a6700-still-capture-raw-frame.md), [E6700062](../evidence/6700062-a6700-still-capture-blade-sensor-curtain-events.md) |
-| Playback | Card JPEG shown upright; **live view does not return.** | [E6700059](../evidence/6700059-a6700-playback-card-picture.md), [E6700061](../evidence/6700061-a6700-playback-upright-live-view-open.md) |
+| Still capture | A shot ends in live view without the camera error screen (MCU revision and shutter times assumed). **No development, no file;** the CP stops about 10 s later. | [E6700058](../evidence/6700058-a6700-still-capture-raw-frame.md), [E6700064](../evidence/6700064-a6700-shot-ends-without-camera-error.md) |
+| Playback | Card JPEG shown upright; live view returns, also through MENU. | [E6700059](../evidence/6700059-a6700-playback-card-picture.md), [E6700061](../evidence/6700061-a6700-playback-upright-live-view-open.md), [E6700065](../evidence/6700065-a6700-playback-return-to-live-view-ap-engines.md) |
 | Lens | **No model**; interface decoded statically. | [E6700063](../evidence/6700063-a6700-lens-interface-static-decode.md) |
 | Speed | Boot checkpoint; running simulator about 9 host s per guest s when recorded. | [E6700051](../evidence/6700051-a6700-boot-checkpoint-cec-poll-and-run-speed.md) |
 
@@ -162,7 +163,7 @@ INVENTORY row or an open frontier row). All other records: the record index of
 [qemu-a6700.md](../map/qemu-a6700.md).
 
 <!-- generated:a6700-index -->
-180 records with status `current`:
+183 records with status `current`:
 
 E9202, E9208, E9211, E9212, E9228, E9231, E9239, E9245, E9247, E9283, E9311, E9344, E9349, E9351, E9358, E9359,
 E9362, E9364, E9365, E9393, E9395, E9396, E9397, E9398, E9399, E9406, E9409, E9410, E9411, E9412, E9413, E9417,
@@ -175,5 +176,5 @@ E9876, E9877, E9880, E9882, E9883, E6700001, E6700002, E6700003, E6700004, E6700
 E6700012, E6700013, E6700014, E6700015, E6700016, E6700017, E6700018, E6700019, E6700020, E6700021, E6700022, E6700023, E6700024, E6700025, E6700026, E6700027,
 E6700028, E6700029, E6700030, E6700031, E6700032, E6700033, E6700034, E6700035, E6700036, E6700037, E6700038, E6700039, E6700040, E6700041, E6700042, E6700043,
 E6700044, E6700045, E6700046, E6700047, E6700048, E6700049, E6700050, E6700051, E6700052, E6700053, E6700054, E6700055, E6700056, E6700057, E6700058, E6700059,
-E6700060, E6700061, E6700062, E6700063.
+E6700060, E6700061, E6700062, E6700063, E6700064, E6700065, E6700066.
 <!-- /generated:a6700-index -->

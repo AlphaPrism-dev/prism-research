@@ -82,6 +82,9 @@ The L2 +0x810 word of F3830000, F3930000, F3A30000 (plan AJ, parity) and F3C3000
 - L0 events [O code, I INTIDs]: handlers `0x2667B8` (CAM0, INTID 0x32) and `0x2667F8` (CAM1, 0x33) service the three containers of their camera like `0x266838` does CLV (status +0x68/+0x6C, write 1 to clear; bit 26 start, bit 27 end; enable +0x70). Only L0 is raised, and only for the still frame.
 - Raw ports [O]: ch30 `0xF3411380`, ch31 `0xF3511380`, programmed for the still with line 0xC40, gap 0xC40, 4168 lines, address space 1 (CP PA 0x80000000), starts 0 and 0xC40: two halves of one 6272-byte picture.
 - Still frame [A trigger]: at the next SGC frame start with a raw port started, its L0 PIG events enabled and the sensor link up. Readout = period x lines / V total (SGC1 +0x1020[13:0]) [I]. Start event, then at the end the port data, the end event, GO cleared (ch32/ch33 too, on-chip link [I]), then SGC group B.
+- SGC1 enable and stop (`cp-sgc-irq`; emulators `827c079`, E6700064): `+0x1000` bit 0 enables the generator; after the
+  firmware clears it (routine `0x2668D0`) the model stops at the next frame start and clears `+0x1010` bit 16
+  (running), which the firmware polls [O code and run ef-2; stop timing I]. The `+0x100C` run bit no longer stops it.
 - Data: the sensor scene (test pattern) as RGGB, black 512, white 16383 [O tags of the camera's own raw files], in Sony compressed raw, 8 bit per pixel (`hw/misc/a6700-arw2.h`, format [W]; tone curve points [O]); [I] that the port writes the file's strip format, [A] nearest-code rounding.
 - SGC groups A/B are anchored to the live view frame (camera V, B 3/4 period later [A]) while the sensor streams, to the still frame during its readout, else free-running at 59.94 Hz [A].
 - Run rw-1 (2026-12-24, S2): both halves written; an independent decoder shows the test picture; `0x492C74` and `0x492C20` ran. The ZPD pre-read events (`0xF5800904/908`, INTID 0xA2) of the still frame start and end with it; next stop is the ReadEndBase wait (FOPD end, PRC, Trans end; run rw-3). Emulators `572d568`, `7de8ac5`.
@@ -106,6 +109,7 @@ The L2 +0x810 word of F3830000, F3930000, F3A30000 (plan AJ, parity) and F3C3000
 ## Records
 
 - E6700040
+- E6700064 (SGC1 stop)
 - E6700045 (plan AJ: CAM2 pages, the four LUT pages and the F3A30000 pinned word)
 
 ## Still job ends (cp-camcore-events; emulators 98b73ce, 2026-12-24)
