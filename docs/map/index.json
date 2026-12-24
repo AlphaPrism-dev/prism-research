@@ -10792,7 +10792,10 @@
         "UXC13",
         "UXC17",
         "UXC18",
-        "C3500006"
+        "C3500006",
+        "C3500010",
+        "C3500011",
+        "C3500012"
       ],
       "inactive_claims": []
     },
@@ -10813,7 +10816,29 @@
         "UXC11",
         "UXC12",
         "UXC13",
-        "UXC17"
+        "UXC17",
+        "C3500009",
+        "C3500010"
+      ],
+      "inactive_claims": []
+    },
+    "uxcscn.class-names": {
+      "area": "uxcscn",
+      "name": "uxc class, property and layout name table",
+      "kind": "tool",
+      "address": null,
+      "aliases": [
+        "tools/native/uxc-class-names",
+        "WidgetClassInfo",
+        "setWidgetConverterFactoryMethod",
+        "0x169a28b3",
+        "0x62b3c38a",
+        "0x409b0b1f"
+      ],
+      "anchor": "uxcscn.md#uxcscn-class-names",
+      "active_claims": [
+        "C3500009",
+        "C3500011"
       ],
       "inactive_claims": []
     },
@@ -41745,6 +41770,36 @@
         "status": "verified-offline"
       }
     ],
+    "E3500009": [
+      {
+        "area": "uxcscn",
+        "kind": "claim",
+        "id": "C3500009",
+        "file": "3500009-uxcscn-class-names-tree-and-qemu-hud-verification.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "uxcscn",
+        "kind": "claim",
+        "id": "C3500010",
+        "file": "3500009-uxcscn-class-names-tree-and-qemu-hud-verification.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "uxcscn",
+        "kind": "claim",
+        "id": "C3500011",
+        "file": "3500009-uxcscn-class-names-tree-and-qemu-hud-verification.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "uxcscn",
+        "kind": "claim",
+        "id": "C3500012",
+        "file": "3500009-uxcscn-class-names-tree-and-qemu-hud-verification.md",
+        "status": "verified-offline"
+      }
+    ],
     "E3600001": [
       {
         "area": "vcdcodec",
@@ -70705,6 +70760,9 @@
       "uxcscn"
     ],
     "3500008-uxcscn-x1c-uxd-flags-and-pixel-formats.md": [
+      "uxcscn"
+    ],
+    "3500009-uxcscn-class-names-tree-and-qemu-hud-verification.md": [
       "uxcscn"
     ],
     "3600001-vcdcodec-f01-vcd10-f03-f04-contracts.md": [

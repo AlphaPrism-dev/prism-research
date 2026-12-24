@@ -42,6 +42,14 @@ from tools.research.uxc_scene_scan import _records
 
 PROP_POSITION = 0x0422571B
 PROP_SIZE = 0x5580021F
+# E3500009: class and property IDs named from the converter registrations
+# (Rust tool tools/native/uxc-class-names); the third node word is the parent instance.
+CLASS_LAYOUT_MASTER = 0x169A28B3
+PROP_LAYOUT_REF = 0x62B3C38A  # (layout-group ID, layout ID)
+PROP_VISIBLE = 0xA7394CC3  # TSingleValue<bool>
+PROP_DISP_LEVEL = 0x409B0B1F  # TSingleValue<WGT_DispLevel>
+PROP_APPEARANCE = 0x7F8CB67F  # TSingleValue<WGT_AppearanceMode>
+_SCALAR_PROPS = {PROP_VISIBLE: "visible", PROP_DISP_LEVEL: "disp_level", PROP_APPEARANCE: "appearance"}
 
 
 def parse_typed_value(buf: bytes, pos: int) -> tuple[dict[str, Any], int]:
@@ -129,6 +137,7 @@ def decode_scene_body(body: bytes) -> dict[str, Any]:
         x = y = w = h = None
         strings: list[str] = []
         prop_ids: list[str] = []
+        extra: dict[str, Any] = {}
         for _ in range(prop_cnt):
             pid = struct.unpack_from("<I", nb, pos)[0]
             argc = nb[pos + 4]
@@ -147,6 +156,10 @@ def decode_scene_body(body: bytes) -> dict[str, Any]:
             elif pid == PROP_SIZE and len(args) >= 2:
                 w = _num_val(args[0])
                 h = _num_val(args[1])
+            elif pid == PROP_LAYOUT_REF and len(args) == 2:
+                extra["layout_ref"] = [f"0x{int(a['val']) & 0xFFFFFFFF:08x}" for a in args]
+            elif pid in _SCALAR_PROPS and len(args) == 1:
+                extra[_SCALAR_PROPS[pid]] = args[0]["val"]
         node_info: dict[str, Any] = {
             "index": idx,
             "class_hash": f"0x{cls_h:08x}",
@@ -159,6 +172,7 @@ def decode_scene_body(body: bytes) -> dict[str, Any]:
             "w": w,
             "h": h,
         }
+        node_info.update(extra)
         if strings:
             node_info["strings"] = strings
         nodes.append(node_info)
@@ -230,6 +244,64 @@ def decode_corpus(app_dir: Path, *, include_nodes: bool = False) -> dict[str, An
     }
 
 
+def scene_index(app_dir: Path) -> dict[int, tuple[str, list[dict[str, Any]]]]:
+    """``res_id -> (file, decoded nodes)`` for every scene record in ``app_dir``."""
+    index: dict[int, tuple[str, list[dict[str, Any]]]] = {}
+    for path in sorted(app_dir.glob("*.uxc")):
+        for r in _records(path):
+            index[r["res_id"]] = (path.name, decode_scene_body(r["body"])["nodes"])
+    return index
+
+
+def expand_scene(index: dict[int, tuple[str, list[dict[str, Any]]]], res_id: int,
+                 layouts: dict[tuple[int, int], int], names: dict[int, str] | None = None,
+                 origin: tuple[float, float] = (0.0, 0.0), depth: int = 0,
+                 _stack: tuple[int, ...] = ()) -> list[dict[str, Any]]:
+    """Absolute widget rects of one scene, following ``LayoutMaster`` references.
+
+    A node whose third word matches an instance hash of the same scene is placed
+    relative to that node; any other node is placed relative to ``origin``. A
+    ``LayoutMaster`` node with a ``layout_ref`` opens the scene of that layout
+    (``layouts[(group_id, layout_id)] -> res_id``) at its own absolute position.
+    Positions are the stored defaults; widgets that place their children at run
+    time (for example ``ACT_ManageShootingInfo``) are not modelled.
+    """
+    if res_id not in index or res_id in _stack:
+        return []
+    fname, nodes = index[res_id]
+    absolute: dict[str, tuple[float, float]] = {}
+    out: list[dict[str, Any]] = []
+    for n in nodes:
+        parent = n["style_hash"] if n["style_hash"] in absolute else None
+        bx, by = absolute[parent] if parent else origin
+        ax, ay = bx + (n["x"] or 0.0), by + (n["y"] or 0.0)
+        absolute[n["instance_hash"]] = (ax, ay)
+        cls = int(n["class_hash"], 16)
+        row = {"scene": f"0x{res_id:08x}", "file": fname, "depth": depth,
+               "class": (names or {}).get(cls, n["class_hash"]), "instance_hash": n["instance_hash"],
+               "parent": parent, "x": ax, "y": ay, "w": n["w"], "h": n["h"]}
+        for key in ("visible", "disp_level", "appearance", "layout_ref"):
+            if key in n:
+                row[key] = n[key]
+        out.append(row)
+        if cls == CLASS_LAYOUT_MASTER and "layout_ref" in n:
+            group, layout = (int(v, 16) for v in n["layout_ref"])
+            target = layouts.get((group, layout))
+            row["opens"] = f"0x{target:08x}" if target else None
+            if target:
+                out += expand_scene(index, target, layouts, names, (ax, ay), depth + 1, _stack + (res_id,))
+    return out
+
+
+def load_names(path: Path) -> tuple[dict[int, str], dict[tuple[int, int], int]]:
+    """Class names and the layout table from ``tools/native/uxc-class-names`` output."""
+    table = json.loads(path.read_text(encoding="utf-8"))
+    names = {int(k, 16): v for k, v in table["classes"].items()}
+    layouts = {(int(x["group_id"], 16), int(x["layout_id"], 16)): int(x["scene"], 16)
+               for x in table["layouts"] if x["group_id"] and x["layout_id"] and x["scene"]}
+    return names, layouts
+
+
 def compare_bodies(primary: dict[str, Any], secondary: dict[str, Any]) -> dict[str, Any]:
     """Compare decoded 0x7e scene containers and widget rects between two bodies."""
     f1 = set(primary["files"].keys())
@@ -273,7 +345,24 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--compare-dir", type=Path, default=None)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--include-nodes", action="store_true")
+    ap.add_argument("--expand", type=lambda v: int(v, 16), default=None, metavar="RES_ID",
+                    help="write the absolute LayoutMaster-expanded tree of one scene (needs --names)")
+    ap.add_argument("--names", type=Path, default=None,
+                    help="name table from tools/native/uxc-class-names (cargo run --release --manifest-path tools/native/uxc-class-names/Cargo.toml -- --lib-dir ... --out ...)")
     args = ap.parse_args(argv)
+
+    if args.expand is not None:
+        if args.names is None:
+            ap.error("--expand needs --names: build it with cargo run --release --manifest-path tools/native/uxc-class-names/Cargo.toml -- --lib-dir <nflasha15_unpacked/lib> --out <names.json>")
+        names, layouts = load_names(args.names)
+        rows = expand_scene(scene_index(args.app_dir), args.expand, layouts, names)
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        args.out.write_text(json.dumps(rows, indent=1), encoding="utf-8")
+        for r in rows:
+            size = f"{r['w']:g}x{r['h']:g}" if r["w"] is not None and r["h"] is not None else "-"
+            print(f"{'  ' * r['depth']}{r['class']} @{r['x']:g},{r['y']:g} {size}"
+                  + (f" -> {r['opens']}" if "opens" in r else ""))
+        return 0
 
     primary = decode_corpus(args.app_dir, include_nodes=args.include_nodes)
     output: dict[str, Any] = {"primary": primary}

@@ -1,0 +1,12 @@
+[package]
+name = "uxc-class-names"
+version = "0.1.0"
+edition = "2021"
+description = "Name table for .uxc scene class hashes, property IDs and layout IDs, read from the converter registrations in libObj.so/viewUnified2.so (E3500009)"
+publish = false
+
+[dependencies]
+
+[profile.release]
+opt-level = 3
+debug = false
