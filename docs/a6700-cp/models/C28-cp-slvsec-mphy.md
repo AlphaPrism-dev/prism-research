@@ -1,6 +1,6 @@
 # C28 CP CetusSlvsecMphy (SLVS-EC M-PHY)
 
-Status: missing
+Status: model
 Audit: not audited
 
 Index: [INVENTORY.md](../INVENTORY.md), section 2. Row text moved here unchanged on 2026-12-15 (plan S); the index keeps one compact row.
@@ -14,8 +14,8 @@ Index: [INVENTORY.md](../INVENTORY.md), section 2. Row text moved here unchanged
 
 ## Status and options
 
-- Status (as recorded): **missing** (plain storage; the bit-25 poll times out, non-fatal)
-- Options (`=off` controls; opt-in; names checked against a6700_options.json): -
+- Status: **model**, default on: `cp-slvsec` (PHY and link page) and `cp-imager-p2s` (sensor control channel; unknown sensor
+  registers read 0 and are logged). No link data is carried.
 
 ## Sources audited
 
@@ -32,8 +32,9 @@ Index: [INVENTORY.md](../INVENTORY.md), section 2. Row text moved here unchanged
 
 ## Open
 
-- trigger of bit 25 [U]
+- Link data and lane timing [U]
 
 ## Records
 
 - E9877
+- E6700052

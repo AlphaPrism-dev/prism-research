@@ -72,6 +72,11 @@ class CtlClientTest(unittest.TestCase):
         self.assertEqual(self.client.take_events("STOP"), 1)
         self.assertEqual(self.client.last_stop, (7, "paused"))
         self.assertEqual(a6700.stop_epoch(self.client), 7)
+        self.assertIsNone(self.client.sio)              # a binary without the counts
+        self.client.send_requests([("cont", None)], expect_reply=False)
+        self.machine_says("R ok", "P 8 paused;sio=148/147")
+        self.client.pump()
+        self.assertEqual((self.client.last_stop, self.client.sio), ((8, "paused"), (148, 147)))
         self.machine_says("P 8 paused")                 # a second stop without a cont: fail-closed
         with self.assertRaises(TimebaseError):
             self.client.pump()

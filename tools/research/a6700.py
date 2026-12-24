@@ -13,11 +13,13 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import functools
 import json
 import os
 import platform
 import re
 import select
+import shutil
 import signal
 import socket
 import struct
@@ -27,7 +29,7 @@ import time
 from pathlib import Path
 
 from project_paths import PROJECT_ROOT, emulator_dir
-from tools.research import a6700_inputs, a6700_run
+from tools.research import a6700_boot_ckpt, a6700_inputs, a6700_keys, a6700_run, a6700_webui_hook
 from tools.research.a6700_timebase import CtlClient, QmpClient, QmpClosed, TimebaseError
 
 SCHEMA = "a6700-power-on/1"
@@ -39,18 +41,33 @@ CONNECT_S = 60.0
 #: Start and minimum quantum of the drift guard (see next_quantum_ns). Owner decision 2026-12-14: no fixed
 #: 1 ms lockstep; the quantum grows while the chips are quiet and returns to this value when they talk.
 QUANTUM_NS = 1_000_000
-Q_MAX_NS = 100_000_000
+#: The longest quiet epoch (run cd-board: 64 ms made a CP line late, stop "link-line-late").
+Q_MAX_NS = 20_000_000
 #: Plan P.2.3: the quantum after an SPI0 frame epoch, one 16-bit word at the 16 MHz SCK (E6700006 Init SPI).
 Q_SPI_NS = 1_000
 #: Plan U.2.2: the quantum while SIO traffic runs, fixed (no doubling). Equals the emulator's A6700_SIO_CUT_NS
 #: (hw/misc/a6700-sio.h): one epoch then holds one frame and a boundary falls between two frames.
 Q_SIO_NS = 250_000
+#: Plan AR: Darwin's stop at a CP frame lies this much after the CP's (a6700-sio.h A6700_SIO_SETTLE_NS).
+SIO_SETTLE_NS = 64
+#: A CP cut armed inside an open parallel-time round (emulators patch 0021, PT_ROUND_NS) stops the CP at the round's
+#: end, at most this much after stamp + T. Darwin then stops behind the CP, which is causal: its lines carry stamps.
+CP_CUT_LATE_NS = 10_000
+#: While the CP's link is live (a CP frame within CP_LINK_RECENT_NS) no epoch is longer than this: the CP applies Darwin's
+#: P09 line only when it resumes at a boundary, and its handshake runs at every camera V (16.7 ms). With the line up to
+#: 19 ms late (one boundary 5 ms after a frame, often already past) the CP ran into Darwin's next slave reset, read a
+#: frame of 0xFF and posted it as a Darwin error.
+Q_CP_LINK_NS = 500_000
+CP_LINK_RECENT_NS = 50_000_000
 #: Plan U.2.2: SIO traffic within this much guest time (the AP's clock) keeps the SIO quantum.
 SIO_RECENT_NS = 5_000_000
 #: Plan P.2.1: host-time limit of one boundary's apply loop (stop reason "link-drain-timeout") and the host pause
 #: between two counter reads while a frame is still on its way to the peer's socket.
 DRAIN_HOST_S = 10.0
 DRAIN_POLL_S = 0.001
+#: A frame on its way arrives within some tens of microseconds, the sleep costs a millisecond and more: read again at
+#: once for this long before sleeping.
+SPIN_S = 0.002
 #: The two SPI0 ends (AP and CP). Darwin carries no SPI0 end (plan P.1.7), so the drain reads only these two.
 SPI0_ENDS = ("ap", "cp")
 #: Start order: Darwin (SIO chardev server), CP (SPI0 chardev server), then the AP (chardev clients).
@@ -97,6 +114,20 @@ def gate_decision(sample: dict | None, vclock_ns: int) -> str | None:
     if vclock_ns >= PRE_MAX_NS:
         return "timeout"
     return None
+
+
+@functools.lru_cache(maxsize=16)
+def parsed(boundary_text: str) -> dict:
+    """The timebase-boundary sample as a dict; several checks read each sample, none changes it."""
+    return json.loads(boundary_text)
+
+
+def supply_cut(boundary_text: str) -> bool:
+    """True when Darwin has switched the camera's supply off (power_gate.supply_cut of its boundary JSON)."""
+    try:
+        return parsed(boundary_text)["power_gate"].get("supply_cut") is True
+    except (ValueError, KeyError, TypeError, AttributeError):
+        return False
 
 
 def gate_window_ns(darwin_epochs: int) -> list[int]:
@@ -233,10 +264,10 @@ def rom_props(paths: dict[str, str]) -> dict[str, dict[str, str]]:
     # bit 6 in any image checked (loader DOWNLOAD gate 0xFE062068, `snd bin BootRom`) needs 0; the live 1 was read
     # with the CP running its firmware. Not modelled: bit 6 rising when the CP leaves the monitor (no later reader).
     return {
-        "dw": {"darwin-image": paths["darwin_fw"], "darwin-link": "dw", **tb},
+        "dw": {"darwin-image": paths["darwin_fw"], "darwin-link": "dw", "darwin-link-cp": "dwcp", **tb},
         "cp": {"cp-bootrom": paths["cp_bootrom"], "cp-loader": "on", "cp-loader-exec": "on",
                "cp-scu-straps": "on", "cp-bootmode": "0x4", "cp-spi0-slave": "on",
-               "cp-spi0-link": "spi0", **tb},
+               "cp-spi0-link": "spi0", "cp-sio-link-chardev": "dwcp", **tb},
         "ap": {"ap-bootrom": paths["ap_bootrom"], "ap-rom-boot": "on", "ap-bootmode": "0x131",
                "emmc-boot-op": "on", "spacc-id": "on", "spacc-engine": "on", "crypt-emmc-xts": "on",
                "emmc-boot-size": "0x400000", "emmc-rpmb-size": "0x80000", "emmc-live-regs": "on",
@@ -245,27 +276,58 @@ def rom_props(paths: dict[str, str]) -> dict[str, dict[str, str]]:
     }
 
 
+#: Darwin input level that tells the CP "card in the SD slot" (RM2): P3E low = present [I], high = empty (the
+#: sony-a6700-darwin default). Set together with the card image, which only the AP side attaches.
+SD_CARD_DARWIN_PIN = "P3E:0"
+SD_OVERLAY_NAME = "sd.qcow2"
+
+
+def sd_card_setup(image: str | None, run: Path, props: dict[str, dict[str, str]]) -> dict | None:
+    """--sd-card IMAGE: the record of the raw image and its qcow2 overlay in the run directory (the image is never written, as
+    in a6700_run / a6700_gate_run) and the Darwin card-present pin. Returns the summary record, None without the option."""
+    if not image:
+        return None
+    path = Path(image).expanduser()
+    if not path.is_file():
+        raise PowerOnError(f"--sd-card: image not found: {image}")
+    path = path.resolve()
+    overlay = run / SD_OVERLAY_NAME
+    if "," in str(overlay):
+        raise PowerOnError(f"a comma in the run path would split the -drive option: {overlay}")
+    props["dw"]["darwin-pins"] = SD_CARD_DARWIN_PIN
+    return {"image": str(path), "overlay": str(overlay), "darwin_pin": SD_CARD_DARWIN_PIN}
+
+
 def machine_argv(binary: str, name: str, run: Path, props: dict[str, str],
-                 window_trace: str | None = None) -> list[str]:
+                 window_trace: str | None = None, sd_card: bool = False) -> list[str]:
     """The QEMU argv of one machine. Chardev servers use server=on,wait=off; the AP connects as client.
-    window_trace is the -plugin value of the log-only window_trace plugin (None: no plugin, argv unchanged)."""
+    window_trace is the -plugin value of the log-only window_trace plugin (None: no plugin, argv unchanged).
+    sd_card: the AP also attaches the run's card overlay as IF_SD index 1 (the eMMC is index 0)."""
     for key, value in props.items():
         if "," in value or "=" in value:
             raise PowerOnError(f"{name}: option {key}={value!r} cannot be passed on the -M line")
     machine = ",".join([MACHINE_TYPE[name]] + [f"{k}={v}" for k, v in props.items()])
     if name == "dw":
         chardev = ["-chardev", f"socket,id=dw,path={run}/dw.sock,server=on,wait=off"]
+        if "darwin-link-cp" in props:      # plan AR: the CP's second link, Darwin is the server again
+            chardev += ["-chardev", f"socket,id=dwcp,path={run}/dwcp.sock,server=on,wait=off"]
         extra = ["-nodefaults"]
     elif name == "cp":
         chardev = ["-chardev", f"socket,id=spi0,path={run}/spi0.sock,server=on,wait=off"]
-        extra = ["-serial", f"file:{run}/cp-uart0.log"]
+        if "cp-sio-link-chardev" in props:
+            chardev += ["-chardev", f"socket,id=dwcp,path={run}/dwcp.sock"]
+        extra = ["-chardev", f"file,id=ser0,path={run}/cp-uart0.log,append=on", "-serial", "chardev:ser0"]
     else:
         chardev = ["-chardev", f"socket,id=dw,path={run}/dw.sock",
                    "-chardev", f"socket,id=spi0,path={run}/spi0.sock"]
+        if "ap-keys-live" in props:       # plan AT: the launcher is the client of the AP's key chardev
+            chardev += ["-chardev", f"socket,id={props['ap-keys-live']},path={run}/{a6700_keys.AP_SOCK},server=on,wait=off"]
         extra = ["-drive", f"if=sd,format=qcow2,file={run}/emmc.qcow2",
-                 "-serial", f"file:{run}/ap-uart0.log",
+                 "-chardev", f"file,id=ser0,path={run}/ap-uart0.log,append=on", "-serial", "chardev:ser0",
                  "-d", "unimp,guest_errors", "-D", f"{run}/ap-unimp.log",
                  "-trace", "sdcard_rpmb_*"]  # plan C: any guest RPMB access is an open finding (ap.log)
+        if sd_card:
+            extra += ["-drive", f"if=sd,index=1,format=qcow2,file={run}/{SD_OVERLAY_NAME}"]
     argv = [binary, "-M", machine, "-S", "-display", "none", "-no-reboot",
             "-qmp", f"unix:{run}/qmp-{name}.sock,server=on,wait=off"]
     argv += chardev + extra + ["-icount", ICOUNT[name]]
@@ -289,6 +351,15 @@ def window_trace_specs(args: argparse.Namespace) -> dict[str, str]:
         if chosen is not None:
             specs[name] = chosen
     return specs
+
+
+def window_starts_early(specs: dict[str, str]) -> bool:
+    """A plugin time window (insn_from_ns=, insn_to_ns=) that begins before the boot checkpoint: only a real boot has it."""
+    for text in specs.values():
+        window = dict(re.findall(r"\binsn_(from|to)_ns=(\d+)", text))
+        if window and int(window.get("from", 0)) < a6700_boot_ckpt.SAVE_NS:
+            return True
+    return False
 
 
 def window_trace_lib(explicit: str | None) -> Path:
@@ -445,6 +516,83 @@ def first_failure(lines: list[str], steps: list[dict]) -> dict | None:
 BOUNDARY_GET = {"path": "/machine", "property": "timebase-boundary"}
 
 
+#: Epoch-size classes of the host-time record: upper bound of the epoch's quantum in ns, label.
+EPOCH_CLASSES = ((1_000, "<=1us"), (250_000, "<=250us"), (1_000_000, "<=1ms"), (float("inf"), ">1ms"))
+
+
+class HostTime:
+    """Where the host seconds of a run go (summary.json "host_time"); always on, a few clock reads per epoch.
+    seconds: time blocked on each machine's stop ("wait_<name>") and in each link drain ("drain_<link>"); "sio_cut"
+    is the whole time of the SIO cut stops and overlaps both. The waits of a parallel epoch count the CP only for
+    what it needs after the AP."""
+
+    def __init__(self) -> None:
+        self.seconds: dict[str, float] = {}
+        self.classes: dict[str, list] = {}       # label -> [epochs, host_s, guest_ns]
+        self.per_100ms: dict[int, float] = {}    # AP guest time // 100 ms -> host_s
+        self.last: tuple[float, int] | None = None
+
+    def add(self, key: str, seconds: float) -> None:
+        self.seconds[key] = self.seconds.get(key, 0.0) + seconds
+
+    def boundary(self, quantum_ns: int | None, ap_ns: int, now: float | None = None) -> None:
+        """A boundary at AP time ap_ns, after an epoch of quantum_ns (None: the start, nothing is counted)."""
+        now = time.monotonic() if now is None else now
+        if quantum_ns is not None and self.last is not None:
+            host, guest = now - self.last[0], ap_ns - self.last[1]
+            entry = self.classes.setdefault(next(label for top, label in EPOCH_CLASSES if quantum_ns <= top),
+                                            [0, 0.0, 0])
+            entry[0] += 1
+            entry[1] += host
+            entry[2] += guest
+            slot = max(self.last[1], 0) // 100_000_000
+            self.per_100ms[slot] = self.per_100ms.get(slot, 0.0) + host
+        self.last = (now, ap_ns)
+
+    def report(self) -> dict:
+        return {"seconds": {k: round(v, 3) for k, v in sorted(self.seconds.items())},
+                "epoch_classes": {k: {"epochs": v[0], "host_s": round(v[1], 3), "guest_s": v[2] / 1e9}
+                                  for k, v in self.classes.items()},
+                "host_s_per_guest_100ms": [round(self.per_100ms.get(i, 0.0), 3)
+                                           for i in range(max(self.per_100ms, default=-1) + 1)]}
+
+
+#: The record of the current run (lockstep() starts a new one); wait_stop and the drains add to it.
+HOST = HostTime()
+
+
+def timed(key: str):
+    """Add the whole time of each call to HOST under key."""
+    def wrap(function):
+        @functools.wraps(function)
+        def timed_call(*args, **kwargs):
+            start = time.monotonic()
+            try:
+                return function(*args, **kwargs)
+            finally:
+                HOST.add(key, time.monotonic() - start)
+        return timed_call
+    return wrap
+
+
+def process_cpu_s(procs: dict) -> dict[str, float]:
+    """CPU seconds each machine process has used so far (one ps call); {} when ps fails."""
+    pids = {str(p.pid): name for name, p in procs.items()}
+    try:
+        out = subprocess.run(["ps", "-o", "pid=,time=", "-p", ",".join(pids)], capture_output=True, text=True,
+                             timeout=10, check=False).stdout
+        cpu = {}
+        for line in out.splitlines():
+            pid, spent = line.split()
+            seconds = 0.0
+            for part in spent.replace("-", ":").split(":"):
+                seconds = 60 * seconds + float(part)
+            cpu[pids[pid]] = round(seconds, 2)
+        return cpu
+    except (OSError, ValueError, KeyError, subprocess.SubprocessError):
+        return {}
+
+
 def read_boundaries(clients: dict, names) -> dict[str, str]:
     """The timebase-boundary sample of each named (paused) machine. Over the boundary control channel every request
     goes out before the first reply is read, so the machines answer in parallel; over QMP the reads run in turn,
@@ -466,6 +614,19 @@ def read_states(clients: dict, names) -> dict[str, tuple[int, int, str]]:
             clients[n].request("T")
         return {n: clients[n].tb_state_reply() for n in names}
     return {n: (clients[n].epoch(), clients[n].vclock_ns(), clients[n].status()) for n in names}
+
+
+def read_stops(clients: dict, names) -> tuple[dict[str, tuple[int, int, str]], dict[str, str]]:
+    """({machine: (timebase-epoch, vclock-ns, run state)}, {machine: timebase-boundary sample}) of the named machines; over
+    the control channel in one round trip."""
+    names = list(names)
+    if all(isinstance(clients[n], CtlClient) for n in names):
+        for n in names:
+            clients[n].request("T")
+            clients[n].request("S")
+        seen = {n: (clients[n].tb_state_reply(), clients[n].reply("qom-get")) for n in names}
+        return {n: v[0] for n, v in seen.items()}, {n: v[1] for n, v in seen.items()}
+    return read_states(clients, names), read_boundaries(clients, names)
 
 
 def stop_epoch(client) -> int:
@@ -498,11 +659,18 @@ def next_quantum_ns(current_ns: int, traffic: bool, q_min_ns: int, q_max_ns: int
     return min(2 * current_ns, q_max_ns)
 
 
+def line_quantum_ns(quantum_ns: int, cp_frame_ns: int | None, boundary_ns: int) -> int:
+    """The next quantum, capped at Q_CP_LINK_NS while the last CP frame is recent (see Q_CP_LINK_NS)."""
+    if cp_frame_ns is None or boundary_ns - cp_frame_ns > CP_LINK_RECENT_NS:
+        return quantum_ns
+    return min(quantum_ns, Q_CP_LINK_NS)
+
+
 def frame_counts_from_boundary(text: str) -> dict | None:
     """The frame counters {"spi0": {"tx", "rx"}, "sio": {"tx", "rx"}} of one timebase-boundary sample, or None
     when the machine lacks either pair (a binary built before the counters): the lockstep then keeps the fixed
     quantum and says so."""
-    sample = json.loads(text)
+    sample = parsed(text)
     counts = {}
     for kind in FRAME_KINDS:
         pair = sample.get(kind)
@@ -522,7 +690,7 @@ def link_kinds_crossed(previous: dict, current: dict) -> tuple[bool, bool]:
     """(spi0, sio): whether the SPI0 counters and whether the SIO counters of any member changed since the previous
     boundary (the same comparison as link_crossed, split by link for the P.2.3 quantum policy)."""
     spi0 = any(previous[n]["spi0"] != current[n]["spi0"] for n in current)
-    sio = any(previous[n]["sio"] != current[n]["sio"] for n in current)
+    sio = previous["ap"]["sio"] != current["ap"]["sio"]     # plan AR: the CP's SIO frames (every 33 ms) keep no quantum
     return spi0, sio
 
 
@@ -549,7 +717,7 @@ def mem_crossed(previous: dict, current: dict | None) -> bool:
 def spi0_drain_counts(text: str) -> dict | None:
     """The spi0 pair {"tx", "rx", "queued"} of one timebase-boundary sample, or None when the pair has no "queued"
     counter (a binary before the boundary apply, or spi0-boundary-apply=off)."""
-    pair = json.loads(text).get("spi0")
+    pair = parsed(text).get("spi0")
     if not (isinstance(pair, dict) and all(key in pair for key in ("tx", "rx", "queued"))):
         return None
     return {key: int(pair[key]) for key in ("tx", "rx", "queued")}
@@ -570,6 +738,18 @@ def spi0_policy(samples: dict[str, str]) -> str:
 def spi0_drain_due(running: tuple[str, ...]) -> bool:
     """P.2.2: the SPI0 drain runs only while both SPI0 ends run. Phase 1 (Darwin alone) has no frames to drain."""
     return all(name in running for name in SPI0_ENDS)
+
+
+def links_quiet(samples: dict[str, str]) -> bool:
+    """Every frame a paused machine sent on the SPI0, SIO and PCIe MEM links was received: a boot checkpoint holds the
+    three processes and nothing that is between them. PCIe MEM reads need no count: the requester's CPU thread waits
+    inside the load for its answer (spi0_mem_wait), so a machine never pauses with its own read under way."""
+    now = {n: parsed(text) for n, text in samples.items()}
+    ap, cp, dw = now["ap"], now["cp"], now["dw"]
+    mem_ap, mem_cp = ap.get("pcie_mem") or {}, cp.get("pcie_mem") or {}
+    return (ap["spi0"]["tx"] == cp["spi0"]["rx"] and cp["spi0"]["tx"] == ap["spi0"]["rx"]
+            and ap["sio"]["tx"] + cp["sio"]["tx"] == dw["sio"]["rx"] and ap["sio"]["rx"] + cp["sio"]["rx"] == dw["sio"]["tx"]
+            and mem_ap.get("wr_tx") == mem_cp.get("wr_rx") and mem_cp.get("rev_wr_tx") == mem_ap.get("rev_wr_rx"))
 
 
 def link_drained(counts: dict) -> bool:
@@ -594,7 +774,7 @@ def sio_counts(text: str) -> dict | None:
     """Plan U.1 counters of one timebase-boundary sample: the sio pair {"tx", "rx", "queued", "applied", "due"}, or None
     when the pair has no queue keys (a binary before the stamped link, or sio-boundary-apply=off). "due" (plan Y
     follow-up) is the frames with an event before the sample's clock that has not fired."""
-    pair = json.loads(text).get("sio")
+    pair = parsed(text).get("sio")
     keys = ("tx", "rx", "queued", "applied", "due")
     if not (isinstance(pair, dict) and all(key in pair for key in keys)):
         return None
@@ -605,7 +785,7 @@ def sio_policy(samples: dict[str, str]) -> str:
     """Plan U.2: "boundary-apply" when the AP and Darwin both report the queue keys; "on-arrival" when neither does. One
     end only is a machine fault: the two ends must run the same option."""
     for name, text in samples.items():
-        pair = json.loads(text).get("sio")
+        pair = parsed(text).get("sio")
         if isinstance(pair, dict) and "queued" in pair and sio_counts(text) is None:
             raise TimebaseError(f"sio queue counters on {name} have no \"due\" key: the binary predates the plan Y "
                                 "follow-up (emulators ad81327); the drains would be skipped")
@@ -618,10 +798,21 @@ def sio_policy(samples: dict[str, str]) -> str:
                         "sio-boundary-apply differs between ap and dw")
 
 
+SIO_ZERO = {"tx": 0, "rx": 0, "queued": 0, "applied": 0, "due": 0}
+
+
 def sio_received(counts: dict) -> bool:
-    """Plan U.2 pre-check (AP and Darwin paused, before Darwin's part of a cut stop): every XFER the AP sent has reached
-    Darwin's chardev (ap.tx == dw.rx). Darwin's frames are not applied yet; that is its part."""
-    return counts["ap"]["tx"] == counts["dw"]["rx"]
+    """Plan U.2 pre-check (the masters and Darwin paused, before Darwin's part of a cut stop): every XFER the AP and the
+    CP sent has reached Darwin's chardev (ap.tx + cp.tx == dw.rx; plan AR: cp is absent or zero without cp-sio-link).
+    Darwin's frames are not applied yet; that is its part."""
+    return counts["ap"]["tx"] + counts.get("cp", SIO_ZERO)["tx"] == counts["dw"]["rx"]
+
+
+def sio_answered(counts: dict) -> bool:
+    """Plan AR: Darwin has sent an XFER_RESP for every XFER it received (dw.tx == dw.rx). The CP's answer leaves when
+    Darwin has run through the frame, so after Darwin's part of a CP cut stop this holds; at a boundary a frame in flight
+    across it is not answered yet."""
+    return counts["dw"]["tx"] == counts["dw"]["rx"]
 
 
 def sio_drained(counts: dict) -> bool:
@@ -667,51 +858,74 @@ def sio_boundary_stop(run: Path) -> tuple[str, str] | None:
     return (match.group(1), match.group(0)) if match else None
 
 
-def drain_sio(clients: dict, budget_s: float = DRAIN_HOST_S, *, pre: bool, first: dict | None = None) -> dict:
+@timed("drain_sio")
+def drain_sio(clients: dict, budget_s: float = DRAIN_HOST_S, *, pre: bool, first: dict | None = None,
+              answered: bool = False) -> dict:
     """Plan U.2 drain of the stamped SIO link with the AP and Darwin paused: pre (before Darwin's part of a cut stop)
     waits for sio_received, the post check (after Darwin's part) for sio_drained. Returns {"polls", "host_s", "timed_out",
     "counts"}; timed_out once budget_s of host time has passed (the run stops as link-drain-timeout). first: boundary
-    samples taken just before (they serve as the first poll)."""
+    samples taken just before (they serve as the first poll). Plan AR: the CP is read too (its counters are zero without
+    cp-sio-link); answered (after Darwin's part of a CP cut stop) also needs sio_answered."""
     start = time.monotonic()
     polls = 0
+    names = tuple(n for n in ("ap", "cp", "dw") if n in clients)
     while True:
-        samples = ({n: first[n] for n in ("ap", "dw")} if (first is not None and polls == 0)
-                   else read_boundaries(clients, ("ap", "dw")))
+        samples = ({n: first[n] for n in names} if (first is not None and polls == 0)
+                   else read_boundaries(clients, names))
         counts = {n: sio_counts(text) for n, text in samples.items()}
-        if None in counts.values():
+        if counts.get("cp") is None:
+            counts["cp"] = dict(SIO_ZERO)
+        if counts["ap"] is None or counts["dw"] is None:
             raise TimebaseError("sio boundary sample has no queue counters during the drain")
         polls += 1
         elapsed = time.monotonic() - start
-        if (sio_received(counts) if pre else sio_drained(counts)):
+        if (sio_received(counts) if pre else sio_drained(counts) and (not answered or sio_answered(counts))):
             return {"polls": polls, "host_s": elapsed, "timed_out": False, "counts": counts}
         if elapsed >= budget_s:
             return {"polls": polls, "host_s": elapsed, "timed_out": True, "counts": counts}
-        time.sleep(DRAIN_POLL_S)
+        if elapsed > SPIN_S:
+            time.sleep(DRAIN_POLL_S)
 
 
-def drain_spi0(clients: dict, budget_s: float = DRAIN_HOST_S) -> dict:
+@timed("drain_spi0")
+def drain_spi0(clients: dict, budget_s: float = DRAIN_HOST_S, first: dict | None = None) -> dict:
     """P.2.1 apply loop at one boundary, after both SPI0 ends are paused: read their counters; while the link is not
     drained, write spi0-apply on every end with queued frames. Each write flushes that end's TX FIFO before it
-    returns, so its words are counted in the next pass. Returns {"iterations": passes that wrote an apply, "host_s",
-    "timed_out", "counts"}; timed_out once budget_s of host time has passed (the run stops as link-drain-timeout)."""
+    returns, so its words are counted in the sample after it (over the control channel both go out in one round trip).
+    first: samples taken just before, they serve as the first pass. Returns {"iterations": passes that wrote an apply,
+    "host_s", "timed_out", "counts", "samples": the last ones}; timed_out once budget_s of host time has passed (the run
+    stops as link-drain-timeout)."""
     start = time.monotonic()
     iterations = 0
+    ctl = all(isinstance(clients[n], CtlClient) for n in SPI0_ENDS)
+    samples = {n: first[n] for n in SPI0_ENDS} if first is not None else read_boundaries(clients, SPI0_ENDS)
     while True:
-        counts = {n: spi0_drain_counts(text) for n, text in read_boundaries(clients, SPI0_ENDS).items()}
+        counts = {n: spi0_drain_counts(text) for n, text in samples.items()}
         if None in counts.values():
             raise TimebaseError("spi0 boundary sample has no queued counter during the apply loop")
         elapsed = time.monotonic() - start
         if link_drained(counts):
-            return {"iterations": iterations, "host_s": elapsed, "timed_out": False, "counts": counts}
+            return {"iterations": iterations, "host_s": elapsed, "timed_out": False, "counts": counts, "samples": samples}
         if elapsed >= budget_s:
-            return {"iterations": iterations, "host_s": elapsed, "timed_out": True, "counts": counts}
+            return {"iterations": iterations, "host_s": elapsed, "timed_out": True, "counts": counts, "samples": samples}
         busy = [n for n in SPI0_ENDS if counts[n]["queued"] > 0]
         for name in busy:
-            clients[name].command("qom-set", {"path": "/machine", "property": "spi0-apply", "value": True})
+            if ctl:
+                clients[name].request("A")
+            else:
+                clients[name].command("qom-set", {"path": "/machine", "property": "spi0-apply", "value": True})
         if busy:
             iterations += 1
-        else:
+        elif elapsed > SPIN_S:
             time.sleep(DRAIN_POLL_S)
+        if ctl:
+            for name in SPI0_ENDS:
+                clients[name].request("S")
+            for name in busy:
+                clients[name].reply("qom-set")
+            samples = {n: clients[n].reply("qom-get") for n in SPI0_ENDS}
+        else:
+            samples = read_boundaries(clients, SPI0_ENDS)
 
 
 #: J.2: a stop of the AP's SIO link (hw/misc/a6700-sio.c). Each is fail-closed: the VM is stopped and the run
@@ -750,7 +964,7 @@ def pcie_boundary(ap_text: str, cp_text: str) -> dict:
     """Plan Q.4 at one boundary, from the AP and CP samples: the CP's PRSNT net level ("prsnt": 1 driven high by the
     CP after its endpoint init, 0 pulled down, plan R.1; None when the CP has no prsnt), each end's pcie_mem counters
     (None when the binary lacks them) and the AP's mem_window."""
-    ap, cp = json.loads(ap_text), json.loads(cp_text)
+    ap, cp = parsed(ap_text), parsed(cp_text)
     prsnt, window = cp.get("prsnt"), ap.get("mem_window")
     return {"prsnt": prsnt if type(prsnt) is int else None,
             "ap": pcie_counters(ap.get("pcie_mem")), "cp": pcie_counters(cp.get("pcie_mem")),
@@ -783,6 +997,7 @@ def reverse_applied(boundary: dict) -> bool:
     return boundary["ap"]["rev_pending"] == 0 and boundary["cp"]["rev_wr_tx"] == boundary["ap"]["rev_wr_rx"]
 
 
+@timed("drain_pcie")
 def drain_pcie(clients: dict, budget_s: float = DRAIN_HOST_S) -> dict:
     """Plan Q.4.1 (b) at one staggered boundary, with the AP and the CP paused: poll both PCIe MEM views until the AP's
     posted writes have all arrived at the CP (its chardev handler receives them while it is paused). Returns {"polls",
@@ -801,9 +1016,11 @@ def drain_pcie(clients: dict, budget_s: float = DRAIN_HOST_S) -> dict:
             return {"polls": polls, "host_s": elapsed, "timed_out": False, "counts": counts}
         if elapsed >= budget_s:
             return {"polls": polls, "host_s": elapsed, "timed_out": True, "counts": counts}
-        time.sleep(DRAIN_POLL_S)
+        if elapsed > SPIN_S:
+            time.sleep(DRAIN_POLL_S)
 
 
+@timed("drain_pcie")
 def drain_rev(clients: dict, budget_s: float = DRAIN_HOST_S) -> dict:
     """Plan AM at one staggered boundary, after the CP's epoch with the AP paused: the CP's reverse posted writes and
     doorbell pulses are received by the AP's chardev handler; once they all have arrived, spi0-apply on the AP applies
@@ -899,6 +1116,19 @@ def resolve_binary(emu: Path) -> dict:
 
 # ---- run directory and drive -----------------------------------------------------------------------
 
+def earlier_storage(arg: str, input_overrides: dict[str, str]) -> Path:
+    """--storage-from RUN: that run's writable eMMC image. It becomes the read-only backing of the new overlay, so
+    RUN stays unchanged (and RUN has to be kept as long as the new run is). An override of an eMMC part would be
+    recorded and then hidden by that image, so the two together are refused."""
+    hidden = sorted(role for role in input_overrides if role.startswith("emmc_"))
+    if hidden:
+        raise PowerOnError(f"--storage-from {arg}: the input override of {', '.join(hidden)} would have no effect")
+    image = Path(arg).resolve() / "emmc.qcow2"
+    if not image.is_file():
+        raise PowerOnError(f"--storage-from {arg}: {image} is missing (not a power-on run directory)")
+    return image
+
+
 def make_run_dir(arg: str | None) -> Path:
     run = Path(arg).resolve() if arg else PROJECT_ROOT / RUNS_REL / ("p-" + dt.datetime.now().strftime("%y%m%d%H%M%S"))
     if run.exists():
@@ -906,7 +1136,8 @@ def make_run_dir(arg: str | None) -> Path:
     if len(os.fsencode(str(run))) >= RUN_PATH_MAX:
         raise PowerOnError(f"run directory path is {len(os.fsencode(str(run)))} bytes (limit {RUN_PATH_MAX}); "
                            "pass a shorter --run-dir")
-    for sock in ("qmp-dw.sock", "qmp-cp.sock", "qmp-ap.sock", "dw.sock", "spi0.sock", CTL_SOCK):
+    for sock in ("qmp-dw.sock", "qmp-cp.sock", "qmp-ap.sock", "dw.sock", "dwcp.sock", "spi0.sock", CTL_SOCK,
+                 a6700_keys.PANEL_SOCK, a6700_keys.AP_SOCK):
         if len(os.fsencode(f"{run}/{sock}")) >= SOCK_PATH_MAX:
             raise PowerOnError(f"socket path {run}/{sock} exceeds {SOCK_PATH_MAX} bytes; pass a shorter --run-dir")
     run.mkdir(parents=True)
@@ -914,9 +1145,11 @@ def make_run_dir(arg: str | None) -> Path:
 
 
 def wait_stop(client: QmpClient, proc: subprocess.Popen, name: str, end: float) -> None:
+    start = time.monotonic()
     while True:
         client.pump()
         if client.take_events("STOP"):
+            HOST.add(f"wait_{name}", time.monotonic() - start)
             return
         if proc.poll() is not None:
             raise MachineExit(f"{name} exited with status {proc.returncode} before its next boundary")
@@ -986,11 +1219,14 @@ def darwin_power_gate(clients: dict, procs: dict, end_wall: float, flags: dict, 
         client.send_requests([("cont", None)], expect_reply=False)
 
 
-def sio_follow(clients: dict, procs: dict, gate: dict, result: dict) -> bool:
-    """Plan U.2 at one SIO cut stop of the AP (its epoch goes on, no boundary): the AP's XFERs must have reached Darwin
+@timed("sio_cut")
+def sio_follow(clients: dict, procs: dict, gate: dict, result: dict, master: str = "ap") -> bool:
+    """Plan U.2 at one SIO cut stop of a master (its epoch goes on, no boundary): the XFERs must have reached Darwin
     (pre drain); Darwin then runs to the same stop (it cuts its own stop at the frame's stamp plus the offset); its
-    due frames must all be applied (post drain: dw.due == 0); and its epoch and clock must match the AP's (the phase-1
-    offset frame).
+    due frames must all be applied (post drain: dw.due == 0); and its epoch and clock must match the master's (the
+    phase-1 offset frame).
+    Plan AR, master "cp": the CP stops at stamp + T, Darwin A6700_SIO_SETTLE_NS later (SIO_SETTLE_NS), after its last
+    character event; its answer must have been sent (sio_answered).
     Returns False when result holds the stop."""
     pre = drain_sio(clients, pre=True)
     result["sio_drain_host_s_max"] = max(result["sio_drain_host_s_max"], pre["host_s"])
@@ -1001,7 +1237,18 @@ def sio_follow(clients: dict, procs: dict, gate: dict, result: dict) -> bool:
         return False
     clients["dw"].send_requests([("cont", None)], expect_reply=False)
     wait_stop(clients["dw"], procs["dw"], "dw", time.monotonic() + STALL_S)
-    post = drain_sio(clients, pre=False)
+    # A cut Darwin dropped just before the last boundary is asked for again (up to SIO_SETTLE_NS into this epoch); if
+    # Darwin stopped there, short of the master, this stop is not the frame's: continue it once more.
+    boundary_ns = result.get("vclock_ns", {}).get("dw")
+    if boundary_ns is not None:
+        now = {n: state[:2] for n, state in read_states(clients, (master, "dw")).items()}
+        epochs, vclocks = power_on_offsets({n: v[0] for n, v in now.items()}, {n: v[1] for n, v in now.items()}, gate)
+        if (epochs["dw"] == epochs[master] and now["dw"][1] - boundary_ns < SIO_SETTLE_NS + 32
+                and vclocks[master] - vclocks["dw"] > 32
+                and (master != "cp" or not sio_answered({"dw": sio_counts(read_boundaries(clients, ("dw",))["dw"])}))):
+            clients["dw"].send_requests([("cont", None)], expect_reply=False)
+            wait_stop(clients["dw"], procs["dw"], "dw", time.monotonic() + STALL_S)
+    post = drain_sio(clients, pre=False, answered=master == "cp")
     result["sio_drain_host_s_max"] = max(result["sio_drain_host_s_max"], post["host_s"])
     result["sio_counters"] = post["counts"]
     if post["timed_out"]:
@@ -1009,8 +1256,21 @@ def sio_follow(clients: dict, procs: dict, gate: dict, result: dict) -> bool:
         result["detail"] = (f"Darwin holds SIO frame events due before its clock {DRAIN_HOST_S:.0f} s after an SIO cut: "
                             f"counts {post['counts']}")
         return False
-    seen = {n: state[:2] for n, state in read_states(clients, ("ap", "dw")).items()}
+    seen = {n: state[:2] for n, state in read_states(clients, (master, "dw")).items()}
     epochs, vclocks = power_on_offsets({n: v[0] for n, v in seen.items()}, {n: v[1] for n, v in seen.items()}, gate)
+    if master == "cp":
+        result["cp_frame_ns"] = vclocks["cp"]      # keeps the epochs short (line_quantum_ns)
+        # A frame ending in [B - SIO_SETTLE_NS, B) before the boundary B: the CP cuts inside its epoch, Darwin's cut
+        # (SIO_SETTLE_NS later) is at or after B, so a6700_timebase_cut drops it and Darwin runs to B. No drift: Darwin
+        # is exactly at the boundary the CP reaches next (darwin_boundary does not run it again), its frame events are
+        # all fired (post drain), and the CP takes the answer and Darwin's lines by stamp at its own resumes.
+        ahead = vclocks["dw"] - vclocks["cp"]      # < SIO_SETTLE_NS + the two icount grains (shift=5, shift=1)
+        if epochs["dw"] == epochs["cp"] + 1 and -2 < ahead < SIO_SETTLE_NS + 32:
+            result["sio_cuts"] += 1
+            return True
+        vclocks["dw"] -= SIO_SETTLE_NS
+        if -2 < vclocks["cp"] - vclocks["dw"] <= CP_CUT_LATE_NS:    # the CP's stop came at the end of its round
+            vclocks["cp"] = vclocks["dw"]
     if len(set(epochs.values())) != 1:
         result["reason"], result["detail"] = "skew", f"epochs differ at an SIO cut: {epochs}"
         return False
@@ -1024,12 +1284,13 @@ def sio_follow(clients: dict, procs: dict, gate: dict, result: dict) -> bool:
 def ap_epoch(clients: dict, procs: dict, gate: dict, result: dict, *, cp_parallel: bool) -> bool:
     """Plan U.2 (reviewer rounds 1 and 2): one epoch from the AP's stop to the next full boundary. The AP runs alone; each
     of its SIO cut stops is followed by sio_follow (Darwin runs to that same stop) before the AP continues, so Darwin
-    never runs while the AP runs. At the full boundary Darwin runs to its boundary too. cp_parallel (before the PRSNT
-    switch) runs the CP alongside the AP from the epoch's start; the CP is waited at the boundary. Returns False when
-    result holds the stop."""
+    never runs while the AP runs. Darwin's run to the boundary is darwin_boundary, after the CP (plan AR). cp_parallel
+    (before the PRSNT switch) runs the CP alongside the AP from the epoch's start; the CP is waited at the boundary, and
+    its SIO cut stops are followed by Darwin (cp_sio_cuts). Returns False when result holds the stop."""
     cont = [("cont", None)]
     ap = clients["ap"]
     start = stop_epoch(ap)
+    cp_start = stop_epoch(clients["cp"])
     ap.send_requests(cont, expect_reply=False)
     if cp_parallel:
         clients["cp"].send_requests(cont, expect_reply=False)
@@ -1042,12 +1303,45 @@ def ap_epoch(clients: dict, procs: dict, gate: dict, result: dict, *, cp_paralle
         ap.send_requests(cont, expect_reply=False)
     if cp_parallel:
         wait_stop(clients["cp"], procs["cp"], "cp", time.monotonic() + STALL_S)
-    clients["dw"].send_requests(cont, expect_reply=False)
-    wait_stop(clients["dw"], procs["dw"], "dw", time.monotonic() + STALL_S)
+        return cp_sio_cuts(clients, procs, gate, result, cp_start)
     return True
 
 
-def staggered_tail(clients: dict, procs: dict, last_epoch: int, result: dict) -> bool:
+def cp_sio_cuts(clients: dict, procs: dict, gate: dict, result: dict, start: int) -> bool:
+    """Plan AR: the CP is paused after a run. A stop that did not end its epoch (start) is the cut at the end of its SIO frame
+    (stamp + T): Darwin runs to it (sio_follow, master cp) and the CP goes on, until it reaches the boundary. Returns False when
+    result holds the stop."""
+    cp = clients["cp"]
+    while stop_epoch(cp) == start:
+        if not sio_follow(clients, procs, gate, result, master="cp"):
+            return False
+        cp.send_requests([("cont", None)], expect_reply=False)
+        wait_stop(cp, procs["cp"], "cp", time.monotonic() + STALL_S)
+    return True
+
+
+def darwin_boundary(clients: dict, procs: dict, gate: dict) -> None:
+    """Plan AR: Darwin runs to the boundary after the AP and the CP (their SIO frames come first, at their own cuts).
+    Darwin may be there already (a CP cut just before the boundary, sio_follow), and may stop once inside the epoch
+    first: a dropped cut is asked for again at its next resume (dw_sio_vm_change), up to SIO_SETTLE_NS after it.
+    At most two continues; a Darwin still short of the epoch is left to the drift guard, which reports the state.
+    A frame whose cut lies in the next epoch was sent without a sio_follow: it must have reached Darwin before Darwin runs
+    (on a busy host it arrived after the continue, stop sio-unstaggered). The counts come with the stop lines."""
+    target = stop_epoch(clients["cp"]) + gate["darwin_epochs_phase1"]
+    ap, cp, dw = (getattr(clients.get(n), "sio", None) for n in ("ap", "cp", "dw"))
+    if ap and cp and dw and ap[0] + cp[0] != dw[1]:
+        drained = drain_sio(clients, pre=True)
+        if drained["timed_out"]:
+            raise TimebaseError(f"SIO frames not received by Darwin within {DRAIN_HOST_S:.0f} s at a boundary: "
+                                f"counts {drained['counts']}")
+    for _ in range(2):
+        if stop_epoch(clients["dw"]) >= target:
+            break
+        clients["dw"].send_requests([("cont", None)], expect_reply=False)
+        wait_stop(clients["dw"], procs["dw"], "dw", time.monotonic() + STALL_S)
+
+
+def staggered_tail(clients: dict, procs: dict, last_epoch: int, result: dict, gate: dict | None = None) -> bool:
     """Plan Q.4.1 (b)-(c) at the boundary of a staggered epoch, after ap_epoch brought the AP and Darwin there: drain the
     AP's posted writes at the CP while the CP is paused; then cont the CP and wait for it. Returns False when the drain
     timed out (result then holds link-drain-timeout). Plan AM: after the CP's epoch, the AP applies the CP's reverse posted
@@ -1059,8 +1353,11 @@ def staggered_tail(clients: dict, procs: dict, last_epoch: int, result: dict) ->
         result["detail"] = (f"AP posted writes not drained at the CP within {DRAIN_HOST_S:.0f} s host time in the "
                             f"staggered epoch after boundary {last_epoch}: counts {drained['counts']}")
         return False
+    cp_start = stop_epoch(clients["cp"])
     clients["cp"].send_requests([("cont", None)], expect_reply=False)
     wait_stop(clients["cp"], procs["cp"], "cp", time.monotonic() + STALL_S)
+    if not cp_sio_cuts(clients, procs, gate, result, cp_start):         # plan AR: the CP's SIO frames, Darwin follows
+        return False
     # Plan AM: the CP's epoch posted reverse writes and pulses; the AP (paused) applies them at its next boundary.
     reverse = drain_rev(clients)
     result["pcie_drain_host_s_max"] = max(result["pcie_drain_host_s_max"], reverse["host_s"])
@@ -1083,7 +1380,9 @@ def ap_log_text(run: Path) -> str:
     return text
 
 
-def lockstep(clients: dict, procs: dict, budget_ns: int, end_wall: float, flags: dict, run: Path) -> dict:
+def lockstep(clients: dict, procs: dict, budget_ns: int, end_wall: float, flags: dict, run: Path,
+             boot: a6700_boot_ckpt.BootCheckpoint | None = None, qmp: dict | None = None,
+             resumed: dict | None = None) -> dict:
     """K.2 power-on order. Phase 1 (darwin_power_gate): Darwin alone until its power state reports Seton. Phase 2:
     AP and CP start at Darwin's nominal gate boundary and the three run in lockstep; the drift guard counts in the
     power_on_offsets frame and the AP budget counts AP time from its own t = 0. A member that exits before its
@@ -1097,7 +1396,11 @@ def lockstep(clients: dict, procs: dict, budget_ns: int, end_wall: float, flags:
     quantum is Q_SIO_NS during SIO traffic (sio_quantum_ns). Staggered: staggered_tail drains the AP's posted writes, then
     runs the CP; the SPI0 apply and the quantum
     decision stay at the boundary. Before that the epochs are parallel. A stop line of the AP's PCIe MEM link ends the
-    run as pcie-mem-timeout or pcie-mem-unstaggered (pcie_mem_stop)."""
+    run as pcie-mem-timeout or pcie-mem-unstaggered (pcie_mem_stop).
+    boot (with the machines' qmp clients): a real boot stores its boot checkpoint at the end of a boundary's work; resumed is
+    this function's state from such a checkpoint, and the loop goes on where it was taken."""
+    global HOST
+    HOST = HostTime()
     names = list(LOCKSTEP)
     result = {"reason": None, "detail": "", "boundaries": 0, "max_skew_ns": 0, "epoch": 0,
               "vclock_ns": {}, "history": [], "drift_policy": "adaptive", "quantum_ns": QUANTUM_NS,
@@ -1110,19 +1413,25 @@ def lockstep(clients: dict, procs: dict, budget_ns: int, end_wall: float, flags:
     last_mem = {}  # plan AC.2 / AM: the PCIe MEM counters start at zero with the processes (missing keys read 0)
     last_epoch = 0
     last_counts = {n: dict(ZERO_COUNTS) for n in names}  # the counters start at zero with the processes
+    if resumed is not None:
+        result, quantum = resumed["result"], resumed["quantum"]
+        last_sio_ns, last_mem = resumed["last_sio_ns"], resumed["last_mem"]
+        last_epoch, last_counts = resumed["last_epoch"], resumed["last_counts"]
     try:
-        darwin_power_gate(clients, procs, end_wall, flags, result)
-        if result["reason"] is not None:
-            return result
+        if resumed is None:
+            darwin_power_gate(clients, procs, end_wall, flags, result)
+            if result["reason"] is not None:
+                return result
         gate = result["power_on"]
         for name in names:                 # phase 2: AP, CP and Darwin start at Darwin's gate boundary (T_d), paused
             clients[name].pump()
             clients[name].take_events("STOP")
         result["sio_policy"] = sio_policy(read_boundaries(clients, ("ap", "dw")))
-        if result["sio_policy"] == "boundary-apply":
+        if result["sio_policy"] == "boundary-apply" and resumed is None:
             # Plan U.2: Darwin's clock is the AP's plus the phase-1 offset (the gate's nominal Darwin time); set while paused.
             clients["dw"].command("qom-set", {"path": "/machine", "property": "sio-vclock-offset-ns",
                                               "value": gate["darwin_ns_at_ap_power_on"]})
+        HOST.boundary(None, result["vclock_ns"].get("ap", 0))
         while True:
             if flags["signal"]:
                 result["reason"] = "signal"
@@ -1135,10 +1444,11 @@ def lockstep(clients: dict, procs: dict, budget_ns: int, end_wall: float, flags:
                 ok = ap_epoch(clients, procs, gate, result, cp_parallel=True)
             else:
                 ok = ap_epoch(clients, procs, gate, result, cp_parallel=False) and \
-                    staggered_tail(clients, procs, last_epoch, result)
+                    staggered_tail(clients, procs, last_epoch, result, gate)
             if not ok:
                 break
-            seen = read_states(clients, names)
+            darwin_boundary(clients, procs, gate)    # plan AR: after the AP and the CP, whose frames Darwin followed at their cuts
+            seen, samples = read_stops(clients, names)
             raw_epochs = {n: v[0] for n, v in seen.items()}
             raw_vclocks = {n: v[1] for n, v in seen.items()}
             epochs, vclocks = power_on_offsets(raw_epochs, raw_vclocks, gate)
@@ -1167,7 +1477,8 @@ def lockstep(clients: dict, procs: dict, budget_ns: int, end_wall: float, flags:
                       file=sys.stderr, flush=True)
             if result["spi0_policy"] == "boundary-apply" and spi0_drain_due(running):
                 # P.2.1: the apply loop runs before the quantum is set and before cont, while all members are paused
-                drained = drain_spi0(clients)
+                drained = drain_spi0(clients, first=samples)
+                samples.update(drained["samples"])
                 result["apply_total"] += drained["iterations"]
                 result["apply_max"] = max(result["apply_max"], drained["iterations"])
                 result["drain_host_s_max"] = max(result["drain_host_s_max"], drained["host_s"])
@@ -1177,9 +1488,9 @@ def lockstep(clients: dict, procs: dict, budget_ns: int, end_wall: float, flags:
                                         f"{epochs['ap']}: counts {drained['counts']}")
                     break
             # With both links applied at the boundary, nothing is in flight once the SPI0 drain is done and the SIO
-            # drain passes (the AP issues PCIe MEM traffic only while it runs), so one sample per machine serves the SIO
+            # drain passes (the AP issues PCIe MEM traffic only while it runs), so the last sample per machine serves the SIO
             # check, the PCIe read and the frame counters; a SIO drain that needs a second poll reads afresh below.
-            merged = (read_boundaries(clients, names)
+            merged = (samples
                       if result["spi0_policy"] == "boundary-apply" and result["sio_policy"] == "boundary-apply" else None)
             if result["sio_policy"] == "boundary-apply":      # plan U.2 / Y follow-up: no frame event is due before the boundary
                 drained = drain_sio(clients, pre=False, first=merged)
@@ -1193,6 +1504,7 @@ def lockstep(clients: dict, procs: dict, budget_ns: int, end_wall: float, flags:
                                         f"{epochs['ap']}: counts {drained['counts']}")
                     break
             result["boundaries"] = epochs["ap"]
+            HOST.boundary(quantum, vclocks["ap"])
             by_quantum = result["epochs_by_quantum"]
             by_quantum[str(quantum)] = by_quantum.get(str(quantum), 0) + epochs["ap"] - last_epoch
             last_epoch = epochs["ap"]
@@ -1206,9 +1518,15 @@ def lockstep(clients: dict, procs: dict, budget_ns: int, end_wall: float, flags:
                       file=sys.stderr, flush=True)
             elif result["stagger"] is not None:
                 result["stagger"]["epochs"] = epochs["ap"] - result["stagger"]["from_epoch"]
+            if supply_cut((merged or read_boundaries(clients, ("dw",)))["dw"]):
+                result["reason"] = "powered-off"         # Darwin cut the rails: nothing runs after this
+                break
             if vclocks["ap"] >= budget_ns:
                 result["reason"] = "budget"
                 break
+            if flags.get("keys") is not None:      # plan AT: queued key requests are taken only here, all paused
+                flags["keys"].boundary(epochs["ap"], raw_vclocks["ap"], clients["ap"], clients["dw"],
+                                       clients["cp"])
             if result["drift_policy"] == "adaptive":
                 # All machines are paused here, so the new quantum is set before cont and applies from the
                 # next epoch (a6700-timebase.h, timebase-quantum-ns setter).
@@ -1234,10 +1552,15 @@ def lockstep(clients: dict, procs: dict, budget_ns: int, end_wall: float, flags:
                     else:
                         nxt = next_quantum_ns(quantum, link_crossed(last_counts, counts), QUANTUM_NS, Q_MAX_NS)
                     last_counts = counts
+                    nxt = line_quantum_ns(nxt, result.get("cp_frame_ns"), vclocks["cp"])
                     if nxt != quantum:
                         set_quantum(clients, names, nxt)
                         quantum = nxt
                         result["quantum_ns"] = quantum
+            if (boot is not None and boot.save and vclocks["ap"] >= a6700_boot_ckpt.SAVE_NS
+                    and links_quiet(read_boundaries(clients, names))):       # else at the next boundary
+                boot.store(qmp, run, {"result": result, "quantum": quantum, "last_sio_ns": last_sio_ns, "last_mem": last_mem,
+                                      "last_epoch": last_epoch, "last_counts": last_counts}, vclocks["ap"], flags.get("keys"))
             # Plan U.2: the next epoch's continues are issued by ap_epoch (the AP first, Darwin after it, the CP as staggered)
     except (TimebaseError, QmpClosed, MachineExit, OSError) as exc:
         result["reason"], result["detail"] = "machine", str(exc)
@@ -1249,7 +1572,8 @@ def lockstep(clients: dict, procs: dict, budget_ns: int, end_wall: float, flags:
         if boundary_stop is not None:
             result["reason"], result["detail"] = boundary_stop
         elif sio_line:
-            result["reason"], result["detail"] = "sio-timeout", sio_line
+            # plan AV: a CP line applied more than one tick after its frame is its own named stop
+            result["reason"], result["detail"] = ("link-line-late" if "link-line-late" in sio_line else "sio-timeout"), sio_line
     # Plan Q.3.2 / Q.4: the AP's PCIe MEM fail-stops name themselves in its log (the stop, not a timebase fault).
     pcie_stop = pcie_mem_stop(ap_log_text(run))
     if pcie_stop is not None and result["reason"] != "sio-timeout":
@@ -1380,6 +1704,7 @@ def now_utc() -> str:
 
 #: The launcher's listening socket for the machines' boundary control channels (emulators a6700-tbctl.h).
 CTL_SOCK = "ctl.sock"
+RESUMED_UNIMP = "ap-unimp.resumed.log"
 BOUNDARY_CHANNELS = ("ctl", "qmp")
 
 
@@ -1414,6 +1739,45 @@ def arm_boundary_channel(qmp: dict, run: Path, mode: str) -> tuple[dict, dict, s
     return clients, {"mode": "ctl", "socket": str(path)}, listener
 
 
+def remove_path(path: Path) -> None:
+    if path.is_dir():
+        shutil.rmtree(path)
+    else:
+        path.unlink(missing_ok=True)
+
+
+def start_machines(run: Path, argv: dict, props: dict, resume: bool, procs: dict, logs: dict, qmp: dict) -> None:
+    """Start the three paused machines (Darwin, CP, AP; each waits for the sockets it connects to) and their QMP clients.
+    resume: the logs already hold the stored boot; the machines append to them, and QEMU's -D log (always written from
+    its start) goes to a second file that is joined at the end of the run."""
+    for sock in ("dw.sock", "dwcp.sock", "spi0.sock", *(f"qmp-{n}.sock" for n in MACHINES)):
+        (run / sock).unlink(missing_ok=True)
+    for name in MACHINES:
+        for sock in (("dwcp.sock",) if name == "cp" and "cp-sio-link-chardev" in props["cp"] else
+                     ("dw.sock", "spi0.sock") if name == "ap" else ()):
+            deadline = time.monotonic() + CONNECT_S
+            while not (run / sock).exists() and time.monotonic() < deadline:
+                time.sleep(0.05)
+        args = argv[name]
+        if resume:
+            args = [a.replace("/ap-unimp.log", f"/{RESUMED_UNIMP}") for a in args]
+        logs[name] = open(run / f"{name}.log", "ab")
+        procs[name] = subprocess.Popen(args, stdin=subprocess.DEVNULL, stdout=logs[name],
+                                       stderr=subprocess.STDOUT, **a6700_run._detach_kwargs())
+    for name in MACHINES:
+        qmp[name] = QmpClient(run / f"qmp-{name}.sock", name)
+        qmp[name].connect(time.monotonic() + CONNECT_S)
+
+
+def join_resumed_log(run: Path) -> None:
+    """The -D log of a resumed run goes behind the stored boot's."""
+    tail = run / RESUMED_UNIMP
+    if tail.is_file():
+        with open(run / "ap-unimp.log", "ab") as out, open(tail, "rb") as src:
+            shutil.copyfileobj(src, out)
+        tail.unlink()
+
+
 # ---- command ---------------------------------------------------------------------------------------
 
 def cmd_power_on(args: argparse.Namespace) -> int:
@@ -1431,6 +1795,11 @@ def cmd_power_on(args: argparse.Namespace) -> int:
         by_name = {item["name"]: item for item in inputs}
         check_emmc_composition(by_name["emmc_boot0"]["bytes"], by_name["emmc_boot1"]["bytes"], RPMB_BYTES,
                                by_name["emmc_user"]["bytes"], default_user="emmc_user" not in input_overrides)
+        try:
+            key_script = a6700_keys.parse_script(Path(args.keys).read_text(encoding="utf-8")) if args.keys else []
+        except (OSError, ValueError) as exc:
+            raise PowerOnError(f"--keys {args.keys}: {exc}") from None
+        storage_from = earlier_storage(args.storage_from, input_overrides) if args.storage_from else None
         run = make_run_dir(args.run_dir)
     except (PowerOnError, a6700_inputs.InputError) as exc:
         print(f"a6700 power-on: refused: {exc}", file=sys.stderr)
@@ -1439,8 +1808,29 @@ def cmd_power_on(args: argparse.Namespace) -> int:
     paths = {"ap_bootrom": by_name["ap_bootrom"]["abs"], "cp_bootrom": by_name["cp_bootrom"]["abs"],
              "darwin_fw": by_name["darwin_fw"]["abs"]}
     props = rom_props({k: str(v) for k, v in paths.items()})
+    if key_script:
+        props["ap"]["ap-keys-live"] = a6700_keys.AP_CHARDEV
+    webui_off = a6700_webui_hook.disabled_reason(args.no_webui)
+    if webui_off is None:    # plan AT: web UI by default; the AP gets its key chardev and the scanout tap
+        # THE panel picture is the CP's (cp-panel: the VPH buffer the CP latched), written to <run>/scanout, the
+        # directory the web UI and the summaries read.  The AP's GPE draw tap is a debug source in its own directory.
+        (run / "scanout").mkdir(exist_ok=True)
+        (run / "scanout-gpe0").mkdir(exist_ok=True)
+        props["cp"]["scanout-dir"] = f"{run}/scanout"
+        props["ap"].update({"ap-keys-live": a6700_keys.AP_CHARDEV, "scanout-dir": f"{run}/scanout-gpe0",
+                            "scanout-max-frames": "512"})
+    try:
+        sd_card = sd_card_setup(args.sd_card, run, props)
+    except PowerOnError as exc:
+        print(f"a6700 power-on: refused: {exc}", file=sys.stderr)
+        return 2
     for name, key, value in overrides:
+        if sd_card and (name, key) == ("dw", "darwin-pins"):      # other pins must not drop the card
+            value = f"{SD_CARD_DARWIN_PIN}/{value}"
         props[name][key] = value
+    if props["cp"].get("cp-sio-link") == "off":      # plan AR: no second link without the option
+        props["cp"].pop("cp-sio-link-chardev")
+        props["dw"].pop("darwin-link-cp")
     if props["ap"].get("spi0-boundary-apply") != props["cp"].get("spi0-boundary-apply"):
         print("a6700 power-on: refused: spi0-boundary-apply must be the same on ap and cp (the SPI0 link is "
               "applied at the boundary on both ends or on neither)", file=sys.stderr)
@@ -1477,17 +1867,34 @@ def cmd_power_on(args: argparse.Namespace) -> int:
                (str(run / "rpmb-zero.bin"), sectors_of(RPMB_BYTES)),
                (str(by_name["emmc_user"]["abs"]), sectors_of(by_name["emmc_user"]["bytes"]))]
     (run / "emmc.vmdk").write_text(vmdk_descriptor(extents), encoding="utf-8")
-    subprocess.run(["qemu-img", "create", "-q", "-f", "qcow2", "-b", str(run / "emmc.vmdk"),
-                    "-F", "vmdk", str(run / "emmc.qcow2")], check=True)
+    # The storage images of the run (name: what it is based on); the bases are only read.
+    overlays = {"emmc.qcow2": (storage_from, "qcow2") if storage_from else (run / "emmc.vmdk", "vmdk")}
+    storage = {}
+    try:
+        if storage_from:
+            storage["from"] = [a6700_inputs.content_sha(p) for p in a6700_boot_ckpt.storage_files(storage_from)]
+        if sd_card:
+            overlays[SD_OVERLAY_NAME] = (Path(sd_card["image"]), "raw")
+            storage["sd_card"] = sd_card["sha256"] = a6700_inputs.content_sha(Path(sd_card["image"]))
+    except (OSError, subprocess.SubprocessError) as exc:
+        print(f"a6700 power-on: refused: the storage cannot be read: {exc}", file=sys.stderr)
+        return 2
 
-    argv = {name: machine_argv(binary["path"], name, run, props[name], window.get(name)) for name in MACHINES}
+    argv = {name: machine_argv(binary["path"], name, run, props[name], window.get(name),
+                               sd_card=sd_card is not None and name == "ap") for name in MACHINES}
     summary = {"schema": SCHEMA, "started_utc": started, "run_dir": str(run), "host": platform.platform(),
                "budget_s": args.budget, "max_wall_s": args.max_wall, "overrides": overrides,
-               "input_overrides": input_overrides,
+               "input_overrides": input_overrides, "sd_card": sd_card,
+               "storage_from": str(storage_from) if storage_from else None,
                "binary": binary, "start_line": line, "snapshot_blockers": ["no snapshots on the ROM path "
                                                                             "(accepted for now)"],
                "inputs": [{k: (str(v) if k == "abs" else v) for k, v in item.items()} for item in inputs],
                "machines": {}, "errors": []}
+    blocker = ("the instruction trace has a time window that begins before the checkpoint"
+               if args.boot == "auto" and window_starts_early(specs) else None)
+    boot = a6700_boot_ckpt.BootCheckpoint(
+        args.boot, a6700_boot_ckpt.key_parts(binary["sha256"], argv, run, inputs, key_script, args.boundary_channel, storage),
+        key_script, int(args.budget * 1_000_000_000), blocker, observed=bool(window))
     if window:
         summary["window_trace"] = {"lib": str(window_lib), "sha256": sha256_file(window_lib), "plugin": window}
     errors: list[str] = summary["errors"]
@@ -1496,7 +1903,8 @@ def cmd_power_on(args: argparse.Namespace) -> int:
     qmp: dict[str, QmpClient] = {}
     clients: dict = {}           # the drive clients: CtlClient (boundary control channel) or the QmpClient
     listener = None
-    flags = {"signal": False}
+    flags = {"signal": False, "keys": None}
+    webui = None
 
     def on_signal(signum, _frame):
         flags["signal"] = True
@@ -1504,25 +1912,79 @@ def cmd_power_on(args: argparse.Namespace) -> int:
     old = {s: signal.signal(s, on_signal) for s in (signal.SIGINT, signal.SIGTERM)}
     result: dict = {}
     state: dict = {}
+    setup_s = lockstep_s = None
+    cpu_s: dict = {}
     try:
-        for name in MACHINES:
-            if name == "ap":
-                for sock in ("dw.sock", "spi0.sock"):
-                    deadline = time.monotonic() + CONNECT_S
-                    while not (run / sock).exists() and time.monotonic() < deadline:
-                        time.sleep(0.05)
-            logs[name] = open(run / f"{name}.log", "wb")
-            procs[name] = subprocess.Popen(argv[name], stdin=subprocess.DEVNULL, stdout=logs[name],
-                                           stderr=subprocess.STDOUT, **a6700_run._detach_kwargs())
-        for name in MACHINES:
-            qmp[name] = QmpClient(run / f"qmp-{name}.sock", name)
-            qmp[name].connect(time.monotonic() + CONNECT_S)
+        if webui_off is None or key_script:
+            flags["keys"] = a6700_keys.KeyServer(run, key_script)
+        if webui_off is None:
+            webui = a6700_webui_hook.start(run, side="power-on", no_webui=False, keys_socket=flags["keys"].path)
+            summary["webui"] = {"url": webui.url, "skipped": webui.skipped, "keys_socket": str(flags["keys"].path)}
+        else:
+            summary["webui"] = {"url": None, "skipped": webui_off}
+        resumed = None
+
+        def back_to_rom(why: str) -> None:
+            """The stored boot is refused, before or after the machines started: the run directory as for a real boot."""
+            boot.refused(why)
+            for name in MACHINES:
+                if name in procs:
+                    stop_machine(procs[name])
+                    qmp[name].close()
+                    logs[name].close()
+                if (run / f"{name}.log").exists():
+                    (run / f"{name}.log").rename(run / f"{name}.refused.log")
+            for name in a6700_boot_ckpt.CLONED:
+                remove_path(run / name)
+            for name in ("scanout", "scanout-gpe0") if webui_off is None else ():
+                (run / name).mkdir()
+
+        while True:
+            print(f"a6700 power-on: {boot.describe()}", file=sys.stderr, flush=True)
+            if boot.resume:
+                try:
+                    boot.place(run, overlays)
+                except a6700_boot_ckpt.CheckpointRefused as exc:
+                    back_to_rom(str(exc))
+                    continue
+                if flags["keys"] is not None:       # those events are in the stored boot
+                    flags["keys"].script = [ev for ev in key_script if ev[0] * 1_000_000 > boot.meta["ap_ns"]]
+            else:
+                if flags["keys"] is not None:
+                    flags["keys"].script = list(key_script)
+                for name, (base, form) in overlays.items():
+                    subprocess.run(["qemu-img", "create", "-q", "-f", "qcow2", "-b", str(base), "-F", form,
+                                    str(run / name)], check=True)
+            start_machines(run, argv, props, boot.resume, procs, logs, qmp)
+            missing = None
+            if boot.resume or boot.save:
+                missing = a6700_boot_ckpt.wait_links(run, "darwin-link-cp" in props["dw"])
+            if not boot.resume:
+                if boot.save and missing:
+                    boot.save, boot.reason = False, f"{boot.reason}; none will be stored: {missing}"
+                elif boot.save:
+                    boot.base(qmp)
+                break
+            try:
+                if missing:
+                    raise a6700_boot_ckpt.CheckpointRefused(f"links not up: {missing}")
+                resumed = boot.load(qmp)
+                break
+            except (a6700_boot_ckpt.CheckpointRefused, OSError, ValueError) as exc:
+                back_to_rom(str(exc))
+        summary["boot"] = boot.report()
+        if window:
+            summary["window_trace"]["from_ap_ns"] = summary["boot"]["from_ap_ns"]
         clients, summary["boundary_channel"], listener = arm_boundary_channel(qmp, run, args.boundary_channel)
         print(f"a6700 power-on: boundary channel {summary['boundary_channel']['mode']}"
               + ("" if summary["boundary_channel"]["mode"] == "ctl" else f" ({summary['boundary_channel']['reason']})"),
               file=sys.stderr, flush=True)
         end_wall = time.monotonic() + args.max_wall
-        result = lockstep(clients, procs, int(args.budget * 1_000_000_000), end_wall, flags, run)
+        setup_s = time.monotonic() - wall_start
+        result = lockstep(clients, procs, int(args.budget * 1_000_000_000), end_wall, flags, run,
+                          boot, qmp, resumed)
+        lockstep_s = time.monotonic() - wall_start - setup_s
+        cpu_s = process_cpu_s(procs)
         print(f"lockstep: reason={result['reason']} epoch={result.get('epoch')} "
               f"detail={result.get('detail', '')}", file=sys.stderr, flush=True)
         # Every member is paused at a boundary when the barrier ended on the budget; anything else pauses them now.
@@ -1554,8 +2016,11 @@ def cmd_power_on(args: argparse.Namespace) -> int:
                 client.close()
         if listener is not None:
             listener.close()
+        if flags["keys"] is not None:
+            flags["keys"].close()
         for s, handler in old.items():
             signal.signal(s, handler)
+        join_resumed_log(run)
 
     for name in MACHINES:
         text = (run / f"{name}.log").read_text(encoding="utf-8", errors="replace") if (run / f"{name}.log").is_file() else ""
@@ -1638,12 +2103,21 @@ def cmd_power_on(args: argparse.Namespace) -> int:
     summary["errors"] = errors
     summary["finished_utc"] = now_utc()
     summary["wall_host_s"] = round(time.monotonic() - wall_start, 3)
+    # setup: inputs and process start; lockstep: Darwin's phase 1 and all epochs; teardown: dumps and reports.
+    summary["host_time"] = {"setup_s": None if setup_s is None else round(setup_s, 3),
+                            "lockstep_s": None if lockstep_s is None else round(lockstep_s, 3),
+                            "teardown_s": None if lockstep_s is None else
+                            round(summary["wall_host_s"] - setup_s - lockstep_s, 3),
+                            "process_cpu_s": cpu_s, **HOST.report()}
+    summary["boot"] = boot.report()
     write_json(run / "summary.json", summary)
+    a6700_webui_hook.stop(webui)
 
     loader = summary["loader"]
     print(f"power-on: stop={summary['stop']['reason']} ap_guest_ns={ap_ns} "
           f"icount={summary['stop']['icount']} boundaries={summary['timebase']['boundaries']} "
           f"max_skew_ns={summary['timebase']['max_skew_ns']}")
+    print(boot.describe())
     print(f"timebase: drift_policy={summary['timebase']['drift_policy']} "
           f"epochs_by_quantum_ns={summary['timebase']['epochs_by_quantum_ns']}")
     names = [s["name"] for s in loader["steps"]]
@@ -1670,7 +2144,7 @@ def cmd_power_on(args: argparse.Namespace) -> int:
           f"spi0_policy={summary['timebase']['spi0_policy']} "
           f"apply_iterations_total={summary['timebase']['apply_iterations_total']}")
     print(f"summary: {run / 'summary.json'}")
-    return 0 if summary["stop"]["reason"] in ("budget", "signal") and not errors else 1
+    return 0 if summary["stop"]["reason"] in ("budget", "signal", "powered-off") and not errors else 1
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -1682,13 +2156,38 @@ def build_parser() -> argparse.ArgumentParser:
     po.add_argument("--run-dir", help="a fresh run directory (default artifacts/a6700-runs/p-<time>)")
     po.add_argument("--budget", type=float, default=DEFAULT_BUDGET_S,
                     help=f"AP guest seconds before the stop (default {DEFAULT_BUDGET_S})")
+    po.add_argument("--boot", choices=("auto", "resume", "real"), default="auto",
+                    help=f"auto (default): continue from the boot checkpoint of an earlier real boot with the same binary, "
+                         f"options, inputs, storage and key script up to {a6700_boot_ckpt.SAVE_NS / 1e9:.0f} s, when there is one; "
+                         f"otherwise boot from ROM and store one. A --window-trace then records only what follows the checkpoint "
+                         f"(a traced boot stores none). resume: the same, also when the trace has a time window before the "
+                         f"checkpoint. real: always boot from ROM, store nothing. The start, "
+                         f"summary.json (boot) and the last lines say which way was used")
     po.add_argument("--max-wall", type=float, default=DEFAULT_MAX_WALL_S,
                     help=f"wall-clock backstop in seconds (default {DEFAULT_MAX_WALL_S})")
     po.add_argument("--boundary-channel", choices=BOUNDARY_CHANNELS, default="ctl",
                     help="lockstep boundary transport: ctl (default; the machines' timebase-ctl channel, QMP for a "
                          "binary without it) or qmp (the =off control: every boundary request over QMP)")
+    po.add_argument("--no-webui", action="store_true",
+                    help="no web UI, key socket or scanout tap (also A6700_WEBUI=0); the default starts the panel")
+    po.add_argument("--keys", metavar="FILE", default=None,
+                    help="key script: one '<AP guest ms> <key> press|release' or '<AP guest ms> <key> tap <hold_ms>' "
+                         "per line, # comments; applied at lockstep boundaries, answers in <run>/keys.script.jsonl. "
+                         "Keys: the names of the web panel (enter up down left right custom = AP wheel and C1; play menu "
+                         "shutter-half af-on = Darwin pins; fn movie c2 c3 shutter-full eye = CP pins; state controls "
+                         "mode-dial-{p,auto,a,s,m,mr1,mr2,mr3} lever-{photo,movie,sq} hinge-* take only 'press'). "
+                         "Dials: 'dial-front +1', 'dial-rear -1', 'wheel -2' (detents, + = clockwise). Touch: "
+                         "'touch X Y tap|press|move|release [tap hold ms]' on the 720x480 panel. "
+                         "Works beside the web panel")
     po.add_argument("--set", action="append", default=[], metavar="{ap,cp,dw}:OPT=VAL",
                     help="override one option of a machine's ROM path (repeatable)")
+    po.add_argument("--sd-card", metavar="IMAGE", default=None,
+                    help="raw SD card image: the AP attaches a qcow2 overlay of it in the run directory (the file is "
+                         "not changed) and Darwin reports the SD slot as occupied (darwin-pins=P3E:0); without the "
+                         "option the slot is empty")
+    po.add_argument("--storage-from", metavar="RUN", default=None,
+                    help="continue on the internal storage of an earlier run directory: the new eMMC overlay is based "
+                         "on RUN/emmc.qcow2 (RUN is only read). Without it the storage is the dumps")
     po.add_argument("--window-trace", metavar="ARGS", default=None,
                     help="load the log-only window_trace plugin on all three machines with these plugin arguments "
                          "(e.g. insn=LO-HI; side=ap/cp/darwin is added per machine unless ARGS names one). Each machine writes "

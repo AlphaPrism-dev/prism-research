@@ -13,6 +13,7 @@ Index: [INVENTORY.md](../INVENTORY.md), section 2. Row text moved here unchanged
 - E6700046 adds the F48A census pages `0xF48A3000`, `0xF48A4000` and `0xF48AC000` as plain storage (contracts/f48a-block.md: no poll, no IRQ in the block; block identity [U]). The F48A pages `0xF48A0000`, `0xF48A1000`, `0xF48A2000`, `0xF48A8000`, `0xF48AA000` and `0xF48AB000` were already storage. `0xF48A8000` is outside the contract's census.
 - E6700041 adds the PBL AIC port arbiter `0xF3000000`, `0xF3001000`, `0xF3002000` ([O] identity, [U] meaning of the bits), the PBL port pages `0xF3010000`, `0xF3015000` ([I]) and `0xF500E000` (owner unknown, [A]) as plain storage. `0xF3003000` was already there. With `cp-idt-sa` off (its default), `0xF3590000` and `0xF3591000` are plain storage from this list too (E6700041).
 - E6700047 moves `0xF128C000` out of this list while `cp-hdmitx` is on (default). The page is then part of the cp-hdmitx window `0xF1280000..0xF129FFFF` (C37). With `cp-hdmitx=off` it stays plain storage here.
+- `0xF4810000` left this list on 2026-12-24: it is the HDMI CEC controller with its own model (`cp-cec`, C30). Only with `cp-cec=off` it is plain storage here.
 - Clocks, resets and nets: not recorded in the old row; [U] until a stop names them.
 
 ## Status and options

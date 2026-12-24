@@ -32,8 +32,8 @@ Index: [INVENTORY.md](../INVENTORY.md), section 2. Row text moved here unchanged
 
 ## Open
 
-- -
+- No lens model. The interface (UART 0xF1001000, pins, frames, handshake, start-up order) is decoded statically in E6700063.
 
 ## Records
 
-- E9772
+- E9772, E6700063

@@ -165,7 +165,7 @@ tree and runs past the tool timeout (F-109).
    repository's machine sources into the clone and builds it; later calls rebuild
    incrementally. The script prints the `QBIN` to use.
 
-   **`a6700-build` (single build, E6700037; `emulators/qemu-a6700/a6700-build [--commit REV]`).** Output: `<build root>/bins/<C12>-<sha8>/` (`qemu-system-aarch64`, `build.json`, `machine-identity.json`, `plugins/`); the build root is `A6700_QEMU_BUILD`. The tree is built at one fixed path, `<build root>/src/q11.1.4-work`, so the compile commands and the ccache keys are the same for every commit; at the end it is renamed to `<build root>/src/q11.1.4-<C12>`. One build at a time: the lock is the directory `<build root>/src/.a6700-build.lock`, and a second build exits 2 (remove the lock only when no build runs). The compiler cache is on by default: `cc`, `clang`, `c++` and `clang++` go through `ccache` (wrappers in `<build root>/ccache-bin`, cache in `<build root>/ccache`, compiler check by content; never the home directory). `A6700_CCACHE=0` turns it off; `A6700_CCACHE_DIR` moves the cache. Measured on the owner's host: a cold build takes 227 s, warm builds take 82 to 108 s at 99.4 % cache hits.
+   **`a6700-build` (single build, E6700037; `emulators/qemu-a6700/a6700-build [--commit REV]`).** Output: `<build root>/bins/<C12>-<sha8>/` (`qemu-system-aarch64`, `build.json`, `machine-identity.json`, `plugins/`); the build root is `A6700_QEMU_BUILD`. The tree is built at one fixed path, `<build root>/src/q11.1.4-work`, so the compile commands and the ccache keys are the same for every commit; at the end it is renamed to `<build root>/src/q11.1.4-<C12>`. One build at a time: the lock is the directory `<build root>/src/.a6700-build.lock`, and a second build exits 2 (remove the lock only when no build runs). The compiler cache is on by default: `cc`, `clang`, `c++` and `clang++` go through `ccache` (wrappers in `<build root>/ccache-bin`, cache in `<build root>/ccache`, compiler check by content; never the home directory). `A6700_CCACHE=0` turns it off; `A6700_CCACHE_DIR` moves the cache. Measured on the owner's host: a cold build takes 227 s, warm builds take 82 to 108 s at 99.4 % cache hits. The same sources give the same binary (sha256), also after a commit that changes only `*.md` or `tests/`, so the boot checkpoints (section 3.11) stay valid.
 
 The repository `venv/` exists on the macOS checkout (Homebrew Python 3.15.2, unicorn 2.1.4,
 capstone 5.0.9, pyelftools); the preflight reports the interpreter it ran under. `capstone`
@@ -2381,7 +2381,9 @@ Two QEMU processes: the Darwin sub-MCU runs the unmodified `darwin_core.bin` on 
 | `darwin-pins=PXY:L/...` | `sony-a6700-darwin` | param | input pin levels, overriding the board inputs per pin (P5B:1 = XPWR_OFF high [I]) |
 | `darwin-mfs-fm3=on\|off` | `sony-a6700-darwin` | model | MFS5 CSIO slave per FM3 CM (plan X.1: UPCL, REC/ORE, FIFO2 overrun, FRIIE idle detection); default on; `off` = the pre-X.1 slave with the ORE lock; plan Y.2: `off` (or `sio-xfer-time=off`) applies each SIO frame in one step at its stamp instead of character by character |
 | `darwin-exti-fm3=on\|off` | `sony-a6700-darwin` | model | EXTI per FM3 MP ch.8 with the EPFR pin routing and the IRQ batch block (plan X.2); default on; `off` = EXTI registers stored only |
+| `base-timer=on\|off` | `sony-a6700-darwin` | model | Darwin Base Timer block 0x40025000 (plan AQ, E6700050): 14 channels, reload-timer, PPG and PWM modes, NVIC lines 28..31, 39, 40, 46; default on; `off` = the stored block (pre-AQ) |
 | `board-pin=PXY=L/...` | `sony-a6700-darwin` | harness | runtime pad levels at run time (plan X.2.3, e.g. `P2A=1` = power switch released [I]); the EXTI sees them through the routing |
+| `darwin-battery-sim=on\|off` | `sony-a6700-darwin` | stand-in | simulated power pack on MFS2, not an NP-FZ100, without authentication support; the firmware does not certify it and asks the user (section 3.11); default on; `off` = no pack |
 
 Board inputs (plan T.1, default on; the machine's defaults, the launcher passes none): pins P2A 0 (power switch ON [I]),
 P2B 1, P30 1, P33 0, P32 1, P3F 1, P3D 1, P3E 0, P62 1, P0D 1 (power-source wait enable [I]), P63 1 (no AC adapter [I]),
@@ -2417,7 +2419,7 @@ venv/bin/python -I tmp/darwin-stream/scripts/dwrun.py pair $QBIN <rundir> "darwi
 - A paired ROM boot polls the DDR PHY millions of times: a 180 s window writes about 3 GB of `unimp.log`; gzip it after
   the run. Current stop: "Wake DDR", `0xF105E400`/`0xF105F400` (E6700011).
 
-### 3.11 ROM-only power-on (`a6700 power-on`, E6700020-E6700029)
+### 3.11 ROM-only power-on (`a6700 power-on`, E6700020-E6700059)
 
 The power-on launcher boots the simulator the way the camera boots: zero flags is the ROM path, nothing preloaded:
 
@@ -2432,6 +2434,65 @@ seconds (default 1800), `--set {ap,cp,dw}:OPT=VAL` one machine option (repeatabl
 AP and CP then start at Darwin's nominal gate boundary. The start line ends with `order=darwin->ap+cp`, and
 `summary.json` `power_on.order` repeats it.
 
+Scripted keys: `--keys FILE` with one `<AP guest ms> <key> press|release` or `<AP guest ms> <key> tap <hold_ms>` per line
+(`#` comments; key names as on the web panel, listed in `--help`). Events are applied at lockstep boundaries, the answers
+go to `<run>/keys.script.jsonl`, and the web panel (any number of `keys.sock` clients) works beside the script. Panel
+pictures are written only with the web UI on (the default). Routes: control wheel (incl. DISP = `up`) and C1 are AP
+ADC/GPIO inputs as on the camera (E6700017); MENU and PLAY are Darwin pins; `shutter-half` and `af-on` drive the shared
+Darwin pin and their own CP pin together ([I]); Fn, MOVIE, C2, C3, S2, eye, mode dial, lever and hinge are CP pins or
+ADC codes.
+
+**Start the simulator.** From the repository root, with the current emulators build:
+
+```sh
+python -m tools.research.a6700 power-on                                   # web panel on; URL on stderr and in <run>/webui.json
+python -m tools.research.a6700_sd_fixture --out <card.img>                # synthetic card, once
+python -m tools.research.a6700 power-on --sd-card <card.img>              # card in the slot
+python -m tools.research.a6700 power-on --keys <keys.txt> --budget 30     # scripted keys
+python -m tools.research.a6700 power-on --storage-from <earlier run>      # keep the internal storage
+python -m tools.research.a6700 power-on --boot real                       # no checkpoint; needed for claims about the boot
+```
+
+**Start-up questions.** The launcher presses no key; answer them on the web panel or with a key script. Since emulators
+d907b36 (Darwin reads its I2C parts correctly) the battery question is on the panel from about 2.3 s, over the
+video-format (NTSC) notice: "operation and safety of this battery cannot be guaranteed, continue?" (shown in the camera's
+language). The simulated pack (`darwin-battery-sim`, default on) is not an NP-FZ100 and the camera does not certify it.
+Cancel (Abbrechen) is preselected and switches the camera off, so ENTER alone powers off: UP selects OK, then ENTER.
+
+```
+# <AP guest ms> <key> tap <hold_ms>: the standard start keys
+3000 up tap 100
+4000 enter tap 100
+```
+
+The shooting screen is up by about 4.1 s (run po-17, 2026-12-24). The older script (ENTER at 5.0 s, then UP, ENTER)
+switches the camera off on such a binary.
+
+After OK the shooting screen and menu respond (one 22 s run); the screen shows a battery icon (no percentage, reason unknown).
+With `--set dw:darwin-battery-sim=off` no pack answers and the camera blocks with "Inkompatible Batterie".
+
+**Power switch and storage.** `<ms> power off` / `<ms> power on` in a key script (or the same line on `keys.sock`) sets
+the switch (Darwin P2A; default on); the web panel's ON/OFF ring sends the same. The run ends with `stop.reason`
+"powered-off" when Darwin cuts the supply (rail pin P68), about 4.8 s of guest time after the switch: from the shooting
+screen (run po-16), the menu (po-17) and with the play key's "no memory card" message on the panel (po-18). Answer the
+battery question before switching off. A second start with `--storage-from` such a run kept a changed shutter speed
+(po-17, po-18). The AP's XPWR_OFF line is
+wired: the AP clears GPIO 18.6 (kernel `pm.poff=18,6`) at the end of its suspend path, and the level reaches Darwin P5B
+over the SIO link (link version 5). The CP's XPOWEROFF (P1.3) reaches the AP's C2M_OFF input (`cp-off-net`, default on). `--storage-from RUN` continues on the internal storage of an earlier
+run: the new overlay is backed by `RUN/emmc.qcow2`, RUN is only read and must be kept (an eMMC input override is
+refused with it). The battery question is asked again on the second start.
+
+Dials and touch (CP option `cp-input`, default on, `=off`): `<ms> dial-front +1`, `<ms> dial-rear -1`, `<ms> wheel -2`
+(detents, one every 40 ms; positive = clockwise [A]) and `<ms> touch X Y tap|press|move|release [hold_ms]` in 720x480
+panel coordinates; the panel's buttons and picture clicks use the same socket. Rear dial and control wheel step as on the
+camera. One front-dial detent is one count of the FG ring (21 per revolution), sends the camera's value 1028 and moves
+the exposure time one step (emulators 59bbdd4 or later). Hinge changes reach the AP as keys 0x71C3/0x71BC/0x71C5 and
+reverse or blank the panel (E6700055). The first touch is read since the model pulses INT after the driver releases the panel's
+reset (P11.13; emulators 282d668 or later); what a tap on the shooting screen should change is [U]. S2 reaches the AP as key
+0xA7 inside S1; with a card the capture sequence runs to the raw frame
+(E6700058) and ends in the camera error screen (E6700062). `<ms> eye press|release` answers the eye proximity
+sensor (i2c0 0x38) as well as its interrupt pin, and the panel switches to the viewfinder layout.
+
 Boundary channel and run speed (E6700043): `--boundary-channel ctl` (default) drives the lockstep over each machine's
 `timebase-ctl` channel (emulators `hw/arm/a6700-tbctl.h`): the launcher listens on `<run>/ctl.sock`, sets
 `timebase-ctl=connect:<run>/ctl.sock` on every machine over QMP while they are paused, and then sends the boundary
@@ -2443,8 +2504,36 @@ and says so, any other channel failure refuses the run. The stderr line `a6700 p
 are identical in every deterministic field, log and dump; the 0.46 s ROM power-on takes about 25 s instead of 255 s.
 The AP's `-d unimp` log keeps the first 64 `pl330-reg: exec` lines per (pc, opcode) and ends with
 `a6700-log: summary site=pl330-exec total=N shown=M suppressed=K` in `ap.log`; `--set ap:log-level=full` writes every
-exec line (a full run then writes about 8.5 M lines and 320 MB again). A power-on cannot resume from a checkpoint yet:
-the ROM path's migration blockers and the gaps are listed in E6700043 section 5.
+exec line (a full run then writes about 8.5 M lines and 320 MB again). 
+
+Boot checkpoint (`--boot auto|resume|real`, `tools/research/a6700_boot_ckpt.py`, emulators `hw/arm/a6700-ckpt.c`): with `auto`
+(default) a real power-on whose budget passes 6.0 s of AP guest time stores its state there once (about 2 s, 1.2 GB on
+disk, `artifacts/a6700-boot-ckpt/<key>/`, git-ignored: it holds guest RAM and must never be committed; the twelve last used
+stay, `A6700_BOOT_CKPT_DIR` moves it). A later power-on with the same key continues from it and is at the shooting screen
+in a few seconds. It is the simulator's own ROM boot, not another way of booting: icounts, registers, logs and pictures
+after it are those of the uninterrupted run, and the run directory starts with the stored boot's logs, pictures, and
+eMMC and card overlays.
+- Which way was used is on stderr at the start, on stdout at the end (`boot: REAL ...` with the reason, or
+  `boot: RESUMED from checkpoint KEY at guest T s`) and in `summary.json` `boot`.
+- Key: SHA-256 of the binary, the three argv without the run directory (so every `--set` and default), the content of every
+  file an option names (a patched ROM edited in place is another key), the input hashes, the content of the `--sd-card`
+  image and of every file behind `--storage-from` (hashed once per path, size, mtime and inode), the key script up to 6.0 s, the
+  boundary channel, the launcher sources and the host. Any difference is another key, so a real boot. The machines check once
+  more: a fresh process must equal the stored boot after machine init word by word. If not, or if a file of the checkpoint is
+  missing or cannot be copied, the launcher deletes the checkpoint, says so, boots from ROM and stores a new one.
+- Storing a checkpoint also removes the `.tmp-*` and `.del-*` directories that killed runs left beside the checkpoints.
+- `--window-trace` also continues from a checkpoint and records only what follows; the start says so (`the trace starts at
+  guest time T`) and `summary.json` has it in `window_trace.from_ap_ns` (0: from power-on). `--boot real` records the boot
+  too. A trace with a time window that begins before 6.0 s (`insn_from_ns=`, `insn_to_ns=`) boots for real by itself. A traced
+  boot stores no checkpoint: with a new binary, make one run without the trace first.
+- Card and storage: a run writes only its own overlays (copies of the stored ones); the card image, the earlier run and the
+  checkpoint are only read.
+- Always real: `--boot real` and a budget under 6 s. Nothing is stored when a
+  key came from the web UI before 6.0 s. macOS hosts only; elsewhere the machine refuses and the boot is real.
+- To reach the shooting screen the key script must answer the first dialog, with the standard start keys above; without them
+  the checkpoint holds that dialog.
+- A change of the boot itself needs no option: another binary or option is another key. A claim about the boot needs a
+  real one (`--boot real`).
 
 Window trace (plan PO.0, opt-in; off unless given, and the argv is then unchanged): `--window-trace ARGS` loads the
 log-only `libwindow_trace` plugin on all three machines with the plugin arguments ARGS (`-plugin <lib>,ARGS` appended to
@@ -2486,7 +2575,7 @@ The default-on tests (`tests/test_a6700_default_on.py`) classify the AP options 
 Summary fields the launcher writes (names as in `tools/research/a6700.py`):
 
 - `timebase`: `drift_policy` (`adaptive`, or `fixed-fallback` with `drift_note` when a binary has no SPI0/SIO counters),
-  `q_min_ns` (1 ms), `q_max_ns` (100 ms), `quantum_ns` and `quantum_ns_at_stop`, `epochs_by_quantum_ns` (keys are the
+  `q_min_ns` (1 ms), `q_max_ns` (20 ms, below the CP's 33.3 ms tick), `quantum_ns` and `quantum_ns_at_stop`, `epochs_by_quantum_ns` (keys are the
   quantum in ns as strings), `lockstep_members` (`dw`, `cp`, `ap`),
   `frame_counts_at_stop` (per member `{"spi0": {"tx", "rx"}, "sio": {"tx", "rx"}}`), `boundaries`, `max_skew_ns`, `epoch`.
   The counters are frame counts: `spi0` is the AP-CP link, `sio` the AP-Darwin link (E6700022).
@@ -2499,7 +2588,7 @@ Summary fields the launcher writes (names as in `tools/research/a6700.py`):
   today's behaviour; the first boundary prints `a6700 power-on: spi0 policy ...` (the start line is printed before any
   boundary, so it cannot carry the policy). `timebase` adds `spi0_policy` (`boundary-apply` or `on-arrival`), `q_spi_ns`
   (1000 ns for the epoch after a boundary at which SPI0 counters moved; SIO traffic gives 1 ms; a quiet stretch doubles
-  from the current quantum up to 100 ms), `apply_iterations_total` and `apply_iterations_max_per_boundary` (passes that wrote an `spi0-apply`), and
+  from the current quantum up to 20 ms), `apply_iterations_total` and `apply_iterations_max_per_boundary` (passes that wrote an `spi0-apply`), and
   `drain_host_s_max` (the slowest boundary's drain, host seconds). `delivery` is `boundary-apply (SPI0), stamped
   boundary-apply (SIO)` when the SIO policy is `boundary-apply` (plan U), else `boundary-apply (SPI0), on-arrival (SIO)`. The run ends with a `wall:` line (host seconds, boundaries, `spi0_policy`,
   `apply_iterations_total`); the same host seconds are `wall_host_s` at the top level of `summary.json`.
@@ -2524,7 +2613,7 @@ Summary fields the launcher writes (names as in `tools/research/a6700.py`):
   `link-drain-timeout`), Darwin's run to that stop, a post-drain (`dw.due == 0`: no frame event due before Darwin's clock is unfired) and a check that the epochs and clocks
   agree within the icount grain (`skew`). Darwin never runs while the AP runs. At the full boundary the SIO queue is
   drained again. The quantum: SPI0 traffic gives `Q_SPI_NS`; SIO traffic within 5 ms of guest time gives `Q_SIO_NS`
-  (250 us, fixed, no doubling); otherwise the quantum doubles up to 100 ms. `timebase.sio` carries `policy`, `cut_ns`,
+  (250 us, fixed, no doubling); otherwise the quantum doubles up to 20 ms. `timebase.sio` carries `policy`, `cut_ns`,
   `recent_ns`, `cut_stops`, `counters_at_stop`, `drain_host_s_max`, `stale_answer_stops` (expected 0) and `invariant`
   (the epoch holds one frame; a boundary falls between Darwin's re-arm and the next frame; a violation is
   `sio-stale-answer`). Darwin's own fail-stops are named in `dw.log` (`REFUSE sio-stale-answer`,
@@ -2565,6 +2654,18 @@ build `6ed46cfb03b2-78eb5963`); its open items are frontier F32 (`frontier/F32.t
 follow in E6700027 (plans N and O: the GPIO seed fix and bootmode `0x131`), E6700028 (plan P: SPI0 boundary apply,
 receipts `s-det1`..`s-det3`, `r-rep1`..`r-rep3`) and E6700029 (the next stop: the CP MINI Loader's `2ND!` abort, run
 `t-cpexc`). The kernel log readout of plan M is E6700026.
+
+Memory card image: `a6700 power-on --sd-card IMAGE` attaches a qcow2 overlay of the raw image (`<run>/sd.qcow2`, backing
+file the original, which is never written) to the AP as IF_SD index 1 and sets `darwin-pins=P3E:0` on Darwin: P3E low is
+"card in the SD slot" [I], which the CP firmware passes on as rm2 port_state 1 in its front-media notice to the AP. Without
+the option the slot is empty (the Darwin default is P3E high, so the CP sends rm2 = 0; an explicit `--set dw:darwin-pins=...`
+wins over the option). `a6700_run` and `a6700_gate_run --sd-card IMAGE` take a raw image (`A6700_SD`), attach a qcow2 overlay of it as
+IF_SD index 1 (the original is never written) and the default-on `sd-slot`/`sd-card-detect` models follow it. The image is a
+sparse MBR + one FAT32 SDHC partition above 2 GiB (QEMU wants a power-of-two size [A]); build it with
+`python -m tools.research.a6700_sd_fixture` (4 GiB, two synthetic JPEGs) or `qemu_media.create_sdhc_fat32_image`. The
+firmware accepted that layout and created PRIVATE/DATABASE and M4ROOT itself (E9462); a blank image, a smaller size and the
+camera's own format step are [U]. The AP learns of a card through the CP's front-media notice (not the SD word alone;
+`artifacts/a6700-work/cg-media.md`).
 
 ## 4. Where the current state lives
 

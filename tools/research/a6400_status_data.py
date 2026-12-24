@@ -219,21 +219,21 @@ class StatusSnapshot:
 
 STATUS_SNAPSHOT = StatusSnapshot(
     schema_version=1,
-    as_of="2026-12-16",
+    as_of="2026-12-24",
     latest=EvidenceRef(
-        evidence_id="E6700048",
-        path="docs/evidence/6700048-a6700-ap-cp-pcie-link-power-on.md",
-        date="2026-12-16",
-        title="ILCE-6700 AP-CP PCIe link in the ROM power-on run",
+        evidence_id="E6700063",
+        path="docs/evidence/6700063-a6700-lens-interface-static-decode.md",
+        date="2026-12-24",
+        title="ILCE-6700 CP: the lens interface decoded statically",
         demonstrated=(
-            "The AP and CP emulators exchange traffic over the modelled PCIe link in the default ROM power-on; "
-            "the AP consumes 8 messages from the CP."
+            "The CP talks to the lens itself on the UART at 0xF1001000 with DMA; pins, frame format, power-up handshake and "
+            "start-up command order are read from cpapp-b.bin."
         ),
         boundary=(
-            "Offline QEMU co-simulation only; no camera. The run stops there: the AP does not reach First Event From Front, "
-            "and no user interface is shown."
+            "Static analysis only: no run, no lens model, no camera. Aperture, focal length and focus fields are not decoded. "
+            "The ILCE-6700 simulator is not complete: still capture does not produce a picture."
         ),
-        tier="OFFLINE QEMU (TECHNICAL CONTRACT)",
+        tier="STATIC ANALYSIS",
     ),
     headline="ILCE-6700 kernel boot & partitions | ILCE-6400A SD boot & 10 mods | ILCE-6100 MLCR & Film Sims",
     cards=(

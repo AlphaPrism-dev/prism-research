@@ -325,7 +325,7 @@ class CtlClient:
     The boundary sample (qom-get timebase-boundary), the epoch/vclock/run-state reads, ``spi0-apply``, the quantum
     set and ``cont`` go over the direct socket, where the machine serves them in its main loop with the functions
     QMP calls; every other command goes to the machine's QmpClient (``qmp``).  The machine writes ``P <epoch>
-    <state>`` after every stop of a running VM; it counts as a STOP event.  Exactly one P follows each ``cont``: a P
+    <state>;sio=<sent>/<received>`` after every stop of a running VM; it counts as a STOP event.  Exactly one P follows each ``cont``: a P
     without an outstanding cont is a protocol fault (fail-closed).  The QMP STOP/RESUME events of the run keep
     arriving on the QMP socket; ``pump`` reads and drops them so the monitor's output never backs up.
     """
@@ -339,6 +339,7 @@ class CtlClient:
         self.conts = 0            # cont requests whose P has not arrived
         self.pending_replies = 0  # replies of fire-and-forget requests, read and dropped (an error raises)
         self.last_stop: Optional[Tuple[int, str]] = None
+        self.sio: Optional[Tuple[int, int]] = None    # SIO frames (sent, received) at that stop; None: an older binary
         sock.setblocking(False)
 
     @classmethod
@@ -411,7 +412,10 @@ class CtlClient:
             raise TimebaseError(f"{self.name}: timebase-ctl stop {line!r} without a cont (fail-closed)")
         self.conts -= 1
         self.stops += 1
-        self.last_stop = (int(parts[1]), parts[2])
+        state, _, sio = parts[2].partition(";sio=")
+        self.last_stop = (int(parts[1]), state)
+        tx, _, rx = sio.partition("/")
+        self.sio = (int(tx), int(rx)) if tx.isdigit() and rx.isdigit() else None
 
     def _pop_line(self) -> Optional[str]:
         while b"\n" in self.buf:

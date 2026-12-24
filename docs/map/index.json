@@ -7837,7 +7837,9 @@
 "C8547",
 "C8620",
 "C8621",
-"C8622"
+"C8622",
+"C6700056",
+"C6700057"
 ],
 "inactive_claims": []
 },
@@ -7982,7 +7984,8 @@
 "C6700005",
 "C6700010",
 "C6700011",
-"C6700012"
+"C6700012",
+"C6700055"
 ],
 "inactive_claims": [
 "C09"
@@ -8388,7 +8391,18 @@
 "C6700030",
 "C6700032",
 "C6700036",
-"C6700044"
+"C6700044",
+"C6700045",
+"C6700046",
+"C6700047",
+"C6700048",
+"C6700049",
+"C6700050",
+"C6700052",
+"C6700053",
+"C6700054",
+"C6700058",
+"C6700061"
 ],
 "inactive_claims": [
 "C49",
@@ -8752,7 +8766,10 @@
 "C9356",
 "C9357",
 "C9362",
-"C9363"
+"C9363",
+"C6700050",
+"C6700054",
+"C6700055"
 ],
 "inactive_claims": [
 "C30",
@@ -9206,7 +9223,9 @@
 "active_claims": [
 "C8591",
 "C8592",
-"C8593"
+"C8593",
+"C6700057",
+"C6700059"
 ],
 "inactive_claims": []
 },
@@ -9347,7 +9366,10 @@
 "C96",
 "C101",
 "C106",
-"C118"
+"C118",
+"C6700051",
+"C6700056",
+"C6700060"
 ],
 "inactive_claims": []
 },
@@ -9537,7 +9559,8 @@
 "C9289",
 "C9293",
 "C9299",
-"C9307"
+"C9307",
+"C6700051"
 ],
 "inactive_claims": []
 },
@@ -9599,7 +9622,8 @@
 "C9288",
 "C9365",
 "C9366",
-"C9404"
+"C9404",
+"C6700052"
 ],
 "inactive_claims": [
 "C9211",
@@ -9787,7 +9811,11 @@
 "C9200",
 "C9206",
 "C9220",
-"C9231"
+"C9231",
+"C6700051",
+"C6700053",
+"C6700057",
+"C6700059"
 ],
 "inactive_claims": []
 },
@@ -9891,7 +9919,8 @@
 ],
 "anchor": "qemu-a6700.md#qemu-a6700-webui",
 "active_claims": [
-"C6700008"
+"C6700008",
+"C6700053"
 ],
 "inactive_claims": []
 },
@@ -9928,7 +9957,14 @@
 "C6700035",
 "C6700037",
 "C6700038",
-"C6700039"
+"C6700039",
+"C6700046",
+"C6700050",
+"C6700052",
+"C6700054",
+"C6700056",
+"C6700058",
+"C6700060"
 ],
 "inactive_claims": []
 },
@@ -9983,7 +10019,8 @@
 "C6700032",
 "C6700036",
 "C6700041",
-"C6700043"
+"C6700043",
+"C6700045"
 ],
 "inactive_claims": []
 },
@@ -44348,6 +44385,188 @@
 "status": "open"
 }
 ],
+"E6700048": [
+{
+"area": "qemu-a6700",
+"kind": "claim",
+"id": "C6700047",
+"file": "6700048-a6700-ap-cp-pcie-link-power-on.md",
+"status": "open"
+}
+],
+"E6700049": [
+{
+"area": "qemu-a6700",
+"kind": "claim",
+"id": "C6700045",
+"file": "6700049-a6700-adam-boot2-app-devices-and-link-gaps.md",
+"status": "open"
+},
+{
+"area": "qemu-a6700",
+"kind": "claim",
+"id": "C6700047",
+"file": "6700049-a6700-adam-boot2-app-devices-and-link-gaps.md",
+"status": "open"
+}
+],
+"E6700050": [
+{
+"area": "qemu-a6700",
+"kind": "claim",
+"id": "C6700046",
+"file": "6700050-a6700-adam-gic-eoir-darwin-base-timer-and-adc-stop.md",
+"status": "open"
+}
+],
+"E6700051": [
+{
+"area": "qemu-a6700",
+"kind": "claim",
+"id": "C6700048",
+"file": "6700051-a6700-boot-checkpoint-cec-poll-and-run-speed.md",
+"status": "verified-offline"
+},
+{
+"area": "qemu-a6700",
+"kind": "claim",
+"id": "C6700049",
+"file": "6700051-a6700-boot-checkpoint-cec-poll-and-run-speed.md",
+"status": "verified-offline"
+}
+],
+"E6700052": [
+{
+"area": "qemu-a6700",
+"kind": "claim",
+"id": "C6700050",
+"file": "6700052-a6700-boot-to-shooting-screen.md",
+"status": "verified-offline"
+}
+],
+"E6700053": [
+{
+"area": "qemu-a6700",
+"kind": "claim",
+"id": "C6700051",
+"file": "6700053-a6700-panel-live-view.md",
+"status": "verified-offline"
+}
+],
+"E6700054": [
+{
+"area": "qemu-a6700",
+"kind": "claim",
+"id": "C6700052",
+"file": "6700054-a6700-camera-timing-epochs-determinism.md",
+"status": "verified-offline"
+}
+],
+"E6700055": [
+{
+"area": "qemu-a6700",
+"kind": "claim",
+"id": "C6700053",
+"file": "6700055-a6700-operator-inputs-panel.md",
+"status": "verified-offline"
+}
+],
+"E6700056": [
+{
+"area": "qemu-a6700",
+"kind": "claim",
+"id": "C6700054",
+"file": "6700056-a6700-clock-change-power-off.md",
+"status": "verified-offline"
+}
+],
+"E6700057": [
+{
+"area": "qemu-a6700",
+"kind": "claim",
+"id": "C6700055",
+"file": "6700057-a6700-wifi-bluetooth.md",
+"status": "verified-offline"
+}
+],
+"E6700058": [
+{
+"area": "qemu-a6700",
+"kind": "claim",
+"id": "C6700056",
+"file": "6700058-a6700-still-capture-raw-frame.md",
+"status": "verified-offline"
+},
+{
+"area": "qemu-a6700",
+"kind": "frontier",
+"id": "F33",
+"file": "6700058-a6700-still-capture-raw-frame.md"
+}
+],
+"E6700059": [
+{
+"area": "qemu-a6700",
+"kind": "claim",
+"id": "C6700057",
+"file": "6700059-a6700-playback-card-picture.md",
+"status": "verified-offline"
+}
+],
+"E6700060": [
+{
+"area": "qemu-a6700",
+"kind": "claim",
+"id": "C6700058",
+"file": "6700060-a6700-power-off-by-switch.md",
+"status": "verified-offline"
+}
+],
+"E6700061": [
+{
+"area": "qemu-a6700",
+"kind": "claim",
+"id": "C6700059",
+"file": "6700061-a6700-playback-upright-live-view-open.md",
+"status": "verified-offline"
+},
+{
+"area": "qemu-a6700",
+"kind": "frontier",
+"id": "F33",
+"file": "6700061-a6700-playback-upright-live-view-open.md"
+}
+],
+"E6700062": [
+{
+"area": "qemu-a6700",
+"kind": "claim",
+"id": "C6700060",
+"file": "6700062-a6700-still-capture-blade-sensor-curtain-events.md",
+"status": "verified-offline"
+},
+{
+"area": "qemu-a6700",
+"kind": "frontier",
+"id": "F33",
+"file": "6700062-a6700-still-capture-blade-sensor-curtain-events.md"
+}
+],
+"E6700063": [
+{
+"area": "qemu-a6700",
+"kind": "claim",
+"id": "C6700061",
+"file": "6700063-a6700-lens-interface-static-decode.md",
+"status": "verified-offline"
+},
+{
+"area": "qemu-a6700",
+"kind": "frontier",
+"id": "F33",
+"file": "6700063-a6700-lens-interface-static-decode.md"
+}
+],
 "E7000": [
 {
 "area": "qemu-a6400",
@@ -72087,6 +72306,51 @@
 "6700048-a6700-ap-cp-pcie-link-power-on.md": [
 "qemu-a6700"
 ],
+"6700049-a6700-adam-boot2-app-devices-and-link-gaps.md": [
+"qemu-a6700"
+],
+"6700050-a6700-adam-gic-eoir-darwin-base-timer-and-adc-stop.md": [
+"qemu-a6700"
+],
+"6700051-a6700-boot-checkpoint-cec-poll-and-run-speed.md": [
+"qemu-a6700"
+],
+"6700052-a6700-boot-to-shooting-screen.md": [
+"qemu-a6700"
+],
+"6700053-a6700-panel-live-view.md": [
+"qemu-a6700"
+],
+"6700054-a6700-camera-timing-epochs-determinism.md": [
+"qemu-a6700"
+],
+"6700055-a6700-operator-inputs-panel.md": [
+"qemu-a6700"
+],
+"6700056-a6700-clock-change-power-off.md": [
+"qemu-a6700"
+],
+"6700057-a6700-wifi-bluetooth.md": [
+"qemu-a6700"
+],
+"6700058-a6700-still-capture-raw-frame.md": [
+"qemu-a6700"
+],
+"6700059-a6700-playback-card-picture.md": [
+"qemu-a6700"
+],
+"6700060-a6700-power-off-by-switch.md": [
+"qemu-a6700"
+],
+"6700061-a6700-playback-upright-live-view-open.md": [
+"qemu-a6700"
+],
+"6700062-a6700-still-capture-blade-sensor-curtain-events.md": [
+"qemu-a6700"
+],
+"6700063-a6700-lens-interface-static-decode.md": [
+"qemu-a6700"
+],
 "7000-avcam-leaf-function-contracts-batch-3.md": [
 "qemu-a6400"
 ],
@@ -75114,7 +75378,10 @@
 },
 "6700043-a6700-power-on-run-speed.md": {
 "area": "qemu-a6700",
-"status": "current"
+"status": "current",
+"corrected_in_part": [
+"E6700051"
+]
 },
 "6700044-a6700-adam-loader-devices.md": {
 "area": "qemu-a6700",
@@ -75133,6 +75400,69 @@
 "status": "current"
 },
 "6700048-a6700-ap-cp-pcie-link-power-on.md": {
+"area": "qemu-a6700",
+"status": "current",
+"corrected_in_part": [
+"E6700049"
+]
+},
+"6700049-a6700-adam-boot2-app-devices-and-link-gaps.md": {
+"area": "qemu-a6700",
+"status": "current"
+},
+"6700050-a6700-adam-gic-eoir-darwin-base-timer-and-adc-stop.md": {
+"area": "qemu-a6700",
+"status": "current"
+},
+"6700051-a6700-boot-checkpoint-cec-poll-and-run-speed.md": {
+"area": "qemu-a6700",
+"status": "current"
+},
+"6700052-a6700-boot-to-shooting-screen.md": {
+"area": "qemu-a6700",
+"status": "current"
+},
+"6700053-a6700-panel-live-view.md": {
+"area": "qemu-a6700",
+"status": "current"
+},
+"6700054-a6700-camera-timing-epochs-determinism.md": {
+"area": "qemu-a6700",
+"status": "current"
+},
+"6700055-a6700-operator-inputs-panel.md": {
+"area": "qemu-a6700",
+"status": "current"
+},
+"6700056-a6700-clock-change-power-off.md": {
+"area": "qemu-a6700",
+"status": "current"
+},
+"6700057-a6700-wifi-bluetooth.md": {
+"area": "qemu-a6700",
+"status": "current"
+},
+"6700058-a6700-still-capture-raw-frame.md": {
+"area": "qemu-a6700",
+"status": "current"
+},
+"6700059-a6700-playback-card-picture.md": {
+"area": "qemu-a6700",
+"status": "current"
+},
+"6700060-a6700-power-off-by-switch.md": {
+"area": "qemu-a6700",
+"status": "current"
+},
+"6700061-a6700-playback-upright-live-view-open.md": {
+"area": "qemu-a6700",
+"status": "current"
+},
+"6700062-a6700-still-capture-blade-sensor-curtain-events.md": {
+"area": "qemu-a6700",
+"status": "current"
+},
+"6700063-a6700-lens-interface-static-decode.md": {
 "area": "qemu-a6700",
 "status": "current"
 },

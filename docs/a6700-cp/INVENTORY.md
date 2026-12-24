@@ -84,8 +84,8 @@ the boot ([R5](research/R5-ldec-and-missing-modules.md) section 1).
 | C14 | CP view of the AP file service | missing | not audited | [C14](models/C14-cp-file-service.md) |
 | C15 | CP DMA330 x2 (PL330) | model | not audited | [C15](models/C15-cp-dma330.md) |
 | C16 | CP PBL ADC | model | not audited | [C16](models/C16-cp-pbl-adc.md) |
-| C17 | CP GPIO key/eye pins | missing | not audited | [C17](models/C17-cp-gpio-keys.md) |
-| C18 | CP to AP key path | missing | not audited | [C18](models/C18-cp-key-path.md) |
+| C17 | CP key, eye, dial and touch inputs | model | not audited | [C17](models/C17-cp-gpio-keys.md) |
+| C18 | CP to AP key path | model | not audited | [C18](models/C18-cp-key-path.md) |
 | C19 | CP hardware JPEG codec, 5 units | model | not audited | [C19](models/C19-cp-jpeg.md) |
 | C20 | CP GPE, 2 units x 2 cores | model | not audited | [C20](models/C20-cp-gpe.md) |
 | C21 | CP MTG sync channel RECV | model | not audited | [C21](models/C21-cp-mtg-recv.md) |
@@ -95,9 +95,9 @@ the boot ([R5](research/R5-ldec-and-missing-modules.md) section 1).
 | C25 | CP IDT SA (seven interrupt banks; off = plain storage) | opt-in | not audited | [C25](models/C25-cp-idt-sa.md) |
 | C26 | CP model-less register pages (PBL arbiter F3000000..F3002FFF, E6700041) | stub | not audited | [C26](models/C26-cp-model-less-pages.md) |
 | C27 | CP VPH and unit-2 sync/timer chain | model | not audited | [C27](models/C27-cp-vph-u2-sync.md) |
-| C28 | CP CetusSlvsecMphy (SLVS-EC M-PHY) | missing | not audited | [C28](models/C28-cp-slvsec-mphy.md) |
+| C28 | CP CetusSlvsecMphy (SLVS-EC M-PHY) | model | not audited | [C28](models/C28-cp-slvsec-mphy.md) |
 | C29 | CP video output units | model | not audited | [C29](models/C29-cp-video-output.md) |
-| C30 | CP transfer-engine page | stub | not audited | [C30](models/C30-cp-transfer-engine.md) |
+| C30 | HDMI CEC controller `0xF4810000` (`cp-cec`; earlier "transfer-engine page") | model | partial | [C30](models/C30-cp-transfer-engine.md) |
 | C31 | CP lens detect | model | not audited | [C31](models/C31-cp-lens-detect.md) |
 | C32 | CP SPI0 (PL022) slave and GPIO REQ/ACK | opt-in | not audited | [C32](models/C32-cp-spi0-slave.md) |
 | C33 | CP eFuse block and DDR controller/PHY after it | model | partial | [C33](models/C33-cp-efuse-ddr.md) |
@@ -105,10 +105,11 @@ the boot ([R5](research/R5-ldec-and-missing-modules.md) section 1).
 | C35 | CP CamCore register space (CAM0, CAM1, CAM2, CLV containers, 64 pages; L2 +0x810 pinned) | model | partial | [C35](models/C35-cp-camcore.md) |
 | C36 | CP STP block (PBL STP engine, 7 units at 0xF4030000 + n*0x100000; unit 4 on the boot path) | model | partial | [C36](models/C36-cp-stp.md) |
 | C37 | CP HDMI TX block (0xF1280000..0xF129FFFF as one device, cp-hdmitx; 0xF12C0000 and 0xF1348000 owner [U]) | model | partial | [C37](models/C37-cp-hdmitx.md) |
+| C38 | CP panel, mixer and video plane | model | not audited | [C38](models/C38-cp-panel.md) |
 
 ## 3. Adam (AI unit, booted by the CP over OSPI)
 
-Adam is a model from plan AI phase 1 (E6700042, owner decision 2026-12-16, default on): two cortex-a7 cores, the register page and the boot GPIOs. Plan AI2 (E6700044, default on under `adam`) adds the devices the loader needs: GIC, timers, UART, copy engine, DDR, DDR controller, PHY and the CP 0xF8 RAM. The model text is in [AD1](models/AD1-adam-core.md) to [AD5](models/AD5-adam-peripherals.md).
+Adam is a model from plan AI phase 1 (E6700042, owner decision 2026-12-16, default on): two cortex-a7 cores, the register page and the boot GPIOs. Plan AI2 (E6700044, default on under `adam`) adds the devices the loader needs: GIC, timers, UART, copy engine, DDR, DDR controller, PHY and the CP 0xF8 RAM. The model text is in [AD1](models/AD1-adam-core.md) to [AD5](models/AD5-adam-peripherals.md). Plan AO and plan AP (E6700049) add the SP804 x4 with per-timer interrupts, the NPU, JNP, AIF and key-block pages, the NB archive writes, the 0x93 read request and the DDRC bit 31; plan AQ (E6700050) adds the Adam GIC idle-EOIR rule. Status and Audit of the rows below are unchanged.
 
 | # | Block | Status | Audit | Model file |
 | --- | --- | --- | --- | --- |
@@ -122,10 +123,10 @@ Adam is a model from plan AI phase 1 (E6700042, owner decision 2026-12-16, defau
 
 | # | Block | Status | Audit | Model file |
 | --- | --- | --- | --- | --- |
-| X1 | Darwin power IC, Cortex-M3 | model | partial | [X1](models/X1-darwin.md) |
-| X2 | Bonobo IS/lens MCU, Renesas H8 | stand-in | not audited | [X2](models/X2-bonobo.md) |
+| X1 | Darwin power IC, Cortex-M3 (Base Timer 0x40025000 and `base-timer`, E6700050) | model | partial | [X1](models/X1-darwin.md) |
+| X2 | Bonobo IS/lens MCU, Renesas H8 | model | partial | [X2](models/X2-bonobo.md) |
 | X3 | Two ST QFNs | missing | not audited | [X3](models/X3-st-qfns.md) |
-| X4 | Wi-Fi/BT module Type1DR (Murata) | missing | not audited | [X4](models/X4-wifi-bt.md) |
+| X4 | Wi-Fi/BT module Type1DR (Murata) | model | partial | [X4](models/X4-wifi-bt.md) |
 | X5 | I/O expander behind ioexp.ko | missing | not audited | [X5](models/X5-io-expander.md) |
 | X6 | Darwin FM3 MFS core, channels 0..7 (UART, CSIO master and slave, I2C mode) | model | partial | [X6](models/X6-darwin-mfs.md) |
 | X7 | Darwin I2C bus (MFS3 master) and device table | model | partial | [X7](models/X7-darwin-i2c-bus.md) |
@@ -151,13 +152,13 @@ during the live dumps was mode dial A, ring on Photo, power on (archive section 
 | L2 | SPI0 boot link (AP PL022 master, CP PL022 slave) | opt-in | partial | [L2](models/L2-spi0-boot-link.md) |
 | L3 | AP to Darwin SIO link | opt-in | partial | [L3](models/L3-ap-darwin-sio-link.md) |
 
-## 6. Counts (2026-12-16, the first bold status word of each row; the test recounts them from the table above)
+## 6. Counts (2026-12-24, the first bold status word of each row; the test recounts them from the table above)
 
 | Side | model | stand-in | opt-in | stub | missing | rows |
 | --- | --- | --- | --- | --- | --- | --- |
 | AP (A1-A39) | 20 | 2 | 4 | 3 | 10 | 39 |
-| CP (C1-C37) | 25 | 0 | 4 | 4 | 4 | 37 |
+| CP (C1-C38) | 30 | 0 | 4 | 3 | 1 | 38 |
 | Adam (AD1-AD5) | 5 | 0 | 0 | 0 | 0 | 5 |
-| Aux (X1-X13) | 8 | 2 | 0 | 0 | 3 | 13 |
+| Aux (X1-X13) | 10 | 1 | 0 | 0 | 2 | 13 |
 | Memory (M1-M4) | 3 | 0 | 1 | 0 | 0 | 4 |
 | Shared links (L1-L3) | 0 | 0 | 3 | 0 | 0 | 3 |

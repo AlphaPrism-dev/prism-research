@@ -77,6 +77,15 @@ The L2 +0x810 word of F3830000, F3930000, F3A30000 (plan AJ, parity) and F3C3000
 | F3C24000 (census §4, probably literal-pool constants) | census §4 | — | no | [U] |
 | F3000000, F3010000, F341A000 (census §6) | low confidence, not CamCore | Liro_Start late inits | no | [I] not part of this model |
 
+## Frame events and still frame (cp-camcore-events, cp-sgc-irq; emulators, 2026-12-24)
+
+- L0 events [O code, I INTIDs]: handlers `0x2667B8` (CAM0, INTID 0x32) and `0x2667F8` (CAM1, 0x33) service the three containers of their camera like `0x266838` does CLV (status +0x68/+0x6C, write 1 to clear; bit 26 start, bit 27 end; enable +0x70). Only L0 is raised, and only for the still frame.
+- Raw ports [O]: ch30 `0xF3411380`, ch31 `0xF3511380`, programmed for the still with line 0xC40, gap 0xC40, 4168 lines, address space 1 (CP PA 0x80000000), starts 0 and 0xC40: two halves of one 6272-byte picture.
+- Still frame [A trigger]: at the next SGC frame start with a raw port started, its L0 PIG events enabled and the sensor link up. Readout = period x lines / V total (SGC1 +0x1020[13:0]) [I]. Start event, then at the end the port data, the end event, GO cleared (ch32/ch33 too, on-chip link [I]), then SGC group B.
+- Data: the sensor scene (test pattern) as RGGB, black 512, white 16383 [O tags of the camera's own raw files], in Sony compressed raw, 8 bit per pixel (`hw/misc/a6700-arw2.h`, format [W]; tone curve points [O]); [I] that the port writes the file's strip format, [A] nearest-code rounding.
+- SGC groups A/B are anchored to the live view frame (camera V, B 3/4 period later [A]) while the sensor streams, to the still frame during its readout, else free-running at 59.94 Hz [A].
+- Run rw-1 (2026-12-24, S2): both halves written; an independent decoder shows the test picture; `0x492C74` and `0x492C20` ran. The ZPD pre-read events (`0xF5800904/908`, INTID 0xA2) of the still frame start and end with it; next stop is the ReadEndBase wait (FOPD end, PRC, Trans end; run rw-3). Emulators `572d568`, `7de8ac5`.
+
 ## Code
 
 - hw/arm/sony-a6700-cp.c: the page table `cp_camcore_pages` and its comment block (after `cp_rdcl0_group_bases`), the hook `cp_camcore_written` (before `cp_regs_read`), the call in `cp_regs_write`, the family creation after the RdcL0 loop in `sony_a6700_cp_init_body`, the property (`cp_get_cp_camcore`/`cp_set_cp_camcore` and the `cp-camcore` registration) in the class init.
@@ -98,3 +107,14 @@ The L2 +0x810 word of F3830000, F3930000, F3A30000 (plan AJ, parity) and F3C3000
 
 - E6700040
 - E6700045 (plan AJ: CAM2 pages, the four LUT pages and the F3A30000 pinned word)
+
+## Still job ends (cp-camcore-events; emulators 98b73ce, 2026-12-24)
+
+For the still frame only. No statistics, detections or other outputs are written: formats [U].
+
+- SGC1 compare [O registers, I interrupt timing]: `0xF3481050/1054` (line in the low half, `0x3FFE3FFE` = none) raise XSYNC_CAM0_BLANK, INTID 0xBC, a pulse; its handler `0x772716` runs the "Trans end" callback `0x492D24`.
+- FOPD unit 0 [O]: the still job subscribes FopdCam0PigInterruption: status `0xF3580764`, enable `+4`, bit 28 start, bit 29 end, INTID 0x68. [I] they are the still frame's start and end. Source ports ch164/165 lose GO.
+- PRC [O registers]: status `0xF35A0004` (write 1 to clear), enable `+8`, bit 1 job end, INTID 0x75. [A] a job started before the still frame ends with that frame. Live view jobs get no end: ending them started the Adam face path and a CP fatal stop (run dv-2) [O].
+- IDT unit 3 [O registers]: start `0xF3590310`, status `+0x304`, enable `+0x308`, INTID 0x6F; status 1 runs the object detection callback. [I] the status latches only for an enabled unit. [A] 5 ms job time.
+- Runs dv-3..dv-5 (S2): ReadEndBase and the OPD wait pass and the CP capture sequence ends [O]. The panel then shows the camera error screen, as in run rw-3 before this change (first at guest 13.6 s) [O]; no develop stage runs [O]. Who raises the error: [U].
+- SGC1 start request `+0x1010` bit 0 (emulators `89646bf`): [O] set before the run write `+0x100C`; a start with `+0x100C` bit 0 clear first requires it to read 0 and logs "SGC1 start failed" otherwise (`0x266CE0`), and the stop loops on it. [I] the hardware clears it when it takes the start: at once without `+0x100C` bit 0, else at the next frame start. Run dw-3: no start failure [O]; the camera error screen remains [O].

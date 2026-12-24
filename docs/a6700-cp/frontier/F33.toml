@@ -1,0 +1,53 @@
+# Hypothesis table for frontier F33 (checker: python -m tools.research.frontier_check).
+# Opened by the docs round of 2026-12-24 after F31 and F32 were resolved.
+
+[frontier]
+id = "F33"
+title = "Functions beyond the shooting screen: the still picture file, the lens and return to live view after playback."
+statement = "The simulator reaches the shooting screen with live view and operator inputs, powers off by the switch and shows card pictures upright. A still ends in the camera error screen with no file, live view does not return from playback, and there is no lens."
+status = "open"
+updated = "2026-12-24"
+facts = ["E6700061", "E6700062", "E6700063"]
+
+[[hypothesis]]
+id = "F33-H1"
+statement = "After the raw frame the CP waits for the end of the FOPD, PRC and transfer jobs, which no model raises."
+status = "supported"
+evidence_for = ["E6700058"]
+
+[[hypothesis]]
+id = "F33-H5"
+statement = "After the capture sequence ends, a model gap makes the camera show its error screen: the Darwin shutter step reports an error."
+status = "supported"
+evidence_for = ["E6700062"]
+
+[[hypothesis]]
+id = "F33-H6"
+statement = "With revision 2 at 0x4002F000 the blade events come from the DMA completion, and a curtain model on that path lets the Darwin sequence pass state 7."
+status = "open"
+
+[hypothesis.discriminator]
+kind = "probe-run"
+text = "Set the revision as an assumed parameter and record which pins and INT00 the shot then uses."
+
+[[hypothesis]]
+id = "F33-H2"
+statement = "The CP raises C2M_OFF (AP port 1 bit 3) when it has powered down, and that wire is not modelled."
+status = "supported"
+evidence_for = ["E6700060"]
+
+[[hypothesis]]
+id = "F33-H3"
+statement = "Playback turns the picture because an input (hinge or attitude) reads differently from the camera."
+status = "supported"
+evidence_for = ["E6700061"]
+
+[[hypothesis]]
+id = "F33-H4"
+statement = "Live view does not return from playback because a resize request that the CP side accepts is never executed."
+status = "open"
+evidence_for = ["E6700061"]
+
+[hypothesis.discriminator]
+kind = "static"
+text = "Find the CP receiver that accepts the request on queue 0x82830752 without giving it to the SDF handler."

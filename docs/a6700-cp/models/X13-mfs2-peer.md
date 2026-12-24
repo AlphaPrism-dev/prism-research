@@ -15,6 +15,8 @@ Index: [INVENTORY.md](../INVENTORY.md), section 4. Added 2026-12-16 (plan Z.3 as
 
 ## Status and options
 
+- A battery stand-in answers on this wire: `darwin-battery-sim` (stand-in, default on, `=off`). Use: A6700_SESSION_SETUP.md
+  section 3.11.
 - Status: **stand-in**.
 - Options:
   - `darwin-mfs2-wire` [stand-in], default on. `=off` gives today's REFUSE on MFS2 (plan R4). It needs `darwin-mfs-fm3` on.
@@ -63,3 +65,4 @@ Checked items (the audit as a whole is not complete):
 
 - E6700036 (plan Z.3 as revised by R1, R3.3, C2; Z.0 MFS2 decode).
 - E6700011 (the Darwin peer role of the AP link; MFS5, not MFS2).
+- E6700055

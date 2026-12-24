@@ -39,6 +39,7 @@ AP_HW_ON = {
     "cp-link-icdt-dma", "cp-link-serve-pull", "cp-link-serve-pull-split",
     "gpio-key-idle-high",
     "scu-decode", "tca", "xreset-req",    # E6700002: SCU per-offset decode, TCA ACK block, XRESET_REQ
+    "scu-cmd",    # upm.ko's clock change command in the SCU
     "timer-count-reset", "usbphy-sram-bypass",    # E6700005: =off controls of two E6700002 AP changes
     "sysv-camv-irq",    # E9771: camera V line of the SYSV block on INTID 32
     # 2026-12-13 backlog session (AP items): default-on hardware models, =off controls
@@ -50,12 +51,21 @@ AP_HW_ON = {
     "ddr-phy",                          # 2026-12-14: DDRC latches, DDR PHY 0xF105E000 and eFuse 0xF13B8000
     "ap-dram-lo-alias",                 # plan L: AP cores see DRAM at its 32-bit bus address (CPU view only)
     "ddrc-cmd",                         # plan R.2: command-driven AP DDRC (WRMODE, INTSTAT, LPSTATE); no prerequisite
+    "sd-slot",                          # E9453: removable SD controller always present, slot empty without a card image
+}
+# AP models held in file-scope switches (rung layout): property -> declaration
+AP_HW_ON_FILE_SCOPE = {
+    "bt-hci": "static bool a6700_bt_hci = true;",        # BCM4339 Bluetooth on uart3
+    "bcm-wlan": "static bool a6700_bcm_wlan = true;",    # the chip's Wi-Fi half on MMC2
+    "cp-off-net": "static bool a6700_cp_off_net = true;",  # CP XPOWEROFF (P1.3) on AP P1.3 (C2M_OFF)
 }
 # CP property name -> state field
 CP_HW_ON = {
     "cp-timer-irq": "timer_irq", "cp-dma-window": "dma_window", "cp-aif-window": "aif_window",
     "cp-aif-window2": "aif_window2", "cp-vph-window": "vph_window", "cp-f348-window": "f348_window",
+    "cp-sgc-irq": "sgc_irq",
     "cp-zpd-window": "zpd_window", "cp-camtdl-window": "camtdl_window",
+    "cp-camv-dmy": "camv_dmy",    # CDC dummy live view V to unit-0 input 25, inert without cp-camv-sync
     "cp-hs-latch": "gap_hs_latch", "cp-prc-ports": "gap_prc_ports", "cp-scu-cmd": "gap_scu_cmd",
     "cp-adc-irq": "gap_adc_irq", "cp-ospi-model": "ospi_model", "cp-jpeg": "cp_jpeg",
     "cp-mtg-recv-tick": "mtg_recv_tick", "cp-vph-sync": "vph_sync", "cp-dram-window": "cp_dram_ext",
@@ -70,6 +80,8 @@ CP_HW_ON = {
     "cp-vph-ext-window": "cp_vph_ext_window",  # E9863
     "cp-vph-u2-compare": "vph_u2_compare",     # E9866
     "cp-vph-sync-frame": "vph_sync_frame",     # E9866
+    "cp-vfxmix": "vfxmix",                     # VFXMIX units 0xF554-0xF556
+    "cp-panel": "cp_panel",                    # panel picture of the latched VPH OSD port R5
     "cp-adc": "cp_adc",                        # E9870
     "cp-tpu": "cp_tpu",                        # E9870
     "cp-disp-latch": "cp_disp_latch",          # E9882
@@ -85,7 +97,9 @@ CP_HW_ON = {
 }
 # Default-on CP models kept in a file-scope variable (layout-neutral): property name -> its initialiser.
 CP_HW_ON_FILE_SCOPE = {
+    "cp-input": "static bool cp_input = true;",                          # da-dials: dials and touch panel
     "cp-lens-detect-open": "static bool cp_lens_detect_open = true;",   # E9772
+    "cp-frc-2mhz": "static bool cp_frc_2mhz = true;",                    # FRC counters at 2 MHz (cn-bonobo)
     "cp-uart": "static bool cp_uart_pl011 = true;",                     # E6700002
     "cp-scu-straps": "static bool cp_scu_straps = true;",               # E6700005
     "cp-ddr-phy": "static bool cp_ddr_phy = true;",                     # 2026-12-14 DDR PHY/eFuse/DDRC
@@ -93,14 +107,22 @@ CP_HW_ON_FILE_SCOPE = {
     "parallel-time": "static bool cp_parallel_time = true;",   # plan AF: per-vCPU clocks in a round-robin round
     "cp-reset-hold": "static bool cp_reset_hold = true;",               # E6700003 CP_RESET holds the cores only
     "spi0-boundary-apply": "static bool cp_spi0_boundary_apply = true;",  # plan P.1, inert without cp-spi0-link
+    "cp-sio-link": "static bool cp_sio_link = true;",             # plan AR: CP SIO ch5 to Darwin, inert without its socket or cp-sio-xfer
     "pcie-prsnt-net": "static bool cp_pcie_prsnt_net = true;",    # plan Q.1, inert without cp-spi0-link
     "pcie-mem-link": "static bool cp_pcie_mem_link = true;",      # plan Q.3, inert without the link or cp-pcie-b-alias
     "cp-pcie-b-alias": "static bool cp_pcie_b_alias = true;",     # plan Q.2: CPU-only view with the 0xB_ RAM alias
     "cp-tlb-retention": "static bool cp_tlb_retention = true;",   # plan V: retained stage-1 translations, AArch64 walks only
     "cp-camcore": "static bool cp_camcore = true;",                 # plan AG: CamCore register space, 64 pages + L2 +0x810
-    "cp-stp": "static bool cp_stp = true;",                         # plan AJ: STP block, seven 0x2000 windows at 0xF4030000 + n*0x100000
+    "cp-slvsec": "static bool cp_slvsec = true;",                   # SLVS-EC M-PHY 0xF1248000 + link 0xF3490000 (C28)
+    "cp-camcore-events": "static bool cp_camcore_events = true;",   # sensor frame events: CLV/CamLV PIG start and end
+    "cp-panel-video": "static bool cp_panel_video = true;",         # VPH R4 video plane in the panel picture
+    "cp-panel-dcs": "static bool cp_panel_dcs = true;",             # rear panel DCS address mode / display off
+    "cp-imager-p2s": "static bool cp_imager_p2s = true;",           # sensor control channel P2S in cp-hs (INTID 36)
+    "cp-isp": "static bool cp_isp = true;",                          # ISP register space F4n00000 + resizer/F348 pages, storage only
+    "cp-stp": "static bool cp_stp = true;",                        # plan AJ: STP block, seven 0x2000 windows at 0xF4030000 + n*0x100000
     "cp-hdmitx": "static bool cp_hdmitx = true;",                   # plan AL (E6700047): HDMI TX window 0xF1280000..0xF129FFFF, replaces 0xF128C000 of cp-reg-store
-    "adam": "static bool cp_adam_model = true;",                     # plan AI: real Adam cores, needs cp-ospi-model and -icount
+    "cp-cec": "static bool cp_cec = true;",                         # HDMI CEC controller 0xF4810000, status write 1 to clear
+    "adam": "static bool cp_adam_model = true;",                    # plan AI: real Adam cores, needs cp-ospi-model and -icount
 }
 # Everything else stays opt-in.  Reason classes: stand-in (host-made reply or input), probe, debug,
 # alternative (mutually exclusive or boot mode), input-bound (needs a host file/drive), harness-managed.
@@ -112,7 +134,7 @@ AP_OPT_IN = {
     "cp-adf-probe-0329-zero": "probe", "cp-adf-probe-0327-zero": "probe", "cp-adf-svc033f": "stand-in",
     "cp-adf-vdf020b": "stand-in",
     "ap-send-trace": "debug",
-    "dwc3-gadget": "alternative", "sd-slot": "input-bound", "sd-card-detect": "input-bound",
+    "dwc3-gadget": "alternative",
     "cp-link-snap": "harness-managed",
     "ap-rom-boot": "alternative",    # E6700004 boot mode: cores reset into ap-bootrom
     "emmc-rom-warm": "stand-in", "crypt-emmc-xts": "stand-in", "spacc-id": "stand-in",
@@ -153,6 +175,7 @@ AP_FRONTIER_ON = {
     "sio-boundary-apply": "sio_boundary_apply",     # plan U.1: stamped AP<->Darwin SIO link, drops without darwin-link or timebase-quantum-ns
     "sio-xfer-time": "sio_xfer_time",               # plan Y.1: AP SIO BUSY for the frame time, drops without darwin-link or sio-boundary-apply
     "ap-ccg-hpi": "ap_ccg_hpi",                     # plan AE: CCG HPI target at i2c0 0x08, drops without i2c-designware
+    "sd-card-detect": "sd_card_detect",             # E9453: SCU media word follows the slot, drops without sd-slot
 }
 CP_FRONTIER_ON = {"cp-sio-window": "cp_sio_window", "cp-sio-xfer": "cp_sio_xfer",
                   "cp-sio-peer-bonobo": "cp_sio_peer_bonobo"}
@@ -169,7 +192,7 @@ CP_OPT_IN = {
 }
 # properties registered with the add_bool helper of a macro or through a non-bool type are out of scope
 AP_MODEL_DEFAULT_OFF_MUST_STAY = {"cp-front-key", "ap-send-trace",
-                                  "cp-link-snap", "dwc3-gadget", "sd-slot"}
+                                  "cp-link-snap", "dwc3-gadget"}
 
 
 def _registered_bools(src: str) -> set:
@@ -183,7 +206,7 @@ def _init_body(src: str, name: str) -> str:
 
 class ClassificationTests(unittest.TestCase):
     def test_every_ap_bool_property_is_classified(self):
-        known = AP_HW_ON | set(AP_OPT_IN) | AP_UNCHANGED_ON | set(AP_FRONTIER_ON)
+        known = AP_HW_ON | set(AP_HW_ON_FILE_SCOPE) | set(AP_OPT_IN) | AP_UNCHANGED_ON | set(AP_FRONTIER_ON)
         self.assertEqual(sorted(_registered_bools(AP) - known), [], "unclassified AP property")
         self.assertEqual(sorted(known - _registered_bools(AP)), [], "classified but not registered")
 
@@ -202,6 +225,9 @@ class ClassificationTests(unittest.TestCase):
             field = prop.replace("-", "_")
             with self.subTest(prop):
                 self.assertRegex(body, rf"s->{field} = true;")
+        for prop, declaration in AP_HW_ON_FILE_SCOPE.items():
+            with self.subTest(prop):
+                self.assertIn(declaration, AP)
 
     def test_stand_ins_probes_and_debug_stay_off_in_ap(self):
         body = _init_body(AP, "sony_a6700_instance_init")
@@ -342,6 +368,7 @@ class DarwinBoardTests(unittest.TestCase):
         self.assertIn("static bool dw_mfs_fm3 = true;", src)
         self.assertIn('"darwin-mfs-fm3",\n                                          "[model] ', src)
         self.assertIn('object_class_property_add_bool(oc, "darwin-exti-fm3"', src)
+        self.assertIn("static bool dw_batsim_on = true;", src)              # darwin-battery-sim, stand-in
         self.assertIn("static bool dw_exti_fm3 = true;", src)
         self.assertIn('"darwin-exti-fm3",\n                                          "[model] ', src)
 

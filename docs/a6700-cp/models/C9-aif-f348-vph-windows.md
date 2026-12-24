@@ -29,6 +29,10 @@ Index: [INVENTORY.md](../INVENTORY.md), section 2. Row text moved here unchanged
 ## Code
 
 - hw/arm/sony-a6700-cp.c (CP machine); function names not recorded in the old row (file level).
+- ZPD pre-read start/end interrupt, part of `cp-camcore-events` (emulators 0082b36, run sf-2): INTID 0xA2
+  (ISR 0x772690), status `0xF5800904` (write 1 to clear), enable `0xF5800908`; bit 0 start (0x262094), bit 4 end
+  (0x2621B4); armed by write port `+0x280`; per sensor frame, no data written. [O] registers and handlers, [I] bit
+  meaning, [A] frame timing, [U] data format.
 
 ## Open
 

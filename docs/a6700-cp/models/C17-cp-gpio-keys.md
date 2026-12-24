@@ -1,6 +1,6 @@
-# C17 CP GPIO key/eye pins
+# C17 CP key, eye, dial and touch inputs
 
-Status: missing
+Status: model
 Audit: not audited
 
 Index: [INVENTORY.md](../INVENTORY.md), section 2. Row text moved here unchanged on 2026-12-15 (plan S); the index keeps one compact row.
@@ -14,8 +14,9 @@ Index: [INVENTORY.md](../INVENTORY.md), section 2. Row text moved here unchanged
 
 ## Status and options
 
-- Status (as recorded): **missing** (pin ids need the retail Backup; lens detect is C31)
-- Options (`=off` controls; opt-in; names checked against a6700_options.json): -
+- Status: **model**, default on: `cp-gpio-pin` (key, lever, hinge and eye pins), `cp-adc-port` (mode dial), `cp-input`
+  (rear dial and control wheel counters, front dial ring, touch controller at i2c0 0x20, eye proximity sensor at 0x38).
+- Inputs: `cp-dial`, `cp-touch`; the launcher key script and the web panel use them.
 
 ## Sources audited
 
@@ -32,8 +33,9 @@ Index: [INVENTORY.md](../INVENTORY.md), section 2. Row text moved here unchanged
 
 ## Open
 
-- -
+- Selfie touch axis; what a tap on the live view changes with a lens.
 
 ## Records
 
 - E9447
+- E6700055

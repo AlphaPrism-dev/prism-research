@@ -14,7 +14,7 @@ Index: [INVENTORY.md](../INVENTORY.md), section 3. Row text moved here unchanged
 
 ## Status and options
 
-- Status (as recorded): **model** from E6700042 (plan AI phase 1). Boot request 0x0101B000 (value 0; the first request releases CPU0), entry 0x0101B010 and the four security words 0x0101B070..7C are checked on the CP write path. The status word is Adam's own: the CP read of 0x0101B004 refuses until Adam's code has written it, because 0 is the G11 success value.
+- Status (as recorded): **model** from E6700042 (plan AI phase 1). Boot request 0x0101B000 (value 0; the first request releases CPU0), entry 0x0101B010 and the four security words 0x0101B070..7C are checked on the CP write path. The status word is Adam's own: the CP read of 0x0101B004 refuses until Adam's code has written it, because 0 is the G11 success value. E6700049 (plan AO part 1, emulators 71e9d93): opcode 0x93 with the ext byte 0x6C is a read request on the Adam window. A 4-byte write whose value is a multiple of 4 between 4 and 0x2000, with address and value inside the readable set, is accepted, logged once and not stored. Anything else on 0x93 refuses by name. Opcode 0x12 keeps today's semantics.
 - Options (`=off` controls; opt-in; names checked against a6700_options.json): `adam` (default on); opt-in `adam-stub`, `adam-stub-status=<path>` (declared [A] status script, excluded while adam is on)
 
 ## Sources audited
@@ -36,4 +36,4 @@ Index: [INVENTORY.md](../INVENTORY.md), section 3. Row text moved here unchanged
 
 ## Records
 
-- E9423, E9428, E6700042
+- E9423, E9428, E6700042, E6700049
