@@ -2449,33 +2449,34 @@ python -m tools.research.a6700 power-on --storage-from <earlier run>      # keep
 python -m tools.research.a6700 power-on --boot real                       # no checkpoint; needed for claims about the boot
 ```
 
-**Start-up questions.** The launcher presses no key; answer them on the web panel or with a key script.
-
-1. The video-format notice (NTSC): ENTER closes it.
-2. The battery question, "operation and safety of this battery cannot be guaranteed, continue?" (shown in the
-   camera's language): the simulated pack (`darwin-battery-sim`, default on) is not an NP-FZ100 and the camera does not
-   certify it. Abbrechen (cancel) is preselected: UP selects OK, then ENTER.
+**Start-up questions.** The launcher presses no key; answer them on the web panel or with a key script. Since emulators
+7a2a6b2 (Darwin reads its I2C parts correctly) the battery question is on the panel from about 2.3 s, over the
+video-format (NTSC) notice: "operation and safety of this battery cannot be guaranteed, continue?" (shown in the camera's
+language). The simulated pack (`darwin-battery-sim`, default on) is not an NP-FZ100 and the camera does not certify it.
+Cancel (Abbrechen) is preselected and switches the camera off, so ENTER alone powers off: UP selects OK, then ENTER.
 
 ```
-# <AP guest ms> <key> tap <hold_ms>
-5000 enter tap 100
-8000 up tap 100
-9500 enter tap 100
+# <AP guest ms> <key> tap <hold_ms>: the standard start keys
+3000 up tap 100
+4000 enter tap 100
 ```
+
+The shooting screen is up by about 4.1 s (run po-17, 2026-12-24). The older script (ENTER at 5.0 s, then UP, ENTER)
+switches the camera off on such a binary.
 
 After OK the shooting screen and menu respond (one 22 s run); the screen shows a battery icon (no percentage, reason unknown).
 With `--set dw:darwin-battery-sim=off` no pack answers and the camera blocks with "Inkompatible Batterie".
 
 **Power switch and storage.** `<ms> power off` / `<ms> power on` in a key script (or the same line on `keys.sock`) sets
 the switch (Darwin P2A; default on); the web panel's ON/OFF ring sends the same. The run ends with `stop.reason`
-"powered-off" when Darwin cuts the supply (rail pin P68). Today it does not get there, so the run goes on to its budget:
-the AP's mode transition, `sequence_power_off` and the modules' `.inact` calls run, then the AP waits for the C2M_OFF line
-(E6700056). Confirm the battery question before switching off (Enter, Up, Enter). The AP's XPWR_OFF line is
+"powered-off" when Darwin cuts the supply (rail pin P68), about 4.8 s of guest time after the switch: from the shooting
+screen (run po-16), the menu (po-17) and with the play key's "no memory card" message on the panel (po-18). Answer the
+battery question before switching off. A second start with `--storage-from` such a run kept a changed shutter speed
+(po-17, po-18). The AP's XPWR_OFF line is
 wired: the AP clears GPIO 18.6 (kernel `pm.poff=18,6`) at the end of its suspend path, and the level reaches Darwin P5B
-over the SIO link (link version 5); no run has reached that write yet. `--storage-from RUN` continues on the internal storage of an earlier
+over the SIO link (link version 5). The CP's XPOWEROFF (P1.3) reaches the AP's C2M_OFF input (`cp-off-net`, default on). `--storage-from RUN` continues on the internal storage of an earlier
 run: the new overlay is backed by `RUN/emmc.qcow2`, RUN is only read and must be kept (an eMMC input override is
-refused with it). A changed shutter speed was
-there on the second start; the battery question was asked again (one pair of runs, no clean power-off).
+refused with it). The battery question is asked again on the second start.
 
 Dials and touch (CP option `cp-input`, default on, `=off`): `<ms> dial-front +1`, `<ms> dial-rear -1`, `<ms> wheel -2`
 (detents, one every 40 ms; positive = clockwise [A]) and `<ms> touch X Y tap|press|move|release [hold_ms]` in 720x480
@@ -2525,7 +2526,7 @@ eMMC and card overlays.
   checkpoint are only read.
 - Always real: `--boot real` and a budget under 6 s. Nothing is stored when a
   key came from the web UI before 6.0 s. macOS hosts only; elsewhere the machine refuses and the boot is real.
-- To reach the shooting screen the key script must answer the first dialog, for example `5000 enter tap 100`; without it
+- To reach the shooting screen the key script must answer the first dialog, with the standard start keys above; without them
   the checkpoint holds that dialog.
 - A change of the boot itself needs no option: another binary or option is another key. A claim about the boot needs a
   real one (`--boot real`).
