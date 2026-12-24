@@ -1,6 +1,6 @@
 # Prism Link Quick Reference
 
-One-page cheat-sheet for developers and AI agents using `tools/research/prism_link.py` and `tools/research/prism_check.py`.
+One-page cheat-sheet for developers and AI agents using `PrismLink.mod` ([mods/prism_link/README.md](../mods/prism_link/README.md), promoted full mod — verified on `ILCE-7C` FW 2.03 via `E2600003`–`E2600008`, emulator-only on `ILCE-6400` `8.2.5.7`), `tools/research/prism_link.py`, and `tools/research/prism_check.py`.
 
 ## Global Flags (`prism_link`)
 
