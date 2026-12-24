@@ -112,6 +112,14 @@ class A6700LensTest(unittest.TestCase):
         # aperture code of F2.8: 0x1000 + 256 * Av
         self.assertEqual(int.from_bytes(items[2:4], "little"), 0x1300)
 
+    def test_aperture_command_moves_the_reported_aperture(self):
+        mask = bytearray(16)
+        mask[0x41 // 8] |= 1 << (0x41 % 8)
+        per_v = frame(b"\x03" + bytes(20), kind=1)
+        command = frame(b"\x2f" + (0x1500).to_bytes(2, "little"), kind=1)
+        replies = self.exchange(frame(b"\x0a" + bytes(mask)), command, per_v)
+        self.assertEqual(int.from_bytes(items_of(replies[2][2])[2:4], "little"), 0x1500)
+
     def test_bad_frames_and_unknown_items(self):
         good = frame(b"\x0b\x00\x00")
         broken_sum = good[:-3] + bytes([good[-3] ^ 1]) + good[-2:]
