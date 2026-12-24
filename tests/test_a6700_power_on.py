@@ -1475,6 +1475,35 @@ class CpSioCutTest(unittest.TestCase):
             a6700.darwin_boundary(clients, {"dw": None}, gate)
         self.assertEqual(conts, [])                                       # Darwin is not run a second epoch
 
+    def test_a_cp_stop_at_the_end_of_its_round_is_not_a_skew(self):
+        """df-19: the frame ended at 13502959966 ns, the CP's parallel-time round at 13502960102; Darwin stops at the
+        frame's end plus SIO_SETTLE_NS. More than a round late is still a skew."""
+        gate = {"darwin_epochs_phase1": 54, "darwin_ns_at_ap_power_on": 54_000_000}
+        end = 13_502_959_966
+
+        class Member:
+            def __init__(self, epoch, vclock):
+                self.at = (epoch, vclock)
+
+            def epoch(self):
+                return self.at[0]
+
+            def vclock_ns(self):
+                return self.at[1]
+
+            def status(self):
+                return "paused"
+
+            def send_requests(self, cmds, expect_reply=True):
+                pass
+
+        drained = {"host_s": 0.0, "timed_out": False, "counts": {}}
+        for late, ok in ((136, True), (a6700.CP_CUT_LATE_NS + 100, False)):
+            clients = {"cp": Member(7, end + late), "dw": Member(7 + 54, end + 64 + 54_000_000)}
+            result = {"sio_drain_host_s_max": 0.0, "sio_cuts": 0, "reason": None}
+            with mock.patch.object(a6700, "drain_sio", return_value=drained), mock.patch.object(a6700, "wait_stop"):
+                self.assertEqual(a6700.sio_follow(clients, {"dw": None}, gate, result, master="cp"), ok, late)
+
     def test_darwin_stopped_at_a_stale_cut_is_continued_once_more(self):
         gate = {"darwin_epochs_phase1": 54, "darwin_ns_at_ap_power_on": 54_000_000}
         start, cut = 1_000_000, 1_500_000

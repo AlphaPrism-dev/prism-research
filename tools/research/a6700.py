@@ -49,6 +49,9 @@ Q_SPI_NS = 1_000
 Q_SIO_NS = 250_000
 #: Plan AR: Darwin's stop at a CP frame lies this much after the CP's (a6700-sio.h A6700_SIO_SETTLE_NS).
 SIO_SETTLE_NS = 64
+#: A CP cut armed inside an open parallel-time round (emulators patch 0021, PT_ROUND_NS) stops the CP at the round's
+#: end, at most this much after stamp + T. Darwin then stops behind the CP, which is causal: its lines carry stamps.
+CP_CUT_LATE_NS = 10_000
 #: While the CP's link is live (a CP frame within CP_LINK_RECENT_NS) no epoch is longer than this: the CP applies Darwin's
 #: P09 line only when it resumes at a boundary, and its handshake runs at every camera V (16.7 ms). With the line up to
 #: 19 ms late (one boundary 5 ms after a frame, often already past) the CP ran into Darwin's next slave reset, read a
@@ -1181,7 +1184,8 @@ def sio_follow(clients: dict, procs: dict, gate: dict, result: dict, master: str
         now = {n: state[:2] for n, state in read_states(clients, (master, "dw")).items()}
         epochs, vclocks = power_on_offsets({n: v[0] for n, v in now.items()}, {n: v[1] for n, v in now.items()}, gate)
         if (epochs["dw"] == epochs[master] and now["dw"][1] - boundary_ns < SIO_SETTLE_NS + 32
-                and vclocks[master] - vclocks["dw"] > 32):
+                and vclocks[master] - vclocks["dw"] > 32
+                and (master != "cp" or not sio_answered({"dw": sio_counts(read_boundaries(clients, ("dw",))["dw"])}))):
             clients["dw"].send_requests([("cont", None)], expect_reply=False)
             wait_stop(clients["dw"], procs["dw"], "dw", time.monotonic() + STALL_S)
     post = drain_sio(clients, pre=False, answered=master == "cp")
@@ -1205,6 +1209,8 @@ def sio_follow(clients: dict, procs: dict, gate: dict, result: dict, master: str
             result["sio_cuts"] += 1
             return True
         vclocks["dw"] -= SIO_SETTLE_NS
+        if -2 < vclocks["cp"] - vclocks["dw"] <= CP_CUT_LATE_NS:    # the CP's stop came at the end of its round
+            vclocks["cp"] = vclocks["dw"]
     if len(set(epochs.values())) != 1:
         result["reason"], result["detail"] = "skew", f"epochs differ at an SIO cut: {epochs}"
         return False
