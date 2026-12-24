@@ -2460,9 +2460,10 @@ earlier run and has no power-off. With `--set dw:darwin-battery-sim=off` no pack
 Dials and touch (CP option `cp-input`, default on, `=off`): `<ms> dial-front +1`, `<ms> dial-rear -1`, `<ms> wheel -2`
 (detents, one every 40 ms; positive = clockwise [A]) and `<ms> touch X Y tap|press|move|release [hold_ms]` in 720x480
 panel coordinates; the panel's buttons and picture clicks use the same socket. Rear dial and control wheel step as on the
-camera. One front-dial detent sends the camera's value 1028 but moves the exposure time 7 steps [U]. Touch has no effect
-yet: the CP first transfers to an undecoded i2c0 device at 0x38, which never completes. S2 is read by the CP, which posts
-no key message to the AP.
+camera. One front-dial detent sends the camera's value 1028 but moves the exposure time 7 steps [U]. Touch works in
+the menu; the first tap after the menu opens and taps on the shooting screen are not read [U]. S2 reaches the AP as key
+0xA7 inside S1; without a lens and card the panel does not react. `<ms> eye press|release` answers the eye proximity
+sensor (i2c0 0x38) as well as its interrupt pin, and the panel switches to the viewfinder layout.
 
 Boundary channel and run speed (E6700043): `--boundary-channel ctl` (default) drives the lockstep over each machine's
 `timebase-ctl` channel (emulators `hw/arm/a6700-tbctl.h`): the launcher listens on `<run>/ctl.sock`, sets
