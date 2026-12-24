@@ -57,6 +57,7 @@ AP_HW_ON = {
 AP_HW_ON_FILE_SCOPE = {
     "bt-hci": "static bool a6700_bt_hci = true;",        # BCM4339 Bluetooth on uart3
     "bcm-wlan": "static bool a6700_bcm_wlan = true;",    # the chip's Wi-Fi half on MMC2
+    "cp-off-net": "static bool a6700_cp_off_net = true;",  # CP XPOWEROFF (P1.3) on AP P1.3 (C2M_OFF)
 }
 # CP property name -> state field
 CP_HW_ON = {
