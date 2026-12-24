@@ -344,7 +344,7 @@ evidence = ["E3500008"]
 id = "uxcscn.class-names"
 kind = "tool"
 name = "uxc class, property and layout name table"
-aliases = ["tools/research/uxc_class_names.py", "WidgetClassInfo", "setWidgetConverterFactoryMethod", "0x169a28b3", "0x62b3c38a", "0x409b0b1f"]
+aliases = ["tools/native/uxc-class-names", "WidgetClassInfo", "setWidgetConverterFactoryMethod", "0x169a28b3", "0x62b3c38a", "0x409b0b1f"]
 summary = """Names for scene IDs read from the firmware's registration code:
 WidgetClassInfo(class_hash) + converter factory -> converter RTTI name;
 converter vtable slot 4 -> ux::wgtlay::Value subclass per property ID;

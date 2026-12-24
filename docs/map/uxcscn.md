@@ -133,7 +133,7 @@ Current knowledge:
 
 Names for scene IDs read from the firmware's registration code: WidgetClassInfo(class_hash) + converter factory -> converter RTTI name; converter vtable slot 4 -> ux::wgtlay::Value subclass per property ID; LG_<group>::Layout<NAME> vtable slots 2/3/9 -> group ID, layout ID, scene.
 
-Aliases: `tools/research/uxc_class_names.py`, `WidgetClassInfo`, `setWidgetConverterFactoryMethod`, `0x169a28b3`, `0x62b3c38a`, `0x409b0b1f`
+Aliases: `tools/native/uxc-class-names`, `WidgetClassInfo`, `setWidgetConverterFactoryMethod`, `0x169a28b3`, `0x62b3c38a`, `0x409b0b1f`
 
 Current knowledge:
 

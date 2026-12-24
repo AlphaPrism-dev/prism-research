@@ -37,8 +37,8 @@ python -m tools.research.uxcscn_dashboard --check --out docs/uxcscn-map
 python -m tools.research.render_uxcscn_status --write
 python -m unittest tests.test_uxcscn_phase0 -q
 # E3500009: names and LayoutMaster-expanded trees
-python -m tools.research.uxc_class_names --lib-dir <nflasha15_unpacked/lib> \
-  --out artifacts/analysis/uxcscn-names/names.json
+cargo run --release --manifest-path tools/native/uxc-class-names/Cargo.toml -- \
+  --lib-dir <nflasha15_unpacked/lib> --out artifacts/analysis/uxcscn-names/names.json
 python -m tools.research.uxc_scene_decode --app-dir <unpacked-share-app> --expand 7e008026 \
   --names artifacts/analysis/uxcscn-names/names.json --out artifacts/analysis/uxcscn-names/tree.json
 ```

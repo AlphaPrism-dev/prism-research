@@ -231,13 +231,6 @@ class SceneDecodeTests(unittest.TestCase):
         child = [r for r in rows if r["class"] == "ACT_Child"][0]
         self.assertEqual((child["x"], child["y"], child["parent"]), (105.0, 56.0, None))
 
-    def test_converter_to_class(self) -> None:
-        from tools.research.uxc_class_names import converter_to_class
-
-        self.assertEqual(converter_to_class("21ACT_IconIrisConverter"), "ACT_IconIris")
-        self.assertEqual(converter_to_class("N9ux_wgtlay21LayoutMasterConverterE"), "LayoutMaster")
-        self.assertIsNone(converter_to_class(None))
-
 
 if __name__ == "__main__":
     unittest.main()

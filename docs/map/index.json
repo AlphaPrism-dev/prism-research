@@ -10828,7 +10828,7 @@
       "kind": "tool",
       "address": null,
       "aliases": [
-        "tools/research/uxc_class_names.py",
+        "tools/native/uxc-class-names",
         "WidgetClassInfo",
         "setWidgetConverterFactoryMethod",
         "0x169a28b3",

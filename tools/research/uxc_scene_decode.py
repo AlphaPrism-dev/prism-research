@@ -43,7 +43,7 @@ from tools.research.uxc_scene_scan import _records
 PROP_POSITION = 0x0422571B
 PROP_SIZE = 0x5580021F
 # E3500009: class and property IDs named from the converter registrations
-# (tools.research.uxc_class_names); the third node word is the parent instance.
+# (Rust tool tools/native/uxc-class-names); the third node word is the parent instance.
 CLASS_LAYOUT_MASTER = 0x169A28B3
 PROP_LAYOUT_REF = 0x62B3C38A  # (layout-group ID, layout ID)
 PROP_VISIBLE = 0xA7394CC3  # TSingleValue<bool>
@@ -294,7 +294,7 @@ def expand_scene(index: dict[int, tuple[str, list[dict[str, Any]]]], res_id: int
 
 
 def load_names(path: Path) -> tuple[dict[int, str], dict[tuple[int, int], int]]:
-    """Class names and the layout table from ``tools.research.uxc_class_names`` output."""
+    """Class names and the layout table from ``tools/native/uxc-class-names`` output."""
     table = json.loads(path.read_text(encoding="utf-8"))
     names = {int(k, 16): v for k, v in table["classes"].items()}
     layouts = {(int(x["group_id"], 16), int(x["layout_id"], 16)): int(x["scene"], 16)
@@ -348,12 +348,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--expand", type=lambda v: int(v, 16), default=None, metavar="RES_ID",
                     help="write the absolute LayoutMaster-expanded tree of one scene (needs --names)")
     ap.add_argument("--names", type=Path, default=None,
-                    help="name table from python -m tools.research.uxc_class_names")
+                    help="name table from tools/native/uxc-class-names (cargo run --release --manifest-path tools/native/uxc-class-names/Cargo.toml -- --lib-dir ... --out ...)")
     args = ap.parse_args(argv)
 
     if args.expand is not None:
         if args.names is None:
-            ap.error("--expand needs --names (python -m tools.research.uxc_class_names --lib-dir ... --out ...)")
+            ap.error("--expand needs --names: build it with cargo run --release --manifest-path tools/native/uxc-class-names/Cargo.toml -- --lib-dir <nflasha15_unpacked/lib> --out <names.json>")
         names, layouts = load_names(args.names)
         rows = expand_scene(scene_index(args.app_dir), args.expand, layouts, names)
         args.out.parent.mkdir(parents=True, exist_ok=True)

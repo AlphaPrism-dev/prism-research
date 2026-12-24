@@ -5,7 +5,7 @@
   - ILCE-7RM4A 1.13: `libObj.so` SHA-256 `a73444c617095d93c23c048b0f25fc0a1adce6a771480dbe0cdbb973c7984dc4`, `viewUnified2.so` `d838dd8da94afcd2ebb7c547ce76652b1f1bf86e0d7eef744dd4d4de77a2ad4d`, `share/app/*.uxc` (1,747 `0x7e` records).
   - ILCE-6400 2.00: `libObj.so` `60ffd2b0...`, `viewUnified2.so` `1e2867b6...`, `share/app/*.uxc` (1,539 records).
   - ZV-E10 `share/app/*.uxc` (1,794 records), grammar check only.
-- **Tools:** `tools/research/uxc_class_names.py` (new), `tools/research/uxc_scene_decode.py` (`--expand`, `--names`; parent link and `LayoutMaster` expansion added), QEMU `sony-a6400` machine with `RECIPE=ilce_7rm4a` (runs `h1`, `h2`) and an in-guest probe that walks and changes the live widget tree of `im.elf` (not tracked; see *Receipts*).
+- **Tools:** `tools/native/uxc-class-names` (new Rust crate), `tools/research/uxc_scene_decode.py` (`--expand`, `--names`; parent link and `LayoutMaster` expansion added), QEMU `sony-a6400` machine with `RECIPE=ilce_7rm4a` (runs `h1`, `h2`) and an in-guest probe that walks and changes the live widget tree of `im.elf` (not tracked; see *Receipts*).
 - **Labels:** [C] observed. [I] inference.
 - **Builds on:** E3500002 (scene grammar, value tags, Q16.16), E8538 and E8540 (`ux::wgtsys::Widget`, `Layer`, `gfxeng::Screen`), E0081 (Sugilite render loop).
 
@@ -105,4 +105,11 @@ Untracked, under `artifacts/qemu-work/hud-2026-12-24/`:
 - `runs/`: plans, event logs, the serial log and screenshots (`h2-p1..p7`).
 - `scratch/`: the in-guest probe sources (`hudprobe.c` ptrace loader, `hudwalk.c` read-only walker, `hudpoke.c` setter calls).
 
-Name tables: `python -m tools.research.uxc_class_names --lib-dir <nflasha15_unpacked/lib> --out <json>`. Expansion: `python -m tools.research.uxc_scene_decode --app-dir <share/app> --expand 7e008026 --names <json> --out <json>`.
+The counts in this record were first produced by a Python reader with Capstone. The tool was then ported to the dependency-free Rust crate `tools/native/uxc-class-names`, which must give the same totals:
+
+| Body | Registrations | Classes | Properties | Layouts |
+| --- | ---: | ---: | ---: | ---: |
+| ILCE-7RM4A | 458 | 456 | 200 | 792 |
+| ILCE-6400 | 397 | 395 | 199 | 777 |
+
+Name tables: `cargo run --release --manifest-path tools/native/uxc-class-names/Cargo.toml -- --lib-dir <nflasha15_unpacked/lib> --out <json>`. Expansion: `python -m tools.research.uxc_scene_decode --app-dir <share/app> --expand 7e008026 --names <json> --out <json>`.
