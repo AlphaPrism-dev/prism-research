@@ -2415,7 +2415,7 @@ venv/bin/python -I tmp/darwin-stream/scripts/dwrun.py pair $QBIN <rundir> "darwi
 - A paired ROM boot polls the DDR PHY millions of times: a 180 s window writes about 3 GB of `unimp.log`; gzip it after
   the run. Current stop: "Wake DDR", `0xF105E400`/`0xF105F400` (E6700011).
 
-### 3.11 ROM-only power-on (`a6700 power-on`, E6700020-E6700029)
+### 3.11 ROM-only power-on (`a6700 power-on`, E6700020-E6700059)
 
 The power-on launcher boots the simulator the way the camera boots: zero flags is the ROM path, nothing preloaded:
 
@@ -2438,6 +2438,17 @@ ADC/GPIO inputs as on the camera (E6700017); MENU and PLAY are Darwin pins; `shu
 Darwin pin and their own CP pin together ([I]); Fn, MOVIE, C2, C3, S2, eye, mode dial, lever and hinge are CP pins or
 ADC codes.
 
+**Start the simulator.** From the repository root, with the current emulators build:
+
+```sh
+python -m tools.research.a6700 power-on                                   # web panel on; URL on stderr and in <run>/webui.json
+python -m tools.research.a6700_sd_fixture --out <card.img>                # synthetic card, once
+python -m tools.research.a6700 power-on --sd-card <card.img>              # card in the slot (always a real boot)
+python -m tools.research.a6700 power-on --keys <keys.txt> --budget 30     # scripted keys
+python -m tools.research.a6700 power-on --storage-from <earlier run>      # keep the internal storage
+python -m tools.research.a6700 power-on --boot real                       # no checkpoint; needed for claims about the boot
+```
+
 **Start-up questions.** The launcher presses no key; answer them on the web panel or with a key script.
 
 1. The video-format notice (NTSC): ENTER closes it.
@@ -2458,9 +2469,8 @@ With `--set dw:darwin-battery-sim=off` no pack answers and the camera blocks wit
 **Power switch and storage.** `<ms> power off` / `<ms> power on` in a key script (or the same line on `keys.sock`) sets
 the switch (Darwin P2A; default on); the web panel's ON/OFF ring sends the same. The run ends with `stop.reason`
 "powered-off" when Darwin cuts the supply (rail pin P68). Today it does not get there, so the run goes on to its budget:
-the CP answers the AP's stop request 0x3007 (in time since the SCU clock change models `scu-cmd` / `cp-scu-cmd`), the
-AP's mode transition ends, and `sequence_power_off` still does not start [U]. Confirm the battery question before
-switching off (Enter, Up, Enter). The AP's XPWR_OFF line is
+the AP's mode transition, `sequence_power_off` and the modules' `.inact` calls run, then the AP waits for the C2M_OFF line
+(E6700056). Confirm the battery question before switching off (Enter, Up, Enter). The AP's XPWR_OFF line is
 wired: the AP clears GPIO 18.6 (kernel `pm.poff=18,6`) at the end of its suspend path, and the level reaches Darwin P5B
 over the SIO link (link version 5); no run has reached that write yet. `--storage-from RUN` continues on the internal storage of an earlier
 run: the new overlay is backed by `RUN/emmc.qcow2`, RUN is only read and must be kept (an eMMC input override is
@@ -2471,10 +2481,11 @@ Dials and touch (CP option `cp-input`, default on, `=off`): `<ms> dial-front +1`
 (detents, one every 40 ms; positive = clockwise [A]) and `<ms> touch X Y tap|press|move|release [hold_ms]` in 720x480
 panel coordinates; the panel's buttons and picture clicks use the same socket. Rear dial and control wheel step as on the
 camera. One front-dial detent is one count of the FG ring (21 per revolution), sends the camera's value 1028 and moves
-the exposure time one step (emulators d60d161 or later). Hinge changes reach the AP as keys 0x71C3/0x71BC/0x71C5; the
-panel picture does not change [U]. The first touch is read since the model pulses INT after the driver releases the panel's
+the exposure time one step (emulators d60d161 or later). Hinge changes reach the AP as keys 0x71C3/0x71BC/0x71C5 and
+reverse or blank the panel (E6700055). The first touch is read since the model pulses INT after the driver releases the panel's
 reset (P11.13; emulators c95145a or later); what a tap on the shooting screen should change is [U]. S2 reaches the AP as key
-0xA7 inside S1; without a lens and card the panel does not react. `<ms> eye press|release` answers the eye proximity
+0xA7 inside S1; with a card the capture sequence runs to the raw frame
+(E6700058). `<ms> eye press|release` answers the eye proximity
 sensor (i2c0 0x38) as well as its interrupt pin, and the panel switches to the viewfinder layout.
 
 Boundary channel and run speed (E6700043): `--boundary-channel ctl` (default) drives the lockstep over each machine's
