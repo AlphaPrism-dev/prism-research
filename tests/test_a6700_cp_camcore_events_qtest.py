@@ -154,9 +154,12 @@ class CpCamcoreEventsQtest(unittest.TestCase):
         self.run_frames(q)
         for port in (0xF3C91380, 0xF3D91380, 0xF3C32300):
             self.assertEqual(q.r32(port) & 1, 0, hex(port))
-        row = q.read(0xFE000000 + lo + 300 * 1024, 1024)
-        for k, luma in enumerate((255, 237, 201, 182, 73, 54, 18, 0)):     # 8 bars over both strips
-            self.assertAlmostEqual(row[128 * k + 64], luma, delta=1, msg=f"bar {k}")
+        row = q.read(0xFE000000 + lo + 200 * 1024, 1024)
+        # 8 bars over both strips, as (Y0, Cb, Cr) 4-bit codes of a pixel pair: (Y0 << 4 | Cb), (Y1 << 4 | Cr)
+        bars = ((15, 8, 8), (14, 1, 9), (12, 10, 1), (11, 3, 2), (4, 13, 14), (3, 6, 15), (1, 15, 7), (0, 8, 8))
+        for k, bar in enumerate(bars):
+            first, second = row[128 * k + 64], row[128 * k + 65]
+            self.assertEqual((first >> 4, first & 15, second & 15), bar, f"bar {k}")
 
     def test_port_of_stopped_stage_writes_nothing(self):
         q = self.q(",cp-loader=on")

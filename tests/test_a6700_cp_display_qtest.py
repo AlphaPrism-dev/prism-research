@@ -155,8 +155,9 @@ class CpDisplayQtest(unittest.TestCase):
         return meta, lambda x, y: int.from_bytes(raw[2 * (y * w + x):2 * (y * w + x) + 2], "little")
 
     def video_setup(self, q):
-        # 4 x 2 luminance plane above 16 MB (needs both address registers), 8 x 4 window
-        q.write(SRC1, bytes([0, 255, 0x88, 0x44, 255, 0, 0x22, 0xCC]))
+        # 4 x 2 grey plane above 16 MB (needs both address registers), 8 x 4 window; two bytes per pixel pair,
+        # (Y0 << 4 | Cb), (Y1 << 4 | Cr), chroma 8 = neutral
+        q.write(SRC1, bytes([0x08, 0xF8, 0x88, 0x48, 0xF8, 0x08, 0x28, 0xC8]))
         q.w32(WINDOW, 4 << 16 | 8)
         self.start_sync(q)
 
@@ -179,6 +180,18 @@ class CpDisplayQtest(unittest.TestCase):
             q.assertok(q.cmd("clock_step 40000000"))
             meta, px = self.shown()
             self.assertEqual([px(0, 0), px(3, 3), px(4, 0), px(7, 3)], [0xF00F, 0xF00F, 0x888F, 0xCCCF])
+        finally:
+            q.close()
+
+    def test_video_in_colour(self):
+        q = self.q()
+        try:
+            self.video_setup(q)
+            q.write(SRC1, bytes([0x36, 0x3F] * 4))                     # red: Y 3, Cb 6, Cr 15
+            self.arm_vph(q, R4, SRC1, 4, 2)
+            q.assertok(q.cmd("clock_step 40000000"))
+            _, px = self.shown()
+            self.assertEqual({px(x, y) for x in range(8) for y in range(4)}, {0xF00F})
         finally:
             q.close()
 
