@@ -2452,7 +2452,7 @@ ADC codes.
 9500 enter tap 100
 ```
 
-After OK the shooting screen shows a battery icon (no percentage, reason unknown) and the menu works (one 22 s run).
+After OK the shooting screen and menu respond (one 22 s run); the screen shows a battery icon (no percentage, reason unknown).
 With `--set dw:darwin-battery-sim=off` no pack answers and the camera blocks with "Inkompatible Batterie".
 
 **Power switch and storage.** `<ms> power off` / `<ms> power on` in a key script (or the same line on `keys.sock`) sets

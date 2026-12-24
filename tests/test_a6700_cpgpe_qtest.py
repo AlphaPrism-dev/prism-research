@@ -162,10 +162,15 @@ class CpGpeQtest(unittest.TestCase):
             self.assertEqual(q.r32(UNIT0 + 0x14), 0x01000000)
             kick(q, 3, regs((0xB01, 0), (0xB10, 0x7F), *geometry, (0xB00, 1), (0, 0)))
             self.assertEqual(q.r32(dst), 0x123FFFFF)             # unknown op writes nothing
+            # a refused draw in a command that asks for the PE-unit sync: no completion
+            q.w32(UNIT0 + 0x10, 0x01000000)
+            kick(q, 4, regs((0xB01, 0), (0xB10, 0x7F), *geometry, (0xB00, 1), (0, 1)))
+            self.assertEqual(q.r32(UNIT0 + 0x14), 0)
         finally:
             q.close()
         log = self.err.read_text(errors="replace")
         self.assertIn("CMF draw REFUSED", log)
+        self.assertIn("no completion", log)
 
     def test_off_window_is_unmapped(self):
         """cp-gpe is default sync since E9605; cp-gpe=off is the flag-off control."""

@@ -124,6 +124,33 @@ class CpControlTests(unittest.TestCase):
                 pn.s.close()
                 srv.close()
 
+    def test_a_refused_delayed_event_reaches_its_requester(self):
+        class Refusing(FakeClient):
+            def command(self, name, args=None):
+                if args["value"].endswith(",up"):
+                    raise k.TimebaseError("no finger")
+                return super().command(name, args)
+
+        with tempfile.TemporaryDirectory(dir="/tmp") as d:
+            srv = k.KeyServer(Path(d), [(0, "touch 1 1 tap 20")])
+            ap, dw, cp = FakeClient(), FakeClient(), Refusing()
+            pn = Panel(srv.path)
+            try:
+                srv.boundary(1, 0, ap, dw, cp)
+                pn.read()
+                pn.send("touch 2 2 tap 20")
+                srv.boundary(2, 0, ap, dw, cp)
+                for _ in range(4):                      # two scheduled, the script's and its own press
+                    pn.read()
+                srv.boundary(3, 31_000_000, ap, dw, cp)
+                got = [pn.read()]
+                self.assertEqual((got[0]["ap_keys_live"], got[0]["error"]), ("refused", "no finger"))
+                logged = (Path(d) / k.SCRIPT_LOG).read_text(encoding="utf-8")
+                self.assertEqual(logged.count('"refused"'), 1)
+            finally:
+                pn.s.close()
+                srv.close()
+
 
 class LauncherWiringTests(unittest.TestCase):
     def test_ap_argv_gets_the_key_chardev_only_with_the_option(self):

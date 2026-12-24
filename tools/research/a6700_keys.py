@@ -404,9 +404,7 @@ class KeyServer:
             self.origin = client
             self._send(self.hello())
             self.origin = None
-        for ev in [e for e in self.pending if e["guest_ms"] * 1_000_000 <= ap_ns]:
-            self.pending.remove(ev)
-            self._apply(ev, ap, dw)
+        self._apply_due(ap_ns, ap, dw)
         if self.clients and self.ap_hello is not None and not self.hello_has_ap:
             self._send(self.hello())            # the AP's hello came after a client's: send the keys again
         for client in list(self.clients):
@@ -465,15 +463,22 @@ class KeyServer:
         self.seq += len(events)
         for ev in events:
             ev["request_epoch"] = self.epoch
+            ev["origin"] = self.origin      # a refusal at a later boundary goes to the same requester
         for ev in events:
             self._send({"ap_keys_live": "scheduled", "seq": ev["seq"], "key": key, "action": ev["action"],
                         "guest_ms": ev["guest_ms"], "schedule": schedule_text(ev),
                         "request_guest_ns": self.ns, "request_icount": self._icount(ap),
                         "request_epoch": self.epoch})
         self.pending += events
-        for ev in [e for e in self.pending if e["guest_ms"] * 1_000_000 <= self.ns]:
+        self._apply_due(self.ns, ap, dw)
+
+    def _apply_due(self, ap_ns: int, ap, dw) -> None:
+        caller = self.origin
+        for ev in [e for e in self.pending if e["guest_ms"] * 1_000_000 <= ap_ns]:
             self.pending.remove(ev)
+            self.origin = ev["origin"]
             self._apply(ev, ap, dw)
+        self.origin = caller
 
     def _apply(self, ev: dict, ap, dw) -> None:
         if "prop" in ev:      # a CP control: one setter call (hold ADC states at least 120 ms: key debounce)
