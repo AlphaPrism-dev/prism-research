@@ -92,7 +92,7 @@ kind = "module"
 name = "EShutterSpeed (ILCE-7C FW 2.03)"
 aliases = ["EShutterSpeed.mod", "eshutter_speed", "Hybrid M+E"]
 related = ["mod.loader-v2"]
-summary = "Hardware-verified SMOD v2 + SMNU mod lifting ILCE-7C FW 2.03 electronic shutter to 1/8000, 1/16000, or 1/25000 s (EXIF 1/25600) with Hybrid Mechanical/EFCS <-> Silent switching and zero BK4/im.elf hooks (1/32000 excluded at ~1/25600 s IMX410 floor)."
+summary = "Hardware-verified on ILCE-7C FW 2.03 only (other bodies untested): SMOD v2 + SMNU mod lifting electronic shutter to 1/8000, 1/16000, or 1/25000 s (EXIF 1/25600) with Hybrid M+E switching, v3 Variable Shutter + 2-mode Auto Scan (16,596 B Golden Patch 21ce1e61...), and zero BK4/im.elf hooks (1/32000 excluded at ~1/25600 s IMX410 floor)."
 
 [[entity]]
 id = "mod.loader-v2"
@@ -923,5 +923,5 @@ evidence = ["E0888:automated-filmsims"]
 id = "C2600001"
 entities = ["mod.loader-v2", "mod.eshutter-speed"]
 status = "verified-physical"
-text = "On a physical ILCE-7C FW 2.03 (a7c_203, ORIL 0x64588400), EShutterSpeed.mod (7,924 B, sha256:df65a78873a7d6e1..., SMOD v2 + SMNU 1-tap radio, zero im.elf hooks, zero BK4 mutation, lock-free av-cam.bin cave at PA 0x035c6600) is verified physically via automated PC Remote .ARW linearity sweeps at ISO 8000 and outdoor daylight ISO 100 across 1/8000, 1/16000, 1/20000, and 1/25600 s (1/25000 dial, ~4.5-4.9 us pulse offset, sub-1 DN banding, zero daylight charge-leakage gradient), confirms Mechanical/EFCS stays strictly capped at 1/4000 s when Silent Shooting is Off, excludes 1/32000 s at the measured ~1/25600 s (~41.6 us) IMX410 physical floor, and verifies live Auto On/Off and Hybrid M+E switching in A and M modes over MlBusApi BUS1. Shorter electronic exposure does not reduce rolling-shutter distortion (~36 ms readout) or LED/PWM banding."
+text = "On a physical ILCE-7C FW 2.03 only (a7c_203, ORIL 0x64588400; other bodies such as ILCE-6400 untested and require migration/testing), EShutterSpeed.mod (initial v1/v2 7,924 B sha256:df65a78873a7d6e1..., updated 2026-12-24 to v3 14-Pass Golden Patch 16,596 B sha256:21ce1e61f7aa6811..., -44.2%, SMOD v2 + SMNU, zero im.elf hooks, zero BK4 mutation, lock-free av-cam.bin cave at PA 0x035c6600) is verified physically via automated PC Remote .ARW linearity sweeps at ISO 8000 and outdoor daylight ISO 100 across 1/8000, 1/16000, 1/20000, and 1/25600 s (1/25000 dial, ~4.5-4.9 us pulse offset, sub-1 DN banding, zero daylight charge-leakage gradient), confirms Mechanical/EFCS stays strictly capped at 1/4000 s when Silent Shooting is Off, excludes 1/32000 s at the measured ~1/25600 s (~41.6 us) IMX410 physical floor, verifies live Auto On/Off and Hybrid M+E switching in A and M modes over MlBusApi BUS1, and verifies v3 16-site ESS2 v4 cave + 2-mode Auto Scan v3 (scan_120_fast lock 1/122.135, 92.7% drop, clean disable/enable with zero warm reboots). Shorter electronic exposure does not reduce rolling-shutter distortion (~36 ms readout) or LED/PWM banding."
 evidence = ["E2600001"]
