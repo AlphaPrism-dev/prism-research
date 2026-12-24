@@ -40,7 +40,7 @@ Labels: [O] observed in a run log, gate file or register dump (run name given), 
 
 ## 5 What the runs show [O]
 
-- Run w-inputs (before the board inputs, build `69ab470`): psw_off = 1 and lowbatt = 1. [I] The selector then takes the Off sequence, since the SELFREF caller `0xFE05D724` is reached at AP icount 243,564,415 (E6700031 section 5). The stop is the unmodelled LP command, so the power-off loop is not reached.
+- Run w-inputs (before the board inputs, build `bd28cf8`): psw_off = 1 and lowbatt = 1. [I] The selector then takes the Off sequence, since the SELFREF caller `0xFE05D724` is reached at AP icount 243,564,415 (E6700031 section 5). The stop is the unmodelled LP command, so the power-off loop is not reached.
 - Run x-gates (after the board inputs, build `5c310caf920a-83e6bc9f`): lowbatt = 0 and psw_off = 0; the On sequence runs: push `0xFE05DA28` at AP icount 37,044,636, flag "2ND!" `0xFE05D9F8` at 37,408,621 (E6700034).
 - [I] The mode is not 7 in run x-gates: the power-off gate `0xFE060D6C` has 0 hits and the Off sequence never starts [O-neg].
 

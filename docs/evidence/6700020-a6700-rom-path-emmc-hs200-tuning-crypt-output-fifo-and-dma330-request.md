@@ -10,10 +10,10 @@ Source notes: run directories under `artifacts/a6700-runs/` (`p-261214170937`, `
 
 | Plan | Change | emulators | prism-research |
 | --- | --- | --- | --- |
-| D | eMMC SDHCI answers CMD21 (SEND_TUNING_BLOCK) under the live-part gate; Execute Tuning reads the block; launcher ring header (D.3) | `5bf7bcc` (HS200 tuning), `dc21f15` (UHS-I declared on the eMMC SDHCI) | `72a37df50` (D.3: ring read from the eSRAM dump at `0xFE20C000`) |
-| F | crypt-emmc STATUS bit 18 (output FIFO empty) computed per read with the XTS model on; key words redacted from the register-write logs | `ffe4dd2` | none |
-| (support) | crypt-emmc STATUS bit 1 (idle/ready) with bit 0 clear | `f4062e2` | none |
-| H | crypt-emmc decrypt output drives DMA330 #1 peripheral 0 (the DMAWFP request) | `6ab7288` | none |
+| D | eMMC SDHCI answers CMD21 (SEND_TUNING_BLOCK) under the live-part gate; Execute Tuning reads the block; launcher ring header (D.3) | `d2b3b89` (HS200 tuning), `4fabd88` (UHS-I declared on the eMMC SDHCI) | `72a37df50` (D.3: ring read from the eSRAM dump at `0xFE20C000`) |
+| F | crypt-emmc STATUS bit 18 (output FIFO empty) computed per read with the XTS model on; key words redacted from the register-write logs | `69a05a7` | none |
+| (support) | crypt-emmc STATUS bit 1 (idle/ready) with bit 0 clear | `4209594` | none |
+| H | crypt-emmc decrypt output drives DMA330 #1 peripheral 0 (the DMAWFP request) | `20b035c` | none |
 
 No new machine option was added: plan D extends the existing `emmc-live-regs` gate (the SDHCI property `a6700-tuning-read` is set with it), and plans F and H extend `crypt-emmc-xts`. Both are default-on in the sense of the 2026-12-13 rule and inert without their prerequisites.
 

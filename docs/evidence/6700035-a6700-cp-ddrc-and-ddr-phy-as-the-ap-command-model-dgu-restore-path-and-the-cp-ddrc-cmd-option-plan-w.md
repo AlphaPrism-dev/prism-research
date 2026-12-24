@@ -25,7 +25,7 @@ Labels: [O] observed in firmware bytes, decoded code or a run log (source given)
 
 - DDRC 0xF105A000..0xF105DFFF was plain storage with the latches (E6700034 section 2 gate: CP stop inside channel 1's polls at 0xFE04250C). Every bit-26 and every +0x9F0 poll timed out (1 s each), so the script took its poll time-out path.
 
-## 4 Model change (emulators b49e6eb, plan W.1) [I] where marked
+## 4 Model change (emulators 2040e17, plan W.1) [I] where marked
 
 - One DDRC command model (`hw/misc/a6700-ddr.[ch]`), instantiated per side with state per instance. The AP keeps the vmstate `a6700-ddrc-cmd` (version 2, instance A6700_DDRC_BASE >> 12, unchanged). The CP option `cp-ddrc-cmd` (default on, `=off` keeps plain storage and the latches) saves its state as the E9413 blob `a6700-cp-ddrc-cmd` (registered only when on).
 - INTACK bit 4 is write-1-to-clear of DDRC+0x44C bit 4 on both sides [O: the script acknowledges with 0x10 after each bit-4 poll]. The group-D write 0x800000 stays storage.

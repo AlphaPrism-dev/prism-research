@@ -35,7 +35,7 @@ Index: [INVENTORY.md](../INVENTORY.md), section 1. Row text moved here unchanged
 | Linked list, LLE=1; GPL slot commands 0x008 and 0x300 unchanged | E6700037; reviewer F2d, F3d | GPL pcie-if and icdt users | yes | [O GPL, I] |
 | Completion: done bit after the last chunk is queued and the modelled time has passed; CS = stopped; LIE raises INTID 198 subject to the mask | E6700037; reviewer F3b | every transfer | yes | [O code, I silicon] |
 | Error: an unroutable destination sets the abort bit and the error bit (16+ch), logs once, and the run goes on | E6700037; reviewer F2 | error path | yes | [O code, I silicon] |
-| Data path: 4 KiB chunks handed to the ordered MEM queue; no 1 MiB cap; odd tails split into 4, 2 and 1 bytes | E6700037 (commits 404df8e, 509bef3) | 1.4 MB transfer | yes | [O code] |
+| Data path: 4 KiB chunks handed to the ordered MEM queue; no 1 MiB cap; odd tails split into 4, 2 and 1 bytes | E6700037 (commits 4842a07, 5ca21dc) | 1.4 MB transfer | yes | [O code] |
 | Timing: 250 MB/s, one constant (2.5 GT/s x1 line rate after 8b/10b; not a measured payload rate) | E6700037; reviewer F3a | every transfer | yes | [A] |
 | Back-pressure: a chunk is not handed out while the AP posted-store queue lacks room for it; the engine retries one chunk time later; the transfer waits and never fails | E6700037; plan AC.1 | AP MEM route (bus 0x8_ and 0xB_) | yes | [I] flow control; retry schedule [O code] |
 | Snapshot block: pair snapshots are refused while a transfer is in flight (`a6700_dw_inflight`) | E6700037; reviewer F3c | snapshot | yes | [O code] |

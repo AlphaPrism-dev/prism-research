@@ -22,7 +22,7 @@ Plugin-free repeats `r-rep1`..`r-rep3` (build `aa13dd8f8e88-df45b813`, budget 3.
 - [O] Mechanism (emulators `hw/misc/a6700-spi0.c`): the master's DR write queues words and a bottom half sends one XFER; the CP slave computes its reply from its TX FIFO when the frame is applied, which is at whatever CP guest time the frame arrives. LINE (REQ/ACK) and SCU frames behave the same way. Plan P notes a first divergence at XFER #5 (reply `0xFFFF` against `0x10C3`) between two q-series gate runs (`q4-cpexc`, not one of the summaries cited here). [O plan note, receipt not cited]
 - [O] `a6700-sio.c`: the AP START blocks under the BQL until Darwin's RESP, and Darwin answers from its MFS5 state at arrival, the same host-timing leak. The real AP primitive `0xFE04DD3C` polls START bit 29 up to `0x10000` reads, so an asynchronous completion is how the hardware is used.
 
-## 3 The model (emulators `c678856`, option `spi0-boundary-apply`) [O] in code, [A] in the timing
+## 3 The model (emulators `28b2cef`, option `spi0-boundary-apply`) [O] in code, [A] in the timing
 
 - Default-on option `spi0-boundary-apply` on both `sony-a6700` (AP) and `sony-a6700-cp` (CP); `=off` restores on-arrival delivery. Machine-level trigger `spi0-apply` (QMP `qom-set`), accepted only while paused.
 - Data words leave only at the boundary stop and at the end of `spi0-apply`. The XFER bottom half is not used while the option is on. One XFER carries every word in the TX FIFO, so grouping is a function of guest state only.
@@ -39,7 +39,7 @@ Plugin-free repeats `r-rep1`..`r-rep3` (build `aa13dd8f8e88-df45b813`, budget 3.
 
 ## 5 After (receipts) [O]
 
-All on build `c6788568d912-dbbc1743` (emulators `c678856`), launcher with `ap-bootmode` `0x131`, budget 3.5 s, stop `budget` at AP guest time 3,597,079,000 ns.
+All on build `c6788568d912-dbbc1743` (emulators `28b2cef`), launcher with `ap-bootmode` `0x131`, budget 3.5 s, stop `budget` at AP guest time 3,597,079,000 ns.
 
 | Run | Host load | Wall (host s) | AP SPI0 tx / rx | CP SPI0 tx / rx | Apply iterations | Drain host max (s) |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -50,7 +50,7 @@ All on build `c6788568d912-dbbc1743` (emulators `c678856`), launcher with `ap-bo
 
 - [O] Identical across `s-det1`..`s-det3`: the `cp.log` XFER lines (md5 `96c0130d...`), the whole `cp.log` (124 lines) and the whole `dw.log` (40 lines) are byte-identical; `boundaries` 28,213; `q_spi_ns` 1,000; `max` 3 apply iterations per boundary; icount `dw` 112,340,269, `cp` 1,798,028,001, `ap` 1,798,539,500 (the same in `t-cpexc`).
 - [O] Every P run reaches the CP MINI Loader (`cp_ml_entry` hit at `0xFE0A4000`, `t-cpexc` `cp-gates.log`); no SPI wait expires (no timeout or error line in `loader-log.txt` or `ap.log` of `s-det1` and `t-cpexc`; `t-cpexc` loader summary `failure` = none, 27 steps, the last `SPI 1st`); the AP reaches its step 27 (`ap-gates.log`, icount 35,272,740).
-- [O] `s-off` (same build, `spi0-boundary-apply=off`) reproduces the on-arrival stall (674,254 frames). The on-arrival runs of section 2 used the earlier build `aa13dd8` (no boundary apply), so the comparison of sections 2 and 5 crosses builds; the same-build control is `s-off`.
+- [O] `s-off` (same build, `spi0-boundary-apply=off`) reproduces the on-arrival stall (674,254 frames). The on-arrival runs of section 2 used the earlier build `7e25078` (no boundary apply), so the comparison of sections 2 and 5 crosses builds; the same-build control is `s-off`.
 - [O] Wall per run: 160 to 183 s for 3.5 s AP time (before: about 130 s for `s-off`); the ceiling of 8 min is met.
 
 ## 6 Not deterministic yet: SIO (open)

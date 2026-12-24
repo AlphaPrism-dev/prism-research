@@ -1,6 +1,6 @@
 # E6700045 - ILCE-6700 CP STP block (7 units) and CamCore channel 2 / LUT pages (plan AJ)
 
-**Date:** 2026-12-16 (session) · **Round:** E6700045 · **Type:** static decode (no run in this record), device models (default on, `cp-stp` and `cp-camcore`) and the plan for the next stop. Follows E6700044. Emulators commit `fc4aca5c53d0050b3506579e1bd5c61ce1efeb6d` (`hw/arm/sony-a6700-cp.c`, `a6700_options.json`). Build `BUILD_ID=fc4aca5c53d0-dfcc4ae6` (section 6). No power-on run was made for this record; acceptance is pending.
+**Date:** 2026-12-16 (session) · **Round:** E6700045 · **Type:** static decode (no run in this record), device models (default on, `cp-stp` and `cp-camcore`) and the plan for the next stop. Follows E6700044. Emulators commit `04b98963187b1c593652aa6cf53a464ed3ff715f` (`hw/arm/sony-a6700-cp.c`, `a6700_options.json`). Build `BUILD_ID=fc4aca5c53d0-dfcc4ae6` (section 6). No power-on run was made for this record; acceptance is pending.
 
 Labels: [O] observed (disassembly, table value in the CP image, run log line), [I] inferred, [A] assumed, [U] unknown, [W] upstream lead. The static decode was done on `cpapp-b.bin` (VA = file offset + 0x108000, Thumb-2) and the run log `ai2-look/cp.log` lines 978-1048; tool use: `a6700_refs`, `a6700_disasm`, `cpmap_query`, and byte scans of the image. `knowledge_map query` had no entry for any of the addresses below, and `cpmap_query` reported no static site for F4430000, F4431000 and F3617000.
 
@@ -51,7 +51,7 @@ Done on `hw/arm/sony-a6700-cp.c` (every `cp_create_regs` base and size, the base
 
 ## 6 Build [O]
 
-`sh emulators/qemu-a6700/a6700-build` from the emulators checkout root, built from commit `fc4aca5c53d0` (the build refuses a dirty tree and compiles from `git archive HEAD`). Exit 0, `BUILD_ID=fc4aca5c53d0-dfcc4ae6`. The only warning is the pre-existing `%u` format in the standin-wake code (`sony-a6700-cp.c` line 10511, noted in E6700044). `a6700-layout-src check-source --tree emulators/qemu-a6700 --base fc4aca5c53d0^`: "layout-neutral by these checks (no struct, qdev property or VMSTATE entry changed)". The four older pinned rungs without `layout-rebind.json` are not checkable here (build log, unchanged state).
+`sh emulators/qemu-a6700/a6700-build` from the emulators checkout root, built from commit `04b98963187b` (the build refuses a dirty tree and compiles from `git archive HEAD`). Exit 0, `BUILD_ID=fc4aca5c53d0-dfcc4ae6`. The only warning is the pre-existing `%u` format in the standin-wake code (`sony-a6700-cp.c` line 10511, noted in E6700044). `a6700-layout-src check-source --tree emulators/qemu-a6700 --base 04b98963187b^`: "layout-neutral by these checks (no struct, qdev property or VMSTATE entry changed)". The four older pinned rungs without `layout-rebind.json` are not checkable here (build log, unchanged state).
 
 ## 7 Acceptance and the next stop
 

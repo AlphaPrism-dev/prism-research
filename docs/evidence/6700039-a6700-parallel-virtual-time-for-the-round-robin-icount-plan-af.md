@@ -1,6 +1,6 @@
 # E6700039 - ILCE-6700 parallel virtual time for the round-robin icount: a clock per vCPU inside a round (plan AF)
 
-**Date:** 2026-12-16 (session) · **Round:** E6700039 · **Type:** timebase change (emulator model, default on with an `=off` control). Follows E6700038. Emulators commits `e64440c` (patch 0021 `a6700-patch-rr_parallel_time`, machine property `parallel-time`) and `d222824` (the AP `parallel-time` default as a machine-state field). Build: `BUILD_ID=d222824b920b-0f896979`. The acceptance power-on runs of plan AF are not part of this record yet (section 6).
+**Date:** 2026-12-16 (session) · **Round:** E6700039 · **Type:** timebase change (emulator model, default on with an `=off` control). Follows E6700038. Emulators commits `8178c7c` (patch 0021 `a6700-patch-rr_parallel_time`, machine property `parallel-time`) and `6ca664d` (the AP `parallel-time` default as a machine-state field). Build: `BUILD_ID=d222824b920b-0f896979`. The acceptance power-on runs of plan AF are not part of this record yet (section 6).
 
 Labels: [O] observed in a log, a run summary, bytes or decoded code (source given), [O-neg] searched and absent, [I] inferred, [A] assumed, [U] unknown.
 
@@ -29,7 +29,7 @@ Labels: [O] observed in a log, a run summary, bytes or decoded code (source give
 
 - Emulators unit suite: 138 tests run, OK, 10 skipped (the skips are the existing real-QEMU ones). New patch test `tests/test_a6700_rr_parallel_time_patch.py`: 4 tests OK (applies once with the gate and subsection present; rerun is a no-op; missing prerequisite and missing anchor refuse without writing; a partly applied tree refuses).
 - `a6700-layout-src check-source --base HEAD`: `layout-neutral by these checks`.
-- Build: `a6700-build` at emulators `d222824` applied 22 patches, the 0021 patch included, and finished with rc 0 with `BUILD_ID=d222824b920b-0f896979`. The only compiler warning is in unchanged code (`sony-a6700-cp.c`, the `CP_DMAC_PEER_SIZE` format, line 9357).
+- Build: `a6700-build` at emulators `6ca664d` applied 22 patches, the 0021 patch included, and finished with rc 0 with `BUILD_ID=d222824b920b-0f896979`. The only compiler warning is in unchanged code (`sony-a6700-cp.c`, the `CP_DMAC_PEER_SIZE` format, line 9357).
 - Unit suites in prism-research: `tests.test_a6700_timebase`, `tests.test_a6700_power_on`, `tests.test_a6700_default_on` (results in the session report).
 
 ## 4 Assumptions and unknowns
@@ -46,7 +46,7 @@ Labels: [O] observed in a log, a run summary, bytes or decoded code (source give
 ## 6 Acceptance runs (2026-12-16) [O]
 
 1. Build d222824b920b-0f896979, runs `af-det1`, `af-det2` (0.5 s budget): both stall identically at CP guest 1.255 ms (`cp: no timebase STOP within 120 s`). Diagnosis run `af-stall` (0.003 s budget, host `sample` of the CP process): the TCG thread spins in `rr_cpu_thread_fn` with no `cpu_exec` (`qemu_clock_notify`, BQL unlock/lock) while the main loop waits on the BQL. A timer due on a list only the main loop runs keeps the deadline at 0, so every round opened with length 0 and closed without progress. Second defect from the code: WFI returns `EXCP_HLT` (cpu->halted), which the round did not count as done, so the idle warp could run with a round open.
-2. Fix, emulators `bd27eb5`: no round of length 0 (that iteration takes the upstream zero-budget slices, which drop the BQL); a halted vCPU is done for the round; an all-idle open round closes before the idle warp. Build `bd27eb5eff6a-78fba982`.
+2. Fix, emulators `dcbc649`: no round of length 0 (that iteration takes the upstream zero-budget slices, which drop the BQL); a halted vCPU is done for the round; an all-idle open round closes before the idle warp. Build `bd27eb5eff6a-78fba982`.
 3. Runs `af-det3`, `af-det4` (0.5 s budget): identical per machine (dw icount 11729795, ap 229816500, guest 455.633 ms, 29159 boundaries, `max_skew_ns` 31 as in ae-accept; the plan's `<= 1` was a mis-statement of the existing contract). Wall 255 s / 253 s.
 4. The CP is past memcfg and runs its app: by 455 ms it programs VPH_PNL/VPH_LINE, the CAMV sync timer and ADC scans (cp.log). Without parallel time it was still in the memcfg loop at 5.08 s (ae-accept).
 5. Both runs end at guest 455.6 ms because the CP machine exits fail-closed on `UNMAPPED write addr=0xf3410158 size=4 val=0x1 pc=0x0076ca86`: the CAM0 RdcL0 group page 0xF3410000 (E9291), mapped only with the opt-in stand-in `cp-rdcl0-groups`. Next stop; the 5 s run and the wall-time check wait for it.

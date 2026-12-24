@@ -3,7 +3,7 @@
 Status: model
 Audit: partial
 
-Index: [INVENTORY.md](../INVENTORY.md), section 4. Added 2026-12-16 (plan Z.2 item 3; emulators commit 097a57f). It replaces the ACK-only stand-in of [X1](X1-darwin.md) (owner decision 2026-12-14: the 0x6B stand-in ACKs writes, default on).
+Index: [INVENTORY.md](../INVENTORY.md), section 4. Added 2026-12-16 (plan Z.2 item 3; emulators commit eef7b13). It replaces the ACK-only stand-in of [X1](X1-darwin.md) (owner decision 2026-12-14: the 0x6B stand-in ACKs writes, default on).
 
 ## Identity
 

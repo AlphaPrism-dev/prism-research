@@ -1,12 +1,12 @@
 # E6700041 - ILCE-6700 CP boot-path pages after the CamCore stop: PBL arbiter, IDT SA storage, TPU units 3..6 (plan AH)
 
-**Date:** 2026-12-16 (session) · **Round:** E6700041 · **Type:** device model (emulator model, default on with an `=off` control) and an evidence record for the next CP stop. Follows E6700040. Emulators commit `ce78732` (`cp-reg-store`, `cp-tpu`; file-scope, no new struct field, no new qdev property). Build `BUILD_ID=ce78732dcadc-c8cbc6c8`. **Acceptance pending:** no power-on run was made for this record (plan AH: one run, owner-scheduled).
+**Date:** 2026-12-16 (session) · **Round:** E6700041 · **Type:** device model (emulator model, default on with an `=off` control) and an evidence record for the next CP stop. Follows E6700040. Emulators commit `1378b5a` (`cp-reg-store`, `cp-tpu`; file-scope, no new struct field, no new qdev property). Build `BUILD_ID=ce78732dcadc-c8cbc6c8`. **Acceptance pending:** no power-on run was made for this record (plan AH: one run, owner-scheduled).
 
 Labels: [O] observed in a log, a run summary, bytes or decoded code (source given), [O-neg] searched and absent, [I] inferred, [A] assumed, [U] unknown.
 
 ## 1 The stop [O]
 
-- Run `ag-accept` (E6700040 §8, build 397df2c, cp-camcore on) stops at CP guest about 459.6 ms: `UNMAPPED read addr=0xf30024a4 size=4 pc=0x00b44bfa` (cp.log line 844).
+- Run `ag-accept` (E6700040 §8, build 17fc8d8, cp-camcore on) stops at CP guest about 459.6 ms: `UNMAPPED read addr=0xf30024a4 size=4 pc=0x00b44bfa` (cp.log line 844).
 - PC 0x00B44BFA is `ldr r2,[r0]` in `FUN_00B44BE8`, the PBL arbiter word A setter. Chain: `Liro_Start` 0x4AAF3C > `Init_Detect` 0x2F946C > `0xB45860` (port 182) > `0xB44BE8`.
 
 ## 2 Census method [O cross-check, I rest]
@@ -68,6 +68,6 @@ The run that follows will show the first UNMAPPED stop after these pages, or the
 
 ## 9 Checks
 
-- Build `a6700-build` at emulators `ce78732`: rc 0, `BUILD_ID=ce78732dcadc-c8cbc6c8`. The binary carries the new page names and descriptions. The one compiler warning is in unchanged code (`sony-a6700-cp.c` line 9494, `CP_DMAC_PEER_SIZE` format).
+- Build `a6700-build` at emulators `1378b5a`: rc 0, `BUILD_ID=ce78732dcadc-c8cbc6c8`. The binary carries the new page names and descriptions. The one compiler warning is in unchanged code (`sony-a6700-cp.c` line 9494, `CP_DMAC_PEER_SIZE` format).
 - prism-research tests: `tests.test_a6700_default_on`, `tests.test_a6700_power_on`, `tests.test_a6700_model_inventory`: 117 tests run, OK. `knowledge_map build` and `check`: OK.
 - Model files updated in the same change: `docs/a6700-cp/models/C26-cp-model-less-pages.md` (PBL arbiter, F3010000/F3015000/F500E000, idt-sa off), `C23-cp-pbl-tpu.md` (units 3..6), `C25-cp-idt-sa.md` (off = storage); INVENTORY rows C23, C25, C26 (Block text only, Status and Audit unchanged).

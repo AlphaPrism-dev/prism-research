@@ -6,8 +6,8 @@ Labels: [O] observed in a run log, gate file or register dump (run name given), 
 
 ## 1 The change [O]
 
-- Emulators `69ab470` (plan R): option `ddrc-cmd` (default on, `=off` = the earlier storage and forced INTSTAT hook). A WRMODE EXEC write completes after a modelled time and then latches INTSTAT bit 26 (cleared by INTACK, write-1-to-clear); LPSTATE reads IDLE (0x40) only while no LP command is active [I].
-- Emulators `6ad3124` (plan R2): an LP command with the SREF field completes per chip select and latches INTSTAT bit 5; the PHY `+0x050` write that only toggles bit 4 (R_SRE_IO_N, the SREF tail) does not retrigger the group A/B rule; vmstate version 2 for the per-channel state.
+- Emulators `bd28cf8` (plan R): option `ddrc-cmd` (default on, `=off` = the earlier storage and forced INTSTAT hook). A WRMODE EXEC write completes after a modelled time and then latches INTSTAT bit 26 (cleared by INTACK, write-1-to-clear); LPSTATE reads IDLE (0x40) only while no LP command is active [I].
+- Emulators `70fd13d` (plan R2): an LP command with the SREF field completes per chip select and latches INTSTAT bit 5; the PHY `+0x050` write that only toggles bit 4 (R_SRE_IO_N, the SREF tail) does not retrigger the group A/B rule; vmstate version 2 for the per-channel state.
 - Prism-research `023f065d5` (plan R documents) and `5eb452f34` (plan R2 documents; the A19 model file). Build of run v-gates: `69ab47070905-6e55dd37`. Build of run x-gates: `5c310caf920a-83e6bc9f` (contains R2).
 
 ## 2 The loader's SELFREF sequence [O static]
@@ -38,9 +38,9 @@ Sources audited, all [O]: the whole loader image (one DDRC/PHY table `0xFE0640E8
 
 ## 5 Run evidence [O]
 
-- Run v-gates and v-det (build 69ab470, before R2): the AP stops in the SELFREF LP-command poll at `0xFE055360`.
-- Run w-inputs (build 69ab470, before R2, budget 1 s): the SELFREF caller `0xFE05D724` is reached at AP icount 243,564,415 (`x30` = `0xFE04FDE4`, the poff sequence). The diagnostic line `ddrc-cmd: LP command 0x31 on channel 0 not modelled (LPSTATE reads 0, INTSTAT bit 5 never set)` appears at epoch 28413, and the AP stops at PC `0xFE055360`. The INTSTAT reads of `+0x44C` return 0x10 on channels 0 to 3 (diagnostic: the old canned bits 26 and 5 not both set) [O].
-- Run x-gates (build 5c310ca, contains R2): the boot takes the On sequence (section of E6700032), so `0xFE05D724`, `0xFE0550D0` and the power-off `0xFE060D6C` have 0 hits [O-neg]. No power-on run after `6ad3124` executes SELFREF.
+- Run v-gates and v-det (build bd28cf8, before R2): the AP stops in the SELFREF LP-command poll at `0xFE055360`.
+- Run w-inputs (build bd28cf8, before R2, budget 1 s): the SELFREF caller `0xFE05D724` is reached at AP icount 243,564,415 (`x30` = `0xFE04FDE4`, the poff sequence). The diagnostic line `ddrc-cmd: LP command 0x31 on channel 0 not modelled (LPSTATE reads 0, INTSTAT bit 5 never set)` appears at epoch 28413, and the AP stops at PC `0xFE055360`. The INTSTAT reads of `+0x44C` return 0x10 on channels 0 to 3 (diagnostic: the old canned bits 26 and 5 not both set) [O].
+- Run x-gates (build 058d077, contains R2): the boot takes the On sequence (section of E6700032), so `0xFE05D724`, `0xFE0550D0` and the power-off `0xFE060D6C` have 0 hits [O-neg]. No power-on run after `70fd13d` executes SELFREF.
 - Consequence [O]: the R2 acceptance step 3 (boot mode 7 runs SELFREF to the power-off loop at `0xFE060D6C`, no "not modelled" line) has no run. The R2 completion path is verified only as code, not on a stop. This is an open item (section 7).
 
 ## 6 Relation to the frontier
@@ -49,7 +49,7 @@ Sources audited, all [O]: the whole loader image (one DDRC/PHY table `0xFE0640E8
 
 ## 7 Open
 
-- [O-neg] No run after `6ad3124` reaches the SELFREF gate; run the mode-7 gate run (budget 5 s; gates `selfref_caller` `0xFE05D724`, `0xFE055360`, `0xFE060D6C`) to close R2 acceptance step 3.
+- [O-neg] No run after `70fd13d` reaches the SELFREF gate; run the mode-7 gate run (budget 5 s; gates `selfref_caller` `0xFE05D724`, `0xFE055360`, `0xFE060D6C`) to close R2 acceptance step 3.
 - [U] The real post-SREF LPSTATE value; discriminator: the camera kernel's `cxd90057_sus_end_msg` output during a suspend (camera go-ahead needed).
 - [U] DRAM access semantics after the DDR clocks are off (R2.3): the model keeps DRAM working; the loader does not touch DRAM afterwards [O].
 - [U] The origin of `kimg.bin` (section 3).

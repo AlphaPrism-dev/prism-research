@@ -19,16 +19,16 @@ Build cost (this session): cold build 227 s; warm builds 82 to 108 s at 99.4 % c
 - aa-accept4 ap.log: `a6700-pciedma-dw: evidence bank A ch 0 done: src=0x4040e4000 dst=0x804000000 len=0x159fd9 (1 element) crc32=0x2431a626 epoch=28349`.
 - aa-accept4 cp.log: `a6700-spi0 (CP slave): applied CP RAM [0x04000000, 0x04159fd9) 1417177 bytes crc32 0x2431a626`.
 - Same length (0x159FD9) and same CRC32 (0x2431a626) at both ends: the transfer landed byte-exact at CP DRAM 0x0400_0000.
-- Both lines came from a one-off instrument added in commit eb19c29 and removed again in 8bf012c. Later builds do not print them. The run log is the only copy of this proof; it is not a standing check.
+- Both lines came from a one-off instrument added in commit e2fbc38 and removed again in 3264571. Later builds do not print them. The run log is the only copy of this proof; it is not a standing check.
 - Address rule [I]: bus 0x8_0400_0000 is CP PA 0x0400_0000. One offset rule for the MEM route: CP PA = bus & 0xFFFFFFFF, for bus 0xB_ always and bus 0x8_ with `pcie-mem-cp-map` (sony-a6700.c, a6700_dw_route at 18486-18501 and the MEM check at 14718). Link frames carry the low 32 bits. Hardware side [I]: the CP endpoint's inbound translation is not modelled (E6700013), so the rule is a model convention and not measured hardware behaviour.
 
 ## 3 Models built and deviations from the plans
 
 Emulators checkout (commits on main):
-- AA: ce4719d `pciedma-dw` (DW eDMA v0 register model: 8 write and 8 read channels, single-block LLE=0 and linked-list LLE=1; the GPL slot commands 0x008 and 0x300 unchanged) and `pcie-mem-cp-map` (identity CP map route, see section 2). 509bef3 splits odd tails into 4, 2 and 1 bytes. 404df8e: chunked hand-off, busy doorbell ignored, LLP stop position.
-- AB: 0b95848 `cp-gpioint` (CP block at 0xF1030000, default on) and three new `cp-reg-store` pages (0xF138E000, 0xF1393000, 0xF1394000; [U] semantics).
-- AC: 4001f3c DW back-pressure (a chunk is not handed out while the posted-store queue has no room for it). prism-research b5157fd71: the quantum policy counts PCIe MEM traffic like SIO.
-- Build tooling: 053abc9 and da27e93 (a6700-build: ccache and a fixed build path). See [A6700_SESSION_SETUP section 1](../A6700_SESSION_SETUP.md#1-checklist).
+- AA: 74e9d42 `pciedma-dw` (DW eDMA v0 register model: 8 write and 8 read channels, single-block LLE=0 and linked-list LLE=1; the GPL slot commands 0x008 and 0x300 unchanged) and `pcie-mem-cp-map` (identity CP map route, see section 2). 5ca21dc splits odd tails into 4, 2 and 1 bytes. 4842a07: chunked hand-off, busy doorbell ignored, LLP stop position.
+- AB: 1f0aa31 `cp-gpioint` (CP block at 0xF1030000, default on) and three new `cp-reg-store` pages (0xF138E000, 0xF1393000, 0xF1394000; [U] semantics).
+- AC: 18cecc1 DW back-pressure (a chunk is not handed out while the posted-store queue has no room for it). prism-research b5157fd71: the quantum policy counts PCIe MEM traffic like SIO.
+- Build tooling: 939fb16 and 47f5c5b (a6700-build: ccache and a fixed build path). See [A6700_SESSION_SETUP section 1](../A6700_SESSION_SETUP.md#1-checklist).
 
 Deviations from the plans (plans AA, AB and AC, with the AA reviewer round 1, F1 to F3d):
 - AA F1 (enabling): `sony-a6700-cp.c` is not changed by the AA commits. The CP applies MEM_WR frames through the memory-link path (`spi0_mem_rx_write`, a6700-spi0.c:836-918), not through the `cp-link-dram-write` window (E9594, 0x1B800000..0x3FFFFFFF), which still governs WRITE CP_DRAM frames only [O code].

@@ -6,7 +6,7 @@ Labels: [O] observed in a run log, register dump, run summary or static decode o
 
 ## 1 Why the loader skipped the CP push (plan N) [O] unless marked
 
-Runs `o-strap` and `n-pred` (build `6ed46cfb03b2-78eb5963`, emulators `6ed46cf`, before the change below). Gate trace with the ROM-only power-on and nothing preloaded.
+Runs `o-strap` and `n-pred` (build `6ed46cfb03b2-78eb5963`, emulators `711ade1`, before the change below). Gate trace with the ROM-only power-on and nothing preloaded.
 
 1. Loader step 1 (`0xFE0500D8`) sets strap bit 2 `SPI_BOOT_MODE` = 1 from Backup `0x51005C` = 2 (CP-push boot).
 2. Strap bit 1 `UPDATE_MIRA` is read at `0xFE05228C`. Backup `0xF909D7/D8` map it to AP GPIO P18.8 (map A). The loader runs DIR_CLR (`+0x08`) and INEN_SET (`+0x24`) on bit 8, then reads RDATA (`+0x10`) = `0x97B`: bit 8 = 1, so `UPDATE_MIRA` = 1 and the value is stored at `0xFE170028`.
@@ -21,12 +21,12 @@ Verdict on the skip: the loader's skip of steps 15 and 16 is caused by a model v
 
 ## 2 The model change (plan N) [O] in code, [A] in values
 
-- Option `gpio-rom-reset`, default on, `=off` restores today's behaviour (emulators `aa13dd8`; prism-research `6498e6b` classifies it in `tests/test_a6700_default_on.py`). Prerequisite `gpio-seed-live` (inert without it).
+- Option `gpio-rom-reset`, default on, `=off` restores today's behaviour (emulators `7e25078`; prism-research `6498e6b` classifies it in `tests/test_a6700_default_on.py`). Prerequisite `gpio-seed-live` (inert without it).
 - (a) Pad input level, on both boot paths (board wiring): `ext = (seed_ext & ~seed_dir) | ext_reset`. Only pins that were inputs in the live snapshot keep their observed level [O runtime, I power-on]. The seven pins that change, each labelled in the code: P18.8 to 0 [I, from the CP-push argument]; P5.4, P5.7, P7.7, P11.1, P18.0, P18.11 to 0 [A, undriven output pads, board level unknown]. Port 18 ext becomes `0x07A` with reset bit 6. Port 17 ext stays unseeded.
 - (b) Register state the loader programs (DIR, INEN, PORTSEL, WDATA): only where the loader runs (`ap_rom_boot`), dir, ien, func and out are 0 (hardware reset). The preload path keeps the seeded dir, ien and out. This also drops the port-17 WDATA output seed (pins 0, 6, 13, edge-marked GIC lines) on the ROM path; the loader and kernel drive them.
 - Observability: once per pin, a guest RDATA read of a changed pin while its DIR is 0 is logged as `gpio-rom-reset [A] pad level read`.
 
-Result [O]: run `p-gates` (emulators `aa13dd8`, launcher with `ap-bootmode` `0x171`, budget 3.031 s, AP stop `budget`). The loader now runs steps 15 and 16 and stalls in the step-16 DOWNLOAD gate: `step16` gate hit at `0xFE0505A8`, register dump `PC=0xFE06208C` with `X01=0xFE0A3FF0` (the CP download address). The CP SPI0 count stays at its boot value (`cp` tx 1, rx 4). The kernel log is empty (`all-zero`). The next blocker is therefore the bootmode gate in section 3.
+Result [O]: run `p-gates` (emulators `7e25078`, launcher with `ap-bootmode` `0x171`, budget 3.031 s, AP stop `budget`). The loader now runs steps 15 and 16 and stalls in the step-16 DOWNLOAD gate: `step16` gate hit at `0xFE0505A8`, register dump `PC=0xFE06208C` with `X01=0xFE0A3FF0` (the CP download address). The CP SPI0 count stays at its boot value (`cp` tx 1, rx 4). The kernel log is empty (`all-zero`). The next blocker is therefore the bootmode gate in section 3.
 
 ## 3 The bootmode gate (plan O) [O] static, [I] for the bit meaning
 
@@ -36,7 +36,7 @@ Result [O]: run `p-gates` (emulators `aa13dd8`, launcher with `ap-bootmode` `0x1
 - [I] Bit 6 is a CP status line that is 1 while the CP runs its firmware and 0 while it sits in its ROM monitor. Its name and wiring are [U].
 - Change (prism-research commit `4c72b756d`, `tools/research/a6700.py` `rom_props`): `ap-bootmode` `0x171` becomes `0x131` (bit 6 clear) with a code comment. [A] The CP is in its ROM monitor at loader time and the only reader needs 0. Not modelled: bit 6 rising when the CP leaves the monitor; no reader after the gate exists in any image checked.
 
-Result [O]: run `q-gates` (emulators `aa13dd8`, `ap-bootmode=0x131`; `ap.log` reads `BOOTMODE +0xF10 reads 0x00000131`; budget 3.070 s, AP stop `budget`). Its pair `p-gates` (same build, `ap-bootmode=0x171`, `ap.log` reads `0x00000171`) stalls at the gate (section 2). The SPI0 counts grow from the boot values: AP tx 25,625 / rx 25,622, CP tx 25,622 / rx 25,625. The DOWNLOAD crosses the link and the CP leaves its ROM monitor. The kernel log is still empty (`all-zero`) at 3.07 s: the kernel does not start in this state (E6700029).
+Result [O]: run `q-gates` (emulators `7e25078`, `ap-bootmode=0x131`; `ap.log` reads `BOOTMODE +0xF10 reads 0x00000131`; budget 3.070 s, AP stop `budget`). Its pair `p-gates` (same build, `ap-bootmode=0x171`, `ap.log` reads `0x00000171`) stalls at the gate (section 2). The SPI0 counts grow from the boot values: AP tx 25,625 / rx 25,622, CP tx 25,622 / rx 25,625. The DOWNLOAD crosses the link and the CP leaves its ROM monitor. The kernel log is still empty (`all-zero`) at 3.07 s: the kernel does not start in this state (E6700029).
 
 ## 4 What the loader pushes [O] (from the N+O runs)
 

@@ -20,7 +20,7 @@ Labels: [O] observed in a run log, gate file or register dump (run name given), 
 - [I] P2A is the power switch (ON = 0; the loader's psw predicate and the real value agree). P63 low = AC adapter present (the "PWR ACV" path, ext-int 19 handler `0x135C0`); the real 1 = no adapter. P0D = 1 enables the power-source wait. The meanings of the other pins (keys, doors, dial) are [U].
 - Divider and reference voltage of the battery ADC: [U].
 
-## 3 The board state in the model (plan T.1; emulators `51f9d82`, `5c310ca`) [A]
+## 3 The board state in the model (plan T.1; emulators `9be5bca`, `058d077`) [A]
 
 - The Darwin machine holds the board state as its default property values (one "board" block with per-input labels). Option `board-power-on` (default on; `=off` restores today's values: pull-up reads and battery 0x800) selects it. The launcher no longer passes `darwin-adc` or `darwin-pins`.
 - [O] Darwin log of run x-gates: `board-power-on on; link 'dw', adc '', pins ''`.

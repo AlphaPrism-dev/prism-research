@@ -6,7 +6,7 @@ Labels: [O] observed in a run log, gate file or summary (run name given), [O-neg
 
 ## 1 The run [O]
 
-- Run name `x-gates`; build `5c310caf920a-83e6bc9f` (emulators `5c310ca`, which contains plan R2 `6ad3124` and plan T.1 `51f9d82`). Command: the run-x script's power-on gate run with no machine options. Gate files `gates-x-ap.txt` (sha256 `fb7ab2c684147929bd5e023e77474455f47d80f2412f7b5d7853f784783b0dc8`) and `gates-x-cp.txt` (sha256 `c2183a687acfd17c658846a39f2f826c7378b51ec09da93b70a86f726bc33381`).
+- Run name `x-gates`; build `5c310caf920a-83e6bc9f` (emulators `058d077`, which contains plan R2 `70fd13d` and plan T.1 `9be5bca`). Command: the run-x script's power-on gate run with no machine options. Gate files `gates-x-ap.txt` (sha256 `fb7ab2c684147929bd5e023e77474455f47d80f2412f7b5d7853f784783b0dc8`) and `gates-x-cp.txt` (sha256 `c2183a687acfd17c658846a39f2f826c7378b51ec09da93b70a86f726bc33381`).
 - Options: default on (the effective option list of `ap.log` and `cp.log`), with the boot from the ROM (`boot=rom`), the Darwin-first order, the board defaults of E6700033 (`board-power-on on`, no `darwin-adc` or `darwin-pins`), and the staggered epochs of E6700030.
 - Budget 5 s: stop reason `budget`, AP guest time at stop 5,063,150,000 ns, 28,445 boundaries, host wall 204.21 s, `spi0_policy` boundary-apply with 51,154 apply iterations.
 - E3 heads of the same build (runs x-e3-default and x-e3-scuoff, run-x script): uart-stop icount 145,053,219 and 145,058,138, unchanged.

@@ -56,6 +56,6 @@ Index: [INVENTORY.md](../INVENTORY.md), section 5. Row text moved here unchanged
 - E6700033 (reply inputs and board defaults); E6700034 (run x-gates: 208 Darwin XFERs, 20 TX-underrun lines, on-arrival delivery, no repeat).
 - None recorded in the old row otherwise.
 - plan U (2026-12-15): stamped deterministic SIO link and launcher epoch order (emulators qemu-a6700 plan U.1/U.2 commit, prism-research commit of this plan); the run receipts are the coordinator's gates-u3-dw.txt and acceptance runs.
-- plan X (2026-12-15): the Darwin slave end follows the CM (X1 plan X.1, emulators commit 58574a1); answer and apply share one shift; the link rows above. Acceptance run: coordinator.
+- plan X (2026-12-15): the Darwin slave end follows the CM (X1 plan X.1, emulators commit b13922f); answer and apply share one shift; the link rows above. Acceptance run: coordinator.
 - plan Y (2026-12-15, emulators commit of plan Y, prism-research commit of plan Y): AP BUSY for the frame time (`sio-xfer-time`, HELLO version 3 with T), per-character apply on Darwin, the drain counts a frame after its last event; the run receipts (power-on gate, =off control, determinism) are the coordinator's.
 - plan Y follow-up (2026-12-15, emulators and prism-research commits "plan Y follow-up: in-flight SIO frames across boundaries"): boundary JSON `sio.due` (frames with an event before the clock not yet fired; read-only); the full-boundary and cut post-drains test `due == 0` instead of `queued == 0`; hermetic launcher cases for a frame spanning a full boundary.

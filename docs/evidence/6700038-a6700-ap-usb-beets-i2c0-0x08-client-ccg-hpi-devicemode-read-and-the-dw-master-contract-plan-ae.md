@@ -1,6 +1,6 @@
 # E6700038 - ILCE-6700 AP i2c0 client usb_beets: the transfer to 0x08 (CCG HPI DEVICE_MODE read) and the DW_apb_i2c master contract (plan AE)
 
-**Date:** 2026-12-16 (session) · **Round:** E6700038 · **Type:** decode and contract changes (emulator models, default on with `=off` controls). Follows E6700037. Build `2725f65fac75-978fa8e9` (emulators 2725f65). The acceptance power-on run of plan AE is not part of this record yet.
+**Date:** 2026-12-16 (session) · **Round:** E6700038 · **Type:** decode and contract changes (emulator models, default on with `=off` controls). Follows E6700037. Build `2725f65fac75-978fa8e9` (emulators 2748355). The acceptance power-on run of plan AE is not part of this record yet.
 
 Labels: [O] observed in a log, a run summary, bytes or decoded code (source given), [O-neg] searched and absent, [I] inferred, [A] assumed, [U] unknown.
 
@@ -41,7 +41,7 @@ Labels: [O] observed in a log, a run summary, bytes or decoded code (source give
 - `i2c_dw_platdrv`: FIFO depth = COMP_PARAM_1 field + 1 (TX bits 23:16, RX bits 15:8) [O, `i2c-designware-platdrv.c` 278-279].
 - After completion the adapter is disabled (polled). `wait_bus_not_busy` polls IC_STATUS bit 0.
 
-## 6 Model changes (plan AE, emulators 2725f65) [A where marked]
+## 6 Model changes (plan AE, emulators 2748355) [A where marked]
 
 - a6700-i2c master: IC_ENABLE reads back as written; disable ends the transfer, flushes RX and clears the latched bits and TX_ABRT. DATA_CMD runs read, write, STOP and RESTART at once (bus timing and SCL counts not modelled [A]). RX FIFO of 16. Address NACK gives TX_ABRT with ABRT_7B_ADDR_NOACK; data NACK gives ABRT_TXDATA_NOACK; both latch STOP_DET. RAW_INTR_STAT = latched | TX_EMPTY (enabled) | RX_FULL (RXFLR > IC_RX_TL). IC_STATUS from the RX count. COMP_PARAM_1 = 0x000F0F00 (16/16) [A].
 - `ap-ccg-hpi` (`a6700-ccg-hpi`, I2C slave at i2c0 0x08): HPI semantics of the Darwin model. DEVICE_MODE 0x0000 = 0x01 (FW1) [A]; everything else 0; INTR stays 0 (the AP INT pin is not decoded [U]). Default on; `=off` leaves 0x08 unpopulated.
@@ -49,7 +49,7 @@ Labels: [O] observed in a log, a run summary, bytes or decoded code (source give
 
 ## 7 Acceptance run ae-accept (2026-12-16) [O]
 
-- Run `artifacts/a6700-runs/ae-accept`: build 1ba448246499-7e25b641 (emulators 2725f65 + manifest 1ba4482), ROM-only power-on, budget 5 s (AP guest 5.08 s), stop=budget, wall 426 s. AP-only log-only pc_gate_trace gates on `i2c_transfer`, `i2c_dw_xfer` and usb_beets +0x6130.
+- Run `artifacts/a6700-runs/ae-accept`: build 1ba448246499-7e25b641 (emulators 2748355 + manifest d645b0a), ROM-only power-on, budget 5 s (AP guest 5.08 s), stop=budget, wall 426 s. AP-only log-only pc_gate_trace gates on `i2c_transfer`, `i2c_dw_xfer` and usb_beets +0x6130.
 - Three i2c0 transfers, all from usb_beets (x30 = 0xFFFFFF8000BC8130), all to 0x08, all complete:
   1. num 2, msgs[0] {0x08, write, len 2} = DEVICE_MODE read: returns 2 (x0 == x20 == 2).
   2. num 2, msgs[0] {0x08, write, len 2}: returns 2.

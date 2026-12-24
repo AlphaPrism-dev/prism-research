@@ -1,6 +1,6 @@
 # E6700044 - ILCE-6700 Adam loader devices: census of the loader, the fatal(-2) finding and the device contracts (plan AI2)
 
-**Date:** 2026-12-16 (session) · **Round:** E6700044 · **Type:** static census, device models (default on under `adam`), and an evidence record for the next stop. Follows E6700042 and E6700043. Emulators commit `1d18512c5e3aaef078420781a99b5a075442af81` (`hw/arm/sony-a6700-cp.c`, file-scope state, no new struct field, no new qdev property, no new option). Build `BUILD_ID=1d18512c5e3a-53770225`. No power-on run was made for this record; acceptance is pending.
+**Date:** 2026-12-16 (session) · **Round:** E6700044 · **Type:** static census, device models (default on under `adam`), and an evidence record for the next stop. Follows E6700042 and E6700043. Emulators commit `254675fec94dd5eed487713a1b6f9838ea98323f` (`hw/arm/sony-a6700-cp.c`, file-scope state, no new struct field, no new qdev property, no new option). Build `BUILD_ID=1d18512c5e3a-53770225`. No power-on run was made for this record; acceptance is pending.
 
 Labels: [O] observed in bytes, disassembly or a log (source given), [O-neg] searched and absent, [I] inferred, [A] assumed, [U] unknown, [W] upstream lead.
 
@@ -64,11 +64,11 @@ Addresses are Adam addresses. Write->poll pairs are the loader's own, cited by l
 
 - `a6700-layout-src check-source --tree emulators/qemu-a6700 --base HEAD`: "layout-neutral by these checks (no struct, qdev property or VMSTATE entry changed)".
 - Emulator unit suite `python3 -m unittest discover -s emulators/qemu-a6700/tests -q`: Ran 140 tests, OK (skipped=10).
-- Build `a6700-build` at 1d18512: the only warning is in the standin-wake code (pre-existing, sony-a6700-cp.c `%u` with `unsigned long long`); no warning in the Adam device code.
+- Build `a6700-build` at 254675f: the only warning is in the standin-wake code (pre-existing, sony-a6700-cp.c `%u` with `unsigned long long`); no warning in the Adam device code.
 
 ## 8 Acceptance note (2026-12-16, after E6700045)
 
-- Default run `ai2-acc` (build `1d18512c5e3a`): the CP passed the F801 ring buffer, then stopped at `UNMAPPED write 0xf4431028 val=0xffff00ef pc=0x00b8d966` about 0.7 ms after P8.4 and before BOOT_RDY. The stop is the STP block (unit 4 at F4430000), not the Adam devices; the next record (E6700045) models that block and the CAM2 and LUT pages of the PQD default look.
+- Default run `ai2-acc` (build `254675fec94d`): the CP passed the F801 ring buffer, then stopped at `UNMAPPED write 0xf4431028 val=0xffff00ef pc=0x00b8d966` about 0.7 ms after P8.4 and before BOOT_RDY. The stop is the STP block (unit 4 at F4430000), not the Adam devices; the next record (E6700045) models that block and the CAM2 and LUT pages of the PQD default look.
 - Diagnostic run `ai2-look` (mmio-stop=off, 5 s): BOOT_RDY, RDSR, and the RDID sweep passed (ID `0x003A80C2` from delay `0x20`), but the run never reached G6 or G7.
 - Adam phase-2 devices (the loader's GIC, timers, UART, copy engine, DDR and PHY) are not yet exercised in a default run: the default run stops in the CP before the loader starts. Acceptance of this record remains pending until a default run reaches the loader.
 

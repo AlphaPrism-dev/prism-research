@@ -8,6 +8,10 @@ Every tool and its invocation: [A6700_TOOLS.md](A6700_TOOLS.md).
 
 ## 0. Repository layout (split of 2026-12-09)
 
+**Emulators commit hashes.** The unpublished `emulators` commits were rewritten once before publication (2026-12-24:
+camera-unique values were replaced by synthetic ones). Commits cited in the docs use the new hashes; binary names, build ids
+and run receipts from before the rewrite still carry the old ones.
+
 The organisation split the former single repository into sibling repositories
 ([AlphaPrism-dev/workspace](https://github.com/AlphaPrism-dev/workspace) lists them in `repos.lock`;
 no Git submodules). For ILCE-6700 work two of them matter:

@@ -1,6 +1,6 @@
 # E6700048 - ILCE-6700 AP-CP PCIe link in the power-on run, both directions (plan AM)
 
-**Date:** 2026-12-16 (session) · **Round:** E6700048 · **Type:** link model (default on under the existing `pcie-mem-link`) and the status of the first power-on runs of it. Follows E6700047. Emulators commits `6f17b0d`, `5b9fef9`, `fbaccfb`, `214303c`, `36b114d`, `9b4a3ed` (plan AM hand-offs a and b); prism-research launcher commit `bd4a7dc69`. Latest build `BUILD_ID=9b4a3ed205a2-e1f7ec36`. Acceptance not reached: the chain stops after 8 messages consumed by the AP (section 7).
+**Date:** 2026-12-16 (session) · **Round:** E6700048 · **Type:** link model (default on under the existing `pcie-mem-link`) and the status of the first power-on runs of it. Follows E6700047. Emulators commits `c5ab789`, `979ffbf`, `06af3b8`, `1c26fa7`, `87ac8b4`, `99d4fc1` (plan AM hand-offs a and b); prism-research launcher commit `bd4a7dc69`. Latest build `BUILD_ID=9b4a3ed205a2-e1f7ec36`. Acceptance not reached: the chain stops after 8 messages consumed by the AP (section 7).
 
 Labels: [O] observed (code, run log, `summary.json`), [I] inferred, [A] assumed or stand-in, [U] unknown, [O-neg] negative observation.
 
@@ -24,19 +24,19 @@ UIPC traffic flows both ways in the default ROM power-on, with no harness and no
 
 | Commit | Hand-off | Content |
 | --- | --- | --- |
-| `6f17b0d` | a | HELLO v4 (a v3 peer is refused by name). MEM_WR/MEM_RD carry u64 bus addresses; `Spi0MemRec` and the `a6700_spi0_mem_*` API widen to 64 bit. Reverse direction: CP posted stores, and CP loads (MEM_RD answered by the paused AP, up to 4096 bytes per frame). The AP applies CP stores and pulses at its boundary in stamp order. Bus 0x8_xxxxxxxx = AP PA 0x4_xxxxxxxx [I]; other high words, AP-owned ring words and addresses outside AP DRAM fail closed by name. MEM_LINE (0x54) carries doorbell pulses 3..6 in the stamped stream, one 0-1-0 pulse per level change, never coalesced with stores. Reverse counters `rev_wr_tx`, `rev_wr_rx`, `rev_applied`, `rev_pending`, `rev_rd` in the boundary JSON; line frames count in `wr_tx`/`wr_rx`. `SPI0_MAX_PAYLOAD` 5 KiB; an oversize frame is a named link stop. P18 latch read-back on both sides under `pcie-mem-link`. |
-| `5b9fef9` | a | The known differences of the reverse link are logged once per link at the HELLO exchange. |
+| `c5ab789` | a | HELLO v4 (a v3 peer is refused by name). MEM_WR/MEM_RD carry u64 bus addresses; `Spi0MemRec` and the `a6700_spi0_mem_*` API widen to 64 bit. Reverse direction: CP posted stores, and CP loads (MEM_RD answered by the paused AP, up to 4096 bytes per frame). The AP applies CP stores and pulses at its boundary in stamp order. Bus 0x8_xxxxxxxx = AP PA 0x4_xxxxxxxx [I]; other high words, AP-owned ring words and addresses outside AP DRAM fail closed by name. MEM_LINE (0x54) carries doorbell pulses 3..6 in the stamped stream, one 0-1-0 pulse per level change, never coalesced with stores. Reverse counters `rev_wr_tx`, `rev_wr_rx`, `rev_applied`, `rev_pending`, `rev_rd` in the boundary JSON; line frames count in `wr_tx`/`wr_rx`. `SPI0_MAX_PAYLOAD` 5 KiB; an oversize frame is a named link stop. P18 latch read-back on both sides under `pcie-mem-link`. |
+| `979ffbf` | a | The known differences of the reverse link are logged once per link at the HELLO exchange. |
 | `bd4a7dc69` | a (launcher) | `pcie_drained` waits for the reverse pair too. `drain_rev` in `staggered_tail` applies the CP posted writes and pulses at the AP boundary. `mem_crossed` compares forward and reverse counters of both ends, so the quantum drops to the floor after a reverse crossing. The named PCIe MEM stops are read by their reason (`pcie-mem-reverse` and the rest). |
-| `fbaccfb` | a | The reverse store check uses the ring ownership rule (E9240 5.4), not the cp-peer slot allow-list. |
-| `36b114d` | a | Reverse CP stores and loads test AP RAM at any PA. The plan-Q helper refused PAs >= 4 GiB, and AP DRAM is 0x4_xxxxxxxx. The refused address is named; the overlay skips pulse records. |
-| `214303c` | b | CP DMAC (no `cp-link`, `pcie-mem-link` on): bank A destination 0x8_xxxxxxxx = posted reverse stores (8/4/2/1 bytes each); bank B source = reverse loads (up to 4096 bytes per frame) into CP DRAM; the loopback shadow is not used on this path; other high words refuse the list by name. AP pciedma GPL slot, default branch only: destination on the MEM route (0xB_, or 0x8_ with `pcie-mem-cp-map`) = forward stores; source on the MEM route = forward loads (the forward read limit is unchanged). AP DRAM copies and the DW eDMA path are unchanged. |
-| `9b4a3ed` | b | pciedma peer side by bank (A dst, B src). A bus address below 4 GiB is CP local via BAR2 at bus 0 [I], matching the real dmesg line in section 2. The kernel's bank-B pulls carry plain CP addresses, e.g. src 0x01E1FFC0. |
+| `06af3b8` | a | The reverse store check uses the ring ownership rule (E9240 5.4), not the cp-peer slot allow-list. |
+| `87ac8b4` | a | Reverse CP stores and loads test AP RAM at any PA. The plan-Q helper refused PAs >= 4 GiB, and AP DRAM is 0x4_xxxxxxxx. The refused address is named; the overlay skips pulse records. |
+| `1c26fa7` | b | CP DMAC (no `cp-link`, `pcie-mem-link` on): bank A destination 0x8_xxxxxxxx = posted reverse stores (8/4/2/1 bytes each); bank B source = reverse loads (up to 4096 bytes per frame) into CP DRAM; the loopback shadow is not used on this path; other high words refuse the list by name. AP pciedma GPL slot, default branch only: destination on the MEM route (0xB_, or 0x8_ with `pcie-mem-cp-map`) = forward stores; source on the MEM route = forward loads (the forward read limit is unchanged). AP DRAM copies and the DW eDMA path are unchanged. |
+| `99d4fc1` | b | pciedma peer side by bank (A dst, B src). A bus address below 4 GiB is CP local via BAR2 at bus 0 [I], matching the real dmesg line in section 2. The kernel's bank-B pulls carry plain CP addresses, e.g. src 0x01E1FFC0. |
 
 Hand-off (c), BAR2 sizing and MSI config (plan AM piece 5), is not done.
 
 ## 5 Known differences [A] [I] [U]
 
-- [A] CP reverse stores and pulses are applied at the AP's next boundary (start of AP epoch k+1), in stamp order. CP loads of AP DRAM are answered by the paused AP. Both are bounded by one quantum. Logged at link start (`5b9fef9`).
+- [A] CP reverse stores and pulses are applied at the AP's next boundary (start of AP epoch k+1), in stamp order. CP loads of AP DRAM are answered by the paused AP. Both are bounded by one quantum. Logged at link start (`979ffbf`).
 - [A] The doorbell wire and the 0-1-0 pulse stage are assumed (E9864 H7). CP INTID 289/290 are driven directly as GIC inputs. The CP ready input P17.2 is not wired [U]; the INTID 290 edge alone sets `snd_init_done` (E9240 1.5).
 - [I] Reverse address rule: bus 0x8_xxxxxxxx = AP PA 0x4_xxxxxxxx (E9240 2.1).
 - [O] The CP DMAC bank A destination in am-b is bus `0x803f83ca0` (the 0x8_ form of the AP page). The AP's bank-B pulls carry plain CP addresses (src `0x01E1FFC0` in am-b3). How the CP's outbound window maps to AP DRAM beyond the ring pages is [U].
@@ -48,8 +48,8 @@ All runs are default power-on with a 5 s budget. Receipts are `artifacts/a6700-r
 | Run | Build | Result |
 | --- | --- | --- |
 | am-a | `fbaccfb0b859-8ad621a6` | Budget; wall 110.0 s. Link v4 up; about 27 AP doorbell pulses forward. The CP sent 62 reverse records (pulses) and the AP applied 62 (`timebase.pcie_mem`: CP `rev_wr_tx` 62, AP `rev_wr_rx` 62, `rev_applied` 62). No reverse MEM yet. |
-| am-b | `214303c81061-d9487ab7` | Stop `pcie-mem-reverse` at epoch 29167, "store outside AP DRAM". Cause: the plan-Q RAM helper rejected PAs >= 4 GiB (fixed in `36b114d`). First CP DMAC copy: local 0x01c72040 to peer bus 0x803f83ca0, len 0x20, tail 0x803f82004, flag 0x803f83ce8 [O cp.log]. The QMP cleanup after the stop reported broken pipes; the stop reason is the named one. |
-| am-b2 | `36b114d72d01-550568bb` | Budget; wall 101.8 s. 245 reverse records applied (`rev_wr_rx` 245, `rev_applied` 245). The AP klog has 61 `(pcieif_dma_cb:65)PCIeDMAC transfer fail` lines: AP pciedma bank-B pulls with src 0x1e1ffc0 were refused as "segment outside guest DRAM" (fixed in `9b4a3ed`). |
+| am-b | `214303c81061-d9487ab7` | Stop `pcie-mem-reverse` at epoch 29167, "store outside AP DRAM". Cause: the plan-Q RAM helper rejected PAs >= 4 GiB (fixed in `87ac8b4`). First CP DMAC copy: local 0x01c72040 to peer bus 0x803f83ca0, len 0x20, tail 0x803f82004, flag 0x803f83ce8 [O cp.log]. The QMP cleanup after the stop reported broken pipes; the stop reason is the named one. |
+| am-b2 | `36b114d72d01-550568bb` | Budget; wall 101.8 s. 245 reverse records applied (`rev_wr_rx` 245, `rev_applied` 245). The AP klog has 61 `(pcieif_dma_cb:65)PCIeDMAC transfer fail` lines: AP pciedma bank-B pulls with src 0x1e1ffc0 were refused as "segment outside guest DRAM" (fixed in `99d4fc1`). |
 | am-b3 | `9b4a3ed205a2-e1f7ec36` | Budget; wall 105.5 s; no errors. `pcie_mem`: forward wr 215951, forward rd 324; reverse wr 245, all applied; reverse rd 0. No DMA failure. The CP DMAC wrote 183 copy entries in 61 messages (descriptor into the AP ring high-window slots 0x803f82020 and onward, tail 0x803f82004, flag 0x803f83ce8) [O cp.log]. The AP pciedma issued 16 slots in epoch 29179: 8 bank-B pulls (list kind 9 entries, e.g. src 0x1e1ffc0 dst 0x408bffec0 len 0x14) and 8 bank-A acks [O ap.log], toggling P18.9 after each pair [I: 8 pull/ack pairs]. Then nothing more. AP klog 156 lines, ending at `[1.592635] Restarting tasks ... done.`. No `First Event From Front` [O-neg]. |
 
 Wall time against the plan bound (no more than about 2x al-acc, 70.7 s): am-a 110.0 s, am-b2 101.8 s, am-b3 105.5 s, about 1.5x. The bound is met.
@@ -64,7 +64,7 @@ Wall time against the plan bound (no more than about 2x al-acc, 70.7 s): am-a 11
 
 Taken from the model file the record touches, [A34-ap-cp-link.md](../a6700-cp/models/A34-ap-cp-link.md). Its Function coverage table is empty, so the items are listed here.
 
-- Modelled: forward and reverse MEM frames; LINE 3..6 pulse stream; reverse counters; quantum rule; CP DMAC bank A/B routing; AP GPL-slot routing; the BAR2 low-range routing of `9b4a3ed` [I].
+- Modelled: forward and reverse MEM frames; LINE 3..6 pulse stream; reverse counters; quantum rule; CP DMAC bank A/B routing; AP GPL-slot routing; the BAR2 low-range routing of `99d4fc1` [I].
 - Open [U]: hand-off (c), BAR2 sizing and MSI config; the MSI-X table (cap 0xB0); the CP outbound translation beyond the ring pages; the physical doorbell wires (E9864 H7); the P17.2 ready input; the AP pcie-if consumer stop after 8 messages.
 - Refused: a CP-side EP register model (the CP does not wait for link training or BAR, E9240 1.1); a P17.2 wire.
 

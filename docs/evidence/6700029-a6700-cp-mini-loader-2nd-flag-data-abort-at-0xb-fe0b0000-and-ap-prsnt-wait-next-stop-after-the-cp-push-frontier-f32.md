@@ -6,7 +6,7 @@ Labels: [O] observed in a run log, gate file, register dump or run summary (run 
 
 ## 1 The run [O]
 
-Run `t-cpexc`: build `c6788568d912-dbbc1743` (emulators `c678856`, sha256 `dbbc1743984088b51140a2c8804d54665d2abb430db8886a39fa719edb3d91d2`), zero flags, Darwin first, budget 3.5 s, AP guest time at stop 3,597,079,000 ns (`budget`), host wall 182.7 s. Its SPI0 and icount figures equal those of `s-det1`..`s-det3` (E6700028 section 5), and its `cp.log` and `dw.log` are byte-identical to `s-det1`'s [O md5]. The gate capture with the abort registers (`cp-gates.log`) exists only for `t-cpexc`; the `s-det` runs have no gate file.
+Run `t-cpexc`: build `c6788568d912-dbbc1743` (emulators `28b2cef`, sha256 `dbbc1743984088b51140a2c8804d54665d2abb430db8886a39fa719edb3d91d2`), zero flags, Darwin first, budget 3.5 s, AP guest time at stop 3,597,079,000 ns (`budget`), host wall 182.7 s. Its SPI0 and icount figures equal those of `s-det1`..`s-det3` (E6700028 section 5), and its `cp.log` and `dw.log` are byte-identical to `s-det1`'s [O md5]. The gate capture with the abort registers (`cp-gates.log`) exists only for `t-cpexc`; the `s-det` runs have no gate file.
 
 ## 2 The CP abort [O]
 

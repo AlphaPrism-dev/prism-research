@@ -37,7 +37,7 @@ Index: [INVENTORY.md](../INVENTORY.md), section 2. Row text moved here unchanged
 
 - hw/misc/a6700-ddr.c and hw/misc/a6700-ddr.h: the shared PHY, eFuse and DDRC command model (contract in A19).
 - CP instantiation in hw/arm/sony-a6700-cp.c: the option `cp-ddr-phy` (file-scope `cp_ddr_phy`) and `cp-ddrc-cmd` (file-scope `cp_ddrc_cmd`, `cp_ddrc_cmd_st`, inert with one line without `cp-ddr-phy`, an explicit `=on` refuses); the `cp-ddrc` window and the PHY and eFuse maps in the machine init (`sony_a6700_cp_init_body`); the E9413 blob `a6700-cp-ddrc-cmd` registered only when `cp-ddrc-cmd` is on.
-- Commits: emulators b49e6eb (plan W).
+- Commits: emulators 2040e17 (plan W).
 
 ## Open
 

@@ -3,7 +3,7 @@
 Status: model
 Audit: partial
 
-Index: [INVENTORY.md](../INVENTORY.md), section 4. Added 2026-12-16 (plan Z.2 item 1 and plan Z C1, R3.1; emulators commits 097a57f and 23e5300). The 0x60 rail check is the first NACK of the Darwin stop that plan Z fixes ([X1](X1-darwin.md), Stop being fixed).
+Index: [INVENTORY.md](../INVENTORY.md), section 4. Added 2026-12-16 (plan Z.2 item 1 and plan Z C1, R3.1; emulators commits eef7b13 and 1f7846b). The 0x60 rail check is the first NACK of the Darwin stop that plan Z fixes ([X1](X1-darwin.md), Stop being fixed).
 
 ## Identity
 

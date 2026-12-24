@@ -6,7 +6,7 @@ Labels: [O] observed in a run log, gate file, summary or register dump (run name
 
 ## 1 The change [O]
 
-- Emulators: `d449c5b` (plan Q: options `pcie-prsnt-net`, `cp-pcie-b-alias`, `pcie-mem-link`, all default on, `=off` controls), `83a6be4` (boundary JSON keeps the machine members at top level), `69ab470` (plan R: the PRSNT net becomes non-inverted with a pull-down; the plan Q inverted wording is removed).
+- Emulators: `37df63a` (plan Q: options `pcie-prsnt-net`, `cp-pcie-b-alias`, `pcie-mem-link`, all default on, `=off` controls), `3a75f03` (boundary JSON keeps the machine members at top level), `bd28cf8` (plan R: the PRSNT net becomes non-inverted with a pull-down; the plan Q inverted wording is removed).
 - Prism-research: `b5e2f4464` (launcher, staggered epochs), `d1e93166a` (test classification), `e54d5fb12` (stop matcher), `023f065d5` (plan R documents and classification).
 - Effective options of run x-gates (its `ap.log` and `cp.log` option lines) list `pcie-prsnt-net`, `pcie-mem-link`, `pcie-ob-aperture`, `spi0-boundary-apply`, `ddrc-cmd` (AP) and `cp-pcie-b-alias`, `pcie-prsnt-net` (CP).
 
@@ -14,7 +14,7 @@ Labels: [O] observed in a run log, gate file, summary or register dump (run name
 
 - [O static] The CP MINI Loader's PRSNT pin is the fallback key P0.21 (its stub resolver at `0xFE0A7558` returns -1). Its pre-init writes are `0xFE0A7B08` WDATA_CLR (drives 0), `0xFE0A7B20` PORTSEL/FUNC_SET, `0xFE0A7B38` INEN_CLR and `0xFE0A7B4C` DIR_SET (output). `0xFE0A7E10` WDATA_SET (drives 1) is reached only when the Init-Dev call at `0xFE0A7D40` returns 0 (endpoint init success). No other store to P0.21 exists in the MINI Loader.
 - [O static] The AP's PCIe state 7 (`0xFE05FED0`, after loader step 27) polls AP GPIO P17.7 (Backup `0xF909AD/AE`; fallback 17/7 at `0xFE05FBC8` and `0xFE05FC0C`) for RDATA = 1, then logs "LD3:PCIe Open state done" at `0xFE05FF78`. It has no timer.
-- [O] Run v-gates (build 69ab47070905): the CP Init-Dev gate `0xFE0A7D40` returns x0 = 0 at CP icount 48,950,014, WDATA_SET `0xFE0A7E10` follows at CP icount 48,950,110, and the AP's `0xFE05FF78` is after it in the run's gate order. Run x-gates (build 5c310caf920a-83e6bc9f) gives the same CP icounts (`cp_initdev` 48,950,014, `cp_prsnt_set` 48,950,110). Its `ap.log` shows `a6700-spi0 (AP master): peer PRSNT -> 0` followed by `peer PRSNT -> 1`.
+- [O] Run v-gates (build bd28cf82a6db): the CP Init-Dev gate `0xFE0A7D40` returns x0 = 0 at CP icount 48,950,014, WDATA_SET `0xFE0A7E10` follows at CP icount 48,950,110, and the AP's `0xFE05FF78` is after it in the run's gate order. Run x-gates (build 5c310caf920a-83e6bc9f) gives the same CP icounts (`cp_initdev` 48,950,014, `cp_prsnt_set` 48,950,110). Its `ap.log` shows `a6700-spi0 (AP master): peer PRSNT -> 0` followed by `peer PRSNT -> 1`.
 - Owner decision 2026-12-15, "Non-inverted, pull-down" (replaces plan Q's inverted net). [A] The board net is the CP's P0.21 output; while the CP does not drive it the AP reads 0 (pull-down); the AP's state 7 opens only after the CP's Init-Dev success raises the pin. The plan Q inverted net rested on a wrong decode ("the CP never sets it high") and is superseded; E6700029 section 4 (polarity [U]) is answered in the model by this decision, not by a board measurement.
 
 ## 3 The CP 0xB_ alias [O config, I mapping]
@@ -33,7 +33,7 @@ Labels: [O] observed in a run log, gate file, summary or register dump (run name
 ## 5 Staggered epochs [O]
 
 - [O] Run x-gates: the launcher switches to staggered epochs at boundary 28173 when the CP reports PRSNT driven high (log line "staggered epochs from boundary 28173"); summary `timebase.stagger` gives `from_epoch` 28173 and 272 staggered epochs of 28,445 boundaries. Drain host time maximum 0.00144 s.
-- [O] Earlier runs v-gates and v-det (build 69ab470, plan R) were bit-identical in gates and timebase. The x-gates run has no repeat, so its determinism is [U].
+- [O] Earlier runs v-gates and v-det (build bd28cf8, plan R) were bit-identical in gates and timebase. The x-gates run has no repeat, so its determinism is [U].
 
 ## 6 Limits
 

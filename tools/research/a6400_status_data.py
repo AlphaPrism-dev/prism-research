@@ -219,8 +219,25 @@ class StatusSnapshot:
 
 STATUS_SNAPSHOT = StatusSnapshot(
     schema_version=1,
-    as_of="2026-12-14",
+    as_of="2026-12-16",
     latest=EvidenceRef(
+        evidence_id="E6700048",
+        path="docs/evidence/6700048-a6700-ap-cp-pcie-link-power-on.md",
+        date="2026-12-16",
+        title="ILCE-6700 AP-CP PCIe link in the ROM power-on run",
+        demonstrated=(
+            "The AP and CP emulators exchange traffic over the modelled PCIe link in the default ROM power-on; "
+            "the AP consumes 8 messages from the CP."
+        ),
+        boundary=(
+            "Offline QEMU co-simulation only; no camera. The run stops there: the AP does not reach First Event From Front, "
+            "and no user interface is shown."
+        ),
+        tier="OFFLINE QEMU (TECHNICAL CONTRACT)",
+    ),
+    headline="ILCE-6700 kernel boot & partitions | ILCE-6400A SD boot & 10 mods | ILCE-6100 MLCR & Film Sims",
+    cards=(
+        EvidenceRef(
         evidence_id="E3800001",
         path="docs/evidence/3800001-ilce-6400-8260-wbi-coverage-and-boot-loader-reload-of-av-cam.md",
         date="2026-12-14",
@@ -235,9 +252,7 @@ STATUS_SNAPSHOT = StatusSnapshot(
             "That a battery pull reverts av-cam patches while a power-switch OFF keeps them is inferred; which boot mode each power event produces was not traced."
         ),
         tier="EMULATOR REPORT",
-    ),
-    headline="ILCE-6700 kernel boot & partitions | ILCE-6400A SD boot & 10 mods | ILCE-6100 MLCR & Film Sims",
-    cards=(
+        ),
             EvidenceRef(
             evidence_id="E9625",
             path="docs/evidence/9625-a6700-sys-event-3-feeds-empty-row-3-and-devpanel-row-0-is-fed-by-sys-event-0.md",

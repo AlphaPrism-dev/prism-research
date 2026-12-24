@@ -3,7 +3,7 @@
 Status: model
 Audit: partial
 
-Index: [INVENTORY.md](../INVENTORY.md), section 4. Added 2026-12-16 (plan Z.2 item 4, R2 and the Z.0 CCG result; emulators commit 097a57f). Before plan Z the 0x08 device had no model: a NACK was retried 10 times and then logged by the firmware (decode in the E6700036 notes, `artifacts/a6700-boot/analysis/notes/e6700036/`).
+Index: [INVENTORY.md](../INVENTORY.md), section 4. Added 2026-12-16 (plan Z.2 item 4, R2 and the Z.0 CCG result; emulators commit eef7b13). Before plan Z the 0x08 device had no model: a NACK was retried 10 times and then logged by the firmware (decode in the E6700036 notes, `artifacts/a6700-boot/analysis/notes/e6700036/`).
 
 ## Identity
 
@@ -17,7 +17,7 @@ Index: [INVENTORY.md](../INVENTORY.md), section 4. Added 2026-12-16 (plan Z.2 it
 
 - Status: **model**.
 - Options: `darwin-pd-ccg` [model], default on. `=off` makes 0x08 absent (NACK and one log line). It needs `darwin-mfs-fm3` and `darwin-mfs3-i2c` on (plan R4).
-- AP instance (plan AE, emulators commit 2725f65): `ap-ccg-hpi` [model], default on. A separate HPI target at 0x08 on the AP's i2c0 (`i2c-designware`), `=off` leaves 0x08 unpopulated (NACK). It needs `i2c-designware` on.
+- AP instance (plan AE, emulators commit 2748355): `ap-ccg-hpi` [model], default on. A separate HPI target at 0x08 on the AP's i2c0 (`i2c-designware`), `=off` leaves 0x08 unpopulated (NACK). It needs `i2c-designware` on.
 
 ## AP instance (plan AE)
 

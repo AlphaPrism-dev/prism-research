@@ -37,7 +37,7 @@ Index: [INVENTORY.md](../INVENTORY.md), section 5. Row text moved here unchanged
 | PCIe MEM quantum rule: MEM_WR and MEM_RD counter movement counts as link activity in the quantum doubling, with SPI0 and SIO (without it the quantum reached 100 ms and the posted-store queue overflowed) | E6700037 (ab-accept stop at epoch 28367); commit b5157fd71 | launcher timebase (`tools/research/a6700.py`) | yes | [O code and run]; [I] the effect on the CP's latency |
 | CP 0xB_ alias of RAM-backed CP regions (`cp-pcie-b-alias`): RAM part only; MMIO part of 0xB_ unmapped | plan Q.2; E6700030 | CP MINI Loader poll | partial | [I] RAM part; [U] MMIO part; run x-gates: the poll reads the alias (E6700034) |
 | CP MINI Loader "2ND!" poll at 0xB_FE0B0000 (loop 0xFE0A7768..0xFE0A7780), then 0xFE0A6E68 to 0xFE049000 | E6700029; E6700034 | CP MINI Loader | partial | [O] poll; passes in run x-gates after the alias and the link write (E6700034) |
-| PRSNT net AP P17.7 with CP P0.21 (`pcie-prsnt-net`); AP state 7 waits for 1 | plan Q.1; plan R.1; E6700030 | AP loader PCIe open state | partial | [A] pull-down, committed in emulators 69ab470 (E6700030); see A11 and C11 |
+| PRSNT net AP P17.7 with CP P0.21 (`pcie-prsnt-net`); AP state 7 waits for 1 | plan Q.1; plan R.1; E6700030 | AP loader PCIe open state | partial | [A] pull-down, committed in emulators bd28cf8 (E6700030); see A11 and C11 |
 | CP EP BAR2 (64-bit) base and size, and the inbound translation for the AP writes | E6700013; E6700037 | AP and CP firmware | no | [U] (E6700013); the inbound rule is [I] (C7) |
 
 ## Code
@@ -49,7 +49,7 @@ Index: [INVENTORY.md](../INVENTORY.md), section 5. Row text moved here unchanged
 - Plan Q acceptance 3 is met in part by run x-gates (E6700034): the CP passes its 2ND! poll and jumps to 0xFE049000. Open: the "DDR!" wait outcome (the AP stops in a udelay before the read), the CP's later stop, and determinism under load (plan Q acceptance 3 and 4; F32-H16, F32-H17).
 - CP EP inbound path (BAR2 size and translation) [U] (E6700013; C7 open). The offset rule above is a model convention [O]; the hardware behaviour is [I].
 - MMIO part of the 0xB_ range [U]; the plan Q MEM link is fail-closed when the launcher has not staggered the epochs.
-- PRSNT net committed in emulators 69ab470 (plan R.1; E6700030); the board wiring of P0.21 and P17.7 is [U].
+- PRSNT net committed in emulators bd28cf8 (plan R.1; E6700030); the board wiring of P0.21 and P17.7 is [U].
 - The CP's MEM_WR apply does not use the `cp-link-dram-write` window (E6700037); the window still applies to WRITE CP_DRAM frames only.
 
 ## Records

@@ -14,7 +14,7 @@ Index: [INVENTORY.md](../INVENTORY.md), section 3. Row text moved here unchanged
 
 ## Status and options
 
-- Status (as recorded): **model** from E6700042 (plan AI phase 1, owner decision 2026-12-16, emulators fa6c866): two cortex-a7 cores in their own cpu-cluster, held until the first boot request, which releases CPU0 at 0x0FEC0000 [A]. INTROM is replaced by its CP-visible behaviour (AD2, AD3). Peripherals, DDR and the NPU are not modelled: any access to them stops at the Adam catch-all.
+- Status (as recorded): **model** from E6700042 (plan AI phase 1, owner decision 2026-12-16, emulators 590e96d): two cortex-a7 cores in their own cpu-cluster, held until the first boot request, which releases CPU0 at 0x0FEC0000 [A]. INTROM is replaced by its CP-visible behaviour (AD2, AD3). Peripherals, DDR and the NPU are not modelled: any access to them stops at the Adam catch-all.
 - Options (`=off` controls; opt-in; names checked against a6700_options.json): `adam` (default on; needs cp-ospi-model and -icount; =off restores the storage-only CP); opt-in `adam-stub` (excluded while adam is on)
 
 ## Sources audited

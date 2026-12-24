@@ -3,7 +3,7 @@
 Status: model
 Audit: partial
 
-Index: [INVENTORY.md](../INVENTORY.md), section 4. Added 2026-12-16 (plan Z.2 item 5 and the Z.0 result on the 0x40 device; emulators commit 097a57f). Before plan Z the 0x40 device had no model.
+Index: [INVENTORY.md](../INVENTORY.md), section 4. Added 2026-12-16 (plan Z.2 item 5 and the Z.0 result on the 0x40 device; emulators commit eef7b13). Before plan Z the 0x40 device had no model.
 
 ## Identity
 

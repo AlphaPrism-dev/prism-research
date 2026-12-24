@@ -17,7 +17,7 @@ AP `boot-uart` head (`--stop-on-uart 'Brought up 4 CPUs' --budget 60`, runner pa
 
 | Configuration | icount | guest ns | Since |
 | --- | --- | --- | --- |
-| Default (every default-on model on) | **145,053,219** | 595,710,400 | emulators `1ff261f` (AP-02 `scu-seed`), unchanged through `5c310ca` (ROM-path plans D-T.1, E6700020-E6700034; reported unchanged after N, O, P, R2 and T.1 in run x-e3-default) |
+| Default (every default-on model on) | **145,053,219** | 595,710,400 | emulators `1ff261f` (AP-02 `scu-seed`), unchanged through `058d077` (ROM-path plans D-T.1, E6700020-E6700034; reported unchanged after N, O, P, R2 and T.1 in run x-e3-default) |
 | `scu-seed=off` control | **145,058,138** | 595,720,400 | the pre-AP-02 canonical head (`defon-r1`); records before 2026-12-14 cite it; unchanged in run x-e3-scuoff (E6700034) |
 
 PC `0xffffff80082f4ad4` in both. A default-on head that moves is a signal, not a failure, as long as the
@@ -26,7 +26,7 @@ matches its options (E9431).
 
 ## Binaries
 
-`bins/current` is `det-b69f3fc7` (2026-12-02) and lags emulators HEAD (`5c310ca`, 2026-12-15) by every
+`bins/current` is `det-b69f3fc7` (2026-12-02) and lags emulators HEAD (`058d077`, 2026-12-15) by every
 model since: it does not carry the AP-xx options of E6700019, the E6700002-E6700011 machines, the 2026-12-12
 defaults, or the ROM-path options of E6700020-E6700034. Before any run, confirm the binary has the options under test
 (`strings $QBIN | rg '<option>'`); a run on an older binary is no receipt for newer code. The E6700019
@@ -104,7 +104,7 @@ T.1; `x-gates`, `x-e3-default`, `x-e3-scuoff`; run identities in E6700034 sectio
   2nd loader's progress after its jump (F32-H16); the AP's DDR! wait in its 1 s udelay (F32-H17); Darwin EXTI routing
   (F32-H18); the battery value 0xB00 [A] (F32-H19, camera read needs a go-ahead). Then the userspace start (`/sbin/init`
   exec, F32-H2). The SIO determinism (F32-H14) and the Darwin underruns (20 lines in run x-gates; F32-H9, F32-H15).
-  R2 acceptance step 3 (boot mode 7 to the power-off loop) has no run after `6ad3124` (E6700031 section 7). The kernel's DWC3 `f10c0000.usb` "not a DesignWare USB3 DRD Core" and the SPI1-4
+  R2 acceptance step 3 (boot mode 7 to the power-off loop) has no run after `70fd13d` (E6700031 section 7). The kernel's DWC3 `f10c0000.usb` "not a DesignWare USB3 DRD Core" and the SPI1-4
   `amba_device_add -19` (F32-H3, F32-H4); the eMMC "HS200 mode is not enabled" (F32-H5). Refuted: the loader's skipped
   steps 15/16 were a model fault (F32-H6; the ring-header suppression `[+8]` = 1 stays [U]). Supported: the old-state
   stall was the CP never booting (F32-H10). Camera go-aheads only for F32-H7 (the cores 1-3 secondary release window)

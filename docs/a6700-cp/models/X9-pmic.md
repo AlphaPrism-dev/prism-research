@@ -3,7 +3,7 @@
 Status: model
 Audit: partial
 
-Index: [INVENTORY.md](../INVENTORY.md), section 4. Added 2026-12-16 (plan Z.2 item 2, R4, R6; emulators commit 097a57f). The address follows the variant that the AP writes into the Darwin backup byte 0x95 (variant 3, plan Z.0.4).
+Index: [INVENTORY.md](../INVENTORY.md), section 4. Added 2026-12-16 (plan Z.2 item 2, R4, R6; emulators commit eef7b13). The address follows the variant that the AP writes into the Darwin backup byte 0x95 (variant 3, plan Z.0.4).
 
 ## Identity
 

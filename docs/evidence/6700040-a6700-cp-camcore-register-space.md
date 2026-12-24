@@ -1,12 +1,12 @@
 # E6700040 - ILCE-6700 CamCore register space as one model: 45 pages and the L2 +0x810 poll (plan AG)
 
-**Date:** 2026-12-16 (session) · **Round:** E6700040 · **Type:** device model (emulator model, default on with an `=off` control) and an evidence record for the CamCore stop. Follows E6700039. Emulators commit `397df2c` (`cp-camcore`, file-scope static, file-scope `+0x810` hook, `a6700_options.json` regenerated). Build: `BUILD_ID=397df2c32401-2155aeae`. The acceptance power-on run of plan AG is not part of this record yet (section 8).
+**Date:** 2026-12-16 (session) · **Round:** E6700040 · **Type:** device model (emulator model, default on with an `=off` control) and an evidence record for the CamCore stop. Follows E6700039. Emulators commit `17fc8d8` (`cp-camcore`, file-scope static, file-scope `+0x810` hook, `a6700_options.json` regenerated). Build: `BUILD_ID=397df2c32401-2155aeae`. The acceptance power-on run of plan AG is not part of this record yet (section 8).
 
 Labels: [O] observed in a log, a run summary, bytes or decoded code (source given), [O-neg] searched and absent, [I] inferred, [A] assumed, [U] unknown.
 
 ## 1 The stop [O]
 
-- Runs `af-det3` and `af-det4` (build `bd27eb5`, plan AF) end at CP guest 455.633 ms, as recorded in E6700039 §6.
+- Runs `af-det3` and `af-det4` (build `dcbc649`, plan AF) end at CP guest 455.633 ms, as recorded in E6700039 §6.
 - The CP machine exits fail-closed on `UNMAPPED write addr=0xf3410158 size=4 val=0x1 pc=0x0076ca86`.
 - PC 0x76CA86 is `str.w r5,[r4,#0x158]`, the last store of the CamHead constructor `FUN_0076CA60`, called during CamCore construction: `Liro_Start` 0x4AAF3C -> `FUN_00760B70` -> `FUN_0077311A`. The next instruction is `pop {r4,r5,r7,pc}` [O].
 - Decode: `cp-rdcl0-contract.md` (scratchpad, plan AG). Nothing reads or waits after the store on the boot path [O].
@@ -49,7 +49,7 @@ Labels: [O] observed in a log, a run summary, bytes or decoded code (source give
 - Rungs: the new default-on regions add `cp-regs` snapshot sections (one per base). Older CP and pair rungs load only with `A6700_REBIND_QEMU=<rung qemu sha256>` and are then saved and re-pinned (`emulators/qemu-a6700/AGENTS.md` section 10).
 - Parallel time (E6700039) already moves every rung, so this is one rebuild, not an extra one: build `BUILD_ID=397df2c32401-2155aeae` contains both.
 - Emulators unit suite: 138 tests run, OK, 10 skipped (the existing real-QEMU skips).
-- Build `a6700-build` at emulators `397df2c`: rc 0, `BUILD_ID=397df2c32401-2155aeae`, binary under `artifacts/toolchains/qemu-a6700-build/bins/397df2c32401-2155aeae/`. The one compiler warning is in unchanged code (`sony-a6700-cp.c` line 9469, the `CP_DMAC_PEER_SIZE` format, also present at `bd27eb5`); none in the added lines.
+- Build `a6700-build` at emulators `17fc8d8`: rc 0, `BUILD_ID=397df2c32401-2155aeae`, binary under `artifacts/toolchains/qemu-a6700-build/bins/397df2c32401-2155aeae/`. The one compiler warning is in unchanged code (`sony-a6700-cp.c` line 9469, the `CP_DMAC_PEER_SIZE` format, also present at `dcbc649`); none in the added lines.
 - prism-research unit tests: `tests.test_a6700_default_on` (`cp-camcore` added to `CP_HW_ON_FILE_SCOPE`) and `tests.test_a6700_power_on`: 108 tests run, OK. `tests.test_a6700_model_inventory`: 8 of 9 pass; the one failure is in `docs/a6700-cp/models/A6-i2c-designware.md` (a table cell with a `|` inside backticks; the file is not touched by this round, and it is not in the C35 change).
 
 ## 8 Acceptance run ag-accept (2026-12-16) [O]

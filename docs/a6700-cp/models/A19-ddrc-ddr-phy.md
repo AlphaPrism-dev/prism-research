@@ -59,7 +59,7 @@ Index: [INVENTORY.md](../INVENTORY.md), section 1. Row text moved here unchanged
 - hw/misc/a6700-ddr.c and hw/misc/a6700-ddr.h (PHY trigger, `a6700_ddr_sre_tail` per PHY, `a6700_ddr_phy_ext_read` for +0x9F0, latches, eFuse, the shared DDRC command model `a6700_ddrc_cmd_write`, `a6700_ddrc_cmd_intstat`, `a6700_ddrc_cmd_lpstate`, `a6700_ddrc_cmd_read`, `a6700_ddrc_cmd_dirty`, state type `A6700DdrcCmdState`).
 - hw/arm/sony-a6700.c (AP DDRC block, `ddrc-cmd`: one file-scope `a6700_ddrc_cmd_st`, the read hook in `a6700_regs_word`, the top-level vmstate `a6700-ddrc-cmd` version 2; `ddr-phy` mapping with `a6700_ddr_phy_map(false, ddrc-cmd)`).
 - hw/arm/sony-a6700-cp.c (CP DDRC block, `cp-ddr-phy` and `cp-ddrc-cmd`: `cp_ddrc_cmd_st`, the read and write hooks in `cp_regs_read` and `cp_regs_write`, the E9413 blob `a6700-cp-ddrc-cmd` registered only when on).
-- Commits: emulators 69ab470 (plan R), 6ad3124 (plan R2), b49e6eb (plan W: shared command model per side, PHY +0x9F0, `cp-ddrc-cmd`).
+- Commits: emulators bd28cf8 (plan R), 70fd13d (plan R2), 2040e17 (plan W: shared command model per side, PHY +0x9F0, `cp-ddrc-cmd`).
 
 ## Open
 
@@ -68,8 +68,8 @@ Index: [INVENTORY.md](../INVENTORY.md), section 1. Row text moved here unchanged
 - The source of `kimg.bin` (Linux 4.9.186-scel) is not recorded; the 2.00 firmware kernel `vmlinux.bin` and the `.ko` modules are 4.9.337. The audit covers both images; the attribution of the 4.9.186 hits is by shape ([I]).
 - DRAM access after the DDR clocks and PHY are off (plan R2.3): not modelled, accesses keep working; the loader makes no DRAM access after the tail [O].
 - The GPIO port 0x12 bit 6 write and the PMIC or Darwin power-off path are not part of R2 (plan T).
-- Plan R is committed (emulators 69ab470, prism-research 023f065d5); the WRMODE, INTSTAT and LPSTATE rows are partial by design, not in progress. Plan R2 code is committed in emulators 6ad3124 (E6700031). No run after 6ad3124 reaches SELFREF (E6700031 section 5); the R2 gate run (loader reaches the power-off loop 0xFE060D6C with boot mode 7, and the `ddrc-cmd=off` stall) is still open.
-- Plan W (E6700035, emulators b49e6eb): the PHY has no vmstate in this tree, so the +0x9F0 latch is not saved by a snapshot (the same as the rest of the PHY storage). Saving the PHY would change the layout; it is not part of plan W.
+- Plan R is committed (emulators bd28cf8, prism-research 023f065d5); the WRMODE, INTSTAT and LPSTATE rows are partial by design, not in progress. Plan R2 code is committed in emulators 70fd13d (E6700031). No run after 70fd13d reaches SELFREF (E6700031 section 5); the R2 gate run (loader reaches the power-off loop 0xFE060D6C with boot mode 7, and the `ddrc-cmd=off` stall) is still open.
+- Plan W (E6700035, emulators 2040e17): the PHY has no vmstate in this tree, so the +0x9F0 latch is not saved by a snapshot (the same as the rest of the PHY storage). Saving the PHY would change the layout; it is not part of plan W.
 - Plan W gate run (Wake DDR passes, PCIe Clear Sig, Notify 2ndReady 0xFE05269C, the next CP stop, the `cp-ddrc-cmd=off` control): not run by the persister; the coordinator's run decides whether the sub 0x5B model is right.
 - Real-device event behind PHY +0x9F0 bit 5 (from +0x050[29:28] or another event) and the sticky lifetime of bit 4: [U].
 - Stale row (code check 2026-12-15, fixed by plan R2): ddr-phy is default on and maps the PHY and the eFuse (sony-a6700.c AP init); the text "PHY on the catch-all" was wrong.

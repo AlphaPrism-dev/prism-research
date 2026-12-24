@@ -4,7 +4,7 @@
 
 Labels: [O] observed in a run log, counter or summary (run name given), [I] inferred, [A] chosen or assumed, [U] unknown, [O-neg] searched and absent.
 
-Source notes: run directories `g`/`i`/`j`/`k`/`l`/`m` E3 pairs, `j-gates` (plan J decode, build `1b47592`), `l-gates` (Darwin receipts, build `726c82e`), `m2-dram` (end state, build `6ed46cf`). The reviewer-approved plan text was kept in the session scratchpad and is not durable.
+Source notes: run directories `g`/`i`/`j`/`k`/`l`/`m` E3 pairs, `j-gates` (plan J decode, build `82ffa9b`), `l-gates` (Darwin receipts, build `728b7f3`), `m2-dram` (end state, build `711ade1`). The reviewer-approved plan text was kept in the session scratchpad and is not durable.
 
 ## 1 Why (owner decision 2026-12-14)
 
@@ -14,9 +14,9 @@ The owner asked that the power-on follow the real camera. The AP (CXD90057) and 
 
 | Change | emulators | prism-research |
 | --- | --- | --- |
-| Plan G: SPI0 frame counters in `timebase-boundary`; quantum settable between epochs | `3662f78` | `c7f6bbbfe` (traffic-adaptive drift guard in `tools/research/a6700.py`) |
+| Plan G: SPI0 frame counters in `timebase-boundary`; quantum settable between epochs | `d1baccf` | `c7f6bbbfe` (traffic-adaptive drift guard in `tools/research/a6700.py`) |
 | Plan G follow-up: boundary skew tolerates each member's icount stop grain (2^shift ns) | none | `dff86311f` |
-| Plan J: AP-Darwin SIO without process-wide blocking; Darwin `timebase-boundary`; SIO counters; `sio-timeout` stop | `fa77bd7` | `877a478ce` |
+| Plan J: AP-Darwin SIO without process-wide blocking; Darwin `timebase-boundary`; SIO counters; `sio-timeout` stop | `0f6c2cf` | `877a478ce` |
 
 ## 3 Mechanism [O] code and counters, [I] safety argument
 
@@ -25,7 +25,7 @@ The owner asked that the power-on follow the real camera. The AP (CXD90057) and 
 - **Darwin in the group (J.3).** The barrier covers `dw`, `cp` and `ap`, driven only by the launcher's QMP lockstep path; the direct two-machine barrier stays unset. Darwin's `timebase-boundary` uses the same JSON builder with its `power_gate` sample added (plan K).
 - **SIO slave (J.1, emulators `hw/arm/sony-a6700-darwin.c`).** Darwin decides by its hardware enable state (FM3 MFS5 CSIO: SMR mode 2 and SCR MS/RXE/TXE), not by a one-frame arming bookkeeping. RXE on: the AP's bytes are received (overflow sets ORE). TXE on: queued bytes are shifted, and bytes beyond the queue are a TX underrun that shifts 0xFF [A]. Slave off: the AP receives 0xFF [A]. The reply is made at once in the chardev read handler.
 - **SIO master (J.2, emulators `hw/misc/a6700-sio.c`).** The synchronous exchange is kept. Before each blocking read of the RESP, the master polls the socket with a 10 s host-time budget per transfer. On expiry, a half-read frame or a peer close it logs the reason, keeps BUSY set and requests a VM shutdown with an error cause (never a synchronous stop inside an MMIO write). The launcher maps that line to `stop.reason` `sio-timeout`.
-- **Why J.** In the free-running `j-gates` run (build `1b47592`) all 27 loader steps ran, then the AP hung. Darwin's log: "AP XFER seq 2 (128 bytes) held until the SIO slave is armed (icount 110,072,008)". Darwin had armed its slave once (XFER #1) and had not re-armed when XFER #2 arrived. Darwin ran free, about 110 M instructions ahead of the AP's 10 M, so its own 500 ms waits expired in Darwin time long before the AP sent again [O]. The real chips run concurrently; this stall was an emulator artifact.
+- **Why J.** In the free-running `j-gates` run (build `82ffa9b`) all 27 loader steps ran, then the AP hung. Darwin's log: "AP XFER seq 2 (128 bytes) held until the SIO slave is armed (icount 110,072,008)". Darwin had armed its slave once (XFER #1) and had not re-armed when XFER #2 arrived. Darwin ran free, about 110 M instructions ahead of the AP's 10 M, so its own 500 ms waits expired in Darwin time long before the AP sent again [O]. The real chips run concurrently; this stall was an emulator artifact.
 - [I] A real SIO master clocks 128 bytes on START regardless of the slave; an unarmed slave shifts idle bytes and does not receive. The firmware tolerates that through CRC retries until its own timeout.
 
 ## 4 Results

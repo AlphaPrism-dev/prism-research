@@ -14,7 +14,7 @@ Index: [INVENTORY.md](../INVENTORY.md), section 2. Added 2026-12-16 by E6700040 
   - CAM2 (plan AJ, E6700045): L0 `0xF3610000` (channel 2 slot, `+0x200000` of CAM0's L0 base), L1 `0xF3A20000`, L2 `0xF3A30000` [O bases, I naming].
   - CLV: L0 `0xF3C10000`, L1 `0xF3C20000`, L2 `0xF3C30000`, aux `0xF3C00000`; FOPD `0xF3581000`.
 - Construction: `FUN_0077311A` (ctx CAM0 +0x0, CAM1 +0xB70, CLV +0x16E0), from `FUN_00760B70` <- `Liro_Start` 0x4AAF3C.
-- Stop it replaces (af-det3, af-det4, build bd27eb5): `UNMAPPED write addr=0xf3410158 val=0x1 pc=0x0076ca86`, the last store of the CamHead constructor `FUN_0076CA60` (`str.w r5,[r4,#0x158]`).
+- Stop it replaces (af-det3, af-det4, build dcbc649): `UNMAPPED write addr=0xf3410158 val=0x1 pc=0x0076ca86`, the last store of the CamHead constructor `FUN_0076CA60` (`str.w r5,[r4,#0x158]`).
 - Clocks, resets, interrupt sources and nets: [U]. Interrupt ids enabled without a source: 0x30..0x34, 0xBC, 0x68..0x6B [O enable calls, I no boot wait].
 
 ## Status and options

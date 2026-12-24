@@ -4,7 +4,7 @@
 
 Labels: [O] observed in a dump, decode or run log (run name given), [I] inferred, [A] chosen or assumed, [U] unknown, [O-neg] searched and absent. [W] marks an upstream lead, not evidence.
 
-Source notes: run `l-gates` (build `726c82e`, before the change: the failure), `m2-dram` (build `6ed46cfb03b2-78eb5963`, after the change). Static decode of the loader handoff `0xFE052864..0xFE052C90` and the BootROM. The DRAM address fact is from the live `/proc/iomem` record E6700012 and `R2-memory-and-flash.md`.
+Source notes: run `l-gates` (build `728b7f3`, before the change: the failure), `m2-dram` (build `6ed46cfb03b2-78eb5963`, after the change). Static decode of the loader handoff `0xFE052864..0xFE052C90` and the BootROM. The DRAM address fact is from the live `/proc/iomem` record E6700012 and `R2-memory-and-flash.md`.
 
 ## 1 Problem
 

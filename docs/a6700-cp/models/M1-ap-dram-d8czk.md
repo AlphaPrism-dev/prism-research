@@ -22,7 +22,7 @@ Index: [INVENTORY.md](../INVENTORY.md), section 5. Row text moved here unchanged
 
 - hw/arm/sony-a6700.c (2026-12-15 check): A6700_RAM_BASE :100 (0x400000000); RAM mapped at :22679; CPU dram-lo alias (a6700.cpu-view and a6700.dram-lo, priority -2000, size MIN(RAM, 0xD8000000)) :22710-22722; DMA view a6700.dma-view-lo (size MIN(RAM, 0xF0000000)) :23613-23622.
 - E6700012 (live map): System RAM 4 GiB window (line 56); DT boot memory 512 MiB versus live 8 GiB, MemTotal 234240 kB (line 60).
-- E6700024 (plan L): static decode of the loader secondary release, run l-gates (build 726c82e), 2026-12-14 decode.
+- E6700024 (plan L): static decode of the loader secondary release, run l-gates (build 728b7f3), 2026-12-14 decode.
 
 ## Function coverage
 

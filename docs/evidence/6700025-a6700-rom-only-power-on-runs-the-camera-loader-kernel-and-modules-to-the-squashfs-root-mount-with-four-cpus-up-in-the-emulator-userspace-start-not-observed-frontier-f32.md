@@ -4,7 +4,7 @@
 
 Labels: [O] observed in a run log, the kernel capture or the run summary (run name and file given), [I] inferred, [A] chosen or assumed, [U] unknown, [O-neg] searched and absent.
 
-Run: `artifacts/a6700-runs/m2-dram` (`start.txt`: `boot=rom`, `build=6ed46cfb03b2-78eb5963`, `order=darwin->ap+cp`, inputs `mira[W] cetus[W] boot0[O] boot1[O] user[O] darwin[O]`). Binary: `artifacts/toolchains/qemu-a6700-build/bins/6ed46cfb03b2-78eb5963/qemu-system-aarch64`, sha256 `78eb596359dbd0f820fc7c5ea7f3c0e979a142392b078a00b66888ab00726b92`, emulators `6ed46cf`. Budget 3.0 s AP guest time; stop reason `budget`; AP guest time at stop 3,007,000,000 ns; host wall time 22:46:14 to 22:48:32 UTC (2 min 18 s). The power-on launcher is `venv/bin/python -m tools.research.a6700 power-on` with zero flags (nothing preloaded).
+Run: `artifacts/a6700-runs/m2-dram` (`start.txt`: `boot=rom`, `build=6ed46cfb03b2-78eb5963`, `order=darwin->ap+cp`, inputs `mira[W] cetus[W] boot0[O] boot1[O] user[O] darwin[O]`). Binary: `artifacts/toolchains/qemu-a6700-build/bins/6ed46cfb03b2-78eb5963/qemu-system-aarch64`, sha256 `78eb596359dbd0f820fc7c5ea7f3c0e979a142392b078a00b66888ab00726b92`, emulators `711ade1`. Budget 3.0 s AP guest time; stop reason `budget`; AP guest time at stop 3,007,000,000 ns; host wall time 22:46:14 to 22:48:32 UTC (2 min 18 s). The power-on launcher is `venv/bin/python -m tools.research.a6700 power-on` with zero flags (nothing preloaded).
 
 ## 1 The chain, in order [O] unless marked
 

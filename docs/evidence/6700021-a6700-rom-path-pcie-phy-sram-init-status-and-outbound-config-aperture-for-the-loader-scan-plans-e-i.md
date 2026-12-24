@@ -4,20 +4,20 @@
 
 Labels: [O] observed in a run log or dump (run name given), [I] inferred, [A] chosen or assumed, [U] unknown, [O-neg] searched and absent.
 
-Source notes: run directories `p-261214180342` (plan E decode, build `dc21f15`), `i-gates` (plan I decode, build `042c2a4`), `m2-dram` (end state, build `6ed46cf`). The planning notes for plans E and I were kept in the session scratchpad and are not durable.
+Source notes: run directories `p-261214180342` (plan E decode, build `4fabd88`), `i-gates` (plan I decode, build `c26de99`), `m2-dram` (end state, build `711ade1`). The planning notes for plans E and I were kept in the session scratchpad and are not durable.
 
 ## 1 Commits
 
 | Change | emulators | prism-research |
 | --- | --- | --- |
-| Plan E: PHY `+0x200AC` SRAM-init status, option `pcie-phy-sram-ready` (default-on stand-in) | `6d190b4` | `22d36d822` (default-on stand-in classification in `tests/test_a6700_default_on.py`) |
-| Plan I: outbound aperture over `0xD8000000..0xDFFFFFFF` that follows the enabled iATU regions, option `pcie-ob-aperture` (default-on) | `1b47592` | `b5ba4e3b8` (classification) |
-| PBL ADC accepts 32-bit accesses (upper half RAZ/WI); no plan letter, loader step 18 | `042c2a4` | none |
+| Plan E: PHY `+0x200AC` SRAM-init status, option `pcie-phy-sram-ready` (default-on stand-in) | `80080a6` | `22d36d822` (default-on stand-in classification in `tests/test_a6700_default_on.py`) |
+| Plan I: outbound aperture over `0xD8000000..0xDFFFFFFF` that follows the enabled iATU regions, option `pcie-ob-aperture` (default-on) | `82ffa9b` | `b5ba4e3b8` (classification) |
+| PBL ADC accepts 32-bit accesses (upper half RAZ/WI); no plan letter, loader step 18 | `c26de99` | none |
 
 ## 2 Evidence [O]
 
 - **Plan E, run `p-261214180342`.** With the eMMC now working (E6700020), step 6 "Setup PCIe" runs. The loader writes SCU `[0xF1388084] = 0x3E`, `[0xF1388034] = 0xC0000`, `[0xF1388338] = 0xC00000`, `[0xF1388318] = 8`, then reads PHY `+0x200AC` (model page `0xF11E0000 + 0xAC`) and writes `value & ~3` back, then `[0xF1388318] = 0xF`. The loop `0xFE05EDC8/0xFE05EDCC` (`ldr [0xF11E00AC]; tbz bit 2`) polls until bit 2 is set. The model returned 0 for every undecoded PHY offset, so bit 2 never set and the loader spun with no timeout or other exit. After the loop the loader copies a 16 KiB image from `0xFE0A0000` into the PHY SRAM window `0xF11D8000` and sets `+0x200AC` bit 1 and `+0x201AC` bits.
-- **Plan I, run `i-gates` (build `042c2a4`).** The loader's PCIe poll (driver `0xFE05DF8C`, state machine `0xFE05F8F4`, state 9) scans bus 1 device 0 function 0. Function `0xFE05F284` programs outbound iATU region 0 through `0xFE05EA40` (CTRL1 = 4, CTRL2 = `0x80000000` enable, base `0xD8000000`, limit `0xDFFFFFFF`, target `0x01000000` = bus 1, device 0, function 0), stores the aperture pointer `0xD8000000` at `0xFE069CF8`, then reads the type-0 header through it: VID at `0xFE05F218` (ldrh), command, header type, subordinate bus. Before plan I the model decoded outbound CFG only at the Linux window `0xDFFC0000`; nothing decoded `0xD8000000`, so the read was a decode error and an EL3 synchronous abort: ESR `0x96000010`, ELR `0xFE05F218`, loader fatal -307. `i-gates` shows the abort (the `96000010` pattern appears in its logs) and the endpoint identity line `a6700-pcie-ep: 1556:1100 at 0000:01:00.0`.
+- **Plan I, run `i-gates` (build `c26de99`).** The loader's PCIe poll (driver `0xFE05DF8C`, state machine `0xFE05F8F4`, state 9) scans bus 1 device 0 function 0. Function `0xFE05F284` programs outbound iATU region 0 through `0xFE05EA40` (CTRL1 = 4, CTRL2 = `0x80000000` enable, base `0xD8000000`, limit `0xDFFFFFFF`, target `0x01000000` = bus 1, device 0, function 0), stores the aperture pointer `0xD8000000` at `0xFE069CF8`, then reads the type-0 header through it: VID at `0xFE05F218` (ldrh), command, header type, subordinate bus. Before plan I the model decoded outbound CFG only at the Linux window `0xDFFC0000`; nothing decoded `0xD8000000`, so the read was a decode error and an EL3 synchronous abort: ESR `0x96000010`, ELR `0xFE05F218`, loader fatal -307. `i-gates` shows the abort (the `96000010` pattern appears in its logs) and the endpoint identity line `a6700-pcie-ep: 1556:1100 at 0000:01:00.0`.
 - [O] The endpoint header (`1556:1100`, E6700013) is served from the AP process; no CP data is needed for the scan.
 - [O] The model decoded `0xDFFC0000` only and its ownership matcher accepted slot 1 with base `0xDFFC0000`/`0xDFFD0000`; plan I adds the generic aperture behind it.
 

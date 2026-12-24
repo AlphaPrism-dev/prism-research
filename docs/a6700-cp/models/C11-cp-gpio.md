@@ -20,7 +20,7 @@ Index: [INVENTORY.md](../INVENTORY.md), section 2. Row text moved here unchanged
 
 ## Sources audited
 
-- Plan R decode (run u-gates, build 83a6be43e1d8): CP MINI Loader writes to its PRSNT pin, fallback P0.21 (resolver stub 0xFE0A7558 returns -1).
+- Plan R decode (run u-gates, build 3a75f035efe1): CP MINI Loader writes to its PRSNT pin, fallback P0.21 (resolver stub 0xFE0A7558 returns -1).
 - Writes: WDATA_CLR 0xFE0A7B08, PORTSEL/FUNC_SET 0xFE0A7B20, INEN_CLR 0xFE0A7B38, DIR_SET 0xFE0A7B4C (drives 0); WDATA_SET 0xFE0A7E10 (drives 1) only when Init-Dev 0xFE0A7D40 returns 0. Fallback pin reads 0xFE0A7A44 and 0xFE0A7A84.
 
 ## Function coverage
@@ -30,7 +30,7 @@ Index: [INVENTORY.md](../INVENTORY.md), section 2. Row text moved here unchanged
 | Bell out P18.3/P18.2 with latch read-back (`cp-link-bell-out`) | E9410, E9412 | CP link (AP bell path) | yes | [A] read-back |
 | P0.21 output during MINI Loader pre-init: WDATA_CLR, PORTSEL/FUNC_SET, INEN_CLR, DIR_SET (pin drives 0) | plan R; E6700006 offsets | CP MINI Loader pre-init | yes | [O] offsets decode |
 | P0.21 WDATA_SET (drives 1) only when Init-Dev returns 0 (0xFE0A7D40) | plan R | CP MINI Loader | partial | [O] firmware write; net level in plan R.1 |
-| PRSNT net to AP P17.7 (`pcie-prsnt-net`): net = P0.21 output value when DIR is set, else 0 (pull-down) | plan Q.1; plan R.1; E6700030; E6700034 | AP PCIe state 7 | partial | [A] pull-down (owner decision 2026-12-15, committed in emulators 69ab470); run x-gates: AP passes state 7 after the CP's WDATA_SET |
+| PRSNT net to AP P17.7 (`pcie-prsnt-net`): net = P0.21 output value when DIR is set, else 0 (pull-down) | plan Q.1; plan R.1; E6700030; E6700034 | AP PCIe state 7 | partial | [A] pull-down (owner decision 2026-12-15, committed in emulators bd28cf8); run x-gates: AP passes state 7 after the CP's WDATA_SET |
 
 ## Code
 
@@ -39,7 +39,7 @@ Index: [INVENTORY.md](../INVENTORY.md), section 2. Row text moved here unchanged
 ## Open
 
 - F31-H7
-- PRSNT net non-inverted with a board pull-down: committed in emulators 69ab470 (plan R.1; E6700030); the board value is [A]; rows marked partial until verified (owner brief).
+- PRSNT net non-inverted with a board pull-down: committed in emulators bd28cf8 (plan R.1; E6700030); the board value is [A]; rows marked partial until verified (owner brief).
 
 ## Records
 

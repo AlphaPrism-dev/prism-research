@@ -1,7 +1,7 @@
 # E6700043 - ILCE-6700 power-on run speed: the timebase-ctl boundary channel and the DMA330 exec-line limit take the 0.46 s ROM power-on from 255 s to 25 s with identical results; checkpoint-resume is not implementable under the current snapshot guards
 
 **Date:** 2026-12-16 · **Type:** host tooling and diagnostics (no guest-visible change), with the receipts that prove it.
-Emulators commits `253717e` (timebase-ctl) and `329b7e7` (DMA330 exec-line limit, patch 0022); prism-research commit
+Emulators commits `2eca14d` (timebase-ctl) and `b5ec93c` (DMA330 exec-line limit, patch 0022); prism-research commit
 `b08109cc4` (launcher). Build `329b7e7c5661-855c489a`; baseline build `01ae8ba58572-e5a7b491`.
 
 Labels: [O] observed in a run summary, log, profile or source; [I] inferred; [A] assumed; [U] unknown.
@@ -21,7 +21,7 @@ timeline and `sample` stacks at 100, 200 and 238 s (`sp-b2`).
 
 ## 2 Changes [O source]
 
-- **`timebase-ctl` (emulators `253717e`, `hw/arm/a6700-tbctl.h`, included by `a6700-timebase.h`).** A run-time harness
+- **`timebase-ctl` (emulators `2eca14d`, `hw/arm/a6700-tbctl.h`, included by `a6700-timebase.h`).** A run-time harness
   property, set over QMP while paused (`connect:<path>`); unset, nothing runs. The machine serves one-line requests in
   its main loop: `S` (the `timebase-boundary` getter), `T` (the `timebase-epoch` and `vclock-ns` getters and
   `qmp_query_status`), `A` (the `spi0-apply` setter), `Q <ns>` (the `timebase-quantum-ns` setter), `C` (`qmp_cont`).
@@ -33,7 +33,7 @@ timeline and `sample` stacks at 100, 200 and 238 s (`sp-b2`).
   sample per machine after the SPI0 drain serves the SIO drain check, the PCIe read and the frame counters (a SIO drain
   that needs a second poll reads afresh). Every drain gate (`link_drained`, `sio_drained`, `pcie_drained`) is unchanged.
   `summary.json` gains a top-level `boundary_channel`.
-- **DMA330 exec lines (emulators `329b7e7`, patch 0022, generator `patch_pl330_exec_limit.py`).** The `pl330-reg: exec`
+- **DMA330 exec lines (emulators `b5ec93c`, patch 0022, generator `patch_pl330_exec_limit.py`).** The `pl330-reg: exec`
   line is written for the first 64 executions of each (pc, opcode); later ones are counted, and
   `a6700-log: summary site=pl330-exec total=N shown=M suppressed=K` goes to stderr at exit. The machines' existing
   `log-level=full` writes every line as before. Only 36 distinct (pc, opcode) pairs occur [O sp-b1]; no tool or test
@@ -46,7 +46,7 @@ timeline and `sample` stacks at 100, 200 and 238 s (`sp-b2`).
 | `sp-q45` (build `329b7e7c5661-855c489a`, `--boundary-channel qmp`) vs `sp-c45` (same build, ctl), budget 0.45 | `stop` (reason, detail, AP guest ns 451,883,000, vclocks, icount dw 11,487,608 / cp 225,430,001 / ap 225,941,500, history), `timebase` (29155 boundaries, epochs by quantum, frame counts, stagger from 28194, pcie_mem, sio), `power_on`, `loader`, `kernel_log`, machine states, exit status and option lines; `ap.log`, `cp.log`, `dw.log`, `ap-unimp.log`, UART logs, loader log; `ap-esram-end.bin`, `ap-klog.bin`, `dw-sram.bin` | all identical |
 | `sp-b1` (baseline build, QMP) vs `sp-n1` and `sp-n5` (new build, ctl), budget 0.5 | the same fields and files | all identical except the intended log change: `ap.log` gains the one `pl330-exec` summary line, and `ap-unimp.log` equals the baseline with every exec line after the 64th per (pc, opcode) removed (sha256 of the filtered baseline = the new file) |
 
-Review follow-ups: emulators `916e831` (the P bottom half runs on the iohandler context, where the requests are
+Review follow-ups: emulators `229ad8c` (the P bottom half runs on the iohandler context, where the requests are
 served, so P leaves after `do_vm_stop()` returns; a hello that was not sent sets the error) and prism-research
 `354c9242f` (a failed fire-and-forget cont stops the run at once instead of at the 120 s stall guard). Receipts on
 build `916e8310b8fc-1db7a8f5`: `sp-c45b` (ctl, budget 0.45) is identical to `sp-q45`, and `sp-n6` (ctl, budget 0.5,

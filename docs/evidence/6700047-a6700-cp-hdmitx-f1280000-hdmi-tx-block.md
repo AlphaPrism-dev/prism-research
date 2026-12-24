@@ -1,6 +1,6 @@
 # E6700047 - ILCE-6700 CP HDMI TX block 0xF1280000..0xF129FFFF as one device (cp-hdmitx, plan AL)
 
-**Date:** 2026-12-16 (session) · **Round:** E6700047 · **Type:** device model (default on, plain storage over the device's window extent) and the plan for the next stop. Follows E6700046. Emulators commit `43c838d1f332ba606c03f959fd677a7252dae53b` (`hw/arm/sony-a6700-cp.c`, `a6700_options.json`). Build `BUILD_ID=43c838d1f332-ac9eeb12` (section 6). Acceptance run `al-acc` passed (section 7).
+**Date:** 2026-12-16 (session) · **Round:** E6700047 · **Type:** device model (default on, plain storage over the device's window extent) and the plan for the next stop. Follows E6700046. Emulators commit `d431456df11d80aeda60d302ac0f816951c2887f` (`hw/arm/sony-a6700-cp.c`, `a6700_options.json`). Build `BUILD_ID=43c838d1f332-ac9eeb12` (section 6). Acceptance run `al-acc` passed (section 7).
 
 Labels: [O] observed (disassembly, bytes, loader strings, run log line), [I] inferred, [A] assumed, [U] unknown, [W] upstream lead.
 
@@ -44,7 +44,7 @@ Offsets are from `0xF1280000`.
 
 - Refused: the IRQ registered by the probe (`0x5893FC`, descriptor `0x11A9510`; INTID [U]), the `+0x420` completion status, and the PHY I2C engine. There is no boot-path evidence for them; a stop that needs one names it.
 - `=off` leaves the three windows unmapped (fail-closed), and `cp-reg-store` maps `0xF128C000` as before.
-- Layout: a file-scope static `cp_hdmitx` (the `cp-stp` form), not a struct field. `a6700-layout-src check-source --base fc8fc82`: "layout-neutral by these checks (no struct, qdev property or VMSTATE entry changed)".
+- Layout: a file-scope static `cp_hdmitx` (the `cp-stp` form), not a struct field. `a6700-layout-src check-source --base 4f8c3f4`: "layout-neutral by these checks (no struct, qdev property or VMSTATE entry changed)".
 - Snapshot key change: the register blob of `0xF128C000` (key `base >> 12` = `0xF128C`) is replaced by the window key `0xF1280` (128 KiB). The new pages `0xF12C0` and `0xF1348` add keys. Accepted by the owner, note only.
 
 ## 5 Overlap check [O]
@@ -54,10 +54,10 @@ Offsets are from `0xF1280000`.
 
 ## 6 Tests and build
 
-- Build `sh emulators/qemu-a6700/a6700-build` from the emulators checkout (commit `43c838d`, clean tree): exit 0, `BUILD_ID=43c838d1f332-ac9eeb12`, binary sha256 `ac9eeb120508d9a065f440a7deff91713ca2b4e47bbbc4f0c6c83392de288cc1`. The only warning is the pre-existing `%u` format at `sony-a6700-cp.c` line 10550 (the `CP_DMAC_PEER_SIZE` format, noted in E6700044/E6700046 as line 10523 before this change).
+- Build `sh emulators/qemu-a6700/a6700-build` from the emulators checkout (commit `d431456`, clean tree): exit 0, `BUILD_ID=43c838d1f332-ac9eeb12`, binary sha256 `ac9eeb120508d9a065f440a7deff91713ca2b4e47bbbc4f0c6c83392de288cc1`. The only warning is the pre-existing `%u` format at `sony-a6700-cp.c` line 10550 (the `CP_DMAC_PEER_SIZE` format, noted in E6700044/E6700046 as line 10523 before this change).
 - `python3 -m unittest discover -s emulators/qemu-a6700/tests`: Ran 140 tests, OK (skipped=10).
 - `options_manifest.py --check`: exit 0. `options_manifest.py` regenerated `a6700_options.json` with one entry, `cp-hdmitx` (group `model`, type `bool`).
-- Layout check: `a6700-layout-src check-source --base fc8fc82` reports layout-neutral (section 4).
+- Layout check: `a6700-layout-src check-source --base 4f8c3f4` reports layout-neutral (section 4).
 
 ## 7 Acceptance and the next stop
 

@@ -608,7 +608,7 @@ def sio_policy(samples: dict[str, str]) -> str:
         pair = json.loads(text).get("sio")
         if isinstance(pair, dict) and "queued" in pair and sio_counts(text) is None:
             raise TimebaseError(f"sio queue counters on {name} have no \"due\" key: the binary predates the plan Y "
-                                "follow-up (emulators 484eea2); the drains would be skipped")
+                                "follow-up (emulators ad81327); the drains would be skipped")
     has = {name: sio_counts(text) is not None for name, text in samples.items()}
     if all(has.values()):
         return "boundary-apply"

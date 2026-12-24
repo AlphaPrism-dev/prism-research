@@ -1,6 +1,6 @@
 # E6700042 - ILCE-6700 Adam as a real processor, phase 1: OSPI slave, two cortex-a7 cores, boot release (plan AI)
 
-**Date:** 2026-12-16 (session) · **Round:** E6700042 · **Type:** owner decision, device models (default on with `=off` controls), and an evidence record for the next stop. Follows E6700041. Emulators commit `fa6c866` (`cp-ospi-model` STIG and chip-select dispatch, `adam`, `cp-dma330` default on; file-scope statics, no new struct field, no new qdev property). Build `BUILD_ID=fa6c866e1e38-62766aff`. **Acceptance pending:** no power-on or CP run was made for this change; only the build and the unit suites were run.
+**Date:** 2026-12-16 (session) · **Round:** E6700042 · **Type:** owner decision, device models (default on with `=off` controls), and an evidence record for the next stop. Follows E6700041. Emulators commit `590e96d` (`cp-ospi-model` STIG and chip-select dispatch, `adam`, `cp-dma330` default on; file-scope statics, no new struct field, no new qdev property). Build `BUILD_ID=fa6c866e1e38-62766aff`. **Acceptance pending:** no power-on or CP run was made for this change; only the build and the unit suites were run.
 
 Labels: [O] observed in a log, a run summary, bytes or decoded code (source given), [O-neg] searched and absent, [I] inferred, [A] assumed, [U] unknown, [W] upstream lead (not a6700 evidence).
 
@@ -21,7 +21,7 @@ Adam is not a fourth QEMU process. Reasons:
 
 Cost: the CP snapshot gains the Adam sections (`cp-adam` blobs 0..2); saved rungs rebind once (section 8).
 
-Implementation (emulators `fa6c866`, `hw/arm/sony-a6700-cp.c`, line numbers at that commit):
+Implementation (emulators `590e96d`, `hw/arm/sony-a6700-cp.c`, line numbers at that commit):
 
 - `cp_ospi_stored` 1114 and `cp_ospi_producer` 1108: plain storage for 0x00..0xFF except the producers.
 - `cp_adam_unmapped` 1732 (catch-all, `adam: UNMAPPED <read|write> addr=0x.. size=N val=0x.. pc=0x..`, then the CP's stop semantics).
@@ -65,7 +65,7 @@ Implementation (emulators `fa6c866`, `hw/arm/sony-a6700-cp.c`, line numbers at t
 
 The A7 V "Argo" ROM in the A7IV upstream repository (`artifacts/upstream/ilce-7m4-re-38edb6da`, [W]) is a different body's boot ROM. Adam is not Argo: the A7 V unit has the AI block integrated with a different layout (R1 F10; `adam-scope.md` section 5, grep of that repository for adam, introm and npu finds no Adam material). Adam INTROM stays [U] with no dump (E9423 section 3).
 
-## 7 Defaults and options changed [O, emulators fa6c866]
+## 7 Defaults and options changed [O, emulators 590e96d]
 
 - `adam` (new, default on, `=off` control): needs cp-ospi-model and -icount; excludes adam-stub and cp-ospi-nor (set adam=off to use them). Inert with one log line when defaulted and its prerequisite is absent.
 - `cp-dma330` (default on; was opt-in): the pl330 pair reaches Adam through the CP window. `cp-dma-window` is the `=off` fallback. Its prerequisite is none.
@@ -81,7 +81,7 @@ The new `cp-adam` snapshot sections (index 0 struct and buffers, index 1 registe
 
 - Emulators unit suite (`python3 -m unittest discover -s emulators/qemu-a6700/tests -q`): 138 tests, OK, 10 skipped.
 - Layout: `a6700-layout-src check-source --base HEAD`: layout-neutral.
-- Build `a6700-build` at `fa6c866`: rc 0, `BUILD_ID=fa6c866e1e38-62766aff`. The one compiler warning in the log (`%x` for `CP_DMAC_PEER_SIZE`, line 9986) predates this change.
+- Build `a6700-build` at `590e96d`: rc 0, `BUILD_ID=fa6c866e1e38-62766aff`. The one compiler warning in the log (`%x` for `CP_DMAC_PEER_SIZE`, line 9986) predates this change.
 - prism-research: `tests.test_a6700_default_on`, `tests.test_a6700_power_on`, `tests.test_a6700_model_inventory`: 117 tests run, OK. `knowledge_map build` and `knowledge_map check`: OK.
 
 ## 10 Acceptance (pending) [A]

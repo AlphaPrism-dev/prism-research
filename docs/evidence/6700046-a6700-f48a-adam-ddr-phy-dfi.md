@@ -1,6 +1,6 @@
 # E6700046 - ILCE-6700 F48A census pages, Adam DDR PHY (4 instances) and the DFI init handshake of DDRC 0x03207800 (plan AK)
 
-**Date:** 2026-12-16 (session) · **Round:** E6700046 · **Type:** device models (default on, plain storage and the Adam DDRC rule), static decode of the Adam loader DDR path, and the plan for the next stop. Follows E6700045. Emulators commit `fc8fc8276491d6d2d50af3688643d6129b9361d9` (`hw/arm/sony-a6700-cp.c`; `a6700_options.json` unchanged). Build `BUILD_ID=fc8fc8276491-2d1dad68` (section 6). The acceptance run is recorded in section 7.
+**Date:** 2026-12-16 (session) · **Round:** E6700046 · **Type:** device models (default on, plain storage and the Adam DDRC rule), static decode of the Adam loader DDR path, and the plan for the next stop. Follows E6700045. Emulators commit `4f8c3f42096c2ae01bff5f43380cc1dd97c3f657` (`hw/arm/sony-a6700-cp.c`; `a6700_options.json` unchanged). Build `BUILD_ID=fc8fc8276491-2d1dad68` (section 6). The acceptance run is recorded in section 7.
 
 Labels: [O] observed (disassembly, bytes, loader strings, run log line), [I] inferred, [A] assumed, [U] unknown, [W] upstream lead.
 
@@ -58,8 +58,8 @@ After 0x2654 the loader clears start (0x2670), returns to main, copies 0x14000 b
 
 - Overlap check [O]: no `cp_create_regs` or other region at F48A3000, F48A4000 or F48AC000 (grep of `hw/arm/sony-a6700-cp.c`). The PHY window 0x02000000..0x027FFFFF has no other region in the CP or Adam address spaces (grep of the `0x02xxxxxx` literals).
 - Emulator unit suite `python3 -m unittest discover -s emulators/qemu-a6700/tests` (run from the emulators checkout root): Ran 140 tests, OK (skipped=10). `options_manifest.py --check`: exit 0. No new unit test: the CP device has no unit-test harness, and the plan's rule was no harness for one rule.
-- `a6700-layout-src check-source --base fc4aca5c53d0` (release binary of `tools/native/a6700-layout-src`): **LAYOUT-CHANGING**, from the `CpAdamDev` struct change (the new `dfi_complete_deadline` field). Accepted by the plan. The pinned rungs without `layout-rebind.json` (e9590, f085-e81501, f142-e80000, f142-e79000) are not loadable by this binary; the build log reports them as not checkable here.
-- Build `sh emulators/qemu-a6700/a6700-build` from the emulators checkout (commit `fc8fc82`, clean tree): exit 0, `BUILD_ID=fc8fc8276491-2d1dad68`. The only warning is the pre-existing `%u` format in the standin-wake code (`sony-a6700-cp.c` line 10523, noted in E6700044).
+- `a6700-layout-src check-source --base 04b98963187b` (release binary of `tools/native/a6700-layout-src`): **LAYOUT-CHANGING**, from the `CpAdamDev` struct change (the new `dfi_complete_deadline` field). Accepted by the plan. The pinned rungs without `layout-rebind.json` (e9590, f085-e81501, f142-e80000, f142-e79000) are not loadable by this binary; the build log reports them as not checkable here.
+- Build `sh emulators/qemu-a6700/a6700-build` from the emulators checkout (commit `4f8c3f4`, clean tree): exit 0, `BUILD_ID=fc8fc8276491-2d1dad68`. The only warning is the pre-existing `%u` format in the standin-wake code (`sony-a6700-cp.c` line 10523, noted in E6700044).
 
 ## 7 Acceptance and the next stop
 
