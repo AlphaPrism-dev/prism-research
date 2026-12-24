@@ -1,0 +1,13 @@
+[package]
+name = "a6700-emmc"
+version = "0.1.0"
+edition = "2021"
+description = "BIONZ XR eMMC AES-XTS key derivation, EXBL boot0 decryption and SDM2 partition decryption (port of DavidBuchanan314/ILCE-7M4-RE parse_emmc_boot0.py / parse_emmc_partitions.py)"
+publish = false
+
+[dependencies]
+sha2 = "=0.10.9"
+
+[profile.release]
+opt-level = 3
+debug = false

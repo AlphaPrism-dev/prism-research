@@ -1,0 +1,13 @@
+[package]
+name = "a6700-ap-boot"
+version = "0.1.0"
+edition = "2021"
+description = "Inputs for the ILCE-6700 AP ROM-boot mode (sony-a6700 ap-rom-boot): plaintext-marker EXBL boot0 fixture and the eMMC boot0|boot1|user composition for emmc-boot-size"
+publish = false
+
+[dependencies]
+sha2 = "=0.10.9"
+
+[profile.release]
+opt-level = 3
+debug = false

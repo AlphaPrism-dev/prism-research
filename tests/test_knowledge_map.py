@@ -160,6 +160,54 @@ class ValidationTest(unittest.TestCase):
         self.assertIn("## Record index (2 files)", page)
         self.assertIn("| [E0002](../evidence/0002-second.md) | 2026-11-01 | Second title |  | This corrects the E0001 reading. |", page)
 
+    CLAIM_ONE = """
+            [[claim]]
+            id = "C1"
+            entities = ["fn.a"]
+            status = "verified-offline"
+            text = "x"
+            evidence = ["E0001"]
+            """
+
+    def test_record_status_layer_renders_and_indexes(self):
+        self.write_source(self.CLAIM_ONE + """
+            [record_status]
+            reviewed = "2026-12-14"
+            scope = ["000?-*.md"]
+            historical = ["E0002"]
+
+            [record_status.superseded]
+            E0001 = "E0002"
+
+            [record_status.corrected_in_part]
+            E0002 = ["E0001"]
+            """)
+        outputs = km.generate(self.root)
+        page = outputs[self.root / "docs" / "map" / "demo.md"]
+        self.assertIn("| Record | Date | Title | Status | Deep | Correction notes |", page)
+        self.assertIn("superseded-by E0002", page)
+        self.assertIn("historical; corrected in part by E0001", page)
+        index = json.loads(outputs[self.root / "docs" / "map" / "index.json"])
+        self.assertEqual(index["record_status"]["0001-first.md"],
+                         {"area": "demo", "status": "superseded", "by": "E0002"})
+
+    def test_record_status_layer_problems(self):
+        self.write_source(self.CLAIM_ONE + """
+            [record_status]
+            scope = ["000?-*.md"]
+            current = ["E0001"]
+            historical = ["E0001"]
+            colour = "red"
+
+            [record_status.retracted]
+            E0001 = "E0009"
+            """)
+        joined = "\n".join(self.problems())
+        self.assertIn("unknown key 'colour'", joined)
+        self.assertIn("0001-first.md has two statuses", joined)
+        self.assertIn("E0009", joined)
+        self.assertIn("1 record(s) in scope have no status, e.g. 0002-second.md", joined)
+
     def test_deep_reviewed_must_be_inside_records(self):
         source = (self.root / "docs" / "map" / "sources" / "demo.toml")
         self.write_source("""

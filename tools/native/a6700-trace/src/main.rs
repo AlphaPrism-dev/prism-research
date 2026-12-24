@@ -63,12 +63,14 @@ fn rec_size(kind: &str, version: u32) -> Option<usize> {
         "mmio" => 88,
         "irq" => 40,
         "insn" => 288,
+        "insn64" if v2 => 288,
+        "insnm" if v2 => 84,
         "sends" if v2 => 48,
         "writers" if v2 => 48,
         _ => return None,
     })
 }
-const STREAMS: [&str; 4] = ["irq", "watch", "insn", "sends"];
+const STREAMS: [&str; 6] = ["irq", "watch", "insn", "insn64", "insnm", "sends"];
 /// Largest translated block the plugin can record (TCG caps a block at 512 instructions).
 const MAX_TB_BYTES: u64 = 4096;
 const RAN_BLOCKS_MAX: usize = 8; // F-191: blocks listed per range by `ran` (`tbs` stays the full count)
@@ -83,6 +85,11 @@ struct Table {
 /// Stream record count of a dump directory (its streams.txt), None outside a dump.
 fn dump_stream_cap(dir: &Path, kind: &str) -> Option<usize> {
     let text = fs::read_to_string(dir.join("streams.txt")).ok()?;
+    stream_cap_in(&text, kind)
+}
+
+/// The `NAME RECORDS` count of `kind` in streams.txt text; the `size NAME BYTES` lines are skipped.
+fn stream_cap_in(text: &str, kind: &str) -> Option<usize> {
     text.lines().find_map(|l| {
         let (k, v) = l.split_once(' ')?;
         if k == kind { v.trim().parse().ok() } else { None }
@@ -755,5 +762,38 @@ fn main() -> ExitCode {
             eprintln!("a6700-trace: {}", e);
             ExitCode::from(2)
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn insn64_and_insnm_have_their_record_sizes_in_version_2_only() {
+        assert_eq!(rec_size("insn64", 2), Some(288));
+        assert_eq!(rec_size("insnm", 2), Some(84));
+        assert_eq!(rec_size("insn64", 1), None);
+        assert_eq!(rec_size("insnm", 1), None);
+        assert_eq!(rec_size("insn", 2), Some(288));
+        assert!(STREAMS.contains(&"insn64") && STREAMS.contains(&"insnm"));
+    }
+
+    #[test]
+    fn streams_txt_counts_parse_and_size_lines_are_ignored() {
+        let text = "irq 0\nwatch 2\ninsn 0\ninsn64 3\ninsnm 1\nsends 4\n\
+                    size irq 40\nsize insn64 288\nsize insnm 84\n";
+        assert_eq!(stream_cap_in(text, "insn64"), Some(3));
+        assert_eq!(stream_cap_in(text, "insnm"), Some(1));
+        assert_eq!(stream_cap_in(text, "insn"), Some(0));
+        assert_eq!(stream_cap_in(text, "watch"), Some(2));
+        assert_eq!(stream_cap_in(text, "writers"), None);
+    }
+
+    #[test]
+    fn malformed_streams_txt_lines_are_skipped_without_a_panic() {
+        assert_eq!(stream_cap_in("size insnm 84\n", "insnm"), None);
+        assert_eq!(stream_cap_in("insnm\nsize\n\ninsnm x\n", "insnm"), None);
+        assert_eq!(stream_cap_in("", "insn64"), None);
     }
 }

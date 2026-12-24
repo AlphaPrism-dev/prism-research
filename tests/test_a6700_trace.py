@@ -440,3 +440,60 @@ class LedgerNameTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PluginSuffixTest(unittest.TestCase):
+    def test_plugin_file_name_follows_the_platform(self):
+        from tempfile import TemporaryDirectory
+        from unittest import mock
+        with TemporaryDirectory() as d:
+            src = Path(d) / "window_trace.c"
+            src.write_text("int x;\n")
+            for platform, suffix in (("darwin", ".dylib"), ("linux", ".so")):
+                with mock.patch.object(tr.sys, "platform", platform), \
+                        mock.patch.object(tr, "plugin_source", return_value=src):
+                    self.assertEqual(tr.plugin_suffix(), suffix)
+                    self.assertEqual(tr.plugin_path({}, build=False).name, f"lib{tr.PLUGIN_NAME}{suffix}")
+
+
+class StreamKindsTest(unittest.TestCase):
+    """insn64.bin (288 bytes) and insnm.bin (84 bytes) are version 2 streams; streams.txt size lines are skipped."""
+    DIR = FIX.parent / "a6700_trace_streams"
+
+    def setUp(self):
+        if self.DIR.exists():
+            shutil.rmtree(self.DIR)
+        self.epoch = self.DIR / "dumps" / "e000100"
+        self.epoch.mkdir(parents=True)
+
+    def tearDown(self):
+        shutil.rmtree(self.DIR, ignore_errors=True)
+
+    def test_record_sizes_and_stream_list(self):
+        self.assertEqual(tr.REC_BY_VERSION[2]["insn64"], 288)
+        self.assertEqual(tr.REC_BY_VERSION[2]["insnm"], 84)
+        self.assertNotIn("insn64", tr.REC_BY_VERSION[1])
+        self.assertNotIn("insnm", tr.REC_BY_VERSION[1])
+        self.assertIn("insn64", tr.STREAMS)
+        self.assertIn("insnm", tr.STREAMS)
+
+    def test_streams_txt_with_size_lines_caps_each_stream(self):
+        (self.epoch / "streams.txt").write_text(
+            "irq 0\nwatch 2\ninsn 0\ninsn64 3\ninsnm 1\nsends 4\n"
+            "size irq 40\nsize watch 48\nsize insn 288\nsize insn64 288\nsize insnm 84\nsize sends 48\n")
+        self.assertEqual(tr.dump_stream_cap(self.epoch, "insn64"), 3)
+        self.assertEqual(tr.dump_stream_cap(self.epoch, "insnm"), 1)
+        self.assertEqual(tr.dump_stream_cap(self.epoch, "insn"), 0)
+        self.assertEqual(tr.dump_stream_cap(self.epoch, "watch"), 2)
+        self.assertIsNone(tr.dump_stream_cap(self.epoch, "writers"))
+
+    def test_malformed_count_line_is_skipped_not_fatal(self):
+        (self.epoch / "streams.txt").write_text("insnm x\nsize insnm 84\ninsnm 2\n")
+        self.assertEqual(tr.dump_stream_cap(self.epoch, "insnm"), 2)
+
+    def test_dump_tables_read_the_capped_insn64_and_insnm_records(self):
+        table(self.DIR / "insn64.bin", "insn64", 288, [bytes(288)] * 4, version=2)
+        table(self.DIR / "insnm.bin", "insnm", 84, [bytes(84)] * 3, version=2)
+        (self.epoch / "streams.txt").write_text("insn64 3\ninsnm 1\nsize insn64 288\nsize insnm 84\n")
+        self.assertEqual(tr.Table(self.epoch, "insn64").n, 3)
+        self.assertEqual(tr.Table(self.epoch, "insnm").n, 1)

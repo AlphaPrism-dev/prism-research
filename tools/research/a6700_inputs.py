@@ -18,6 +18,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -74,7 +75,7 @@ def tree_sha256(directory: Path, pattern: str) -> tuple[str, int]:
 
 
 class HashCache:
-    """SHA-256 per (path, size, mtime_ns), kept per host so a 4 GiB image is hashed once."""
+    """SHA-256 per (path, size, mtime_ns, inode), kept per host so a 4 GiB image is hashed once."""
 
     def __init__(self, path: Path | None):
         self.path = path
@@ -87,12 +88,19 @@ class HashCache:
 
     def sha(self, path: Path) -> str:
         st = path.stat()
-        key = f"{path.as_posix()}|{st.st_size}|{st.st_mtime_ns}"
+        key = f"{path.as_posix()}|{st.st_size}|{st.st_mtime_ns}|{st.st_ino}"
         if key not in self.data:
             self.data[key] = sha256_file(path)
             if self.path:
-                self.path.write_text(json.dumps(self.data, indent=1, sort_keys=True), encoding="utf-8")
+                part = self.path.with_name(f"{self.path.name}.{os.getpid()}")     # launchers run in parallel
+                part.write_text(json.dumps(self.data, indent=1, sort_keys=True), encoding="utf-8")
+                part.replace(self.path)
         return self.data[key]
+
+
+def content_sha(path: Path) -> str:
+    """The SHA-256 of a file that is no input of the manifest (a card image), from the same per-host cache."""
+    return HashCache(host_state_dir(PROJECT_ROOT) / HASH_CACHE_NAME).sha(path)
 
 
 def missing_message(name: str, spec: dict, manifest: dict) -> str:
@@ -162,6 +170,50 @@ def require(names, *, root: Path = PROJECT_ROOT, verify: bool = False, manifest:
 def path_of(name: str, root: Path = PROJECT_ROOT, manifest: dict | None = None) -> Path:
     manifest = manifest or load(root)
     return Path(root) / manifest["input"][name]["path"]
+
+
+def boot_inputs(*, root: Path = PROJECT_ROOT, verify: bool = True, manifest: dict | None = None,
+                overrides: dict[str, str] | None = None) -> list[dict]:
+    """The ROM-boot inputs named by ``[boot] path = "rom"``, in manifest order.
+
+    Each entry has ``name`` (the boot role), ``input`` (the manifest key used), ``label`` (the tag the
+    power-on start line prints, from that key), ``group``, ``path`` (repository-relative), ``abs``,
+    ``bytes``, ``sha256`` and ``verified``. ``overrides`` maps a role to another manifest key (the
+    developer-only A6700_INPUT_OVERRIDE). Raises InputError naming every missing or different input
+    before anything is started.
+    """
+    manifest = manifest or load(root)
+    boot = manifest.get("boot", {})
+    if boot.get("path") != "rom":
+        raise InputError(f"{MANIFEST_REL}: [boot] path must be \"rom\", found {boot.get('path')!r}")
+    roles = list(boot.get("inputs", []))
+    unknown = [n for n in roles if n not in manifest["input"]]
+    if unknown:
+        raise InputError(f"{MANIFEST_REL}: [boot] names unknown input(s) {', '.join(unknown)}")
+    overrides = dict(overrides or {})
+    for role, key in overrides.items():
+        if role not in roles:
+            raise InputError(f"input override: {role!r} is not a ROM-boot role ({', '.join(roles)})")
+        if key not in manifest["input"]:
+            raise InputError(f"input override: {key!r} is not an input of {MANIFEST_REL}")
+    used = {role: overrides.get(role, role) for role in roles}
+    require(list(used.values()), root=root, verify=verify, manifest=manifest)
+    out = []
+    for role in roles:
+        key = used[role]
+        spec = manifest["input"][key]
+        out.append({
+            "name": role,
+            "input": key,
+            "label": spec.get("label", key),
+            "group": spec.get("group", "?"),
+            "path": spec["path"],
+            "abs": path_of(key, root, manifest),
+            "bytes": spec["size"],
+            "sha256": spec["sha256"],
+            "verified": verify,
+        })
+    return out
 
 
 def ensure_ready(*, root: Path = PROJECT_ROOT, verify: bool = False) -> list[Status]:

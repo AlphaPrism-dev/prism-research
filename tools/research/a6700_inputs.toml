@@ -169,3 +169,76 @@ path = "artifacts/sony-gpl/ilce-6700-v200/src/linux-kernel"
 bootstrap = true
 derived_from = "gpl_kernel_tar"
 origin = "extracted by tools.research.a6700_setup from gpl_kernel_tar into artifacts/sony-gpl/ilce-6700-v200/src"
+
+# ---- ROM-boot inputs (the simulator boots only like the camera: ROM, then eMMC boot0) -----------
+# group "A": camera-side boot inputs (the two mask ROMs are upstream substitutes, see origin).
+# label: the tag the power-on start line prints; [O] observed on the camera, [W] upstream lead
+# (the A7IV-class mask ROMs stand in for the CP/AP ROMs), [A] constructed here. bootstrap = false:
+# these are used by `tools.research.a6700 power-on` only, not by ensure_ready().
+
+[boot]
+path = "rom"
+inputs = ["ap_bootrom", "cp_bootrom", "emmc_boot0", "emmc_boot1", "emmc_user", "darwin_fw"]
+
+[input.ap_bootrom]
+group = "A"
+label = "mira[W]"
+path = "artifacts/upstream/ilce-7m4-re-38edb6da/bootrom/CXD90057_Mira_0xFFFF0000.bin"
+size = 49152
+sha256 = "f93eaef410a47ec65f3487cd1edf63e1982df77163f3461206118ba5d6ee3fc3"
+bootstrap = false
+origin = "A7IV Mira mask ROM (CXD90057) from the ILCE-7M4-RE upstream port; the AP ROM substitute at 0xFFFF0000"
+
+[input.cp_bootrom]
+group = "A"
+label = "cetus[W]"
+path = "artifacts/upstream/ilce-7m4-re-38edb6da/bootrom/CXD90058_Cetus_0xFFFF0000.bin"
+size = 49152
+sha256 = "27a06e28a2ae8a7107589b441d0c9aad06889be42e674cb63037dda8e1392b89"
+bootstrap = false
+origin = "A7IV Cetus mask ROM (CXD90058) from the ILCE-7M4-RE upstream port; the CP ROM substitute at 0xFFFF0000"
+
+[input.emmc_boot0]
+group = "A"
+label = "boot0[O]"
+path = "artifacts/dumps/a6700-live-2026-12-13-boot/nflashaB0.bin"
+size = 4194304
+sha256 = "bc3f8b82071930a161750d5c85f88ba9da45f8ecedbff373d5657f093cfd735d"
+bootstrap = false
+origin = "eMMC boot0 partition of the camera (encrypted, as on flash; the ROM decrypts it through SPAcc)"
+
+[input.emmc_boot1]
+group = "A"
+label = "boot1[O]"
+path = "artifacts/dumps/a6700-live-2026-12-13-boot/nflashaB1.bin"
+size = 4194304
+sha256 = "bb9f8df61474d25e71fa00722318cd387396ca1736605e1248821cc0de3d3af8"
+bootstrap = false
+origin = "eMMC boot1 partition of the camera"
+
+[input.emmc_user]
+group = "A"
+label = "user[O]"
+path = "artifacts/dumps/a6700-pnflasha-raw-20261214/pnflasha-raw.img"
+size = 1954545664
+sha256 = "f85528b6132748b1526e95bd2b14f86c64c16a225d5bc788a1b4a6576e67cb42"
+bootstrap = false
+origin = "raw /dev/pnflasha eMMC user area read from the camera (on-flash ciphertext: sector 49152 decrypts to the known plaintext); 3817472 sectors"
+
+[input.emmc_user_xts]
+group = "A"
+label = "user[A]"
+path = "artifacts/a6700-boot/analysis/notes/ilce7m4re-audit-20261213/boot-inputs/emmc-full-xts.img"
+size = 4294967296
+sha256 = "b8f4aea0dc37a78b6bcd253d2f6706a918d5b5b38f119bd1a4cd78c8c656d7f5"
+bootstrap = false
+origin = "non-default alternative: eMMC user area constructed from emmc-full.img with the SDM2 partitions XTS-encrypted [A]; not in [boot] inputs"
+
+[input.darwin_fw]
+group = "A"
+label = "darwin[O]"
+path = "artifacts/a6700-boot/analysis/notes/ilce7m4re-audit-20261213/docs-work/0640_darwin/darwin_core.bin"
+size = 230176
+sha256 = "e4b4b5f1767a6a77ff69a912ab66eb19e3800157c2cf07b256cc1a4cb61aad27"
+bootstrap = false
+origin = "darwin_core.bin, the Darwin sub-MCU image of the 2.00 firmware (0x38320 bytes)"

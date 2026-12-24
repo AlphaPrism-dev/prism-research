@@ -36,7 +36,7 @@ The bootstrap creates the repository `venv/`, installs `requirements-tools.txt`,
 pins the resolved host paths to `artifacts/.host-state/<platform>/hostconfig.json` (never
 synced), then runs `python -m tools.research.a6700_setup`: every tool's `ensure_ready()` in
 dependency order (input check against `tools/research/a6700_inputs.toml`, GPL source
-extraction, Rust crates, TCG plugins on Linux/WSL, rootfs code index, derived Ghidra projects
+extraction, Rust crates, TCG plugins (every non-Windows host), rootfs code index, derived Ghidra projects
 with strmaps and the CP reference index, angr check, knowledge-map check, cp-map database).
 A missing input is named with its path, size and SHA-256. Re-runs rebuild only what is stale.
 `BOOTSTRAP_SKIP_SETUP=1` skips the step; `BOOTSTRAP_SETUP_ARGS="--skip derived-ghidra"` passes
@@ -110,14 +110,23 @@ priority). Pin your real paths once with `scripts/bootstrap` or
 
 | Key | Environment variable | Default (macOS) | Default (WSL/Linux) |
 | --- | --- | --- | --- |
-| `tools_root` | `A6400_TOOLS_ROOT` | `~/a6400-rea-tools` | `~/a6400-rea-tools` |
+| `tools_root` | `A6400_TOOLS_ROOT` | `<repo>/artifacts/toolchains/a6400-rea-tools` | `~/a6400-rea-tools` |
 | `ghidra_home` | `GHIDRA_HOME` | `/opt/homebrew/opt/ghidra/libexec` | `~/ghidra_12.2_PUBLIC` |
-| `ghidra_projects` | `A6400_GHIDRA_PROJECTS` | `~/ghidra-projects` | `~/ghidra-projects` |
-| `qemu_build` | `A6400_QEMU_BUILD` | `~/qemu-a6700-build` | `~/sony-a6400-qemu-11.1.3` |
+| `ghidra_projects` | `A6400_GHIDRA_PROJECTS` | `<repo>/artifacts/toolchains/ghidra-projects` | `~/ghidra-projects` |
+| `qemu_build` | `A6400_QEMU_BUILD` | `<repo>/artifacts/toolchains/qemu-a6700-build` | `~/sony-a6400-qemu-11.1.3` |
+| `a6700_qemu_build` | `A6700_QEMU_BUILD` | `<repo>/artifacts/toolchains/qemu-a6700-build` | `~/qemu-a6700-build` |
+| `a6700_store` | `A6700_STORE` | `<repo>/artifacts/a6700-store` | `~/a6700-store` |
 | `venv` | `A6400_VENV` | `<repo>/venv` | `<repo>/venv` |
-| `QBIN` (direct) | `QBIN` | `~/qemu-a6700-build/qemu-10.0.0/build/qemu-system-aarch64` | same |
+| `QBIN` (direct) | `QBIN` | `<a6700_qemu_build>/bins/current/qemu-system-aarch64` | same |
 | `A6700_EMMC` | `A6700_EMMC` | `artifacts/a6700-boot/emmc-full.img` | same |
 | `A6700_BACKUP` | `A6700_BACKUP` | `artifacts/a6700-boot/run/fat/Backup.bin` | same |
+
+On macOS the defaults lie inside the checkout (git-ignored `artifacts/`, device-local because
+`.stignore` does not whitelist them), so no project data lands on the home disk; `scripts/env.sh`
+(sourced by `bootstrap.sh`) also points `TMPDIR` at the short `<repo>/tmp` (unix-socket paths
+are limited to 104 bytes) and `PIP_CACHE_DIR` at `artifacts/.cache/pip`, and creates
+`artifacts/a6700-store/cosim` so pair rungs use the store. `--write-config` pins absolute paths,
+including `a6700_qemu_build` and `a6700_store`; re-run it when the checkout moves.
 
 The QEMU a6700 build and the Ghidra projects are large and contain platform binaries
 or a memory-mapped project database. Keep them in a **separate** Syncthing folder (or

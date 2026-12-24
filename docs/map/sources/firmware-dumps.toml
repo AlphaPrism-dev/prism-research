@@ -55,7 +55,7 @@ summary = "E0477 read-only capture of 18 nflasha partitions (1,360,986,112 bytes
 id = "source.a6700-camera-dump"
 kind = "source"
 name = "ILCE-6700 camera-read partitions"
-aliases = ["a6700-live", "dumps/a6700-live", "a6700_jiritsu_dump", "E9201"]
+aliases = ["a6700-live", "dumps/a6700-live", "a6700_jiritsu_dump", "E9201", "nflashaB0", "nflashaB1", "a6700-live-2026-12-13-boot", "--boot"]
 summary = "Ten nflash partitions absent from the ILCE-6700 2.00 update (547,291,136 bytes), read from the running camera through Jiritsu GET_FILE and a RAM worker."
 
 [[entity]]
@@ -226,8 +226,8 @@ id = "F03"
 title = "Cleanup and camera state after the 2026-11-29 full run"
 state = "done"
 entities = ["source.a6700-camera-dump"]
-evidence = ["E9324", "E9566:a6700"]
-next = "Done by E9566: the pre-upload check of both 2026-12-06 state runs found neither helper file, and the camera enumerated as 054C:0E76 again. The stop-time existence check still raises GenericUsbException, so every run is confirmed only by the pre-check of the next run."
+evidence = ["E9324", "E9566:a6700", "E6700009"]
+next = "Done by E9566: the pre-upload check of both 2026-12-06 state runs found neither helper file, and the camera enumerated as 054C:0E76 again. The stop-time existence check still raises GenericUsbException, so every run is confirmed only by the pre-check of the next run. E6700009 (2026-12-13 --boot run, macOS): its pre-upload check found neither helper file, so the 2026-12-06 state-3 cleanup is confirmed; its own stop check raised GenericUsbException again (cleanup unverified until the next run's pre-check); the camera re-enumerated as 054C:0E76 within 71 s."
 
 [[frontier]]
 id = "F04"
@@ -275,6 +275,6 @@ evidence = ["E9101"]
 [[hazard]]
 id = "H27"
 title = "Jiritsu worker: one launch per power cycle, unverifiable stop"
-effect = "libJiritsu keeps the uploaded loader mapped, so a second upload in the same boot does not start the worker and the uploaded run.sh/libJit.so would stay on nflasha6, after which the tool refuses every run. The stop-time existence check raised GenericUsbException in all three stopping runs (2026-11-29, state-2, state-3)."
-rule = "Power-cycle the camera before every run. Treat cleanup as confirmed only when the next run's pre-upload check finds neither helper file; never retry a run in the same boot."
-evidence = ["E9566:a6700", "E9324"]
+effect = "libJiritsu keeps the uploaded loader mapped, so a second upload in the same boot does not start the worker and the uploaded run.sh/libJit.so would stay on nflasha6, after which the tool refuses every run. The stop-time existence check raised GenericUsbException in all four stopping runs (2026-11-29, state-2, state-3, and the 2026-12-13 --boot run from macOS, E6700009)."
+rule = "Power-cycle the camera before every run. Treat cleanup as confirmed only when the next run's pre-upload check finds neither helper file; never retry a run in the same boot. The 2026-12-13 --boot run's helper removal is still unconfirmed."
+evidence = ["E9566:a6700", "E9324", "E6700009"]
