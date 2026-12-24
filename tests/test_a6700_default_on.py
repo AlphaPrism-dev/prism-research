@@ -62,6 +62,7 @@ AP_HW_ON_FILE_SCOPE = {
 CP_HW_ON = {
     "cp-timer-irq": "timer_irq", "cp-dma-window": "dma_window", "cp-aif-window": "aif_window",
     "cp-aif-window2": "aif_window2", "cp-vph-window": "vph_window", "cp-f348-window": "f348_window",
+    "cp-sgc-irq": "sgc_irq",
     "cp-zpd-window": "zpd_window", "cp-camtdl-window": "camtdl_window",
     "cp-camv-dmy": "camv_dmy",    # CDC dummy live view V to unit-0 input 25, inert without cp-camv-sync
     "cp-hs-latch": "gap_hs_latch", "cp-prc-ports": "gap_prc_ports", "cp-scu-cmd": "gap_scu_cmd",
