@@ -38,6 +38,7 @@ BOOL_PARAM = 0x345638
 PARAM_BASE = 0x108DB4B0  # loaded address of the ParamBase vtable, which viewUnified2.so provides
 INT_TYPE, BOOL_TYPE = 1, 5
 
+STAGE = 0x134A380  # method table of the container that holds the layers. It has no position
 ELEMENT = 0x30  # a widget's graphics element
 WIDGET_LINKS, ELEMENT_LINKS = 0x10, 0x14  # child list inside a widget node and inside an element
 NOW_MS = 1000 * 1000  # the clock stand-in
@@ -143,19 +144,19 @@ def layer_active(m: Shadow, layer: int, on: int) -> None:
 
 
 # --- position rules --------------------------------------------------------------------------
-def update_world(m: Shadow, element: int, top: bool = False) -> None:
+def update_world(m: Shadow, element: int) -> None:
     """Refresh a stale element: world position and scale, then its rectangle clipped to the parent."""
     if not m.u8(element + 0x18) & 1:
         return
     m.put8(element + 0x18, m.u8(element + 0x18) & ~1)
     local, scale = [[m.f32(element + at + i) for i in (0, 4)] for at in (0x1C, 0x24)]
-    if top:
+    parent = pointer(m, element + 0xC)
+    if m.u32(parent) == OBJ + STAGE:  # a layer
         m.floats(element + 0x2C, *local, *scale)
         m.write(element + 0x60, m.read(element + 0x50, 16))
         m.put32((element + 0x48, 0))
         return
-    parent = pointer(m, element + 0xC)
-    update_world(m, parent, top=True)
+    update_world(m, parent)
     if not (m.u8(parent + 0x4C) & 1 and m.u8(element + 0x4C) & 1):
         raise ReplayError("the rule covers clipping elements only")
     origin, factor = [[m.f32(parent + at + i) for i in (0, 4)] for at in (0x2C, 0x34)]

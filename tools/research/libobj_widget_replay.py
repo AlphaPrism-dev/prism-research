@@ -744,6 +744,9 @@ class Batch(NamedTuple):
     exports: tuple[Export, ...]
     widgets: tuple[str, ...]
     start: Callable[[Path], tuple[UiMachine, dict[str, int], Any]]
+    map_dir: Path = MAP_DIR
+    shards: dict[str, str] = SHARDS
+    schema: str = "libobj-widget-replay-v1"
 
 
 def start_machine(fw_dev_dir: Path) -> tuple[UiMachine, dict[str, int], Any]:
@@ -771,7 +774,9 @@ def run_case(machine: UiMachine, widgets: dict[str, int], state: Any, export: Ex
     shadow = Shadow(machine)
     wanted = case.rule(shadow, widgets)
     executed: set[int] = set()
-    entry = OBJ + export.va
+    entry = machine.exports[export.symbol] & ~1
+    if entry & 0xFFFFFFF != export.va:
+        raise ReplayError(f"{export.symbol} is at {machine.where(entry)}")
     hook = machine.uc.hook_add(machine.u.UC_HOOK_CODE, lambda _u, address, size, _d: executed.update(
         range(address - entry, address - entry + size)), begin=entry, end=entry + export.size - 1)
     outcome, result = machine.call(machine.exports[export.symbol], *args)
@@ -827,7 +832,7 @@ def document(batch: Batch, unexecuted: dict[str, list[list[int]]]) -> dict[str, 
              "cases": sum(1 for _ in e.cases()), "not_run": e.not_run,
              "bytes_not_executed": unexecuted[e.symbol]} for e in batch.exports]
     return {
-        "schema": "libobj-widget-replay-v1",
+        "schema": batch.schema,
         "evidence": batch.evidence,
         "inputs": {name: digest for name, _part, _base, digest in base.LIBS},
         "sony_functions_replaced": 0,
@@ -838,23 +843,25 @@ def document(batch: Batch, unexecuted: dict[str, list[list[int]]]) -> dict[str, 
     }
 
 
-def check(map_dir: Path = MAP_DIR, batch: Batch = BATCH) -> int:
+def check(map_dir: Path | None = None, batch: Batch = BATCH) -> int:
     """Verify, without firmware, that ledger, rules and shards agree. Return the export count."""
+    map_dir = map_dir or batch.map_dir
     raw = (map_dir / batch.ledger).read_bytes()
     ledger = json.loads(raw)
     if raw != base.render(ledger):
         raise ReplayError("ledger is not in canonical form")
     if raw != base.render(document(batch, {row["symbol"]: row["bytes_not_executed"] for row in ledger["exports"]})):
         raise ReplayError("ledger differs from the pinned exports")
-    credited = base.credits(map_dir, batch.evidence, SHARDS.values())
+    credited = base.credits(map_dir, batch.evidence, batch.shards.values())
     if credited != {row["symbol"]: (row["vaddr"], row["size"], "SPEC_READY") for row in ledger["exports"]}:
         raise ReplayError("shard credits differ from the ledger")
     return len(credited)
 
 
-def apply(map_dir: Path = MAP_DIR, batch: Batch = BATCH) -> None:
+def apply(map_dir: Path | None = None, batch: Batch = BATCH) -> None:
     """Credit the exports and move their function counts from the old state."""
-    for shard_id, name in SHARDS.items():
+    map_dir = map_dir or batch.map_dir
+    for shard_id, name in batch.shards.items():
         path, names = map_dir / "shards" / name, {e.symbol for e in batch.exports if e.shard == shard_id}
         shard = json.loads(path.read_text(encoding="utf-8"))
         for export in shard["exports"]:
@@ -880,9 +887,9 @@ def main(argv: list[str] | None = None, batch: Batch = BATCH, summary: str = __d
 
         rendered = base.render(replay(batch, resolve_fw_dev_dir(args.fw_dev)))
         if args.write:
-            (MAP_DIR / batch.ledger).write_bytes(rendered)
+            (batch.map_dir / batch.ledger).write_bytes(rendered)
             apply(batch=batch)
-        elif rendered != (MAP_DIR / batch.ledger).read_bytes():
+        elif rendered != (batch.map_dir / batch.ledger).read_bytes():
             raise ReplayError("replay differs from the committed ledger")
     print(f"OK: {check(batch=batch)} exports, evidence {batch.evidence}")
     return 0
