@@ -28,10 +28,12 @@ DARWIN_BOOLS: dict = {
     "darwin-mfs-fm3": "model",
     "darwin-mfs2-wire": "stand-in",
     "darwin-mfs3-i2c": "model",
+    "darwin-ocu": "model",
     "darwin-pd-ccg": "model",
     "darwin-pmbus-rails": "model",
     "darwin-pmic": "model",
     "darwin-pwrmon": "model",
+    "darwin-shutter": "model",
     "nvic-level-yield": "model",
     "sio-boundary-apply": "model",
 }
