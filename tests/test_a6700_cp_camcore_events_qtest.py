@@ -63,6 +63,15 @@ class CpCamcoreEventsQtest(unittest.TestCase):
         q.w32(LINK + 0x670, 1)                  # lane enable set (0x38DDB8), then Link::start
         q.w32(LINK + 0x6D0, 1)
 
+    def test_camera_v_toggles_the_field_bit(self):
+        q = self.q()
+        q.w32(MTG + 0x888, 0x80000000 | 900899)  # CAM0_1 on, 33.4 ms
+        seen = []
+        for ns in (FRAME_NS, 33_400_000, 33_400_000):
+            self.step(q, ns)
+            seen.append(q.r32(MTG + 0x800) >> 14 & 1)
+        self.assertEqual(seen, [1, 0, 1])
+
     def test_link_stop_ends_events(self):
         q = self.q()
         self.wake_sensor(q)
