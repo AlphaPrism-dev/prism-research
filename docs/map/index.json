@@ -1391,7 +1391,11 @@
         "a6700-live",
         "dumps/a6700-live",
         "a6700_jiritsu_dump",
-        "E9201"
+        "E9201",
+        "nflashaB0",
+        "nflashaB1",
+        "a6700-live-2026-12-13-boot",
+        "--boot"
       ],
       "anchor": "firmware-dumps.md#source-a6700-camera-dump",
       "active_claims": [
@@ -7971,7 +7975,13 @@
         "C9154",
         "C9171",
         "C9184",
-        "C9186"
+        "C9186",
+        "C6700006",
+        "C6700009",
+        "C6700004",
+        "C6700005",
+        "C6700010",
+        "C6700011"
       ],
       "inactive_claims": [
         "C09"
@@ -8369,7 +8379,12 @@
         "C9503",
         "C9504",
         "C9505",
-        "C9506"
+        "C9506",
+        "C6700001",
+        "C6700007",
+        "C6700006",
+        "C6700003",
+        "C6700005"
       ],
       "inactive_claims": [
         "C49",
@@ -8392,7 +8407,8 @@
         "C9369",
         "C9375",
         "C9377",
-        "C9380"
+        "C9380",
+        "C6700002"
       ]
     },
     "qemu.a6700-gpe": {
@@ -8500,7 +8516,8 @@
       "active_claims": [
         "C06",
         "C07",
-        "C20"
+        "C20",
+        "C6700005"
       ],
       "inactive_claims": [
         "C17"
@@ -8522,7 +8539,8 @@
         "C1988",
         "C1989",
         "C9128",
-        "C1994"
+        "C1994",
+        "C6700008"
       ],
       "inactive_claims": [
         "C27"
@@ -8569,7 +8587,8 @@
         "C1988",
         "C1989",
         "C9128",
-        "C9201"
+        "C9201",
+        "C6700005"
       ],
       "inactive_claims": []
     },
@@ -8613,7 +8632,8 @@
       ],
       "anchor": "qemu-a6700.md#qemu-a6700-crypt-window",
       "active_claims": [
-        "C29"
+        "C29",
+        "C6700004"
       ],
       "inactive_claims": []
     },
@@ -8816,7 +8836,9 @@
         "C9305",
         "C9472",
         "C9476",
-        "C9479"
+        "C9479",
+        "C6700007",
+        "C6700006"
       ],
       "inactive_claims": [
         "C44",
@@ -9234,7 +9256,9 @@
       ],
       "anchor": "qemu-a6700.md#qemu-a6700-dwc3",
       "active_claims": [
-        "C114"
+        "C114",
+        "C6700005",
+        "C6700010"
       ],
       "inactive_claims": []
     },
@@ -9740,6 +9764,119 @@
         "C9206",
         "C9220",
         "C9231"
+      ],
+      "inactive_claims": []
+    },
+    "qemu.a6700-spi0": {
+      "area": "qemu-a6700",
+      "name": "AP<->CP SPI0 link (PL022 master/slave a6700-spi0, GPIO REQ/ACK, CP ROM SPI monitor)",
+      "kind": "device",
+      "address": null,
+      "aliases": [
+        "a6700-spi0",
+        "spi0-link",
+        "cp-spi0-slave",
+        "cp-spi0-link",
+        "cp-spi0-req",
+        "cp-spi0-ack",
+        "a6700_spi0_link",
+        "0xF1017000",
+        "SPI 1st",
+        "spicom",
+        "ROM monitor",
+        "0xF13B8000",
+        "EFUSE_CHIPID",
+        "DGU"
+      ],
+      "anchor": "qemu-a6700.md#qemu-a6700-spi0",
+      "active_claims": [
+        "C6700003"
+      ],
+      "inactive_claims": []
+    },
+    "qemu.a6700-ap-rom-boot": {
+      "area": "qemu-a6700",
+      "name": "AP ROM-boot mode and the a6700 eMMC loader (ap-rom-boot, emmc-rom-warm)",
+      "kind": "tool",
+      "address": null,
+      "aliases": [
+        "ap-rom-boot",
+        "emmc-rom-warm",
+        "emmc-boot-size",
+        "ap-bootmode",
+        "spacc-id",
+        "usb-phy-cr",
+        "spacc-engine",
+        "emmc-boot-op",
+        "emmc-rom-sleep",
+        "ap-uart-boot",
+        "patch_sd_boot_op.py",
+        "push_payload.py",
+        "push-venv",
+        "Wake DDR",
+        "a6700-ap-boot",
+        "eMMC Loader Ver.00.76",
+        "DwnCom:InitCom",
+        "-305",
+        "plain-exbl",
+        "Mira ROM",
+        "0xFE053A78"
+      ],
+      "anchor": "qemu-a6700.md#qemu-a6700-ap-rom-boot",
+      "active_claims": [
+        "C6700004",
+        "C6700010",
+        "C6700011"
+      ],
+      "inactive_claims": []
+    },
+    "qemu.a6700-webui": {
+      "area": "qemu-a6700",
+      "name": "Per-run web UI and live keys (a6700_webui_hook, a6700_panel.py --run, ap-keys-live)",
+      "kind": "tool",
+      "address": null,
+      "aliases": [
+        "a6700_webui_hook",
+        "--no-webui",
+        "--webui-control",
+        "A6700_WEBUI",
+        "A6700_WEBUI_LINGER",
+        "ap-keys-live",
+        "keys.live.jsonl",
+        "webui.json",
+        "--export-keys"
+      ],
+      "anchor": "qemu-a6700.md#qemu-a6700-webui",
+      "active_claims": [
+        "C6700008"
+      ],
+      "inactive_claims": []
+    },
+    "qemu.a6700-darwin": {
+      "area": "qemu-a6700",
+      "name": "Darwin sub-MCU machine and the AP SIO ch0 link (sony-a6700-darwin, a6700-sio, darwin-link)",
+      "kind": "device",
+      "address": null,
+      "aliases": [
+        "Darwin",
+        "darwin_core.bin",
+        "sony-a6700-darwin",
+        "a6700-sio",
+        "darwin-link",
+        "darwin-image",
+        "darwin-adc",
+        "darwin-pins",
+        "0xF1005000",
+        "AP SIO ch0",
+        "MB9AF004",
+        "0xFE04DD3C",
+        "0xFE053A78",
+        "dwrun.py",
+        "MFS5"
+      ],
+      "anchor": "qemu-a6700.md#qemu-a6700-darwin",
+      "active_claims": [
+        "C6700011"
       ],
       "inactive_claims": []
     },
@@ -16924,6 +17061,13 @@
         "id": "R03",
         "file": "0414-nflasha-readonly-device-check-and-boot-area-dumps.md",
         "status": "retracted"
+      },
+      {
+        "area": "qemu-a6700",
+        "kind": "claim",
+        "id": "C6700009",
+        "file": "0414-nflasha-readonly-device-check-and-boot-area-dumps.md",
+        "status": "verified-physical"
       }
     ],
     "E0415": [
@@ -43512,6 +43656,222 @@
         "status": "verified-offline"
       }
     ],
+    "E6700001": [
+      {
+        "area": "qemu-a6700",
+        "kind": "claim",
+        "id": "C6700001",
+        "file": "6700001-a6700-cp-first-cosim-frame-scanout-draws-follow-the-single-osd-post-and-go.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E6700002": [
+      {
+        "area": "qemu-a6700",
+        "kind": "claim",
+        "id": "C6700002",
+        "file": "6700002-a6700-cp-mask-rom-nor-boot-and-a7iv-research-port.md",
+        "status": "retracted"
+      },
+      {
+        "area": "qemu-a6700",
+        "kind": "claim",
+        "id": "C6700007",
+        "file": "6700002-a6700-cp-mask-rom-nor-boot-and-a7iv-research-port.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6700",
+        "kind": "claim",
+        "id": "C6700006",
+        "file": "6700002-a6700-cp-mask-rom-nor-boot-and-a7iv-research-port.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6700",
+        "kind": "claim",
+        "id": "C6700003",
+        "file": "6700002-a6700-cp-mask-rom-nor-boot-and-a7iv-research-port.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6700",
+        "kind": "claim",
+        "id": "C6700004",
+        "file": "6700002-a6700-cp-mask-rom-nor-boot-and-a7iv-research-port.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6700",
+        "kind": "claim",
+        "id": "C6700005",
+        "file": "6700002-a6700-cp-mask-rom-nor-boot-and-a7iv-research-port.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E6700003": [
+      {
+        "area": "qemu-a6700",
+        "kind": "claim",
+        "id": "C6700003",
+        "file": "6700003-a6700-ap-cp-spi0-link-pl022-slave-rom-monitor-harness.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6700",
+        "kind": "claim",
+        "id": "C6700011",
+        "file": "6700003-a6700-ap-cp-spi0-link-pl022-slave-rom-monitor-harness.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E6700004": [
+      {
+        "area": "qemu-a6700",
+        "kind": "claim",
+        "id": "C6700004",
+        "file": "6700004-a6700-ap-rom-boot-emmc-loader-and-crypt-emmc-xts.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6700",
+        "kind": "claim",
+        "id": "C6700010",
+        "file": "6700004-a6700-ap-rom-boot-emmc-loader-and-crypt-emmc-xts.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6700",
+        "kind": "claim",
+        "id": "C6700011",
+        "file": "6700004-a6700-ap-rom-boot-emmc-loader-and-crypt-emmc-xts.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E6700005": [
+      {
+        "area": "qemu-a6700",
+        "kind": "claim",
+        "id": "C6700005",
+        "file": "6700005-a6700-e6700002-model-controls-and-provenance-relabels.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E6700006": [
+      {
+        "area": "qemu-a6700",
+        "kind": "claim",
+        "id": "C6700006",
+        "file": "6700006-a6700-ap-cp-spi0-boot-path-darwin-and-sio-static-decode.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6700",
+        "kind": "claim",
+        "id": "C6700003",
+        "file": "6700006-a6700-ap-cp-spi0-boot-path-darwin-and-sio-static-decode.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6700",
+        "kind": "claim",
+        "id": "C6700004",
+        "file": "6700006-a6700-ap-cp-spi0-boot-path-darwin-and-sio-static-decode.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6700",
+        "kind": "claim",
+        "id": "C6700011",
+        "file": "6700006-a6700-ap-cp-spi0-boot-path-darwin-and-sio-static-decode.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E6700007": [
+      {
+        "area": "qemu-a6700",
+        "kind": "claim",
+        "id": "C6700007",
+        "file": "6700007-a6700-bodydata-updater-body-spicom-cp-spi-boot.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6700",
+        "kind": "claim",
+        "id": "C6700006",
+        "file": "6700007-a6700-bodydata-updater-body-spicom-cp-spi-boot.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6700",
+        "kind": "claim",
+        "id": "C6700003",
+        "file": "6700007-a6700-bodydata-updater-body-spicom-cp-spi-boot.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E6700008": [
+      {
+        "area": "qemu-a6700",
+        "kind": "claim",
+        "id": "C6700008",
+        "file": "6700008-a6700-per-run-webui-and-ap-keys-live-replay.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E6700009": [
+      {
+        "area": "firmware-dumps",
+        "kind": "frontier",
+        "id": "F03",
+        "file": "6700009-a6700-emmc-boot-area-readonly-capture.md"
+      },
+      {
+        "area": "firmware-dumps",
+        "kind": "hazard",
+        "id": "H27",
+        "file": "6700009-a6700-emmc-boot-area-readonly-capture.md"
+      },
+      {
+        "area": "qemu-a6700",
+        "kind": "claim",
+        "id": "C6700009",
+        "file": "6700009-a6700-emmc-boot-area-readonly-capture.md",
+        "status": "verified-physical"
+      },
+      {
+        "area": "qemu-a6700",
+        "kind": "claim",
+        "id": "C6700004",
+        "file": "6700009-a6700-emmc-boot-area-readonly-capture.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6700",
+        "kind": "claim",
+        "id": "C6700010",
+        "file": "6700009-a6700-emmc-boot-area-readonly-capture.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E6700010": [
+      {
+        "area": "qemu-a6700",
+        "kind": "claim",
+        "id": "C6700010",
+        "file": "6700010-a6700-ap-rom-uart-boot-spacc-engine-and-emmc-boot-operation.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E6700011": [
+      {
+        "area": "qemu-a6700",
+        "kind": "claim",
+        "id": "C6700011",
+        "file": "6700011-a6700-ap-darwin-sio-link-and-darwin-m3-machine.md",
+        "status": "verified-offline"
+      }
+    ],
     "E7000": [
       {
         "area": "qemu-a6400",
@@ -50148,6 +50508,13 @@
         "kind": "hazard",
         "id": "H27",
         "file": "9324-a6700-live-full-dump-2026-11-29.md"
+      },
+      {
+        "area": "qemu-a6700",
+        "kind": "claim",
+        "id": "C6700009",
+        "file": "9324-a6700-live-full-dump-2026-11-29.md",
+        "status": "verified-physical"
       }
     ],
     "E9325": [
@@ -54032,6 +54399,13 @@
         "area": "qemu-a6700",
         "kind": "claim",
         "id": "C9201",
+        "file": "9448-a6700-m0-input-ap-keys-adc-gpio-levels-reach-infrainput-and-the-app-ui-frame-loop-parks-on-the-ninth-osd-present.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6700",
+        "kind": "claim",
+        "id": "C6700008",
         "file": "9448-a6700-m0-input-ap-keys-adc-gpio-levels-reach-infrainput-and-the-app-ui-frame-loop-parks-on-the-ninth-osd-present.md",
         "status": "verified-offline"
       }
@@ -63054,6 +63428,13 @@
         "id": "C9506",
         "file": "9883-a6700-cp-video-output-units-0xf1246000-7000-poll-a-ready-bit-cp-vout-ready-lets-the-first-osd-post-and-go-run.md",
         "status": "inference"
+      },
+      {
+        "area": "qemu-a6700",
+        "kind": "claim",
+        "id": "C6700001",
+        "file": "9883-a6700-cp-video-output-units-0xf1246000-7000-poll-a-ready-bit-cp-vout-ready-lets-the-first-osd-post-and-go-run.md",
+        "status": "verified-offline"
       }
     ],
     "E9884": [
@@ -71085,6 +71466,39 @@
     ],
     "6029-avcam-9r-s4-band-v20-depko-kuser-abs32-and-tailcall-upgrades.md": [
       "qemu-a6400"
+    ],
+    "6700001-a6700-cp-first-cosim-frame-scanout-draws-follow-the-single-osd-post-and-go.md": [
+      "qemu-a6700"
+    ],
+    "6700002-a6700-cp-mask-rom-nor-boot-and-a7iv-research-port.md": [
+      "qemu-a6700"
+    ],
+    "6700003-a6700-ap-cp-spi0-link-pl022-slave-rom-monitor-harness.md": [
+      "qemu-a6700"
+    ],
+    "6700004-a6700-ap-rom-boot-emmc-loader-and-crypt-emmc-xts.md": [
+      "qemu-a6700"
+    ],
+    "6700005-a6700-e6700002-model-controls-and-provenance-relabels.md": [
+      "qemu-a6700"
+    ],
+    "6700006-a6700-ap-cp-spi0-boot-path-darwin-and-sio-static-decode.md": [
+      "qemu-a6700"
+    ],
+    "6700007-a6700-bodydata-updater-body-spicom-cp-spi-boot.md": [
+      "qemu-a6700"
+    ],
+    "6700008-a6700-per-run-webui-and-ap-keys-live-replay.md": [
+      "qemu-a6700"
+    ],
+    "6700009-a6700-emmc-boot-area-readonly-capture.md": [
+      "qemu-a6700"
+    ],
+    "6700010-a6700-ap-rom-uart-boot-spacc-engine-and-emmc-boot-operation.md": [
+      "qemu-a6700"
+    ],
+    "6700011-a6700-ap-darwin-sio-link-and-darwin-m3-machine.md": [
+      "qemu-a6700"
     ],
     "7000-avcam-leaf-function-contracts-batch-3.md": [
       "qemu-a6400"

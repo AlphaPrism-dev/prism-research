@@ -564,6 +564,28 @@ records = [
   "E9882:a6700",
   # E9883 (2026-12-12): video output units 0xF1246000/0xF1247000 ready bit, cp-vout-ready, first OSD post and GO in the co-sim cold path (C9504-C9506).
   "E9883",
+  # E6700001 (2026-12-13): first co-sim frame, scanout tap shows 25 firmware draws after the single OSD post and GO; AP display-setup run() completes on the mode-0 property path (C6700001).
+  "E6700001",
+  # E6700002 (2026-12-13): CP mask-ROM NOR boot reaches loader_nor; NOR cold path faults in table B PCIe 1st; A7IV research port (a6700-cp-exbl, a6700-emmc) (C6700002).
+  "E6700002",
+  # E6700007 (2026-12-13, stream DECRYPT): BODYDATA.DAT re-decrypted with fwtool PR #52; updater body spicom.elf = AP SPI0 master (Cetus ROM SPI monitor), ud_spicom_boot SCU +0xF1C/+0xF20, plaintext CP eSRAM image nor_ldr.img; no a6700 boot0 in artifacts (C6700007).
+  "E6700007",
+  # E6700006 (2026-12-13, stream DOCS): A7IV AP loader SPI master / GPIO handshake / ROM-monitor push decode vs a6700 loader_nor tables (boot-path reason of E6700002 qualified), a6700 Darwin firmware, SIO bit-29 conflict, doc corrections (C6700006 supersedes C6700002).
+  "E6700006",
+  # E6700009 (2026-12-13, stream CAPTURE): eMMC boot areas nflashaB0/nflashaB1 exposed by Sony emmc.ko (no mmc_block, no force_ro); first read-only capture via a6700_jiritsu_dump --boot from macOS, two passes agree, nflashaB1 all zero (C6700009).
+  "E6700009",
+  # E6700003 (2026-12-13, stream SPI): loader_nor SPI0/GPIO handshake decoded (E6700002 -310 = Init SPI's own error), opt-in a6700-spi0 slave PL022 + AP master + SCU CP_RESET/CP_BOOTMODE coupling, host harness a6700_spi0_link; the A7IV Cetus ROM monitor takes the spicom push of nor_ldr.img + loader_spi.bin and the CP stops fail-closed at eFuse 0xF13B8003 (C6700003).
+  "E6700003",
+  # E6700004 (2026-12-13, stream BOOT): opt-in ap-rom-boot / emmc-rom-warm / crypt-emmc-xts / spacc-id / usb-phy-cr; A7IV Mira ROM boots a plaintext-marker a6700 boot0 to eMMC Loader 00.76, which stops with -305 at DwnCom:InitCom (Darwin on SIO ch0); tool a6700-ap-boot (C6700004).
+  "E6700004",
+  # E6700005 (2026-12-13, stream FIX): =off controls timer-count-reset, usbphy-sram-bypass, cp-scu-straps for the E6700002 default-on changes; xreset-req and cp-bootmode refusals; [W] relabels; default boot unchanged (C6700005).
+  "E6700005",
+  # E6700008 (2026-12-13, stream WEBUI): per-run web UI hook for a6700_run / a6700_cp_run / link harness and the opt-in ap-keys-live, replayed exactly by ap-keys (C6700008).
+  "E6700008",
+  # E6700010 (2026-12-13, stream MIRA): opt-in ap-uart-boot (ROM UART boot mode, upstream push_payload.py unchanged), spacc-engine (SPAcc DDT jobs), emmc-boot-op / emmc-rom-sleep (core patch patch_sd_boot_op.py); the encrypted a6700 boot0 boots on the warm and cold path; fastboot DWC3 session unanswered (C6700010).
+  "E6700010",
+  # E6700011 (2026-12-13, stream DARWIN): opt-in AP SIO ch0 a6700-sio (darwin-link) and machine sony-a6700-darwin running darwin_core.bin; the loader passes DwnCom:InitCom and Setup PCIe and stops in Wake DDR on DDR PHY 0xF105E400/0xF105F400 (C6700011).
+  "E6700011",
   # E9510 (static, CP census): swarm census of cpapp-b.bin: INTNO table 0x00E8B658 (194 INTIDs, 34 modelled), task table 0x00E9049C (280 tasks), MMIO page leads with verifier precision; ranked next-stop prediction (claims C8690-C8694).
   "E9510",
   # E9520/E9521 (static, CP census): cpmap tooling (claim C8710) and round 1 verified findings (C8711-C8713).
@@ -5205,6 +5227,34 @@ name = "Vari-angle monitor and the panel-reverse mode"
 aliases = ["vari-angle", "panel reverse", "this+0x2EC", "UIBIZ_KEY_PANEL_VARI_ANGLE", "mode 2"]
 summary = "The physical monitor position (hinge or flip) is not identified as an input on either side (E9603). The AP holds the panel-reverse mode in the sequence_boot object (this+0x2EC); it is already 2 before rung e9575-e32500 (E9618), and its writer is not found."
 
+[[entity]]
+id = "qemu.a6700-spi0"
+kind = "device"
+name = "AP<->CP SPI0 link (PL022 master/slave a6700-spi0, GPIO REQ/ACK, CP ROM SPI monitor)"
+aliases = ["a6700-spi0", "spi0-link", "cp-spi0-slave", "cp-spi0-link", "cp-spi0-req", "cp-spi0-ack", "a6700_spi0_link", "0xF1017000", "SPI 1st", "spicom", "ROM monitor", "0xF13B8000", "EFUSE_CHIPID", "DGU"]
+summary = "The CP boot link of the ILCE-6700: the AP PL022 at 0xF1017000 pushes nor_ldr.img and loader_spi.bin into the Cetus ROM SPI monitor after an AP SCU +0xF1C/+0xF20 CP reset (E6700007), and loader_nor table A has a GPIO REQ/ACK init-com handshake (SPI 1st). The opt-in a6700-spi0 device (worktree ilce7m4re/spi; merged into the emulators working tree, uncommitted, 2026-12-13) gives the CP a slave PL022 and a link chardev that the host harness a6700_spi0_link drives as the AP master (E6700003); the pushed image stops at the unmodelled eFuse block 0xF13B8000, after which the DDR controller/PHY 0xF105E000..0xF1061FFF follows: the same block range at which the AP ROM-boot track now stops (E6700011)."
+
+[[entity]]
+id = "qemu.a6700-ap-rom-boot"
+kind = "tool"
+name = "AP ROM-boot mode and the a6700 eMMC loader (ap-rom-boot, emmc-rom-warm)"
+aliases = ["ap-rom-boot", "emmc-rom-warm", "emmc-boot-size", "ap-bootmode", "spacc-id", "usb-phy-cr", "spacc-engine", "emmc-boot-op", "emmc-rom-sleep", "ap-uart-boot", "patch_sd_boot_op.py", "push_payload.py", "push-venv", "Wake DDR", "a6700-ap-boot", "eMMC Loader Ver.00.76", "DwnCom:InitCom", "-305", "plain-exbl", "Mira ROM", "0xFE053A78"]
+summary = "Opt-in boot-mode alternative of sony-a6700 (E6700004, worktree ilce7m4re/boot; merged into the emulators working tree, uncommitted, 2026-12-13): every CPU starts at RVBAR 0xFFFF0000 in a supplied Mira ROM (A7IV [W]); the eMMC drive carries boot0 | boot1 | user (tools/native/a6700-ap-boot compose). With a plaintext-marker a6700 boot0 the ROM starts eMMC Loader Ver.00.76, which stops with -305 at DwnCom:InitCom because the Darwin power IC on AP SIO ch0 0xF1005000 is not modelled; the raw boot0 needs a SPAcc job engine (warm path) or the eMMC boot operation (cold path). Update E6700010: spacc-engine and emmc-boot-op boot the encrypted boot0 on both paths, and ap-uart-boot runs the ROM UART boot mode with upstream push_payload.py. Update E6700011: with the Darwin peer (qemu.a6700-darwin) the loader passes DwnCom:InitCom and Setup PCIe and stops in Wake DDR polling the DDR PHY 0xF105E400/0xF105F400."
+
+[[entity]]
+id = "qemu.a6700-webui"
+kind = "tool"
+name = "Per-run web UI and live keys (a6700_webui_hook, a6700_panel.py --run, ap-keys-live)"
+aliases = ["a6700_webui_hook", "--no-webui", "--webui-control", "A6700_WEBUI", "A6700_WEBUI_LINGER", "ap-keys-live", "keys.live.jsonl", "webui.json", "--export-keys"]
+summary = "Every a6700_run, a6700_cp_run and link-harness co-sim run starts a loopback panel that tails the run files (webui.json holds the URL); --webui-control adds the opt-in machine property ap-keys-live, whose applied keys go to keys.live.jsonl and replay exactly as an ap-keys schedule (a6700_panel.py --export-keys). Tooling only, not an evidence source (E6700008, worktree ilce7m4re/webui; merged into the emulators working tree, uncommitted, 2026-12-13)."
+
+[[entity]]
+id = "qemu.a6700-darwin"
+kind = "device"
+name = "Darwin sub-MCU machine and the AP SIO ch0 link (sony-a6700-darwin, a6700-sio, darwin-link)"
+aliases = ["Darwin", "darwin_core.bin", "sony-a6700-darwin", "a6700-sio", "darwin-link", "darwin-image", "darwin-adc", "darwin-pins", "0xF1005000", "AP SIO ch0", "MB9AF004", "0xFE04DD3C", "0xFE053A78", "dwrun.py", "MFS5"]
+summary = "Opt-in peer for the AP eMMC loader's DwnCom:InitCom (E6700011): the AP option darwin-link creates the AP SIO channel 0 model a6700-sio at 0xF1005000 (SPI 0xE5) as link master, and the separate machine sony-a6700-darwin (Cortex-M3) runs the unmodified darwin_core.bin (e4b4b5f1...ad27) with only the blocks it touches before its first exchange; everything else refuses. One real status frame (command 0x10) passes the step; the loader then stops in Wake DDR. ADC inputs and the P5B level are assumptions inside the firmware's accept windows."
+
 [[frontier]]
 id = "F29"
 title = "The parked 0x0119 DevPanel entry is released only by a tag-2 walk, which runs only while the CP firmware flag [[fb+4]+0x30] is zero. That flag is zeroed by an owner mismatch whose source word is the MTG channel-2 counter 0xF5411484 (VFC2, VPH_PNL frames). The counter model that E9643 named is now the opt-in model cp-vph-pnl-frame (E9644, default off); in run e9644-m2 the AP leaves AWAIT<1>. Resolved for that blocker only; the input-15 wiring stays open (F29-H5)."
@@ -7541,3 +7591,90 @@ entities = ["qemu.a6700-cp-machine"]
 status = "inference"
 text = 'E9883 [O decompile, call counts of gate-e9874-cold and the 60000-epoch register counts; I; U contract]: THE CP SATURATION DRIVER IS A LAYERED TRANSFER ENGINE, AND THE 0xF4810000 POLL CONTRACT IS NOT DERIVABLE FROM THE FIRMWARE YET. Worker loop 0xBE6714 dispatches per item through the 15-entry handler table 0xE7F80C (0xBE6848; result mapping 0x583B08: retry up to 0x14 times with a 20000-tick timer); handler 0xBE6902 x129383 from epoch about 422 and 0xBE7144 x8378 from about 329. The page is reached only through the bulk register service 0xBEF4D8 (read) / 0xBEF59A (write) from the class methods 0xBE59E6 / 0xBE5A3A (vtable 0xE7F7E0 slots 7, 8) and the register worker 0xBEF226, so no instruction names 0xF4810094. Over 60000 epochs: +0x094 R21557 W0 (always 0, byte loads via 0xBEF618), +0x098 W21557 (1), +0x180 R/W 21557, +0x09C W28743, +0x0A0 W28743; counts 4:3:2:1 in units of 7186. The status poll rate (0.72 per ms) is far below the worker loop rate, so the page is not what keeps the CP busy [I]. The bit of +0x094 that means done and what +0x098 starts are [U]; no sibling or vendor source has the block; nothing was modelled. Whether UIPCSender::send_sync 0x222ED0 failures (0xBCFBBC osal_snd_sync_msg) belong to the same cause is [U]. CP budget 100 percent from epoch 40001 (unchanged from e9874).'
 evidence = ["E9883", "E9880:a6700"]
+
+[[claim]]
+id = "C6700001"
+entities = ["qemu.a6700-cp-machine"]
+status = "verified-offline"
+text = 'E6700001 [O resume run gate-e6700001-h38-resume-r2 (rung e9883c-e32000, binary e9883-vout-ready-c5911a99, emulators 3e53b79, preset e9883-head, scanout tap via --ap-opt, 28000 epochs, 336 s, verdict reached); O static decode of appFw.so; I ordering; U trigger]: THE FIRST CO-SIM FRAME: the scanout tap shows 25 non-clear firmware draws on two OSD surfaces (A/B) at guest 36.378-36.448 s, after the single OSD post 0xBA525A x1 and GO 0xB44A36 x1; F31-H38 "no scanout draw is shown" is refuted and "the single post produces a frame" is confirmed. AP sequence_display_setup::run() (0x334dd84) completes for object 0x10c1780 on the mode-0 property-update path ([this+0x1d0]=0, DEREF data=00000000; run_after_update_display_output 0x334dc94 -> 0x35940c4); set_lcd_brightness (mode 1) and vdf_update_yuv are never called (x0). The draw burst follows the GO in wall time (GO wall_ns 53.63 s; draws about job+75 s) and guest time (GO about CP guest 27.8 s < 36.4 s); the ~8-20 s gap suggests drawing after pipeline-up plus scene init, not immediately. The GPE-command issuer is not correlated with the AP UI state [U]: whether the AP UI stack is alive (superseding F31-H24) or a CP-side boot display is unknown. The 8 E9883_F481_* gates fired 94 times (H37 late-dispatch records exist; deref not decoded this round).'
+evidence = ["E6700001", "E9883:a6700"]
+
+[[claim]]
+id = "C6700002"
+entities = ["qemu.a6700-cp-machine"]
+status = "retracted"
+superseded_by = "C6700006"
+text = 'E6700002 [O disassembly of the A7IV Cetus ROM (DavidBuchanan314/ILCE-7M4-RE 38edb6da, W input) and of the a6700 loader_nor.bin / crypt-emmc.ko; O bounded CP-only runs e6700002-rom1..rom8 (binary e6700002-cp-bootrom-a787d757); I boot path; A shared ROMs]: with the opt-in cp-bootrom (Cetus ROM at 0xFFFF0000) and cp-ospi-nor (Cadence STIG + indirect read + AHB trigger window 0xDFFE0000) the ROM reads the EXBL header and the 0x21800-byte awake region of a pformat-built NOR image (tools/native/a6700-cp-exbl nor) through the OSPI model and PL330 and starts the a6700 loader_nor ("NOR Loader Ver.00.68"). Table A stops at "SPI 1st" (err -310, needs the AP); table B (LdrBkup 0x51005C = 2) faults in "PCIe 1st": memcpy at 0xfe04bfa4 reads VA 0xB_FE0B0400 while TCR_EL3 is still T0SZ 32 (ESR 0x96000004, FAR 0xbfe0b0400); the 36-bit switch (0xfe05aec8) runs only in the later Wake DDR step. NOR cold boot is therefore not the a6700 CP boot path [I]; the CP likely boots from the AP over SPI (ROM SPI monitor, BOOTMODE 0xF1388F10 bit 2) [I/U]; next boundary: the AP SPI master to CP PL022 slave link. The a6700 crypt-emmc.ko key-index tables equal the A7IV loader table (key fingerprint 1d1b8d30f4bc2224 with the A7IV Mira pad, no key bytes stored); tools/native/a6700-emmc reproduces the upstream esram_0xfe040000.bin byte for byte. Defaults unchanged.'
+evidence = ["E6700002"]
+
+# --- stream DECRYPT (E6700007), 2026-12-13 ---
+[[claim]]
+id = "C6700007"
+entities = ["qemu.a6700-cp-machine", "qemu.a6700-cp-link"]
+status = "verified-offline"
+text = 'E6700007 [O offline decrypt of BODYDATA.DAT d3c7db5b with ma1co/fwtool.py PR #52 head a2f77d6e (fdat and firmware.tar equal E9200); O static decode (capstone) of the updater body; O stock and factory Backup values; I normal-boot master; W A7IV loader strings]: the FDAT file-system part updater.img (d4212f2e, equal to nflasha15 /bin/udtrbody.bin) holds the a6700 AP SPI0 master spicom.elf (0e92c850): /dev/spidev0.0, 4 MHz, 16-bit words, mode 3, Cetus ROM SPI-monitor framing (ready 0xC3 tags 0x10/0x11, ack 0x3A tag 0x2n, response tag 0x3n, 16-byte frames, 0x81 OK; STATUS 0x11 first, HASH 0x12 = 32-bit byte sum, ENTRY 0x13, DOWNLOAD 0x21 {width 2, len, addr, len/4} in 4096-byte chunks; 50 ms per ready/ack word, 170 us settle). nor_loader_writer.sh runs ud_spicom_boot.elf -c (AP SCU 0xF1388000: +0xF1C=0, +0xF20=1, 1 ms, +0xF1C=1; first a6700 writer of these registers), ud_init_spi_port_setting.elf 0 (GPIO port 1 bits 0..3 peripheral, bit 0 input), then spicom d 0xFE040000 nor_ldr.img, d 0xFE049000 loader_spi.bin, e 0xFE049000, then PCIe (ud_cp_firmup, pci_ep_cp.ko, udtrcp.bin at 0x108000). nor_ldr.img (7113dc4e, live nflasha8 only) is a plaintext CP eSRAM image with members at load-0xFE040000 and a zero plaintext marker. Backup 0x4B0000 = 3 (Mira+Cetus) and 0x4B0003 = 2 (MP_EMMC_CP_NONE) in the device and the factory Backups, so the updater never writes CP NOR on this model; together with the A7IV loader strings this supports that the a6700 CP is booted over SPI by the AP eMMC loader [I]. No other Linux SPI0 user except a WIBU CodeMeter default path [O-neg/U]. No a6700 nflashaB0/B1 image exists in artifacts [O-neg]; the 2.00 update has no loader_emmc.tar. No emulator change.'
+evidence = ["E6700007", "E6700002"]
+
+# --- stream DOCS (E6700006), 2026-12-13 ---
+[[claim]]
+id = "C6700006"
+entities = ["qemu.a6700-cp-machine", "qemu.a6700-board", "qemu.a6700-cp-link"]
+status = "verified-offline"
+text = 'E6700006 [O static decode of the a6700 loader_nor.bin, darwin_core.bin and AP sio.ko; O on W input: the A7IV AP eSRAM loader 2e37d90b; I boot path; U pushed-path fault]: supersedes C6700002, restating its verified part: with the opt-in cp-bootrom (A7IV Cetus ROM) and cp-ospi-nor the ROM boots the a6700 loader_nor from a pformat-built NOR image (E6700002 runs e6700002-rom1..rom8); table A stops in its SPI steps, table B faults in PCIe 1st (memcpy 0xfe04bfa4, FAR 0xbfe0b0400, before the 36-bit TCR switch). Corrections: (1) loader_nor selects table B when LdrBkup 0x51005C == 2 OR CP BOOTMODE 0xF1388F10 bit 2 (the ROM SPI-monitor strap) is set, so table B is the pushed-over-SPI path and table A the NOR cold boot, whose SPI 1st (0xFE05A518) receives the 0xC0-byte init-com block that the A7IV AP loader step SPI 1st (0xFE061E80) sends over a GPIO REQ/ACK handshake (REQ/ACK Backup 0xF909CF..D2); the A7IV AP loader pushes nor_ldr.img from partition 8 into the CP ROM monitor (DOWNLOAD 0x21 to 0xFE040000, ENTRY 0x13 at 0xFE049000) only under its SPI_BOOT_MODE GPIO strap (Backup 0xF90AC6/7) [W]; with E6700007 (Backup 0x4B0003 = 2 MP_EMMC_CP_NONE, nor_ldr.img in nflasha8) the a6700 CP is pushed by the AP and runs table B [I]; the E6700002 conclusion stands but its reason (table B faults, so NOR is not the path) does not. (2) E6700002 did change defaults: it added the default-on scu-decode, tca, xreset-req (AP) and cp-uart (CP); the owner kept them default-on (recorded exception). Also: ADJUST_BOOTMODE is Backup 0x510058, not 0x51005C. A7IV AP SPI0 master: CR0 0x01CF, CPSR 6, clksel 2 [W]. a6700 Darwin core is linked at 0x4200 (SP 0x200026D0), HW WDT 0x40011000, VWDT counters 0x2000270C with reload 0x2000003C, 0x80-byte AP frames with hardware CRC16 at +0x7E and commands 0x10/0x11/0x12/0x13/0x16 (0x16 range-checked only with length bit 7). SIO: the A7IV loader polls +0x00 bit 29 to 0 (self-clearing) with +0x10 = 0x01000000; the a6700 AP sio.ko is interrupt-driven and clears bit 29 in its ISR; the cp-sio-xfer latch is [A] and not required by a6700 code; the CP final-status dependency is [U]. No emulator change.'
+evidence = ["E6700006", "E6700002", "E6700007"]
+
+# --- stream CAPTURE (E6700009), 2026-12-13 ---
+[[claim]]
+id = "C6700009"
+entities = ["qemu.a6700-board"]
+status = "verified-physical"
+text = 'E6700009 [O live receipts of 2026-11-29 and 2026-12-13; O static emmc.ko 14d17ea8 and GPL .config; I volatile access switch]: the a6700 eMMC boot areas are /dev/nflashaB0 (252:126) and /dev/nflashaB1 (252:127), 4 MiB each, root-only block devices registered by Sony emmc.ko; they are not in partinf.conf, which is why the partinf-based allowlist of a6700_jiritsu_dump never read them (E9324). The kernel has no mmc_block (CONFIG_MMC_BLOCK not set), so no force_ro exists; sysfs ro reads 0. A boot-area read makes emmc.ko switch EXT_CSD[179] PARTITION_ACCESS with CMD6 clear/set bits (masks 1 or 2; a twice-failed set panics). Run artifacts/dumps/a6700-live-2026-12-13-boot (tool 90bd0ec2, --boot, macOS 27.2.1 with sudo and --macos-detach-msc, libusb 1.0.30): nflashaB0 SHA-256 bc3f8b82...735d (EXBL at 0, data up to 0x631ED, zero after), nflashaB1 bb9f8df6...3af8 (all zero, equal to the A6400 B1 of E0414); pass 1 = pass 2, camera whole-device sha1sum = host SHA-1; uptime 1336.29 -> 1347.62 s; no dmesg line during the reads; cleanup unverified (GenericUsbException, H27). The camera re-enumerated as 054C:0E76 within 71 s.'
+evidence = ["E6700009", "E9324", "E0414"]
+
+# --- stream SPI (E6700003), 2026-12-13, filed by stream RECORDS ---
+[[claim]]
+id = "C6700003"
+entities = ["qemu.a6700-spi0", "qemu.a6700-cp-machine"]
+status = "verified-offline"
+text = 'E6700003 [O static decode of the a6700 loader_nor.bin 5887ce4e and the decrypted a6700 boot0 loader; O bounded observer-free CP runs spi1/spi2 (worktree ilce7m4re/spi, binaries 3c4ae1ef and 52766f6b, integration pending); W A7IV Cetus ROM; A constructed LdrBkup 0x51005C = 0]: loader_nor table A (0x51005C != 2 and CP BOOTMODE bit 2 clear) programs its PL022 as a polled slave (CPSR 6, CR0 0x01CF, CR1 4 then 6, observed in spi2) with the handshake on Backup ids 0xF909CF/D0 (output, map B P18.1) and 0xF909D1/D2 (input, map B P17.8); E6700002 -310 is the Init SPI error of an empty pin bank, not a REQ timeout (-407), so the audit reading is refuted. SPI 1st command 1 carries a 0xC0-byte block whose AP globals, date word and 0x80 PMIC (Darwin) bytes are runtime state [U]; the harness refuses to invent it. With the opt-in a6700-spi0 slave (cp-spi0-slave, cp-spi0-link) and the host harness a6700_spi0_link as master, the A7IV Cetus ROM enters its SPI monitor after CP_RESET 0 / CP_BOOTMODE 1 / CP_RESET 1, HASH 0x12 returns the ROM byte sum 7,567,820, and the a6700 spicom sequence (STATUS, DOWNLOAD nor_ldr.img 102 chunks at 0xFE040000, DOWNLOAD loader_spi.bin 10 chunks at 0xFE049000, ENTRY) succeeds; the pushed DGU code then stops fail-closed at UNMAPPED read 0xF13B8003 (PC 0xFE04411C, icount 5,809,699,694, verdict refused). 0xF13B8000 is the read-only eFuse block (EFUSE_CHIPID bits 15:12; 7 reads, no writes) and the DDR controller/PHY 0xF105E000..0xF1061FFF follows; no model added. Regression control with the new options off: AP boot-uart icount 145,058,138 and the E6700002 CP ROM NOR boot unchanged.'
+evidence = ["E6700003", "E6700007", "E6700006", "E6700002"]
+
+# --- stream BOOT (E6700004), 2026-12-13, filed by stream RECORDS ---
+[[claim]]
+id = "C6700004"
+entities = ["qemu.a6700-ap-rom-boot", "qemu.a6700-crypt-window", "qemu.a6700-board"]
+status = "verified-offline"
+text = 'E6700004 [O static decode of a6700 crypt-emmc.ko 521589c8 and emmc.ko 14d17ea8; O on W input: the A7IV Mira ROM f93eaef4; O bounded runs b4-rom1..11, b4-xts2 and controls (worktree ilce7m4re/boot, final binary 9ecfa9fc, integration pending); A plaintext-marker boot0 and Standby for Sleep]: under the opt-in ap-rom-boot + emmc-rom-warm (RVBAR 0xFFFF0000, boot0 | boot1 | user drive) the A7IV Mira ROM loads the live a6700 boot0 (E6700009) once it is converted offline to a plaintext-marker boot0 and starts eMMC Loader Ver.00.76, which services eMMC init and SPI0 init and stops with fatal -305 in step DwnCom:InitCom: its Darwin state read 0xFE053A78 over AP SIO ch0 0xF1005000 gets all-zero data (Darwin not modelled; b4-rom8..11 end at the same PCs). The raw boot0 stops in the ROM: SPAcc init probe fails on the warm path (no SPAcc job engine), eMMC boot operation CMD0 0xFFFFFFFA gets no data on the cold path. crypt-emmc.ko programs AES-XTS with key type 1 (CONFIG bit 3; the first model draft refused it, b4-xts, preserved), and the opt-in crypt-emmc-xts serves an XTS-encrypted eMMC image to the stock kernel with a UART log identical to the plain-image control (285 lines, icount 14,581,255,381 at the 60 s budget), key fingerprint 1d1b8d30f4bc2224 equal to the offline derivation. With all new options off the boot-uart icount stays 145,058,138. Gaps: the a6700 ROM, the AP strap value and the Backup map selection [U].'
+evidence = ["E6700004", "E6700009", "E6700006", "E6700002"]
+
+# --- stream FIX (E6700005), 2026-12-13, filed by stream RECORDS ---
+[[claim]]
+id = "C6700005"
+entities = ["qemu.a6700-board", "qemu.a6700-cp-machine", "qemu.a6700-timer", "qemu.a6700-gpio", "qemu.a6700-dwc3"]
+status = "verified-offline"
+text = 'E6700005 [O observer-free runs e5f/* on wt-fix 11dcf15a against an fe65c70 build df29b34e made the same way (worktree ilce7m4re/fix, integration pending); O init checks; O GPL dwc3 core.c; O on W input: A7IV Mira and Cetus ROMs]: the unconditional E6700002 changes get default-on [model] controls: AP timer-count-reset (=off restores the pre-E6700002 W1C-only +0x04 path, shown by the four timer 0..3 writes of 0x11 under hwtimer-irq=off), AP usbphy-sram-bypass (=off leaves 0xF1080020 at 0; G1 unchanged), CP cp-scu-straps (=off restores the SET/CLR alias for +0xF10..+0xF2F). xreset-req=on with gpio-model=off and a non-zero cp-bootmode with cp-scu-straps=off now exit 1 at init; a defaulted xreset-req is listed as inert with gpio-model=off. The default boot reaches G1 at the same icount 11,356,163,527, guest ns and PC as the fe65c70 build with a byte-identical uart0.log; the CP default and straps-off runs end identically (icount 7,500,000,000, PC 0x5fb438). [O upstream] labels became [W]; the Mira ROM gate words 0xF1388404.. are verified at 0xFFFF07AC; tca is reachable only with dwc3-gadget (GPL probe order). By owner decision every E6700002 default-on model stays default-on (scu-decode, tca, cp-uart ch2/3, cp-scu-straps) as a recorded exception. Failed receipt base-def (plugin API mismatch) preserved.'
+evidence = ["E6700005", "E6700002"]
+
+# --- stream WEBUI (E6700008), 2026-12-13, filed by stream RECORDS ---
+[[claim]]
+id = "C6700008"
+entities = ["qemu.a6700-webui", "qemu.a6700-adc"]
+status = "verified-offline"
+text = 'E6700008 [O runs wu-r0..r2 on wt-webui 67a308ea (worktree ilce7m4re/webui, integration pending); U browser render]: the per-run web UI (a6700_webui_hook, a6700_panel.py --run) starts with every a6700_run, a6700_cp_run and link-harness run, tails only the run files and leaves the run observer-free: with ap-keys-live off the default boot reaches boot-uart at icount 145,058,138. The opt-in machine property ap-keys-live (a6700_run --webui-control) applies a live enter tap through the ap-keys parser and apply path at whole guest ms (26498 press, 26798 release, late_ns 0; ADC level 0x02d then released 0x3ff), refuses an unknown key (shutter, HTTP 422), and the guest sees the key ({0x1AC, 1} then {0x1AC, 0} at INFRA_KEY_DEFINED_d2390). The exported schedule (a6700_panel.py --export-keys) replayed through ap-keys gives 216 identical gate lines, the same draw log and the same budget stop (icount 14,356,975,622), so live input replays exactly. Tooling, not an evidence source.'
+evidence = ["E6700008", "E9448"]
+
+# --- stream MIRA (E6700010), 2026-12-13, filed by stream RECORDS2 ---
+[[claim]]
+id = "C6700010"
+entities = ["qemu.a6700-ap-rom-boot", "qemu.a6700-board", "qemu.a6700-dwc3"]
+status = "verified-offline"
+text = 'E6700010 [O on W input: static decode of the A7IV Mira ROM f93eaef4; O bounded runs mr-ctl, mr-rom11, mr-w-sleep, mr-w-raw, mr-c-plain, mr-c-raw, mr-ub1, mr-ub-fb, mr-ub-fb2 and init checks on wt-mira 6d681742 (worktree ilce7m4re/mira, merged into the emulators working tree uncommitted 2026-12-13 per merge2_report.md, build 254fe841); A plaintext-marker boot0 for the plain runs, bridge reset semantics; U a6700 ROM, fastboot session cause]: with the opt-in spacc-engine (needs spacc-id) the A7IV Mira ROM decrypts the unmodified encrypted a6700 boot0 itself (368 AES-256-XTS DDT jobs, 188,416 bytes, key fingerprint f8c20b768a70d016 equal to the offline a6700-emmc boot0 derivation; the end image equals the offline decrypt except 79 runtime-written addresses) and starts eMMC Loader Ver.00.76, which ends at the same PCs as mg-rom11 (-305 in DwnCom:InitCom). With the opt-in emmc-boot-op (core patch patch_sd_boot_op.py, card/SDHCI property a6700-boot-op) the ROM cold path (CMD0 0xFFFFFFFA, SDMA with block-gap stop and CLKCON resume) loads the plaintext and the encrypted boot0 to the same stop; emmc-rom-sleep puts the warm-path card into real Sleep without the QEMU sd_mode() abort. The opt-in ap-uart-boot (BOOTMODE bit 3 receiver 0xFFFF0FA0 sampling SCU BOOTMODE bit 0 against hwtimer1, ap-bootmode 0x18, upstream RP2040 bridge protocol) lets upstream push_payload.py, unchanged, deliver the upstream fastboot payload over a pty (76 records, 37,820 bytes, entry word 0xFE00500C = 0xFE020000, payload .text identical in eSRAM); the payload runs, but its fastboot session over the DWC3 host socket gets no reply (cause unknown). spi0-link with scu-decode=off is refused at init. With all new options off the boot-uart icount stays 145,058,138 and the E6700004 ROM boot is unchanged.'
+evidence = ["E6700010", "E6700004", "E6700009"]
+
+# --- stream DARWIN (E6700011), 2026-12-13, filed by stream RECORDS2 ---
+[[claim]]
+id = "C6700011"
+entities = ["qemu.a6700-darwin", "qemu.a6700-ap-rom-boot", "qemu.a6700-board"]
+status = "verified-offline"
+text = 'E6700011 [O static decode of the a6700 loader primitive 0xFE04DD3C and darwin_core.bin e4b4b5f1; O harness Unicorn trace (lead); O bounded runs dw-solo1..5, dw-neg-adc, dw-neg-p5b, dw-ctl, dw-ctl2, dw-rom0..3 on wt-darwin (final c026f9a3, worktree ilce7m4re/darwin, merged into the emulators working tree uncommitted 2026-12-13 per merge2_report.md, build 254fe841); A ADC inputs and P5B level; I FM3 peripheral semantics]: the a6700 AP eMMC loader reads Darwin over AP SIO ch0 0xF1005000 with 128-byte frames (CRC-16/CCITT-FALSE at +0x7E, InitCom TX {0x11, 0x06}, expected reply command 0x10, 3 s), polling +0x00 bit 29 to 0. With the opt-in AP darwin-link (a6700-sio, START blocks with AP time frozen until the peer answers; no peer leaves BUSY set) and the opt-in machine sony-a6700-darwin running the unmodified darwin_core.bin (armed at icount 64807; unmodelled accesses refuse, shown by two negative controls), one exchange (AP 0x11, Darwin 0x10, CRC field 0x8d36) passes DwnCom:InitCom and Setup PCIe; the loader then stops in step 8 Wake DDR (core 0 0xFE042508, step entry 0xFE06A0C0 on the stack) polling the unmodelled DDR PHY status 0xF105E400 and 0xF105F400 (run dw-rom2). Failed receipts dw-solo1 (flash-store rule), dw-solo2 (SFCLR) and dw-rom1 (8-byte ldp refused, -307) are kept. With darwin-link unset the AP is unchanged (boot-uart icount 145,058,138; mg-rom11 end state). Next boundary: the DDR controller/PHY contract 0xF105E000..0xF1061FFF, where the CP SPI-push track (E6700003) also stops after eFuse.'
+evidence = ["E6700011", "E6700004", "E6700006", "E6700003"]

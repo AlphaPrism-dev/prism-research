@@ -70,7 +70,7 @@ and you accept the risks below.
 | --- | --- | --- |
 | ILCE-6700 with its battery | The full capture | Battery must stay charged. The tool does not check battery level. |
 | USB cable (data cable, not charge-only) | The capture | Cable model not documented. |
-| Host OS | Running the tools | Windows: the recorded route uses WinUSB (step 5). Linux and macOS: NOT DOCUMENTED for USB access. |
+| Host OS | Running the tools | Windows: WinUSB (step 5, E9201). macOS: root, `--macos-detach-msc` and unmounted camera volumes (step 5, used once for `--boot`, E6700009). Linux: NOT DOCUMENTED for USB access. |
 | Free disk space | Outputs and the emulator image | About 2 GB for the captured partitions, plus the emulator image (sparse, up to 4 GiB) and the update file (about 1 GB). Plan 10 GB free. |
 | Time | The full capture | Not recorded. Plan a long session. The 10-partition pass in tracked record E9201 moved about 1,000 chunks in about 8 minutes. |
 | Python 3 and a repository checkout | All tools | Set up with `scripts/bootstrap.sh` (macOS, Linux) or `scripts/bootstrap.ps1` (Windows). See [HOST_SWITCHING.md](HOST_SWITCHING.md). |
@@ -270,15 +270,34 @@ drive. Afterwards, remove the two WinUSB bindings again (Device Manager, uninsta
 its driver) to get the normal behaviour back. E9201 also records that the service driver
 `ILCE-6700_Senser` was staged before entry.
 
-On Linux and macOS, USB access for libusb is **NOT DOCUMENTED** in this repository. Do not guess
-permissions or kernel settings. Look them up for your own OS. Upstream notes exist but are not
-verified for the A6700: the Sony-PMCA-RE README says libusb "should work fine on Linux", and that
-on macOS mass storage access needs Sony's Camera Driver and "may require some fiddling"
-(upstream `README.md`, Linux and macOS sections). The Windows route in the README (libusb-win32
-through Zadig) differs from the E9201 WinUSB route. See the discrepancy in step 4.
+**What you do (macOS, used once, E6700009):** no driver is installed. macOS binds its own
+mass-storage driver to `054C:0E76` interface 0 (`IOUSBMassStorageInterfaceNub` in `ioreg`), and the
+Senser entry needs that interface, so the tool detaches the driver through libusb ("capture", which
+re-enumerates the camera). That needs root and an unmounted camera:
 
-**Status:** Windows route VERIFIED once (E9201). Linux and macOS: **NOT DOCUMENTED** for the
-A6700 (upstream README notes only).
+1. Install libusb: `brew install libusb` (the tool finds it through the system search; `libusb-package`
+   is optional; `PRISM_LIBUSB=<path to libusb-1.0.dylib>` overrides).
+2. Quit every app that may open the camera: browsers with a WebUSB page (a Brave process held the
+   device on 2026-12-13), Image Capture, Photos, Lightroom, Sony apps.
+3. Find the camera's disks with `diskutil list external` (the SD card and the read-only `PMHOME`
+   volume) and **unmount, do not eject** each: `diskutil unmountDisk /dev/diskN`. `eject` sends a
+   SCSI eject to the camera; `unmountDisk` only detaches the Mac's file systems.
+4. Run the tool with `sudo` and `--macos-detach-msc` (step 8). Without the flag, without root, or
+   while a camera volume is mounted, the tool refuses before it sends anything. Afterwards
+   `sudo chown -R "$(id -u):$(id -g)" <output-dir>`.
+
+The service identity `054C:0336` had no macOS driver (`active: false` in `report.json`). After the
+run the camera returned to `054C:0E76` within about a minute and macOS mounted its volumes again.
+
+On Linux, USB access for libusb is **NOT DOCUMENTED** in this repository. Do not guess permissions
+or kernel settings. The Sony-PMCA-RE README says libusb "should work fine on Linux" (upstream
+`README.md`; not verified for the A6700). Its macOS note (Sony's Camera Driver) is not the route
+used here. The Windows route in the README (libusb-win32 through Zadig) differs from the E9201
+WinUSB route. See the discrepancy in step 4.
+
+**Status:** Windows route VERIFIED once (E9201). macOS route VERIFIED once, for a `--boot` run
+(E6700009: macOS 27.2.1, Homebrew libusb 1.0.30, `sudo`); not yet used for a full partition run.
+Linux: **NOT DOCUMENTED** for the A6700.
 
 **If not:** The tool stops with an error when it cannot find `054C:0E76` or `054C:0336`. Read
 section 5.
@@ -292,8 +311,16 @@ section 5.
 ```
 
 **You should see:** The usage text. It lists `--output-dir`, `--loader`, `--pmca-source`,
-`--partitions`, `--max-chunks`, `--diagnose-first`, `--diagnose`, `--state`, `--state-input-modes`,
+`--partitions`, `--boot`, `--boot-passes`, `--exec`, `--dry-run`, `--macos-detach-msc`,
+`--max-chunks`, `--diagnose-first`, `--diagnose`, `--state`, `--state-input-modes`,
 `--confirm-input-mode-write` and `--confirm-helper-upload`.
+
+`--dry-run` prints every camera-side exchange and shell job of the run you describe, without USB.
+Use it before every run, for example
+`./venv/bin/python -m tools.research.a6700_jiritsu_dump --dry-run --boot --loader <libJit.so>`.
+`--boot` reads only the eMMC boot areas `nflashaB0`/`nflashaB1` (two passes); `--exec` adds
+allowlisted read-only commands to the same session. Flag table:
+[A6700_SESSION_SETUP.md section 3.5](A6700_SESSION_SETUP.md#35-live-camera-reads-a6700_jiritsu_dump-e9201-e9324-e9566-e6700009).
 
 **Check it worked:** The help text names `--confirm-helper-upload` as required.
 
@@ -330,6 +357,9 @@ refuses to run if its helper files already exist on the camera.
 ```
 
 Windows PowerShell: the same command with `.\venv\Scripts\python.exe` and backtick line breaks.
+macOS: prefix `sudo`, add `--macos-detach-msc`, and unmount the camera's volumes first (step 5).
+The only macOS run so far is the boot-area capture of E6700009 (`--boot` instead of the default
+partition set; runbook `artifacts/a6700-boot/analysis/notes/ilce7m4re-audit-20261213/capture_boot0_runbook.md`).
 
 What the tool does (from its docstring and source):
 
@@ -594,8 +624,8 @@ No. The tool sends no raw write, format, firmware or factory command (E9201). It
 helper files and removes them afterwards. That is a write (step 8).
 
 **Does it work on macOS or Linux?**
-Not documented. The only recorded route uses WinUSB on Windows (E9201). Linux and macOS USB access
-is not documented in this repository.
+macOS: yes, once, for a `--boot` run (E6700009), with `sudo`, `--macos-detach-msc` and the camera's
+volumes unmounted (step 5). Linux: not documented.
 
 **How long does it take?**
 Not recorded in a tracked record. E9201's 10-partition pass moved about 1,000 chunks in about 8
@@ -672,6 +702,8 @@ Do not run the capture again until that is resolved.
 | `Pre-existing /tmp/jiritsu/run.sh; refusing to overwrite` | A helper file is on the camera from an earlier run | Stop. Open an issue before touching the camera |
 | `054C:0E76 did not appear` or no device | USB connection mode not set as step 4 describes, or USB access missing (step 5) | Check the USB identity and the cable. Do not try other menu entries to force an identity (see FAQ 5.1) |
 | `054C:0336 did not appear` | Service identity did not come up in time | Power-cycle the camera, then check step 4 |
+| `macOS: a kernel driver owns interface 0` / `--macos-detach-msc needs root` / `camera volumes still mounted` | macOS route prerequisites missing (step 5) | Unmount (not eject) the camera disks, rerun with `sudo` and `--macos-detach-msc`. Nothing was sent to the camera |
+| `libusb-1.0 not found` | No libusb on the host | macOS: `brew install libusb`; else install `libusb-package` or set `PRISM_LIBUSB` |
 | `MemFree below guard` | Camera memory is under 8 MiB | Stop. Do not retry at once. Power-cycle and check again |
 | `loader must be a small AArch64 ELF` | Wrong loader file | Rebuild `libJit.so` (step 3) |
 | `job failed` or `transferred chunk differs from camera SHA-1` | Transfer error | Stop. Do not patch the output. Report the error |
@@ -782,11 +814,14 @@ The records below are tracked. Open them to check each claim.
    including `nflasha30`.
 3. **Second pass.** Two-pass agreement is open (F02).
 4. **nflasha23.** Excluded by AGENTS.md (E0222). Owner decision open (F02).
-5. **Cleanup.** E9201 verified cleanup once. In E9324 and E9566 the check failed with a USB error each
-   time; the files were gone at the next run's start check. The cause of the error is not known.
+5. **Cleanup.** E9201 verified cleanup once. In E9324, E9566 and E6700009 the check failed with a USB
+   error each time; the files were gone at the next run's start check (E6700009 confirmed the last
+   E9566 run). The cause of the error is not known; the E6700009 run is confirmed only at the next
+   run's start check (H27).
 6. **Loader hash.** The tool does not enforce the loader's hash. Only the header and size are checked.
 7. **Backup.bin origin** and **kemco.txt hash** are not recorded.
-8. **libusb-package.** Not in `requirements-tools.txt`, which the bootstrap installs.
+8. **libusb-package.** Not in `requirements-tools.txt`, which the bootstrap installs. Since E6700009 the
+   tool also finds a system libusb (Homebrew on macOS) or `PRISM_LIBUSB`.
 9. **The full run** is recorded in E9324. Its command line and tool revision are inferred there; from
    E9566 on the tool writes both into `report.json`.
 10. **Step 4 menu entry.** The name and position of the connection mode that yields `054C:0E76` are

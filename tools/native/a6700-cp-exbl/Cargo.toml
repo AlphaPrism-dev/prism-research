@@ -1,0 +1,13 @@
+[package]
+name = "a6700-cp-exbl"
+version = "0.2.0"
+edition = "2021"
+description = "Builds and parses the BIONZ XR EXBL boot images of the ILCE-6700 CP (NOR image for the Cetus-class mask ROM, eSRAM stage for the loader preload)"
+publish = false
+
+[dependencies]
+sha2 = "=0.10.9"
+
+[profile.release]
+opt-level = 3
+debug = false

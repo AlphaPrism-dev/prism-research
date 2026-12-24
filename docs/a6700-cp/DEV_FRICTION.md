@@ -68,7 +68,7 @@ Measured 2026-12-09: ad-hoc image scanners 1-7 s per call, `a6700_disasm xrefs` 
 - Numbering: ids are never reused. Take the number in the `Next free id` line below, write the
   entry, and increase that line by one in the same edit; re-check just before writing.
 
-Next free id: F-306
+Next free id: F-312
 
 Entry format:
 
@@ -825,3 +825,59 @@ Count occurrences per entry (a bullet that names several runs or tasks counts ea
 - Occurrences:
   - 2026-12-12 storage retention: a brief called a run active that had finished 5 minutes earlier; no one-line command listed live QEMU runs with their run directory.
 - Idea: `a6700_gate_run --list-live` (pgrep of qemu-system, run directory, newest file mtime).
+
+### F-306 the deprecated A6700_REBIND_AP_OPTS env is silently not consumed on an exact-binary rung load
+- Type: tooling gap
+- Category: runs/rungs
+- Status: open
+- Occurrences:
+  - 2026-12-13 E6700001 r1: tap tokens (`display-scanout=on`, `scanout-dir=...`, `scanout-console=off`)
+    passed via `A6700_REBIND_AP_OPTS` were recorded in the run-spec rebind but never reached the AP
+    `-M`: the rebind consumption in `a6700_cosim_snapshot.py` runs only when the binary sha differs
+    (`env_ok`/`layout_ok`); the load was ACCEPTED via exact-binary, so the tokens were dropped with no
+    warning. ~12 min (19000 epochs) ran with the tap off before the gap was noticed.
+- Idea: warn or fail when `A6700_REBIND_*` tokens are recorded but the load decision is exact-binary
+  and the tokens are not applied; or route declared tokens through `ap_standins` unconditionally
+  (`a6700_runspec.py:366` appends `ap_standins` to `AP_MACHINE_OPTS`). The supported channel is
+  `--ap-opt` (diagnostic options are waived from pair identity, P-004).
+
+### F-307 `a6700_run --unimp` leaves no unimp log in run-controller mode
+- Type: tooling gap
+- Category: runs/rungs
+- Status: open
+- Occurrences:
+  - 2026-12-13 E6700002 (AP SoC fixes): a cold AP boot with `--unimp` wrote no `unimp.log`, so the run could not show which SCU or TCA registers the guest touched after the new default-on models; the change stayed unconfirmed by register traffic.
+- Idea: make `--unimp` work in runctl mode (or refuse it there with a message naming the supported channel), and document it in setup section 3.0.
+
+### F-308 waiting for a private QEMU build needs a script plus a background wait
+- Type: improvement
+- Category: turn-sink
+- Status: open
+- Occurrences:
+  - 2026-12-13 E6700002: both implementer agents and the coordinator wrapped `build_qemu.sh` in a script file, launched it in the background and waited for the notification (`sleep` is blocked; Monitor cannot run `wsl.exe` inside an until-loop). 3-4 turns per build.
+- Steps: write launch script, run in background, wait, grep the build log for the `QBIN`/bin id (3-4 turns).
+- Tool sketch: `build_qemu.sh --freeze <id>` that blocks, prints only `bins/<id>-<sha8>` and the last error lines.
+
+### F-309 ad-hoc: finding the readers of one register offset in a kernel module
+- Type: improvement
+- Category: ad-hoc-tool
+- Status: open
+- Occurrences:
+  - 2026-12-13 E6700002: `hostver_scan.sh` (objdump of `emmc.ko`/`mmc_drv.ko`, grep for loads at `+0xFE` from the SDHCI base) and `rom_check.sh` (size + sha256 of a ROM file before mapping), scratchpad only.
+- Tool sketch: `a6700-binsearch kmod-reg <ko> --offset 0xFE [--width 2]` listing function, pc and access width of each load/store with that immediate offset.
+
+### F-310 `rg -a` over unpacked firmware trees gives false negatives (ignore filters) and misses nested compressed images
+- Type: bug
+- Category: tooling
+- Status: open
+- Occurrences:
+  - 2026-12-13 E6700007: `rg -a -l` over the fwtool-unpacked `nflasha15` tree found no `SPI_PARAM_DEV_PATH`/`spidev` users; the same search with `rg -uuu -a` found `lib/libInfraCryptCore.so` and `lib/libInfraSKD.so` (ignore/hidden filtering). Separately, the audits' "no spicom string in the plaintext images" came from `spicom.elf` sitting inside the zlib squashfs `nflasha15:/bin/udtrbody.bin`, which no raw scan can see. About 4 turns and one wrong intermediate negative.
+- Idea: For negative searches inside extracted trees use `rg -uuu -a` (complements F-234), and search a recursive unpack (`fwtool.py unpack` unpacks nested squashfs/ext2/tar) rather than the raw images.
+
+### F-311 ad-hoc: whole-ELF AArch64 listing with PLT names and ADRP+ADD string notes
+- Type: improvement
+- Category: ad-hoc-tool
+- Status: open
+- Occurrences:
+  - 2026-12-13 E6700007: `notes/e6700007/scripts/dis_elf.py` (capstone + pyelftools): disassembles `.text` of a small stripped ELF with skipdata, names PLT calls from `.rela.plt`, annotates ADRP+ADD/LDR targets with C strings. Used for six updater tools (`spicom.elf`, `ud_spicom_boot.elf`, ...). `a6700_disasm disasm` needs an address range and prints no PLT names or string targets.
+- Tool sketch: `a6700_disasm disasm FILE --all --annotate` (whole `.text`, PLT symbol names, string literals at ADRP+ADD/LDR targets).

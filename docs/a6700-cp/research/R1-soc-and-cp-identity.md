@@ -10,6 +10,8 @@ Evidence tags: **[W]** web today, **[L]** local firmware or GPL tree, static rea
 2. The A6700 therefore has **three compute domains**: AP (CXD90057, AArch64 Linux), CP (AArch32 RTOS, an imaging front-end that firmware strings call "Cetus"), and **Adam** (the AI unit). [L][I]
 3. No Sony part number for the CP or Adam is public. The Adam loader and the CP loader names are internal; no CXD number for either appears in any extracted firmware blob (static grep below).
 
+   **Addendum (2026-12-12):** the A7IV coprocessor is now publicly named **`CXD90058` "Cetus"** (with a bootrom dump) in David Buchanan's ILCE-7M4-RE repo — see [PUBLIC_SOURCES_SURVEY.md §8.3](../PUBLIC_SOURCES_SURVEY.md). That names the A7IV chip only; the a6700 CP part number stays **[U]**, but the shared "Cetus" internal name and board markings raise the inference from none to medium (§8.3).
+
 ## 1. Findings table
 
 | # | Claim | Source | Confidence | Public / leak |
