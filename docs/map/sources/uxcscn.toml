@@ -31,6 +31,7 @@ records = [
   "E3500006",
   "E3500007",
   "E3500008",
+  "E3500009",
 ]
 deep_reviewed = [
   "E0511",
@@ -338,3 +339,75 @@ select the 0x007a524c TBB codec dispatch (0 raw 614,400 B in image_cmn_o_direct_
 subformat, and bits 21:16 (0x007a263e) index bpp [2,4,4,2,1,3] (0x00fe3e3b) and
 GPU format [7,1,5,4,8,3] (0x00fe3e44). All 8 X1C containers move LOCATED -> DECOMPILED."""
 evidence = ["E3500008"]
+
+[[entity]]
+id = "uxcscn.class-names"
+kind = "tool"
+name = "uxc class, property and layout name table"
+aliases = ["tools/research/uxc_class_names.py", "WidgetClassInfo", "setWidgetConverterFactoryMethod", "0x169a28b3", "0x62b3c38a", "0x409b0b1f"]
+summary = """Names for scene IDs read from the firmware's registration code:
+WidgetClassInfo(class_hash) + converter factory -> converter RTTI name;
+converter vtable slot 4 -> ux::wgtlay::Value subclass per property ID;
+LG_<group>::Layout<NAME> vtable slots 2/3/9 -> group ID, layout ID, scene."""
+
+[[claim]]
+id = "C3500009"
+entities = ["uxcscn.class-names", "uxcscn.scene-body"]
+status = "verified-offline"
+text = """Scene class hashes are named by the converter registrations
+(WidgetClassInfo/AnimationClassInfo(class_hash) followed by
+set*ConverterFactoryMethod; the factory's vtable typeinfo names the converter):
+456 names cover 12,576/12,576 ILCE-7RM4A 1.13 scene nodes and 395 names cover
+10,335/10,335 ILCE-6400 2.00 nodes, and the 395 shared hashes carry the same
+name on both bodies. 0x169a28b3 = LayoutMaster and 0x1a5a41f5 = AnimationNode
+(libObj). Converter vtable slot 4 gives 200 property IDs with their Value types,
+among them 0x0422571b Vector2 position, 0x5580021f float pair size, 0xa7394cc3
+bool, 0x409b0b1f WGT_DispLevel and 0x7f8cb67f WGT_AppearanceMode; 0x62b3c38a is
+the LayoutMaster (group ID, layout ID) reference. Each LG_<group>::Layout<NAME>
+returns its group ID, layout ID and scene (0x7e000000 | low 24 bits) from vtable
+slots 2, 3 and 9 (792 layouts on ILCE-7RM4A)."""
+evidence = ["E3500009"]
+
+[[claim]]
+id = "C3500010"
+entities = ["uxcscn.scene-body", "uxcscn.scene-records"]
+status = "verified-offline"
+text = """The third node word (style_or_parent_hash in E3500002) is the parent
+instance: on ILCE-7RM4A every non-zero value (907) equals the instance hash of a
+node of the same scene, and a zero value places the node at the scene origin. A
+LayoutMaster node opens the scene of its (group, layout) reference at its own
+absolute position; tools/research/uxc_scene_decode.py --expand applies both
+rules (0x7e008026 expands to 100 widgets through 16 LG_master_camera layouts).
+The grammar decodes every non-empty record of ILCE-7RM4A (1,727), ILCE-6400
+(1,520) and ZV-E10 (1,774), each property stream ending at the next node."""
+evidence = ["E3500009"]
+
+[[claim]]
+id = "C3500011"
+entities = ["uxcscn.scene-records", "uxcscn.class-names"]
+status = "verified-offline"
+text = """In QEMU (ILCE-7RM4A 1.13 shooting screen) the five DISP states rebuild
+the whole layer-3 widget tree from one LG_viewstlrec layout each:
+ST_NORMAL_WITH_INFO_LR 0x7e008026, ST_NORMAL_INFO_OFF_LR 0x7e008027,
+ST_NORMAL_HISTOGRAM_LR 0x7e00802a, ST_NORMAL_LEVEL_LR 0x7e008029 and
+ST_NORMAL_CLASSICAL_LR 0x7e008051. The 14 runtime LayoutMaster objects of the
+no-info state carry the 14 instance hashes of 0x7e008027 at +0x144, and runtime
+world positions match the expanded scenes for 63/64, 64/64, 65/66, 65/65 and
+43/43 ACT_/LayoutMaster/PAS_ManageChild objects (the misses are ACT_EV_Guage).
+The function columns under ACT_ManageShootingInfo come from LG_master_camera pool
+layouts (e.g. CMN_M_REC_SHOOTING_SETTING 0x7e09c00c) and are restacked at 60 px
+at run time."""
+evidence = ["E3500009"]
+
+[[claim]]
+id = "C3500012"
+entities = ["uxcscn.scene-records"]
+status = "verified-offline"
+text = """In QEMU (ILCE-7RM4A 1.13), libObj setters called on live HUD widgets
+are drawn on the next frame: Widget::setLocalPos (ACT_IconIris moved 150 px),
+Widget::setFilterAlpha(0) (ACT_IconShutterSpeed hidden), GEN_Label::setTextDirect
+and GEN_Icon::setImage. The ACT_IconExpMode controller restores its image within
+30 s, and a DISP rebuild restores every default from the scene, so one-off
+changes to the live tree do not persist."""
+evidence = ["E3500009"]
+
