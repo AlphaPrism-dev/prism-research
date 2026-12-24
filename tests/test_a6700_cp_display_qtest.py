@@ -265,6 +265,15 @@ class CpDisplayQtest(unittest.TestCase):
             q.w32(R5, 1)                                                # GO latches the new buffer
             q.assertok(q.cmd("clock_step 40000000"))
             self.assertEqual(len(self.frames()), 4)
+            # reversed OSD (selfie): gap = two lines, bit 0 of 0xF42AE208; each line is read from its end
+            q.write(SRC1, le16(0xF00F, 0x0F0F))
+            q.w32(R5 + 0x28, 8)
+            q.w32(0xF42AE208, 1)
+            q.assertok(q.cmd("clock_step 40000000"))
+            meta = json.loads(self.frames()[-1].read_text())
+            self.assertEqual((self.scan / meta["raw_file"]).read_bytes(), le16(0x0F0F, 0xF00F))
+            q.w32(0xF1250000 + 0x6C, 0x360015)                          # a sent DSI packet reads back as done
+            self.assertEqual(q.r32(0xF1250000 + 0x74) & 5, 1)
             q.w32(R5, 0)                                                # stop: black again, reported as such
             q.assertok(q.cmd("clock_step 40000000"))
             last = json.loads(self.frames()[-1].read_text())
