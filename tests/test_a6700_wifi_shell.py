@@ -399,11 +399,14 @@ class TokenAndDirTests(unittest.TestCase):
             self.assertRegex(token, r"^[0-9a-f]{64}$")
             path = root / ".secrets" / "camera_a6700_shell.env"
             self.assertTrue(path.is_file())
-            self.assertEqual(stat.S_IMODE(path.stat().st_mode), 0o600)
-            self.assertEqual(stat.S_IMODE((root / ".secrets").stat().st_mode), 0o700)
+            posix = os.name == "posix"  # Windows has no POSIX mode bits: os.chmod there only sets read-only
+            if posix:
+                self.assertEqual(stat.S_IMODE(path.stat().st_mode), 0o600)
+                self.assertEqual(stat.S_IMODE((root / ".secrets").stat().st_mode), 0o700)
             self.assertEqual(path.read_text(encoding="ascii"), f"TOKEN={token}\n")
             self.assertEqual(dump.wshd_token(root), token)
-            self.assertEqual(stat.S_IMODE(path.stat().st_mode), 0o600)
+            if posix:
+                self.assertEqual(stat.S_IMODE(path.stat().st_mode), 0o600)
 
     def test_wshd_token_rejects_a_bad_file(self):
         with tempfile.TemporaryDirectory() as tmp:

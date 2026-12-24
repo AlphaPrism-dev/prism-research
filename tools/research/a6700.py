@@ -1335,9 +1335,9 @@ def kernel_log_report(run: Path) -> dict:
     wrapped = length > len(data)
     text_bytes = data if wrapped else data[:length]
     nul = data.find(b"\0")
-    # Latin-1 maps every byte to one character, so writing it back as latin-1 restores the ring bytes exactly.
+    # Latin-1 maps every byte to one character. The file gets the ring bytes themselves, with no newline translation.
     decoded = text_bytes.decode("latin-1")
-    (run / "ap-klog.txt").write_text(decoded, encoding="latin-1")
+    (run / "ap-klog.txt").write_bytes(text_bytes)
     lines = [ln for ln in (s.replace("\0", "") for s in decoded.splitlines()) if ln]
     last_ts = None
     for ln in reversed(lines):
