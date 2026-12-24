@@ -743,6 +743,7 @@ records = [
   "E6700050",
   # E6700051 (2026-12-24): cp-cec (HDMI CEC 0xF4810000) ends the CP retry storm of F31-H37; boot checkpoint of the ROM power-on at 6.0 s (--boot auto|resume|real), resumed runs identical; host time of the running simulator halved (patch 0030); emulators 4eed0a7, 126276d, 3a7c6b8
   "E6700051",
+  "E6700052-E6700059",
 ]
 
 [[entity]]
@@ -5337,19 +5338,26 @@ next = "Not on the hang path: E9622 shows the AP writes K = 0 for every panel mo
 
 [[frontier]]
 id = "F31"
-title = "F31-H18 remains open. In the e9772-c1 co-simulation the lens interface reached state 0x13 with sub-state 0xB. Rung e9772c-e36004 shows module 3 answering 0x320 to 0x323. The earlier E9646 link backlog was fixed. The notes, commits and gate file cited in E9646 and E9647 called this frontier F30."
-state = "open"
+title = "Live-view path: resolved. The panel shows the shooting screen over a moving colour test pattern (E6700053)."
+state = "done"
 entities = ["qemu.a6700-cp-link-transport", "qemu.a6700-pciedma", "qemu.a6700-cp-link", "qemu.a6700-cp-peer", "qemu.a6700-cp-vph", "qemu.a6700-cp-vdf", "qemu.a6700-cp-machine"]
 evidence = ["E9644", "E9646", "E9647", "E9768", "E9769", "E9770", "E9771", "E9772"]
-next = "H16 and H17 are decided. Capture status byte 2 can also be set by pending flags (E9772 section 2). Trace the writers of 0x194FD18 with the ms-lg overlay and modelled empty mount. For event 1 at 0x3FD7BC, sub-state 8 also requires 0x194FD49 = 1 and a return of 2 from 0x3FE3C0 to advance."
+next = "Nothing on this frontier. Open points moved to F33 or are listed in E6700053."
 
 [[frontier]]
 id = "F32"
-title = "ROM-only power-on: the camera's loader, kernel and modules reach the squashfs root with four CPUs (E6700025); the CP firmware push runs (E6700027, E6700028); the CP MINI Loader 2ND! abort is answered by the PRSNT and CP alias contracts, and the CP enters its 2nd loader (E6700029, E6700030, E6700034); the AP's DDR! wait and the kernel start are not reached; userspace start not observed"
-state = "open"
+title = "ROM-only power-on to user space: resolved. The power-on reaches the application and the shooting screen (E6700052)."
+state = "done"
 entities = ["qemu.a6700-ap-rom-boot", "qemu.a6700-darwin", "qemu.a6700-spi0", "qemu.a6700-crypt-window", "qemu.a6700-pcie-ep", "qemu.a6700-dwc3", "qemu.a6700-sd", "qemu.a6700-cp-machine", "qemu.a6700-pcie-mem-link", "qemu.a6700-ap-ddrc"]
 evidence = ["E6700020", "E6700021", "E6700022", "E6700023", "E6700024", "E6700025", "E6700026", "E6700027", "E6700028", "E6700029", "E6700030", "E6700031", "E6700032", "E6700033", "E6700034"]
-next = "F32-H11 and F32-H12 are supported (E6700030); F32-H13 (CP endpoint inbound path) stays open. New rows on the path: the CP 2nd loader's progress after its jump (F32-H16), the AP's DDR! wait in its 1 s udelay (F32-H17), Darwin EXTI routing (F32-H18) and the battery value 0xB00 [A] (F32-H19). The SELFREF power-off path (mode 7) has no run after 6ad3124 (E6700031 section 7). SIO determinism (F32-H14) and the Darwin underruns (F32-H9, F32-H15) stay open beside them. Camera go-aheads only for F32-H7, F32-H8 and F32-H19."
+next = "Nothing on this frontier. The next blockers are in F33."
+[[frontier]]
+id = "F33"
+title = "Functions beyond the shooting screen: the still picture file, the end of power-off, and playback orientation and return to live view."
+state = "open"
+entities = ["qemu.a6700-cp-camcore", "qemu.a6700-darwin", "qemu.a6700-cp-jpeg", "qemu.a6700-panel"]
+evidence = ["E6700056", "E6700058", "E6700059"]
+next = "Still capture: the frame-end jobs after the raw frame (F33-H1). Power-off: find who raises C2M_OFF (F33-H2). Playback: why the picture is turned and live view does not restart (F33-H3, F33-H4)."
 [[hazard]]
 id = "H28"
 title = "Store GC removed the overlays of a live co-sim run"
@@ -8031,6 +8039,62 @@ status = "verified-offline"
 text = "E6700051 [O runs fast-13 (real) and fast-14 (resumed at 6.0 s), both to 8.5 s with a key press after the checkpoint: equal icounts of the three machines, 46843 boundaries, registers, kernel log, eSRAM, Darwin SRAM, UART and ap-unimp logs, key log and pictures]: a power-on resumed from its boot checkpoint continues as the uninterrupted run. O fast-8 and the sdhci lines of fast-10: QEMU's vmstate lacks SCR and one bank of the cp15 registers of a 32-bit CPU with EL3, and sdhci Host Control 2. I savevm rungs have the same gaps."
 evidence = ["E6700051"]
 
+[[claim]]
+id = "C6700050"
+entities = ["qemu.a6700-darwin", "qemu.a6700-cp-machine", "qemu.a6700-appfw"]
+status = "verified-offline"
+text = "E6700052 [O runs az-p29, bj-adam, ce-long, ci-isp]: the simulated power-on brings up the CP-Darwin link, Adam and the AP application up to the still shooting screen. SD card detect is Darwin P3E (low = card). I/A pin levels as labelled in the record."
+evidence = ["E6700052"]
+
+[[claim]]
+id = "C6700051"
+entities = ["qemu.a6700-panel", "qemu.a6700-cp-camcore", "qemu.a6700-cp-vph"]
+status = "verified-offline"
+text = "E6700053 [O runs dc-10, dc-14, dg-1]: the panel shows the shooting screen over a moving colour test pattern. A: the scene and the RAM layout are stand-ins; the camera compresses that buffer with a codec that is not decoded (U)."
+evidence = ["E6700053"]
+
+[[claim]]
+id = "C6700052"
+entities = ["qemu.a6700-cp-machine", "qemu.a6700-darwin", "qemu.a6700-cp-mtg"]
+status = "verified-offline"
+text = "E6700054 [O dc-12, dc-17, p3-f1..f6]: with camera V at 54 MHz (I) the launcher must keep epochs at 0.5 ms or less while the CP link is live, else a late Darwin P09 line gives a camera error. Since QEMU patch 0028 repeated runs of one build are identical."
+evidence = ["E6700054"]
+
+[[claim]]
+id = "C6700053"
+entities = ["qemu.a6700-webui", "qemu.a6700-panel", "qemu.a6700-cp-machine"]
+status = "verified-offline"
+text = "E6700055 [O]: keys, rear and front dial, control wheel, touch, eye sensor and panel reversal act through the firmware. U: the touch axis in the selfie position conflicts with the inferred DCS bit meaning."
+evidence = ["E6700055"]
+
+[[claim]]
+id = "C6700054"
+entities = ["qemu.a6700-darwin", "qemu.a6700-appfw", "qemu.a6700-cp-machine"]
+status = "verified-offline"
+text = "E6700056 [O runs pw-s, pw-t, po-6]: the CP clock change completes and request 0x3007 is answered; power-off runs up to the AP wait for C2M_OFF (AP GPIO 1.3). XPWR_OFF and the supply cut are not reached; who raises C2M_OFF is U."
+evidence = ["E6700056"]
+
+[[claim]]
+id = "C6700055"
+entities = ["qemu.a6700-board", "qemu.a6700-appfw"]
+status = "verified-offline"
+text = "E6700057 [O runs wl-3, wl-4]: with the BCM4339 SDIO and HCI models, default on, wlan0 comes up and stays idle; op_mode differs from the live camera and scans are untested."
+evidence = ["E6700057"]
+
+[[claim]]
+id = "C6700056"
+entities = ["qemu.a6700-cp-camcore", "qemu.a6700-sd", "qemu.a6700-darwin"]
+status = "verified-offline"
+text = "E6700058 [O run rw-1]: S2 with a card runs the capture sequence and writes a full 6272x4168 raw frame of the test pattern into CP RAM. Development, encoding and the file are not reached."
+evidence = ["E6700058"]
+
+[[claim]]
+id = "C6700057"
+entities = ["qemu.a6700-cp-jpeg", "qemu.a6700-panel", "qemu.a6700-sd"]
+status = "verified-offline"
+text = "E6700059 [O runs pc-8, pc-9]: PLAY shows the card JPEG with date and number through the CP JPEG and resize engine models. The picture is turned by 180 degrees (U why) and live view does not restart after a half press."
+evidence = ["E6700059"]
+
 # ---------------------------------------------------------------- record status layer
 # Owner decision 2026-12-14 (consolidation phase 2): the evidence records are immutable; their
 # status lives here (docs/map/README.md "Record status"; checked by knowledge_map check, rendered in
@@ -8058,7 +8122,7 @@ current = [
   "E9876-E9877", "E9880:a6700", "E9882-E9883", "E6700001-E6700019", "E6700020-E6700025", "E6700026-E6700029",
   "E6700030-E6700034", "E6700035", "E6700036", "E6700037", "E6700038", "E6700039", "E6700040", "E6700041", "E6700042",
   "E6700043", "E6700044", "E6700045", "E6700046", "E6700047", "E6700048",
-  "E6700049", "E6700050", "E6700051",
+  "E6700049", "E6700050", "E6700051", "E6700052-E6700059",
 ]
 historical = [
   "E9200-E9201", "E9205-E9207", "E9209-E9210", "E9213-E9216", "E9218-E9221", "E9223-E9227", "E9229", "E9233",
