@@ -76,8 +76,12 @@ fn cstr_at(d: &[u8], o: usize) -> String {
 impl Image {
     fn load(path: &Path) -> Result<Image, String> {
         let data = fs::read(path).map_err(|e| format!("cannot read {}: {e}", path.display()))?;
+        Image::parse(data).map_err(|e| format!("{}: {e}", path.display()))
+    }
+
+    fn parse(data: Vec<u8>) -> Result<Image, String> {
         if data.len() < 0x34 || &data[..4] != b"\x7fELF" || data[4] != 1 || data[5] != 1 {
-            return Err(format!("{}: not a 32-bit little-endian ELF", path.display()));
+            return Err("not a 32-bit little-endian ELF".into());
         }
         let h32 = |o| rd32(&data, o).unwrap_or(0) as usize;
         let h16 = |o| rd16(&data, o).unwrap_or(0) as usize;
@@ -836,6 +840,67 @@ mod tests {
         let (g, l, _) = parse_layout_name(d, 2).unwrap();
         assert_eq!((g.as_str(), l.as_str()), ("LG_viewstlrec", "LayoutST_NORMAL_WITH_INFO_LR"));
         assert!(parse_layout_name(b"N13LG_viewstlrec22MyLayoutGroupConverterE\0", 0).is_none());
+    }
+
+    /// A hand-built ELF: one load segment, a layout typeinfo name, its typeinfo, a vtable whose
+    /// slots 2, 3 and 9 point at Thumb functions returning constants, and the relocations.
+    fn fixture_elf() -> Vec<u8> {
+        let mut d = vec![0u8; 0x800];
+        let put = |d: &mut Vec<u8>, o: usize, b: &[u8]| d[o..o + b.len()].copy_from_slice(b);
+        let w32 = |d: &mut Vec<u8>, o: usize, v: u32| d[o..o + 4].copy_from_slice(&v.to_le_bytes());
+        let w16 = |d: &mut Vec<u8>, o: usize, v: u16| d[o..o + 2].copy_from_slice(&v.to_le_bytes());
+        put(&mut d, 0, b"\x7fELF\x01\x01\x01");
+        w32(&mut d, 0x1c, 0x34); // e_phoff
+        w32(&mut d, 0x20, 0x700); // e_shoff
+        for (o, v) in [(0x2a, 32), (0x2c, 1), (0x2e, 40), (0x30, 5), (0x32, 4)] {
+            w16(&mut d, o, v);
+        }
+        // PT_LOAD: offset 0, vaddr 0, filesz 0x800
+        for (o, v) in [(0x34, PT_LOAD), (0x38, 0), (0x3c, 0), (0x44, 0x800)] {
+            w32(&mut d, o, v);
+        }
+        put(&mut d, 0x100, b"\0N13LG_viewstlrec7LayoutXE\0");
+        w32(&mut d, 0x204, 0x101); // typeinfo name pointer (RELATIVE addend)
+        w32(&mut d, 0x304, 0x200); // vtable typeinfo pointer (RELATIVE addend)
+        for (slot, f) in [(2u32, 0x400u32), (3, 0x410), (9, 0x420)] {
+            w32(&mut d, 0x308 + 4 * slot as usize, f | 1);
+        }
+        // ldr r0, [pc, #0]; bx lr; .word value
+        for (f, v) in [(0x400, 0xcd53a632u32), (0x410, 0xf84c57e5), (0x420, 0x0200_8026)] {
+            w16(&mut d, f, 0x4800);
+            w16(&mut d, f + 2, 0x4770);
+            w32(&mut d, f + 4, v);
+        }
+        put(&mut d, 0x500, b"\0_ZTVN10__cxxabiv117__class_type_infoE\0");
+        w32(&mut d, 0x550, 1); // dynsym[1].st_name
+        let rels: [(u32, u32); 6] = [(0x200, (1 << 8) | 2), (0x204, 23), (0x304, 23), (0x310, 23), (0x314, 23), (0x32c, 23)];
+        for (i, (off, info)) in rels.iter().enumerate() {
+            w32(&mut d, 0x580 + 8 * i, *off);
+            w32(&mut d, 0x584 + 8 * i, *info);
+        }
+        put(&mut d, 0x600, b"\0.dynstr\0.dynsym\0.rel.dyn\0.shstrtab\0");
+        // section headers: null, .dynstr, .dynsym (link 1), .rel.dyn (link 2), .shstrtab
+        let shdrs: [(u32, u32, u32, u32, u32); 4] =
+            [(1, 3, 0x500, 0x40, 0), (9, 11, 0x540, 0x20, 1), (17, 9, 0x580, 0x30, 2), (26, 3, 0x600, 0x30, 0)];
+        for (i, (name, kind, off, size, link)) in shdrs.iter().enumerate() {
+            let h = 0x700 + 40 * (i + 1);
+            for (o, v) in [(0, *name), (4, *kind), (0xc, *off), (0x10, *off), (0x14, *size), (0x18, *link)] {
+                w32(&mut d, h + o, v);
+            }
+        }
+        d
+    }
+
+    #[test]
+    fn elf_fixture_typeinfo_vtable_and_layout() {
+        let img = Image::parse(fixture_elf()).unwrap();
+        assert_eq!(img.typeinfo_name(0x200).as_deref(), Some("N13LG_viewstlrec7LayoutXE"));
+        assert_eq!(img.vtable_of("N13LG_viewstlrec7LayoutXE"), Some(0x308));
+        let l = layouts(&img);
+        assert_eq!(l.len(), 1);
+        assert_eq!((l[0].group.as_str(), l[0].layout.as_str()), ("LG_viewstlrec", "X"));
+        assert_eq!((l[0].group_id, l[0].layout_id, l[0].scene), (Some(0xcd53a632), Some(0xf84c57e5), Some(0x7e008026)));
+        assert!(Image::parse(b"\x7fELF\x02".to_vec()).is_err());
     }
 
     #[test]

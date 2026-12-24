@@ -37,6 +37,9 @@ python -m tools.research.uxcscn_dashboard --check --out docs/uxcscn-map
 python -m tools.research.render_uxcscn_status --write
 python -m unittest tests.test_uxcscn_phase0 -q
 # E3500009: names and LayoutMaster-expanded trees
+# Inputs and setup: an unpacked firmware lib/ directory (libObj.so, viewUnified2.so) and its
+# share/app/ directory, both local and untracked; a stable Rust toolchain (cargo). The tool
+# exits 2 and names the missing library when --lib-dir is wrong.
 cargo run --release --manifest-path tools/native/uxc-class-names/Cargo.toml -- \
   --lib-dir <nflasha15_unpacked/lib> --out artifacts/analysis/uxcscn-names/names.json
 python -m tools.research.uxc_scene_decode --app-dir <unpacked-share-app> --expand 7e008026 \

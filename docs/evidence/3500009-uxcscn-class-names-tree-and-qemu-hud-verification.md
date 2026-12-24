@@ -105,7 +105,7 @@ Untracked, under `artifacts/qemu-work/hud-2026-12-24/`:
 - `runs/`: plans, event logs, the serial log and screenshots (`h2-p1..p7`).
 - `scratch/`: the in-guest probe sources (`hudprobe.c` ptrace loader, `hudwalk.c` read-only walker, `hudpoke.c` setter calls).
 
-The counts in this record were first produced by a Python reader with Capstone. The tool was then ported to the dependency-free Rust crate `tools/native/uxc-class-names`, which must give the same totals:
+The counts in this record were first produced by a Python reader with Capstone. The tool was then ported to the dependency-free Rust crate `tools/native/uxc-class-names`. On both bodies its JSON is identical to the Python output: same classes, properties and layouts, in the same order (checked 2026-12-24).
 
 | Body | Registrations | Classes | Properties | Layouts |
 | --- | ---: | ---: | ---: | ---: |
