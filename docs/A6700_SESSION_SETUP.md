@@ -2465,8 +2465,9 @@ there on the second start; the battery question was asked again (one pair of run
 Dials and touch (CP option `cp-input`, default on, `=off`): `<ms> dial-front +1`, `<ms> dial-rear -1`, `<ms> wheel -2`
 (detents, one every 40 ms; positive = clockwise [A]) and `<ms> touch X Y tap|press|move|release [hold_ms]` in 720x480
 panel coordinates; the panel's buttons and picture clicks use the same socket. Rear dial and control wheel step as on the
-camera. One front-dial detent sends the camera's value 1028; on the shooting screen it moves the exposure time 7 steps
-[U], in the menu one page. The first touch is read since the model pulses INT after the driver releases the panel's
+camera. One front-dial detent is one count of the FG ring (21 per revolution), sends the camera's value 1028 and moves
+the exposure time one step (emulators d60d161 or later). Hinge changes reach the AP as keys 0x71C3/0x71BC/0x71C5; the
+panel picture does not change [U]. The first touch is read since the model pulses INT after the driver releases the panel's
 reset (P11.13; emulators c95145a or later); what a tap on the shooting screen should change is [U]. S2 reaches the AP as key
 0xA7 inside S1; without a lens and card the panel does not react. `<ms> eye press|release` answers the eye proximity
 sensor (i2c0 0x38) as well as its interrupt pin, and the panel switches to the viewfinder layout.
