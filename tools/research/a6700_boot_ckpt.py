@@ -3,7 +3,7 @@
 Python: it is part of the power-on launcher (QMP and process orchestration).
 
 A real boot that reaches ``SAVE_NS`` of AP guest time stores its state once: the three machines (hw/arm/a6700-ckpt.c in the
-emulators repository), the launcher's lockstep state, the eMMC overlay and the logs and pictures so far. A later power-on
+emulators repository), the launcher's lockstep state, the eMMC and SD card overlays and the logs and pictures so far. A later power-on
 with the same key continues there. The key is the SHA-256 of everything the boot depends on (``key_parts``): any difference
 is another key and therefore a real boot. The machines check themselves as well (a fresh process must equal the stored boot
 after machine init); when one refuses, nothing was changed and the launcher boots from ROM.
@@ -30,10 +30,13 @@ SCHEMA = "a6700-boot-ckpt/1"
 ROOT_REL = Path("artifacts") / "a6700-boot-ckpt"
 #: AP guest time of the checkpoint: the shooting screen is up when the first screen was answered at 5.0 s (ENTER).
 SAVE_NS = 6_000_000_000
-KEEP = 4
+#: About 1.2 GB each. In the 195 runs of 2026-12-22 to 24 (three agents, a new binary for most runs) a key that came back had at
+#: most 4 other keys used in between.
+KEEP = 12
 SOURCES = ("a6700.py", "a6700_timebase.py", "a6700_keys.py", "a6700_boot_ckpt.py")
 #: Files and directories of the run directory that a continued run starts with.
-CLONED = ("emmc.qcow2", "ap-uart0.log", "cp-uart0.log", "ap-unimp.log", "keys.script.jsonl", "scanout", "scanout-gpe0")
+CLONED = ("emmc.qcow2", "sd.qcow2", "ap-uart0.log", "cp-uart0.log", "ap-unimp.log", "keys.script.jsonl", "scanout",
+          "scanout-gpe0")
 LOGS = ("ap.log", "cp.log", "dw.log")
 LINK_WAIT_S = 20.0
 
@@ -47,9 +50,10 @@ def script_until(script: list[tuple[int, str]], ns: int) -> list[list]:
 
 
 def key_parts(binary_sha256: str, argv: dict[str, list[str]], run: Path, inputs: list[dict],
-              script: list[tuple[int, str]], channel: str) -> dict:
+              script: list[tuple[int, str]], channel: str, storage: dict | None = None) -> dict:
     """Everything the state at SAVE_NS depends on. The run directory's own path is replaced: it names only host files. The
-    log-only -plugin (window_trace) is left out, it changes no state. A file that an option names counts with its content."""
+    log-only -plugin (window_trace) is left out, it changes no state. A file that an option names counts with its content.
+    storage: the hashes of the card image and of an earlier run's storage (the inputs are the storage without them)."""
     here = Path(__file__).resolve().parent
 
     def options(args: list[str]) -> list[str]:
@@ -59,7 +63,7 @@ def key_parts(binary_sha256: str, argv: dict[str, list[str]], run: Path, inputs:
     return {"schema": SCHEMA, "save_ns": SAVE_NS, "binary": binary_sha256,
             "argv": {name: options(args) for name, args in argv.items()},
             "files": {v: hashlib.sha256(Path(v).read_bytes()).hexdigest() for v in sorted(values) if Path(v).is_file()},
-            "inputs": {item["name"]: item["sha256"] for item in inputs},
+            "inputs": {item["name"]: item["sha256"] for item in inputs}, "storage": storage or {},
             "keys": script_until(script, SAVE_NS), "channel": channel,
             "launcher": {name: hashlib.sha256((here / name).read_bytes()).hexdigest() for name in SOURCES},
             "host": [platform.system(), platform.release(), platform.machine()]}
@@ -99,13 +103,24 @@ def pid_alive(pid: int) -> bool:
     return True
 
 
+def storage_files(image: Path) -> list[Path]:
+    """Every file a disk image reads from: itself, its backing files and the extents of a vmdk."""
+    out = subprocess.run(["qemu-img", "info", "-U", "--backing-chain", "--output=json", str(image)],
+                         check=True, capture_output=True, text=True).stdout
+    files = []
+    for item in json.loads(out):
+        extents = item.get("format-specific", {}).get("data", {}).get("extents", [])
+        files += [item["filename"], *(extent["filename"] for extent in extents)]
+    return [Path(name) for name in files]
+
+
 class BootCheckpoint:
     """The checkpoint decision of one power-on. ``resume`` is set when a stored boot fits; ``reason`` says why not.
     observed: a traced boot, which is no source of checkpoints."""
 
     def __init__(self, mode: str, parts: dict, script: list[tuple[int, str]], budget_ns: int, blocker: str | None,
                  observed: bool = False):
-        self.may_save = not observed
+        self.observed = observed
         self.parts = parts
         self.key = key_of(parts)
         self.root = Path(os.environ.get("A6700_BOOT_CKPT_DIR") or PROJECT_ROOT / ROOT_REL)
@@ -125,7 +140,10 @@ class BootCheckpoint:
         elif budget_ns < SAVE_NS:
             self.reason = f"the budget ends before the checkpoint time ({SAVE_NS / 1e9:.1f} s)"
         elif not self.meta:
-            self.reason, self.save = "no checkpoint of this binary, options, inputs and keys yet", self.may_save
+            self.reason = "no checkpoint of this binary, options, inputs, storage and keys yet"
+            if observed:
+                self.reason += "; a traced boot stores none, a run without the trace does"
+            self.save = not observed
         else:
             late = [ms for ms, _ in script if SAVE_NS < ms * 1_000_000 <= self.meta["ap_ns"]]
             if late:
@@ -135,18 +153,21 @@ class BootCheckpoint:
 
     def describe(self) -> str:
         if self.resume:
-            return (f"boot: RESUMED from checkpoint {self.key} at guest {self.meta['ap_ns'] / 1e9:.3f} s (made by run "
+            at = f"{self.meta['ap_ns'] / 1e9:.3f} s"
+            return ((f"the trace starts at guest time {at}; --boot real records the boot too\n" if self.observed else "")
+                    + f"boot: RESUMED from checkpoint {self.key} at guest {at} (made by run "
                     f"{self.meta['run']}, {self.meta['created']}); --boot real boots from ROM")
         return f"boot: REAL power-on from ROM ({self.reason})"
 
     def refused(self, why: str) -> None:
         """The stored boot does not fit: remove it and boot from ROM (which stores a new one, unless it is observed)."""
-        self.resume, self.save, self.reason = False, self.may_save, f"the checkpoint was refused: {why}"
+        self.resume, self.save, self.reason = False, not self.observed, f"the checkpoint was refused: {why}"
         discard(self.dir)
 
     # ---- files
-    def place(self, run: Path, backing: Path, backing_format: str) -> None:
-        """Before the machines start: storage, logs and pictures of the stored boot go into the new run directory."""
+    def place(self, run: Path, overlays: dict[str, tuple[Path, str]]) -> None:
+        """Before the machines start: storage, logs and pictures of the stored boot go into the new run directory. overlays:
+        the storage images of this run and what each is based on (path, format); the run writes only its own copies."""
         try:
             os.utime(self.dir)           # first: prune() of another run removes the least recently used
             missing = [name for name in self.meta["files"] if not (self.dir / name).exists()]
@@ -158,8 +179,8 @@ class BootCheckpoint:
                     if dst.is_dir():
                         shutil.rmtree(dst)
                     clone(src, dst)
-            subprocess.run(["qemu-img", "rebase", "-u", "-b", str(backing), "-F", backing_format,
-                            str(run / "emmc.qcow2")], check=True)
+            for name, (base, form) in overlays.items():
+                subprocess.run(["qemu-img", "rebase", "-u", "-b", str(base), "-F", form, str(run / name)], check=True)
         except (OSError, subprocess.SubprocessError) as exc:
             raise CheckpointRefused(str(exc)) from exc
 

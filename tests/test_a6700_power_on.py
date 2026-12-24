@@ -126,11 +126,9 @@ class RomArgvTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             image = Path(tmp) / "card.img"
             image.write_bytes(bytes(512))
-            with mock.patch.object(a6700.subprocess, "run") as run:
-                record = a6700.sd_card_setup(str(image), Path(tmp), props)
-            self.assertEqual(run.call_args.args[0][-1], str(Path(tmp) / "sd.qcow2"))
-            self.assertIn(str(image.resolve()), run.call_args.args[0])  # backing file: the original, never written
-            self.assertEqual(record["darwin_pin"], "P3E:0")
+            record = a6700.sd_card_setup(str(image), Path(tmp), props)
+            self.assertEqual(record, {"image": str(image.resolve()), "overlay": str(Path(tmp) / "sd.qcow2"),
+                                      "darwin_pin": "P3E:0"})
             with self.assertRaises(a6700.PowerOnError):
                 a6700.sd_card_setup(str(Path(tmp) / "none.img"), Path(tmp), props)
         self.assertEqual(props["dw"]["darwin-pins"], "P3E:0")
@@ -232,6 +230,12 @@ class WindowTraceArgvTest(unittest.TestCase):
         only_dw = a6700.window_trace_specs(self.ns(window_trace_dw="side=darwin"))
         self.assertEqual(only_dw, {"dw": "side=darwin"})      # a per-machine flag alone traces that machine only
         self.assertEqual(a6700.window_trace_specs(self.ns(window_trace_cp="side=cp")), {"cp": "side=cp"})
+
+    def test_a_trace_time_window_before_the_checkpoint_needs_the_real_boot(self):
+        late = a6700.a6700_boot_ckpt.SAVE_NS + 1
+        for text, early in (("cov", False), ("insn=0-10,insn_from_ns=1000", True), ("insn_to_ns=9000000000", True),
+                            (f"insn_from_ns={late},insn_to_ns={late + 5}", False)):
+            self.assertEqual(a6700.window_starts_early({"cp": text}), early, text)
 
     def test_absent_flags_leave_every_argv_unchanged(self):
         specs = a6700.window_trace_specs(self.ns())

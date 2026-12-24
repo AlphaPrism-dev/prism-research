@@ -2443,7 +2443,7 @@ ADC codes.
 ```sh
 python -m tools.research.a6700 power-on                                   # web panel on; URL on stderr and in <run>/webui.json
 python -m tools.research.a6700_sd_fixture --out <card.img>                # synthetic card, once
-python -m tools.research.a6700 power-on --sd-card <card.img>              # card in the slot (always a real boot)
+python -m tools.research.a6700 power-on --sd-card <card.img>              # card in the slot
 python -m tools.research.a6700 power-on --keys <keys.txt> --budget 30     # scripted keys
 python -m tools.research.a6700 power-on --storage-from <earlier run>      # keep the internal storage
 python -m tools.research.a6700 power-on --boot real                       # no checkpoint; needed for claims about the boot
@@ -2503,23 +2503,27 @@ exec line (a full run then writes about 8.5 M lines and 320 MB again).
 
 Boot checkpoint (`--boot auto|resume|real`, `tools/research/a6700_boot_ckpt.py`, emulators `hw/arm/a6700-ckpt.c`): with `auto`
 (default) a real power-on whose budget passes 6.0 s of AP guest time stores its state there once (about 2 s, 1.2 GB on
-disk, `artifacts/a6700-boot-ckpt/<key>/`, git-ignored: it holds guest RAM and must never be committed; the four last used
+disk, `artifacts/a6700-boot-ckpt/<key>/`, git-ignored: it holds guest RAM and must never be committed; the twelve last used
 stay, `A6700_BOOT_CKPT_DIR` moves it). A later power-on with the same key continues from it and is at the shooting screen
 in a few seconds. It is the simulator's own ROM boot, not another way of booting: icounts, registers, logs and pictures
-after it are those of the uninterrupted run, and the run directory starts with the stored boot's logs, pictures and eMMC
-overlay.
+after it are those of the uninterrupted run, and the run directory starts with the stored boot's logs, pictures, and
+eMMC and card overlays.
 - Which way was used is on stderr at the start, on stdout at the end (`boot: REAL ...` with the reason, or
   `boot: RESUMED from checkpoint KEY at guest T s`) and in `summary.json` `boot`.
 - Key: SHA-256 of the binary, the three argv without the run directory (so every `--set` and default), the content of every
-  file an option names (a patched ROM edited in place is another key), the input hashes, the key script up to 6.0 s, the
+  file an option names (a patched ROM edited in place is another key), the input hashes, the content of the `--sd-card`
+  image and of every file behind `--storage-from` (hashed once per path, size, mtime and inode), the key script up to 6.0 s, the
   boundary channel, the launcher sources and the host. Any difference is another key, so a real boot. The machines check once
   more: a fresh process must equal the stored boot after machine init word by word. If not, or if a file of the checkpoint is
   missing or cannot be copied, the launcher deletes the checkpoint, says so, boots from ROM and stores a new one.
 - Storing a checkpoint also removes the `.tmp-*` and `.del-*` directories that killed runs left beside the checkpoints.
-- `--window-trace` records the whole boot, so it boots for real; `--boot resume` with it continues from the checkpoint
-  and records only what follows (icounts and logs are the same with and without the plugin). It uses the checkpoint a
-  run without the trace has stored; a traced boot stores none, also when the checkpoint was refused.
-- Always real: `--boot real`, a budget under 6 s, `--sd-card`, `--storage-from`. Nothing is stored when a
+- `--window-trace` also continues from a checkpoint and records only what follows; the start says so (`the trace starts at
+  guest time T`) and `summary.json` has it in `window_trace.from_ap_ns` (0: from power-on). `--boot real` records the boot
+  too. A trace with a time window that begins before 6.0 s (`insn_from_ns=`, `insn_to_ns=`) boots for real by itself. A traced
+  boot stores no checkpoint: with a new binary, make one run without the trace first.
+- Card and storage: a run writes only its own overlays (copies of the stored ones); the card image, the earlier run and the
+  checkpoint are only read.
+- Always real: `--boot real` and a budget under 6 s. Nothing is stored when a
   key came from the web UI before 6.0 s. macOS hosts only; elsewhere the machine refuses and the boot is real.
 - To reach the shooting screen the key script must answer the first dialog, for example `5000 enter tap 100`; without it
   the checkpoint holds that dialog.

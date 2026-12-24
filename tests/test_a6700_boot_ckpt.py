@@ -2,6 +2,8 @@
 
 import json
 import os
+import shutil
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -12,11 +14,12 @@ from tools.research import a6700_boot_ckpt as bc
 NS = 1_000_000
 AT = bc.SAVE_NS // NS                    # the checkpoint time in ms
 INPUTS = [{"name": "boot0", "sha256": "aa", "abs": "/x"}, {"name": "user", "sha256": "bb", "abs": "/y"}]
+EMMC = {"emmc.qcow2": (Path("/b.vmdk"), "vmdk")}
 
 
-def parts(run="/r/one", binary="b1", machine="sony-a6700,x=on", inputs=INPUTS, script=()):
+def parts(run="/r/one", binary="b1", machine="sony-a6700,x=on", inputs=INPUTS, script=(), storage=None):
     argv = {"ap": ["/bin/qemu", "-M", machine, "-D", f"{run}/ap-unimp.log"]}
-    return bc.key_parts(binary, argv, Path(run), inputs, list(script), "ctl")
+    return bc.key_parts(binary, argv, Path(run), inputs, list(script), "ctl", storage)
 
 
 class BootCheckpointTest(unittest.TestCase):
@@ -53,8 +56,9 @@ class BootCheckpointTest(unittest.TestCase):
     def test_an_observed_boot_stores_nothing_even_after_a_refusal(self):
         self.assertFalse(self.decide(parts(), observed=True).save)
         self.stored(parts())
-        boot = self.decide(parts(), mode="resume", observed=True)
+        boot = self.decide(parts(), observed=True)
         self.assertTrue(boot.resume)
+        self.assertTrue(boot.describe().startswith("the trace starts at guest time 6.000 s; --boot real"))
         boot.refused("differs")
         self.assertEqual((boot.resume, boot.save), (False, False))
 
@@ -65,10 +69,29 @@ class BootCheckpointTest(unittest.TestCase):
         times = []
         with mock.patch.object(bc, "clone", lambda src, dst: times.append(path.stat().st_mtime)), \
                 mock.patch.object(bc.subprocess, "run") as rebase:
-            self.decide(parts()).place(run, Path("/b.vmdk"), "vmdk")
+            self.decide(parts()).place(run, EMMC)
         self.assertEqual(len(times), 1)
         self.assertGreater(times[0], 1_000_000)
         self.assertEqual(rebase.call_args.args[0][:2], ["qemu-img", "rebase"])
+
+    @unittest.skipUnless(shutil.which("qemu-img"), "needs qemu-img")
+    def test_a_resumed_card_run_writes_neither_the_checkpoint_nor_the_card_image(self):
+        card = self.root / "card.img"
+        card.write_bytes(bytes(1 << 20))
+        path = self.stored(parts())
+        boot = self.decide(parts())
+        (path / "sd.qcow2").unlink(missing_ok=True)
+        subprocess.run(["qemu-img", "create", "-q", "-f", "qcow2", "-b", "/gone.img", "-F", "raw", "-u",
+                        str(path / "sd.qcow2"), "1M"], check=True)
+        stored = (path / "sd.qcow2").read_bytes()
+        boot.meta["files"] = ["sd.qcow2"]
+        run = self.root / "run"
+        run.mkdir()
+        boot.place(run, {"sd.qcow2": (card, "raw")})
+        self.assertIn(card, bc.storage_files(run / "sd.qcow2"))
+        subprocess.run(["qemu-io", "-c", "write -P 7 0 64k", str(run / "sd.qcow2")], check=True, capture_output=True)
+        self.assertEqual((path / "sd.qcow2").read_bytes(), stored)
+        self.assertEqual(card.read_bytes(), bytes(1 << 20))
 
     def test_an_incomplete_or_vanished_checkpoint_is_a_refusal(self):
         run = self.root / "run"
@@ -77,11 +100,11 @@ class BootCheckpointTest(unittest.TestCase):
         boot = self.decide(parts())
         (path / "emmc.qcow2").unlink()
         with self.assertRaisesRegex(bc.CheckpointRefused, "emmc.qcow2"):
-            boot.place(run, Path("/b.vmdk"), "vmdk")
+            boot.place(run, EMMC)
         boot.refused("files are missing")
         self.assertFalse(path.exists())
         with self.assertRaises(bc.CheckpointRefused):
-            boot.place(run, Path("/b.vmdk"), "vmdk")
+            boot.place(run, EMMC)
 
     def test_a_failed_copy_or_rebase_is_a_refusal(self):
         run = self.root / "run"
@@ -90,7 +113,7 @@ class BootCheckpointTest(unittest.TestCase):
         failed = bc.subprocess.CalledProcessError(1, "qemu-img")
         with mock.patch.object(bc, "clone"), mock.patch.object(bc.subprocess, "run", side_effect=failed), \
                 self.assertRaises(bc.CheckpointRefused):
-            self.decide(parts()).place(run, Path("/b.vmdk"), "vmdk")
+            self.decide(parts()).place(run, EMMC)
 
     def test_an_interrupted_removal_leaves_no_checkpoint_behind(self):
         path = self.stored(parts())
@@ -113,7 +136,8 @@ class BootCheckpointTest(unittest.TestCase):
         self.assertEqual(key, bc.key_of(parts(run="/other/two")))
         other_input = [INPUTS[0], {**INPUTS[1], "sha256": "cc"}]
         for changed in (parts(binary="b2"), parts(machine="sony-a6700,x=off"), parts(inputs=other_input),
-                        parts(script=[(100, "enter press")])):
+                        parts(script=[(100, "enter press")]), parts(storage={"sd_card": "dd"}),
+                        parts(storage={"from": ["dd"]})):
             self.assertNotEqual(key, bc.key_of(changed))
 
     def test_key_leaves_out_the_log_only_plugin(self):

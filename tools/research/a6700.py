@@ -283,8 +283,8 @@ SD_OVERLAY_NAME = "sd.qcow2"
 
 
 def sd_card_setup(image: str | None, run: Path, props: dict[str, dict[str, str]]) -> dict | None:
-    """--sd-card IMAGE: a qcow2 overlay of the raw image in the run directory (the file is never written, as in
-    a6700_run / a6700_gate_run) and the Darwin card-present pin. Returns the summary record, None without the option."""
+    """--sd-card IMAGE: the record of the raw image and its qcow2 overlay in the run directory (the image is never written, as
+    in a6700_run / a6700_gate_run) and the Darwin card-present pin. Returns the summary record, None without the option."""
     if not image:
         return None
     path = Path(image).expanduser()
@@ -294,7 +294,6 @@ def sd_card_setup(image: str | None, run: Path, props: dict[str, dict[str, str]]
     overlay = run / SD_OVERLAY_NAME
     if "," in str(overlay):
         raise PowerOnError(f"a comma in the run path would split the -drive option: {overlay}")
-    subprocess.run(a6700_run.make_overlay_cmd(path, overlay), check=True)
     props["dw"]["darwin-pins"] = SD_CARD_DARWIN_PIN
     return {"image": str(path), "overlay": str(overlay), "darwin_pin": SD_CARD_DARWIN_PIN}
 
@@ -352,6 +351,15 @@ def window_trace_specs(args: argparse.Namespace) -> dict[str, str]:
         if chosen is not None:
             specs[name] = chosen
     return specs
+
+
+def window_starts_early(specs: dict[str, str]) -> bool:
+    """A plugin time window (insn_from_ns=, insn_to_ns=) that begins before the boot checkpoint: only a real boot has it."""
+    for text in specs.values():
+        window = dict(re.findall(r"\binsn_(from|to)_ns=(\d+)", text))
+        if window and int(window.get("from", 0)) < a6700_boot_ckpt.SAVE_NS:
+            return True
+    return False
 
 
 def window_trace_lib(explicit: str | None) -> Path:
@@ -1859,7 +1867,18 @@ def cmd_power_on(args: argparse.Namespace) -> int:
                (str(run / "rpmb-zero.bin"), sectors_of(RPMB_BYTES)),
                (str(by_name["emmc_user"]["abs"]), sectors_of(by_name["emmc_user"]["bytes"]))]
     (run / "emmc.vmdk").write_text(vmdk_descriptor(extents), encoding="utf-8")
-    backing, backing_format = (storage_from, "qcow2") if storage_from else (run / "emmc.vmdk", "vmdk")
+    # The storage images of the run (name: what it is based on); the bases are only read.
+    overlays = {"emmc.qcow2": (storage_from, "qcow2") if storage_from else (run / "emmc.vmdk", "vmdk")}
+    storage = {}
+    try:
+        if storage_from:
+            storage["from"] = [a6700_inputs.content_sha(p) for p in a6700_boot_ckpt.storage_files(storage_from)]
+        if sd_card:
+            overlays[SD_OVERLAY_NAME] = (Path(sd_card["image"]), "raw")
+            storage["sd_card"] = sd_card["sha256"] = a6700_inputs.content_sha(Path(sd_card["image"]))
+    except (OSError, subprocess.SubprocessError) as exc:
+        print(f"a6700 power-on: refused: the storage cannot be read: {exc}", file=sys.stderr)
+        return 2
 
     argv = {name: machine_argv(binary["path"], name, run, props[name], window.get(name),
                                sd_card=sd_card is not None and name == "ap") for name in MACHINES}
@@ -1871,11 +1890,10 @@ def cmd_power_on(args: argparse.Namespace) -> int:
                                                                             "(accepted for now)"],
                "inputs": [{k: (str(v) if k == "abs" else v) for k, v in item.items()} for item in inputs],
                "machines": {}, "errors": []}
-    blocker = ("--window-trace records the whole boot (--boot resume: only what follows the checkpoint)"
-               if window and args.boot != "resume" else "--sd-card or --storage-from changes the storage"
-               if sd_card or storage_from else None)
+    blocker = ("the instruction trace has a time window that begins before the checkpoint"
+               if args.boot == "auto" and window_starts_early(specs) else None)
     boot = a6700_boot_ckpt.BootCheckpoint(
-        args.boot, a6700_boot_ckpt.key_parts(binary["sha256"], argv, run, inputs, key_script, args.boundary_channel),
+        args.boot, a6700_boot_ckpt.key_parts(binary["sha256"], argv, run, inputs, key_script, args.boundary_channel, storage),
         key_script, int(args.budget * 1_000_000_000), blocker, observed=bool(window))
     if window:
         summary["window_trace"] = {"lib": str(window_lib), "sha256": sha256_file(window_lib), "plugin": window}
@@ -1925,7 +1943,7 @@ def cmd_power_on(args: argparse.Namespace) -> int:
             print(f"a6700 power-on: {boot.describe()}", file=sys.stderr, flush=True)
             if boot.resume:
                 try:
-                    boot.place(run, backing, backing_format)
+                    boot.place(run, overlays)
                 except a6700_boot_ckpt.CheckpointRefused as exc:
                     back_to_rom(str(exc))
                     continue
@@ -1934,8 +1952,9 @@ def cmd_power_on(args: argparse.Namespace) -> int:
             else:
                 if flags["keys"] is not None:
                     flags["keys"].script = list(key_script)
-                subprocess.run(["qemu-img", "create", "-q", "-f", "qcow2", "-b", str(backing),
-                                "-F", backing_format, str(run / "emmc.qcow2")], check=True)
+                for name, (base, form) in overlays.items():
+                    subprocess.run(["qemu-img", "create", "-q", "-f", "qcow2", "-b", str(base), "-F", form,
+                                    str(run / name)], check=True)
             start_machines(run, argv, props, boot.resume, procs, logs, qmp)
             missing = None
             if boot.resume or boot.save:
@@ -1954,6 +1973,8 @@ def cmd_power_on(args: argparse.Namespace) -> int:
             except (a6700_boot_ckpt.CheckpointRefused, OSError, ValueError) as exc:
                 back_to_rom(str(exc))
         summary["boot"] = boot.report()
+        if window:
+            summary["window_trace"]["from_ap_ns"] = summary["boot"]["from_ap_ns"]
         clients, summary["boundary_channel"], listener = arm_boundary_channel(qmp, run, args.boundary_channel)
         print(f"a6700 power-on: boundary channel {summary['boundary_channel']['mode']}"
               + ("" if summary["boundary_channel"]["mode"] == "ctl" else f" ({summary['boundary_channel']['reason']})"),
@@ -2138,8 +2159,9 @@ def build_parser() -> argparse.ArgumentParser:
     po.add_argument("--boot", choices=("auto", "resume", "real"), default="auto",
                     help=f"auto (default): continue from the boot checkpoint of an earlier real boot with the same binary, "
                          f"options, inputs, storage and key script up to {a6700_boot_ckpt.SAVE_NS / 1e9:.0f} s, when there is one; "
-                         f"otherwise boot from ROM and store one. resume: the same with --window-trace too, which then records "
-                         f"only what follows the checkpoint. real: always boot from ROM, store nothing. The start, "
+                         f"otherwise boot from ROM and store one. A --window-trace then records only what follows the checkpoint "
+                         f"(a traced boot stores none). resume: the same, also when the trace has a time window before the "
+                         f"checkpoint. real: always boot from ROM, store nothing. The start, "
                          f"summary.json (boot) and the last lines say which way was used")
     po.add_argument("--max-wall", type=float, default=DEFAULT_MAX_WALL_S,
                     help=f"wall-clock backstop in seconds (default {DEFAULT_MAX_WALL_S})")
