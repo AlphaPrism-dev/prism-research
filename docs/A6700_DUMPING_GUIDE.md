@@ -28,6 +28,7 @@ Every step carries one status tag:
 - [ ] Check that the completeness file says `"complete": true`, and read the cleanup entry: an error there means
       cleanup is unconfirmed until your next run (step 9).
 - [ ] Optional: take a runtime state snapshot with `--state` after a power cycle (section 6).
+- [ ] Optional: Wi-Fi diagnostic shell (section 7).
 - [ ] Hash every file and keep the list. Never publish the files (section 4.3, 4.8).
 - [ ] Place the boot inputs for the emulator, run the preflight, then start QEMU (section 4).
 
@@ -711,6 +712,8 @@ Do not run the capture again until that is resolved.
 | Cleanup shows an `error` field | The check after the stop failed (seen in every recent recorded run) | Cleanup is unconfirmed. Power-cycle; the next run's start check confirms it (step 9, section 6.4) |
 | Preflight shows FAIL for an input | File missing at its path | Place it (section 4.4) |
 | First boot: FAT mount `EINVAL` | Image built without `nflasha3`/`nflasha8` (E9209) | Rebuild the image with all images present |
+| Wi-Fi shell client: connection reset on a long `--wshd-cmd` line | Line too long for one request (7.3) | Upload a script with `ftpget` and run it from a short command line |
+| `find` fails on the camera | The camera's busybox has no `find` applet (7.3) | Use `busybox ls` or a script |
 
 ---
 
@@ -789,7 +792,162 @@ for that reason alone. Keep the report untracked: it is built from your captures
 
 ---
 
-## 7. Appendix: evidence summary
+## 7. Wi-Fi diagnostic shell
+
+**SOURCE ONLY** — implemented in this workspace on 2026-12-13; no evidence record exists yet. Do
+not cite it until one does.
+
+The dump and `--state` routes answer one question at a time and then clean up. The Wi-Fi shell is
+different: it puts a small diagnostic daemon on the camera, then you talk to it over the camera's
+Wi-Fi LAN socket instead of USB, for as long as you keep the session alive.
+
+> **This is a camera write**: the launch uploads helper files to `nflasha6`, like step 8.
+> It is a diagnostic tool, not a shell for the public: the client refuses a list of
+> commands before it ever connects (7.4).
+
+### 7.1 What runs on the camera
+
+- `a6700_wifi_shelld` — a static AArch64 binary of at most 64 KiB (the current build is 17,968
+  bytes), source `tools/native_camera/a6700_wifi_shelld.c`. It accepts one connection at a time,
+  authenticates it with an HMAC challenge/response (7.3), and serves `status`, `exec <line>`,
+  `input <mode>`, `watch <interval> <count> <mode>` and `shutdown`.
+- **RAM only.** It stores everything under `/tmp_wbshd/a6700-wshd-<32 hex>` (mode 0700), the same
+  tmpfs Sony's own worker uses for `$WBSHD=/tmp_wbshd/shared.XXXXXX`. Total footprint is under
+  200 KiB: the binary (≤ 64 KiB), a 64-byte key file, a daemon log capped at 64 KiB (oldest entry
+  dropped), and streamed command output that is never buffered on the camera.
+- **It stays up until the camera restarts.** The launcher defaults are `--wifi-shell-idle 0` and
+  `--wifi-shell-lifetime 0` (no limit; a camera restart ends it anyway). Non-zero
+  values still work: idle 60..86400 s without a request, lifetime 300..86400 s after launch.
+  `status` prints `idle_left_s=unlimited` when there is no idle limit. A power cycle wipes
+  `/tmp_wbshd` and `/tmp/jiritsu` anyway: nothing survives unless you ask for it.
+  On 2026-12-13 the daemon kept answering for the rest of that camera session (AP uptime about
+  8528 s in the notes, see 7.5) and was not tied to one client connection.
+- **Descriptors.** After the detach the daemon keeps fds 0..2 open on its own RAM directory (never
+  `/dev`), so exec children get a defined stdin, keep their stderr, and the listen socket is
+  always fd >= 3. A failing listen socket makes it log and exit instead of spinning.
+- **Memory guard.** The launcher refuses to upload when the camera reports less than 8 MiB free
+  (`MemFree` from `/proc/meminfo`), the same guard as the dump route.
+- The only flash write is the launch itself: the daemon is uploaded to `/tmp/jiritsu` on
+  `nflasha6` in 2 KiB octal-escaped parts, renamed into the RAM directory, chmod 700, and the
+  camera-side SHA-1 is compared with the host's before the daemon starts. The helper parts are
+  removed after the rename.
+
+### 7.2 Launch it (host step)
+
+Same preparation as step 8 (same session). New flags:
+
+| Option | Use |
+| --- | --- |
+| `--wifi-shell-launch` | Launch the daemon instead of dumping. Mutually exclusive with `--partitions`, `--boot`, `--exec`, `--state` and `--diagnose`. |
+| `--confirm-wifi-shell` | Required acknowledgment. Without it the launcher refuses. |
+| `--wifi-shell-daemon PATH` | The binary to upload. Defaults to `artifacts/a6700-wifi-shell/build/a6700_wifi_shelld` (build it with `tools/native_camera/build_a6700_wifi_shelld.sh`). Must be a ≤ 64 KiB AArch64 ELF. |
+| `--wifi-shell-port N` | LAN port for the daemon (1024..65535). Default 4641. |
+| `--wifi-shell-idle N` | Idle timeout in seconds, 60..86400; `0` = unlimited (default 0). |
+| `--wifi-shell-lifetime N` | Hard lifetime in seconds, 300..86400; `0` = unlimited (default 0). |
+
+```sh
+./venv/bin/python -m tools.research.a6700_jiritsu_dump \
+  --wifi-shell-launch --confirm-wifi-shell --confirm-helper-upload \
+  --output-dir <NEW-EMPTY-OUTPUT-DIR> \
+  --loader <OUT-DIR>/libJit.so \
+  --pmca-source <PMCA-DIR>
+```
+
+**macOS prerequisites (2026-12-13 run).** Run the launch with `sudo` and `--macos-detach-msc`,
+and unmount the camera's volumes first (`PMHOME` and `Untitled`, step 5). Without them the launch
+refuses before anything is sent to the camera.
+
+The launcher writes the token to `.secrets/camera_a6700_shell.env` (mode 0600, directory 0700,
+git-ignored) the first time it runs, uploads and verifies the daemon, starts it, and reads the
+`READY <addr> <port> <pid> <uptime>` line the daemon publishes in its `status` file. That
+`addr` is the address you give the client. `report.json` gains a `wifi_shell` object and
+`wshd_status.txt` / `wshd_preflight.txt` land in the output dir. The token never appears in any
+record, log or dry-run output (dry-run prints it as `<token>`).
+
+### 7.3 Talk to it (client flags)
+
+The client connects to the camera's LAN address, authenticates with the same token file
+(HMAC-SHA256 over the daemon's 64-hex challenge), and needs **exactly one** action:
+
+| Option | Use |
+| --- | --- |
+| `--wshd-host ADDR` | The camera's Wi-Fi address (from the launch report). Required for every client flag. |
+| `--wshd-port N` | Port. Default 4641. |
+| `--wshd-status` | Print the daemon status file and exit. |
+| `--wshd-cmd LINE` | Run one command line through `busybox sh -c`. Repeatable. |
+| `--wshd-watch INTERVAL COUNT MODE` | Poll a print mode `COUNT` times, `INTERVAL` seconds apart, then restore `table`. |
+| `--wshd-input MODE` | Set the print mode (`adc`, `front`, ...) for one read, then restore `table` before quitting. |
+| `--wshd-shutdown` | Ask the daemon to remove its directory and exit. |
+| `--owner-override` | Owner only: skip the command guard (7.4). |
+
+Every session appends one JSON line per request to `wshd_session.jsonl` in the output dir
+(timestamp, request, exit code, word, bytes). It never contains the token.
+
+```sh
+./venv/bin/python -m tools.research.a6700_jiritsu_dump \
+  --wshd-host 192.168.0.2 --wshd-status
+./venv/bin/python -m tools.research.a6700_jiritsu_dump \
+  --wshd-host 192.168.0.2 --wshd-cmd 'busybox cat /proc/uptime' \
+  --wshd-cmd 'busybox grep tmp_wbshd /proc/mounts'
+./venv/bin/python -m tools.research.a6700_jiritsu_dump \
+  --wshd-host 192.168.0.2 --wshd-watch '2 500 table'
+```
+
+The camera must be on the same LAN as the host, and its Wi-Fi must be up (the daemon binds the
+address the camera actually holds; the launch report prints it).
+
+**Long command lines.** On 2026-12-13 a long `--wshd-cmd` line reset the connection. For anything
+long, upload a script with `ftpget` and run that script from a short `--wshd-cmd`. The camera's
+busybox has no `find` applet: list with `busybox ls` or walk the tree from a script.
+
+### 7.4 What the client refuses
+
+Before connecting, the client checks every `exec` line against a fixed refusal list. Refused:
+
+- device access: `/dev/mem`, `nflasha23` (internal flash), `/dev/stream`, `dd` with `of=`
+  (writes), any redirect onto `/dev/`;
+- system control: `reboot`, `poweroff`, `halt`, `updater`, `fw_setenv`, `mkfs*`;
+- flash tools and tables: `/proc/mtd`, `mtd*`, `flash_erase`, `flashcp`, `nandwrite`;
+- filesystem moves: `mount`, `umount`, and any `rm`/`cp`/`mv`/`tee` whose target is `/setting`,
+  `/etc`, `/var`, `/usr`, `/tmp/` (the jiritsu folder), or — for recursive `rm` — anywhere
+  outside the shell's own `/tmp_wbshd/a6700-*` directory;
+- anything not one ASCII line.
+
+Allowed: reading `/proc` and `/sys`, listing and hashing files inside the shell's own
+`/tmp_wbshd/a6700-wshd-*` directory, and `rm -rf` of that directory. `--owner-override` bypasses
+this list; the one-line-ASCII hygiene check
+still applies.
+
+**Write risk you are taking:** `--wshd-input adc` (and `front`) **writes** a print mode to
+`/proc/udm/input` — the same class of write the `--state-input-modes` opt-in in section 6.3
+warns about. A request that hangs blocks the worker until the idle timeout. The client always
+sends `input table` to restore the print mode before it quits.
+
+### 7.5 Cautions from the 2026-12-13 session (CP reads, PCIe, GPIO)
+
+Status: the readings behind these cautions are in evidence records
+[E6700012](evidence/6700012-a6700-ap-live-hardware-map-udm-gic-clocks-scu-gpio.md),
+[E6700013](evidence/6700013-a6700-ap-pcie-root-complex-and-cp-endpoint-iatu-link-caps-bar2.md) and
+[E6700018](evidence/6700018-a6700-cp-stamps-freeze-and-ui-hang-after-cp-over-pcie-snapshot-during-menu-use-cause-unresolved.md).
+The operational wording below is **SOURCE ONLY**, from the working notes in
+`artifacts/a6700-boot/analysis/notes/wifi-shell-20261213/` (`AP_FINDINGS.md`, `CP_FINDINGS.md`).
+
+- **PCIe address equals CP address.** CP DRAM read through the endpoint iATU window uses the CP
+  address unchanged. The `+0x108000` offset is only the `cpapp-b.bin` file-to-VA mapping. The helper
+  scripts `artifacts/a6700-wifi-shell/cpfetch.sh` and `cpread.py` still add `0x108000`; they read the
+  wrong bytes until fixed.
+- **GPIO ports 9, 14, 15 and 16 raise SIGBUS** on read. Do not sweep all GPIO ports without
+  skipping them.
+- **A CP-over-PCIe snapshot during UI use was followed by a CP hang.** The `atuwin` snapshot ran while
+  the camera's menu was in use (AP uptime about 8349 s). After it, CP timestamps stopped and the UI
+  and power switch stopped responding. The Wi-Fi shell still answered. The camera needed a battery
+  pull. The cause is not established. One hypothesis is that the OB0 retarget that `atuwin` makes
+  collides with other PCIe traffic in flight. Do not run CP-over-PCIe reads while the camera UI is
+  in use, and do not treat this as a proven cause.
+
+---
+
+## 8. Appendix: evidence summary
 
 The records below are tracked. Open them to check each claim.
 

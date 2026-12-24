@@ -302,6 +302,125 @@ def expand_records(entries, files: list[str], catalog: dict[str, list[str]]) -> 
     return chosen, problems
 
 
+# ------------------------------------------------------------------ record status
+#
+# Evidence records are immutable. An area may add a status layer over its own records in an
+# optional `[record_status]` table (docs/map/README.md "Record status"): every record matched by
+# `scope` gets exactly one status. The lists hold record entries in the `records` forms (ranges
+# are intersected with the scope); `superseded` and `retracted` map a record to the record that
+# supersedes or retracts it; `corrected_in_part` is informational (the status is unchanged).
+
+RECORD_STATUS_LISTS = ("current", "historical", "unreviewed")
+RECORD_STATUS_LINKS = ("superseded", "retracted")
+RECORD_STATUS_KEYS = frozenset(("reviewed", "scope", "corrected_in_part")
+                               + RECORD_STATUS_LISTS + RECORD_STATUS_LINKS)
+
+
+@dataclass(frozen=True)
+class RecordStatus:
+    status: str          # current | historical | unreviewed | superseded | retracted
+    by: str = ""         # the superseding or retracting record (E-id), else ""
+    corrected: tuple[str, ...] = ()  # records that correct parts of this one
+
+    @property
+    def label(self) -> str:
+        text = {"superseded": f"superseded-by {self.by}",
+                "retracted": f"retracted ({self.by})"}.get(self.status, self.status)
+        if self.corrected:
+            text += "; corrected in part by " + ", ".join(self.corrected)
+        return text
+
+
+def record_statuses(table, files: list[str], catalog: dict[str, list[str]]) -> tuple[dict[str, RecordStatus], list[str]]:
+    """Expand one area's ``[record_status]`` table to {evidence file: RecordStatus}; also problems."""
+    problems: list[str] = []
+    if not table:
+        return {}, problems
+    if not isinstance(table, dict):
+        return {}, ["record_status must be a table"]
+    for key in sorted(set(table) - RECORD_STATUS_KEYS):
+        problems.append(f"record_status has unknown key {key!r} (valid: {', '.join(sorted(RECORD_STATUS_KEYS))})")
+    scope, scope_problems = expand_records(table.get("scope"), files, catalog)
+    problems.extend(f"record_status.scope {p}" for p in scope_problems)
+    scope = {f for f in scope if f.endswith(".md")}
+    if not scope:
+        problems.append("record_status.scope matches no record")
+    assigned: dict[str, RecordStatus] = {}
+
+    def assign(rel: str, status: RecordStatus, entry: str) -> None:
+        if rel in assigned:
+            problems.append(f"record_status: {rel} has two statuses ({assigned[rel].status} and "
+                            f"{status.status}, entry {entry!r})")
+        else:
+            assigned[rel] = status
+
+    for name in RECORD_STATUS_LISTS:
+        for raw in _as_list(table.get(name)):
+            found, entry_problems = expand_records([raw], files, catalog)
+            problems.extend(f"record_status.{name} {p}" for p in entry_problems)
+            found &= scope
+            if not found and not entry_problems:
+                problems.append(f"record_status.{name} entry {raw!r} matches no record in scope")
+            for rel in sorted(found):
+                assign(rel, RecordStatus(name), str(raw))
+
+    def resolve_one(where: str, ref) -> str | None:
+        try:
+            return resolve_evidence(str(ref), catalog)
+        except LookupError as exc:
+            problems.append(f"record_status.{where}: {exc}")
+            return None
+
+    for name in RECORD_STATUS_LINKS:
+        links = table.get(name) or {}
+        if not isinstance(links, dict):
+            problems.append(f"record_status.{name} must map a record to the record that {name} it")
+            continue
+        for key, target in links.items():
+            rel = resolve_one(name, key)
+            if rel is None:
+                continue
+            if rel not in scope:
+                problems.append(f"record_status.{name}: {key} is not in record_status.scope")
+                continue
+            if resolve_one(f"{name}.{key}", target) is None:
+                continue
+            assign(rel, RecordStatus(name, by=str(target)), str(key))
+
+    corrected = table.get("corrected_in_part") or {}
+    if not isinstance(corrected, dict):
+        problems.append("record_status.corrected_in_part must map a record to a list of records")
+        corrected = {}
+    for key, refs in corrected.items():
+        rel = resolve_one("corrected_in_part", key)
+        if rel is None:
+            continue
+        good = [str(r) for r in _as_list(refs)
+                if resolve_one(f"corrected_in_part.{key}", r) is not None]
+        if rel in assigned:
+            base = assigned[rel]
+            assigned[rel] = RecordStatus(base.status, base.by, tuple(good))
+        elif rel in scope:
+            pass  # reported below as a record without status
+        else:
+            problems.append(f"record_status.corrected_in_part: {key} is not in record_status.scope")
+
+    missing = sorted(scope - set(assigned))
+    if missing:
+        problems.append(f"record_status: {len(missing)} record(s) in scope have no status, e.g. "
+                        + ", ".join(missing[:3]))
+    return assigned, problems
+
+
+def area_record_statuses(root: Path, areas: list["Area"]) -> dict[str, dict[str, RecordStatus]]:
+    """{area name: {evidence file: RecordStatus}} for the areas that declare ``[record_status]``."""
+    evidence_dir = root / EVIDENCE_DIR_REL
+    files = evidence_files(evidence_dir)
+    catalog = evidence_catalog(evidence_dir)
+    return {area.name: record_statuses(area.data.get("record_status"), files, catalog)[0]
+            for area in areas if area.data.get("record_status")}
+
+
 def _read_text(path: Path) -> str:
     raw = long_path(path).read_bytes()  # F-003: records may exceed MAX_PATH
     try:
@@ -756,6 +875,9 @@ def validate_area(area: Area, catalog: dict[str, list[str]], root: Path) -> list
     problems.extend(f"{where}: deep_reviewed {problem}" for problem in deep_problems)
     problems.extend(f"{where}: deep_reviewed names {rel}, which is not in this area's records"
                     for rel in sorted(deep - chosen))
+    if data.get("record_status"):
+        _, status_problems = record_statuses(data.get("record_status"), files, catalog)
+        problems.extend(f"{where}: {problem}" for problem in status_problems)
     return problems
 
 
@@ -837,7 +959,8 @@ def _anchor(item_id: str) -> str:
 
 
 def render_area(area: Area, catalog: dict[str, list[str]], records: list[RecordInfo] | None = None,
-                deep: set[str] | None = None) -> str:
+                deep: set[str] | None = None,
+                statuses: dict[str, RecordStatus] | None = None) -> str:
     data = area.data
     meta = data["meta"]
     entities = _as_list(data.get("entity"))
@@ -971,12 +1094,31 @@ def render_area(area: Area, catalog: dict[str, list[str]], records: list[RecordI
             "mention a correction, retraction or supersession. Every file under `docs/evidence/` "
             "belongs to at least one area.")
         add("")
-        add("| Record | Date | Title | Deep | Correction notes |")
-        add("| --- | --- | --- | --- | --- |")
+        if statuses:
+            counts: dict[str, int] = {}
+            for value in statuses.values():
+                counts[value.status] = counts.get(value.status, 0) + 1
+            order = RECORD_STATUS_LISTS[:2] + RECORD_STATUS_LINKS + RECORD_STATUS_LISTS[2:]
+            add("Record status (`[record_status]` in the source; the records themselves are never "
+                "edited): " + ", ".join(f"{counts[k]} {k}" for k in order if counts.get(k))
+                + f"; {sum(1 for v in statuses.values() if v.corrected)} corrected in part. "
+                "current = backs the current digest or an open frontier row; historical = no "
+                "withdrawn claim, no longer on the frontier; unreviewed = not yet decided.")
+            add("")
+            add("| Record | Date | Title | Status | Deep | Correction notes |")
+            add("| --- | --- | --- | --- | --- | --- |")
+        else:
+            add("| Record | Date | Title | Deep | Correction notes |")
+            add("| --- | --- | --- | --- | --- |")
         for info in records:
             notes = " / ".join(_truncate_note(_cell(note)) for note in info.corrections)
             mark = "yes" if info.file in (deep or set()) else ""
-            add(f"| [{info.label}](../evidence/{info.file}) | {info.date} | {_cell(info.title)} | {mark} | {notes} |")
+            if statuses:
+                state = statuses.get(info.file)
+                add(f"| [{info.label}](../evidence/{info.file}) | {info.date} | {_cell(info.title)} | "
+                    f"{_cell(state.label) if state else ''} | {mark} | {notes} |")
+            else:
+                add(f"| [{info.label}](../evidence/{info.file}) | {info.date} | {_cell(info.title)} | {mark} | {notes} |")
         add("")
 
     drift = _as_list(data.get("drift"))
@@ -994,7 +1136,8 @@ def render_area(area: Area, catalog: dict[str, list[str]], records: list[RecordI
 
 
 def build_index(areas: list[Area], catalog: dict[str, list[str]],
-                records_by_area: dict[str, list[str]] | None = None) -> dict:
+                records_by_area: dict[str, list[str]] | None = None,
+                status_by_area: dict[str, dict[str, RecordStatus]] | None = None) -> dict:
     index: dict = {"schema": SCHEMA_VERSION, "areas": {}, "entities": {},
                    "addresses": {}, "evidence": {}}
     for area in areas:
@@ -1039,6 +1182,17 @@ def build_index(areas: list[Area], catalog: dict[str, list[str]],
             for rel in files:
                 owners.setdefault(rel, []).append(area_name)
         index["records"] = {rel: sorted(names) for rel, names in sorted(owners.items())}
+    if status_by_area:
+        merged: dict[str, dict] = {}
+        for area_name, statuses in sorted(status_by_area.items()):
+            for rel, state in statuses.items():
+                entry = {"area": area_name, "status": state.status}
+                if state.by:
+                    entry["by"] = state.by
+                if state.corrected:
+                    entry["corrected_in_part"] = list(state.corrected)
+                merged[rel] = entry
+        index["record_status"] = dict(sorted(merged.items()))
     return index
 
 
@@ -1076,15 +1230,16 @@ def generate(root: Path = PROJECT_ROOT) -> dict[Path, str]:
         raise MapError(problems)
     per_area = area_records(root, areas)
     deep_by_area = area_deep_reviewed(root, areas)
+    status_by_area = area_record_statuses(root, areas)
     infos = record_infos(evidence_dir, {rel for rels in per_area.values() for rel in rels})
     outputs = {
         root / MAP_DIR_REL / f"{area.name}.md": render_area(
             area, catalog, [infos[rel] for rel in per_area[area.name]],
-            deep_by_area[area.name])
+            deep_by_area[area.name], status_by_area.get(area.name))
         for area in areas
     }
     outputs[root / MAP_DIR_REL / INDEX_NAME] = (
-        json.dumps(build_index(areas, catalog, per_area), indent=2, sort_keys=False) + "\n")
+        json.dumps(build_index(areas, catalog, per_area, status_by_area), indent=2, sort_keys=False) + "\n")
     # Last gate: a rendered row must not leave a Markdown code span open.
     lint = odd_backtick_problems(
         [(path.relative_to(root).as_posix(), text)
@@ -1256,6 +1411,11 @@ def query(term: str, root: Path = PROJECT_ROOT, *, short: bool = False, limit: i
     if eid_match:
         files = catalog.get(f"E{eid_match.group(1)}", [])
         lines.append("Evidence files: " + (", ".join(files) if files else "none"))
+        if files and any(area.data.get("record_status") for area in areas):
+            for area_name, statuses in area_record_statuses(root, areas).items():
+                for rel in files:
+                    if rel in statuses:
+                        lines.append(f"Record status [{area_name}] {rel}: {statuses[rel].label}")
     if re.fullmatch(r"0x[0-9a-f]+", needle):
         extra = address_hits(int(needle, 16), root)
         if extra:

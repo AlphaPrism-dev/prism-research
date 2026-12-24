@@ -68,7 +68,7 @@ Measured 2026-12-09: ad-hoc image scanners 1-7 s per call, `a6700_disasm xrefs` 
 - Numbering: ids are never reused. Take the number in the `Next free id` line below, write the
   entry, and increase that line by one in the same edit; re-check just before writing.
 
-Next free id: F-312
+Next free id: F-322
 
 Entry format:
 
@@ -881,3 +881,84 @@ Count occurrences per entry (a bullet that names several runs or tasks counts ea
 - Occurrences:
   - 2026-12-13 E6700007: `notes/e6700007/scripts/dis_elf.py` (capstone + pyelftools): disassembles `.text` of a small stripped ELF with skipdata, names PLT calls from `.rela.plt`, annotates ADRP+ADD/LDR targets with C strings. Used for six updater tools (`spicom.elf`, `ud_spicom_boot.elf`, ...). `a6700_disasm disasm` needs an address range and prints no PLT names or string targets.
 - Tool sketch: `a6700_disasm disasm FILE --all --annotate` (whole `.text`, PLT symbol names, string literals at ADRP+ADD/LDR targets).
+
+### F-312 the power-on summary field names are only findable in the launcher source
+- Type: improvement
+- Category: docs
+- Status: open
+- Occurrences:
+  - 2026-12-14 E6700025 (persister brief): the session fact sheet named `timebase.members`, `timebase.frame_counts` and `power_on.gate_lag_ns`; `tools/research/a6700.py` writes `lockstep_members`, `frame_counts_at_stop` and `gate_window_ns`. The setup doc (section 3.11) and the records use the code's names, read from the source.
+- Tool sketch: `a6700 power-on --print-schema` (or a `summary.schema.json` written next to `summary.json`) listing every key path the launcher writes, with its type.
+
+### F-313 a new frontier takes hand edits in three files before the checkers pass
+- Type: improvement
+- Category: tool
+- Status: open
+- Occurrences:
+  - 2026-12-14 E6700025 (F32): the frontier needed a `[[frontier]]` row in `docs/map/sources/qemu-a6700.toml`, a hypothesis table `docs/a6700-cp/frontier/F32.toml`, the id in the `frontiers` list of `docs/a6700-cp/summary.toml`, then `a6700_summaries --write`, which also rewrites the root AGENTS checkpoint line (its 10,240-byte cap must be checked after it).
+- Tool sketch: `a6700_summaries new-frontier F32 --title ... --state open` writes the map row, a `[frontier]` skeleton, and the summary entry, then runs `frontier_check` and `a6700_summaries --check`.
+
+### F-314 the research-status test pins the newest record by hand, so each new record fails it
+- Type: bug
+- Category: ci
+- Status: open
+- Occurrences:
+  - 2026-12-14 E6700025: `tests/test_research_status_sync.py::test_no_unrecorded_newer_evidence` compares the highest `docs/evidence` number with `STATUS_SNAPSHOT.latest` in `tools/research/a6400_status_data.py`, which still names E6700011. It was already failing at the baseline (since E6700012) and fails on every new record until the snapshot is refreshed by hand.
+  - 2026-12-15 E6700029: `ci_check` guardrail_tests fails on the same test, now naming E6700029 as the newer record; the snapshot was not refreshed (outside the persister brief).
+- Tool sketch: derive `STATUS_SNAPSHOT.latest` from the newest record file inside `render_research_status --write`, instead of a hand-typed value.
+
+### F-315 the a6700 test runner aborts at import when one module reads a gitignored gate file
+- Type: bug
+- Category: tooling
+- Status: open
+- Occurrences:
+  - 2026-12-15 E6700029 (persister, `a6700_tests --with-pins`): `tests/test_a6700_mtg_status.py` reads `artifacts/a6700-boot/gates/e9607_cp_gates.txt` and `tests/test_a6700_vph_sync.py` reads `e9598_cp_gates.txt` at import; both files are absent in this checkout, so the runner stops with a traceback and runs no module. Plain `unittest discover` ran 1229 tests with those two as import errors.
+- Idea (optional): the runner reports a missing gitignored input as a named skip and runs the other modules.
+
+### F-316 the Darwin options test does not classify the plan K options
+- Type: bug
+- Category: tooling
+- Status: open
+- Occurrences:
+  - 2026-12-15 E6700029 (persister): `tests/test_a6700_darwin_options.py` fails `test_every_darwin_bool_property_is_classified` and `test_manifest_lists_the_darwin_machine_without_model_options`; `darwin-mfs3-i2c` and `darwin-i2c-0x6b` (E6700023) are not in its classification. The file was last changed in aa4cb45e8, before plan K. Not changed by the persister brief (no code or test edit).
+- Idea (optional): the change that adds a Darwin option also adds it to this test's classification.
+
+### F-317 a fact sheet names runs without their run name, so a figure can be read from the wrong run
+- Type: improvement
+- Category: briefs/handoff
+- Status: open
+- Occurrences:
+  - 2026-12-15 E6700028 (persister): the fact sheet put "XFERs #2..#15 underrun" in the power-on paragraph; the counts come from `m3-klog` (ROM path before the boundary apply), while the P runs carry one SIO frame each way at the stop. Checked against the run summaries and stated per run in E6700028 section 6.
+- Idea (optional): each fact names its run (run name and build), and the persister checks it against `summary.json` before recording.
+
+### F-318 window_trace parses a watch length as decimal unless it is written with 0x
+- Type: bug
+- Category: tooling
+- Status: open
+- Occurrences:
+  - 2026-12-15 plan Z.0.4 (run z0-variant, build 61368839e75e-f645cfa0): the watch length was parsed as decimal, so the watch did not cover the backup bytes 0xED..0xEF and they were not observed in that run. They were read later from run z0-gates (plan Z R3.2).
+- Idea: accept hex and decimal explicitly, or print the parsed length in the run header so a wrong base shows at once.
+
+### F-319 a6700_refs decodes the AP eSRAM loader as Thumb
+- Type: bug
+- Category: tooling
+- Status: open
+- Occurrences:
+  - 2026-12-15 plan Z.0 (reported by the coordinator; the persister did not re-check it): `a6700_refs` decoded the AP eSRAM loader as Thumb. Callers and switch tables read from that decode may be wrong; check the instruction set of the loader before reading its refs.
+- Idea: take the instruction set from the image's entry point or the mode bits, not from a default.
+
+### F-320 a6700_trace setup needs A6700_PLUGIN_INCLUDE because the plugin header is under src/q11.1.4-<id>/
+- Type: improvement
+- Category: tooling
+- Status: open
+- Occurrences:
+  - 2026-12-15 plan Z.0 (reported by the coordinator). The code confirms the rule: `tools/research/a6700_trace.py` (about line 134) takes the directory of qemu-plugin.h from A6700_PLUGIN_INCLUDE, else from the QEMU tree named by QBIN.
+- Idea: with QBIN set, search `src/q11.1.4-*/` for qemu-plugin.h and name the path in the error, so the variable is not needed.
+
+### F-321 a6700-build refuses a tree with untracked .DS_Store files
+- Type: improvement
+- Category: build
+- Status: open
+- Occurrences:
+  - 2026-12-16 persister: `emulators/qemu-a6700/a6700-build` (line 54) refuses any uncommitted or untracked change under the emulator path (`git status --porcelain`, exit 2). A Finder `.DS_Store` in that tree stops the build until it is deleted.
+- Idea: exclude `.DS_Store` from the check, or add it to the emulators `.gitignore` (a change in the emulators repo; not made here).

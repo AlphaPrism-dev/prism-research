@@ -3,15 +3,24 @@
 # After editing this file, a record or the map: python -m tools.research.a6700_summaries --write
 
 [findings]
-# First record of the current batch. When a new batch starts, fold the rendered update block of
-# FINDINGS.md into a hand-written "Earlier update" paragraph above the region, then move this on.
-update_from = "E9636"
+# First record of the current batch. When a new batch starts, move this on; the old batch stays
+# reachable through the records, the map record status layer and docs/archives/findings-history-2026-12.md
+# (FINDINGS.md is a current-truth digest since 2026-12-14; no "Earlier update" paragraphs).
+update_from = "E6700001"
+# compact: show the frontier title and only its open rows (decided rows as an id list).
+compact = true
 # Frontier items (map ids) shown in the FINDINGS update, the AGENTS checkpoint and CURRENT_STATE.
-frontiers = ["F29"]
-# Section (g) lists every ILCE-6700 record from this number on; earlier lines stay hand-written.
+# Keep this the open frontier(s) only (F29 is resolved by E9644; F31 is open; F32 opened by E6700025). Status and
+# title come from docs/a6700-cp/frontier/<id>.toml.
+frontiers = ["F31", "F32"]
+# The generated record list of FINDINGS.md: with index_status, every ILCE-6700 record whose status in
+# the [record_status] layer of docs/map/sources/qemu-a6700.toml is that value; index_from is the
+# fallback (every record from that number on) when index_status is absent.
+index_status = "current"
 index_from = "E9616"
 
 [agents]
-# AGENTS.md section 3 checkpoint line. Placeholders: {first} {last} {frontier} {batch_first}.
-# Keep AGENTS.md under its 12,288-byte cap (tests/test_agents_md_archive_integrity.py).
-template = "- **ILCE-6700 AP/CP QEMU (`sony-a6700`, separate from L2):** `{first}–{last}`. Frontier {frontier} F26 needs go-ahead. Hub: [FINDINGS](docs/a6700-cp/FINDINGS.md); handoff [NEXT_SESSION](docs/a6700-cp/NEXT_SESSION.md). Machine code is in the `emulators` checkout (`AlphaPrism-dev/emulators`) per [the split](docs/A6700_SESSION_SETUP.md#0-repository-layout-split-of-2026-12-09); its rules: `emulators/qemu-a6700/AGENTS.md`."
+# AGENTS.md section 5 checkpoint line. Placeholders: {first} {last} {frontier} {batch_first}.
+# Keep AGENTS.md under its 10,240-byte and 150-line cap (tests/test_agents_md_archive_integrity.py).
+# Session-scoped notes (go-aheads, per-round plans) do not belong here: they go to NEXT_SESSION.
+template = "- **ILCE-6700 AP/CP QEMU (`sony-a6700`, separate from L2):** `{first}–{last}`. Frontier {frontier} Hub: [FINDINGS](docs/a6700-cp/FINDINGS.md); handoff [NEXT_SESSION](docs/a6700-cp/NEXT_SESSION.md). Machine code is in the `emulators` checkout (`AlphaPrism-dev/emulators`) per [the split](docs/A6700_SESSION_SETUP.md#0-repository-layout-split-of-2026-12-09); its rules: `emulators/qemu-a6700/AGENTS.md`."

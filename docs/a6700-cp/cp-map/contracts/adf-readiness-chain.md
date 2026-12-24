@@ -101,7 +101,7 @@ Object and queue ids used by the chain: ADF handler table `0x010B1470` (32 slots
 
 Each spec is for the supervisor to batch. None is a model contract. A PROBE stand-in for INTID `0xFB` is allowed only as an opt-in, default-off label that says the source is unknown.
 
-- **P-ADF-1 (tick source).** Superseded by E9550: source = MTG RECV period register `0xF5410A30` (enable bit 31, period `((reg & 0x3FFFFF)+1)` clocks at 27 MHz [A]), counter `0xF54115BC`; an implementation agent (E9551) builds the opt-in tick model. Gates: `0x1E396C` entry (class 5), `0x1E3494` op value, `0x669D1A`, `0x666990`. CP code: `0x006A7A42`.
+- **P-ADF-1 (tick source).** Superseded by E9550: source = MTG RECV period register `0xF5410A30` (enable bit 31, period `((reg & 0x3FFFFF)+1)` clocks at 27 MHz [A]; live 2026-12-13 [O]: the 59.94 Hz frame word advances at 16.68 ms per frame, so the register clock is still [U] between 27 and 54 MHz), counter `0xF54115BC`; an implementation agent (E9551) builds the opt-in tick model. Gates: `0x1E396C` entry (class 5), `0x1E3494` op value, `0x669D1A`, `0x666990`. CP code: `0x006A7A42`.
 - **P-ADF-2 (class-5 op value).** Gate the send word at `0x1E3D78` and the return of `0x00271338` at `0x1E3AF8`. Expected: op word value known before any pulse is trusted. CP code: `0x001E3AF8`, `0x001E3D78`.
 - **P-ADF-3 (gate byte).** Gate read of `0x01A16D46` at `0x1E3C50` and the branch at `0x1E3C54`. Expected: value at the rung; decides whether class 5 reaches the mailbox at all. CP code: `0x001E3C48..0x001E3C66`.
 - **P-ADF-4 (AUDIOIP count).** Gate `0x00512EE0` return and `[0x010E5CA4+0x64]` after a tick. Expected: ready on first tick if `[obj+4] != 0`, else after 8..10 ticks. CP code: `0x00512EE0`, `0x00512F6C`.

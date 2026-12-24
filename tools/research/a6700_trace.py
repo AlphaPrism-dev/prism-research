@@ -67,10 +67,10 @@ SIDES = ("cp", "ap")
 REC_BY_VERSION = {
     1: {"cov": 40, "edges": 40, "lastw": 56, "rbw": 32, "mmio": 88, "irq": 40, "watch": 40, "insn": 288},
     2: {"cov": 64, "edges": 48, "lastw": 56, "rbw": 32, "mmio": 88, "irq": 40, "watch": 48, "insn": 288,
-        "sends": 48, "writers": 48},
+        "insn64": 288, "insnm": 84, "sends": 48, "writers": 48},
 }
 REC = REC_BY_VERSION[2]
-STREAMS = ("irq", "watch", "insn", "sends")
+STREAMS = ("irq", "watch", "insn", "insn64", "insnm", "sends")
 UMAX64 = 2 ** 64 - 1
 EDGE_KINDS = {1: "call", 2: "jump", 3: "table", 4: "load-pc"}
 #: AP user addresses (TTBR0 half) carry a process key; kernel and CP records have proc 0
@@ -416,10 +416,14 @@ def dump_stream_cap(d: Path, kind: str) -> Optional[int]:
     p = Path(d) / "streams.txt"
     if not p.is_file():
         return None
-    for line in p.read_text(encoding="utf-8").splitlines():
+    # "size NAME BYTES" lines have the key "size" and are skipped; an unparsable count is skipped (as in Rust)
+    for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
         k, _, v = line.partition(" ")
         if k == kind:
-            return int(v)
+            try:
+                return int(v)
+            except ValueError:
+                continue
     return None
 
 

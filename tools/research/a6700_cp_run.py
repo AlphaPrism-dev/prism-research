@@ -375,6 +375,7 @@ def build_cmd(image: Path, mmio_stop: str, cores: int = 4,
               link_bell_out: bool = False,
               link_peer_pull: bool = False,
               dram_window: bool = False,
+              cp_legacy_windows: bool = False,
               qemu_args: tuple = (), pc_probe: str = "", pc_window: str = "",
               icount: str | None = None, qmp: Path | str | None = None,
               timebase_quantum_ns: int = 0,
@@ -430,6 +431,7 @@ def build_cmd(image: Path, mmio_stop: str, cores: int = 4,
             + (",cp-link-bell-out=on" if link_bell_out else "")
             + (",cp-link-peer-pull=on" if link_peer_pull else "")
             + (",cp-dram-window=on" if dram_window else "")
+            + (",cp-live-windows=off,cp-memcfg4-device=off" if cp_legacy_windows else "")
             + (f",cp-pc-sample-probe={pc_probe}" if pc_probe else "")
             + (f",cp-pc-sample-window={pc_window}" if pc_window else "")
             + (f",timebase-quantum-ns={timebase_quantum_ns}" if timebase_quantum_ns else "")
@@ -671,6 +673,7 @@ def run(args: argparse.Namespace) -> dict:
                     link_bell_out=getattr(args, "cp_link_bell_out", False),
                     link_peer_pull=getattr(args, "cp_link_peer_pull", False),
                     dram_window=getattr(args, "cp_dram_window", False),
+                    cp_legacy_windows=getattr(args, "cp_legacy_windows", False),
                     qemu_args=tuple(getattr(args, "qemu_arg", None) or ()),
                     pc_probe=getattr(args, "cp_pc_sample_probe", "") or "",
                     pc_window=getattr(args, "cp_pc_sample_window", "") or "",
@@ -1100,6 +1103,10 @@ def main(argv=None) -> int:
     ap.add_argument("--cp-dram-window", action="store_true",
                     help="E9358 opt-in: pass cp-dram-window=on (back PA [0x10000000, 0x80000000) "
                          "as RAM, window table row 1); default off")
+    ap.add_argument("--cp-legacy-windows", action="store_true",
+                    help="control: pass cp-live-windows=off and cp-memcfg4-device=off "
+                         "(pre-CP-02/03 behaviour: the 0xC0000000..0xD3FFFFFF live windows stay "
+                         "fail-closed unmapped and 0xD4000000..0xDFFFFFFF stays [A] RAM)")
     ap.add_argument("--rr-slice-ns", type=int, default=0, metavar="NS",
                     help="E9432: pass cp-rr-slice-ns=NS, a no-op virtual timer grid that bounds "
                          "-icount round-robin slices so cores 1..3 start with core 0 (loader pen "

@@ -38,7 +38,7 @@ from typing import Callable, Optional, Tuple
 __all__ = [
     "ICOUNT_SPEC", "MODES", "DEFAULT_QUANTUM_NS", "MAX_BOUNDARY_ROUNDS",
     "ICOUNT_SHIFT", "BOUNDARY_OVERSHOOT_NS", "boundary_error", "recheck_run", "superseded_failures",
-    "TimebaseError", "QmpClosed", "QmpClient", "DeferredEndpoint", "SkewRecorder", "LockstepClock",
+    "TimebaseError", "QmpClosed", "QmpClient", "CtlClient", "DeferredEndpoint", "SkewRecorder", "LockstepClock",
     "describe_mode",
 ]
 
@@ -313,6 +313,223 @@ class QmpClient:
 
     def status(self) -> str:
         return self.command("query-status")["status"]
+
+#: Boundary control channel (emulators ``hw/arm/a6700-tbctl.h``): protocol version of the "H" line.
+CTL_VERSION = 1
+
+
+class CtlClient:
+    """One machine's boundary control channel (``timebase-ctl``), with the QmpClient interface the power-on
+    launcher uses.
+
+    The boundary sample (qom-get timebase-boundary), the epoch/vclock/run-state reads, ``spi0-apply``, the quantum
+    set and ``cont`` go over the direct socket, where the machine serves them in its main loop with the functions
+    QMP calls; every other command goes to the machine's QmpClient (``qmp``).  The machine writes ``P <epoch>
+    <state>`` after every stop of a running VM; it counts as a STOP event.  Exactly one P follows each ``cont``: a P
+    without an outstanding cont is a protocol fault (fail-closed).  The QMP STOP/RESUME events of the run keep
+    arriving on the QMP socket; ``pump`` reads and drops them so the monitor's output never backs up.
+    """
+
+    def __init__(self, sock: socket.socket, qmp: QmpClient, name: str):
+        self.sock = sock
+        self.qmp = qmp
+        self.name = name
+        self.buf = b""
+        self.stops = 0            # P lines not taken yet (take_events("STOP"))
+        self.conts = 0            # cont requests whose P has not arrived
+        self.pending_replies = 0  # replies of fire-and-forget requests, read and dropped (an error raises)
+        self.last_stop: Optional[Tuple[int, str]] = None
+        sock.setblocking(False)
+
+    @classmethod
+    def accept(cls, listener: socket.socket, qmp: QmpClient, name: str, machine_type: str,
+               timeout_s: float = 10.0) -> "CtlClient":
+        """Accept the machine's connection (after its qom-set timebase-ctl) and check its H line."""
+        listener.settimeout(timeout_s)
+        try:
+            sock, _ = listener.accept()
+        except OSError as exc:
+            raise TimebaseError(f"{name}: timebase-ctl connection not accepted: {exc}") from None
+        client = cls(sock, qmp, name)
+        line = client._line(time.monotonic() + timeout_s)
+        want = f"H {CTL_VERSION} {machine_type}"
+        if line != want:
+            raise TimebaseError(f"{name}: timebase-ctl hello {line!r}, expected {want!r}")
+        return client
+
+    def fileno(self) -> int:
+        return self.sock.fileno()
+
+    def close(self) -> None:
+        try:
+            self.sock.close()
+        except OSError:
+            pass
+
+    # -- stream ------------------------------------------------------------------------------------
+    def _eof(self):
+        """The machine closed the channel.  When its process ended, the QMP socket closes too: raise the error the
+        QMP path raises (same text), so the stop classification is unchanged; otherwise name the channel."""
+        end = time.monotonic() + 2.0
+        while time.monotonic() < end:
+            if self.qmp._recv_some(end - time.monotonic()):   # raises QmpClosed at the QMP EOF
+                while self.qmp._pop_message() is not None:
+                    pass
+        raise QmpClosed(f"{self.name}: timebase-ctl socket closed by the machine")
+
+    def _recv_now(self) -> bool:
+        """Read what the socket holds without waiting (the socket is non-blocking); False when it is empty."""
+        try:
+            data = self.sock.recv(65536)
+        except (BlockingIOError, InterruptedError):
+            return False
+        except ConnectionResetError:
+            data = b""
+        if not data:
+            self._eof()
+        self.buf += data
+        return True
+
+    def _recv_some(self, timeout: float) -> bool:
+        """Read what arrives within timeout (one select() wait)."""
+        if self._recv_now():
+            return True
+        if timeout <= 0:
+            return False
+        ready, _, _ = select.select([self.sock], [], [], timeout)
+        return bool(ready) and self._recv_now()
+
+    def wait(self, timeout: float) -> None:
+        """Wait until the channel has data (or timeout); the data stays buffered for pump()."""
+        self._recv_some(timeout)
+
+    def _take_stop(self, line: str) -> None:
+        parts = line.split()
+        if len(parts) != 3 or not parts[1].isdigit():
+            raise TimebaseError(f"{self.name}: timebase-ctl bad stop line {line!r}")
+        if self.conts <= 0:
+            raise TimebaseError(f"{self.name}: timebase-ctl stop {line!r} without a cont (fail-closed)")
+        self.conts -= 1
+        self.stops += 1
+        self.last_stop = (int(parts[1]), parts[2])
+
+    def _pop_line(self) -> Optional[str]:
+        while b"\n" in self.buf:
+            raw, self.buf = self.buf.split(b"\n", 1)
+            line = raw.decode("utf-8", "replace")
+            if line.startswith("P"):
+                self._take_stop(line)
+                continue
+            if self.pending_replies > 0 and line[:1] in ("R", "E"):
+                self.pending_replies -= 1
+                if line.startswith("E"):
+                    # a fire-and-forget cont that failed: no stop will follow, so stop now instead of at the stall guard
+                    error = {"class": "GenericError", "desc": line[2:]}
+                    raise TimebaseError(f"{self.name}: QMP cont failed: {error}")
+                continue
+            return line
+        return None
+
+    def _line(self, deadline: float) -> str:
+        while True:
+            line = self._pop_line()
+            if line is not None:
+                return line
+            remaining = deadline - time.monotonic()
+            if remaining <= 0 or not self._recv_some(remaining):
+                raise TimebaseError(f"{self.name}: timebase-ctl read timed out")
+
+    # -- requests ----------------------------------------------------------------------------------
+    def request(self, req: str) -> None:
+        """Send one request line; its reply is read with reply() (requests are answered in order)."""
+        if req == "C":
+            self.conts += 1
+        data = req.encode() + b"\n"
+        while data:
+            try:
+                data = data[self.sock.send(data):]
+            except (BlockingIOError, InterruptedError):
+                select.select([], [self.sock], [], GUARD_S)
+            except (BrokenPipeError, ConnectionResetError):
+                self._eof()
+
+    def reply(self, what: str = "request", timeout_s: float = GUARD_S) -> str:
+        """The payload of the next reply; an "E" reply raises TimebaseError (text as the QMP path's)."""
+        line = self._line(time.monotonic() + timeout_s)
+        if line.startswith("R "):
+            return line[2:]
+        if line.startswith("E "):
+            error = {"class": "GenericError", "desc": line[2:]}   # the shape QMP reports
+            raise TimebaseError(f"{self.name}: QMP {what} failed: {error}")
+        raise TimebaseError(f"{self.name}: timebase-ctl unexpected line {line!r}")
+
+    @staticmethod
+    def _letter(name: str, args: Optional[dict]) -> Optional[str]:
+        if name == "cont" and not args:
+            return "C"
+        if not args or args.get("path") != "/machine":
+            return None
+        prop = args.get("property")
+        if name == "qom-get" and prop == "timebase-boundary":
+            return "S"
+        if name == "qom-set" and prop == "spi0-apply" and args.get("value") is True:
+            return "A"
+        if name == "qom-set" and prop == "timebase-quantum-ns" and type(args.get("value")) is int:
+            return f"Q {args['value']}"
+        return None
+
+    def command(self, name: str, args: Optional[dict] = None,
+                deadline: Optional[float] = None, timeout_s: float = GUARD_S):
+        req = self._letter(name, args)
+        if req is None:
+            return self.qmp.command(name, args, deadline=deadline, timeout_s=timeout_s)
+        self.request(req)
+        payload = self.reply(name, (deadline - time.monotonic()) if deadline is not None else timeout_s)
+        return payload if req == "S" else {}
+
+    def send_requests(self, cmds, expect_reply: bool = True) -> None:
+        letters = [self._letter(name, args) for name, args in cmds]
+        if None in letters or expect_reply:
+            raise TimebaseError(f"{self.name}: timebase-ctl send_requests takes fire-and-forget cont only")
+        for req in letters:
+            self.request(req)
+            self.pending_replies += 1
+
+    def pump(self) -> None:
+        """Read what is available: P lines become stops; the QMP event backlog is read and its STOPs dropped."""
+        while self._recv_some(0.0):
+            pass
+        line = self._pop_line()
+        if line is not None:
+            raise TimebaseError(f"{self.name}: timebase-ctl unexpected line {line!r}")
+        self.qmp.pump()
+        self.qmp.take_events("STOP")
+
+    def take_events(self, name: str) -> int:
+        if name != "STOP":
+            return self.qmp.take_events(name)
+        hits, self.stops = self.stops, 0
+        return hits
+
+    def tb_state_reply(self) -> Tuple[int, int, str]:
+        data = json.loads(self.reply("tb-state"))
+        return int(data["epoch"]), int(data["vclock_ns"]), str(data["status"])
+
+    def tb_state(self) -> Tuple[int, int, str]:
+        self.request("T")
+        return self.tb_state_reply()
+
+    def epoch(self) -> int:
+        return self.tb_state()[0]
+
+    def vclock_ns(self) -> int:
+        return self.tb_state()[1]
+
+    def status(self) -> str:
+        return self.tb_state()[2]
+
+    def icount(self) -> int:
+        return self.qmp.icount()
 
 
 class DeferredEndpoint:

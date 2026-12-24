@@ -219,26 +219,8 @@ class StatusSnapshot:
 
 STATUS_SNAPSHOT = StatusSnapshot(
     schema_version=1,
-    as_of="2026-12-13",
+    as_of="2026-12-14",
     latest=EvidenceRef(
-        evidence_id="E6700011",
-        path="docs/evidence/6700011-a6700-ap-darwin-sio-link-and-darwin-m3-machine.md",
-        date="2026-12-13",
-        title="ILCE-6700 Darwin sub-MCU model: the eMMC loader passes DwnCom:InitCom",
-        demonstrated=(
-            "An opt-in AP SIO channel 0 device (a6700-sio, darwin-link) and a separate Cortex-M3 machine (sony-a6700-darwin) run the unmodified a6700 darwin_core.bin and exchange one real status frame with the AP. "
-            "Under the opt-in AP ROM boot (Mira ROM as a [W] stand-in, the live a6700 boot0 of E6700009), eMMC Loader 00.76 passes DwnCom:InitCom and Setup PCIe instead of stopping with fatal -305 (E6700004), also with the encrypted boot0 decrypted by the opt-in SPAcc engine (E6700010) in the same run."
-        ),
-        boundary=(
-            "QEMU emulation only; no camera access. The loader stops in Wake DDR polling the unmodelled DDR PHY 0xF105E400/0xF105F400. "
-            "The Darwin ADC inputs and the P5B level are assumptions inside the firmware's accept windows, not measurements; the Mira ROM is the A7 IV dump assumed identical. "
-            "All new options are default off; the default boot still reaches icount 145,058,138."
-        ),
-        tier="EMULATOR REPORT",
-    ),
-    headline="ILCE-6700 kernel boot & partitions | ILCE-6400A SD boot & 10 mods | ILCE-6100 MLCR & Film Sims",
-    cards=(
-        EvidenceRef(
         evidence_id="E3800001",
         path="docs/evidence/3800001-ilce-6400-8260-wbi-coverage-and-boot-loader-reload-of-av-cam.md",
         date="2026-12-14",
@@ -252,8 +234,10 @@ STATUS_SNAPSHOT = StatusSnapshot(
             "Static analysis of one body's flash dump (REA/Ghidra decompiles of liro.ko and the EXBL loader, WBI and BK4 parsing); no camera, USB, SD or /dev/mem access and no QEMU run. "
             "That a battery pull reverts av-cam patches while a power-switch OFF keeps them is inferred; which boot mode each power event produces was not traced."
         ),
-        tier="OFFLINE STATIC ANALYSIS",
-        ),
+        tier="EMULATOR REPORT",
+    ),
+    headline="ILCE-6700 kernel boot & partitions | ILCE-6400A SD boot & 10 mods | ILCE-6100 MLCR & Film Sims",
+    cards=(
             EvidenceRef(
             evidence_id="E9625",
             path="docs/evidence/9625-a6700-sys-event-3-feeds-empty-row-3-and-devpanel-row-0-is-fed-by-sys-event-0.md",
