@@ -1475,6 +1475,33 @@ class CpSioCutTest(unittest.TestCase):
             a6700.darwin_boundary(clients, {"dw": None}, gate)
         self.assertEqual(conts, [])                                       # Darwin is not run a second epoch
 
+    def test_darwin_runs_to_the_boundary_only_after_every_frame_has_arrived(self):
+        """fast-11 (host load 50): the CP's frame 148 ended in the next epoch, so no cut followed it, and it reached Darwin
+        after the continue (sio-unstaggered)."""
+        order = []
+
+        class Member:
+            def __init__(self, epoch, sio):
+                self.at, self.sio = epoch, sio
+
+            def epoch(self):
+                return self.at
+
+            def send_requests(self, cmds, expect_reply=True):
+                order.append("cont")
+                self.at += 1
+
+        def drain(clients, *, pre):
+            order.append("drain")
+            return {"timed_out": False}
+
+        for cp_sent, want in ((148, ["drain", "cont"]), (147, ["cont"])):
+            order.clear()
+            clients = {"ap": Member(8, (22, 22)), "cp": Member(8, (cp_sent, 147)), "dw": Member(61, (169, 169))}
+            with mock.patch.object(a6700, "drain_sio", side_effect=drain), mock.patch.object(a6700, "wait_stop"):
+                a6700.darwin_boundary(clients, {"dw": None}, {"darwin_epochs_phase1": 54})
+            self.assertEqual(order, want)
+
     def test_a_cp_stop_at_the_end_of_its_round_is_not_a_skew(self):
         """df-19: the frame ended at 13502959966 ns, the CP's parallel-time round at 13502960102; Darwin stops at the
         frame's end plus SIO_SETTLE_NS. More than a round late is still a skew."""

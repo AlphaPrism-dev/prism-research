@@ -304,6 +304,7 @@ class KeyServer:
         self.epoch = 0
         self.ns = 0
         self.icount = None
+        self.live_used = False    # a client (not the script) pressed a key: the run is no longer what its script says
         self.cp_seen = False      # the launcher passed a CP client at a boundary
         self.cp = None
 
@@ -443,6 +444,7 @@ class KeyServer:
             return self._refuse(line, str(exc))
         if key == "keys":
             return self._send(self.hello())
+        self.live_used |= self.origin is not SCRIPT
         where, why = route(key)
         if why:
             return self._refuse(line, why)

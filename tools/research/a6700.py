@@ -19,6 +19,7 @@ import os
 import platform
 import re
 import select
+import shutil
 import signal
 import socket
 import struct
@@ -28,7 +29,7 @@ import time
 from pathlib import Path
 
 from project_paths import PROJECT_ROOT, emulator_dir
-from tools.research import a6700_inputs, a6700_keys, a6700_run, a6700_webui_hook
+from tools.research import a6700_boot_ckpt, a6700_inputs, a6700_keys, a6700_run, a6700_webui_hook
 from tools.research.a6700_timebase import CtlClient, QmpClient, QmpClosed, TimebaseError
 
 SCHEMA = "a6700-power-on/1"
@@ -307,14 +308,14 @@ def machine_argv(binary: str, name: str, run: Path, props: dict[str, str],
         chardev = ["-chardev", f"socket,id=spi0,path={run}/spi0.sock,server=on,wait=off"]
         if "cp-sio-link-chardev" in props:
             chardev += ["-chardev", f"socket,id=dwcp,path={run}/dwcp.sock"]
-        extra = ["-serial", f"file:{run}/cp-uart0.log"]
+        extra = ["-chardev", f"file,id=ser0,path={run}/cp-uart0.log,append=on", "-serial", "chardev:ser0"]
     else:
         chardev = ["-chardev", f"socket,id=dw,path={run}/dw.sock",
                    "-chardev", f"socket,id=spi0,path={run}/spi0.sock"]
         if "ap-keys-live" in props:       # plan AT: the launcher is the client of the AP's key chardev
             chardev += ["-chardev", f"socket,id={props['ap-keys-live']},path={run}/{a6700_keys.AP_SOCK},server=on,wait=off"]
         extra = ["-drive", f"if=sd,format=qcow2,file={run}/emmc.qcow2",
-                 "-serial", f"file:{run}/ap-uart0.log",
+                 "-chardev", f"file,id=ser0,path={run}/ap-uart0.log,append=on", "-serial", "chardev:ser0",
                  "-d", "unimp,guest_errors", "-D", f"{run}/ap-unimp.log",
                  "-trace", "sdcard_rpmb_*"]  # plan C: any guest RPMB access is an open finding (ap.log)
         if sd_card:
@@ -707,6 +708,17 @@ def spi0_policy(samples: dict[str, str]) -> str:
 def spi0_drain_due(running: tuple[str, ...]) -> bool:
     """P.2.2: the SPI0 drain runs only while both SPI0 ends run. Phase 1 (Darwin alone) has no frames to drain."""
     return all(name in running for name in SPI0_ENDS)
+
+
+def links_quiet(samples: dict[str, str]) -> bool:
+    """Every frame a paused machine sent on the SPI0, SIO and PCIe MEM links was received: a boot checkpoint holds the
+    three processes and nothing that is between them."""
+    now = {n: json.loads(text) for n, text in samples.items()}
+    ap, cp, dw = now["ap"], now["cp"], now["dw"]
+    mem_ap, mem_cp = ap.get("pcie_mem") or {}, cp.get("pcie_mem") or {}
+    return (ap["spi0"]["tx"] == cp["spi0"]["rx"] and cp["spi0"]["tx"] == ap["spi0"]["rx"]
+            and ap["sio"]["tx"] + cp["sio"]["tx"] == dw["sio"]["rx"] and ap["sio"]["rx"] + cp["sio"]["rx"] == dw["sio"]["tx"]
+            and mem_ap.get("wr_tx") == mem_cp.get("wr_rx") and mem_cp.get("rev_wr_tx") == mem_ap.get("rev_wr_rx"))
 
 
 def link_drained(counts: dict) -> bool:
@@ -1264,8 +1276,16 @@ def darwin_boundary(clients: dict, procs: dict, gate: dict) -> None:
     """Plan AR: Darwin runs to the boundary after the AP and the CP (their SIO frames come first, at their own cuts).
     Darwin may be there already (a CP cut just before the boundary, sio_follow), and may stop once inside the epoch
     first: a dropped cut is asked for again at its next resume (dw_sio_vm_change), up to SIO_SETTLE_NS after it.
-    At most two continues; a Darwin still short of the epoch is left to the drift guard, which reports the state."""
+    At most two continues; a Darwin still short of the epoch is left to the drift guard, which reports the state.
+    A frame whose cut lies in the next epoch was sent without a sio_follow: it must have reached Darwin before Darwin runs
+    (on a busy host it arrived after the continue, stop sio-unstaggered). The counts come with the stop lines."""
     target = stop_epoch(clients["cp"]) + gate["darwin_epochs_phase1"]
+    ap, cp, dw = (getattr(clients.get(n), "sio", None) for n in ("ap", "cp", "dw"))
+    if ap and cp and dw and ap[0] + cp[0] != dw[1]:
+        drained = drain_sio(clients, pre=True)
+        if drained["timed_out"]:
+            raise TimebaseError(f"SIO frames not received by Darwin within {DRAIN_HOST_S:.0f} s at a boundary: "
+                                f"counts {drained['counts']}")
     for _ in range(2):
         if stop_epoch(clients["dw"]) >= target:
             break
@@ -1312,7 +1332,9 @@ def ap_log_text(run: Path) -> str:
     return text
 
 
-def lockstep(clients: dict, procs: dict, budget_ns: int, end_wall: float, flags: dict, run: Path) -> dict:
+def lockstep(clients: dict, procs: dict, budget_ns: int, end_wall: float, flags: dict, run: Path,
+             boot: a6700_boot_ckpt.BootCheckpoint | None = None, qmp: dict | None = None,
+             resumed: dict | None = None) -> dict:
     """K.2 power-on order. Phase 1 (darwin_power_gate): Darwin alone until its power state reports Seton. Phase 2:
     AP and CP start at Darwin's nominal gate boundary and the three run in lockstep; the drift guard counts in the
     power_on_offsets frame and the AP budget counts AP time from its own t = 0. A member that exits before its
@@ -1326,7 +1348,9 @@ def lockstep(clients: dict, procs: dict, budget_ns: int, end_wall: float, flags:
     quantum is Q_SIO_NS during SIO traffic (sio_quantum_ns). Staggered: staggered_tail drains the AP's posted writes, then
     runs the CP; the SPI0 apply and the quantum
     decision stay at the boundary. Before that the epochs are parallel. A stop line of the AP's PCIe MEM link ends the
-    run as pcie-mem-timeout or pcie-mem-unstaggered (pcie_mem_stop)."""
+    run as pcie-mem-timeout or pcie-mem-unstaggered (pcie_mem_stop).
+    boot (with the machines' qmp clients): a real boot stores its boot checkpoint at the end of a boundary's work; resumed is
+    this function's state from such a checkpoint, and the loop goes on where it was taken."""
     global HOST
     HOST = HostTime()
     names = list(LOCKSTEP)
@@ -1341,20 +1365,25 @@ def lockstep(clients: dict, procs: dict, budget_ns: int, end_wall: float, flags:
     last_mem = {}  # plan AC.2 / AM: the PCIe MEM counters start at zero with the processes (missing keys read 0)
     last_epoch = 0
     last_counts = {n: dict(ZERO_COUNTS) for n in names}  # the counters start at zero with the processes
+    if resumed is not None:
+        result, quantum = resumed["result"], resumed["quantum"]
+        last_sio_ns, last_mem = resumed["last_sio_ns"], resumed["last_mem"]
+        last_epoch, last_counts = resumed["last_epoch"], resumed["last_counts"]
     try:
-        darwin_power_gate(clients, procs, end_wall, flags, result)
-        if result["reason"] is not None:
-            return result
+        if resumed is None:
+            darwin_power_gate(clients, procs, end_wall, flags, result)
+            if result["reason"] is not None:
+                return result
         gate = result["power_on"]
         for name in names:                 # phase 2: AP, CP and Darwin start at Darwin's gate boundary (T_d), paused
             clients[name].pump()
             clients[name].take_events("STOP")
         result["sio_policy"] = sio_policy(read_boundaries(clients, ("ap", "dw")))
-        if result["sio_policy"] == "boundary-apply":
+        if result["sio_policy"] == "boundary-apply" and resumed is None:
             # Plan U.2: Darwin's clock is the AP's plus the phase-1 offset (the gate's nominal Darwin time); set while paused.
             clients["dw"].command("qom-set", {"path": "/machine", "property": "sio-vclock-offset-ns",
                                               "value": gate["darwin_ns_at_ap_power_on"]})
-        HOST.boundary(None, 0)
+        HOST.boundary(None, result["vclock_ns"].get("ap", 0))
         while True:
             if flags["signal"]:
                 result["reason"] = "signal"
@@ -1479,6 +1508,10 @@ def lockstep(clients: dict, procs: dict, budget_ns: int, end_wall: float, flags:
                         set_quantum(clients, names, nxt)
                         quantum = nxt
                         result["quantum_ns"] = quantum
+            if (boot is not None and boot.save and vclocks["ap"] >= a6700_boot_ckpt.SAVE_NS
+                    and links_quiet(read_boundaries(clients, names))):       # else at the next boundary
+                boot.store(qmp, run, {"result": result, "quantum": quantum, "last_sio_ns": last_sio_ns, "last_mem": last_mem,
+                                      "last_epoch": last_epoch, "last_counts": last_counts}, vclocks["ap"], flags.get("keys"))
             # Plan U.2: the next epoch's continues are issued by ap_epoch (the AP first, Darwin after it, the CP as staggered)
     except (TimebaseError, QmpClosed, MachineExit, OSError) as exc:
         result["reason"], result["detail"] = "machine", str(exc)
@@ -1622,6 +1655,7 @@ def now_utc() -> str:
 
 #: The launcher's listening socket for the machines' boundary control channels (emulators a6700-tbctl.h).
 CTL_SOCK = "ctl.sock"
+RESUMED_UNIMP = "ap-unimp.resumed.log"
 BOUNDARY_CHANNELS = ("ctl", "qmp")
 
 
@@ -1654,6 +1688,45 @@ def arm_boundary_channel(qmp: dict, run: Path, mode: str) -> tuple[dict, dict, s
         listener.close()
         raise
     return clients, {"mode": "ctl", "socket": str(path)}, listener
+
+
+def remove_path(path: Path) -> None:
+    if path.is_dir():
+        shutil.rmtree(path)
+    else:
+        path.unlink(missing_ok=True)
+
+
+def start_machines(run: Path, argv: dict, props: dict, resume: bool, procs: dict, logs: dict, qmp: dict) -> None:
+    """Start the three paused machines (Darwin, CP, AP; each waits for the sockets it connects to) and their QMP clients.
+    resume: the logs already hold the stored boot; the machines append to them, and QEMU's -D log (always written from
+    its start) goes to a second file that is joined at the end of the run."""
+    for sock in ("dw.sock", "dwcp.sock", "spi0.sock", *(f"qmp-{n}.sock" for n in MACHINES)):
+        (run / sock).unlink(missing_ok=True)
+    for name in MACHINES:
+        for sock in (("dwcp.sock",) if name == "cp" and "cp-sio-link-chardev" in props["cp"] else
+                     ("dw.sock", "spi0.sock") if name == "ap" else ()):
+            deadline = time.monotonic() + CONNECT_S
+            while not (run / sock).exists() and time.monotonic() < deadline:
+                time.sleep(0.05)
+        args = argv[name]
+        if resume:
+            args = [a.replace("/ap-unimp.log", f"/{RESUMED_UNIMP}") for a in args]
+        logs[name] = open(run / f"{name}.log", "ab")
+        procs[name] = subprocess.Popen(args, stdin=subprocess.DEVNULL, stdout=logs[name],
+                                       stderr=subprocess.STDOUT, **a6700_run._detach_kwargs())
+    for name in MACHINES:
+        qmp[name] = QmpClient(run / f"qmp-{name}.sock", name)
+        qmp[name].connect(time.monotonic() + CONNECT_S)
+
+
+def join_resumed_log(run: Path) -> None:
+    """The -D log of a resumed run goes behind the stored boot's."""
+    tail = run / RESUMED_UNIMP
+    if tail.is_file():
+        with open(run / "ap-unimp.log", "ab") as out, open(tail, "rb") as src:
+            shutil.copyfileobj(src, out)
+        tail.unlink()
 
 
 # ---- command ---------------------------------------------------------------------------------------
@@ -1746,8 +1819,6 @@ def cmd_power_on(args: argparse.Namespace) -> int:
                (str(by_name["emmc_user"]["abs"]), sectors_of(by_name["emmc_user"]["bytes"]))]
     (run / "emmc.vmdk").write_text(vmdk_descriptor(extents), encoding="utf-8")
     backing, backing_format = (storage_from, "qcow2") if storage_from else (run / "emmc.vmdk", "vmdk")
-    subprocess.run(["qemu-img", "create", "-q", "-f", "qcow2", "-b", str(backing),
-                    "-F", backing_format, str(run / "emmc.qcow2")], check=True)
 
     argv = {name: machine_argv(binary["path"], name, run, props[name], window.get(name),
                                sd_card=sd_card is not None and name == "ap") for name in MACHINES}
@@ -1759,6 +1830,11 @@ def cmd_power_on(args: argparse.Namespace) -> int:
                                                                             "(accepted for now)"],
                "inputs": [{k: (str(v) if k == "abs" else v) for k, v in item.items()} for item in inputs],
                "machines": {}, "errors": []}
+    blocker = ("--window-trace needs the whole boot" if window else "--sd-card or --storage-from changes the storage"
+               if sd_card or storage_from else None)
+    boot = a6700_boot_ckpt.BootCheckpoint(
+        args.boot, a6700_boot_ckpt.key_parts(binary["sha256"], argv, run, inputs, key_script, args.boundary_channel),
+        key_script, int(args.budget * 1_000_000_000), blocker)
     if window:
         summary["window_trace"] = {"lib": str(window_lib), "sha256": sha256_file(window_lib), "plugin": window}
     errors: list[str] = summary["errors"]
@@ -1786,26 +1862,55 @@ def cmd_power_on(args: argparse.Namespace) -> int:
             summary["webui"] = {"url": webui.url, "skipped": webui.skipped, "keys_socket": str(flags["keys"].path)}
         else:
             summary["webui"] = {"url": None, "skipped": webui_off}
-        for name in MACHINES:
-            if name in ("cp", "ap"):
-                for sock in (("dwcp.sock",) if "cp-sio-link-chardev" in props["cp"] and name == "cp" else ()) + \
-                        (("dw.sock", "spi0.sock") if name == "ap" else ()):
-                    deadline = time.monotonic() + CONNECT_S
-                    while not (run / sock).exists() and time.monotonic() < deadline:
-                        time.sleep(0.05)
-            logs[name] = open(run / f"{name}.log", "wb")
-            procs[name] = subprocess.Popen(argv[name], stdin=subprocess.DEVNULL, stdout=logs[name],
-                                           stderr=subprocess.STDOUT, **a6700_run._detach_kwargs())
-        for name in MACHINES:
-            qmp[name] = QmpClient(run / f"qmp-{name}.sock", name)
-            qmp[name].connect(time.monotonic() + CONNECT_S)
+        resumed = None
+        while True:
+            print(f"a6700 power-on: {boot.describe()}", file=sys.stderr, flush=True)
+            if boot.resume:
+                boot.place(run)
+                if flags["keys"] is not None:       # those events are in the stored boot
+                    flags["keys"].script = [ev for ev in key_script if ev[0] * 1_000_000 > boot.meta["ap_ns"]]
+                subprocess.run(["qemu-img", "rebase", "-u", "-b", str(backing), "-F", backing_format,
+                                str(run / "emmc.qcow2")], check=True)
+            else:
+                if flags["keys"] is not None:
+                    flags["keys"].script = list(key_script)
+                subprocess.run(["qemu-img", "create", "-q", "-f", "qcow2", "-b", str(backing),
+                                "-F", backing_format, str(run / "emmc.qcow2")], check=True)
+            start_machines(run, argv, props, boot.resume, procs, logs, qmp)
+            missing = None
+            if boot.resume or boot.save:
+                missing = a6700_boot_ckpt.wait_links(run, "darwin-link-cp" in props["dw"])
+            if not boot.resume:
+                if boot.save and missing:
+                    boot.save, boot.reason = False, f"{boot.reason}; none will be stored: {missing}"
+                elif boot.save:
+                    boot.base(qmp)
+                break
+            try:
+                if missing:
+                    raise a6700_boot_ckpt.CheckpointRefused(f"links not up: {missing}")
+                resumed = boot.load(qmp)
+                break
+            except (a6700_boot_ckpt.CheckpointRefused, OSError, ValueError) as exc:
+                boot.refused(str(exc))
+                for name in MACHINES:
+                    stop_machine(procs[name])
+                    qmp[name].close()
+                    logs[name].close()
+                    (run / f"{name}.log").rename(run / f"{name}.refused.log")
+                for name in a6700_boot_ckpt.CLONED:
+                    remove_path(run / name)
+                for name in ("scanout", "scanout-gpe0") if webui_off is None else ():
+                    (run / name).mkdir()
+        summary["boot"] = boot.report()
         clients, summary["boundary_channel"], listener = arm_boundary_channel(qmp, run, args.boundary_channel)
         print(f"a6700 power-on: boundary channel {summary['boundary_channel']['mode']}"
               + ("" if summary["boundary_channel"]["mode"] == "ctl" else f" ({summary['boundary_channel']['reason']})"),
               file=sys.stderr, flush=True)
         end_wall = time.monotonic() + args.max_wall
         setup_s = time.monotonic() - wall_start
-        result = lockstep(clients, procs, int(args.budget * 1_000_000_000), end_wall, flags, run)
+        result = lockstep(clients, procs, int(args.budget * 1_000_000_000), end_wall, flags, run,
+                          boot, qmp, resumed)
         lockstep_s = time.monotonic() - wall_start - setup_s
         cpu_s = process_cpu_s(procs)
         print(f"lockstep: reason={result['reason']} epoch={result.get('epoch')} "
@@ -1843,6 +1948,7 @@ def cmd_power_on(args: argparse.Namespace) -> int:
             flags["keys"].close()
         for s, handler in old.items():
             signal.signal(s, handler)
+        join_resumed_log(run)
 
     for name in MACHINES:
         text = (run / f"{name}.log").read_text(encoding="utf-8", errors="replace") if (run / f"{name}.log").is_file() else ""
@@ -1931,6 +2037,7 @@ def cmd_power_on(args: argparse.Namespace) -> int:
                             "teardown_s": None if lockstep_s is None else
                             round(summary["wall_host_s"] - setup_s - lockstep_s, 3),
                             "process_cpu_s": cpu_s, **HOST.report()}
+    summary["boot"] = boot.report()
     write_json(run / "summary.json", summary)
     a6700_webui_hook.stop(webui)
 
@@ -1938,6 +2045,7 @@ def cmd_power_on(args: argparse.Namespace) -> int:
     print(f"power-on: stop={summary['stop']['reason']} ap_guest_ns={ap_ns} "
           f"icount={summary['stop']['icount']} boundaries={summary['timebase']['boundaries']} "
           f"max_skew_ns={summary['timebase']['max_skew_ns']}")
+    print(boot.describe())
     print(f"timebase: drift_policy={summary['timebase']['drift_policy']} "
           f"epochs_by_quantum_ns={summary['timebase']['epochs_by_quantum_ns']}")
     names = [s["name"] for s in loader["steps"]]
@@ -1976,6 +2084,11 @@ def build_parser() -> argparse.ArgumentParser:
     po.add_argument("--run-dir", help="a fresh run directory (default artifacts/a6700-runs/p-<time>)")
     po.add_argument("--budget", type=float, default=DEFAULT_BUDGET_S,
                     help=f"AP guest seconds before the stop (default {DEFAULT_BUDGET_S})")
+    po.add_argument("--boot", choices=("auto", "real"), default="auto",
+                    help=f"auto (default): continue from the boot checkpoint of an earlier real boot with the same binary, "
+                         f"options, inputs, storage and key script up to {a6700_boot_ckpt.SAVE_NS / 1e9:.0f} s, when there is one; "
+                         f"otherwise boot from ROM and store one. real: always boot from ROM, store nothing. The start, "
+                         f"summary.json (boot) and the last lines say which way was used")
     po.add_argument("--max-wall", type=float, default=DEFAULT_MAX_WALL_S,
                     help=f"wall-clock backstop in seconds (default {DEFAULT_MAX_WALL_S})")
     po.add_argument("--boundary-channel", choices=BOUNDARY_CHANNELS, default="ctl",

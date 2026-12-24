@@ -2488,8 +2488,27 @@ and says so, any other channel failure refuses the run. The stderr line `a6700 p
 are identical in every deterministic field, log and dump; the 0.46 s ROM power-on takes about 25 s instead of 255 s.
 The AP's `-d unimp` log keeps the first 64 `pl330-reg: exec` lines per (pc, opcode) and ends with
 `a6700-log: summary site=pl330-exec total=N shown=M suppressed=K` in `ap.log`; `--set ap:log-level=full` writes every
-exec line (a full run then writes about 8.5 M lines and 320 MB again). A power-on cannot resume from a checkpoint yet:
-the ROM path's migration blockers and the gaps are listed in E6700043 section 5.
+exec line (a full run then writes about 8.5 M lines and 320 MB again). 
+
+Boot checkpoint (`--boot auto|real`, `tools/research/a6700_boot_ckpt.py`, emulators `hw/arm/a6700-ckpt.c`): with `auto`
+(default) a real power-on whose budget passes 6.0 s of AP guest time stores its state there once (about 2 s, 1.2 GB on
+disk, `artifacts/a6700-boot-ckpt/<key>/`, git-ignored: it holds guest RAM and must never be committed; the four last used
+stay, `A6700_BOOT_CKPT_DIR` moves it). A later power-on with the same key continues from it and is at the shooting screen
+in a few seconds. It is the simulator's own ROM boot, not another way of booting: icounts, registers, logs and pictures
+after it are those of the uninterrupted run, and the run directory starts with the stored boot's logs, pictures and eMMC
+overlay.
+- Which way was used is on stderr at the start, on stdout at the end (`boot: REAL ...` with the reason, or
+  `boot: RESUMED from checkpoint KEY at guest T s`) and in `summary.json` `boot`.
+- Key: SHA-256 of the binary, the three argv without the run directory (so every `--set` and default), the input hashes,
+  the key script up to 6.0 s, the boundary channel, the launcher sources and the host. Any difference is another key, so a
+  real boot. The machines check once more: a fresh process must equal the stored boot after machine init word by word;
+  otherwise the launcher deletes the checkpoint, says so, boots from ROM and stores a new one.
+- Always real: `--boot real`, a budget under 6 s, `--window-trace`, `--sd-card`, `--storage-from`. Nothing is stored when a
+  key came from the web UI before 6.0 s. macOS hosts only; elsewhere the machine refuses and the boot is real.
+- To reach the shooting screen the key script must answer the first dialog, for example `5000 enter tap 100`; without it
+  the checkpoint holds that dialog.
+- A change of the boot itself needs no option: another binary or option is another key. A claim about the boot needs a
+  real one (`--boot real`).
 
 Window trace (plan PO.0, opt-in; off unless given, and the argv is then unchanged): `--window-trace ARGS` loads the
 log-only `libwindow_trace` plugin on all three machines with the plugin arguments ARGS (`-plugin <lib>,ARGS` appended to
