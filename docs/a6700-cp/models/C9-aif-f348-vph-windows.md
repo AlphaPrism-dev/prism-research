@@ -25,6 +25,7 @@ Index: [INVENTORY.md](../INVENTORY.md), section 2. Row text moved here unchanged
 
 | Function | Evidence | Used by | Modelled | Label |
 | --- | --- | --- | --- | --- |
+| ZPD pre-read start/end interrupt: INTID 0xA2 (ISR 0x772690), status `0xF5800904` (write 1 to clear), enable `0xF5800908`; bit 0 start (0x262094), bit 4 end (0x2621B4); armed by write port `+0x280` GO | emulators 138603c, run sf-2 | live view and still capture (flag 0x33 bit 0x20000, callback 0x4930E4) | yes (in `cp-camcore-events`, per sensor frame; no data written) | [O] registers and handlers; [I] bit meaning; [A] frame timing; [U] data format |
 
 ## Code
 
