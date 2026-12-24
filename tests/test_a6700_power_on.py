@@ -73,25 +73,28 @@ class VmdkDescriptorTest(unittest.TestCase):
             a6700.vmdk_descriptor([('/x/"bad".img', 8)])
 
 
+R = str(Path("/r"))  # the run directory as the host spells it (backslashes on Windows)
+
+
 class StartLineTest(unittest.TestCase):
     def test_labels_come_from_the_inputs_not_from_code(self):
         inputs = [{"label": "mira[W]"}, {"label": "cetus[W]"}, {"label": "boot0[O]"},
                   {"label": "boot1[O]"}, {"label": "user[A]"}, {"label": "darwin[O]"}]
         line = a6700.start_line("e4f3a2b1c0d9", "e4f3a2b1c0d9-1150c318", inputs, Path("/r/p-1"))
         self.assertEqual(line, "a6700 power-on: boot=rom emulators=e4f3a2b1c0d9 build=e4f3a2b1c0d9-1150c318 "
-                               "inputs mira[W] cetus[W] boot0[O] boot1[O] user[A] darwin[O] run=/r/p-1")
+                               "inputs mira[W] cetus[W] boot0[O] boot1[O] user[A] darwin[O] run=" + str(Path("/r/p-1")))
 
     def test_developer_override_is_named_on_the_line(self):
         overrides = a6700.parse_input_overrides("emmc_user=emmc_user_xts")
         self.assertEqual(overrides, {"emmc_user": "emmc_user_xts"})
         line = a6700.start_line("c", "b", [{"label": "user[A]"}], Path("/r"), overrides)
-        self.assertIn("inputs user[A] input-override=emmc_user=emmc_user_xts run=/r", line)
+        self.assertIn(f"inputs user[A] input-override=emmc_user=emmc_user_xts run={R}", line)
         with self.assertRaises(a6700.PowerOnError):
             a6700.parse_input_overrides("emmc_user")
 
     def test_relabelled_input_changes_the_line(self):
         line = a6700.start_line("c", "b", [{"label": "user[O]"}], Path("/r"))
-        self.assertIn("inputs user[O] run=/r", line)
+        self.assertIn(f"inputs user[O] run={R}", line)
 
 
 class RomArgvTest(unittest.TestCase):
@@ -107,7 +110,7 @@ class RomArgvTest(unittest.TestCase):
                       "spi0-req=17.8", "spi0-ack=18.1", "spi0-link=spi0", "darwin-link=dw"):
             self.assertIn(token, machine.split(","))
         self.assertIn("-drive", argv)
-        self.assertIn("socket,id=dw,path=/r/dw.sock", argv)  # the AP connects as a client (no server=on)
+        self.assertIn(f"socket,id=dw,path={R}/dw.sock", argv)  # the AP connects as a client (no server=on)
 
     def test_darwin_board_inputs_come_from_the_machine_defaults(self):
         # plan T.1: the board state lives in sony-a6700-darwin, the launcher passes no darwin-adc/darwin-pins
@@ -142,8 +145,8 @@ class RomArgvTest(unittest.TestCase):
         props = a6700.rom_props(self.PATHS)
         dw = a6700.machine_argv("/bin/qemu", "dw", Path("/r"), props["dw"])
         cp = a6700.machine_argv("/bin/qemu", "cp", Path("/r"), props["cp"])
-        self.assertIn("socket,id=dw,path=/r/dw.sock,server=on,wait=off", dw)
-        self.assertIn("socket,id=spi0,path=/r/spi0.sock,server=on,wait=off", cp)
+        self.assertIn(f"socket,id=dw,path={R}/dw.sock,server=on,wait=off", dw)
+        self.assertIn(f"socket,id=spi0,path={R}/spi0.sock,server=on,wait=off", cp)
         self.assertIn("-nodefaults", dw)
         self.assertNotIn("-rtc", dw)
 
@@ -153,7 +156,7 @@ class RomArgvTest(unittest.TestCase):
         for name in a6700.MACHINES:
             argv = a6700.machine_argv("/bin/qemu", name, Path("/r"), props[name])
             self.assertIn("-S", argv)
-            self.assertIn(f"unix:/r/qmp-{name}.sock,server=on,wait=off", argv)
+            self.assertIn(f"unix:{R}/qmp-{name}.sock,server=on,wait=off", argv)
             has_quantum = "timebase-quantum-ns=1000000" in argv[argv.index("-M") + 1].split(",")
             self.assertEqual(has_quantum, name in a6700.LOCKSTEP, name)
 

@@ -719,16 +719,15 @@ class BootAcquireTests(unittest.TestCase):
         usb = mock.Mock()
         dump.STEP_STATE["bytes"] = dump.CHUNK_BYTES
         with tempfile.TemporaryDirectory() as directory, \
-                tempfile.NamedTemporaryFile(suffix=".so") as loader, \
                 mock.patch.object(dump, "enter_and_open",
                                   return_value=(usb, None, object(), auth, object())) as enter, \
                 mock.patch.object(dump, "Channel", Camera), \
                 mock.patch.object(dump, "run_job", run_job), \
                 mock.patch.object(dump.time, "sleep"):
-            loader.write(b"\x7fELF" + bytes(14) + b"\xb7\x00" + bytes(40))
-            loader.flush()
+            loader = Path(directory) / "loader.so"  # closed before use: Windows cannot reopen an open temp file
+            loader.write_bytes(b"\x7fELF" + bytes(14) + b"\xb7\x00" + bytes(40))
             out = Path(directory) / "run"
-            rc = dump.main(["--output-dir", str(out), "--loader", loader.name, "--pmca-source", "x",
+            rc = dump.main(["--output-dir", str(out), "--loader", str(loader), "--pmca-source", "x",
                             "--confirm-helper-upload", "--boot", "--macos-detach-msc",
                             "--exec", "busybox cat /proc/version"])
             import json

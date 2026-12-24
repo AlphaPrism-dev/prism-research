@@ -114,6 +114,8 @@ class ArmBoundaryChannelTest(unittest.TestCase):
         clients, record, listener = a6700.arm_boundary_channel(qmp, Path("/nonexistent"), "qmp")
         self.assertEqual((record["mode"], listener), ("qmp", None))
         self.assertIs(clients["ap"], qmp["ap"])
+        if not hasattr(socket, "AF_UNIX"):
+            self.skipTest("the ctl channel needs AF_UNIX sockets; the a6700 runners run under WSL on Windows")
         with tempfile.TemporaryDirectory() as tmp:
             missing = "dw: QMP qom-set failed: {'class': 'GenericError', 'desc': \"Property " \
                       "'sony-a6700-darwin-machine.timebase-ctl' not found\"}"
