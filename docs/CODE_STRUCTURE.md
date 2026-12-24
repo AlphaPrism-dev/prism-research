@@ -370,7 +370,7 @@ The Python package that tools and tests import. Package responsibilities
 | `trace/` | Structured execution events, deterministic ordering, explicit boundary reports. |
 | `frontend/` | OSD A/B presentation (640x480 RGBA4444) and physical-input delivery without host-invented UI. |
 | `visualization/` | Treemap and research-status SVG rendering. |
-| `debug/`, `sensor/`, `avcam/` | ARM hook / gadgetcore-EP0 debug models; sensor/DFE tables (IMX284 P2S, SGC0 syncseq, sabin); Open Gate patch specs and sensor-mode state (`og_*`). |
+| `debug/`, `sensor/`, `avcam/` | ARM hook / gadgetcore-EP0 debug models; sensor/DFE tables (IMX284 P2S, SGC0 syncseq, sabin); Open Gate patch specs (incl. declarative parametric `ILCE-7C` FW 2.03 Tier C 6K spec & hardware-invariant verifier) and sensor-mode state (`og_*`). |
 | `mod_manager/` | Mod Manager logic (GUI in `tools/`). |
 | `testing/` | Standard-library-only helpers for the six-tier BIONZ Verification & Test Standard (`docs/TESTING_STANDARD.md`), plus Unicorn Thumb-2 `LDRD`/`STRD` alignment guard `align_guard.py`. |
 
