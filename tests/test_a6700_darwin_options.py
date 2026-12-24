@@ -33,6 +33,7 @@ DARWIN_BOOLS: dict = {
     "darwin-pmbus-rails": "model",
     "darwin-pmic": "model",
     "darwin-pwrmon": "model",
+    "darwin-mcu-rev": "model",
     "darwin-shutter": "model",
     "nvic-level-yield": "model",
     "sio-boundary-apply": "model",
