@@ -219,8 +219,25 @@ class StatusSnapshot:
 
 STATUS_SNAPSHOT = StatusSnapshot(
     schema_version=1,
-    as_of="2026-12-14",
+    as_of="2026-12-24",
     latest=EvidenceRef(
+        evidence_id="E6700063",
+        path="docs/evidence/6700063-a6700-lens-interface-static-decode.md",
+        date="2026-12-24",
+        title="ILCE-6700 CP: the lens interface decoded statically",
+        demonstrated=(
+            "The CP talks to the lens itself on the UART at 0xF1001000 with DMA; pins, frame format, power-up handshake and "
+            "start-up command order are read from cpapp-b.bin."
+        ),
+        boundary=(
+            "Static analysis only: no run, no lens model, no camera. Aperture, focal length and focus fields are not decoded. "
+            "The ILCE-6700 simulator is not complete: still capture does not produce a picture."
+        ),
+        tier="STATIC ANALYSIS",
+    ),
+    headline="ILCE-6700 kernel boot & partitions | ILCE-6400A SD boot & 10 mods | ILCE-6100 MLCR & Film Sims",
+    cards=(
+        EvidenceRef(
         evidence_id="E3800001",
         path="docs/evidence/3800001-ilce-6400-8260-wbi-coverage-and-boot-loader-reload-of-av-cam.md",
         date="2026-12-14",
@@ -235,9 +252,7 @@ STATUS_SNAPSHOT = StatusSnapshot(
             "That a battery pull reverts av-cam patches while a power-switch OFF keeps them is inferred; which boot mode each power event produces was not traced."
         ),
         tier="EMULATOR REPORT",
-    ),
-    headline="ILCE-6700 kernel boot & partitions | ILCE-6400A SD boot & 10 mods | ILCE-6100 MLCR & Film Sims",
-    cards=(
+        ),
             EvidenceRef(
             evidence_id="E9625",
             path="docs/evidence/9625-a6700-sys-event-3-feeds-empty-row-3-and-devpanel-row-0-is-fed-by-sys-event-0.md",
