@@ -94,6 +94,10 @@ class UiMachine(requests.BackupMachine):
         else:
             super()._on_stub(uc, address, size, data)
 
+    def call(self, entry: int, *args: int) -> tuple[str, int]:
+        self.uc.mem_write(base.STACK_TOP, struct.pack(f"<{len(args[4:])}I", *args[4:]))  # the rest goes on the stack
+        return super().call(entry, *args)
+
     def put(self, address: int, value: int) -> None:
         self.uc.mem_write(address, struct.pack("<I", value & 0xFFFFFFFF))
 
@@ -732,6 +736,16 @@ WIDGETS = ("GEN_Panel", "GEN_Histogram", "GEN_Lines", "GEN_CacheInsImg", "GEN_QR
 
 
 # --- replay ----------------------------------------------------------------------------------
+class Batch(NamedTuple):
+    """One evidence record: its exports, their ledger and the process they run in."""
+
+    evidence: str
+    ledger: str
+    exports: tuple[Export, ...]
+    widgets: tuple[str, ...]
+    start: Callable[[Path], tuple[UiMachine, dict[str, int], Any]]
+
+
 def start_machine(fw_dev_dir: Path) -> tuple[UiMachine, dict[str, int], Any]:
     machine = UiMachine(fw_dev_dir)
     machine.bring_up_ui()
@@ -742,6 +756,9 @@ def start_machine(fw_dev_dir: Path) -> tuple[UiMachine, dict[str, int], Any]:
     machine.run(BUTTON, machine.widget("GEN_Button"), 0)
     widgets = {name: machine.widget(name) for name in WIDGETS}
     return machine, widgets, machine.snapshot()
+
+
+BATCH = Batch(EVIDENCE, LEDGER_NAME, EXPORTS, WIDGETS, start_machine)
 
 
 def run_case(machine: UiMachine, widgets: dict[str, int], state: Any, export: Export, case: Case) -> set[int]:
@@ -794,64 +811,64 @@ def spans_of(offsets: set[int]) -> list[list[int]]:
     return found
 
 
-def replay(fw_dev_dir: Path) -> dict[str, Any]:
-    machine, widgets, state = start_machine(fw_dev_dir)
+def replay(batch: Batch, fw_dev_dir: Path) -> dict[str, Any]:
+    machine, widgets, state = batch.start(fw_dev_dir)
     unexecuted = {}
-    for export in EXPORTS:
+    for export in batch.exports:
         covered: set[int] = set()
         for case in export.cases():
             covered |= run_case(machine, widgets, state, export, case)
         unexecuted[export.symbol] = spans_of(set(range(export.size)) - covered)
-    return document(unexecuted)
+    return document(batch, unexecuted)
 
 
-def document(unexecuted: dict[str, list[list[int]]]) -> dict[str, Any]:
+def document(batch: Batch, unexecuted: dict[str, list[list[int]]]) -> dict[str, Any]:
     rows = [{"symbol": e.symbol, "shard": e.shard, "vaddr": f"0x{e.va:08x}", "size": e.size,
              "cases": sum(1 for _ in e.cases()), "not_run": e.not_run,
-             "bytes_not_executed": unexecuted[e.symbol]} for e in EXPORTS]
+             "bytes_not_executed": unexecuted[e.symbol]} for e in batch.exports]
     return {
         "schema": "libobj-widget-replay-v1",
-        "evidence": EVIDENCE,
+        "evidence": batch.evidence,
         "inputs": {name: digest for name, _part, _base, digest in base.LIBS},
         "sony_functions_replaced": 0,
         "stand_ins": ["display driver size 640x480", "clock_gettime"],
-        "widgets_built_by_original_constructors": list(WIDGETS),
+        "widgets_built_by_original_constructors": list(batch.widgets),
         "cases_passed": sum(row["cases"] for row in rows),
         "exports": rows,
     }
 
 
-def check(map_dir: Path = MAP_DIR) -> int:
+def check(map_dir: Path = MAP_DIR, batch: Batch = BATCH) -> int:
     """Verify, without firmware, that ledger, rules and shards agree. Return the export count."""
-    raw = (map_dir / LEDGER_NAME).read_bytes()
+    raw = (map_dir / batch.ledger).read_bytes()
     ledger = json.loads(raw)
     if raw != base.render(ledger):
         raise ReplayError("ledger is not in canonical form")
-    if raw != base.render(document({row["symbol"]: row["bytes_not_executed"] for row in ledger["exports"]})):
+    if raw != base.render(document(batch, {row["symbol"]: row["bytes_not_executed"] for row in ledger["exports"]})):
         raise ReplayError("ledger differs from the pinned exports")
-    credited = base.credits(map_dir, EVIDENCE, SHARDS.values())
+    credited = base.credits(map_dir, batch.evidence, SHARDS.values())
     if credited != {row["symbol"]: (row["vaddr"], row["size"], "SPEC_READY") for row in ledger["exports"]}:
         raise ReplayError("shard credits differ from the ledger")
     return len(credited)
 
 
-def apply(map_dir: Path = MAP_DIR) -> None:
+def apply(map_dir: Path = MAP_DIR, batch: Batch = BATCH) -> None:
     """Credit the exports and move their function counts from the old state."""
     for shard_id, name in SHARDS.items():
-        path, names = map_dir / "shards" / name, {e.symbol for e in EXPORTS if e.shard == shard_id}
+        path, names = map_dir / "shards" / name, {e.symbol for e in batch.exports if e.shard == shard_id}
         shard = json.loads(path.read_text(encoding="utf-8"))
         for export in shard["exports"]:
-            if export["symbol"] in names and EVIDENCE not in export["evidence"]:
+            if export["symbol"] in names and batch.evidence not in export["evidence"]:
                 if export["state"] != "SPEC_READY":
                     shard["functions"][export["state"].lower()] -= 1
                     shard["functions"]["spec_ready"] += 1
                 export["state"] = "SPEC_READY"
-                export["evidence"].append(EVIDENCE)
+                export["evidence"].append(batch.evidence)
         path.write_bytes((json.dumps(shard, indent=2) + "\n").encode("utf-8"))
 
 
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+def main(argv: list[str] | None = None, batch: Batch = BATCH, summary: str = __doc__.splitlines()[0]) -> int:
+    parser = argparse.ArgumentParser(description=summary)
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--write", action="store_true", help="replay, then write the ledger and shards")
     mode.add_argument("--replay", action="store_true", help="replay and compare with the ledger")
@@ -861,13 +878,13 @@ def main(argv: list[str] | None = None) -> int:
     if not args.check:
         from tools.research.viewunified2_e9902_promote import resolve_fw_dev_dir
 
-        rendered = base.render(replay(resolve_fw_dev_dir(args.fw_dev)))
+        rendered = base.render(replay(batch, resolve_fw_dev_dir(args.fw_dev)))
         if args.write:
-            (MAP_DIR / LEDGER_NAME).write_bytes(rendered)
-            apply()
-        elif rendered != (MAP_DIR / LEDGER_NAME).read_bytes():
+            (MAP_DIR / batch.ledger).write_bytes(rendered)
+            apply(batch=batch)
+        elif rendered != (MAP_DIR / batch.ledger).read_bytes():
             raise ReplayError("replay differs from the committed ledger")
-    print(f"OK: {check()} exports, evidence {EVIDENCE}")
+    print(f"OK: {check(batch=batch)} exports, evidence {batch.evidence}")
     return 0
 
 

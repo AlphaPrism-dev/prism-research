@@ -30,6 +30,7 @@ records = [
   "E2400002",
   "E2400003",
   "E2400005",
+  "E2400006",
 ]
 deep_reviewed = [
   "E0483",
@@ -51,6 +52,7 @@ deep_reviewed = [
   "E2400002",
   "E2400003",
   "E2400005",
+  "E2400006",
 ]
 
 [[entity]]
@@ -346,5 +348,12 @@ evidence = ["E2400002"]
 id = "C2400002"
 entities = ["libObj.so", "libobj.shard-map", "libobj.o1b", "libobj.o1c", "libobj.o9r"]
 status = "verified-offline"
-text = "In the ILCE-6400 2.00 updater libObj.so, 28 exports (17 of O1C, 6 of O1B, 5 of O9R) set sprite rectangles, panel edges, scroll-bar and progress-bar layout, index and list geometry, button state and layer order as stated in E2400005. Unicorn 2.1.4 replay on widgets built by the original constructors, with no Sony function replaced, matched every return value and every changed byte of writable memory in 823 of 823 cases. The widgets were not attached to a screen; drawing, fonts, images and the listed error paths were not run."
+text = "In the ILCE-6400 2.00 updater libObj.so, 28 exports (17 of O1C, 6 of O1B, 5 of O9R) set sprite rectangles, panel edges, scroll-bar and progress-bar layout, index and list geometry, button state and layer order as stated in E2400005. Unicorn 2.1.4 replay on widgets built by the original constructors, with no Sony function replaced, matched every return value and every changed byte of writable memory in 823 of 823 cases. Nothing was drawn; fonts, images and the listed error paths were not run."
 evidence = ["E2400005"]
+
+[[claim]]
+id = "C2400003"
+entities = ["libObj.so", "libobj.shard-map", "libobj.o1b", "libobj.o1c", "libobj.o9r"]
+status = "verified-offline"
+text = "In the ILCE-6400 2.00 updater libObj.so, 19 exports (10 of O1C, 6 of O1B, 3 of O9R) set widget mode, layer and active state, find and hit-test widgets, start and stop blink timers, clip icon images, update the level meter, calendar highlight and scroll bar, step a highlight through a grid, and read and clear parameter lists as stated in E2400006. Unicorn 2.1.4 replay on widgets built by the original constructors, with no Sony function replaced, matched every return value and every changed byte of writable memory in 1599 of 1599 cases. Several input states were written by the harness; nothing was drawn, and the paths listed in E2400006 were not run."
+evidence = ["E2400006"]

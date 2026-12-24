@@ -58,3 +58,7 @@ to one of ten domain shards (`O1A`–`O1C`, `O2A`–`O2F`, `O9R`).
 own constructors and replays 28 exports that set sprite rectangles, panel edges, bars, list
 geometry, button state and layer order. Each case compares every changed byte of writable memory
 with a written rule. [E2400005](evidence/2400005-libobj-widget-replay.md)
+
+`tools.research.libobj_widget_state_replay` adds 19 exports on the same process: widget mode, layer,
+search and hit test, blink timers, icon clipping, level meter, calendar highlight, scroll bar,
+highlight steps and parameter lists. [E2400006](evidence/2400006-libobj-widget-state-replay.md)

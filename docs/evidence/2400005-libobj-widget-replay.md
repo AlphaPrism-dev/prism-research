@@ -125,7 +125,8 @@ length at `+0x28A`, the direction at `+0x27C` (1 = vertical).
   the OpenGL state setup at `0x642858`. Nothing was drawn.
 - The harness creates the core object behind `0x13EF810` with the original initializer `0x641220`,
   and `clock_gettime` returns a constant time.
-- The widgets were not attached to a layer. Effects on parent elements were therefore not observed.
+- The widgets stayed on the default layer on which their constructors put them. (Corrected on 2026-12-24:
+  this line first said that they were on no layer. The replay and its result are unchanged.)
 - Before each case the harness sets graphics-engine byte `+0x224` to 1, so that clearing it is visible.
 - Bars were run without an image, so image sizes counted as 0. The list for `reqContLineScroll` was
   empty, so its target line was always 0.
