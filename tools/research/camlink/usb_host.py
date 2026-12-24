@@ -480,15 +480,13 @@ def temporary_msc_winusb_swap(
 
         ud = usb_driver_mod
 
-    senser_pids = tuple(getattr(ud, "SENSER_PIDS", (SENSER_PID, 0x02A9)))
-    already_senser = (
-        senser_present_fn()
-        if senser_present_fn is not None
-        else (
-            usb is not None
-            and any(usb.core.find(idVendor=SONY_VID, idProduct=sp) is not None for sp in senser_pids)
+    if senser_present_fn is not None:
+        already_senser = senser_present_fn()
+    else:
+        senser_pids = tuple(getattr(ud, "SENSER_PIDS", (SENSER_PID, 0x02A9)))
+        already_senser = usb is not None and any(
+            usb.core.find(idVendor=SONY_VID, idProduct=sp) is not None for sp in senser_pids
         )
-    )
     if already_senser:
         state["reason"] = "senser_already_present"
         yield state
