@@ -58,6 +58,7 @@ CP_HW_ON = {
     "cp-timer-irq": "timer_irq", "cp-dma-window": "dma_window", "cp-aif-window": "aif_window",
     "cp-aif-window2": "aif_window2", "cp-vph-window": "vph_window", "cp-f348-window": "f348_window",
     "cp-zpd-window": "zpd_window", "cp-camtdl-window": "camtdl_window",
+    "cp-camv-dmy": "camv_dmy",    # CDC dummy live view V to unit-0 input 25, inert without cp-camv-sync
     "cp-hs-latch": "gap_hs_latch", "cp-prc-ports": "gap_prc_ports", "cp-scu-cmd": "gap_scu_cmd",
     "cp-adc-irq": "gap_adc_irq", "cp-ospi-model": "ospi_model", "cp-jpeg": "cp_jpeg",
     "cp-mtg-recv-tick": "mtg_recv_tick", "cp-vph-sync": "vph_sync", "cp-dram-window": "cp_dram_ext",
@@ -108,6 +109,7 @@ CP_HW_ON_FILE_SCOPE = {
     "cp-slvsec": "static bool cp_slvsec = true;",                   # SLVS-EC M-PHY 0xF1248000 + link 0xF3490000 (C28)
     "cp-camcore-events": "static bool cp_camcore_events = true;",   # sensor frame events: CLV/CamLV PIG start and end
     "cp-panel-video": "static bool cp_panel_video = true;",         # VPH R4 video plane in the panel picture
+    "cp-panel-dcs": "static bool cp_panel_dcs = true;",             # rear panel DCS address mode / display off
     "cp-imager-p2s": "static bool cp_imager_p2s = true;",           # sensor control channel P2S in cp-hs (INTID 36)
     "cp-isp": "static bool cp_isp = true;",                          # ISP register space F4n00000 + resizer/F348 pages, storage only
     "cp-stp": "static bool cp_stp = true;",                        # plan AJ: STP block, seven 0x2000 windows at 0xF4030000 + n*0x100000
