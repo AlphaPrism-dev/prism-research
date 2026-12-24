@@ -9,7 +9,7 @@ Index: [INVENTORY.md](../INVENTORY.md), section 2. Row text moved here unchanged
 
 - Side: CP (Cetus, AArch32).
 - Block: PBL timer compare IRQ.
-- Base / IRQ (as recorded): INTID 413.
+- Base / IRQ: channel n at `0xF1042000 + n*0x1000`, INTID 413 + n, all 16 wired (emulators `89fe99d`, 2026-12-24). [O] the OSAL timer service uses channel 0xB with INTID 424 (`0x9708B2`, `0xBDE7AE`): it ends the SLVS-EC training wait (`0x391098`). Run dw-3: the callback ran and the wait passed [O].
 - Clocks, resets and nets: not recorded in the old row; [U] until a stop names them.
 
 ## Status and options
