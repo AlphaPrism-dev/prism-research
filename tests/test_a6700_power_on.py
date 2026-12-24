@@ -1219,6 +1219,18 @@ class SioDrainTest(unittest.TestCase):
         spanning = {"ap": self._pair(tx=2), "dw": self._pair(rx=2, queued=1, due=0)}
         self.assertTrue(a6700.sio_drained(spanning))
 
+    def test_the_aps_line_frame_counts_as_received_and_answered(self):
+        # XPWR_OFF: the AP counts the LINE as sent; Darwin counts it as received and, no reply following, as answered
+        counts = {"ap": self._pair(tx=3), "dw": self._pair(rx=3, tx=3)}
+        self.assertTrue(a6700.sio_received(counts))
+        self.assertTrue(a6700.sio_answered(counts))
+        self.assertFalse(a6700.sio_answered({**counts, "dw": self._pair(rx=3, tx=2)}))   # a later CP cut would time out
+
+    def test_storage_from_refuses_an_emmc_input_override(self):
+        with self.assertRaises(a6700.PowerOnError) as cm:
+            a6700.earlier_storage("earlier-run", {"emmc_user": "other"})
+        self.assertIn("emmc_user", str(cm.exception))
+
     def test_the_cps_frames_count_with_the_aps_at_darwin_and_its_answer_is_sent_at_the_end(self):
         # plan AR: dw.rx = ap.tx + cp.tx; after Darwin's part of a CP cut stop every received XFER is answered
         counts = {"ap": self._pair(tx=2), "cp": self._pair(tx=2), "dw": self._pair(rx=4, tx=3)}

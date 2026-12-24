@@ -1053,9 +1053,13 @@ def resolve_binary(emu: Path) -> dict:
 
 # ---- run directory and drive -----------------------------------------------------------------------
 
-def earlier_storage(arg: str) -> Path:
+def earlier_storage(arg: str, input_overrides: dict[str, str]) -> Path:
     """--storage-from RUN: that run's writable eMMC image. It becomes the read-only backing of the new overlay, so
-    RUN stays unchanged (and RUN has to be kept as long as the new run is)."""
+    RUN stays unchanged (and RUN has to be kept as long as the new run is). An override of an eMMC part would be
+    recorded and then hidden by that image, so the two together are refused."""
+    hidden = sorted(role for role in input_overrides if role.startswith("emmc_"))
+    if hidden:
+        raise PowerOnError(f"--storage-from {arg}: the input override of {', '.join(hidden)} would have no effect")
     image = Path(arg).resolve() / "emmc.qcow2"
     if not image.is_file():
         raise PowerOnError(f"--storage-from {arg}: {image} is missing (not a power-on run directory)")
@@ -1668,7 +1672,7 @@ def cmd_power_on(args: argparse.Namespace) -> int:
             key_script = a6700_keys.parse_script(Path(args.keys).read_text(encoding="utf-8")) if args.keys else []
         except (OSError, ValueError) as exc:
             raise PowerOnError(f"--keys {args.keys}: {exc}") from None
-        storage_from = earlier_storage(args.storage_from) if args.storage_from else None
+        storage_from = earlier_storage(args.storage_from, input_overrides) if args.storage_from else None
         run = make_run_dir(args.run_dir)
     except (PowerOnError, a6700_inputs.InputError) as exc:
         print(f"a6700 power-on: refused: {exc}", file=sys.stderr)

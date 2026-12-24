@@ -45,6 +45,10 @@ class ProtocolTests(unittest.TestCase):
         self.assertEqual([(e["pin"], e["level"]) for e in k.darwin_events(key, action, hold, 0, 0)], [("P2A", 1)])
         with self.assertRaises(ValueError):
             k.parse_request("power press")
+        # the panel's ON/OFF ring: press sets the position, the release of the previous one moves nothing
+        for line, levels in (("power-off press", [1]), ("power-on release", [])):
+            key, action, hold = k.parse_request(line)
+            self.assertEqual([e["level"] for e in k.darwin_events(key, action, hold, 0, 0)], levels, line)
         self.assertIn("unknown key", k.route("nonsense")[1])
 
     def test_hello_lists_every_non_ap_key_unavailable_with_a_reason(self):

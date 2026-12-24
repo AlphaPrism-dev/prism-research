@@ -44,6 +44,8 @@ SCRIPT = object()                   # KeyServer.origin of a script request
 #: The power switch (P2A) is not a momentary key: "power on" and "power off" set its two positions (low = ON, the
 #: default; front word bit 0 = NOT P2A, plan AT section 1).
 POWER_PIN, POWER_LEVEL = "P2A", {"on": 0, "off": 1}
+#: The web panel's ON/OFF ring sends a position's "press" and the previous position's "release" (which moves nothing).
+POWER_POSITIONS = {f"power-{p}": p for p in POWER_LEVEL}
 DARWIN_KEYS = {"play": ("P2B", 0), "menu": ("P30", 0), "shutter-half": ("P32", 0), "af-on": ("P32", 0)}
 
 #: CP controls (bv-controls.md), driven through the CP machine's setters ``cp-gpio-pin`` (port.pin=level) and
@@ -156,7 +158,7 @@ def parse_request(line: str) -> tuple[str, str, object]:
 def route(key: str, ap_names=AP_KEYS) -> tuple[str, str | None]:
     """(route, refusal): route is "ap", "darwin", "cp", "both" (Darwin and CP) or "none"; the refusal is None when
     the key can be sent."""
-    if key == "power":
+    if key == "power" or key in POWER_POSITIONS:
         return "darwin", None
     if key in DARWIN_KEYS:
         return "both" if key in CP_GPIO_KEYS else "darwin", None
@@ -212,6 +214,9 @@ def darwin_events(key: str, action: str, hold: int | None, ap_ns: int, seq0: int
     if key == "power":
         return [{"seq": seq0, "key": key, "action": action, "guest_ms": ms, "pin": POWER_PIN,
                  "level": POWER_LEVEL[action]}]
+    if key in POWER_POSITIONS:
+        return [] if action == "release" else [{"seq": seq0, "key": key, "action": "press", "guest_ms": ms,
+                                                "pin": POWER_PIN, "level": POWER_LEVEL[POWER_POSITIONS[key]]}]
     pin, pressed = DARWIN_KEYS[key]
     plan = [("press", ms)] if action in ("press", "tap") else [("release", ms)]
     if action == "tap":
@@ -268,6 +273,7 @@ def build_hello(ap_hello: dict | None, guest_ns: int, icount: int, epoch: int, c
     for name, prop in [*((n, "cp-dial") for n in (*DIALS, *DETENTS)), ("touch", "cp-touch")]:
         keys.append({"name": name, "input": f"cp {prop}", "available": cp_on,
                      **({} if cp_on else {"needs": "the CP machine client is not connected"})})
+    keys += [{"name": n, "input": f"darwin {POWER_PIN}", "available": True} for n in POWER_POSITIONS]
     keys += [{"name": n, "input": "none", "available": False, "needs": why} for n, why in UNPROVEN.items()]
     return {"ap_keys_live": "hello", "version": 1, "lead_ms": LEAD_MS, "hold_ms": list(HOLD_MS),
             "guest_ns": guest_ns, "icount": icount, "epoch": epoch, "keys": keys, "raw": []}
