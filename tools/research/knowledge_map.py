@@ -1239,7 +1239,7 @@ def generate(root: Path = PROJECT_ROOT) -> dict[Path, str]:
         for area in areas
     }
     outputs[root / MAP_DIR_REL / INDEX_NAME] = (
-        json.dumps(build_index(areas, catalog, per_area, status_by_area), indent=2, sort_keys=False) + "\n")
+        json.dumps(build_index(areas, catalog, per_area, status_by_area), indent=0, sort_keys=False) + "\n")
     # Last gate: a rendered row must not leave a Markdown code span open.
     lint = odd_backtick_problems(
         [(path.relative_to(root).as_posix(), text)

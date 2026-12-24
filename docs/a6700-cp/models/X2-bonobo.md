@@ -18,6 +18,8 @@ Index: [INVENTORY.md](../INVENTORY.md), section 4. Row text moved here unchanged
 
 - Status: **model** of the CP-side link with replies; the H8 itself is not emulated.
 - `cp-sio-peer-bonobo` (default on, needs `cp-sio-xfer`): download replies (E9873) and the 40-byte status replies.
+- `cp-camera-posture` (`level` default, `inverted`, `off`): the two acceleration vectors of the status replies, about one g on
+  the first axis (E6700061).
 - `cp-frc-2mhz` (default on): the CP event-router counters run at 2 MHz; at 1 MHz the CP dropped every status tick.
 
 ## Sources audited
@@ -46,4 +48,4 @@ Index: [INVENTORY.md](../INVENTORY.md), section 4. Row text moved here unchanged
 ## Records
 
 - R3, E9873
-- E6700052
+- E6700052, E6700061

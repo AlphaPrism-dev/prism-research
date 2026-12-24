@@ -17,6 +17,7 @@ Index: [INVENTORY.md](../INVENTORY.md), section 2. Row text moved here unchanged
 
 - Status (as recorded): **model** (bell out with latch read-back [A])
 - Options (`=off` controls; opt-in; names checked against a6700_options.json): `cp-link-bell-out`
+- `cp-off-net` (default on): output P1.3 (XPOWEROFF) reaches the AP's C2M_OFF input over the SPI0 link (E6700060).
 
 ## Sources audited
 
