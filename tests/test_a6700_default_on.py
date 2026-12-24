@@ -132,6 +132,7 @@ AP_OPT_IN = {
     "emmc-rom-warm": "stand-in", "crypt-emmc-xts": "stand-in", "spacc-id": "stand-in",
     "spacc-engine": "stand-in", "emmc-boot-op": "stand-in", "emmc-rom-sleep": "stand-in",  # E6700010
     "usb-phy-cr": "stand-in",        # E6700004
+    "bt-hci": "alternative",         # BCM4339 Bluetooth only: a default boot would load the unmodelled Wi-Fi half and reboot
     "spi0-apply": "harness-managed",  # plan P.1 trigger (QMP qom-set while paused), not an option
 }
 # Owner decision 2026-12-13: the frontier options are default-on as well (stand-ins included); each is dropped
