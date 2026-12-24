@@ -1,0 +1,39 @@
+# A15 SDIF0/1, MMC
+
+Status: opt-in
+Audit: not audited
+
+Index: [INVENTORY.md](../INVENTORY.md), section 1. Row text moved here unchanged on 2026-12-15 (plan S); the index keeps one compact row.
+
+## Identity
+
+- Side: AP (CXD90057).
+- Block: SDIF0/1, MMC.
+- Base / IRQ (as recorded): `0xF10D2000`/`0xF10D4000` INTID 212/214; `0xF10D8000` INTID 210; card detect SCU `0xF1388F44` bits 24/25.
+- Clocks, resets and nets: not recorded in the old row; [U] until a stop names them.
+
+## Status and options
+
+- Status (as recorded): mmc0 slot **opt-in** (`generic-sdhci` + `sd-card`, sdhci `v4-blkcnt32`; needs an `A6700_SD` image); mmc1 and SDIO **missing**
+- Options (`=off` controls; opt-in; names checked against a6700_options.json): `sd-slot`, `sd-card-detect` [input-bound]
+
+## Sources audited
+
+- None (not audited).
+
+## Function coverage
+
+| Function | Evidence | Used by | Modelled | Label |
+| --- | --- | --- | --- | --- |
+
+## Code
+
+- hw/arm/sony-a6700.c (AP machine); function names not recorded in the old row (file level).
+
+## Open
+
+- AP-12 (waits for the Wi-Fi path decision)
+
+## Records
+
+- E9461, E9462

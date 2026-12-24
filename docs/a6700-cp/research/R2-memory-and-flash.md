@@ -53,6 +53,8 @@ Impact on the model (no change made here; for the owner and orchestrator):
 - The 4 GiB AP RAM is consistent with the current `-m 4G`.
 - The 256 MiB CP block is only a subset. The opt-in `cp-dram-window=on` (E9358) is a more faithful extent. If the CP DRAM is 2 GiB, it can in principle back `[0, 0x40000000)` plus `[0x80000000, 0xC0000000)` and nothing else. This is a hypothesis to test against the CP's window table, not a measured fact.
 
+**Live update 2026-12-13 [O]:** the first GiB of CP DRAM (`0x00000000..0x3FFFFFFF`) was read through the AP's PCIe window, and CP address equals PCIe address for DRAM. The live translation tables map plain WB RAM at `0x10000000..0x1B7FFFFF` and further windows above it. PCIe `0x60000000` mirrors `0x20000000` in 63 of 64 sampled blocks, which could be a 1 GiB alias or a 2 GiB decoder that wraps. So the 256 MiB default is too small, and "2 GiB" is still [I]. The live section of [FINDINGS.md](../FINDINGS.md) has the details.
+
 ## 3. Where the main flash lives (question 3)
 
 Findings [L]:

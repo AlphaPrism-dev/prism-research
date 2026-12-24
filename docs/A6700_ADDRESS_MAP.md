@@ -130,3 +130,10 @@ of the number.
 6. **`ET_REL` ELF VAs are all zero.** A `.ko` "ELF VA" is only meaningful as a
    `.text`-relative offset; the tool refuses addresses outside `.text` rather
    than silently mapping `.rodata` through the `.text` slide.
+7. **CP DRAM over PCIe uses the CP address, not CP + `0x108000` (2026-12-13, SOURCE ONLY).** The
+   `+0x108000` offset is the `cpapp-b.bin` file-to-VA mapping (item 4). It is not a PCIe offset.
+   Live reads of CP DRAM through the endpoint iATU window at PCIe address X return the same bytes as
+   the 1 GiB RAM dump at CP address X: the 64 MiB fetches matched page for page. The helper scripts
+   `artifacts/a6700-wifi-shell/cpfetch.sh` and `cpread.py` still add the offset and are wrong. Sources:
+   `artifacts/a6700-boot/analysis/notes/wifi-shell-20261213/CP_DOC_CONTRADICTIONS.md` (A4) and
+   `CP_FINDINGS.md` (items 27-28); record [E6700013](evidence/6700013-a6700-ap-pcie-root-complex-and-cp-endpoint-iatu-link-caps-bar2.md).

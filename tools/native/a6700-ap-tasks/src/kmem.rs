@@ -40,7 +40,7 @@ impl KMem {
     pub fn new(src: Box<dyn PhysMem>, text_pa: u64) -> Self {
         KMem { src, image_voffset: TEXT_VA.wrapping_sub(text_pa), pgd_pa: None, image_end: TEXT_VA + 0x200_0000 }
     }
-    fn phys(&mut self, pa: u64, n: usize) -> Result<Vec<u8>, String> { self.src.read(pa, n) }
+    pub fn phys(&mut self, pa: u64, n: usize) -> Result<Vec<u8>, String> { self.src.read(pa, n) }
     /// Translate one VA. Linear and image addresses are arithmetic; others walk swapper_pg_dir.
     pub fn pa(&mut self, va: u64) -> Result<u64, String> {
         if is_linear(va) { return Ok(va - PAGE_OFFSET + AP_RAM_BASE); }

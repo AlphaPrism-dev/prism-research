@@ -8,6 +8,10 @@ Every tool and its invocation: [A6700_TOOLS.md](A6700_TOOLS.md).
 
 ## 0. Repository layout (split of 2026-12-09)
 
+**Emulators commit hashes.** The unpublished `emulators` commits were rewritten once before publication (2026-12-24:
+camera-unique values were replaced by synthetic ones). Commits cited in the docs use the new hashes; binary names, build ids
+and run receipts from before the rewrite still carry the old ones.
+
 The organisation split the former single repository into sibling repositories
 ([AlphaPrism-dev/workspace](https://github.com/AlphaPrism-dev/workspace) lists them in `repos.lock`;
 no Git submodules). For ILCE-6700 work two of them matter:
@@ -132,7 +136,7 @@ tree and runs past the tool timeout (F-109).
    one build directory corrupt it, and installing your sources overwrites another agent's):
 
    ```sh
-   sh emulators/qemu-a6700/build_qemu.sh ~/qemu-a6700-build/qemu-11.1.4 ~/qemu-a6700-build/<id>
+   sh emulators/qemu-a6700/build_qemu.sh ~/qemu-a6700-build/q11.1.4/qemu-11.1.4 ~/qemu-a6700-build/<id>
    QBIN=~/qemu-a6700-build/<id>/qemu-11.1.4/build/qemu-system-aarch64 venv/bin/python -m tools.research.a6700_run ...
    ```
    `build_qemu.sh` finds the F-060 base tree itself (`A6700_BASE_TREE`, else `<build root>/{q11.1.4/,}qemu-11.1.4`)
@@ -160,6 +164,8 @@ tree and runs past the tool timeout (F-109).
    The first call clones the source tree (copy-on-write on APFS, no `build/`), installs the
    repository's machine sources into the clone and builds it; later calls rebuild
    incrementally. The script prints the `QBIN` to use.
+
+   **`a6700-build` (single build, E6700037; `emulators/qemu-a6700/a6700-build [--commit REV]`).** Output: `<build root>/bins/<C12>-<sha8>/` (`qemu-system-aarch64`, `build.json`, `machine-identity.json`, `plugins/`); the build root is `A6700_QEMU_BUILD`. The tree is built at one fixed path, `<build root>/src/q11.1.4-work`, so the compile commands and the ccache keys are the same for every commit; at the end it is renamed to `<build root>/src/q11.1.4-<C12>`. One build at a time: the lock is the directory `<build root>/src/.a6700-build.lock`, and a second build exits 2 (remove the lock only when no build runs). The compiler cache is on by default: `cc`, `clang`, `c++` and `clang++` go through `ccache` (wrappers in `<build root>/ccache-bin`, cache in `<build root>/ccache`, compiler check by content; never the home directory). `A6700_CCACHE=0` turns it off; `A6700_CCACHE_DIR` moves the cache. Measured on the owner's host: a cold build takes 227 s, warm builds take 82 to 108 s at 99.4 % cache hits.
 
 The repository `venv/` exists on the macOS checkout (Homebrew Python 3.15.2, unicorn 2.1.4,
 capstone 5.0.9, pyelftools); the preflight reports the interpreter it ran under. `capstone`
@@ -515,6 +521,41 @@ listing uses PowerShell CIM.
 >   file name. Write the message to a file and use `git commit -F <file>`.
 > - **Ghidra servers:** run `python -m tools.research.ghidra_mcp status --all` before static work;
 >   if a server (8089, 8090, 8091) is down, `python -m tools.research.ghidra_mcp start --all`.
+
+**Windows host agent shell rules (moved verbatim from `docs/a6700-cp/AGENTS.md` on 2026-12-14; they
+apply only on the Windows host, never on macOS or Linux).** `python -m tools.research.a6700_env` prints
+which host, shell and run store apply. Where these rules and the box above differ (`wsl -e bash -lc`),
+these newer rules win.
+
+- Write every script with the Write tool into the scratchpad or the notes `scripts/` folder and
+  run it as a file. Never `python -` with a heredoc, never a bare `cat > file` (both hang or open
+  the REPL on this shell).
+- Use `.\venv\Scripts\python.exe` (Git Bash: `./venv/Scripts/python.exe`); bare `python3` is the
+  Microsoft Store alias (exit 49), so text edits use the Edit tool or the venv Python. Hidden
+  dotfiles (`.stignore`) cannot be opened with `'w'` on Windows (PermissionError): use the Edit tool
+  or `open(..., 'r+')` plus `truncate()` (F-154).
+- WSL, one tool call: `tools/native/a6700-wsl/target/release/a6700-wsl.exe <tool> <args>` runs
+  `python -m tools.research.<tool>` in the WSL venv from the repository root, converts Windows path
+  arguments and needs no script file (F-209). For anything else: run `wsl.exe bash /mnt/c/.../script.sh` from PowerShell, not `wsl.exe bash -lc "..."`
+  (variables come out empty; Git Bash rewrites `/mnt` paths). Pass run directories as absolute
+  WSL paths; do not use `$NAME` in scripts (WSL presets it to the host name).
+- From a Git-Bash agent shell (which cannot switch to PowerShell) prefix the call with
+  `MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*'`, e.g. `MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*'
+  wsl.exe bash /mnt/c/.../script.sh`; without it `/mnt/c/...` becomes `C:/Program Files/Git/mnt/...`
+  (F-157). `wsl.exe -e ls ~/a6700-runs` (no shell) prints nothing because `~` is not expanded: use
+  `wsl.exe -e bash -c '...'` or a script (F-153).
+- Background launches: put the launch in a script file, run it with `bash script`, and use
+  `run_in_background` for the whole call; never `&` after an `&&` chain, and `chmod +x` on
+  `/mnt/c` does not work.
+- Interpreter and store per shell (F-228): `python -m tools.research.a6700_env` prints the interpreter, the shell
+  kind (Windows or WSL) and the run-store root to use. The Windows venv python run from WSL interop resolves
+  paths Windows-side and fails with "QEMU binary not found"; in WSL use the WSL venv python (the `python` field of
+  any `*.runspec.json`). `a6700_ram --store` takes the TARGET root of a symlinked store (the tool appends
+  `cosim` itself).
+
+**macOS agent shell.** `venv/bin/python`; BSD `sed` (no `sed -i` edits: use the Edit tool or
+Write); working directories, build trees and run stores stay inside the checkout on the external volume
+(`artifacts/toolchains/`, `project_paths` defaults; nothing under `~`).
 
 ### 2.9 Ghidra program manifest
 
@@ -1503,7 +1544,9 @@ Rules from the friction log:
   [--show-offsets] [--json] [--kallsyms FILE] [--raw FILE --raw-base PA]`. Lists tasks with state, syscall
   hint (futex address) and kernel frames; `--pid` adds that process's VMA table. It reads through
   `a6700_ram --ap --serve` (no second snapshot reader) and stops with exit 2 when an offset check fails;
-  offset derivation in the crate README.
+  offset derivation in the crate README. `--read-user PID:VA:LEN` hex-dumps guest user memory (LEN <= 4096,
+  page-table walk of the leader's `mm->pgd`); `--threads --uipc-queues` prints the 16 bytes and `q=` (first u32) at arg2
+  of threads whose last syscall is ioctl 0xffffffff80000007 / 0x80000001.
 - **Gate hit sequences (Rust only, F-205).** `a6700-gatelog diff RUN_A RUN_B [--side ap|cp]
   [--regs x0,x30] [--context N]` compares the HIT sequence (label plus the chosen registers) of two
   runs and prints the first divergence; `a6700-gatelog any-reg RUN VALUE [--side ap|cp]` lists every
@@ -1795,6 +1838,18 @@ Rules from the friction log:
   change keep their `(expected 0)` rows; `a6700_timebase.recheck_run RUN` re-judges the sample stream
   and `a6700_layout bind` / the sidecar writer treat those rows as superseded only when every sample
   passes the contract.
+- **Parallel virtual time (plan AF, E6700039).** The round-robin icount used to share one clock between the
+  vCPUs, so virtual time was the sum of their instructions (CP memcfg loop: 3.86 ms of guest time per MiB against
+  under 1 ms of CPU time on the camera). With machine property `parallel-time` (default on, `=off` is the upstream
+  shared clock) each vCPU keeps its own clock in a round. A round opens after the deadlines have run and lasts
+  `pt_target = min(next deadline, PT_ROUND_NS)` with PT_ROUND_NS = 10 us of guest time (10000 ns in icount units,
+  `icount_round`). A vCPU runs until its share is used up or it halts; a halted vCPU woken by another vCPU runs
+  again from the waker's time; an early exit keeps the same vCPU as the pass cursor; a stop breaks the pass at the
+  cursor and the round resumes there. The round closes at `qemu_icount = pt_base + max(pt_local)`. A timer armed
+  inside a round fires at the next round open (lateness at most one round); lockstep boundaries are deadlines, so
+  a round ends on them. Guest-time gates and rungs move with this timebase: rebuild them, or load them with
+  `A6700_REBIND_QEMU` as in E9551. The round state is the vmstate subsection `a6700-tcg-rr-pt`, written only while
+  a round is open.
 - **Harness verdict in the gate report (F-160).** `run_verdict` (reached, idle, fault: the guest
   outcome) and the receipt `verdict` (pass/fail: the harness's own checks) are different fields. The
   report line reads `reached (HARNESS VERDICT FAIL, N failures)` with the first three failure rows when
@@ -2083,6 +2138,434 @@ python -m tools.research.a6700_trace setup
 
 `build_qemu.sh` also builds `libwindow_trace.so` next to every new `libpc_gate_trace.so`.
 
+### 3.4 CP mask-ROM boot and EXBL inputs (E6700002, opt-in)
+
+Boot-mode alternative for CP-only runs; the co-sim default (fixture stage preload) is unchanged.
+
+Inputs and setup: the A7IV Cetus ROM from DavidBuchanan314/ILCE-7M4-RE `38edb6da`, kept git-ignored in
+`artifacts/upstream/ilce-7m4-re-38edb6da/bootrom/` (clone the repo at that commit and copy it there); the update
+`artifacts/firmware/a6700-2.00/firmware.tar`; the CP folder `artifacts/a6700-boot/cp-fw/`.
+
+```sh
+venv/bin/python -m tools.research.a6700_cp_backup_overlay make-ldrbkup \
+  --firmware-tar artifacts/firmware/a6700-2.00/firmware.tar --out artifacts/a6700-boot/analysis/cp-exbl/LdrBkup.bin
+tools/native/a6700-cp-exbl/target/release/a6700-cp-exbl nor --firmware-tar artifacts/firmware/a6700-2.00/firmware.tar \
+  --fw artifacts/a6700-boot/cp-fw --ldrbkup artifacts/a6700-boot/analysis/cp-exbl/LdrBkup.bin \
+  --out artifacts/a6700-boot/analysis/cp-exbl/cp-nor.bin
+venv/bin/python -m tools.research.a6700_cp_run <rundir> --loader-exec --cp-ospi-flash <abs cp-nor.bin> --cp-ospi-nor \
+  --cp-bootrom <abs Cetus ROM> ...
+```
+
+- `--cp-bootrom` needs `--loader-exec`; `--cp-ospi-nor` needs `--cp-ospi-flash` and excludes `adam-stub`. Paths
+  must be absolute (QEMU runs in the run directory) and comma-free.
+- The ROM reaches `NOR Loader Ver.00.68` and stops in the loader (table A "SPI 1st" waits for the AP; table B
+  faults in "PCIe 1st"); the CP's real boot source is the AP over SPI [I], which is not modelled.
+  *Qualified 2026-12-13 (E6700006):* table B (selected by LdrBkup `0x51005C == 2` or CP BOOTMODE bit 2) is the path
+  after a ROM-monitor push, so an EXBL NOR boot with the stock bank (`0x51005C` = 2) is not a camera path [I]; table A
+  (NOR cold boot) runs "SPI 1st", the slave side of the AP loader's GPIO REQ/ACK handshake. The a6700 CP is [I] pushed
+  by the AP through the ROM monitor (Backup `0x4B0003` = 2 `MP_EMMC_CP_NONE`, E6700007); the AP SPI0 master is not modelled.
+- `a6700-cp-exbl stage --skip-ddr-training` builds an eSRAM stage for `--preload 0xFE040000`;
+  `A6700_CP_STAGE=exbl` makes `a6700_link_harness` use it instead of the fixture preloads.
+- `ap-bootrom=FILE` (AP machine, [param]) maps a 48 KiB Mira ROM at `0xFFFF0000`; `tools/native/a6700-emmc`
+  derives the eMMC key fingerprint from it and `crypt-emmc.ko` (no key bytes are printed).
+
+### 3.5 Live camera reads (`a6700_jiritsu_dump`, E9201, E9324, E9566, E6700009)
+
+Camera access needs an owner go-ahead per run and a battery power cycle before it (map hazard H27: one helper launch
+per boot; cleanup is confirmed only by the next run's pre-upload check). Step-by-step guide:
+[A6700_DUMPING_GUIDE.md](A6700_DUMPING_GUIDE.md).
+
+| Flag | Effect |
+|---|---|
+| `--dry-run` | Print every Jiritsu exchange and shell job (run.sh, info, pre-checks, chunk reads, exec, stop) and exit; no USB, nothing written. `--output-dir`, `--loader` and `--pmca-source` are optional with it. |
+| `--boot` | Read only the eMMC boot areas `nflashaB0`/`nflashaB1` (4 MiB each, not in `partinf.conf`) with read-only `dd`; fails closed unless `/proc/partitions`, sysfs size and the `/dev` node (252:126/127) match; writes `boot_precheck.txt`; excludes `--partitions`, `--max-chunks`, `--diagnose*`, `--state`. |
+| `--boot-passes N` | With `--boot`: reads per area (1 to 3, default 2) into `<name>.bin`, `<name>.pass2.bin`, ...; disagreement exits 1. |
+| `--exec CMD` | Extra read-only command in the same session (repeatable, max 32); only `busybox cat/ls/sha1sum/md5sum/dmesg/uname/id` of allowlisted `/proc` files, `/sys` and `/dev/nflashaB0|B1`, plus one bounded `dd if=/dev/nflashaB[01] ... 2>/dev/null \| busybox sha1sum` form (`validate_exec_command`); anything else is refused before USB. Output in `exec/NN.txt`. |
+| `--macos-detach-msc` | macOS only: detach the mass-storage driver from `054C:0E76` interface 0 (libusb capture, re-enumerates the device). Needs root and no mounted camera volume; refused otherwise. |
+
+**Wi-Fi diagnostic shell (plan PI-W).** Launches a small RAM-only daemon on the camera through the
+same authenticated USB session, then talks to it over the camera's Wi-Fi LAN socket. Full documentation:
+[A6700_DUMPING_GUIDE.md](A6700_DUMPING_GUIDE.md) section 7. No evidence record exists yet.
+
+| Flag | Effect |
+|---|---|
+| `--wifi-shell-launch` | Uploads `a6700_wifi_shelld` (default `artifacts/a6700-wifi-shell/build/a6700_wifi_shelld`, built with `tools/native_camera/build_a6700_wifi_shelld.sh`; a ≤ 64 KiB AArch64 ELF) into a fresh `/tmp_wbshd/a6700-wshd-<32 hex>` tmpfs directory, verifies the camera-side SHA-1, and starts it. Needs `--confirm-wifi-shell`; mutually exclusive with `--partitions`, `--boot`, `--exec`, `--state`, `--diagnose*`. Reads no partition; the helper files are removed as usual. |
+| `--wifi-shell-daemon PATH` / `--wifi-shell-port N` / `--wifi-shell-idle S` / `--wifi-shell-lifetime S` | Daemon binary; LAN port (default 4641); idle exit (default 900 s); hard lifetime (default 7200 s, range 300..86400). |
+| `--wshd-host ADDR` | Client mode: connect to a running daemon and perform exactly one of `--wshd-status`, `--wshd-cmd LINE` (repeatable), `--wshd-input MODE`, `--wshd-watch INTERVAL COUNT MODE`, `--wshd-shutdown`. Auth is HMAC-SHA256 over the daemon's challenge with the token in `.secrets/camera_a6700_shell.env` (0600, git-ignored; created at first launch, never printed). |
+| `--owner-override` | Client only: skip the host-side command guard (`wshd_guard` refuses `/dev/mem`, `nflasha23`, `dd` with `of=`, mount/umount, flash tools, power control, writes onto protected mounts, recursive rm outside the shell's own directory). The one-line ASCII hygiene check still applies. |
+
+Client sessions append one JSON line per request to `<output-dir>/wshd_session.jsonl` (never the token).
+The daemon is RAM-only under 200 KiB, removes its directory on idle/lifetime expiry or `--wshd-shutdown`, and a power
+cycle wipes everything; `--wshd-input adc|front` **writes** `/proc/udm/input` (the client restores `table` before quitting).
+Operational notes from 2026-12-13 (SOURCE ONLY, see `docs/A6700_DUMPING_GUIDE.md` 7.2, 7.3 and 7.5): the macOS launch needs `sudo`,
+`--macos-detach-msc` and the camera volumes (`PMHOME`, `Untitled`) unmounted; the daemon keeps answering until the camera restarts;
+a long `--wshd-cmd` line can reset the connection (use an `ftpget` script); busybox has no `find` applet; the PCIe address of CP DRAM
+equals the CP address (no `+0x108000`); reading GPIO ports 9, 14, 15 and 16 raises SIGBUS.
+
+`--boot` and `--exec`-only runs also record `uptime.start/end/monotonic` in `report.json` (non-monotonic exits 1).
+libusb is found through `PRISM_LIBUSB`, then `libusb-package`, then the system search (Homebrew `libusb` on macOS).
+First `--boot` run: `artifacts/dumps/a6700-live-2026-12-13-boot` from macOS (E6700009).
+
+Sections 3.6 to 3.10 describe the ILCE-7M4-RE port streams of 2026-12-13. Their machine options come from the
+`ilce7m4re/{spi,boot,webui}` branches; until the merge into the `emulators` checkout lands (integration pending on
+2026-12-13) only builds of those worktrees accept them, and the web-UI tests need the merged `a6700_panel.py`.
+*Update 2026-12-13 (sections 3.6 to 3.8):* merged into the emulators working tree (uncommitted then; committed as emulators `c8fc8df`, so any HEAD build accepts the options),
+`ilce7m4re-audit-20261213/merge_report.md`: build `$A6700_QEMU_BUILD/merged/qemu-11.1.4/build/qemu-system-aarch64`
+(sha256 `513cd932…95de2`, plugins `artifacts/a6700-boot/plugins/merged/`), all stream controls reproduced (mg-ctl
+145,058,138; mg-fix 11,356,163,527; mg-cpctl; mg-wu; mg-spi2; mg-rom11; mg-xts2). Sections 3.9 and 3.10 (branches
+`ilce7m4re/{mira,darwin}`): integration pending (MERGE2).
+*Update 2026-12-13 (sections 3.9 and 3.10):* merged into the emulators working tree (uncommitted then; committed as emulators `c8fc8df`, so any HEAD build accepts the options), `ilce7m4re-audit-20261213/merge2_report.md`, build `254fe841…3ada` (plugins `artifacts/a6700-boot/plugins/merged2/`); runs m2-ctl 145,058,138; m2-rom11 = mg-rom11; m2-w-raw; m2-c-plain/m2-c-raw; m2-dw; m2-dw-raw (encrypted boot0 + SPAcc + Darwin reach Wake DDR).
+
+### 3.6 AP<->CP SPI0 link harness (`a6700_spi0_link`, E6700003, opt-in)
+
+The host plays the AP SPI0 master against a CP-only run. Machine options (CP): `cp-spi0-slave=on` (slave PL022 in
+place of QEMU's `pl022`; needs `--loader-exec`), `cp-spi0-link=<chardev>`, `cp-spi0-req`/`cp-spi0-ack` (GPIO pins,
+default 17.8 / 18.1). AP side (not used by any emulated guest yet): `spi0-link=<chardev>`, `spi0-req`/`spi0-ack`.
+Snapshots are blocked while a link is attached.
+
+Inputs and setup: the A7IV Cetus ROM (section 3.4), a NOR image from `a6700-cp-exbl nor` (section 3.4), the live
+`artifacts/firmware/a6700-2.00-decrypted/cp-data-live/nor_ldr.img` (E6700007) and `artifacts/a6700-boot/cp-fw/loader_spi.bin`.
+Socket paths must fit `sun_path` (104 bytes on macOS); keep them under `tmp/`.
+
+```sh
+S=$PWD/tmp/spi/s.sock
+venv/bin/python -m tools.research.a6700_cp_run <rundir> --loader --loader-exec --cp-dma330 --rr-slice-ns 1000000 \
+  --cp-ospi-flash <abs nor image> --cp-ospi-nor --cp-bootrom <abs Cetus ROM> \
+  --qemu-arg=-chardev --qemu-arg=socket,id=spi0,path=$S,server=on,wait=off \
+  --qemu-arg=-machine --qemu-arg=cp-spi0-slave=on,cp-spi0-link=spi0 --budget 400 &
+venv/bin/python -m tools.research.a6700_spi0_link listen $S --seconds 120          # watch the loader's SPI programming
+venv/bin/python -m tools.research.a6700_spi0_link monitor $S --boot status         # CP reset into the ROM monitor, STATUS
+venv/bin/python -m tools.research.a6700_spi0_link monitor $S --boot spicom-boot <nor_ldr.img> <loader_spi.bin>
+venv/bin/python -m tools.research.a6700_spi0_link handshake $S --cmd 1 --payload <file under artifacts/>
+```
+
+- `monitor` ops: `status`, `read ADDR LEN`, `write ADDR FILE`, `entry ADDR`, `hash ADDR FILE`, `spicom-boot` (the a6700
+  updater sequence: CP reset, STATUS, DOWNLOAD `nor_ldr.img` at `0xFE040000`, DOWNLOAD the loader at `--entry`
+  (default `0xFE049000`), ENTRY). `--boot` first sends the AP SCU frames `CP_RESET <- 0`, `CP_BOOTMODE <- 1`,
+  `CP_RESET <- 1`.
+- `handshake` (`loader_nor` table A `SPI 1st`) has no default payload: command 1's 0xC0 bytes hold AP runtime state [U];
+  a payload file with the wrong length or non-zero always-zero fields is refused.
+- Every command prints one JSON receipt line; exit 0 ok, 1 protocol failure or timeout, 2 usage/connection error.
+- Current stop of the pushed path: fail-closed `UNMAPPED read 0xF13B8003` (the eFuse block, DGU), E6700003.
+
+### 3.7 AP ROM boot and eMMC boot partitions (`a6700-ap-boot`, E6700004, opt-in)
+
+Machine options (AP): `ap-rom-boot=on` (every CPU starts at RVBAR `0xFFFF0000`; needs `ap-bootrom=FILE`; refuses
+`-kernel/-initrd/-dtb`), `emmc-boot-size=4194304` (QEMU eMMC layout boot0 | boot1 | user in one drive),
+`emmc-rom-warm=on` (card parked in Standby with PARTITION_CONFIG `0x09`, so the ROM takes its warm read path; needs
+both options above), `ap-bootmode=<word>` (SCU `+0xF10` reset word), `spacc-id=on` (SPAcc ID/CONFIG words [W]),
+`usb-phy-cr=on` (USB3 PHY CR storage), `crypt-emmc-xts=on` (AES-XTS on the crypt window; needs `crypt-window-wait=on`).
+
+Inputs and setup: build the tool with `cargo build --release` in `tools/native/a6700-ap-boot` (tests: `cargo test`).
+The a6700 boot0/boot1 are the read-only capture `artifacts/dumps/a6700-live-2026-12-13-boot/` (E6700009); the Mira ROM
+is the A7IV one in `artifacts/upstream/ilce-7m4-re-38edb6da/bootrom/` [W].
+
+```sh
+tools/native/a6700-emmc/target/release/a6700-emmc boot0 --mira <Mira ROM> --image <nflashaB0.bin> --out <esram.bin>
+tools/native/a6700-ap-boot/target/release/a6700-ap-boot show <nflashaB0.bin>
+tools/native/a6700-ap-boot/target/release/a6700-ap-boot plain-exbl --boot0 <nflashaB0.bin> --esram <esram.bin> --out <boot0-plain.bin>
+tools/native/a6700-ap-boot/target/release/a6700-ap-boot compose --boot0 <boot0-plain.bin> --boot1 <nflashaB1.bin> \
+  --user <user-area.bin> --out-dir <drive dir>        # writes <drive dir>/emmc.vmdk, prints the overlay command
+qemu-img create -f qcow2 -b <drive dir>/emmc.vmdk -F vmdk <rundir>/emmc.qcow2
+$QBIN -M sony-a6700,ap-rom-boot=on,ap-bootrom=<Mira ROM>,emmc-boot-size=4194304,emmc-rom-warm=on,spacc-id=on \
+  -smp 4 -m 4G -display none -no-reboot -rtc base=2026-01-01T00:00:00,clock=vm \
+  -drive if=sd,format=qcow2,file=<rundir>/emmc.qcow2 -icount shift=1,sleep=off -d unimp,guest_errors -D <rundir>/unimp.log
+```
+
+- `a6700_run` cannot launch this mode (it always passes `-kernel`/`-dtb`); the E6700004 runs used the scratch launcher
+  `tmp/boot-stream/scripts/romrun.py` (bounded wall time, one HMP read after the window, SIGTERM).
+- Always run through a fresh qcow2 overlay: the VMDK extents point at the live dump, which must never be written.
+- `plain-exbl` output is a constructed fixture [A]. The raw boot0 stops in the ROM (SPAcc probe on the warm path, eMMC
+  boot operation on the cold path); the plain boot0 reaches eMMC Loader Ver.00.76 and stops with -305 at
+  `DwnCom:InitCom` (Darwin on AP SIO ch0 not modelled), E6700004.
+- *Update 2026-12-13:* the raw boot0 now boots with `spacc-engine` (warm) or `emmc-boot-op` (cold), section 3.9
+  (E6700010); with the Darwin peer of section 3.10 the loader passes `DwnCom:InitCom` and stops in "Wake DDR"
+  (E6700011).
+
+### 3.8 Per-run web UI and live keys (`a6700_webui_hook`, E6700008)
+
+Every `a6700_run`, `a6700_cp_run` and `a6700_link_harness` run starts a loopback panel
+(`emulators/qemu-a6700/tools/a6700_panel.py --run <rundir>`, found through `ALPHAPRISM_EMULATORS`) before QEMU and stops
+it after `summary.json`. It tails only the files the runner writes, so the run stays observer-free; it is not an
+evidence source.
+
+- **Open the UI:** the runner prints `a6700-webui: http://127.0.0.1:<port>/ (run <rundir>)` on stderr; the same URL is in
+  `<rundir>/webui.json` (`{url, pid, port}`). A co-sim serves both sides from `<harness-dir>/webui.json`.
+- **Opt out:** `a6700_run --no-webui`, `a6700_cp_run --no-webui`, `a6700_link_harness --no-webui` (also for its AP/CP
+  runners), or `A6700_WEBUI=0` in the environment.
+- **Keep it after the run:** `A6700_WEBUI_LINGER=S` keeps the server S seconds after the run ends (default 0).
+- **Camera control:** `a6700_run --webui-control` adds a unix-socket chardev and the opt-in machine property
+  `ap-keys-live` (do not pass `ap-keys-live` in `--machine-opts`). Keys pressed in the UI go through the `ap-keys`
+  parser at the next whole guest ms (at least 10 ms ahead); applied keys are written to `<rundir>/keys.live.jsonl`.
+  It blocks snapshots and is refused together with `--no-webui`/`A6700_WEBUI=0`. Co-sim:
+  `a6700_link_harness --ap-extra "--webui-control"`.
+
+**Owner defaults (2026-12-13).** `a6700_run` turns the scanout tap (`--scanout`) and web-UI camera control
+(`--webui-control`) on by default. They stay off in co-sim AP children (`--cp-link`) and in runs that save or load a snapshot (`--snapshot-on`,
+`--snapshot-at`, `--load-snapshot`, `--require-snapshot`, `--from-rung`), when `--machine-opts` sets
+`display-scanout`/`scanout-*`/`ap-keys-live`, and with `--no-scanout`, `--no-webui-control`, `--no-webui` or
+`A6700_WEBUI=0`.
+
+- **Replay:** turn the live keys into an `ap-keys` schedule and run it as a normal input:
+
+```sh
+python3 <emulators>/emulators/qemu-a6700/tools/a6700_panel.py --export-keys <rundir>/keys.live.jsonl \
+  > artifacts/a6700-boot/keys/<name>.txt
+venv/bin/python -m tools.research.a6700_run <new rundir> ... --machine-opts "<opts>,ap-keys=artifacts/a6700-boot/keys/<name>.txt"
+```
+
+  E6700008 (`wu-r1` live, `wu-r2` replay): identical gate log, draw log and stop.
+
+### 3.9 ROM UART boot mode, SPAcc job engine, eMMC boot operation (E6700010, opt-in)
+
+Machine options (AP, all default off; they extend section 3.7):
+
+- `spacc-engine=on` [stand-in]: SPAcc DDT jobs of the ROM's boot0 decrypt as AES-256-XTS (key and tweak only from the
+  guest-written context page; any other job shape refuses and stops the run; key fingerprints only). Needs `spacc-id=on`.
+  With `emmc-rom-warm=on` the raw (encrypted) boot0 now boots on the warm path.
+- `emmc-boot-op=on` [stand-in]: the ROM's cold path, CMD0 `0xFFFFFFFA` streams the boot partition selected by
+  EXT_CSD[179] through the SDHCI SDMA. Needs `ap-rom-boot` and `emmc-boot-size`; excludes `emmc-rom-warm`.
+- `emmc-rom-sleep=on` [stand-in]: with `emmc-rom-warm`, the card goes into real Sleep (CMD5) instead of Standby.
+- `ap-uart-boot=<chardev id>` [harness]: the mask ROM's UART boot line (SCU BOOTMODE bit 0), speaking the upstream
+  RP2040 bridge protocol, so upstream `push_payload.py` runs unchanged against a `-chardev pty`. Needs `ap-rom-boot`
+  and `ap-bootmode=0x18` (bits 3 and 4 set, bit 0 clear).
+- Also new: `spi0-link` with `scu-decode=off` is refused at init.
+
+`emmc-boot-op` and `emmc-rom-sleep` need the core patch `emulators/qemu-a6700/patch_sd_boot_op.py` (run by
+`install_machine.sh` on 11.1 trees; card/SDHCI properties `a6700-boot-op`, `a6700-sleep-fix`, default false). With it the
+F-060 check reports 8 differing core files instead of 6, and the build's core identity differs from earlier builds.
+
+Push venv (pyserial 3.5, tqdm 4.67.1), kept in the workspace:
+
+```sh
+python3 -m venv artifacts/toolchains/push-venv
+artifacts/toolchains/push-venv/bin/pip install pyserial==3.5 tqdm==4.67.1
+```
+
+ROM runs use `tmp/boot-stream/scripts/romrun.py` as in section 3.7, for example (raw drive, warm path, SPAcc):
+
+```sh
+venv/bin/python -I tmp/boot-stream/scripts/romrun.py $QBIN <rundir> <boot-inputs>/drive-a6700-raw/emmc.vmdk \
+  "ap-rom-boot=on,emmc-rom-warm=on,ap-bootrom=<Mira ROM>,emmc-boot-size=4194304,spacc-id=on,spacc-engine=on,log-level=full" 120 4
+# cold path: replace emmc-rom-warm=on with emmc-boot-op=on
+```
+
+UART boot (scratch launcher `tmp/mira/scripts/ubrun.py`: QEMU with `-chardev pty,id=ub0`, HMP `info chardev` for the pty
+name, then `push_payload.py` from the push venv, then one HMP read and SIGTERM):
+
+```sh
+venv/bin/python -I tmp/mira/scripts/ubrun.py $QBIN <rundir> <boot-inputs>/drive-a6700-plain/emmc.vmdk <fastboot.bin> \
+  artifacts/toolchains/push-venv/bin/python \
+  "ap-rom-boot=on,ap-bootrom=<Mira ROM>,ap-bootmode=0x18,ap-uart-boot=ub0,emmc-boot-size=4194304,log-level=full" 20
+# the push it runs: push-venv/bin/python -I push_payload.py -p /dev/ttysNNN -u 0x2CF25621 --no-forward <fastboot.bin>
+```
+
+- `fastboot.bin` is the upstream `payloads/fastboot`, built on macOS with Homebrew clang + rust-lld at `-Os` (plan_mira
+  steps F2/F3; `-O2` overflows ESRAM). A trailing `fb` argument adds `dwc3-gadget=on` and the DWC3 host socket
+  `<rundir>/usb.sock` (`tmp/mira/scripts/fb_mon.py <socket>` talks to it); that session got no reply (E6700010).
+- One 526-byte record takes about 3.6 s wall on the E6700010 host; pyserial's 5 s read timeout leaves little margin on
+  slower hosts. Record start times are host-scheduled; bit timing inside a record is virtual time.
+
+### 3.10 AP<->Darwin SIO link and the Darwin machine (E6700011, opt-in)
+
+Two QEMU processes: the Darwin sub-MCU runs the unmodified `darwin_core.bin` on its own machine
+`sony-a6700-darwin` (Cortex-M3), and the AP links to it over a socket chardev. Options:
+
+| Option | Machine | Group | Effect |
+|---|---|---|---|
+| `darwin-link=<chardev id>` | `sony-a6700` | harness | creates the AP SIO ch0 model `a6700-sio` at `0xF1005000` (SPI 0xE5) as link master; unset = the catch-all as before |
+| `darwin-image=<file>` | `sony-a6700-darwin` | param | `darwin_core.bin` (required) |
+| `darwin-link=<chardev id>` | `sony-a6700-darwin` | harness | slave end of the link (socket server); empty = Darwin alone |
+| `board-power-on=on\|off` | `sony-a6700-darwin` | model | physical board inputs of the last real boot (plan T.1): power switch ON, battery/adapter ADC, pin levels; default on; `off` = the values before T.1 (P5B high, battery 0x800, ladder 0xE00) |
+| `darwin-adc=U.C:V/...` | `sony-a6700-darwin` | param | ADC inputs [A], overriding the board inputs per channel; a conversion without a value refuses |
+| `darwin-pins=PXY:L/...` | `sony-a6700-darwin` | param | input pin levels, overriding the board inputs per pin (P5B:1 = XPWR_OFF high [I]) |
+| `darwin-mfs-fm3=on\|off` | `sony-a6700-darwin` | model | MFS5 CSIO slave per FM3 CM (plan X.1: UPCL, REC/ORE, FIFO2 overrun, FRIIE idle detection); default on; `off` = the pre-X.1 slave with the ORE lock; plan Y.2: `off` (or `sio-xfer-time=off`) applies each SIO frame in one step at its stamp instead of character by character |
+| `darwin-exti-fm3=on\|off` | `sony-a6700-darwin` | model | EXTI per FM3 MP ch.8 with the EPFR pin routing and the IRQ batch block (plan X.2); default on; `off` = EXTI registers stored only |
+| `board-pin=PXY=L/...` | `sony-a6700-darwin` | harness | runtime pad levels at run time (plan X.2.3, e.g. `P2A=1` = power switch released [I]); the EXTI sees them through the routing |
+
+Board inputs (plan T.1, default on; the machine's defaults, the launcher passes none): pins P2A 0 (power switch ON [I]),
+P2B 1, P30 1, P33 0, P32 1, P3F 1, P3D 1, P3E 0, P62 1, P0D 1 (power-source wait enable [I]), P63 1 (no AC adapter [I]),
+P59 1, P5D 0, P5B 1; ADC unit 0 ch 0 (battery) 0xB00 [A], unit 0 ch 1 (adapter) 0x000 [A], unit 0 ch 2/3 0x800 [A],
+unit 1 ch 4 (power-switch ladder) 0xE00 [A]. Levels are backup-derived [O]; pin meanings other than P2A/P63/P0D are [U].
+Open items: [X1-darwin.md](a6700-cp/models/X1-darwin.md).
+
+Run values of E6700011 before T.1 (`board-power-on=off`) [A]: `darwin-adc=0.0:0x800/0.1:0x800/0.2:0x800/0.3:0x800/1.4:0xE00,darwin-pins=P5B:1` (`/`
+separates entries because `-M` splits on `,`). `darwin_core.bin` is the `firmware.tar` member `0640_darwin/`, copy in
+`artifacts/a6700-boot/analysis/notes/ilce7m4re-audit-20261213/docs-work/0640_darwin/` (sha256 `e4b4b5f1…ad27`).
+Start Darwin first; the AP connects as client:
+
+```sh
+D=artifacts/a6700-boot/analysis/notes/ilce7m4re-audit-20261213/docs-work/0640_darwin/darwin_core.bin
+$QBIN -M sony-a6700-darwin,darwin-image=$D,darwin-link=dw \
+  -icount shift=5,sleep=off -display none -nodefaults -no-reboot -chardev socket,id=dw,path=$RUN/dw.sock,server=on,wait=off &
+$QBIN -M sony-a6700,ap-rom-boot=on,emmc-rom-warm=on,ap-bootrom=<Mira ROM>,emmc-boot-size=4194304,spacc-id=on,log-level=full,darwin-link=dw \
+  -chardev socket,id=dw,path=$RUN/dw.sock ...   # rest as section 3.7
+```
+
+Scratch launcher (both processes, bounded wall, one HMP read per side, SIGTERM):
+
+```sh
+venv/bin/python -I tmp/darwin-stream/scripts/dwrun.py darwin $QBIN <rundir> "darwin-image=$D,<run values>" 120
+venv/bin/python -I tmp/darwin-stream/scripts/dwrun.py pair $QBIN <rundir> "darwin-image=$D,<run values>" 180 \
+  <boot-inputs>/drive-a6700-plain/emmc.vmdk "ap-rom-boot=on,emmc-rom-warm=on,ap-bootrom=<Mira ROM>,emmc-boot-size=4194304,spacc-id=on,log-level=full" 4
+```
+
+- Darwin alone arms its SIO slave once (`armed #1` at icount 64807) and waits; any unmodelled access is a REFUSE line and
+  stops that run, and the AP then sees a closed link (BUSY stays set).
+- The AP START write blocks with AP time frozen until Darwin answers, so the AP side stays instruction-deterministic; Darwin
+  runs free, so its frame counter bytes depend on host timing.
+- A paired ROM boot polls the DDR PHY millions of times: a 180 s window writes about 3 GB of `unimp.log`; gzip it after
+  the run. Current stop: "Wake DDR", `0xF105E400`/`0xF105F400` (E6700011).
+
+### 3.11 ROM-only power-on (`a6700 power-on`, E6700020-E6700029)
+
+The power-on launcher boots the simulator the way the camera boots: zero flags is the ROM path, nothing preloaded:
+
+```sh
+venv/bin/python -m tools.research.a6700 power-on                       # run dir artifacts/a6700-runs/p-<time>
+venv/bin/python -m tools.research.a6700 power-on --run-dir <fresh dir> --budget 3 --set ap:<option>=off
+```
+
+`--budget` is AP guest seconds before the stop (default 120; the milestone used 3), `--max-wall` the host backstop in
+seconds (default 1800), `--set {ap,cp,dw}:OPT=VAL` one machine option (repeatable; the `=off` control). The order is
+`darwin->ap+cp`: Darwin runs alone until its power word `0x200026D4` reaches 1 (Seton, [A] stand-in for the supply enable);
+AP and CP then start at Darwin's nominal gate boundary. The start line ends with `order=darwin->ap+cp`, and
+`summary.json` `power_on.order` repeats it.
+
+Boundary channel and run speed (E6700043): `--boundary-channel ctl` (default) drives the lockstep over each machine's
+`timebase-ctl` channel (emulators `hw/arm/a6700-tbctl.h`): the launcher listens on `<run>/ctl.sock`, sets
+`timebase-ctl=connect:<run>/ctl.sock` on every machine over QMP while they are paused, and then sends the boundary
+sample, the epoch/vclock/state read, `spi0-apply`, the quantum set and `cont` on that socket; each request runs the
+function the QMP command runs, so the guest sees the same sequence. QMP keeps setup, the stop collection and `quit`.
+`--boundary-channel qmp` is the `=off` control (everything over QMP); a binary without the property falls back to QMP
+and says so, any other channel failure refuses the run. The stderr line `a6700 power-on: boundary channel ctl|qmp` and
+`summary.json` `boundary_channel` (`mode`, `socket` or `reason`) record it. Receipts: `sp-q45` (qmp) and `sp-c45` (ctl)
+are identical in every deterministic field, log and dump; the 0.46 s ROM power-on takes about 25 s instead of 255 s.
+The AP's `-d unimp` log keeps the first 64 `pl330-reg: exec` lines per (pc, opcode) and ends with
+`a6700-log: summary site=pl330-exec total=N shown=M suppressed=K` in `ap.log`; `--set ap:log-level=full` writes every
+exec line (a full run then writes about 8.5 M lines and 320 MB again). A power-on cannot resume from a checkpoint yet:
+the ROM path's migration blockers and the gaps are listed in E6700043 section 5.
+
+Window trace (plan PO.0, opt-in; off unless given, and the argv is then unchanged): `--window-trace ARGS` loads the
+log-only `libwindow_trace` plugin on all three machines with the plugin arguments ARGS (`-plugin <lib>,ARGS` appended to
+each argv); `--window-trace-{ap,cp,dw} ARGS` gives one machine its own ARGS and replaces `--window-trace` for it; the
+launcher adds `side=ap`, `side=cp` or `side=darwin` per machine unless ARGS names a `side=`. The library is `--window-trace-lib PATH`,
+else the file `python -m tools.research.a6700_trace setup` builds (`A6700_TRACE_PLUGIN` overrides it). Each machine writes
+`<run>/window-trace/<machine>/` unless its ARGS has `out=` (then that path is used; two machines may not share one).
+`summary.json` `window_trace` records the library, its SHA-256 and the `-plugin` value per machine.
+The recorded window is analysed with `tools/native/a6700-poll-oracle/target/release/a6700-poll-oracle explain <run>/<machine>/ [--pc STALL_PC] [--json OUT]`
+(build: `cargo build --release` in that crate; details in its README).
+
+ROM-path options (all default on, `=off` restores the earlier behaviour; the machine is `sony-a6700` unless noted):
+
+| Option | Machine | Group (manifest) | Effect |
+| --- | --- | --- | --- |
+| `pcie-phy-sram-ready` | `sony-a6700` | stand-in | PHY `+0x200AC` bit 2 (SRAM init done) from SCU DATA `0x310`; `=off` spins the loader at step 6 (E6700021) |
+| `pcie-ob-aperture` | `sony-a6700` | model | outbound window `0xD8000000..0xDFFFFFFF` follows the enabled iATU regions; needs `pcie-ep` and `pcie-iatu-unrolled` (E6700021) |
+| `ap-dram-lo-alias` | `sony-a6700` | model | CPU-only low alias of DRAM for the cores; the DMA and SPACC views unchanged; `=off` aborts cores 1-3 at `0x800B0` (E6700024) |
+| `darwin-mfs3-i2c` | `sony-a6700-darwin` | model | Darwin MFS3 I2C master (the Darwin power-on code drives it) (E6700023) |
+| `darwin-i2c-0x6b` | `sony-a6700-darwin` | stand-in [A] | 0x6B device ACKs writes; `=off` NACKs like an absent device (E6700023) |
+| `gpio-rom-reset` | `sony-a6700` | model | ROM-path GPIO: pad input levels keep the observed level only for pins that were inputs live, the six [A] pads and P18.8 (`[I]`) read 0; the loader-programmed DIR/INEN/func/out start at reset; `=off` keeps the seeded state, under which the loader skips the CP push (E6700027) |
+| `spi0-boundary-apply` | `sony-a6700` and `sony-a6700-cp` (must match) | model | SPI0 words leave only at the paused timebase boundaries and the launcher's `spi0-apply` step; `=off` restores on-arrival delivery (E6700028) |
+| `pcie-prsnt-net` | `sony-a6700` and `sony-a6700-cp` | model [A] | PRSNT board net (plan R.1, non-inverted with a board pull-down): the CP's P0.21 net is its WDATA level while DIR is set and 0 otherwise (not the idle-1 drive line); it reaches the AP's P17.7 without an inverter, so the AP reads 0 until the CP drives P0.21 high after its Init-Dev success; needs `spi0-boundary-apply`; `=off` keeps today's pad input (plan Q.1, net contract R.1) |
+| `cp-pcie-b-alias` | `sony-a6700-cp` | model [I] | CP RAM below 4 GiB aliased at `0xB_0000_0000` + base (lowest priority; MMIO stays unmapped [U]); `=off` keeps the external abort (plan Q.2) |
+| `pcie-mem-link` | `sony-a6700` and `sony-a6700-cp` (must match) | model | AP->CP PCIe memory link on the SPI0 chardev (MEM_WR, MEM_RD, MEM_RD_RESP); needs `pcie-ob-aperture` on the AP and `cp-pcie-b-alias` on the CP; `=off` keeps MEM accesses unsupported requests (plan Q.3) |
+| `pciedma-dw` | `sony-a6700` (needs `pcie-ep` and `pciedma`) | model | DW eDMA v0 register model of the AP PCIe eDMA: 8 write and 8 read channels, single-block (LLE=0) and linked-list (LLE=1) dispatch, back-pressure while the posted-store queue is full; the GPL slot commands are unchanged; `=off` gives the old model, where 0x008 reads 0 (E6700037) |
+| `pcie-mem-cp-map` | `sony-a6700` (needs `pcie-mem-link`) | model | identity CP map on the MEM route: bus 0x8_ goes to CP PA = bus & 0xFFFFFFFF, as 0xB_ already does; `=off` keeps the 0xB-only route (E6700037) |
+| `cp-gpioint` | `sony-a6700-cp` | model | FUSB GPIO-interrupt block at 0xF1030000 (GPIO port 19; no interrupt output modelled); `=off` leaves the page unmapped, as before (E6700037) |
+| `sio-boundary-apply` | `sony-a6700` and `sony-a6700-darwin` (must match) | model | AP<->Darwin SIO link stamped (plan U.1): the START sends `{seq, u64 guest ns, u32 T ns, n bytes}` (HELLO version 3, plan Y.1: T is the frame duration, 0 = one frame); Darwin answers from its paused TX FIFO without popping, keeps the answer with the seq, and applies the frame at its stamp plus `sio-vclock-offset-ns` (a mismatch between answer and applied bytes stops the run as `sio-stale-answer`); both ends cut their stop 250 us after each frame (plan U.1.2); needs `darwin-link` and `timebase-quantum-ns`; `=off` keeps the on-arrival exchange (HELLO version 1; the peers must agree) |
+| `sio-xfer-time` | `sony-a6700` | model | plan Y.1: the AP's START holds BUSY (bit 29) for T = 8 * n * 2 * (div + 1) / 47 MHz (div = +0x14 bits 31:24; a zero +0x14 word takes the 100 us fallback, logged once), then sets the done latch and the IRQ; the answer is still taken at the START; T travels in the stamped XFER and Darwin applies the frame per character (plan Y.2); a write during the frame stops the VM (`sio-abort-mid-frame`); a frame with T at or past the 250 us cut stops the run (`sio-frame-past-cut`); needs `darwin-link` and `sio-boundary-apply`; `=off`: T = 0, BUSY clears at the START (plan U behaviour) |
+| `sio-vclock-offset-ns` | `sony-a6700-darwin` | harness | Darwin's virtual clock minus the AP's at the same instant; the launcher sets it while Darwin is paused, from the phase-1 gate (`darwin_ns_at_ap_power_on`, 112000000 ns on the power-on run); needed before the first stamped XFER, never inferred (plan U.2) |
+| `ddrc-cmd` | `sony-a6700` (AP DDRC only) | model [O]/[I]/[A] | command-driven DDRC (plan R.2, R2): a WRMODE EXEC (`+0x2C4` bit 25) completes after T_MRW = 10 ns of virtual time [O LPDDR4 tMRW] and then sets INTSTAT `+0x44C` bit 26 until INTACK `+0x454` (write-1-to-clear); LPCMD `+0x248` ENTER with SREF (command 0x31 with MCKG, [O] regs-ddrc.h) sets both CS of the channel to SREF and latches INTSTAT bit 5 at once until INTACK (bit 5 cleared by write-1); LPSTATE_CS0/CS1 (`+0x270` bits 30:24, `+0x274` bits 6:0) are read-only: 0 before START, IDLE 0x40 after START [I], SREF 0x44 after ENTER+SREF [A; real value [U]]; other LP commands (EXIT, DPD, unknown) are logged once and leave the state (not modelled); the AP PHY `+0x050` write that only clears bit 4 does not re-run the trigger rule (plan R2.2); register names from the GPL `regs-ddrc.h` [O]; replaces the forced INTSTAT bits 26 and 5; saved in the top-level `a6700-ddrc-cmd` section (version 2, minimum 1) only when non-reset; `=off` keeps the forced bits, plain storage and the PHY trigger rule (plan R.2, R2); plan W.1: INTACK bit 4 is write-1-to-clear of the group-C latch (DDRC `+0x44C` bit 4; the AP training path acks with 0x10 after each poll) and PHY `+0x9F0` bit 4 (sticky, set by a write of 1 to `+0x054` bit 0) and bit 5 (1 while `+0x050[29:28]` = 3) [I]; the SREF tail rule is per PHY (E6700035) |
+| `cp-ddrc-cmd` | `sony-a6700-cp` (CP DDRC and PHY) | model [O]/[I]/[A] | plan W.1: the same DDRC command model as the AP `ddrc-cmd` (WRMODE completion after T_MRW, INTACK, LPCMD ENTER+SREF, LPSTATE, INTACK bit 4 ack) on the CP DDRC `0xF105A000`, its PHY `+0x9F0` status and the SREF tail rule; the CP state is saved as its own blob `a6700-cp-ddrc-cmd` only when on; needs `cp-ddr-phy=on` (a defaulted option is inert with one log line, an explicit `=on` refuses); `=off` keeps the DDRC as plain storage with the latches (E6700035, model A19 and C33) |
+| `cp-tlb-retention` | `sony-a6700-cp` | model [A] | CP cores keep each stage-1 translation made with the MMU on until a TLBI covers it (per regime, VA and ASID; IS and OS variants reach every CP core; a vCPU reset clears them); SCTLR/TTBR/TCR writes do not remove them; not evicted [A]; the first use of an entry logs its divergence from the current tables; AArch32 walks are not retained; `=off` restores QEMU's TLB behaviour (plan V, `patch_cp_tlb_retention.py`) |
+
+The default-on tests (`tests/test_a6700_default_on.py`) classify the AP options of this table (`gpio-rom-reset` and
+`spi0-boundary-apply` included); the Darwin options are not in that test (it reads the AP and CP sources only).
+
+Summary fields the launcher writes (names as in `tools/research/a6700.py`):
+
+- `timebase`: `drift_policy` (`adaptive`, or `fixed-fallback` with `drift_note` when a binary has no SPI0/SIO counters),
+  `q_min_ns` (1 ms), `q_max_ns` (100 ms), `quantum_ns` and `quantum_ns_at_stop`, `epochs_by_quantum_ns` (keys are the
+  quantum in ns as strings), `lockstep_members` (`dw`, `cp`, `ap`),
+  `frame_counts_at_stop` (per member `{"spi0": {"tx", "rx"}, "sio": {"tx", "rx"}}`), `boundaries`, `max_skew_ns`, `epoch`.
+  The counters are frame counts: `spi0` is the AP-CP link, `sio` the AP-Darwin link (E6700022).
+- SPI0 boundary apply (plan P): the AP and CP machines carry the default-on option `spi0-boundary-apply`
+  (`=off` restores on-arrival delivery). With it on, SPI0 words leave only at the boundary stop and at the end of the
+  launcher's `spi0-apply` step, and every boundary drains the link before the quantum is set: the launcher writes
+  `spi0-apply` to each end with queued frames until the counters agree (`tx == peer rx + peer queued`, no queue left),
+  with a host-time limit of 10 s. The AP and CP boundary samples then carry `queued` and `pending` in their `spi0` pair.
+  The option must be the same on `ap` and `cp` (a mismatch is refused before the run). A binary without `queued` keeps
+  today's behaviour; the first boundary prints `a6700 power-on: spi0 policy ...` (the start line is printed before any
+  boundary, so it cannot carry the policy). `timebase` adds `spi0_policy` (`boundary-apply` or `on-arrival`), `q_spi_ns`
+  (1000 ns for the epoch after a boundary at which SPI0 counters moved; SIO traffic gives 1 ms; a quiet stretch doubles
+  from the current quantum up to 100 ms), `apply_iterations_total` and `apply_iterations_max_per_boundary` (passes that wrote an `spi0-apply`), and
+  `drain_host_s_max` (the slowest boundary's drain, host seconds). `delivery` is `boundary-apply (SPI0), stamped
+  boundary-apply (SIO)` when the SIO policy is `boundary-apply` (plan U), else `boundary-apply (SPI0), on-arrival (SIO)`. The run ends with a `wall:` line (host seconds, boundaries, `spi0_policy`,
+  `apply_iterations_total`); the same host seconds are `wall_host_s` at the top level of `summary.json`.
+- Staggered epochs (plan Q.4, AP<->CP PCIe memory link; trigger plan R.1): from the first boundary at which the CP's boundary
+  JSON reports `"prsnt": 1` (CP drives P0.21 high: endpoint ready; `0` while pulled down), and only when both ends carry the
+  `pcie_mem` counters, every epoch runs in this order:
+  (a) the AP runs to the boundary, each of its SIO cut stops followed by Darwin to the same stop (plan U.2), then Darwin
+  runs to the boundary; (b) the AP's posted writes drain at the CP (the
+  AP's `wr_tx` equals the CP's `wr_rx`; host-time limit 10 s, stop reason `link-drain-timeout`); (c) the CP continues and
+  is waited for; (d) the SPI0 apply and the quantum decision as above. The AP's MEM loads are answered by the paused CP
+  during (a). Before the switch the AP and CP run together and Darwin follows the AP to the boundary (plan U.2: Darwin
+  never runs while the AP runs), and a binary without `prsnt` or `pcie_mem` (or with
+  `pcie-mem-link=off`) never staggers. The switch prints `a6700 power-on: staggered epochs from boundary N` on stderr.
+  `timebase` adds `stagger` (`from_epoch`: the AP's epoch at the switch; `epochs`: staggered epochs since then; both
+  `null` and `0` when the run stayed parallel) and `pcie_mem`: `prsnt` and `mem_window` at the stop, the `ap` counters
+  (`wr_tx`, `rd`), the `cp` counters (`wr_rx`, `wr_applied`, `wr_pending`, `rd`) and `drain_host_s_max`. The wall line is
+  unchanged.
+- Stamped SIO link (plan U, `sio-boundary-apply` on the AP and Darwin; `sio_policy` `boundary-apply` when both boundary
+  samples carry `queued` and `applied` in their `sio` pair): the launcher sets Darwin's `sio-vclock-offset-ns` to the
+  phase-1 offset while Darwin is paused, then every epoch runs the AP first; each AP SIO cut stop (one per frame, 250 us
+  after its stamp) is followed by a pre-drain (every AP XFER received by Darwin: `ap.tx == dw.rx`, host-time limit 10 s,
+  `link-drain-timeout`), Darwin's run to that stop, a post-drain (`dw.due == 0`: no frame event due before Darwin's clock is unfired) and a check that the epochs and clocks
+  agree within the icount grain (`skew`). Darwin never runs while the AP runs. At the full boundary the SIO queue is
+  drained again. The quantum: SPI0 traffic gives `Q_SPI_NS`; SIO traffic within 5 ms of guest time gives `Q_SIO_NS`
+  (250 us, fixed, no doubling); otherwise the quantum doubles up to 100 ms. `timebase.sio` carries `policy`, `cut_ns`,
+  `recent_ns`, `cut_stops`, `counters_at_stop`, `drain_host_s_max`, `stale_answer_stops` (expected 0) and `invariant`
+  (the epoch holds one frame; a boundary falls between Darwin's re-arm and the next frame; a violation is
+  `sio-stale-answer`). Darwin's own fail-stops are named in `dw.log` (`REFUSE sio-stale-answer`,
+  `sio-pending-at-answer`, `sio-unstaggered`, `sio-offset-unset`) and end the run with that `stop.reason`. The option must
+  be the same on `ap` and `dw` (refused before the run). Plan Y: a frame is applied in its character events (`dw.queued` stays 1 until the last one; the drains test `dw.due`, the events due before Darwin's clock, so a frame in flight across a full boundary passes the boundary drain and keeps its later stamps; `due` is in the boundary JSON `sio` pair); AP BUSY lasts T (about 174 us for a 128-byte frame with div 3), inside the epoch because T is below the 250 us cut. With `sio-boundary-apply=off` there are no cut stops and no
+  `sio_policy` `boundary-apply`: the epoch order (Darwin after the AP) is unchanged, the quantum is the plan P policy
+  (SIO traffic gives 1 ms, a quiet stretch doubles), and the answer is delivered on arrival (plan U `=off` control).
+- `power_on`: `order`, `gate` (`darwin power state 0x200026D4 >= 1 (Seton) [A]`), `darwin_ns_at_ap_power_on`,
+  `darwin_epochs_phase1`, `gate_window_ns` (`[T_d - Q_PRE, T_d]`), `quantum_ns`, `power_gate` (`{state, seton}`),
+  `darwin_vclock_ns`, `mfs5_first_enable` (the Darwin line at the first MFS5 slave enable) and `i2c_lines` (the 0x6B and
+  addressed-device lines of `dw.log`).
+- `loader`: `ring_at` (`0xFE20C000`), `ring_header` (ten words from `0xFE20C000`; `[+8]` = 1 is a suppressed ring),
+  `log_lines`, `steps` (`step`, `fn`, `flags`, `name`), `failure`, `table_at`, `table_stop`.
+- `stop`: `reason` and `detail`, `history`, `ap_guest_ns`, `vclock_ns`, `icount`. The reasons the power-on loop sets:
+  `budget`, `signal`, `wall`, `skew`, `status`, `machine`, `sio-timeout` (the AP SIO link gave no answer within its host
+  budget, or the peer closed; E6700022), `darwin-power-gate-timeout` (Darwin reached `PRE_MAX_NS` = 10 s guest time without
+  Seton), `darwin-power-gate-unavailable` (the Darwin boundary JSON has no `power_gate`: an older binary, stopped at once)
+  and `link-drain-timeout` (the SPI0 apply loop did not drain the link within 10 s host time at one boundary, or the
+  staggered PCIe drain did not bring the AP's posted writes to the CP in that time; fail-stop).
+  `pcie-mem-timeout` (the AP's PCIe MEM load got no CP answer within 10 s host time) and `pcie-mem-unstaggered` (a MEM
+  access while the link was not staggered; fail-closed guard) are read from the AP log: a line starting `pcie-mem:` that
+  names `TIMEOUT` or `UNSTAGGERED` overrides the reason, except `sio-timeout`. Plan Q does not fix the emulator's exact
+  text, so this token match is the launcher's contract for those lines until the emulator's text is confirmed.
+
+- `kernel_log` (plan M): the camera kernel's klog ring, read at the stop from AP DRAM `0x400040000` (128 KiB,
+  `pmemsave`; the kernel's own init line names it). Fields: `status` (`ok` or `empty`), `reason` when empty (`no-dump`,
+  `bad-dump`, `all-zero`, `no-klog-magic`, `no-text`), `header`, `lines`, `last_timestamp_s`, `tail` (last 20 lines),
+  `wrapped`, `length_field`, `text_to_first_nul`. Files: `ap-klog.bin` (raw ring), `ap-klog.txt` (decoded text). End of
+  run line: `kernel log: N lines, last <line>` or `kernel log: empty (<reason>)`. The camera kernel has no UART console
+  (`klog0` and `ttynull0`), so an empty `ap-uart0.log` is expected.
+
+The launcher passes `ap-bootmode=0x131` (plan O): the live post-boot SCU `+0xF10` read `0x171` (E6700012) with bit 6
+cleared [A], because the CP sits in its ROM monitor at loader time and the loader's DOWNLOAD gate `0xFE062068` (the only
+reader of bit 6) needs 0; bit 6 rising when the CP leaves the monitor is not modelled.
+
+The start line token for the order is `order=darwin->ap+cp`. Milestone run and its receipts: E6700025 (run `m2-dram`,
+build `6ed46cfb03b2-78eb5963`); its open items are frontier F32 (`frontier/F32.toml`). The CP push and its stop
+follow in E6700027 (plans N and O: the GPIO seed fix and bootmode `0x131`), E6700028 (plan P: SPI0 boundary apply,
+receipts `s-det1`..`s-det3`, `r-rep1`..`r-rep3`) and E6700029 (the next stop: the CP MINI Loader's `2ND!` abort, run
+`t-cpexc`). The kernel log readout of plan M is E6700026.
+
 ## 4. Where the current state lives
 
 Tracked:
@@ -2281,7 +2764,9 @@ These rules apply exactly as written; the AGENTS file keeps a one-line pointer t
   cold trajectory when the RCU thread's force kick lands in the first round-robin slice (E9493); with it, a cold-run
   mismatch is a finding there too.
 - **Non-canonical ladder check (E9431):** a ladder build can be non-canonical. After each `a6700_snapshot_ladder build`,
-  confirm the `boot-uart` icount is 145,058,138 (`a6700_snapshot_ladder status`).
+  confirm the `boot-uart` icount (`a6700_snapshot_ladder status`) matches the head for the build's options in
+  [NEXT_SESSION "Regression heads"](a6700-cp/NEXT_SESSION.md#regression-heads-the-one-place-for-these-numbers)
+  (145,058,138 was the head before the 2026-12-14 default-on models).
 - **Minimum runs and detached runs:** one run per question, no routine repeats or controls. Start runs detached
   (`nohup ... &`) with `--max-wall S` as the backstop, stop them with SIGTERM, and verify with `ps` afterwards.
 - **Sockets and logs:** macOS limits AF_UNIX paths to about 104 bytes, so use short run-directory names (`a6700_run` puts
@@ -2301,8 +2786,9 @@ These rules apply exactly as written; the AGENTS file keeps a one-line pointer t
     transitions it reads and writes. Cite the driver address.
   - Sensor and lens cannot exist in the emulator. Back them with a host-side source (a host webcam or test-image feed).
     Displays use the standard QEMU display output.
-  - Every device model is opt-in, default off, fail-closed, and labelled [O], [I] or [A]. The default boot keeps its earlier
-    head as the regression control.
+  - Every device model is fail-closed and labelled [O], [I] or [A]. Default state: `emulators/qemu-a6700/AGENTS.md`
+    section 10 (ILCE-6700: default-on with an `=off` control, which reproduces the earlier head as the regression
+    control; this line said "opt-in, default off" before the owner decisions of 2026-12-08 and 2026-12-13).
   - No canned replies for reply-required rows, and no fabricated status. The model derives each reply from the decoded driver
     contract; if it cannot, it refuses and stops.
   - A software wait (mutex, user-process reply, timed sleep) is not a device wait. Record it as such and keep it out of

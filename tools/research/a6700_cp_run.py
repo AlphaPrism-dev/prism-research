@@ -171,6 +171,7 @@ from pathlib import Path
 from project_paths import PROJECT_ROOT
 from tools.research import a6700_runctl_run as rcr
 from tools.research import a6700_verdict as verdicts
+from tools.research import a6700_webui_hook
 from tools.research import log_store
 from tools.research.a6700_cp_backup_overlay import verify_overlay_pin
 from tools.research.a6700_run import (QBIN, RTC_BASE_DEFAULT, LineTail, StopRules, _detach_kwargs,
@@ -374,6 +375,7 @@ def build_cmd(image: Path, mmio_stop: str, cores: int = 4,
               link_bell_out: bool = False,
               link_peer_pull: bool = False,
               dram_window: bool = False,
+              cp_legacy_windows: bool = False,
               qemu_args: tuple = (), pc_probe: str = "", pc_window: str = "",
               icount: str | None = None, qmp: Path | str | None = None,
               timebase_quantum_ns: int = 0,
@@ -429,6 +431,7 @@ def build_cmd(image: Path, mmio_stop: str, cores: int = 4,
             + (",cp-link-bell-out=on" if link_bell_out else "")
             + (",cp-link-peer-pull=on" if link_peer_pull else "")
             + (",cp-dram-window=on" if dram_window else "")
+            + (",cp-live-windows=off,cp-memcfg4-device=off" if cp_legacy_windows else "")
             + (f",cp-pc-sample-probe={pc_probe}" if pc_probe else "")
             + (f",cp-pc-sample-window={pc_window}" if pc_window else "")
             + (f",timebase-quantum-ns={timebase_quantum_ns}" if timebase_quantum_ns else "")
@@ -536,6 +539,7 @@ def run(args: argparse.Namespace) -> dict:
     ospi_model = getattr(args, "cp_ospi_model", False) or ospi_flash is not None
     if ospi_flash is not None:
         # E9356: the flash device needs the controller model and a comma-free path (QEMU option).
+        ospi_flash = Path(ospi_flash).resolve()  # QEMU runs in the run directory
         if not ospi_flash.is_file():
             raise SystemExit(f"--cp-ospi-flash image not found: {ospi_flash}")
         if "," in str(ospi_flash):
@@ -558,6 +562,20 @@ def run(args: argparse.Namespace) -> dict:
         adam_status_sha = hashlib.sha256(data).hexdigest()
     adam_opts = ((",cp-dma330=on" if dma330 else "") + (",adam-stub=on" if adam_stub else "")
                  + (f",adam-stub-status={adam_status}" if adam_status else ""))
+    # E6700002: ROM boot (cp-bootrom, needs --loader-exec) and the NOR boot flash (cp-ospi-nor)
+    bootrom = getattr(args, "cp_bootrom", None)
+    ospi_nor = getattr(args, "cp_ospi_nor", False)
+    if ospi_nor and (ospi_flash is None or adam_stub):
+        raise SystemExit("--cp-ospi-nor needs --cp-ospi-flash and excludes --adam-stub")
+    if bootrom is not None:
+        bootrom = Path(bootrom).resolve()
+        if not bootrom.is_file() or "," in str(bootrom):
+            raise SystemExit(f"--cp-bootrom must be an existing comma-free path: {bootrom}")
+        if not loader_exec:
+            raise SystemExit("--cp-bootrom needs --loader-exec")
+        adam_opts += f",cp-bootrom={bootrom}"
+    if ospi_nor:
+        adam_opts += ",cp-ospi-nor=on"
     # E9432: opt-in virtual deadline grid that bounds the -icount round-robin slices
     rr_slice_ns = getattr(args, "rr_slice_ns", 0) or 0
     if rr_slice_ns:
@@ -655,6 +673,7 @@ def run(args: argparse.Namespace) -> dict:
                     link_bell_out=getattr(args, "cp_link_bell_out", False),
                     link_peer_pull=getattr(args, "cp_link_peer_pull", False),
                     dram_window=getattr(args, "cp_dram_window", False),
+                    cp_legacy_windows=getattr(args, "cp_legacy_windows", False),
                     qemu_args=tuple(getattr(args, "qemu_arg", None) or ()),
                     pc_probe=getattr(args, "cp_pc_sample_probe", "") or "",
                     pc_window=getattr(args, "cp_pc_sample_window", "") or "",
@@ -678,6 +697,8 @@ def run(args: argparse.Namespace) -> dict:
     uart_tail = LineTail(rundir / "cp-uart.log")
     gated = True  # the log-cap size rule is always armed; the UART rules only when given
     outcome = None
+    webui = a6700_webui_hook.start(rundir, side="cp", command=cmd, args=args, qmp=qmp_path,  # E6700008 web UI
+                                   qmp_owner="harness" if getattr(args, "qmp_external", False) else ("runner" if runctl_mode else None))
     with open(rundir / "stdout.log", "w") as out, open(rundir / "stderr.log", "w") as err:
         proc = subprocess.Popen(cmd, stdout=out, stderr=err, cwd=rundir, **_detach_kwargs())
         status = None
@@ -779,6 +800,10 @@ def run(args: argparse.Namespace) -> dict:
                "cp_ospi_flash_sha256": (hashlib.sha256(ospi_flash.read_bytes()).hexdigest()
                                         if ospi_flash else None),
                "ospi_refuse": refusals[-1] if refusals else None,
+               "cp_ospi_nor": ospi_nor,
+               "cp_bootrom": str(bootrom) if bootrom else None,
+               "cp_bootrom_sha256": (hashlib.sha256(bootrom.read_bytes()).hexdigest()
+                                     if bootrom else None),
                "cp_dma330": dma330,
                "cp_rr_slice_ns": rr_slice_ns,
                "adam_stub": adam_stub,
@@ -820,6 +845,7 @@ def run(args: argparse.Namespace) -> dict:
     else:
         summary["mode"] = "legacy"
     (rundir / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
+    a6700_webui_hook.stop(webui)  # E6700008: after summary.json (atexit covers the error paths)
     # QEMU is gone and summary.json/verdict are final: only now compress the large logs.
     return log_store.finish_run(rundir, summary, getattr(args, "no_compress_logs", False))
 
@@ -1077,6 +1103,10 @@ def main(argv=None) -> int:
     ap.add_argument("--cp-dram-window", action="store_true",
                     help="E9358 opt-in: pass cp-dram-window=on (back PA [0x10000000, 0x80000000) "
                          "as RAM, window table row 1); default off")
+    ap.add_argument("--cp-legacy-windows", action="store_true",
+                    help="control: pass cp-live-windows=off and cp-memcfg4-device=off "
+                         "(pre-CP-02/03 behaviour: the 0xC0000000..0xD3FFFFFF live windows stay "
+                         "fail-closed unmapped and 0xD4000000..0xDFFFFFFF stays [A] RAM)")
     ap.add_argument("--rr-slice-ns", type=int, default=0, metavar="NS",
                     help="E9432: pass cp-rr-slice-ns=NS, a no-op virtual timer grid that bounds "
                          "-icount round-robin slices so cores 1..3 start with core 0 (loader pen "
@@ -1093,6 +1123,12 @@ def main(argv=None) -> int:
     ap.add_argument("--cp-ospi-flash", type=Path, metavar="IMAGE", default=None,
                     help="E9356: pass cp-ospi-flash=on with the constructed NOR image "
                          "(implies --cp-ospi-model): STIG RDSR, PHY-ready; default off")
+    ap.add_argument("--cp-ospi-nor", action="store_true",
+                    help="E6700002: pass cp-ospi-nor=on: the --cp-ospi-flash image is the NOR boot "
+                         "flash (STIG reads, Cadence indirect read via 0xDFFE0000); default off")
+    ap.add_argument("--cp-bootrom", metavar="ROM", default=None,
+                    help="E6700002: pass cp-bootrom=ROM (48 KiB CP mask ROM at 0xFFFF0000, cores "
+                         "reset there; needs --loader-exec); default off")
     ap.add_argument("--log-level", choices=("full", "summary"), default="",
                     help="pass log-level=...: summary (the model default) writes the first 64 "
                          "MMIO-TRACE lines per (op, addr, pc) and a count summary at exit; full "
@@ -1129,6 +1165,8 @@ def main(argv=None) -> int:
     ap.add_argument("--rtc-base", metavar="ISO", default=None,
                     help=f"guest RTC base date, -rtc base=ISO,clock=vm (default A6700_RTC_BASE or "
                          f"{RTC_BASE_DEFAULT}, E9463)")
+    ap.add_argument("--no-webui", action="store_true",
+                    help="E6700008: no per-run web UI (A6700_WEBUI=0 does the same)")
     args = ap.parse_args(argv)
     set_rtc_base(args.rtc_base)
     args.legacy = resolve_legacy(args, ap)

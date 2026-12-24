@@ -86,6 +86,27 @@ Claim statuses:
 | `refuted` | tested and shown false |
 | `retracted` | withdrawn after a later record corrected it |
 
+## Record status
+
+Evidence records are immutable. An area can add a status layer over them in an optional
+`[record_status]` table of its source (`qemu-a6700.toml` has one for every ILCE-6700 record):
+
+| Key | Holds |
+| --- | --- |
+| `scope` | the records that must each carry exactly one status, in the `records` entry forms (`9[2-8]??-a6700-*.md`) |
+| `current`, `historical`, `unreviewed` | lists of records in the `records` forms; a range is intersected with `scope` |
+| `[record_status.superseded]` | record = the record that supersedes its headline conclusion |
+| `[record_status.retracted]` | record = the record that retracts it |
+| `[record_status.corrected_in_part]` | record = the records that correct parts of it (informational; the status is unchanged) |
+| `reviewed` | the date of the last derivation |
+
+`current` means the record backs a statement of the area's current digest or an open frontier row;
+`historical` means it is still true as far as the map knows (no withdrawn claim, no record-level
+withdrawal) but no longer on the frontier; `unreviewed` means nobody has decided yet. `check` fails on
+an unknown key, a record with no or two statuses, and a reference that does not resolve. The record
+index of the area page shows the status column; `query E<id>` prints the status; `index.json` carries
+`record_status`.
+
 ## Coverage and the status dashboard
 
 [`inventories.toml`](inventories.toml) lists firmware inventories: kernel functions and
