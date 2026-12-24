@@ -108,6 +108,14 @@ def gate_decision(sample: dict | None, vclock_ns: int) -> str | None:
     return None
 
 
+def supply_cut(boundary_text: str) -> bool:
+    """True when Darwin has switched the camera's supply off (power_gate.supply_cut of its boundary JSON)."""
+    try:
+        return json.loads(boundary_text)["power_gate"].get("supply_cut") is True
+    except (ValueError, KeyError, TypeError, AttributeError):
+        return False
+
+
 def gate_window_ns(darwin_epochs: int) -> list[int]:
     """Boundary sampling cannot see the exact change, so the window is [T_d - Q_PRE, T_d] with T_d the nominal
     Darwin time E_d * Q_PRE (not the observed vclock, which overshoots by 0..31 ns at shift=5)."""
@@ -1045,6 +1053,15 @@ def resolve_binary(emu: Path) -> dict:
 
 # ---- run directory and drive -----------------------------------------------------------------------
 
+def earlier_storage(arg: str) -> Path:
+    """--storage-from RUN: that run's writable eMMC image. It becomes the read-only backing of the new overlay, so
+    RUN stays unchanged (and RUN has to be kept as long as the new run is)."""
+    image = Path(arg).resolve() / "emmc.qcow2"
+    if not image.is_file():
+        raise PowerOnError(f"--storage-from {arg}: {image} is missing (not a power-on run directory)")
+    return image
+
+
 def make_run_dir(arg: str | None) -> Path:
     run = Path(arg).resolve() if arg else PROJECT_ROOT / RUNS_REL / ("p-" + dt.datetime.now().strftime("%y%m%d%H%M%S"))
     if run.exists():
@@ -1413,6 +1430,9 @@ def lockstep(clients: dict, procs: dict, budget_ns: int, end_wall: float, flags:
                       file=sys.stderr, flush=True)
             elif result["stagger"] is not None:
                 result["stagger"]["epochs"] = epochs["ap"] - result["stagger"]["from_epoch"]
+            if supply_cut((merged or read_boundaries(clients, ("dw",)))["dw"]):
+                result["reason"] = "powered-off"         # Darwin cut the rails: nothing runs after this
+                break
             if vclocks["ap"] >= budget_ns:
                 result["reason"] = "budget"
                 break
@@ -1648,6 +1668,7 @@ def cmd_power_on(args: argparse.Namespace) -> int:
             key_script = a6700_keys.parse_script(Path(args.keys).read_text(encoding="utf-8")) if args.keys else []
         except (OSError, ValueError) as exc:
             raise PowerOnError(f"--keys {args.keys}: {exc}") from None
+        storage_from = earlier_storage(args.storage_from) if args.storage_from else None
         run = make_run_dir(args.run_dir)
     except (PowerOnError, a6700_inputs.InputError) as exc:
         print(f"a6700 power-on: refused: {exc}", file=sys.stderr)
@@ -1715,14 +1736,16 @@ def cmd_power_on(args: argparse.Namespace) -> int:
                (str(run / "rpmb-zero.bin"), sectors_of(RPMB_BYTES)),
                (str(by_name["emmc_user"]["abs"]), sectors_of(by_name["emmc_user"]["bytes"]))]
     (run / "emmc.vmdk").write_text(vmdk_descriptor(extents), encoding="utf-8")
-    subprocess.run(["qemu-img", "create", "-q", "-f", "qcow2", "-b", str(run / "emmc.vmdk"),
-                    "-F", "vmdk", str(run / "emmc.qcow2")], check=True)
+    backing, backing_format = (storage_from, "qcow2") if storage_from else (run / "emmc.vmdk", "vmdk")
+    subprocess.run(["qemu-img", "create", "-q", "-f", "qcow2", "-b", str(backing),
+                    "-F", backing_format, str(run / "emmc.qcow2")], check=True)
 
     argv = {name: machine_argv(binary["path"], name, run, props[name], window.get(name),
                                sd_card=sd_card is not None and name == "ap") for name in MACHINES}
     summary = {"schema": SCHEMA, "started_utc": started, "run_dir": str(run), "host": platform.platform(),
                "budget_s": args.budget, "max_wall_s": args.max_wall, "overrides": overrides,
                "input_overrides": input_overrides, "sd_card": sd_card,
+               "storage_from": str(storage_from) if storage_from else None,
                "binary": binary, "start_line": line, "snapshot_blockers": ["no snapshots on the ROM path "
                                                                             "(accepted for now)"],
                "inputs": [{k: (str(v) if k == "abs" else v) for k, v in item.items()} for item in inputs],
@@ -1932,7 +1955,7 @@ def cmd_power_on(args: argparse.Namespace) -> int:
           f"spi0_policy={summary['timebase']['spi0_policy']} "
           f"apply_iterations_total={summary['timebase']['apply_iterations_total']}")
     print(f"summary: {run / 'summary.json'}")
-    return 0 if summary["stop"]["reason"] in ("budget", "signal") and not errors else 1
+    return 0 if summary["stop"]["reason"] in ("budget", "signal", "powered-off") and not errors else 1
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -1966,6 +1989,9 @@ def build_parser() -> argparse.ArgumentParser:
                     help="raw SD card image: the AP attaches a qcow2 overlay of it in the run directory (the file is "
                          "not changed) and Darwin reports the SD slot as occupied (darwin-pins=P3E:0); without the "
                          "option the slot is empty")
+    po.add_argument("--storage-from", metavar="RUN", default=None,
+                    help="continue on the internal storage of an earlier run directory: the new eMMC overlay is based "
+                         "on RUN/emmc.qcow2 (RUN is only read). Without it the storage is the dumps")
     po.add_argument("--window-trace", metavar="ARGS", default=None,
                     help="load the log-only window_trace plugin on all three machines with these plugin arguments "
                          "(e.g. insn=LO-HI; side=ap/cp/darwin is added per machine unless ARGS names one). Each machine writes "

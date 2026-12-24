@@ -2453,9 +2453,14 @@ ADC codes.
 ```
 
 After OK the shooting screen shows a battery icon (no percentage, reason unknown) and the menu works (one 22 s run).
-Whether the answer is stored for the next start is unknown: the launcher cannot yet continue on the eMMC image of an
-earlier run and has no power-off. With `--set dw:darwin-battery-sim=off` no pack answers and the camera blocks with
-"Inkompatible Batterie".
+With `--set dw:darwin-battery-sim=off` no pack answers and the camera blocks with "Inkompatible Batterie".
+
+**Power switch and storage.** `<ms> power off` / `<ms> power on` in a key script (or the same line on `keys.sock`) sets
+the switch (Darwin P2A; default on). The run ends with `stop.reason` "powered-off" when Darwin cuts the supply (rail pin
+P68). Today it does not get there: the AP starts its shutdown and stalls, and the simulator has no AP line into Darwin's
+XPWR_OFF input, so the run goes on to its budget. `--storage-from RUN` continues on the internal storage of an earlier
+run: the new overlay is backed by `RUN/emmc.qcow2`, RUN is only read and must be kept. A changed shutter speed was
+there on the second start; the battery question was asked again (one pair of runs, no clean power-off).
 
 Dials and touch (CP option `cp-input`, default on, `=off`): `<ms> dial-front +1`, `<ms> dial-rear -1`, `<ms> wheel -2`
 (detents, one every 40 ms; positive = clockwise [A]) and `<ms> touch X Y tap|press|move|release [hold_ms]` in 720x480

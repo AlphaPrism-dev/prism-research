@@ -41,8 +41,9 @@ SCRIPT = object()                   # KeyServer.origin of a script request
 
 #: Darwin pin per key (plan AT section 1, all [I]: bit position and polarity, no record names the pins) and the
 #: pin level while pressed (the frame byte holds NOT pin, so pressed = low).
-#: "power" (P2A) is not offered: P2A low is the idle ON level, so its release (high) turns the power switch OFF and
-#: starts the power-off path (plan AT section 1; bv-controls.md section 6).
+#: The power switch (P2A) is not a momentary key: "power on" and "power off" set its two positions (low = ON, the
+#: default; front word bit 0 = NOT P2A, plan AT section 1).
+POWER_PIN, POWER_LEVEL = "P2A", {"on": 0, "off": 1}
 DARWIN_KEYS = {"play": ("P2B", 0), "menu": ("P30", 0), "shutter-half": ("P32", 0), "af-on": ("P32", 0)}
 
 #: CP controls (bv-controls.md), driven through the CP machine's setters ``cp-gpio-pin`` (port.pin=level) and
@@ -89,11 +90,8 @@ TOUCH_HOLD_MS = 100
 
 _UNPROVEN = "no proven input path [U]: "
 UNPROVEN = {
-    "power": _UNPROVEN + "Darwin P2A low is the ON level; a release would switch the camera off",
     "c1": _UNPROVEN + "body position of GPIO 17.18 not decoded (use custom)",
     "trash": _UNPROVEN + "producer unknown",
-    "power-on": _UNPROVEN + "power switch position; power-off path not offered",
-    "power-off": _UNPROVEN + "power-off path not offered",
 }
 
 
@@ -133,6 +131,10 @@ def parse_request(line: str) -> tuple[str, str, object]:
         return "keys", "hello", None
     if tok[:1] == ["touch"]:
         return parse_touch(tok)
+    if tok[:1] == ["power"]:
+        if len(tok) != 2 or tok[1] not in POWER_LEVEL:
+            raise ValueError("the power switch takes 'power on' or 'power off'")
+        return "power", tok[1], None
     if len(tok) == 2 and tok[0] in DIALS:
         digits = tok[1][1:] if tok[1][:1] in ("+", "-") else tok[1]
         if not digits.isdigit() or not 1 <= int(digits) <= DIAL_MAX:
@@ -154,6 +156,8 @@ def parse_request(line: str) -> tuple[str, str, object]:
 def route(key: str, ap_names=AP_KEYS) -> tuple[str, str | None]:
     """(route, refusal): route is "ap", "darwin", "cp", "both" (Darwin and CP) or "none"; the refusal is None when
     the key can be sent."""
+    if key == "power":
+        return "darwin", None
     if key in DARWIN_KEYS:
         return "both" if key in CP_GPIO_KEYS else "darwin", None
     if key in CP_GPIO_KEYS or key in CP_STATES or key in DIALS or key in DETENTS or key == "touch":
@@ -204,8 +208,11 @@ def cp_events(key: str, action: str, hold, ap_ns: int, seq0: int) -> list[dict]:
 def darwin_events(key: str, action: str, hold: int | None, ap_ns: int, seq0: int) -> list[dict]:
     """The Darwin pin events of one request taken at a boundary at AP guest time ap_ns. A press (and a tap's first
     event) is due now; a tap's release is due hold ms after the boundary's whole ms."""
-    pin, pressed = DARWIN_KEYS[key]
     ms = ap_ns // 1_000_000
+    if key == "power":
+        return [{"seq": seq0, "key": key, "action": action, "guest_ms": ms, "pin": POWER_PIN,
+                 "level": POWER_LEVEL[action]}]
+    pin, pressed = DARWIN_KEYS[key]
     plan = [("press", ms)] if action in ("press", "tap") else [("release", ms)]
     if action == "tap":
         plan.append(("release", ms + hold))

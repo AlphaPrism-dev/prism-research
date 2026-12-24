@@ -40,8 +40,11 @@ class ProtocolTests(unittest.TestCase):
         self.assertEqual(k.route("enter"), ("ap", None))
         self.assertEqual(k.route("play"), ("darwin", None))
         self.assertEqual(k.route("shutter-full"), ("cp", None))
-        self.assertIn("switch the camera off", k.route("power")[1])
-        self.assertNotIn("power", k.DARWIN_KEYS)
+        key, action, hold = k.parse_request("power off")
+        self.assertEqual(k.route(key), ("darwin", None))
+        self.assertEqual([(e["pin"], e["level"]) for e in k.darwin_events(key, action, hold, 0, 0)], [("P2A", 1)])
+        with self.assertRaises(ValueError):
+            k.parse_request("power press")
         self.assertIn("unknown key", k.route("nonsense")[1])
 
     def test_hello_lists_every_non_ap_key_unavailable_with_a_reason(self):
@@ -50,7 +53,7 @@ class ProtocolTests(unittest.TestCase):
         by = {e["name"]: e for e in hello["keys"]}
         self.assertTrue(by["enter"]["available"])
         self.assertFalse(by["up"]["available"])          # the AP's hello did not list it
-        for name in ("power", "c1"):
+        for name in ("trash", "c1"):
             self.assertFalse(by[name]["available"], name)
             self.assertTrue(by[name]["needs"], name)
         for name in ("touch", "wheel-cw", "dial-front"):
@@ -203,7 +206,7 @@ class BoundaryTests(unittest.TestCase):
         self.boundary(1, 0)
         self.panel.read()
         for line, text in (("shutter-full press", "CP machine client"),
-                           ("power press", "switch the camera off"), ("zzz press", "unknown key"),
+                           ("power press", "power off"), ("zzz press", "unknown key"),
                            ("enter tap 5", "hold"), ("enter press", "not connected")):
             self.panel.send(line)
             self.boundary(2, 0)
