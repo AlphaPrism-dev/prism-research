@@ -2379,6 +2379,7 @@ Two QEMU processes: the Darwin sub-MCU runs the unmodified `darwin_core.bin` on 
 | `darwin-exti-fm3=on\|off` | `sony-a6700-darwin` | model | EXTI per FM3 MP ch.8 with the EPFR pin routing and the IRQ batch block (plan X.2); default on; `off` = EXTI registers stored only |
 | `base-timer=on\|off` | `sony-a6700-darwin` | model | Darwin Base Timer block 0x40025000 (plan AQ, E6700050): 14 channels, reload-timer, PPG and PWM modes, NVIC lines 28..31, 39, 40, 46; default on; `off` = the stored block (pre-AQ) |
 | `board-pin=PXY=L/...` | `sony-a6700-darwin` | harness | runtime pad levels at run time (plan X.2.3, e.g. `P2A=1` = power switch released [I]); the EXTI sees them through the routing |
+| `darwin-battery-sim=on\|off` | `sony-a6700-darwin` | stand-in | simulated power pack on MFS2, not an NP-FZ100, without authentication support; the firmware does not certify it and asks the user (section 3.11); default on; `off` = no pack |
 
 Board inputs (plan T.1, default on; the machine's defaults, the launcher passes none): pins P2A 0 (power switch ON [I]),
 P2B 1, P30 1, P33 0, P32 1, P3F 1, P3D 1, P3E 0, P62 1, P0D 1 (power-source wait enable [I]), P63 1 (no AC adapter [I]),
@@ -2436,6 +2437,25 @@ pictures are written only with the web UI on (the default). Routes: control whee
 ADC/GPIO inputs as on the camera (E6700017); MENU and PLAY are Darwin pins; `shutter-half` and `af-on` drive the shared
 Darwin pin and their own CP pin together ([I]); Fn, MOVIE, C2, C3, S2, eye, mode dial, lever and hinge are CP pins or
 ADC codes.
+
+**Start-up questions.** The launcher presses no key; answer them on the web panel or with a key script.
+
+1. The video-format notice (NTSC): ENTER closes it.
+2. The battery question, "operation and safety of this battery cannot be guaranteed, continue?" (shown in the
+   camera's language): the simulated pack (`darwin-battery-sim`, default on) is not an NP-FZ100 and the camera does not
+   certify it. Abbrechen (cancel) is preselected: UP selects OK, then ENTER.
+
+```
+# <AP guest ms> <key> tap <hold_ms>
+5000 enter tap 100
+8000 up tap 100
+9500 enter tap 100
+```
+
+After OK the shooting screen shows a battery icon (no percentage, reason unknown) and the menu works (one 22 s run).
+Whether the answer is stored for the next start is unknown: the launcher cannot yet continue on the eMMC image of an
+earlier run and has no power-off. With `--set dw:darwin-battery-sim=off` no pack answers and the camera blocks with
+"Inkompatible Batterie".
 
 Dials and touch (CP option `cp-input`, default on, `=off`): `<ms> dial-front +1`, `<ms> dial-rear -1`, `<ms> wheel -2`
 (detents, one every 40 ms; positive = clockwise [A]) and `<ms> touch X Y tap|press|move|release [hold_ms]` in 720x480

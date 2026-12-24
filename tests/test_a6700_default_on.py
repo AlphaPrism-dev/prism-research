@@ -354,6 +354,7 @@ class DarwinBoardTests(unittest.TestCase):
         self.assertIn("static bool dw_mfs_fm3 = true;", src)
         self.assertIn('"darwin-mfs-fm3",\n                                          "[model] ', src)
         self.assertIn('object_class_property_add_bool(oc, "darwin-exti-fm3"', src)
+        self.assertIn("static bool dw_batsim_on = true;", src)              # darwin-battery-sim, stand-in
         self.assertIn("static bool dw_exti_fm3 = true;", src)
         self.assertIn('"darwin-exti-fm3",\n                                          "[model] ', src)
 
