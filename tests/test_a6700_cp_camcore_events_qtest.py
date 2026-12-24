@@ -130,8 +130,10 @@ class CpCamcoreEventsQtest(unittest.TestCase):
         # 8 bars, each 32 pixels wide: white, yellow, cyan, green, magenta, red, blue, black
         for k, luma in enumerate((255, 237, 201, 182, 73, 54, 18, 0)):
             self.assertAlmostEqual(at(32 * k + 16, 60), luma, delta=1, msg=f"bar {k}")
-        for x, luma in ((0, 0), (128, 128), (255, 254)):        # grey ramp in the lower third
+        for x, luma in ((4, 4), (128, 128), (251, 250)):        # grey ramp in the lower third
             self.assertAlmostEqual(at(x, 150), luma, delta=2, msg=f"ramp {x}")
+        for x, y in ((0, 150), (255, 150), (128, 169)):         # the white frame
+            self.assertEqual(at(x, y), 255, msg=f"frame {x},{y}")
         self.assertEqual(at(5, 16), 0)                          # the corner mark on the white bar
         self.assertEqual(at(12, 16), 255)                       # and not mirrored
 
@@ -198,6 +200,22 @@ class CpCamcoreEventsQtest(unittest.TestCase):
         self.assertEqual(q.r32(PIG), 0)
         for reg, bit in (PEND_34, PEND_6A):
             self.assertEqual(q.r32(reg) & bit, 0)
+
+    def test_dstlv_port_ends_raise_the_job_interrupt(self):
+        q = self.q(",cp-loader=on")
+        stat, enable = 0xF3C91000, 0xF3C91008
+        pend = (0xF13A1208, 1 << (0x42 - 64))
+        q.w32(enable, 0xF00F)
+        q.w32(0xF3C91200, 0x1803)                       # R0, line link
+        self.dram_port(q, 0xF3C91380, 512, 4, 0x800000)         # W0
+        self.run_frames(q)
+        self.assertEqual(q.r32(stat), 0x1001)           # nibble 0 (R0) and nibble 3 (W0)
+        self.assertEqual(q.r32(pend[0]) & pend[1], pend[1])
+        q.w32(stat, 0x000F)                             # write 1 to clear, W0 still pending
+        self.assertEqual(q.r32(stat), 0x1000)
+        self.assertEqual(q.r32(pend[0]) & pend[1], pend[1])
+        q.w32(stat, 0xF000)
+        self.assertEqual(q.r32(pend[0]) & pend[1], 0)
 
     def test_load_requests_are_taken(self):
         q = self.q()
