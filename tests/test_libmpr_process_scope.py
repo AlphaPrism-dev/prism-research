@@ -156,7 +156,7 @@ class Apply(unittest.TestCase):
         self.assertEqual(dynamic.apply(shard_dir=self.shards), 4)
         self.assertEqual(dynamic.apply(shard_dir=self.shards), 0)
         self.assertEqual(ps.apply(LEDGER, self.shards), {"imports": 0, "abi": 0})
-        additive_evidence = {"E9662", "E9670"}
+        additive_evidence = {"E9662", "E9670", "E2300008", "E2300010"}
         for path in sorted((MAP / "shards").glob("M*.json")):
             actual = json.loads((self.shards / path.name).read_text())
             expected = json.loads(path.read_text())
@@ -242,7 +242,11 @@ class TrackedLedger(unittest.TestCase):
             expected = ("SPEC_READY", [ps.EVIDENCE, evidence])
             self.assertIn(
                 states[name],
-                (expected, (expected[0], list(expected[1]) + ["E9662"])),
+                (
+                    expected,
+                    (expected[0], list(expected[1]) + ["E9662"]),
+                    (expected[0], list(expected[1]) + ["E2300008"]),
+                ),
                 name,
             )
         self.assertEqual({name for name, (_, evidence) in states.items() if "E2752" in evidence}, set(GAINED))

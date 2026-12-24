@@ -446,7 +446,6 @@ def create_snapshot_bundle(args: argparse.Namespace) -> dict:
         "save_seconds": save_info["seconds"],
         "inputs_dir": str(inputs_path) if inputs_path else "",
         "inputs_sha256": tree_sha256(inputs_path) if inputs_path else "",
-        "rtc_base": rtc_base,
         "qemu_binary": str(qemu_bin),
         "qemu_binary_sha256": sha256_file(qemu_bin) if qemu_bin.is_file() else "",
         "rtc_base": rtc_base,

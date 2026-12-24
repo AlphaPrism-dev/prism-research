@@ -12,7 +12,7 @@ points, and ViewSettingMenu layout bindings. Not covered: CmnViewSettingNode tre
 inside CautionConfig.so (separate menu-logic layer) or full Sugilite P3D/PPF GPU
 shader execution."""
 evidence_span = "see record index"
-reviewed = "2026-12-07"
+reviewed = "2026-12-13"
 records = [
   "E0511",
   "E0513",
@@ -31,6 +31,7 @@ records = [
   "E3500006",
   "E3500007",
   "E3500008",
+  "E9905",
 ]
 deep_reviewed = [
   "E0511",
@@ -43,6 +44,11 @@ deep_reviewed = [
   "E9573",
   "E9632:uxcscn",
   "E3500001",
+  "E3500002:uxcscn",
+  "E3500003",
+  "E3500004",
+  "E3500005",
+  "E9905",
 ]
 
 [[entity]]
@@ -338,3 +344,17 @@ select the 0x007a524c TBB codec dispatch (0 raw 614,400 B in image_cmn_o_direct_
 subformat, and bits 21:16 (0x007a263e) index bpp [2,4,4,2,1,3] (0x00fe3e3b) and
 GPU format [7,1,5,4,8,3] (0x00fe3e44). All 8 X1C containers move LOCATED -> DECOMPILED."""
 evidence = ["E3500008"]
+
+[[claim]]
+id = "UXC21"
+entities = ["uxcscn.libobj-parser", "uxcscn.scene-records"]
+status = "verified-offline"
+text = """Cross-body libObj.so native widget contracts verified across ILCE-6400 2.00 (60ffd2b0), ILCE-7C 2.03 (a05b335e), and ILCE-7M3 4.04 (1117453a): WidgetLayouter::getWidget is a static Thumb method (0x005ca857 / 0x005f05ef / 0x005bc42f, r0=grp, r1=lay, r2=wgt, r3=&err_out non-NULL), GEN_Label::setTextDirect (0x003c8947 / 0x0011556f / 0x0010d26b), and Widget::setMode virtual thunk vtable[+0x18] (0x005ed9a1 / 0x00613c1d / 0x005e29b9; base impl 0x005ed545 / 0x006137c1 / 0x005e255d where mode==3 hides). In viewUnified2.so (ILCE-6400 2.00), UXC class_hash 0x43c8f9bb (GEN_Panel wrapper, ctor 0x005c65cc) and 0x76f0b37a (GEN_Label wrapper, ctor 0x00587874) embed GEN_Panel/GEN_Label at this+0x1d8 (label vtable[+0x1ac] = add r0, #0x1d8; b.w GEN_Label::setTextDirect), with verified prop_ids 0x0422571b Position, 0x5580021f Size, 0xa7394cc3 DispState, 0x9234bdc3 PanelColor, 0x905a43e0 LabelText, 0xbfad4621 FontSize, 0x410d7649 FontStyle, 0x6c0acfdb HAlign, 0x25cecb0f VAlign."""
+evidence = ["E9905"]
+
+[[claim]]
+id = "UXC22"
+entities = ["uxcscn.libobj-parser", "uxcscn.container-format"]
+status = "verified-offline"
+text = """libObj.so ResourceManager::setDatabase loads only global.xdb (uxa\\x07, 189 entries; group_index -> 0x7e000000|(idx<<13), e.g. viewStlrec.uxc=0x0004, viewmovierecpatch.uxc=0x001d, viewSettingMenu.uxc=0x004c) and records base_dir at db_obj+0x10 without eagerly opening .uxc files. Per-view loads via libra::getArchive (0x0079dcf4 / 0x008539ec / 0x008161cc) check an active list (+0x4a8) and an 8-slot LRU cache (+0x4a0, cmp r3, #7; bls at 0x007a9008 / 0x0085ed00 / 0x008214e0) before openArchiveFromDisk -> open(O_RDONLY). Consequently, pre-im.elf sd_boot.sh bind-mounts work for all .uxc files, whereas post-boot bind-mounts fail for cached views like viewStlrec.uxc and require MlBusApi::uxc_register_override for hot-reload."""
+evidence = ["E9905"]

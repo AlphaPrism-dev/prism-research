@@ -641,18 +641,19 @@ def check_tracked(
         for t in d.get("tags", []):
             tag_states[t["tag"]] = (t["state"], list(t.get("evidence", [])))
 
-    if uipc_abi is None or uipc_abi[0] != "SPEC_READY" or EVIDENCE not in uipc_abi[1]:
-        raise PromoteError(f"M1A osal-uipc-bridge not SPEC_READY with {EVIDENCE}: {uipc_abi}")
+    accepted = (EVIDENCE, "E2300010")
+    if uipc_abi is None or uipc_abi[0] != "SPEC_READY" or not any(e in uipc_abi[1] for e in accepted):
+        raise PromoteError(f"M1A osal-uipc-bridge not SPEC_READY with {accepted}: {uipc_abi}")
 
     for tname in summary["promoted_tag_names"]:
         st, ev = tag_states.get(tname, ("", []))
-        if st != "SPEC_READY" or EVIDENCE not in ev:
-            raise PromoteError(f"Tag {tname} not SPEC_READY with {EVIDENCE}: {(st, ev)}")
+        if st != "SPEC_READY" or not any(e in ev for e in accepted):
+            raise PromoteError(f"Tag {tname} not SPEC_READY with {accepted}: {(st, ev)}")
 
     for tname in summary["remaining_tag_names"]:
         st, ev = tag_states.get(tname, ("", []))
-        if EVIDENCE in ev:
-            raise PromoteError(f"Retained tag {tname} must not carry {EVIDENCE}: {(st, ev)}")
+        if any(e in ev for e in accepted):
+            raise PromoteError(f"Retained tag {tname} must not carry {accepted}: {(st, ev)}")
         if st != "DECOMPILED":
             upstream_proven = st == "SPEC_READY" and any(e == "E9652" or e.startswith("E98") for e in ev)
             if not upstream_proven:

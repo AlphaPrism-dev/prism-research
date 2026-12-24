@@ -168,6 +168,9 @@
 /* Reload request: one mod file name (no directory). The core consumes it on the UI thread. */
 #define MLV2_RELOAD_REQ       "/tmp_bt/mlv2/reload"
 #define MLV2_RELOAD_RESULT    "/tmp_bt/mlv2/reload.result"
+/* Opt-in flag file: when present, enable_loaded_arg() applies mod hooks via a raw clone(SIGCHLD)
+ * ptrace thread-freeze helper (skipping psm_dig_level_m utime <= 256) instead of live patching. */
+#define MLV2_FREEZE_HOOKS_FLAG "/tmp_bt/mlv2/freeze-hooks"
 
 /* ---- Core image file ---- */
 #define MLV2_CORE_MAGIC       0x52434c4du   /* "MLCR" */
@@ -199,10 +202,18 @@ typedef struct ShimState {
     /* UI extension ABI 1 (zero in states created by older cores; ShimState is a full 4 KiB page). */
     uint32_t ui_api_magic;                 /* MLV2_UI_API_MAGIC */
     void    *ui_api;                       /* MlUiApi * published by core_init */
+    /* Shared hook/widget/event bus ABI 1 ("BUS1", zero in states created by older cores; no shim rebuild). */
+    uint32_t bus_api_magic;                /* MLV2_BUS_API_MAGIC */
+    void    *bus_api;                      /* MlBusApi * published by core_init */
 } ShimState;
+_Static_assert(sizeof(ShimState) <= 4096u, "ShimState fits 4 KiB page");
 #define MLV2_LAYOUT_MAGIC     0x3159414cu   /* "LAY1" */
 #define MLV2_UI_API_MAGIC     0x31304955u   /* "UI01" */
 #define MLV2_UI_API_VER       1u
+#define MLV2_BUS_API_MAGIC    0x31535542u   /* "BUS1" */
+#define MLV2_BUS_API_VER      2u
+#define MLV2_BUS_MAX_SUBS     16u
+#define MLV2_BUS_MAX_UI_DRAIN 4u
 
 /* ---- SMOD file formats ---- */
 #define SMOD_MAGIC            0x444f4d53u   /* "SMOD" */
@@ -272,7 +283,13 @@ typedef struct __attribute__((packed)) {
 /* flags bit 6: a multi-target descriptor table ("TGT1") follows the code (and RLC1/SMNU if set):
  *   SmodTargetHeader (16 bytes) + target_count x (SmodTargetEntry + hooks + word_patches) + fnv1a_32.
  * Each entry carries (oril_b8, oril_bc), library-relative hooks, and optional 32-bit word patches
- * applied after the code FNV check. Requires SmodV2Header.hook_count == 0. */
+ * applied after the code FNV check. Requires SmodV2Header.hook_count == 0.
+ * SmodTargetHeader.aux_off (formerly reserved) is the offset from the TGT1 start of an optional
+ * aux appendix immediately after the table fnv1a_32: u32 count, count u32 expected ORIL header
+ * words at +0x48 (0 = don't care), u32 fnv1a_32 of the appendix words before it. It disambiguates
+ * entries sharing (oril_b8, oril_bc) -- ILCE-6100 1.00 and ILCE-6400 8.2.6.0 share those words but
+ * differ at +0x48 (E9106). Loaders built before aux support ignore the appendix (first ORIL match
+ * wins, the pre-aux behaviour); aux-aware loaders require an exact aux match where aux != 0. */
 #define SMOD_V2_FLAG_TARGETS      64u
 #define SMOD_TARGET_MAGIC         0x31544754u   /* "TGT1" */
 #define SMOD_MAX_TARGETS          16u
@@ -283,6 +300,8 @@ typedef struct __attribute__((packed)) {
  * Enabling a mod with group != 0 automatically switches OFF any currently enabled mod in the same group. */
 #define SMOD_V2_FLAG_EXCL         128u
 #define SMOD_EXCL_MAGIC           0x31435845u   /* "EXC1" */
+/* flags bit 8: mod requires core.bin providing MlBusApi ("BUS1", CTX_VERSION >= 7). */
+#define SMOD_V2_FLAG_BUS          256u
 #define SMOD_RELOC_MAGIC      0x31434c52u   /* "RLC1" */
 #define SMOD_RELOC_MAX_LIBS   8u
 #define SMOD_RELOC_MAX        1024u
@@ -316,7 +335,7 @@ typedef struct __attribute__((packed)) {
 typedef struct __attribute__((packed)) {
     uint32_t magic;
     uint16_t target_count, flags;
-    uint32_t bss_idx_off, reserved;
+    uint32_t bss_idx_off, aux_off;   /* aux_off: TGT1-relative aux appendix offset, 0 = none */
 } SmodTargetHeader;
 typedef struct __attribute__((packed)) {
     uint32_t oril_b8, oril_bc;
@@ -383,5 +402,90 @@ typedef struct {
     int  (*post_menu_key)(void);
     void (*force_stock_refresh)(void);
 } MlUiApi;
+
+/* ---- Core shared hook/event/render/touch/widget/UXC bus ABI ("BUS1") ---- */
+/* Capability bitmask in MlBusApi.caps (bit == 0 means fail-closed / unavailable on this target). */
+#define MLV2_BUS_CAP_EV        (1u << 0)    /* 1:  EventManager::push bus + push_event */
+#define MLV2_BUS_CAP_RENDER    (1u << 1)    /* 2:  dmpNative render-end bus (BEFORE/AFTER) */
+#define MLV2_BUS_CAP_PPF       (1u << 2)    /* 4:  Sugilite PPF display-transfer bus */
+#define MLV2_BUS_CAP_TOUCH     (1u << 3)    /* 8:  in-memory priority touch dispatch bus */
+#define MLV2_BUS_CAP_VIEW      (1u << 4)    /* 16: ViewManager live-view query + widget lookup */
+#define MLV2_BUS_CAP_UXC       (1u << 5)    /* 32: UXC override registration hook slot */
+#define MLV2_BUS_CAP_UI_DISPATCH (1u << 6)  /* 64: ViewManager::dispatchEvent silent ui_drain hook */
+
+/* Private sentinel event ID used to wake ui_tid silently for BUS1 v2 ui_drain callbacks. */
+#define MLV2_UI_DRAIN_EVENT    0x150FFF01u
+
+/* Event bus callback return codes and safety-critical unswallowable event ID (H01). */
+#define MLV2_EVT_PASS          0
+#define MLV2_EVT_SWALLOW       1
+#define MLV2_KEY_POWER_OFF     0x15010012u  /* H01: NEVER swallowable; broadcast to all + always forward */
+
+/* Render bus callback phases. */
+#define MLV2_RENDER_BEFORE     0u
+#define MLV2_RENDER_AFTER      1u
+
+/* Priority ordering across all priority-ordered buses (EV, RENDER, PPF, TOUCH):
+ * lower int8_t value runs first (-128 highest, 0 normal, +127 lowest); ties break FIFO. */
+typedef int      (*MlBusEvCb)(uint32_t event_id, void *mgr, void *ev, uint32_t notify, void *user);
+typedef void     (*MlBusRenderCb)(void *cmd, const void *records, int count, uint32_t phase, void *user);
+typedef void     (*MlBusPpfCb)(void *job, void *user);
+typedef uint32_t (*MlBusTouchCb)(uint32_t kind, int32_t px, int32_t py, int32_t rx, int32_t ry, void *user);
+typedef int      (*MlBusUxcOverrideCb)(const char *uxc_name, void *buf, uint32_t *size_inout, void *user);
+typedef void     (*MlBusUiDrainCb)(void *user);
+
+typedef struct MlOrilInfo {
+    uint8_t  valid;
+    uint8_t  pad[3];
+    uint32_t oril_b8;
+    uint32_t oril_bc;
+    uint32_t oril_aux48;
+} MlOrilInfo;
+
+typedef struct MlBusApi {
+    uint32_t magic;            /* MLV2_BUS_API_MAGIC ("BUS1") */
+    uint32_t version;          /* MLV2_BUS_API_VER (2; append-only over v1) */
+    uint32_t caps;             /* MLV2_BUS_CAP_* bitmask */
+    uint32_t reserved0;
+
+    /* EventManager::push lazy single-detour bus + synthetic event push */
+    int      (*ev_subscribe)(uint32_t owner, int8_t prio, MlBusEvCb cb, void *user);
+    int      (*ev_unsubscribe)(int handle);
+    int      (*push_event)(uint32_t event_id, uint8_t type, uint8_t flag);
+
+    /* dmpNative render-end lazy single-detour bus (phase: MLV2_RENDER_BEFORE / MLV2_RENDER_AFTER) */
+    int      (*render_subscribe)(uint32_t owner, uint8_t phase, int8_t prio, MlBusRenderCb cb, void *user);
+    int      (*render_unsubscribe)(int handle);
+
+    /* Sugilite PPF display-transfer lazy single-detour bus */
+    int      (*ppf_subscribe)(uint32_t owner, int8_t prio, MlBusPpfCb cb, void *user);
+    int      (*ppf_unsubscribe)(int handle);
+
+    /* In-memory priority-ordered touch bus (replaces /tmp_bt/mods/.live_touch_cb) */
+    int      (*touch_subscribe)(uint32_t owner, int8_t prio, MlBusTouchCb cb, void *user);
+    int      (*touch_unsubscribe)(int handle);
+    uint32_t (*touch_dispatch)(uint32_t kind, int32_t px, int32_t py, int32_t rx, int32_t ry);
+
+    /* Cached ORIL header identity and topmost-category-wins ViewManager live-view query */
+    int      (*get_oril_info)(MlOrilInfo *out);
+    int      (*query_live_view)(void);
+
+    /* Native widget lookup & label/mode helpers */
+    void    *(*get_widget)(uint32_t group_id, uint32_t layout_id, uint32_t widget_id, uint32_t *err_out);
+    int      (*set_label_text)(void *label, const char *text);
+    int      (*set_widget_mode)(void *widget, int mode);
+
+    /* UXC override registration hook slot */
+    int      (*uxc_register_override)(uint32_t owner, const char *uxc_name, MlBusUxcOverrideCb cb, void *user);
+    int      (*uxc_unregister_override)(int handle);
+
+    /* Owner auto-cleanup (also called automatically by core on mod_off and reload_mod) */
+    uint32_t (*cleanup_owner)(uint32_t owner);
+
+    /* BUS1 v2 (append-only): UI-thread drain callbacks run inside core_before_set_root / core_after_refresh */
+    int      (*ui_drain_register)(uint32_t owner, MlBusUiDrainCb cb, void *user);
+    int      (*ui_drain_unregister)(int handle);
+} MlBusApi;
+_Static_assert(sizeof(MlBusApi) <= 4096u, "MlBusApi fits 4 KiB page");
 
 #endif

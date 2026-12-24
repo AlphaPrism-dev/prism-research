@@ -32,7 +32,7 @@ if os.environ.get("BIONZX_APP_VERSION_FILE"):
 
 datas = [
     (str(ROOT / "tools" / "mod_manager_ui"), "tools/mod_manager_ui"),
-    (str(ROOT / "mods" / "ilce_6400_8257" / "MenuTouchFull.mod"), "bundled_mods"),
+    (str(ROOT / "mods" / "menu_touch_full" / "MenuTouchFull.mod"), "bundled_mods"),
     (str(ARRIVEDERCI_PATH), "bundled_mods"),
 ]
 if os.environ.get("BIONZX_APP_VERSION_FILE"):
@@ -46,6 +46,11 @@ for optional_mod in (
     ROOT / "mods" / "film_sims" / "FilmSimulations.mod",
     ROOT / "mods" / "film_sims" / "film_post_mod" / "FilmPost.mod",
     ROOT / "mods" / "mods_tab_look" / "ModsTabLook.mod",
+    ROOT / "mods" / "bitrate_boost" / "BitrateBoost.mod",
+    ROOT / "mods" / "slog3_ext" / "SLog3Ext.mod",
+    ROOT / "mods" / "movie_nr" / "MovieNR.mod",
+    ROOT / "mods" / "cine422" / "Cine422.mod",
+    ROOT / "mods" / "dcv_soft" / "DcvSoft.mod",
 ):
     if optional_mod.is_file():
         datas.append((str(optional_mod), "bundled_mods"))

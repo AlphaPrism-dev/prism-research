@@ -39,6 +39,7 @@ FLAG_ACTION = 16   # command item: press starts it and closes the menu (no ON/OF
 FLAG_SUBMENU = 32  # nested submenu item: SMNU trailer defines configurable options
 FLAG_TARGETS = 64  # multi-target descriptor table: TGT1 trailer selects hooks/words by ORIL
 FLAG_EXCL = 128    # mutual-exclusion group: EXC1 trailer auto-disables conflicting active mods
+FLAG_BUS = 256     # mod requires core.bin providing MlBusApi ("BUS1", CTX_VERSION >= 7)
 RELOC_MAGIC = 0x31434C52
 SUBMENU_MAGIC = 0x554E4D53
 TARGET_MAGIC = 0x31544754
@@ -48,10 +49,12 @@ MAX_TARGETS = 16
 MAX_TARGET_PATCHES = 8
 SUBMENU_MAX_ITEMS = 8
 SUBMENU_MAX_OPTS = 6
+SUBMENU_FLAG_RADIO = 1
+SUBMENU_FLAG_AUTO_CLOSE = 2
 
 
 def pack_submenu_table(items: list[tuple[str, int, list[str]]], bss_off: int, bss_size: int,
-                       cfg_off: int = 0) -> bytes:
+                       cfg_off: int = 0, flags: int = 0) -> bytes:
     """Pack an SMNU nested submenu trailer (header + items + FNV-1a)."""
     if not 1 <= len(items) <= SUBMENU_MAX_ITEMS:
         raise ValueError(f"submenu must have 1..{SUBMENU_MAX_ITEMS} items")
@@ -59,7 +62,7 @@ def pack_submenu_table(items: list[tuple[str, int, list[str]]], bss_off: int, bs
         raise ValueError(
             f"submenu bss_off ({bss_off}) + {len(items)} items must fit inside --bss ({bss_size})"
         )
-    body = bytearray(struct.pack("<IBBHI", SUBMENU_MAGIC, len(items), bss_off, 0, cfg_off))
+    body = bytearray(struct.pack("<IBBHI", SUBMENU_MAGIC, len(items), bss_off, flags, cfg_off))
     for label, default_idx, opts in items:
         if not 2 <= len(opts) <= SUBMENU_MAX_OPTS:
             raise ValueError(f"submenu item {label!r} must have 2..{SUBMENU_MAX_OPTS} options")
@@ -97,34 +100,67 @@ def pack_targets_table(spec: dict, syms: dict[str, int], code_len: int, bss_size
     if bss_idx_off != TARGET_NO_BSS:
         if bss_idx_off < 0 or (bss_idx_off % 4) != 0 or bss_idx_off + 4 > bss_size:
             raise ValueError(f"targets bss_idx_off ({bss_idx_off}) must be 4-aligned inside --bss ({bss_size})")
-    body = bytearray(struct.pack("<IHHII", TARGET_MAGIC, len(targets), 0, bss_idx_off, 0))
-    seen_oril: set[tuple[int, int]] = set()
+    # Entries are built first (header placeholder reserved=0) so the aux appendix offset --
+    # which sits immediately after the table checksum -- is known before the header is sealed.
+    entries = bytearray()
+    seen_oril: dict[tuple[int, int], set[int]] = {}
+    aux_words: list[int] = []
     for ti, tgt in enumerate(targets):
         oril_b8 = int(tgt["oril_b8"], 0) if isinstance(tgt["oril_b8"], str) else int(tgt["oril_b8"])
         oril_bc = int(tgt["oril_bc"], 0) if isinstance(tgt["oril_bc"], str) else int(tgt["oril_bc"])
+        aux_raw = tgt.get("oril_aux", 0)
+        oril_aux = int(aux_raw, 0) if isinstance(aux_raw, str) else int(aux_raw)
         if oril_b8 == 0 and oril_bc == 0:
             raise ValueError(f"target[{ti}] has (0, 0) ORIL signature; wildcard targets are forbidden")
-        if (oril_b8, oril_bc) in seen_oril:
-            raise ValueError(f"target[{ti}] duplicates ORIL signature ({oril_b8:#x}, {oril_bc:#x})")
-        seen_oril.add((oril_b8, oril_bc))
+        prev_auxes = seen_oril.setdefault((oril_b8, oril_bc), set())
+        if prev_auxes and (oril_aux in prev_auxes or oril_aux == 0 or 0 in prev_auxes):
+            raise ValueError(
+                f"target[{ti}] duplicates ORIL signature ({oril_b8:#x}, {oril_bc:#x}) without distinct "
+                "non-zero oril_aux words (ORIL header +0x48; see E9106)"
+            )
+        prev_auxes.add(oril_aux)
+        aux_words.append(oril_aux)
         hooks = tgt.get("hooks") or []
         patches = tgt.get("word_patches") or []
         if len(hooks) > 8:
             raise ValueError(f"target[{ti}] exceeds 8 hooks")
         if len(patches) > MAX_TARGET_PATCHES:
             raise ValueError(f"target[{ti}] exceeds {MAX_TARGET_PATCHES} word_patches")
-        body += struct.pack("<IIBBH", oril_b8, oril_bc, len(hooks), len(patches), 0)
+        entries += struct.pack("<IIBBH", oril_b8, oril_bc, len(hooks), len(patches), 0)
         for hi, hk in enumerate(hooks):
             lib = _pack_lib_name(hk["lib"])
             lib_off = int(hk["offset"], 0) if isinstance(hk["offset"], str) else int(hk["offset"])
             orig = bytes.fromhex(hk["orig_hex"])
             if not 1 <= len(orig) <= 16:
                 raise ValueError(f"target[{ti}].hooks[{hi}] orig_hex must be 1..16 bytes, got {len(orig)}")
-            handler_sym = hk["handler_sym"]
-            if handler_sym not in syms or not (syms[handler_sym] & 1):
-                raise ValueError(f"target[{ti}].hooks[{hi}] symbol {handler_sym!r} missing or not Thumb")
-            tmpl, fix = thumb_abs_template(lib_off, syms[handler_sym], len(orig))
-            body += struct.pack("<24sIBBH16s16s", lib, lib_off, len(orig), fix, 0,
+            if "tmpl_hex" in hk:
+                if "handler_sym" in hk:
+                    raise ValueError(f"target[{ti}].hooks[{hi}] cannot specify both tmpl_hex and handler_sym")
+                tmpl_buf = bytearray(bytes.fromhex(hk["tmpl_hex"]))
+                if len(tmpl_buf) != len(orig):
+                    raise ValueError(
+                        f"target[{ti}].hooks[{hi}] tmpl_hex length ({len(tmpl_buf)}) must match orig_hex ({len(orig)})"
+                    )
+                fix_raw = hk.get("fixup_off", NO_FIXUP)
+                fix = int(fix_raw, 0) if isinstance(fix_raw, str) else int(fix_raw)
+                if fix != NO_FIXUP and not (0 <= fix and fix + 4 <= len(tmpl_buf)):
+                    raise ValueError(
+                        f"target[{ti}].hooks[{hi}] fixup_off ({fix}) out of bounds for {len(tmpl_buf)}-byte tmpl_hex"
+                    )
+                if "fixup_sym" in hk:
+                    fsym = hk["fixup_sym"]
+                    if fix == NO_FIXUP:
+                        raise ValueError(f"target[{ti}].hooks[{hi}] fixup_sym requires fixup_off != 0xff")
+                    if fsym not in syms or not (syms[fsym] & 1):
+                        raise ValueError(f"target[{ti}].hooks[{hi}] fixup_sym {fsym!r} missing or not Thumb")
+                    struct.pack_into("<I", tmpl_buf, fix, syms[fsym])
+                tmpl = bytes(tmpl_buf)
+            else:
+                handler_sym = hk["handler_sym"]
+                if handler_sym not in syms or not (syms[handler_sym] & 1):
+                    raise ValueError(f"target[{ti}].hooks[{hi}] symbol {handler_sym!r} missing or not Thumb")
+                tmpl, fix = thumb_abs_template(lib_off, syms[handler_sym], len(orig))
+            entries += struct.pack("<24sIBBH16s16s", lib, lib_off, len(orig), fix, 0,
                                 orig.ljust(16, b"\x00"), tmpl.ljust(16, b"\x00"))
         for pi, wp in enumerate(patches):
             sym_name = wp["symbol"]
@@ -135,8 +171,20 @@ def pack_targets_table(spec: dict, syms: dict[str, int], code_len: int, bss_size
                 raise ValueError(f"target[{ti}].word_patches[{pi}] offset {code_off:#x} invalid for code_len {code_len}")
             lib = _pack_lib_name(wp.get("lib", "")) if wp.get("lib") else b"\x00" * 24
             val = int(wp["value"], 0) if isinstance(wp["value"], str) else int(wp["value"])
-            body += struct.pack("<I24sI", code_off, lib, val)
+            entries += struct.pack("<I24sI", code_off, lib, val)
+    has_aux = any(aux_words)
+    # Header is 16 bytes; the aux appendix (when any entry carries oril_aux) starts right
+    # after the table checksum. Mods without aux keep reserved=0 and byte-identical output.
+    aux_off = 16 + len(entries) + 4 if has_aux else 0
+    body = bytearray(struct.pack("<IHHII", TARGET_MAGIC, len(targets), 0, bss_idx_off, aux_off))
+    body += entries
     body += struct.pack("<I", fnv1a_32(bytes(body)))
+    if has_aux:
+        appendix = bytearray(struct.pack("<I", len(aux_words)))
+        for aux in aux_words:
+            appendix += struct.pack("<I", aux)
+        appendix += struct.pack("<I", fnv1a_32(bytes(appendix)))
+        body += appendix
     return bytes(body)
 
 
@@ -320,12 +368,18 @@ def main():
     ap.add_argument("--submenu-bss-off", type=int, default=0,
                     help="offset in --bss where uint8_t[item_count] option values are written")
     ap.add_argument("--submenu-cfg", help="Thumb symbol called with reason=2 when an option changes while ON")
+    ap.add_argument("--submenu-radio", action="store_true",
+                    help="Set SMOD_SUBMENU_FLAG_RADIO (flat 1-tap vertical radio list)")
+    ap.add_argument("--submenu-auto-close", action="store_true",
+                    help="Set SMOD_SUBMENU_FLAG_AUTO_CLOSE (post KEY_MENU_EVENT on radio pick)")
     ap.add_argument("--data-symbol", action="append", default=[],
                     help="symbol of an embedded data blob whose bytes are never relocated")
     ap.add_argument("--targets-json", type=Path,
                     help="JSON spec for TGT1 multi-target trailer (mutually exclusive with --hook)")
     ap.add_argument("--excl-group", type=int, default=0,
                     help="mutual-exclusion group ID (1..255); enabling auto-disables active mods in same group")
+    ap.add_argument("--bus", action="store_true",
+                    help="Set SMOD_V2_FLAG_BUS (256): mod requires core.bin providing MlBusApi (BUS1)")
     a = ap.parse_args()
     if not 0 <= a.excl_group <= 255:
         raise SystemExit("--excl-group must be 0..255")
@@ -364,7 +418,9 @@ def main():
             lbl, def_s, opt_s = parts
             parsed_items.append((lbl, int(def_s, 0), opt_s.split("|")))
         cfg_off = sym(a.submenu_cfg) if a.submenu_cfg else 0
-        submenu_blob = pack_submenu_table(parsed_items, a.submenu_bss_off, a.bss, cfg_off)
+        smnu_flags = ((SUBMENU_FLAG_RADIO if a.submenu_radio else 0)
+                      | (SUBMENU_FLAG_AUTO_CLOSE if a.submenu_auto_close else 0))
+        submenu_blob = pack_submenu_table(parsed_items, a.submenu_bss_off, a.bss, cfg_off, flags=smnu_flags)
     targets_blob = b""
     targets_count = 0
     if a.targets_json:
@@ -378,7 +434,8 @@ def main():
     blob = (pack_smod_v2(a.name, code, sym(a.on) if a.on else 0, sym(a.off) if a.off else 0, a.bss, hooks,
                          flags=(FLAG_RELOC if table else 0) | (FLAG_AUTO_ON if a.auto_on else 0) |
                          (FLAG_ACTION if a.action else 0) | (FLAG_SUBMENU if submenu_blob else 0) |
-                         (FLAG_TARGETS if targets_blob else 0) | (FLAG_EXCL if excl_blob else 0))
+                         (FLAG_TARGETS if targets_blob else 0) | (FLAG_EXCL if excl_blob else 0) |
+                         (FLAG_BUS if a.bus else 0))
             + table + submenu_blob + targets_blob + excl_blob)
     a.out.write_bytes(blob)
     info = {"name": a.name, "file": str(a.out), "code_bytes": len(code), "hooks": len(hooks),
