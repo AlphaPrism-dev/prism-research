@@ -741,6 +741,8 @@ records = [
   "E6700049",
   # E6700050 (2026-12-23): Adam GIC idle EOIR (patch 0024), Darwin Base Timer (base-timer) and the Darwin flash-store drop (emulators 83e1197, 6af2637); runs aq-acc, aq-diag, ar0-diag: the Darwin run stops at REFUSE adc unit 0 ch 7 (icount 51633570); the Adam tick handler 0xFE65C48 has not run
   "E6700050",
+  # E6700051 (2026-12-24): cp-cec (HDMI CEC 0xF4810000) ends the CP retry storm of F31-H37; boot checkpoint of the ROM power-on at 6.0 s (--boot auto|resume|real), resumed runs identical; host time of the running simulator halved (patch 0030); emulators 4eed0a7, 126276d, 3a7c6b8
+  "E6700051",
 ]
 
 [[entity]]
@@ -8015,6 +8017,20 @@ status = "open"
 text = "E6700048 correction [O am-b3 ap.log]: the 8 in its messages count was read from a log that stops early; the limiting code was not located, so it is not a message count; epoch 29179 holds 11 pciedma issues (6 bank B, 5 bank A), the log holds 16 issues in total, 11 of them in that epoch."
 evidence = ["E6700048", "E6700049"]
 
+[[claim]]
+id = "C6700048"
+entities = ["qemu.a6700-cp-machine"]
+status = "verified-offline"
+text = "E6700051 [O runs fast-6 (cp-cec=off) and fast-5 (on), 7 guest s: CP instructions 3,255,909,316 -> 1,246,786,905, the same 66 panel pictures]: the CP's endless poll of the 0xF4810000 page was the HDMI CEC driver retrying on its own status clear, which plain storage gave back as a message of length 0; the write-1-to-clear status of cp-cec ends it. I the write-1-to-clear rule on silicon."
+evidence = ["E6700051"]
+
+[[claim]]
+id = "C6700049"
+entities = ["qemu.a6700-cp-machine"]
+status = "verified-offline"
+text = "E6700051 [O runs fast-13 (real) and fast-14 (resumed at 6.0 s), both to 8.5 s with a key press after the checkpoint: equal icounts of the three machines, 46843 boundaries, registers, kernel log, eSRAM, Darwin SRAM, UART and ap-unimp logs, key log and pictures]: a power-on resumed from its boot checkpoint continues as the uninterrupted run. O fast-8 and the sdhci lines of fast-10: QEMU's vmstate lacks SCR and one bank of the cp15 registers of a 32-bit CPU with EL3, and sdhci Host Control 2. I savevm rungs have the same gaps."
+evidence = ["E6700051"]
+
 # ---------------------------------------------------------------- record status layer
 # Owner decision 2026-12-14 (consolidation phase 2): the evidence records are immutable; their
 # status lives here (docs/map/README.md "Record status"; checked by knowledge_map check, rendered in
@@ -8042,7 +8058,7 @@ current = [
   "E9876-E9877", "E9880:a6700", "E9882-E9883", "E6700001-E6700019", "E6700020-E6700025", "E6700026-E6700029",
   "E6700030-E6700034", "E6700035", "E6700036", "E6700037", "E6700038", "E6700039", "E6700040", "E6700041", "E6700042",
   "E6700043", "E6700044", "E6700045", "E6700046", "E6700047", "E6700048",
-  "E6700049", "E6700050",
+  "E6700049", "E6700050", "E6700051",
 ]
 historical = [
   "E9200-E9201", "E9205-E9207", "E9209-E9210", "E9213-E9216", "E9218-E9221", "E9223-E9227", "E9229", "E9233",
@@ -8077,6 +8093,7 @@ unreviewed = [
 "E9854:a6700" = "E9855:a6700"
 
 [record_status.corrected_in_part]
+"E6700043" = ["E6700051"]
 "E6700048" = ["E6700049"]
 "E9207" = ["E9208"]
 "E9209" = ["E9210"]

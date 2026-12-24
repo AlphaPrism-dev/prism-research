@@ -51,4 +51,5 @@ happened again, about every 3 ms from 1.12 s on without an end. This kept the fo
 
 ## Records
 
+- E6700051 (cp-cec, runs fast-5 and fast-6)
 - E9880, E9883 (old "transfer engine" reading, superseded)

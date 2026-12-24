@@ -8391,7 +8391,9 @@
         "C6700044",
         "C6700045",
         "C6700046",
-        "C6700047"
+        "C6700047",
+        "C6700048",
+        "C6700049"
       ],
       "inactive_claims": [
         "C49",
@@ -44387,6 +44389,22 @@
         "status": "open"
       }
     ],
+    "E6700051": [
+      {
+        "area": "qemu-a6700",
+        "kind": "claim",
+        "id": "C6700048",
+        "file": "6700051-a6700-boot-checkpoint-cec-poll-and-run-speed.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6700",
+        "kind": "claim",
+        "id": "C6700049",
+        "file": "6700051-a6700-boot-checkpoint-cec-poll-and-run-speed.md",
+        "status": "verified-offline"
+      }
+    ],
     "E7000": [
       {
         "area": "qemu-a6400",
@@ -72132,6 +72150,9 @@
     "6700050-a6700-adam-gic-eoir-darwin-base-timer-and-adc-stop.md": [
       "qemu-a6700"
     ],
+    "6700051-a6700-boot-checkpoint-cec-poll-and-run-speed.md": [
+      "qemu-a6700"
+    ],
     "7000-avcam-leaf-function-contracts-batch-3.md": [
       "qemu-a6400"
     ],
@@ -75159,7 +75180,10 @@
     },
     "6700043-a6700-power-on-run-speed.md": {
       "area": "qemu-a6700",
-      "status": "current"
+      "status": "current",
+      "corrected_in_part": [
+        "E6700051"
+      ]
     },
     "6700044-a6700-adam-loader-devices.md": {
       "area": "qemu-a6700",
@@ -75189,6 +75213,10 @@
       "status": "current"
     },
     "6700050-a6700-adam-gic-eoir-darwin-base-timer-and-adc-stop.md": {
+      "area": "qemu-a6700",
+      "status": "current"
+    },
+    "6700051-a6700-boot-checkpoint-cec-poll-and-run-speed.md": {
       "area": "qemu-a6700",
       "status": "current"
     },
