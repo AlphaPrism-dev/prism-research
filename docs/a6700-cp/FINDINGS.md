@@ -28,7 +28,8 @@ are generated; edit `summary.toml`, the frontier table or the map, not the block
 **Update 2026-12-24 (E6700052-E6700059; map claims C6700050-C6700057), current frontier:**
 
 - **F33 (open):** Functions beyond the shooting screen: the still picture file, the end of power-off, and playback orientation and return to live view. Facts: E6700056, E6700058, E6700059. Hypotheses ([table](frontier/F33.toml), updated 2026-12-24):
-  - **F33-H1 (open):** After the raw frame the CP waits for the end of the FOPD, PRC and transfer jobs, which no model raises. *Discriminator (trace-query):* In a capture run, check which of the frame-end flag setters run after the frame is written.
+  - Decided rows (statements in the table): supported F33-H1.
+  - **F33-H5 (open):** After the capture sequence ends, a model gap makes the camera show its error screen, and no development stage runs. *Discriminator (trace-query):* Find who raises the camera error in a capture run.
   - **F33-H2 (open):** The CP raises C2M_OFF (AP port 1 bit 3) when it has powered down, and that wire is not modelled. *Discriminator (static):* Find the CP handler of command 0x92015d and its GPIO write.
   - **F33-H3 (open):** Playback turns the picture because an input (hinge or attitude) reads differently from the camera. *Discriminator (static):* Find what selects the backwards write port for the display resize.
   - **F33-H4 (open):** After playback the CP does not restart the live view video port. *Discriminator (trace-query):* Trace the video port programming after the half press.
@@ -114,7 +115,7 @@ The simulator boots the way the camera does (ROM, loader, kernel, application, C
 | Keys, dials, touch, eye, hinge | Work through the firmware. Selfie touch axis [U]. | [E6700055](../evidence/6700055-a6700-operator-inputs-panel.md) |
 | Power-off | Runs up to the AP wait for C2M_OFF; the supply is not cut. | [E6700056](../evidence/6700056-a6700-clock-change-power-off.md) |
 | Wi-Fi, Bluetooth | Modelled and idle. | [E6700057](../evidence/6700057-a6700-wifi-bluetooth.md) |
-| Still capture | Full raw frame in CP RAM; no development, no file. | [E6700058](../evidence/6700058-a6700-still-capture-raw-frame.md) |
+| Still capture | Full raw frame in CP RAM, then a camera error screen; no development, no file. | [E6700058](../evidence/6700058-a6700-still-capture-raw-frame.md) |
 | Playback | Card JPEG shown, turned by 180 degrees. | [E6700059](../evidence/6700059-a6700-playback-card-picture.md) |
 | Speed | Boot checkpoint; running simulator about 9 host s per guest s when recorded. | [E6700051](../evidence/6700051-a6700-boot-checkpoint-cec-poll-and-run-speed.md) |
 

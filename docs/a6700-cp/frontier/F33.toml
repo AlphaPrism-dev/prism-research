@@ -4,7 +4,7 @@
 [frontier]
 id = "F33"
 title = "Functions beyond the shooting screen: the still picture file, the end of power-off, and playback orientation and return to live view."
-statement = "The simulator reaches the shooting screen with live view and operator inputs. A still ends at the raw frame in RAM, power-off ends before the supply cut, and playback shows a turned picture and does not return to live view video."
+statement = "The simulator reaches the shooting screen with live view and operator inputs. A still ends after the raw frame with a camera error screen, power-off ends before the supply cut, and playback shows a turned picture and does not return to live view video."
 status = "open"
 updated = "2026-12-24"
 facts = ["E6700056", "E6700058", "E6700059"]
@@ -12,12 +12,18 @@ facts = ["E6700056", "E6700058", "E6700059"]
 [[hypothesis]]
 id = "F33-H1"
 statement = "After the raw frame the CP waits for the end of the FOPD, PRC and transfer jobs, which no model raises."
+status = "supported"
+evidence_for = ["E6700058"]
+
+[[hypothesis]]
+id = "F33-H5"
+statement = "After the capture sequence ends, a model gap makes the camera show its error screen, and no development stage runs."
 status = "open"
 evidence_for = ["E6700058"]
 
 [hypothesis.discriminator]
 kind = "trace-query"
-text = "In a capture run, check which of the frame-end flag setters run after the frame is written."
+text = "Find who raises the camera error in a capture run."
 
 [[hypothesis]]
 id = "F33-H2"

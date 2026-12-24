@@ -5357,7 +5357,7 @@ title = "Functions beyond the shooting screen: the still picture file, the end o
 state = "open"
 entities = ["qemu.a6700-cp-camcore", "qemu.a6700-darwin", "qemu.a6700-cp-jpeg", "qemu.a6700-panel"]
 evidence = ["E6700056", "E6700058", "E6700059"]
-next = "Still capture: the frame-end jobs after the raw frame (F33-H1). Power-off: find who raises C2M_OFF (F33-H2). Playback: why the picture is turned and live view does not restart (F33-H3, F33-H4)."
+next = "Still capture: the camera error after the capture sequence (F33-H5). Power-off: find who raises C2M_OFF (F33-H2). Playback: why the picture is turned and live view does not restart (F33-H3, F33-H4)."
 [[hazard]]
 id = "H28"
 title = "Store GC removed the overlays of a live co-sim run"
@@ -8085,7 +8085,7 @@ evidence = ["E6700057"]
 id = "C6700056"
 entities = ["qemu.a6700-cp-camcore", "qemu.a6700-sd", "qemu.a6700-darwin"]
 status = "verified-offline"
-text = "E6700058 [O run rw-1]: S2 with a card runs the capture sequence and writes a full 6272x4168 raw frame of the test pattern into CP RAM. Development, encoding and the file are not reached."
+text = "E6700058 [O run rw-1]: S2 with a card runs the capture sequence and writes a full 6272x4168 raw frame of the test pattern into CP RAM. The CP capture sequence then ends and a camera error screen appears (U who raises it). Development, encoding and the file are not reached."
 evidence = ["E6700058"]
 
 [[claim]]

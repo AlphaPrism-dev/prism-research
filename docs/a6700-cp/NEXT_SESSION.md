@@ -36,8 +36,9 @@ assumptions are labelled in those records (test scene, battery stand-in `darwin-
 
 ## Open items (frontier [F33](frontier/F33.toml))
 
-- **Still picture (E6700058):** the full raw frame is in CP RAM. Next: FOPD, PRC and transfer end jobs, development, JPEG,
-  file, review picture. Work was in progress at this handoff.
+- **Still picture (E6700058):** the full raw frame is in CP RAM and the CP capture sequence ends. The panel then shows the
+  camera error screen and no development runs; who raises it is [U]. Then development, JPEG, file, review picture. In
+  progress at this handoff.
 - **Power-off (E6700056):** the AP waits for C2M_OFF. Find the CP handler of request 0x92015d and its GPIO write. In progress.
 - **Playback (E6700059):** picture turned by 180 degrees; live view does not restart after a half press. In progress.
 - **Touch in selfie (E6700055):** needs one real-camera observation (does a tap on a footer icon open it); owner question.

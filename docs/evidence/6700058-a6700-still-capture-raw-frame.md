@@ -27,6 +27,9 @@ Emulators commits include `9e9734e`..`31701c5`, `db4a436`, `5117fad`, `7d0df54`.
 
 ## 3 Not reached
 
-- The CP then waits for the frame-end flags of FOPD, PRC and Trans end. Development, JPEG encoding, the file on the card and
-  the review picture are not modelled. Development of that package is in progress; nothing here claims it.
+- After the raw frame the CP waited for the ends of FOPD, PRC and Trans. Emulators `a9f239f` models those job ends without
+  output data (model file C35): ReadEndBase and the next wait pass and the CP capture sequence ends [O runs dv-3..dv-5].
+- The panel then shows the camera error screen, as before that change in run `rw-3`, and no development stage runs [O].
+  Who raises the error is [U].
+- Development, JPEG encoding, the file on the card and the review picture are not modelled. Work on them is in progress.
 - Lens and focus are not modelled.
