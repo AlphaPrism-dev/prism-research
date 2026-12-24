@@ -76,11 +76,14 @@ AP `boot-uart` head (`--stop-on-uart 'Brought up 4 CPUs' --budget 60`, runner pa
 
 | Configuration | icount | guest ns | Since |
 | --- | --- | --- | --- |
-| Default (every default-on model on) | **145,053,219** | 595,710,400 | emulators `1ff261f` (AP-02 `scu-seed`), unchanged through `058d077` (ROM-path plans D-T.1, E6700020-E6700034; reported unchanged after N, O, P, R2 and T.1 in run x-e3-default) |
-| `scu-seed=off` control | **145,058,138** | 595,720,400 | the pre-AP-02 canonical head (`defon-r1`); records before 2026-12-14 cite it; unchanged in run x-e3-scuoff (E6700034) |
+| Default (every default-on model on, `parallel-time` on) | **144,962,536** | 595,665,208 | measured on emulators `8906696` (build `89066966da33-a09a3e34`), since `parallel-time` became default on (E6700039, plan AF, patch 0021) |
+| `scu-seed=off` control (`parallel-time` on) | **144,967,455** | 595,675,208 | measured on emulators `8906696` (build `89066966da33-a09a3e34`), since E6700039 |
+| `parallel-time=off` control (the shared clock) | **145,053,219** | 595,710,400 | the default head through `058d077` (ROM-path plans D-T.1, E6700020-E6700034; run x-e3-default); reproduced on `8906696` (build `89066966da33-a09a3e34`) by `--machine-opts gpe-execute=on,hwtimer-irq=on,parallel-time=off` |
 
-PC `0xffffff80082f4ad4` in both. A default-on head that moves is a signal, not a failure, as long as the
-`=off` control reproduces its value (E6700019 section 1). A ladder build must reproduce the head that
+PC `0xffffff80082f4ad4` in all three. A default-on head that moves is a signal, not a failure, as long as the
+`=off` control reproduces its value (E6700019 section 1): here the `parallel-time=off` row does, so the move is
+the parallel-time change (E6700039). The `scu-seed=off` control was not re-measured with `parallel-time=off`.
+The pre-AP-02 control (`defon-r1`, 145,058,138) is no longer a row here. A ladder build must reproduce the head that
 matches its options (E9431). The heads are from the legacy `boot-uart` preset and were not re-run on the builds of
 E6700052 to E6700063.
 
