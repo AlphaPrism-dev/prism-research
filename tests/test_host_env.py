@@ -66,7 +66,7 @@ class HostConfigTests(unittest.TestCase):
         self.assertEqual(config["a6700_qemu_build"], str(toolchains / "qemu-a6700-build"))
         self.assertEqual(config["a6700_store"], str(self.root / "artifacts" / "a6700-store"))
         self.assertEqual(store, self.root / "artifacts" / "a6700-store")
-        self.assertEqual(config["ghidra_home"], "/opt/homebrew/opt/ghidra/libexec")
+        self.assertEqual(config["ghidra_home"], os.path.normpath("/opt/homebrew/opt/ghidra/libexec"))
 
     def test_macos_environment_still_overrides_the_repo_defaults(self):
         with patch("project_paths.host_platform", lambda env=None: "macos"):
