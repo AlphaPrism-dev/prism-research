@@ -2458,8 +2458,9 @@ With `--set dw:darwin-battery-sim=off` no pack answers and the camera blocks wit
 **Power switch and storage.** `<ms> power off` / `<ms> power on` in a key script (or the same line on `keys.sock`) sets
 the switch (Darwin P2A; default on); the web panel's ON/OFF ring sends the same. The run ends with `stop.reason`
 "powered-off" when Darwin cuts the supply (rail pin P68). Today it does not get there, so the run goes on to its budget:
-the CP answers the AP's stop request 0x3007 only after its own 180-frame timeout (about 6 s; it waits for a StdYc pin to
-be disconnected, cause [U]), the AP's mode transition then ends, and `sequence_power_off` still does not start. The AP's XPWR_OFF line is
+the CP answers the AP's stop request 0x3007 (in time since the SCU clock change models `scu-cmd` / `cp-scu-cmd`), the
+AP's mode transition ends, and `sequence_power_off` still does not start [U]. Confirm the battery question before
+switching off (Enter, Up, Enter). The AP's XPWR_OFF line is
 wired: the AP clears GPIO 18.6 (kernel `pm.poff=18,6`) at the end of its suspend path, and the level reaches Darwin P5B
 over the SIO link (link version 5); no run has reached that write yet. `--storage-from RUN` continues on the internal storage of an earlier
 run: the new overlay is backed by `RUN/emmc.qcow2`, RUN is only read and must be kept (an eMMC input override is

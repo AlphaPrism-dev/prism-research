@@ -39,6 +39,7 @@ AP_HW_ON = {
     "cp-link-icdt-dma", "cp-link-serve-pull", "cp-link-serve-pull-split",
     "gpio-key-idle-high",
     "scu-decode", "tca", "xreset-req",    # E6700002: SCU per-offset decode, TCA ACK block, XRESET_REQ
+    "scu-cmd",    # upm.ko's clock change command in the SCU
     "timer-count-reset", "usbphy-sram-bypass",    # E6700005: =off controls of two E6700002 AP changes
     "sysv-camv-irq",    # E9771: camera V line of the SYSV block on INTID 32
     # 2026-12-13 backlog session (AP items): default-on hardware models, =off controls
