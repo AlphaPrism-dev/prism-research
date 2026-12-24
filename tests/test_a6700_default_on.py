@@ -53,6 +53,11 @@ AP_HW_ON = {
     "ddrc-cmd",                         # plan R.2: command-driven AP DDRC (WRMODE, INTSTAT, LPSTATE); no prerequisite
     "sd-slot",                          # E9453: removable SD controller always present, slot empty without a card image
 }
+# AP models held in file-scope switches (rung layout): property -> declaration
+AP_HW_ON_FILE_SCOPE = {
+    "bt-hci": "static bool a6700_bt_hci = true;",        # BCM4339 Bluetooth on uart3
+    "bcm-wlan": "static bool a6700_bcm_wlan = true;",    # the chip's Wi-Fi half on MMC2
+}
 # CP property name -> state field
 CP_HW_ON = {
     "cp-timer-irq": "timer_irq", "cp-dma-window": "dma_window", "cp-aif-window": "aif_window",
@@ -133,7 +138,6 @@ AP_OPT_IN = {
     "emmc-rom-warm": "stand-in", "crypt-emmc-xts": "stand-in", "spacc-id": "stand-in",
     "spacc-engine": "stand-in", "emmc-boot-op": "stand-in", "emmc-rom-sleep": "stand-in",  # E6700010
     "usb-phy-cr": "stand-in",        # E6700004
-    "bt-hci": "alternative",         # BCM4339 Bluetooth only: a default boot would load the unmodelled Wi-Fi half and reboot
     "spi0-apply": "harness-managed",  # plan P.1 trigger (QMP qom-set while paused), not an option
 }
 # Owner decision 2026-12-13: the frontier options are default-on as well (stand-ins included); each is dropped
@@ -200,7 +204,7 @@ def _init_body(src: str, name: str) -> str:
 
 class ClassificationTests(unittest.TestCase):
     def test_every_ap_bool_property_is_classified(self):
-        known = AP_HW_ON | set(AP_OPT_IN) | AP_UNCHANGED_ON | set(AP_FRONTIER_ON)
+        known = AP_HW_ON | set(AP_HW_ON_FILE_SCOPE) | set(AP_OPT_IN) | AP_UNCHANGED_ON | set(AP_FRONTIER_ON)
         self.assertEqual(sorted(_registered_bools(AP) - known), [], "unclassified AP property")
         self.assertEqual(sorted(known - _registered_bools(AP)), [], "classified but not registered")
 
@@ -219,6 +223,9 @@ class ClassificationTests(unittest.TestCase):
             field = prop.replace("-", "_")
             with self.subTest(prop):
                 self.assertRegex(body, rf"s->{field} = true;")
+        for prop, declaration in AP_HW_ON_FILE_SCOPE.items():
+            with self.subTest(prop):
+                self.assertIn(declaration, AP)
 
     def test_stand_ins_probes_and_debug_stay_off_in_ap(self):
         body = _init_body(AP, "sony_a6700_instance_init")

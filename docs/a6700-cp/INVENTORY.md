@@ -125,7 +125,7 @@ Adam is a model from plan AI phase 1 (E6700042, owner decision 2026-12-16, defau
 | X1 | Darwin power IC, Cortex-M3 (Base Timer 0x40025000 and `base-timer`, E6700050) | model | partial | [X1](models/X1-darwin.md) |
 | X2 | Bonobo IS/lens MCU, Renesas H8 | stand-in | not audited | [X2](models/X2-bonobo.md) |
 | X3 | Two ST QFNs | missing | not audited | [X3](models/X3-st-qfns.md) |
-| X4 | Wi-Fi/BT module Type1DR (Murata) | missing | not audited | [X4](models/X4-wifi-bt.md) |
+| X4 | Wi-Fi/BT module Type1DR (Murata) | model, default on | not audited | [X4](models/X4-wifi-bt.md) |
 | X5 | I/O expander behind ioexp.ko | missing | not audited | [X5](models/X5-io-expander.md) |
 | X6 | Darwin FM3 MFS core, channels 0..7 (UART, CSIO master and slave, I2C mode) | model | partial | [X6](models/X6-darwin-mfs.md) |
 | X7 | Darwin I2C bus (MFS3 master) and device table | model | partial | [X7](models/X7-darwin-i2c-bus.md) |
