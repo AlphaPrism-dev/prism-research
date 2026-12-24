@@ -82,7 +82,7 @@ class OptOutAndPathsTests(unittest.TestCase):
         cmd = a6700_run.build_qemu_cmd(rd, rd / "emmc.qcow2", "adc-complete=on", False, False,
                                        keys_live=Path("/r/run1/keys.sock"))
         self.assertTrue(cmd[cmd.index("-M") + 1].endswith(",ap-keys-live=apk"))
-        self.assertIn("socket,id=apk,path=/r/run1/keys.sock,server=on,wait=off", cmd)
+        self.assertIn(f"socket,id=apk,path={Path('/r/run1/keys.sock')},server=on,wait=off", cmd)  # host separators
         with self.assertRaises(ValueError):
             a6700_run.build_qemu_cmd(rd, rd / "emmc.qcow2", "ap-keys-live=x", False, False,
                                      keys_live=Path("/r/k.sock"))
