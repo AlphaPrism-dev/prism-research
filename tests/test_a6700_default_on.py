@@ -114,7 +114,8 @@ CP_HW_ON_FILE_SCOPE = {
     "cp-isp": "static bool cp_isp = true;",                          # ISP register space F4n00000 + resizer/F348 pages, storage only
     "cp-stp": "static bool cp_stp = true;",                        # plan AJ: STP block, seven 0x2000 windows at 0xF4030000 + n*0x100000
     "cp-hdmitx": "static bool cp_hdmitx = true;",                   # plan AL (E6700047): HDMI TX window 0xF1280000..0xF129FFFF, replaces 0xF128C000 of cp-reg-store
-    "adam": "static bool cp_adam_model = true;",                     # plan AI: real Adam cores, needs cp-ospi-model and -icount
+    "cp-cec": "static bool cp_cec = true;",                         # HDMI CEC controller 0xF4810000, status write 1 to clear
+    "adam": "static bool cp_adam_model = true;",                    # plan AI: real Adam cores, needs cp-ospi-model and -icount
 }
 # Everything else stays opt-in.  Reason classes: stand-in (host-made reply or input), probe, debug,
 # alternative (mutually exclusive or boot mode), input-bound (needs a host file/drive), harness-managed.
