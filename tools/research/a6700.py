@@ -1870,12 +1870,14 @@ def cmd_power_on(args: argparse.Namespace) -> int:
                                                                             "(accepted for now)"],
                "inputs": [{k: (str(v) if k == "abs" else v) for k, v in item.items()} for item in inputs],
                "machines": {}, "errors": []}
-    blocker = ("--window-trace needs the whole boot" if window else "--sd-card or --storage-from changes the storage"
+    blocker = ("--window-trace records the whole boot (--boot resume: only what follows the checkpoint)"
+               if window and args.boot != "resume" else "--sd-card or --storage-from changes the storage"
                if sd_card or storage_from else None)
     boot = a6700_boot_ckpt.BootCheckpoint(
         args.boot, a6700_boot_ckpt.key_parts(binary["sha256"], argv, run, inputs, key_script, args.boundary_channel),
         key_script, int(args.budget * 1_000_000_000), blocker)
     if window:
+        boot.save = False        # an observed boot is no source of checkpoints
         summary["window_trace"] = {"lib": str(window_lib), "sha256": sha256_file(window_lib), "plugin": window}
     errors: list[str] = summary["errors"]
     procs: dict[str, subprocess.Popen] = {}
@@ -2124,10 +2126,11 @@ def build_parser() -> argparse.ArgumentParser:
     po.add_argument("--run-dir", help="a fresh run directory (default artifacts/a6700-runs/p-<time>)")
     po.add_argument("--budget", type=float, default=DEFAULT_BUDGET_S,
                     help=f"AP guest seconds before the stop (default {DEFAULT_BUDGET_S})")
-    po.add_argument("--boot", choices=("auto", "real"), default="auto",
+    po.add_argument("--boot", choices=("auto", "resume", "real"), default="auto",
                     help=f"auto (default): continue from the boot checkpoint of an earlier real boot with the same binary, "
                          f"options, inputs, storage and key script up to {a6700_boot_ckpt.SAVE_NS / 1e9:.0f} s, when there is one; "
-                         f"otherwise boot from ROM and store one. real: always boot from ROM, store nothing. The start, "
+                         f"otherwise boot from ROM and store one. resume: the same with --window-trace too, which then records "
+                         f"only what follows the checkpoint. real: always boot from ROM, store nothing. The start, "
                          f"summary.json (boot) and the last lines say which way was used")
     po.add_argument("--max-wall", type=float, default=DEFAULT_MAX_WALL_S,
                     help=f"wall-clock backstop in seconds (default {DEFAULT_MAX_WALL_S})")

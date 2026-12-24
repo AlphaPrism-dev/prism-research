@@ -48,10 +48,15 @@ def script_until(script: list[tuple[int, str]], ns: int) -> list[list]:
 
 def key_parts(binary_sha256: str, argv: dict[str, list[str]], run: Path, inputs: list[dict],
               script: list[tuple[int, str]], channel: str) -> dict:
-    """Everything the state at SAVE_NS depends on. The run directory's own path is replaced: it names only host files."""
+    """Everything the state at SAVE_NS depends on. The run directory's own path is replaced: it names only host files. The
+    log-only -plugin (window_trace) is left out, it changes no state."""
     here = Path(__file__).resolve().parent
+
+    def options(args: list[str]) -> list[str]:
+        at = args.index("-plugin") if "-plugin" in args else len(args)
+        return [arg.replace(str(run), "{run}") for arg in args[1:at] + args[at + 2:]]
     return {"schema": SCHEMA, "save_ns": SAVE_NS, "binary": binary_sha256,
-            "argv": {name: [arg.replace(str(run), "{run}") for arg in args[1:]] for name, args in argv.items()},
+            "argv": {name: options(args) for name, args in argv.items()},
             "inputs": {item["name"]: item["sha256"] for item in inputs},
             "keys": script_until(script, SAVE_NS), "channel": channel,
             "launcher": {name: hashlib.sha256((here / name).read_bytes()).hexdigest() for name in SOURCES},

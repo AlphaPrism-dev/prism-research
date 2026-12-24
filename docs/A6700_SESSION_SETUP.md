@@ -2490,7 +2490,7 @@ The AP's `-d unimp` log keeps the first 64 `pl330-reg: exec` lines per (pc, opco
 `a6700-log: summary site=pl330-exec total=N shown=M suppressed=K` in `ap.log`; `--set ap:log-level=full` writes every
 exec line (a full run then writes about 8.5 M lines and 320 MB again). 
 
-Boot checkpoint (`--boot auto|real`, `tools/research/a6700_boot_ckpt.py`, emulators `hw/arm/a6700-ckpt.c`): with `auto`
+Boot checkpoint (`--boot auto|resume|real`, `tools/research/a6700_boot_ckpt.py`, emulators `hw/arm/a6700-ckpt.c`): with `auto`
 (default) a real power-on whose budget passes 6.0 s of AP guest time stores its state there once (about 2 s, 1.2 GB on
 disk, `artifacts/a6700-boot-ckpt/<key>/`, git-ignored: it holds guest RAM and must never be committed; the four last used
 stay, `A6700_BOOT_CKPT_DIR` moves it). A later power-on with the same key continues from it and is at the shooting screen
@@ -2503,7 +2503,10 @@ overlay.
   the key script up to 6.0 s, the boundary channel, the launcher sources and the host. Any difference is another key, so a
   real boot. The machines check once more: a fresh process must equal the stored boot after machine init word by word;
   otherwise the launcher deletes the checkpoint, says so, boots from ROM and stores a new one.
-- Always real: `--boot real`, a budget under 6 s, `--window-trace`, `--sd-card`, `--storage-from`. Nothing is stored when a
+- `--window-trace` records the whole boot, so it boots for real; `--boot resume` with it continues from the checkpoint
+  and records only what follows (icounts and logs are the same with and without the plugin). It uses the checkpoint a
+  run without the trace has stored; a traced boot stores none.
+- Always real: `--boot real`, a budget under 6 s, `--sd-card`, `--storage-from`. Nothing is stored when a
   key came from the web UI before 6.0 s. macOS hosts only; elsewhere the machine refuses and the boot is real.
 - To reach the shooting screen the key script must answer the first dialog, for example `5000 enter tap 100`; without it
   the checkpoint holds that dialog.

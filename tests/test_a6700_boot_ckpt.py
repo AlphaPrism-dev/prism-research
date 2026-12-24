@@ -46,6 +46,12 @@ class BootCheckpointTest(unittest.TestCase):
                         parts(script=[(100, "enter press")])):
             self.assertNotEqual(key, bc.key_of(changed))
 
+    def test_key_leaves_out_the_log_only_plugin(self):
+        argv = {"ap": ["/bin/qemu", "-M", "m", "-plugin", "/x/libwindow_trace.so,out=/y", "-S"]}
+        plain = {"ap": ["/bin/qemu", "-M", "m", "-S"]}
+        run = Path("/r/one")
+        self.assertEqual(bc.key_parts("b", argv, run, INPUTS, [], "ctl"), bc.key_parts("b", plain, run, INPUTS, [], "ctl"))
+
     def test_key_covers_the_script_only_up_to_the_checkpoint(self):
         before, after = (AT - 1, "enter press"), (AT + 5000, "menu press")
         self.assertEqual(bc.key_of(parts(script=[before])), bc.key_of(parts(script=[before, after])))
