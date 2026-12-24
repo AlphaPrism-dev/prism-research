@@ -2499,13 +2499,15 @@ after it are those of the uninterrupted run, and the run directory starts with t
 overlay.
 - Which way was used is on stderr at the start, on stdout at the end (`boot: REAL ...` with the reason, or
   `boot: RESUMED from checkpoint KEY at guest T s`) and in `summary.json` `boot`.
-- Key: SHA-256 of the binary, the three argv without the run directory (so every `--set` and default), the input hashes,
-  the key script up to 6.0 s, the boundary channel, the launcher sources and the host. Any difference is another key, so a
-  real boot. The machines check once more: a fresh process must equal the stored boot after machine init word by word;
-  otherwise the launcher deletes the checkpoint, says so, boots from ROM and stores a new one.
+- Key: SHA-256 of the binary, the three argv without the run directory (so every `--set` and default), the content of every
+  file an option names (a patched ROM edited in place is another key), the input hashes, the key script up to 6.0 s, the
+  boundary channel, the launcher sources and the host. Any difference is another key, so a real boot. The machines check once
+  more: a fresh process must equal the stored boot after machine init word by word. If not, or if a file of the checkpoint is
+  missing or cannot be copied, the launcher deletes the checkpoint, says so, boots from ROM and stores a new one.
+- Storing a checkpoint also removes the `.tmp-*` and `.del-*` directories that killed runs left beside the checkpoints.
 - `--window-trace` records the whole boot, so it boots for real; `--boot resume` with it continues from the checkpoint
   and records only what follows (icounts and logs are the same with and without the plugin). It uses the checkpoint a
-  run without the trace has stored; a traced boot stores none.
+  run without the trace has stored; a traced boot stores none, also when the checkpoint was refused.
 - Always real: `--boot real`, a budget under 6 s, `--sd-card`, `--storage-from`. Nothing is stored when a
   key came from the web UI before 6.0 s. macOS hosts only; elsewhere the machine refuses and the boot is real.
 - To reach the shooting screen the key script must answer the first dialog, for example `5000 enter tap 100`; without it

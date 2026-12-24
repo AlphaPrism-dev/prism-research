@@ -31,12 +31,82 @@ class BootCheckpointTest(unittest.TestCase):
     def stored(self, p, ap_ns=bc.SAVE_NS + 200_000, age=0):
         path = self.root / bc.key_of(p)
         path.mkdir()
-        (path / "meta.json").write_text(json.dumps({"ap_ns": ap_ns, "run": "r", "created": "t"}), encoding="utf-8")
+        (path / "meta.json").write_text(json.dumps({"ap_ns": ap_ns, "run": "r", "created": "t",
+                                                    "files": ["ap", "emmc.qcow2"]}), encoding="utf-8")
+        for name in ("ap", "emmc.qcow2"):
+            (path / name).write_bytes(b"x")
         os.utime(path, (1_000_000 - age, 1_000_000 - age))
         return path
 
-    def decide(self, p, script=(), mode="auto", budget_ns=2 * bc.SAVE_NS, blocker=None):
-        return bc.BootCheckpoint(mode, p, list(script), budget_ns, blocker)
+    def decide(self, p, script=(), mode="auto", budget_ns=2 * bc.SAVE_NS, blocker=None, observed=False):
+        return bc.BootCheckpoint(mode, p, list(script), budget_ns, blocker, observed)
+
+    def test_key_has_the_content_of_a_file_an_option_names(self):
+        rom = self.root / "patched.bin"
+        machine = f"sony-a6700,x=on,cp-bootrom={rom}"
+        rom.write_bytes(b"one")
+        key = bc.key_of(parts(machine=machine))
+        self.assertEqual(key, bc.key_of(parts(machine=machine)))
+        rom.write_bytes(b"two")                      # edited in place, the argv is the same
+        self.assertNotEqual(key, bc.key_of(parts(machine=machine)))
+
+    def test_an_observed_boot_stores_nothing_even_after_a_refusal(self):
+        self.assertFalse(self.decide(parts(), observed=True).save)
+        self.stored(parts())
+        boot = self.decide(parts(), mode="resume", observed=True)
+        self.assertTrue(boot.resume)
+        boot.refused("differs")
+        self.assertEqual((boot.resume, boot.save), (False, False))
+
+    def test_place_marks_the_checkpoint_as_used_before_it_copies(self):
+        path = self.stored(parts())
+        run = self.root / "run"
+        run.mkdir()
+        times = []
+        with mock.patch.object(bc, "clone", lambda src, dst: times.append(path.stat().st_mtime)), \
+                mock.patch.object(bc.subprocess, "run") as rebase:
+            self.decide(parts()).place(run, Path("/b.vmdk"), "vmdk")
+        self.assertEqual(len(times), 1)
+        self.assertGreater(times[0], 1_000_000)
+        self.assertEqual(rebase.call_args.args[0][:2], ["qemu-img", "rebase"])
+
+    def test_an_incomplete_or_vanished_checkpoint_is_a_refusal(self):
+        run = self.root / "run"
+        run.mkdir()
+        path = self.stored(parts())
+        boot = self.decide(parts())
+        (path / "emmc.qcow2").unlink()
+        with self.assertRaisesRegex(bc.CheckpointRefused, "emmc.qcow2"):
+            boot.place(run, Path("/b.vmdk"), "vmdk")
+        boot.refused("files are missing")
+        self.assertFalse(path.exists())
+        with self.assertRaises(bc.CheckpointRefused):
+            boot.place(run, Path("/b.vmdk"), "vmdk")
+
+    def test_a_failed_copy_or_rebase_is_a_refusal(self):
+        run = self.root / "run"
+        run.mkdir()
+        self.stored(parts())
+        failed = bc.subprocess.CalledProcessError(1, "qemu-img")
+        with mock.patch.object(bc, "clone"), mock.patch.object(bc.subprocess, "run", side_effect=failed), \
+                self.assertRaises(bc.CheckpointRefused):
+            self.decide(parts()).place(run, Path("/b.vmdk"), "vmdk")
+
+    def test_an_interrupted_removal_leaves_no_checkpoint_behind(self):
+        path = self.stored(parts())
+        with mock.patch.object(bc.shutil, "rmtree"):         # killed right after the rename
+            self.decide(parts()).refused("differs")
+        self.assertFalse(path.exists())
+        self.assertFalse(self.decide(parts()).resume)
+
+    def test_prune_clears_what_killed_runs_left(self):
+        dead = [self.root / f".tmp-{'a' * 20}-11", self.root / f".del-{'b' * 20}-11"]
+        live = self.root / f".tmp-{'a' * 20}-12"
+        for path in (*dead, live):
+            path.mkdir()
+        with mock.patch.object(bc, "pid_alive", lambda pid: pid == 12):
+            self.decide(parts()).prune()
+        self.assertEqual([p.exists() for p in (*dead, live)], [False, False, True])
 
     def test_key_ignores_the_run_directory_and_nothing_else(self):
         key = bc.key_of(parts())

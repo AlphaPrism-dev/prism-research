@@ -49,14 +49,16 @@ def script_until(script: list[tuple[int, str]], ns: int) -> list[list]:
 def key_parts(binary_sha256: str, argv: dict[str, list[str]], run: Path, inputs: list[dict],
               script: list[tuple[int, str]], channel: str) -> dict:
     """Everything the state at SAVE_NS depends on. The run directory's own path is replaced: it names only host files. The
-    log-only -plugin (window_trace) is left out, it changes no state."""
+    log-only -plugin (window_trace) is left out, it changes no state. A file that an option names counts with its content."""
     here = Path(__file__).resolve().parent
 
     def options(args: list[str]) -> list[str]:
         at = args.index("-plugin") if "-plugin" in args else len(args)
         return [arg.replace(str(run), "{run}") for arg in args[1:at] + args[at + 2:]]
+    values = {part.split("=", 1)[-1] for args in argv.values() for arg in options(args) for part in arg.split(",")}
     return {"schema": SCHEMA, "save_ns": SAVE_NS, "binary": binary_sha256,
             "argv": {name: options(args) for name, args in argv.items()},
+            "files": {v: hashlib.sha256(Path(v).read_bytes()).hexdigest() for v in sorted(values) if Path(v).is_file()},
             "inputs": {item["name"]: item["sha256"] for item in inputs},
             "keys": script_until(script, SAVE_NS), "channel": channel,
             "launcher": {name: hashlib.sha256((here / name).read_bytes()).hexdigest() for name in SOURCES},
@@ -77,16 +79,42 @@ def clone(src: Path, dst: Path) -> None:
         shutil.copy2(src, dst)
 
 
-class BootCheckpoint:
-    """The checkpoint decision of one power-on. ``resume`` is set when a stored boot fits; ``reason`` says why not."""
+def discard(path: Path) -> None:
+    """Remove a checkpoint: it leaves its name in one step, so no other run ever finds a part of it."""
+    gone = path.with_name(f".del-{path.name}-{os.getpid()}")
+    try:
+        path.rename(gone)
+    except OSError:                      # another run removed it
+        return
+    shutil.rmtree(gone, ignore_errors=True)
 
-    def __init__(self, mode: str, parts: dict, script: list[tuple[int, str]], budget_ns: int, blocker: str | None):
+
+def pid_alive(pid: int) -> bool:
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except OSError:                      # it exists and belongs to somebody else
+        pass
+    return True
+
+
+class BootCheckpoint:
+    """The checkpoint decision of one power-on. ``resume`` is set when a stored boot fits; ``reason`` says why not.
+    observed: a traced boot, which is no source of checkpoints."""
+
+    def __init__(self, mode: str, parts: dict, script: list[tuple[int, str]], budget_ns: int, blocker: str | None,
+                 observed: bool = False):
+        self.may_save = not observed
         self.parts = parts
         self.key = key_of(parts)
         self.root = Path(os.environ.get("A6700_BOOT_CKPT_DIR") or PROJECT_ROOT / ROOT_REL)
         self.dir = self.root / self.key
         self.script = script
-        self.meta: dict = {}
+        try:
+            self.meta = json.loads((self.dir / "meta.json").read_text(encoding="utf-8"))
+        except FileNotFoundError:
+            self.meta = {}
         self.resume = False
         self.save = False            # this real boot stores a checkpoint when it gets there
         self.stored: dict | None = None
@@ -96,10 +124,9 @@ class BootCheckpoint:
             self.reason = blocker
         elif budget_ns < SAVE_NS:
             self.reason = f"the budget ends before the checkpoint time ({SAVE_NS / 1e9:.1f} s)"
-        elif not (self.dir / "meta.json").is_file():
-            self.reason, self.save = "no checkpoint of this binary, options, inputs and keys yet", True
+        elif not self.meta:
+            self.reason, self.save = "no checkpoint of this binary, options, inputs and keys yet", self.may_save
         else:
-            self.meta = json.loads((self.dir / "meta.json").read_text(encoding="utf-8"))
             late = [ms for ms, _ in script if SAVE_NS < ms * 1_000_000 <= self.meta["ap_ns"]]
             if late:
                 self.reason = f"the key script has an event at {late[0]} ms, just before the stored stop"
@@ -113,19 +140,28 @@ class BootCheckpoint:
         return f"boot: REAL power-on from ROM ({self.reason})"
 
     def refused(self, why: str) -> None:
-        """A machine refused the stored boot: set it aside and boot from ROM (which stores a new one)."""
-        self.resume, self.save, self.reason = False, True, f"the checkpoint was refused: {why}"
-        shutil.rmtree(self.dir, ignore_errors=True)
+        """The stored boot does not fit: remove it and boot from ROM (which stores a new one, unless it is observed)."""
+        self.resume, self.save, self.reason = False, self.may_save, f"the checkpoint was refused: {why}"
+        discard(self.dir)
 
     # ---- files
-    def place(self, run: Path) -> None:
+    def place(self, run: Path, backing: Path, backing_format: str) -> None:
         """Before the machines start: storage, logs and pictures of the stored boot go into the new run directory."""
-        for name in CLONED + LOGS:
-            src, dst = self.dir / name, run / name
-            if src.exists():
-                if dst.is_dir():
-                    shutil.rmtree(dst)
-                clone(src, dst)
+        try:
+            os.utime(self.dir)           # first: prune() of another run removes the least recently used
+            missing = [name for name in self.meta["files"] if not (self.dir / name).exists()]
+            if missing:
+                raise CheckpointRefused(f"files are missing: {', '.join(missing)}")
+            for name in CLONED + LOGS:
+                src, dst = self.dir / name, run / name
+                if name in self.meta["files"]:
+                    if dst.is_dir():
+                        shutil.rmtree(dst)
+                    clone(src, dst)
+            subprocess.run(["qemu-img", "rebase", "-u", "-b", str(backing), "-F", backing_format,
+                            str(run / "emmc.qcow2")], check=True)
+        except (OSError, subprocess.SubprocessError) as exc:
+            raise CheckpointRefused(str(exc)) from exc
 
     # ---- machines
     @staticmethod
@@ -160,7 +196,6 @@ class BootCheckpoint:
     def load(self, qmp: dict) -> dict:
         """The stored machines into the fresh ones; returns the launcher's lockstep state."""
         self._all(qmp, lambda name: f"load:{self.dir / name}")
-        os.utime(self.dir)           # prune() removes the least recently used
         return json.loads((self.dir / "lockstep.json").read_text(encoding="utf-8"))
 
     def store(self, qmp: dict, run: Path, lockstep: dict, ap_ns: int, keys) -> None:
@@ -181,6 +216,7 @@ class BootCheckpoint:
                     clone(run / name, tmp / name)
             (tmp / "lockstep.json").write_text(json.dumps(lockstep), encoding="utf-8")
             meta = {"schema": SCHEMA, "key": self.key, "ap_ns": ap_ns, "run": run.name,
+                    "files": sorted(p.name for p in tmp.iterdir()),
                     "created": time.strftime("%Y-%m-%d %H:%M:%S"), "parts": self.parts}
             (tmp / "meta.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
             if not self.dir.exists():        # another run with the same key may have been faster
@@ -196,10 +232,14 @@ class BootCheckpoint:
                  else f"not stored: {self.stored['reason']}"), file=sys.stderr, flush=True)
 
     def prune(self) -> None:
+        """Keep the last used checkpoints; clear away what killed runs left half stored or half removed."""
+        for part in [*self.root.glob(".tmp-*-*"), *self.root.glob(".del-*-*")]:
+            if not pid_alive(int(part.name.rsplit("-", 1)[1])):
+                shutil.rmtree(part, ignore_errors=True)
         kept = sorted((p for p in self.root.iterdir() if (p / "meta.json").is_file() and not p.name.startswith(".")),
                       key=lambda p: p.stat().st_mtime, reverse=True)
         for old in kept[KEEP:]:
-            shutil.rmtree(old, ignore_errors=True)
+            discard(old)
 
     def report(self) -> dict:
         return {"mode": "resumed" if self.resume else "real", "key": self.key, "reason": self.reason,

@@ -734,7 +734,8 @@ def spi0_drain_due(running: tuple[str, ...]) -> bool:
 
 def links_quiet(samples: dict[str, str]) -> bool:
     """Every frame a paused machine sent on the SPI0, SIO and PCIe MEM links was received: a boot checkpoint holds the
-    three processes and nothing that is between them."""
+    three processes and nothing that is between them. PCIe MEM reads need no count: the requester's CPU thread waits
+    inside the load for its answer (spi0_mem_wait), so a machine never pauses with its own read under way."""
     now = {n: parsed(text) for n, text in samples.items()}
     ap, cp, dw = now["ap"], now["cp"], now["dw"]
     mem_ap, mem_cp = ap.get("pcie_mem") or {}, cp.get("pcie_mem") or {}
@@ -1875,9 +1876,8 @@ def cmd_power_on(args: argparse.Namespace) -> int:
                if sd_card or storage_from else None)
     boot = a6700_boot_ckpt.BootCheckpoint(
         args.boot, a6700_boot_ckpt.key_parts(binary["sha256"], argv, run, inputs, key_script, args.boundary_channel),
-        key_script, int(args.budget * 1_000_000_000), blocker)
+        key_script, int(args.budget * 1_000_000_000), blocker, observed=bool(window))
     if window:
-        boot.save = False        # an observed boot is no source of checkpoints
         summary["window_trace"] = {"lib": str(window_lib), "sha256": sha256_file(window_lib), "plugin": window}
     errors: list[str] = summary["errors"]
     procs: dict[str, subprocess.Popen] = {}
@@ -1905,14 +1905,32 @@ def cmd_power_on(args: argparse.Namespace) -> int:
         else:
             summary["webui"] = {"url": None, "skipped": webui_off}
         resumed = None
+
+        def back_to_rom(why: str) -> None:
+            """The stored boot is refused, before or after the machines started: the run directory as for a real boot."""
+            boot.refused(why)
+            for name in MACHINES:
+                if name in procs:
+                    stop_machine(procs[name])
+                    qmp[name].close()
+                    logs[name].close()
+                if (run / f"{name}.log").exists():
+                    (run / f"{name}.log").rename(run / f"{name}.refused.log")
+            for name in a6700_boot_ckpt.CLONED:
+                remove_path(run / name)
+            for name in ("scanout", "scanout-gpe0") if webui_off is None else ():
+                (run / name).mkdir()
+
         while True:
             print(f"a6700 power-on: {boot.describe()}", file=sys.stderr, flush=True)
             if boot.resume:
-                boot.place(run)
+                try:
+                    boot.place(run, backing, backing_format)
+                except a6700_boot_ckpt.CheckpointRefused as exc:
+                    back_to_rom(str(exc))
+                    continue
                 if flags["keys"] is not None:       # those events are in the stored boot
                     flags["keys"].script = [ev for ev in key_script if ev[0] * 1_000_000 > boot.meta["ap_ns"]]
-                subprocess.run(["qemu-img", "rebase", "-u", "-b", str(backing), "-F", backing_format,
-                                str(run / "emmc.qcow2")], check=True)
             else:
                 if flags["keys"] is not None:
                     flags["keys"].script = list(key_script)
@@ -1934,16 +1952,7 @@ def cmd_power_on(args: argparse.Namespace) -> int:
                 resumed = boot.load(qmp)
                 break
             except (a6700_boot_ckpt.CheckpointRefused, OSError, ValueError) as exc:
-                boot.refused(str(exc))
-                for name in MACHINES:
-                    stop_machine(procs[name])
-                    qmp[name].close()
-                    logs[name].close()
-                    (run / f"{name}.log").rename(run / f"{name}.refused.log")
-                for name in a6700_boot_ckpt.CLONED:
-                    remove_path(run / name)
-                for name in ("scanout", "scanout-gpe0") if webui_off is None else ():
-                    (run / name).mkdir()
+                back_to_rom(str(exc))
         summary["boot"] = boot.report()
         clients, summary["boundary_channel"], listener = arm_boundary_channel(qmp, run, args.boundary_channel)
         print(f"a6700 power-on: boundary channel {summary['boundary_channel']['mode']}"
