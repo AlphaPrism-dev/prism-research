@@ -8036,7 +8036,7 @@ evidence = ["E6700051"]
 id = "C6700049"
 entities = ["qemu.a6700-cp-machine"]
 status = "verified-offline"
-text = "E6700051 [O runs fast-13 (real) and fast-14 (resumed at 6.0 s), both to 8.5 s with a key press after the checkpoint: equal icounts of the three machines, 46843 boundaries, registers, kernel log, eSRAM, Darwin SRAM, UART and ap-unimp logs, key log and pictures]: a power-on resumed from its boot checkpoint continues as the uninterrupted run. O fast-8 and the sdhci lines of fast-10: QEMU's vmstate lacks SCR and one bank of the cp15 registers of a 32-bit CPU with EL3, and sdhci Host Control 2. I savevm rungs have the same gaps."
+text = "E6700051 [O runs fast-13 (real) and fast-14 (resumed at 6.0 s), both to 8.5 s with a key press after the checkpoint: equal icounts of the three machines, 46843 boundaries, registers, kernel log, eSRAM, Darwin SRAM, UART and ap-unimp logs, key log and pictures; O cr-1 (real) and cr-2 (resumed) the same with a card, to 13.0 s with playback of the card's picture after the checkpoint, storage overlays equal]: a power-on resumed from its boot checkpoint continues as the uninterrupted run. O fast-8 and the sdhci lines of fast-10: QEMU's vmstate lacks SCR and one bank of the cp15 registers of a 32-bit CPU with EL3, and sdhci Host Control 2. I savevm rungs have the same gaps."
 evidence = ["E6700051"]
 
 [[claim]]

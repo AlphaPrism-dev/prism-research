@@ -21,9 +21,10 @@ Labels: [O] observed in a run summary, log, profile or source; [I] inferred; [A]
 
 ## 2 Boot checkpoint [O]
 
-A real ROM power-on stores the three paused machines, the eMMC overlay and the launcher's state at 6.0 s of AP time; a later run
-with the same key (binary, options and the content of the files they name, inputs, keys before 6.0 s, launcher sources, host)
-continues there. A stored boot that is incomplete, or that a machine refuses, is removed and the boot is real. Design: emulators README
+A real ROM power-on stores the three paused machines, the eMMC and card overlays and the launcher's state at 6.0 s of AP time; a
+later run with the same key (binary, options and the content of the files they name, inputs, the content of the card image and of
+an earlier run's storage, keys before 6.0 s, launcher sources, host) continues there, also with `--window-trace`, which then
+records what follows. A stored boot that is incomplete, or that a machine refuses, is removed and the boot is real. Design: emulators README
 "Boot checkpoint of the ROM power-on"; use: A6700_SESSION_SETUP.md 3.11.
 
 | Pair (real, resumed) | Up to | Identical |
@@ -31,6 +32,10 @@ continues there. A stored boot that is incomplete, or that a machine refuses, is
 | `fast-13`, `fast-14` | 8.5 s, ENTER at 5.0 s, MENU at 6.5 s | icounts dw 27,194,861 / cp 1,468,919,625 / ap 1,767,162,835, 46843 boundaries, AP and CP registers, kernel log, eSRAM, Darwin SRAM, UART logs, ap-unimp.log, key log, 113 files of panel pictures, 512 draw pictures |
 | `fk-34`, `fk-35` (0.3 s checkpoint, commit `3a7c6b8` build) | 0.35 s | the same fields |
 | `fk-42`, `fk-43` (0.3 s checkpoint, commit `217739b` build) | 0.35 s | the same fields (no pictures or keys yet); `fk-42` first found an incomplete checkpoint, refused it and booted from ROM |
+| `cr-1`, `cr-2` (`--sd-card`, commit `f8f8bdd` build) | 13.0 s, battery question answered at 8.0 and 9.5 s, PLAY at 11.0 s | icounts dw 41,991,897 / cp 2,141,097,281 / ap 2,383,072,779, 56752 boundaries, and the same fields (375 files of panel pictures); both overlays have equal content (`qemu-img compare`); the panel shows the card's picture 2/2 in playback; the card image and the checkpoint are unchanged |
+| `cr-4`, `cr-5` (`--sd-card` and `--storage-from cr-1`, 0.3 s checkpoint) | 0.35 s | the same fields, both overlays |
+
+`cr-3` (`--window-trace-cp`, no `--boot` option) continued from the checkpoint of `cr-1` and recorded from 6.000 s on.
 
 Only the start-up and checkpoint lines of `ap.log`, `cp.log`, `dw.log` and the pictures' `wall_ns` differ. Stored once in 2 to
 16 s (host load 8 to 200), 1.2 GB.
@@ -72,3 +77,9 @@ kernel log, eSRAM, Darwin SRAM, UART and ap-unimp logs, 579 picture receipts and
   AP's posted writes (plan R.1), so it is a guest-visible timing change.
 - The first 0.1 s (about 15 to 17 s): the CP polls the SPI0 slave status while the epochs are 1 us. Skipping a poll loop to the
   next possible change needs a proof per loop that nothing else can end it.
+- A second stored point after the battery question (9.7 s). Data [O]: of the 142 runs of 2026-12-22 to 24 that went past 9.7 s,
+  14 had the binary, options, storage and keys up to there of a former run, and 4 of a former run without a trace. Gain: 3.7
+  guest s for each of these (about 35 s on a quiet host, 99 s in `cr-2`). Cost: 2 to 10 s and 1.2 GB for each of the 128
+  different keys. It costs about as much as it gives.
+- How often the 6.0 s point can help [O]: 48 of 195 runs had the key of a former run, 28 of a former run without a trace; 74 of
+  116 binaries were used for one run only. The boot of a new binary is the cost that remains.
