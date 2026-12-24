@@ -88,6 +88,7 @@ CP_HW_ON = {
 }
 # Default-on CP models kept in a file-scope variable (layout-neutral): property name -> its initialiser.
 CP_HW_ON_FILE_SCOPE = {
+    "cp-input": "static bool cp_input = true;",                          # da-dials: dials and touch panel
     "cp-lens-detect-open": "static bool cp_lens_detect_open = true;",   # E9772
     "cp-frc-2mhz": "static bool cp_frc_2mhz = true;",                    # FRC counters at 2 MHz (cn-bonobo)
     "cp-uart": "static bool cp_uart_pl011 = true;",                     # E6700002

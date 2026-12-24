@@ -1957,6 +1957,8 @@ def build_parser() -> argparse.ArgumentParser:
                          "Keys: the names of the web panel (enter up down left right custom = AP wheel and C1; play menu "
                          "shutter-half af-on = Darwin pins; fn movie c2 c3 shutter-full eye = CP pins; state controls "
                          "mode-dial-{p,auto,a,s,m,mr1,mr2,mr3} lever-{photo,movie,sq} hinge-* take only 'press'). "
+                         "Dials: 'dial-front +1', 'dial-rear -1', 'wheel -2' (detents, + = clockwise). Touch: "
+                         "'touch X Y tap|press|move|release [tap hold ms]' on the 720x480 panel. "
                          "Works beside the web panel")
     po.add_argument("--set", action="append", default=[], metavar="{ap,cp,dw}:OPT=VAL",
                     help="override one option of a machine's ROM path (repeatable)")

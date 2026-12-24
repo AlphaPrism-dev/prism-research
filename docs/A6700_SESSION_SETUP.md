@@ -2435,7 +2435,14 @@ go to `<run>/keys.script.jsonl`, and the web panel (any number of `keys.sock` cl
 pictures are written only with the web UI on (the default). Routes: control wheel (incl. DISP = `up`) and C1 are AP
 ADC/GPIO inputs as on the camera (E6700017); MENU and PLAY are Darwin pins; `shutter-half` and `af-on` drive the shared
 Darwin pin and their own CP pin together ([I]); Fn, MOVIE, C2, C3, S2, eye, mode dial, lever and hinge are CP pins or
-ADC codes. No model for wheel/dial rotation or touch.
+ADC codes.
+
+Dials and touch (CP option `cp-input`, default on, `=off`): `<ms> dial-front +1`, `<ms> dial-rear -1`, `<ms> wheel -2`
+(detents, one every 40 ms; positive = clockwise [A]) and `<ms> touch X Y tap|press|move|release [hold_ms]` in 720x480
+panel coordinates; the panel's buttons and picture clicks use the same socket. Rear dial and control wheel step as on the
+camera. One front-dial detent sends the camera's value 1028 but moves the exposure time 7 steps [U]. Touch has no effect
+yet: the CP first transfers to an undecoded i2c0 device at 0x38, which never completes. S2 is read by the CP, which posts
+no key message to the AP.
 
 Boundary channel and run speed (E6700043): `--boundary-channel ctl` (default) drives the lockstep over each machine's
 `timebase-ctl` channel (emulators `hw/arm/a6700-tbctl.h`): the launcher listens on `<run>/ctl.sock`, sets

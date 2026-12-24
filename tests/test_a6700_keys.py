@@ -50,9 +50,11 @@ class ProtocolTests(unittest.TestCase):
         by = {e["name"]: e for e in hello["keys"]}
         self.assertTrue(by["enter"]["available"])
         self.assertFalse(by["up"]["available"])          # the AP's hello did not list it
-        for name in ("power", "touch"):
+        for name in ("power", "c1"):
             self.assertFalse(by[name]["available"], name)
             self.assertTrue(by[name]["needs"], name)
+        for name in ("touch", "wheel-cw", "dial-front"):
+            self.assertTrue(by[name]["available"], name)
         self.assertTrue(by["play"]["available"])
         self.assertEqual((hello["guest_ns"], hello["icount"], hello["epoch"], hello["lead_ms"]), (5, 6, 7, 10))
 
@@ -78,6 +80,26 @@ class CpControlTests(unittest.TestCase):
         self.assertEqual(k.CP_STATES["hinge-turned"][1], "7.18=0/7.19=1/7.20=0/11.20=1")
         with self.assertRaises(ValueError):
             k.cp_events("mode-dial-a", "release", None, 0, 1)
+
+    def test_dials_turn_one_detent_per_step(self):
+        key, action, turns = k.parse_request("wheel -2")
+        self.assertEqual([(e["guest_ms"], e["value"]) for e in k.cp_events(key, action, turns, 1_000_000, 0)],
+                         [(1, "wheel:-1"), (41, "wheel:-1")])
+        tap = k.cp_events(*k.parse_request("dial-front-cw tap 100"), 0, 0)    # the panel's detent button
+        self.assertEqual([(e["action"], e["value"]) for e in tap], [("press", "front:+1"), ("release", None)])
+        for bad in ("wheel 0", "wheel 33", "wheel +-1", "dial-rear x"):
+            with self.assertRaises(ValueError, msg=bad):
+                k.parse_request(bad)
+
+    def test_touch_in_panel_or_screen_coordinates(self):
+        tap = k.cp_events(*k.parse_request("touch 719 100 tap 50"), 0, 0)
+        self.assertEqual([(e["guest_ms"], e["value"]) for e in tap], [(0, "719,100,down"), (50, "719,100,up")])
+        self.assertEqual(k.schedule_text(tap[0]), "0 touch press 639 100")    # what the web panel records
+        move = k.cp_events(*k.parse_request("touch move 639 479"), 0, 0)
+        self.assertEqual(move[0]["value"], "719,479,move")
+        for bad in ("touch 720 0 tap", "touch press 640 0", "touch 1 1 press 50", "touch 1 1 hold", "touch 1 1"):
+            with self.assertRaises(ValueError, msg=bad):
+                k.parse_request(bad)
 
     def test_boundary_drives_the_cp_setter(self):
         with tempfile.TemporaryDirectory(dir="/tmp") as d:

@@ -25,6 +25,8 @@ import socket
 import time
 from pathlib import Path
 
+from tools.research.a6700_timebase import QmpClosed, TimebaseError
+
 PANEL_SOCK = "keys.sock"
 AP_SOCK = "apk.sock"
 AP_CHARDEV = "apk"
@@ -73,30 +75,69 @@ CP_STATES = {
 #: AP keys: the names the AP's own hello offers over ADC 0.0 / GPIO 17.18 (E6700008).
 AP_KEYS = ("enter", "up", "left", "down", "right", "custom")
 
+#: Dials, through the CP setter ``cp-dial`` (positive = clockwise [A]): "<dial> +n|-n" turns n detents;
+#: "<dial>-cw|-ccw" (the panel's buttons) turns one detent per press.
+DIALS = {"dial-rear": "rear", "wheel": "wheel", "dial-front": "front"}
+DETENTS = {f"{d}-{s}": (d, n) for d in DIALS for s, n in (("cw", 1), ("ccw", -1))}
+DIAL_STEP_MS = 40                   # [A] one detent per step, two CP dial polls apart
+DIAL_MAX = 32
+#: Touch panel, through ``cp-touch``: "touch X Y <action> [hold_ms]" in panel coordinates (720x480) or the web
+#: panel's "touch <action> X Y [hold_ms]" in screen pixels (640x480).
+TOUCH_ACTIONS = ("press", "move", "release", "tap")
+TOUCH_PANEL, TOUCH_SCREEN = (720, 480), (640, 480)
+TOUCH_HOLD_MS = 100
+
 _UNPROVEN = "no proven input path [U]: "
 UNPROVEN = {
     "power": _UNPROVEN + "Darwin P2A low is the ON level; a release would switch the camera off",
     "c1": _UNPROVEN + "body position of GPIO 17.18 not decoded (use custom)",
     "trash": _UNPROVEN + "producer unknown",
-    "wheel-cw": _UNPROVEN + "encoder chip and pins unknown", "wheel-ccw": _UNPROVEN + "encoder chip and pins unknown",
-    "dial-front-cw": _UNPROVEN + "encoder chip and pins unknown",
-    "dial-front-ccw": _UNPROVEN + "encoder chip and pins unknown",
-    "dial-rear-cw": _UNPROVEN + "encoder chip and pins unknown",
-    "dial-rear-ccw": _UNPROVEN + "encoder chip and pins unknown",
     "power-on": _UNPROVEN + "power switch position; power-off path not offered",
     "power-off": _UNPROVEN + "power-off path not offered",
-    "touch": _UNPROVEN + "controller bus and report layout unknown",
 }
 
 
-def parse_request(line: str) -> tuple[str, str, int | None]:
-    """One request line -> (key, action, hold_ms); ("keys", "hello", None) for the hello request.
-    action is press, release or tap. ValueError carries the refusal text."""
+def parse_touch(tok: list[str]) -> tuple[str, str, tuple]:
+    """The tokens of a touch line -> ("touch", action, ((raw x, y), (screen x, y), hold_ms))."""
+    usage = "expected 'touch X Y press|move|release|tap [hold_ms]' (720x480)"
+    if len(tok) not in (4, 5):
+        raise ValueError(usage)
+    if tok[1] in TOUCH_ACTIONS:             # the web panel's order, screen pixels
+        action, pos, (width, height) = tok[1], tok[2:4], TOUCH_SCREEN
+    else:
+        action, pos, (width, height) = tok[3], tok[1:3], TOUCH_PANEL
+    if action not in TOUCH_ACTIONS or not all(v.isdigit() for v in pos + tok[4:]):
+        raise ValueError(usage)
+    x, y = int(pos[0]), int(pos[1])
+    if x >= width or y >= height:
+        raise ValueError(f"touch position outside {width}x{height}")
+    hold = int(tok[4]) if len(tok) == 5 else TOUCH_HOLD_MS
+    if (len(tok) == 5 and action != "tap") or not HOLD_MS[0] <= hold <= HOLD_MS[1]:
+        raise ValueError(f"only tap takes a hold, {HOLD_MS[0]}..{HOLD_MS[1]} guest ms")
+    screen_w = TOUCH_SCREEN[0]
+    if width == screen_w:
+        raw, screen = (round(x * (TOUCH_PANEL[0] - 1) / (screen_w - 1)), y), (x, y)
+    else:
+        raw, screen = (x, y), (round(x * (screen_w - 1) / (TOUCH_PANEL[0] - 1)), y)
+    return "touch", action, (raw, screen, hold)
+
+
+def parse_request(line: str) -> tuple[str, str, object]:
+    """One request line -> (key, action, argument); ("keys", "hello", None) for the hello request. action is
+    press, release, tap (argument: hold_ms or None), turn (a dial, argument: detents) or a touch action (argument
+    of parse_touch). ValueError carries the refusal text."""
     if len(line) > MAX_LINE:
         raise ValueError(f"request longer than {MAX_LINE} bytes")
     tok = line.split()
     if tok == ["keys"]:
         return "keys", "hello", None
+    if tok[:1] == ["touch"]:
+        return parse_touch(tok)
+    if len(tok) == 2 and tok[0] in DIALS:
+        digits = tok[1][1:] if tok[1][:1] in ("+", "-") else tok[1]
+        if not digits.isdigit() or not 1 <= int(digits) <= DIAL_MAX:
+            raise ValueError(f"{tok[0]} turns by +1..+{DIAL_MAX} or -1..-{DIAL_MAX} detents")
+        return tok[0], "turn", int(tok[1])
     if len(tok) == 3 and tok[1] == "tap":
         if not tok[2].isdigit() or not HOLD_MS[0] <= int(tok[2]) <= HOLD_MS[1]:
             raise ValueError(f"tap needs a hold of {HOLD_MS[0]}..{HOLD_MS[1]} guest ms")
@@ -115,7 +156,7 @@ def route(key: str, ap_names=AP_KEYS) -> tuple[str, str | None]:
     the key can be sent."""
     if key in DARWIN_KEYS:
         return "both" if key in CP_GPIO_KEYS else "darwin", None
-    if key in CP_GPIO_KEYS or key in CP_STATES:
+    if key in CP_GPIO_KEYS or key in CP_STATES or key in DIALS or key in DETENTS or key == "touch":
         return "cp", None
     if key in ap_names:
         return "ap", None
@@ -124,10 +165,29 @@ def route(key: str, ap_names=AP_KEYS) -> tuple[str, str | None]:
     return "none", f"unknown key '{key}'"
 
 
-def cp_events(key: str, action: str, hold: int | None, ap_ns: int, seq0: int) -> list[dict]:
-    """The CP setter events of one request (same timing as darwin_events). A state control (dial, lever, hinge)
-    is set by "press" and has no release; ValueError carries the refusal text."""
+def cp_events(key: str, action: str, hold, ap_ns: int, seq0: int) -> list[dict]:
+    """The CP setter events of one request (same timing as darwin_events). A state control (mode dial, lever,
+    hinge) is set by "press" and has no release; ValueError carries the refusal text. A dial detent's release
+    has prop None: it sets nothing."""
     ms = ap_ns // 1_000_000
+    if key == "touch":
+        (x, y), (sx, sy), ms_down = hold
+        plan = {"press": [("press", ms, "down")], "move": [("move", ms, "move")], "release": [("release", ms, "up")],
+                "tap": [("press", ms, "down"), ("release", ms + ms_down, "up")]}[action]
+        return [{"seq": seq0 + i, "key": key, "action": a, "guest_ms": t, "args": f" {sx} {sy}", "prop": "cp-touch",
+                 "value": f"{x},{y},{what}"} for i, (a, t, what) in enumerate(plan)]
+    if key in DIALS:
+        name, step = DIALS[key], 1 if hold > 0 else -1
+        return [{"seq": seq0 + i, "key": key, "action": "press", "guest_ms": ms + i * DIAL_STEP_MS,
+                 "prop": "cp-dial", "value": f"{name}:{step:+d}"} for i in range(abs(hold))]
+    if key in DETENTS:
+        dial, step = DETENTS[key]
+        turn = {"prop": "cp-dial", "value": f"{DIALS[dial]}:{step:+d}"}
+        plan = [("press", ms, turn)] if action != "release" else []
+        if action != "press":
+            plan.append(("release", ms + (hold or 0), {"prop": None, "value": None}))
+        return [{"seq": seq0 + i, "key": key, "action": a, "guest_ms": t, **what}
+                for i, (a, t, what) in enumerate(plan)]
     if key in CP_STATES:
         if action != "press":
             raise ValueError(f"{key} is a state: send 'press' to select it (it has no release)")
@@ -154,7 +214,7 @@ def darwin_events(key: str, action: str, hold: int | None, ap_ns: int, seq0: int
 
 
 def schedule_text(ev: dict) -> str:
-    return f"{ev['guest_ms']} {ev['key']} {ev['action']}"
+    return f"{ev['guest_ms']} {ev['key']} {ev['action']}{ev.get('args', '')}"
 
 
 def parse_script(text: str) -> list[tuple[int, str]]:
@@ -198,6 +258,9 @@ def build_hello(ap_hello: dict | None, guest_ns: int, icount: int, epoch: int, c
         if not cp_on:
             entry["needs"] = "the CP machine client is not connected"
         keys.append(entry)
+    for name, prop in [*((n, "cp-dial") for n in (*DIALS, *DETENTS)), ("touch", "cp-touch")]:
+        keys.append({"name": name, "input": f"cp {prop}", "available": cp_on,
+                     **({} if cp_on else {"needs": "the CP machine client is not connected"})})
     keys += [{"name": n, "input": "none", "available": False, "needs": why} for n, why in UNPROVEN.items()]
     return {"ap_keys_live": "hello", "version": 1, "lead_ms": LEAD_MS, "hold_ms": list(HOLD_MS),
             "guest_ns": guest_ns, "icount": icount, "epoch": epoch, "keys": keys, "raw": []}
@@ -382,8 +445,6 @@ class KeyServer:
             if got < want:      # a refusal already counts as the answer; a silent AP does not
                 self._refuse(line, "the AP did not answer in time")
             return
-        if len(self.pending) + (2 if action == "tap" else 1) * (2 if where == "both" else 1) > MAX_PENDING:
-            return self._refuse(line, f"{MAX_PENDING} events are already pending")
         if where != "darwin" and self.cp is None:
             return self._refuse(line, "the CP machine client is not connected")
         events = darwin_events(key, action, hold, self.ns, self.seq) if where != "cp" else []
@@ -392,6 +453,8 @@ class KeyServer:
                 events += cp_events(key, action, hold, self.ns, self.seq + len(events))
             except ValueError as exc:
                 return self._refuse(line, str(exc))
+        if len(self.pending) + len(events) > MAX_PENDING:
+            return self._refuse(line, f"{MAX_PENDING} events are already pending")
         self.seq += len(events)
         for ev in events:
             ev["request_epoch"] = self.epoch
@@ -409,8 +472,16 @@ class KeyServer:
         if "prop" in ev:      # a CP control: one setter call (hold ADC states at least 120 ms: key debounce)
             if self.cp is None:
                 return self._refuse(schedule_text(ev), "the CP machine client is not connected")
-            self.cp.command("qom-set", {"path": "/machine", "property": ev["prop"], "value": ev["value"]})
-            effect = f"cp {ev['prop']} {ev['value']}"
+            if ev["prop"] is None:      # a detent's release sets nothing
+                effect = "none"
+            else:
+                try:
+                    self.cp.command("qom-set", {"path": "/machine", "property": ev["prop"], "value": ev["value"]})
+                except QmpClosed:
+                    raise
+                except TimebaseError as exc:    # the setter refused (move or release without a finger)
+                    return self._refuse(schedule_text(ev), str(exc))
+                effect = f"cp {ev['prop']} {ev['value']}"
         else:
             dw.command("qom-set", {"path": "/machine", "property": "board-pin", "value": f"{ev['pin']}={ev['level']}"})
             effect = f"darwin pin {ev['pin']} = {ev['level']}"
