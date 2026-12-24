@@ -65,6 +65,9 @@ SIO_RECENT_NS = 5_000_000
 #: between two counter reads while a frame is still on its way to the peer's socket.
 DRAIN_HOST_S = 10.0
 DRAIN_POLL_S = 0.001
+#: A frame on its way arrives within some tens of microseconds, the sleep costs a millisecond and more: read again at
+#: once for this long before sleeping.
+SPIN_S = 0.002
 #: The two SPI0 ends (AP and CP). Darwin carries no SPI0 end (plan P.1.7), so the drain reads only these two.
 SPI0_ENDS = ("ap", "cp")
 #: Start order: Darwin (SIO chardev server), CP (SPI0 chardev server), then the AP (chardev clients).
@@ -113,10 +116,16 @@ def gate_decision(sample: dict | None, vclock_ns: int) -> str | None:
     return None
 
 
+@functools.lru_cache(maxsize=16)
+def parsed(boundary_text: str) -> dict:
+    """The timebase-boundary sample as a dict; several checks read each sample, none changes it."""
+    return json.loads(boundary_text)
+
+
 def supply_cut(boundary_text: str) -> bool:
     """True when Darwin has switched the camera's supply off (power_gate.supply_cut of its boundary JSON)."""
     try:
-        return json.loads(boundary_text)["power_gate"].get("supply_cut") is True
+        return parsed(boundary_text)["power_gate"].get("supply_cut") is True
     except (ValueError, KeyError, TypeError, AttributeError):
         return False
 
@@ -599,6 +608,19 @@ def read_states(clients: dict, names) -> dict[str, tuple[int, int, str]]:
     return {n: (clients[n].epoch(), clients[n].vclock_ns(), clients[n].status()) for n in names}
 
 
+def read_stops(clients: dict, names) -> tuple[dict[str, tuple[int, int, str]], dict[str, str]]:
+    """({machine: (timebase-epoch, vclock-ns, run state)}, {machine: timebase-boundary sample}) of the named machines; over
+    the control channel in one round trip."""
+    names = list(names)
+    if all(isinstance(clients[n], CtlClient) for n in names):
+        for n in names:
+            clients[n].request("T")
+            clients[n].request("S")
+        seen = {n: (clients[n].tb_state_reply(), clients[n].reply("qom-get")) for n in names}
+        return {n: v[0] for n, v in seen.items()}, {n: v[1] for n, v in seen.items()}
+    return read_states(clients, names), read_boundaries(clients, names)
+
+
 def stop_epoch(client) -> int:
     """The machine's epoch while it is paused: over the control channel the epoch of its last P line (read right
     after that stop; a paused machine's epoch cannot change), else (no stop yet, or QMP) a timebase-epoch read."""
@@ -640,7 +662,7 @@ def frame_counts_from_boundary(text: str) -> dict | None:
     """The frame counters {"spi0": {"tx", "rx"}, "sio": {"tx", "rx"}} of one timebase-boundary sample, or None
     when the machine lacks either pair (a binary built before the counters): the lockstep then keeps the fixed
     quantum and says so."""
-    sample = json.loads(text)
+    sample = parsed(text)
     counts = {}
     for kind in FRAME_KINDS:
         pair = sample.get(kind)
@@ -687,7 +709,7 @@ def mem_crossed(previous: dict, current: dict | None) -> bool:
 def spi0_drain_counts(text: str) -> dict | None:
     """The spi0 pair {"tx", "rx", "queued"} of one timebase-boundary sample, or None when the pair has no "queued"
     counter (a binary before the boundary apply, or spi0-boundary-apply=off)."""
-    pair = json.loads(text).get("spi0")
+    pair = parsed(text).get("spi0")
     if not (isinstance(pair, dict) and all(key in pair for key in ("tx", "rx", "queued"))):
         return None
     return {key: int(pair[key]) for key in ("tx", "rx", "queued")}
@@ -713,7 +735,7 @@ def spi0_drain_due(running: tuple[str, ...]) -> bool:
 def links_quiet(samples: dict[str, str]) -> bool:
     """Every frame a paused machine sent on the SPI0, SIO and PCIe MEM links was received: a boot checkpoint holds the
     three processes and nothing that is between them."""
-    now = {n: json.loads(text) for n, text in samples.items()}
+    now = {n: parsed(text) for n, text in samples.items()}
     ap, cp, dw = now["ap"], now["cp"], now["dw"]
     mem_ap, mem_cp = ap.get("pcie_mem") or {}, cp.get("pcie_mem") or {}
     return (ap["spi0"]["tx"] == cp["spi0"]["rx"] and cp["spi0"]["tx"] == ap["spi0"]["rx"]
@@ -743,7 +765,7 @@ def sio_counts(text: str) -> dict | None:
     """Plan U.1 counters of one timebase-boundary sample: the sio pair {"tx", "rx", "queued", "applied", "due"}, or None
     when the pair has no queue keys (a binary before the stamped link, or sio-boundary-apply=off). "due" (plan Y
     follow-up) is the frames with an event before the sample's clock that has not fired."""
-    pair = json.loads(text).get("sio")
+    pair = parsed(text).get("sio")
     keys = ("tx", "rx", "queued", "applied", "due")
     if not (isinstance(pair, dict) and all(key in pair for key in keys)):
         return None
@@ -754,7 +776,7 @@ def sio_policy(samples: dict[str, str]) -> str:
     """Plan U.2: "boundary-apply" when the AP and Darwin both report the queue keys; "on-arrival" when neither does. One
     end only is a machine fault: the two ends must run the same option."""
     for name, text in samples.items():
-        pair = json.loads(text).get("sio")
+        pair = parsed(text).get("sio")
         if isinstance(pair, dict) and "queued" in pair and sio_counts(text) is None:
             raise TimebaseError(f"sio queue counters on {name} have no \"due\" key: the binary predates the plan Y "
                                 "follow-up (emulators 484eea2); the drains would be skipped")
@@ -852,33 +874,49 @@ def drain_sio(clients: dict, budget_s: float = DRAIN_HOST_S, *, pre: bool, first
             return {"polls": polls, "host_s": elapsed, "timed_out": False, "counts": counts}
         if elapsed >= budget_s:
             return {"polls": polls, "host_s": elapsed, "timed_out": True, "counts": counts}
-        time.sleep(DRAIN_POLL_S)
+        if elapsed > SPIN_S:
+            time.sleep(DRAIN_POLL_S)
 
 
 @timed("drain_spi0")
-def drain_spi0(clients: dict, budget_s: float = DRAIN_HOST_S) -> dict:
+def drain_spi0(clients: dict, budget_s: float = DRAIN_HOST_S, first: dict | None = None) -> dict:
     """P.2.1 apply loop at one boundary, after both SPI0 ends are paused: read their counters; while the link is not
     drained, write spi0-apply on every end with queued frames. Each write flushes that end's TX FIFO before it
-    returns, so its words are counted in the next pass. Returns {"iterations": passes that wrote an apply, "host_s",
-    "timed_out", "counts"}; timed_out once budget_s of host time has passed (the run stops as link-drain-timeout)."""
+    returns, so its words are counted in the sample after it (over the control channel both go out in one round trip).
+    first: samples taken just before, they serve as the first pass. Returns {"iterations": passes that wrote an apply,
+    "host_s", "timed_out", "counts", "samples": the last ones}; timed_out once budget_s of host time has passed (the run
+    stops as link-drain-timeout)."""
     start = time.monotonic()
     iterations = 0
+    ctl = all(isinstance(clients[n], CtlClient) for n in SPI0_ENDS)
+    samples = {n: first[n] for n in SPI0_ENDS} if first is not None else read_boundaries(clients, SPI0_ENDS)
     while True:
-        counts = {n: spi0_drain_counts(text) for n, text in read_boundaries(clients, SPI0_ENDS).items()}
+        counts = {n: spi0_drain_counts(text) for n, text in samples.items()}
         if None in counts.values():
             raise TimebaseError("spi0 boundary sample has no queued counter during the apply loop")
         elapsed = time.monotonic() - start
         if link_drained(counts):
-            return {"iterations": iterations, "host_s": elapsed, "timed_out": False, "counts": counts}
+            return {"iterations": iterations, "host_s": elapsed, "timed_out": False, "counts": counts, "samples": samples}
         if elapsed >= budget_s:
-            return {"iterations": iterations, "host_s": elapsed, "timed_out": True, "counts": counts}
+            return {"iterations": iterations, "host_s": elapsed, "timed_out": True, "counts": counts, "samples": samples}
         busy = [n for n in SPI0_ENDS if counts[n]["queued"] > 0]
         for name in busy:
-            clients[name].command("qom-set", {"path": "/machine", "property": "spi0-apply", "value": True})
+            if ctl:
+                clients[name].request("A")
+            else:
+                clients[name].command("qom-set", {"path": "/machine", "property": "spi0-apply", "value": True})
         if busy:
             iterations += 1
-        else:
+        elif elapsed > SPIN_S:
             time.sleep(DRAIN_POLL_S)
+        if ctl:
+            for name in SPI0_ENDS:
+                clients[name].request("S")
+            for name in busy:
+                clients[name].reply("qom-set")
+            samples = {n: clients[n].reply("qom-get") for n in SPI0_ENDS}
+        else:
+            samples = read_boundaries(clients, SPI0_ENDS)
 
 
 #: J.2: a stop of the AP's SIO link (hw/misc/a6700-sio.c). Each is fail-closed: the VM is stopped and the run
@@ -917,7 +955,7 @@ def pcie_boundary(ap_text: str, cp_text: str) -> dict:
     """Plan Q.4 at one boundary, from the AP and CP samples: the CP's PRSNT net level ("prsnt": 1 driven high by the
     CP after its endpoint init, 0 pulled down, plan R.1; None when the CP has no prsnt), each end's pcie_mem counters
     (None when the binary lacks them) and the AP's mem_window."""
-    ap, cp = json.loads(ap_text), json.loads(cp_text)
+    ap, cp = parsed(ap_text), parsed(cp_text)
     prsnt, window = cp.get("prsnt"), ap.get("mem_window")
     return {"prsnt": prsnt if type(prsnt) is int else None,
             "ap": pcie_counters(ap.get("pcie_mem")), "cp": pcie_counters(cp.get("pcie_mem")),
@@ -969,7 +1007,8 @@ def drain_pcie(clients: dict, budget_s: float = DRAIN_HOST_S) -> dict:
             return {"polls": polls, "host_s": elapsed, "timed_out": False, "counts": counts}
         if elapsed >= budget_s:
             return {"polls": polls, "host_s": elapsed, "timed_out": True, "counts": counts}
-        time.sleep(DRAIN_POLL_S)
+        if elapsed > SPIN_S:
+            time.sleep(DRAIN_POLL_S)
 
 
 @timed("drain_pcie")
@@ -1400,7 +1439,7 @@ def lockstep(clients: dict, procs: dict, budget_ns: int, end_wall: float, flags:
             if not ok:
                 break
             darwin_boundary(clients, procs, gate)    # plan AR: after the AP and the CP, whose frames Darwin followed at their cuts
-            seen = read_states(clients, names)
+            seen, samples = read_stops(clients, names)
             raw_epochs = {n: v[0] for n, v in seen.items()}
             raw_vclocks = {n: v[1] for n, v in seen.items()}
             epochs, vclocks = power_on_offsets(raw_epochs, raw_vclocks, gate)
@@ -1429,7 +1468,8 @@ def lockstep(clients: dict, procs: dict, budget_ns: int, end_wall: float, flags:
                       file=sys.stderr, flush=True)
             if result["spi0_policy"] == "boundary-apply" and spi0_drain_due(running):
                 # P.2.1: the apply loop runs before the quantum is set and before cont, while all members are paused
-                drained = drain_spi0(clients)
+                drained = drain_spi0(clients, first=samples)
+                samples.update(drained["samples"])
                 result["apply_total"] += drained["iterations"]
                 result["apply_max"] = max(result["apply_max"], drained["iterations"])
                 result["drain_host_s_max"] = max(result["drain_host_s_max"], drained["host_s"])
@@ -1439,9 +1479,9 @@ def lockstep(clients: dict, procs: dict, budget_ns: int, end_wall: float, flags:
                                         f"{epochs['ap']}: counts {drained['counts']}")
                     break
             # With both links applied at the boundary, nothing is in flight once the SPI0 drain is done and the SIO
-            # drain passes (the AP issues PCIe MEM traffic only while it runs), so one sample per machine serves the SIO
+            # drain passes (the AP issues PCIe MEM traffic only while it runs), so the last sample per machine serves the SIO
             # check, the PCIe read and the frame counters; a SIO drain that needs a second poll reads afresh below.
-            merged = (read_boundaries(clients, names)
+            merged = (samples
                       if result["spi0_policy"] == "boundary-apply" and result["sio_policy"] == "boundary-apply" else None)
             if result["sio_policy"] == "boundary-apply":      # plan U.2 / Y follow-up: no frame event is due before the boundary
                 drained = drain_sio(clients, pre=False, first=merged)
