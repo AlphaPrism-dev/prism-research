@@ -4,6 +4,7 @@
 > **Platform Scope & Testing Notice:** `EShutterSpeed` has **only been tested on physical Sony `ILCE-7C` FW 2.03 (`a7c_203`)**. Other camera bodies (e.g., `ILCE-6400`, `ILCE-7M3`) are **untested** and require dedicated hardware testing and platform migration/verification before use.
 
 - **Date:** 2026-12-20 *(updated 2026-12-24 with v3 14-Pass Golden Patch §4; physical sweeps captured 2026-12-14, 2026-12-15, and 2026-12-24; formalized from [ilce-7c-eshutter-speed-and-hybrid-auto.md](../plans/ilce-7c-eshutter-speed-and-hybrid-auto.md) §10–§11)*
+- **Author:** [taylptrsn](https://github.com/taylptrsn)
 - **Area:** `mods`
 - **Status:** `verified-physical`
 - **Target:** Sony `ILCE-7C` FW `2.03` (`ilce_7c_203`, `ORIL` `0x64588400`, size `0x000CA5C4`, serial `D010204E9039`)
