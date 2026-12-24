@@ -14,20 +14,30 @@ Labels: [O] observed in a run summary, log, profile or source; [I] inferred; [A]
   on, about every 3 ms from 1.12 s on without an end. With a write-1-to-clear status [I] the loop does not start.
 - Runs `fast-6` (`cp-cec=off`) and `fast-5` (on), 7 guest s: CP instructions 3,255,909,316 -> 1,246,786,905 (-62 %), CP CPU time
   91.6 -> 67.6 s; the same 66 panel pictures. So the load was a retry storm of a missing model, not work the camera does.
+- Correction after review (emulators `217739b`): the first version answered only a 0 to 1 edge of the start bit +0x044, so from
+  the second transmission on no result came. The driver writes 1 for each transmission with no 0 between two of them (step
+  lists 0x11A88B0, 0x11A8950); 0 comes only from the open and close lists. Now every write of 1 is a transmission and the bit
+  clears itself [I]. The runs in this record used the first version.
 
 ## 2 Boot checkpoint [O]
 
 A real ROM power-on stores the three paused machines, the eMMC overlay and the launcher's state at 6.0 s of AP time; a later run
-with the same key (binary, options, inputs, keys before 6.0 s, launcher sources, host) continues there. Design: emulators README
+with the same key (binary, options and the content of the files they name, inputs, keys before 6.0 s, launcher sources, host)
+continues there. A stored boot that is incomplete, or that a machine refuses, is removed and the boot is real. Design: emulators README
 "Boot checkpoint of the ROM power-on"; use: A6700_SESSION_SETUP.md 3.11.
 
 | Pair (real, resumed) | Up to | Identical |
 | --- | --- | --- |
 | `fast-13`, `fast-14` | 8.5 s, ENTER at 5.0 s, MENU at 6.5 s | icounts dw 27,194,861 / cp 1,468,919,625 / ap 1,767,162,835, 46843 boundaries, AP and CP registers, kernel log, eSRAM, Darwin SRAM, UART logs, ap-unimp.log, key log, 113 files of panel pictures, 512 draw pictures |
 | `fk-34`, `fk-35` (0.3 s checkpoint, commit `3a7c6b8` build) | 0.35 s | the same fields |
+| `fk-42`, `fk-43` (0.3 s checkpoint, commit `217739b` build) | 0.35 s | the same fields (no pictures or keys yet); `fk-42` first found an incomplete checkpoint, refused it and booted from ROM |
 
 Only the start-up and checkpoint lines of `ap.log`, `cp.log`, `dw.log` and the pictures' `wall_ns` differ. Stored once in 2 to
 16 s (host load 8 to 200), 1.2 GB.
+
+Nothing is on the way between the machines at the stop: SPI0, SIO and posted PCIe writes are counted on both ends. PCIe reads
+need no count, because the requester's CPU thread waits inside the load for the answer (`spi0_mem_wait`, `a6700-spi0.c`), so a
+machine never pauses with its own read under way.
 
 Two gaps of QEMU's own device state came out: the vmstate of a 32-bit CPU with EL3 loses SCR and one bank of the banked cp15
 registers (the Adam cores then stop in an endless prefetch abort), and `sdhci` loses Host Control 2 (64-bit ADMA descriptors are
