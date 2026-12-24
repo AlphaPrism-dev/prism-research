@@ -2457,8 +2457,10 @@ With `--set dw:darwin-battery-sim=off` no pack answers and the camera blocks wit
 
 **Power switch and storage.** `<ms> power off` / `<ms> power on` in a key script (or the same line on `keys.sock`) sets
 the switch (Darwin P2A; default on). The run ends with `stop.reason` "powered-off" when Darwin cuts the supply (rail pin
-P68). Today it does not get there: the AP starts its shutdown and stalls, and the simulator has no AP line into Darwin's
-XPWR_OFF input, so the run goes on to its budget. `--storage-from RUN` continues on the internal storage of an earlier
+P68). Today it does not get there, so the run goes on to its budget: the AP asks its camera background service to stop
+and the CP never answers (request 0x3007; the cause is [I] the open live view buffer fault). The AP's XPWR_OFF line is
+wired: the AP clears GPIO 18.6 (kernel `pm.poff=18,6`) at the end of its suspend path, and the level reaches Darwin P5B
+over the SIO link (link version 5); no run has reached that write yet. `--storage-from RUN` continues on the internal storage of an earlier
 run: the new overlay is backed by `RUN/emmc.qcow2`, RUN is only read and must be kept. A changed shutter speed was
 there on the second start; the battery question was asked again (one pair of runs, no clean power-off).
 
