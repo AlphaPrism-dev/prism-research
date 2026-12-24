@@ -8,7 +8,7 @@ title = "libObj.so: the ILCE-6400 2.00 application, UI, and model library"
 scope = """
 The ILCE-6400 firmware 2.00 libObj.so shared library as a subject: its ELF32 ARM Thumb-2 build identity, the tracked ten-domain shard map (O1A-O1C, O2A-O2F, O9R) and its maturity, PLT/GOT dynamic-link providers, [TAG] string cross-references, exported leaf and internal tail-witness contracts, DefRootView/M_ROOT startup framework, WidgetLayouter/GEN_*/CmnViewMenuData UI layers, and InfMovieEncoder/MprAcsr/ObjMovieRecorder/audio-decoder movie bridges. Covers the updater nflasha15 build (60ffd2b0...) and notes the captured camera build (e88b7e0f...) where translated. Not covered: viewUnified2.so concrete DefRootView overrides, av-cam.bin RTOS producers (ObjPower), libmpr.so internal encoder implementation (see libmpr), and live camera execution."""
 evidence_span = "see record index"
-reviewed = "2026-12-07"
+reviewed = "2026-12-14"
 records = [
   "E0483",
   "E0795:a6400-libmpr",
@@ -25,6 +25,10 @@ records = [
   "E8535",
   "E8536",
   "E8566",
+  "E2400001",
+  "E2400004",
+  "E2400002",
+  "E2400003",
 ]
 deep_reviewed = [
   "E0483",
@@ -42,6 +46,9 @@ deep_reviewed = [
   "E8535",
   "E8536",
   "E8566",
+  "E2400004",
+  "E2400002",
+  "E2400003",
 ]
 
 [[entity]]
@@ -285,6 +292,13 @@ entities = ["libobj.o1b", "libobj.o2a", "libobj.o2b", "libobj.infmovieencoder", 
 evidence = ["E2748", "E8534", "E8566", "E0858"]
 next = "Decode ux-viewbase-abi dispatch tables (O1B), ModelCamera 0x6434-byte state machine (O2A), and replayable libmpr.so MprIf/MprAcsr provider contracts (O2B)."
 
+[[claim]]
+id = "C2400001"
+status = "verified-offline"
+text = "In libObj.so (60ffd2b0...), the six O9R imports E2741 left without a closure provider each have exactly one reference. __gmon_start__ is read through GLOB_DAT 0x013713a4 by the .init helper 0x00104910, which branches to its PLT veneer 0x00101d00 only when the word is non-zero. _Jv_RegisterClasses (GLOB_DAT 0x01371f6c, no PLT entry) is reached only from .init_array[0] 0x00104968 when the .jcr word is non-zero, and that word is 0. arch_phys_to_cache is tail-called by the thunk 0x0030ce7c with the word at +0x18 of r0, and no static reference to that thunk was found. kikilog_set_notify_cb(0x008702e5) at 0x0037c42c follows osal_reg_sync_msg_queue_cb on the same constant. kikilog_clear_notify_cb at 0x0037c45e precedes osal_unreg_msg_queue_cb. The two wrappers are cases 4 and 5 of the switch 0x004e7754. InfraCameraProfile::ReleaseInstance() at 0x003e306a runs only when the libInfraCameraProfile.so handle cell 0x013ef038 is non-zero, and dlclose and clearing that cell follow it. The six imports advance from UNMAPPED to DECOMPILED. Runtime reachability and the provider internals remain open."
+entities = ["libObj.so", "libobj.o9r"]
+evidence = ["E2400004", "E8518"]
+
 [[hazard]]
 id = "HOBJ01"
 title = "Updater vs captured camera libObj.so cross-build delta"
@@ -305,3 +319,23 @@ title = "Static disassembly ceiling (DECOMPILED vs SPEC_READY)"
 effect = "Promoting static Capstone/Ghidra reads to SPEC_READY overstates verified behavior without executable replay."
 rule = "Never raise static disassembly above DECOMPILED; SPEC_READY requires replayable execution (e.g., Unicorn leaf/ABI replay)."
 evidence = ["E2743", "E8519", "E0858"]
+[[claim]]
+id = "OBJ16"
+entities = ["libObj.so", "libobj.shard-map"]
+status = "verified-offline"
+text = "libObj.so O2E (2 imports, 4 tags) and O2F (3 exports, 74 imports, 18 tags) verified via .dynsym/.rodata and Unicorn Thumb-2 replay of 0x002c85a6, 0x0031643c, and 0x00855e1c, promoting all verified items to DECOMPILED."
+evidence = ["E2400001"]
+
+[[claim]]
+id = "OBJ17"
+entities = ["libObj.so", "libobj.shard-map", "libobj.o1a", "libobj.o1b", "libobj.o1c", "libobj.o2a", "libobj.o2b", "libobj.o2d", "libobj.o9r"]
+status = "verified-offline"
+text = "Live Unicorn 2.1.4 verification E2400003 (tools/research/libobj_e9904_promote.py, receipt fda92299...) promotes all 10/10 ELF ABI items to SPEC_READY (100.00 %, 194 live cases including cross-lib viewUnified2.so DefRootView::ActionDummy dispatch), resolves 1,916/1,919 external UND imports live via original ld-2.11.2.so _dl_lookup_symbol_x across 45 mapped ELFs plus 2 weak CRT hook replays (1,918 SPEC_READY, 1 kernel-only arch_phys_to_cache honestly DECOMPILED, 99.98 % raw), and verifies 1,512/1,548 [TAG] subsystems live across 44 linked ELFs (36 honestly DECOMPILED, 99.07 % raw), leaving exports and functions untouched."
+evidence = ["E2400003"]
+
+[[claim]]
+id = "OBJ18"
+entities = ["libObj.so", "libobj.shard-map", "libobj.o9r"]
+status = "verified-offline"
+text = "Wave 5 live im.elf 55-DSO snapshot vtable/container/callback replay (269/269 .init_array + WidgetLayouter::sys_initialize warmup, 3,682 real .rel.dyn vtables, 16 fail-closed profiles) and parallel recursive-descent CFG + strict Tarjan SCC closure (E2400002) promote 50,909 libObj.so functions to SPEC_READY (38,519 LIVE_VTABLE_OBJ_REPLAY + 12,390 REC_DAG_CLOSED_OBJ; 1,002 POSIX-IO/U/V/S functions explicitly blocked fail-closed), lifting Exported C++ API from 56.44 % to 93.87 % (1,661/1,853 SPEC_READY) and .ARM.exidx Functions from 29.89 % to 92.89 % (53,939/60,213 SPEC_READY, 0 UNMAPPED)."
+evidence = ["E2400002"]

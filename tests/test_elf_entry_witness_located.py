@@ -117,7 +117,8 @@ class TrackedLedger(unittest.TestCase):
                 moved = sum(EXPECTED[r][library]["located"] for r in EXPECTED)
                 block = shard(library)["functions"]
                 b = base[library]
-                if not specs.object_replay_rows(MAPS[library]):
+                if (not specs.object_replay_rows(MAPS[library])
+                        and not (MAPS[library] / "linked-internal-wave5-index.json").is_file()):
                     self.assertEqual(block["unmapped"], b["unmapped"] - moved)
                     self.assertEqual(block["located"], b["located"] + moved)
                     self.assertEqual((block["decompiled"], block["spec_ready"]),

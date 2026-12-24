@@ -57,6 +57,7 @@
 #define OP_RING_DUMP 11
 #define OP_RING_INFO 12
 #define OP_PING 13
+#define OP_STOP 255
 #define DBG_NODE "/dev/zve10_dbg"
 #define DBG_NODE_FALLBACK "/dev/a6400_dbg"
 
@@ -380,7 +381,7 @@ static void dispatch(const struct packet *q, struct packet *r) {
             "PONG protocol=2 nonce=0x%08x pid=%d transport=%s\n",
             q->arg0, getpid(), g_dbg_active ? "dbg" : "usb_extcmd");
         break;
-    case 255: stopping = 1; break;
+    case OP_STOP: stopping = 1; break; /* reply first (empty ok), main loop then exits */
     default: r->status = -ENOSYS; break;
     }
 }

@@ -164,6 +164,8 @@ def apply(map_dir: Path = bounded.MAP) -> int:
 
         if callback.grade_is_applied(map_dir, historical, functions):
             return 0
+    if counts[1] < after[1] and history.has_current_m9r_amendment(map_dir, historical, functions):
+        return 0
     if counts != before:
         raise ValueError(f"{EVIDENCE}: shard counts {counts} differ from the original {before} or applied {after}")
     functions["located"], functions["decompiled"] = after[1:]

@@ -97,14 +97,23 @@ class LogStoreTests(unittest.TestCase):
                 ls.compress_file(f, min_bytes=1000)
         self.assertTrue(f.exists())
 
+    def test_unknown_holder_is_refused(self):
+        f = self.d / "stderr.log"
+        _mk(f)
+        with mock.patch.object(ls, "open_by_process", return_value=[ls.UNKNOWN_HOLDER]):
+            with self.assertRaisesRegex(ls.CompressRefused, "another process"):
+                ls.compress_file(f, min_bytes=1000)
+        self.assertTrue(f.exists())
+
     def test_real_open_file_is_detected(self):
-        if os.name == "nt":
-            self.skipTest("no lsof")
         f = self.d / "stderr.log"
         _mk(f)
         with open(f, "rb"):
             holders = ls.open_by_process(f)
-        self.assertIn(os.getpid(), holders or [])
+        if os.name == "nt":
+            self.assertIn(ls.UNKNOWN_HOLDER, holders or [])
+        else:
+            self.assertIn(os.getpid(), holders or [])
         self.assertEqual(ls.open_by_process(f), [])
 
     def test_changed_during_compress_aborts(self):

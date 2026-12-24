@@ -17,11 +17,13 @@ from tools.research.qemu_boot_probe import Qmp
 from tools.research.qemu_snapshot import (
     _build_env,
     check_manifest,
+    check_snapshot_identity,
     load_live,
     parse_env_overrides,
     parse_hmp_result,
     save_live,
     sha256_file,
+    tree_sha256,
     validate_tag,
 )
 from tools.research.toolchain import toolchain_config
@@ -219,6 +221,50 @@ class QemuSnapshotUnitTests(unittest.TestCase):
         self.assertEqual(env["SNAPSHOT_OVERLAY"], str(Path("/tmp/snap.qcow2")))
         self.assertEqual(env["LOADVM"], "ready")
         self.assertEqual(env["REAR_CONTROLS"], "1")
+
+    def test_build_env_pins_rtc_base_when_given(self):
+        env = _build_env(
+            inputs=None,
+            run_dir=Path("/tmp/run"),
+            qmp_sock=Path("/tmp/qmp.sock"),
+            serial_sock=Path("/tmp/ser.sock"),
+            machine_env={},
+            rtc_base="2026-12-12T00:00:00",
+        )
+        self.assertIn("-rtc base=2026-12-12T00:00:00", env["QEMU_EXTRA"])
+        no_rtc = _build_env(inputs=None, run_dir=Path("/tmp/run"), qmp_sock=Path("/tmp/q.sock"),
+                            serial_sock=Path("/tmp/s.sock"), machine_env={}, rtc_base=None)
+        self.assertNotIn("-rtc", no_rtc["QEMU_EXTRA"])
+
+    def test_tree_sha256_is_order_independent_and_content_sensitive(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "b").mkdir()
+            (root / "a.txt").write_text("a", encoding="utf-8")
+            (root / "b" / "c.bin").write_bytes(b"c")
+            first = tree_sha256(root)
+            self.assertEqual(first, tree_sha256(root))
+            (root / "a.txt").write_text("changed", encoding="utf-8")
+            self.assertNotEqual(first, tree_sha256(root))
+
+    def test_check_snapshot_identity_fails_closed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            qemu = root / "qemu-system-arm"
+            qemu.write_bytes(b"binary")
+            inputs = root / "inputs"
+            inputs.mkdir()
+            (inputs / "fw.bin").write_bytes(b"fw")
+            manifest = {"qemu_binary_sha256": sha256_file(qemu),
+                        "inputs_sha256": tree_sha256(inputs)}
+            check_snapshot_identity(manifest, qemu, inputs)  # matching identity
+            with self.assertRaisesRegex(ValueError, "QEMU binary"):
+                check_snapshot_identity(dict(manifest, qemu_binary_sha256="0" * 64), qemu, inputs)
+            with self.assertRaisesRegex(ValueError, "inputs"):
+                check_snapshot_identity(dict(manifest, inputs_sha256="0" * 64), qemu, inputs)
+            with self.assertRaisesRegex(ValueError, "QEMU binary"):
+                check_snapshot_identity({}, qemu, inputs)  # missing identity is not trusted
+            check_snapshot_identity({}, qemu, inputs, skip=True)
 
     def test_parse_env_overrides_accepts_and_rejects(self):
         parsed = parse_env_overrides(["MOVIE_CODEC_HLE=1", "CODEC_REPORT=/tmp/a=b.json"])

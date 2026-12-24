@@ -21,6 +21,7 @@ from project_paths import PROJECT_ROOT
 from tools.research.inventory import digest
 from tools.research.liro_task_snapshot import decode_gic_trace, snapshot_interrupts, snapshot_tasks, task_table_address
 from tools.research.qemu_media import sd_event
+from tools.research.qemu_runtime import require_qemu_run_script
 
 DEFAULT_COMMANDS = ('cat /proc/version', 'cat /proc/interrupts', 'ps', 'ls /proc/udm')
 
@@ -257,7 +258,7 @@ def run(inputs: Path, output: Path, seconds: int, commands: tuple[str, ...],
     try:
         with log_path.open('xb') as log:
             process = subprocess.Popen(
-                ['bash', str(PROJECT_ROOT / 'emulators/qemu-a6400/run.sh')],
+                ['bash', str(require_qemu_run_script())],
                 cwd=PROJECT_ROOT, env=environment, stdin=subprocess.PIPE, stdout=log,
                 stderr=subprocess.STDOUT, start_new_session=True)
             report['owned_pid'] = process.pid

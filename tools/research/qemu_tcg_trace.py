@@ -30,6 +30,8 @@ from tools.research.qemu_snapshot import (
     default_qemu_dir,
 )
 from tools.research.symbol_index import open_db, symbolize_offset
+from tools.research.qemu_runtime import socket_tempdir
+from tools.research.qemu_runtime import require_qemu_run_script
 
 DEFAULT_PLUGIN_SO = Path("/tmp/a6400-tcg-plugins/libtcg_trace.so")
 _MAPS_RE = re.compile(
@@ -259,9 +261,8 @@ def run_trace(args: argparse.Namespace) -> dict[str, Any]:
         if not inputs_path and manifest.get("inputs_dir"):
             inputs_path = Path(manifest["inputs_dir"])
 
-    run_script = PROJECT_ROOT / "emulators/qemu-a6400" / "run.sh"
-    with tempfile.TemporaryDirectory(prefix="a6400-tcg-run-") as tmp:
-        tmp_path = Path(tmp)
+    run_script = require_qemu_run_script()
+    with socket_tempdir("a6400-tcg-run") as tmp_path:
         qmp_sock = tmp_path / "qmp.sock"
         serial_sock = tmp_path / "serial.sock"
         env = _build_env(

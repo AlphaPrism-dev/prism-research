@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "evidence": "E9668",
+  "delta_by_shard": {
+    "C9R": {
+      "located": -353,
+      "decompiled": 337,
+      "spec_ready": 16
+    }
+  },
+  "vcd_sha256": "18b06ba859d7849c702b3d77c9e86c9141f29b70c0989aa036758dc8f1c09cb2",
+  "rows": 367,
+  "new_spec_ready_from_located": 2,
+  "new_spec_ready_from_decompiled": 14,
+  "new_decompiled_from_located": 351,
+  "unicorn_mismatches": 2,
+  "ucp_observed_registers": 392,
+  "rtos_seed": {
+    "trace_ring_count": 29,
+    "trace_ring_addrs": [
+      "0x80660050",
+      "0x80660158",
+      "0x806619a0",
+      "0x806625c0",
+      "0x806647c8",
+      "0x80666a98",
+      "0x80666da8",
+      "0x806675b0",
+      "0x806675f0",
+      "0x8066762c",
+      "0x806781d0",
+      "0x806786d8",
+      "0x80678960",
+      "0x8067b168",
+      "0x8067b370",
+      "0x8067cb78",
+      "0x8067cd80",
+      "0x8067e588",
+      "0x80680050",
+      "0x806809c8",
+      "0x806819e8",
+      "0x80681c88",
+      "0x80682e10",
+      "0x80684778",
+      "0x80684c60",
+      "0x806856f8",
+      "0x80686300",
+      "0x80686368",
+      "0x80686378"
+    ],
+    "gp_sbss_singleton_count": 43,
+    "bss_singleton_count": 10,
+    "total_singleton_ptrs": 53,
+    "spu_heap_head": "0x802ec92c",
+    "mbp_heap_head": "0x80532518"
+  },
+  "method_counts": {
+    "CXD_RTOS_DAG": 2,
+    "CXD_RTOS_REPLAY": 231,
+    "CXD_UCP_HW_REPLAY": 107,
+    "CXD_VTABLE_E9668": 13,
+    "REC_DAG_CLOSED_D_TO_S": 14
+  },
+  "parts": [
+    {
+      "file": "mips-cxd-e9668-01.jsonl",
+      "rows": 367,
+      "bytes": 40650,
+      "sha256": "997a7aeb0f6e8bc6fb578608d64dca71a79fba166e7a3401ec66877f2aa30309"
+    }
+  ]
+}

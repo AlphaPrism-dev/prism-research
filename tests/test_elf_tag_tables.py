@@ -128,7 +128,7 @@ class Apply(unittest.TestCase):
                 self.assertEqual(dict(tt.apply(library, rows, tmp)), {})
                 for p in sorted(src.glob("*.json")):
                     got_bytes, exp_bytes = (dst / p.name).read_bytes(), p.read_bytes()
-                    if b'"E0886"' not in exp_bytes:
+                    if b'"E0886"' not in exp_bytes and b'"E2400003"' not in exp_bytes:
                         self.assertEqual(got_bytes, exp_bytes, p.name)
                     else:
                         exp_data = json.loads(exp_bytes.decode("utf-8"))

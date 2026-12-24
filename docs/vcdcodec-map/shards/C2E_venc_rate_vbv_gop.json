@@ -20,16 +20,16 @@
     "functions": {
       "total": 277,
       "unmapped": 0,
-      "located": 258,
+      "located": 257,
       "decompiled": 12,
-      "spec_ready": 7
+      "spec_ready": 8
     },
     "strings": {
       "total": 36,
-      "unmapped": 3,
-      "located": 8,
-      "decompiled": 25,
-      "spec_ready": 0
+      "unmapped": 0,
+      "located": 0,
+      "decompiled": 0,
+      "spec_ready": 36
     }
   },
   "notes": [

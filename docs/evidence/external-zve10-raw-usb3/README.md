@@ -1,0 +1,119 @@
+# External ZV-E10 USB 3 RAW capture research
+
+Date: 2026-12-13. Contributor: `qn06142`. Target: Sony ZV-E10 firmware 2.03,
+CXD90045. This receipt summarizes contributor-local reverse engineering and
+camera runs. It does not claim an upstream implementation or a safe,
+reproducible camera modification.
+
+Reviewable source snapshot: [ZV-E10 USB 3 RAW research code](../../../research/external/zve10_raw_usb3/README.md).
+
+## PC Only capture update
+
+The capture-only composite driver avoids the synthetic benchmark buffer pool.
+With Sony PC Remote set to **Still Img. Save Dest. → PC Only**, the `libObj.so`
+handoff at `0xa1865c` sent a 24,767,232-byte ARW on pipe `0x84`. The camera
+returned to live view, and Playback showed no new image. This route uses
+Sony's PC Only completion and leaves Sony's SD/DCF path alone. The hook
+waits for USB DMA completion before releasing the shared DMM handles.
+
+A later Hi+ RAW burst produced **53 consecutive, decodable ARWs** across two
+receiver sessions. Eight queued reads received frames 1–32 at 5.34 fps. The
+depth-one receiver collected the rest of that same burst. Frame 33 decoded
+on the host but timed out in the camera log during the receiver handoff.
+Playback showed no new images. Playback is an indirect SD check.
+
+Depth eight took a median 54 ms per transfer in the camera, with 186.13 ms
+between converter entries on average. The mean interval outside the timed
+USB submit/wait was 131.94 ms. Depth one sampled a different portion of the
+burst and is not a controlled comparison of capture cadence. The earlier
+428–434 MB/s physical SG benchmark established transport headroom, while
+11 fps full-size RAW capture remains unverified.
+
+The source snapshot includes the pipelined WinUSB receiver, the PC Only
+SMOD v2 builder, and an offline-tested recorder timing variant. The newly
+packaged timing variant has yet to run on the camera. It leaves the sensor,
+ISP and save destination unchanged and logs Linux recorder phase times to RAM.
+
+## Findings
+
+### USB transport
+
+The local USB 3 backend enumerated as `/dev/raw_usb3` (misc minor 54) and
+completed an earlier physical-scatter/gather throughput test at 428–434 MB/s,
+approximately 31.28 fps for the tested frame size. That test used source
+address `0x96000000`; it is a transport benchmark, not proof that the camera's
+RAW capture path can sustain that rate.
+
+A later captured stock ARW was sent through the composite PC Remote interface
+using physical extents. The host receiver reported completion with status zero
+and 24,832,768 payload bytes. The received file was 24,832,768 bytes and decoded
+with LibRaw as a ZV-E10 image with a 6048 × 4024 raw canvas. The transport
+completed, but the camera subsequently displayed “Recovering data” and rebooted.
+Successful USB delivery therefore did not establish a successful recorder
+transaction or clean camera-side completion.
+
+### Recorder and DCF findings
+
+Static analysis of the local `libmpr.so` identified the RAW direct-write call
+site at `0x480d68`, its success path, and surrounding `Seq::WriteDcfFile`
+paths. The earlier hook skipped the direct SD data write while returning a
+success-like result. The broader recorder path also performs content
+registration and DCF bookkeeping. A database/index inconsistency is a
+plausible explanation for recovery, but the physical run did not identify the
+specific failing operation.
+
+The latest offline candidate redirects two recorder entry points before the
+normal content-registration path and reuses Sony's RAW formatter before
+sending its physical extents over USB. Unicorn replays of both candidate
+entry paths and a saved ARW completed, and the returned bytes matched the ARW
+fixture. These are offline control-flow results only. They do not verify the
+candidate on the camera or establish that every bypassed recorder side effect
+is safe to omit.
+
+### Hardware and sensor mode boundary
+
+The investigation identified IMX284 mode `0xb5` as 4896 × 2760 at 23.976 fps.
+The estimated sensor payload rate of about 324.31 MB/s is below the local
+measured USB benchmark. Still-capture setup currently fails before a cRAW
+frame is produced because the `GetRawCanvas` lookup lacks selectors
+`0x01`, `0x10`, and `0x1d` for that mode. No evidence here establishes
+that adding aliases is sufficient, or that the stock cRAW encoder accepts
+that geometry.
+
+## Earlier DCF test attempt
+
+The candidate package was staged in camera RAM and `/log/mlv2/mods`, and the
+composite driver registered `/dev/raw_usb3`. During gadget takeover, kernel
+logs showed repeated high-order page allocation failures and
+`alloc_pool_buffers failed -12`. Windows then saw only Sony's stock PC Remote
+interface. No RAW endpoint appeared and no shot was taken with this candidate.
+The camera retained the loaded driver across the user's attempted power
+restart. A receiver wait was stopped at the user's request.
+
+This historical run failed during driver startup, before exercising the DCF
+candidate. The cause of the earlier DCF recovery remains unresolved. The
+working PC Only route above does not depend on that candidate.
+
+## Evidence and reproduction limits
+
+- Firmware and shared-library analysis was performed against the contributor's
+  local ZV-E10 2.03 extraction. Proprietary firmware, modules, and camera dumps
+  are not included.
+- USB throughput, the received ARW, its host-side decode, kernel allocation
+  errors, and camera screen outcomes were observed in a contributor-local
+  session. Raw USB traffic, full kernel logs, and the private ARW are not
+  included here.
+- Unicorn tests used local firmware inputs and a saved ARW fixture that are
+  unavailable in this repository. They are not independently reproducible from
+  this receipt.
+- No flash or `/usr` partition modifications are reported. The candidate was
+  staged under the camera's RAM filesystem and `/log` package directory.
+- Do not infer that the candidate is ready for another physical shot. The
+  recorder route, DCF database behavior, RAM allocation strategy, and recovery
+  cause still need verification.
+
+## Next research step
+
+Measure the Linux recorder phases and compare their cadence with RTOS
+interval waits and still-descriptor publication. The existing transfer data
+does not identify which upstream stage produced the gap between frames.

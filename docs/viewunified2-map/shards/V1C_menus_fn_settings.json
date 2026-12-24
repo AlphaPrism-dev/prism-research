@@ -22,9 +22,10 @@
       "vaddr": "0x001f4a8a",
       "size": 36,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -32,9 +33,10 @@
       "vaddr": "0x001f976e",
       "size": 36,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -42,9 +44,10 @@
       "vaddr": "0x00205574",
       "size": 36,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -52,9 +55,10 @@
       "vaddr": "0x002c24d4",
       "size": 432,
       "cpp_class": "CmnViewAfDraw",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -62,9 +66,10 @@
       "vaddr": "0x002cbed0",
       "size": 36,
       "cpp_class": "WrapperFocusMode",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -72,9 +77,10 @@
       "vaddr": "0x002cbf08",
       "size": 36,
       "cpp_class": "WrapperFocusMode",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -82,9 +88,10 @@
       "vaddr": "0x002f11e4",
       "size": 30,
       "cpp_class": "CmnViewModelIfWrapper",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -92,9 +99,10 @@
       "vaddr": "0x002f1212",
       "size": 40,
       "cpp_class": "CmnViewModelIfWrapper",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -102,9 +110,10 @@
       "vaddr": "0x002f1246",
       "size": 24,
       "cpp_class": "CmnViewModelIfWrapper",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -112,9 +121,10 @@
       "vaddr": "0x002f125e",
       "size": 24,
       "cpp_class": "CmnViewModelIfWrapper",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -132,9 +142,10 @@
       "vaddr": "0x002fdb9c",
       "size": 76,
       "cpp_class": "CmnSettingNodeUtil",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -202,9 +213,10 @@
       "vaddr": "0x002fe8e2",
       "size": 148,
       "cpp_class": "CmnSettingNodeUtil",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -212,9 +224,10 @@
       "vaddr": "0x002fe976",
       "size": 116,
       "cpp_class": "CmnSettingNodeUtil",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -232,9 +245,10 @@
       "vaddr": "0x002fea0e",
       "size": 44,
       "cpp_class": "CmnSettingNodeUtil",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -262,9 +276,10 @@
       "vaddr": "0x002feae4",
       "size": 408,
       "cpp_class": "CmnSettingNodeUtil",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -312,9 +327,10 @@
       "vaddr": "0x002feecc",
       "size": 44,
       "cpp_class": "CmnSettingNodeUtil",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -322,9 +338,10 @@
       "vaddr": "0x002feef8",
       "size": 32,
       "cpp_class": "CmnSettingNodeUtil",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -332,9 +349,10 @@
       "vaddr": "0x002fef18",
       "size": 54,
       "cpp_class": "CmnSettingNodeUtil",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -362,9 +380,10 @@
       "vaddr": "0x002ff0cc",
       "size": 112,
       "cpp_class": "CmnSettingNodeUtil",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -372,9 +391,10 @@
       "vaddr": "0x002ff13c",
       "size": 26,
       "cpp_class": "CmnSettingNodeUtil",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -382,9 +402,10 @@
       "vaddr": "0x002ff168",
       "size": 18,
       "cpp_class": "CmnSettingNodeUtil",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -402,9 +423,10 @@
       "vaddr": "0x0030af98",
       "size": 36,
       "cpp_class": "WrapperAutoMode",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -412,9 +434,10 @@
       "vaddr": "0x0030afd0",
       "size": 36,
       "cpp_class": "WrapperAutoMode",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -422,9 +445,10 @@
       "vaddr": "0x00316ef0",
       "size": 104,
       "cpp_class": "CmnViewModelWrpCameraCustomMR",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -432,9 +456,10 @@
       "vaddr": "0x00317d08",
       "size": 36,
       "cpp_class": "WrapperFocusArea",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -442,9 +467,10 @@
       "vaddr": "0x00317d40",
       "size": 36,
       "cpp_class": "WrapperFocusArea",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -452,9 +478,10 @@
       "vaddr": "0x00322e64",
       "size": 108,
       "cpp_class": "CmnViewModelWrpCameraZoom",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -462,9 +489,10 @@
       "vaddr": "0x0034e92c",
       "size": 60,
       "cpp_class": "WrapperDriveMode",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -472,9 +500,10 @@
       "vaddr": "0x003510a0",
       "size": 228,
       "cpp_class": "CmnViewIroiroConDataMgr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -482,9 +511,10 @@
       "vaddr": "0x00351d14",
       "size": 36,
       "cpp_class": "WrapperSpeedPriorityMode",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -492,9 +522,10 @@
       "vaddr": "0x00351d4c",
       "size": 36,
       "cpp_class": "WrapperSpeedPriorityMode",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -522,9 +553,10 @@
       "vaddr": "0x003ae66c",
       "size": 36,
       "cpp_class": "LG_master_network",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -532,9 +564,10 @@
       "vaddr": "0x003ae690",
       "size": 36,
       "cpp_class": "LG_master_network",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -542,9 +575,10 @@
       "vaddr": "0x003ae9f0",
       "size": 36,
       "cpp_class": "LG_master_network",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -552,9 +586,10 @@
       "vaddr": "0x003aea14",
       "size": 36,
       "cpp_class": "LG_master_network",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -562,9 +597,10 @@
       "vaddr": "0x003aedbc",
       "size": 36,
       "cpp_class": "LG_master_network",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -572,9 +608,10 @@
       "vaddr": "0x003b1de4",
       "size": 1872,
       "cpp_class": "LG_trgtbl",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -602,9 +639,10 @@
       "vaddr": "0x003eac3c",
       "size": 22,
       "cpp_class": "CmnMenuTableUtil",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -672,9 +710,10 @@
       "vaddr": "0x003eb608",
       "size": 100,
       "cpp_class": "CmnMenuTableUtil",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -682,9 +721,10 @@
       "vaddr": "0x003eb66c",
       "size": 110,
       "cpp_class": "CmnMenuTableUtil",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -702,9 +742,10 @@
       "vaddr": "0x003eb6fc",
       "size": 78,
       "cpp_class": "CmnMenuTableUtil",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -732,9 +773,10 @@
       "vaddr": "0x003eb97c",
       "size": 30,
       "cpp_class": "CmnZakoMenuUtil",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -742,9 +784,10 @@
       "vaddr": "0x003eb99a",
       "size": 96,
       "cpp_class": "CmnZakoMenuUtil",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -752,9 +795,10 @@
       "vaddr": "0x003eb9fa",
       "size": 80,
       "cpp_class": "CmnZakoMenuUtil",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -762,9 +806,10 @@
       "vaddr": "0x003eba4a",
       "size": 16,
       "cpp_class": "CmnZakoMenuUtil",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -782,9 +827,10 @@
       "vaddr": "0x003ebc5e",
       "size": 168,
       "cpp_class": "CmnZakoMenuUtil",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -792,9 +838,10 @@
       "vaddr": "0x003ec9d6",
       "size": 128,
       "cpp_class": "CmnZakoMenuUtil",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -802,9 +849,10 @@
       "vaddr": "0x003eca56",
       "size": 28,
       "cpp_class": "CmnZakoMenuUtil",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -812,9 +860,10 @@
       "vaddr": "0x003eca72",
       "size": 56,
       "cpp_class": "CmnZakoMenuUtil",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -822,9 +871,10 @@
       "vaddr": "0x003ecb1a",
       "size": 114,
       "cpp_class": "CmnZakoMenuUtil",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -852,9 +902,10 @@
       "vaddr": "0x003ecbf0",
       "size": 90,
       "cpp_class": "CmnZakoMenuUtil",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -862,9 +913,10 @@
       "vaddr": "0x003ecc4a",
       "size": 18,
       "cpp_class": "CmnZakoMenuUtil",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -882,9 +934,10 @@
       "vaddr": "0x003ed70c",
       "size": 84,
       "cpp_class": "CmnViewBTRemoteCtrlUtil",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -902,9 +955,10 @@
       "vaddr": "0x003f608c",
       "size": 36,
       "cpp_class": "WrapperIso",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -912,9 +966,10 @@
       "vaddr": "0x003f929c",
       "size": 84,
       "cpp_class": "CmnViewModelWrpCameraToggleOperation",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -922,9 +977,10 @@
       "vaddr": "0x003fa21c",
       "size": 14,
       "cpp_class": "CmnFnWrapper",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -932,9 +988,10 @@
       "vaddr": "0x003fb20c",
       "size": 204,
       "cpp_class": "CmnFnWrapper",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -942,9 +999,10 @@
       "vaddr": "0x003fb334",
       "size": 36,
       "cpp_class": "WrapperAudioRecordingLevel",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1062,9 +1120,10 @@
       "vaddr": "0x004124b0",
       "size": 28,
       "cpp_class": "WrapperSettingUtil",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1082,9 +1141,10 @@
       "vaddr": "0x004124e0",
       "size": 28,
       "cpp_class": "WrapperSettingUtil",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1102,9 +1162,10 @@
       "vaddr": "0x00413dd0",
       "size": 152,
       "cpp_class": "WrapperSettingUtil",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1112,9 +1173,10 @@
       "vaddr": "0x00413ea4",
       "size": 12,
       "cpp_class": "WrapperSettingUtil",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1122,9 +1184,10 @@
       "vaddr": "0x00413f4c",
       "size": 40,
       "cpp_class": "WrapperSettingUtil",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1132,9 +1195,10 @@
       "vaddr": "0x004142c0",
       "size": 52,
       "cpp_class": "WrapperSettingUtil",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1142,9 +1206,10 @@
       "vaddr": "0x004142f4",
       "size": 54,
       "cpp_class": "WrapperSettingUtil",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1152,9 +1217,10 @@
       "vaddr": "0x00414488",
       "size": 76,
       "cpp_class": "WrapperSettingUtil",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1162,9 +1228,10 @@
       "vaddr": "0x004144d4",
       "size": 280,
       "cpp_class": "WrapperSettingUtil",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1172,9 +1239,10 @@
       "vaddr": "0x004145ec",
       "size": 404,
       "cpp_class": "WrapperSettingUtil",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1182,9 +1250,10 @@
       "vaddr": "0x004147bc",
       "size": 66,
       "cpp_class": "WrapperSettingUtil",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1192,9 +1261,10 @@
       "vaddr": "0x004148d2",
       "size": 24,
       "cpp_class": "WrapperSettingUtil",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1202,9 +1272,10 @@
       "vaddr": "0x0041498c",
       "size": 16,
       "cpp_class": "WrapperSettingUtil",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1212,9 +1283,10 @@
       "vaddr": "0x0041499c",
       "size": 24,
       "cpp_class": "WrapperSettingUtil",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1222,9 +1294,10 @@
       "vaddr": "0x004149b4",
       "size": 26,
       "cpp_class": "WrapperSettingUtil",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1232,9 +1305,10 @@
       "vaddr": "0x004149d0",
       "size": 164,
       "cpp_class": "WrapperSettingUtil",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1242,9 +1316,10 @@
       "vaddr": "0x00414a74",
       "size": 50,
       "cpp_class": "WrapperSettingUtil",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1272,9 +1347,10 @@
       "vaddr": "0x0041501c",
       "size": 30,
       "cpp_class": "WrapperSettingUtil",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1292,9 +1368,10 @@
       "vaddr": "0x00415378",
       "size": 32,
       "cpp_class": "WrapperSettingUtil",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1392,9 +1469,10 @@
       "vaddr": "0x005670e8",
       "size": 12,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1402,9 +1480,10 @@
       "vaddr": "0x0056710c",
       "size": 30,
       "cpp_class": "PAS_BtnFnMenu",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1412,9 +1491,10 @@
       "vaddr": "0x0056712c",
       "size": 668,
       "cpp_class": "PAS_BtnFnMenu",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1472,9 +1552,10 @@
       "vaddr": "0x0056b22c",
       "size": 92,
       "cpp_class": "PAS_MenuListAccessPoint",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1482,9 +1563,10 @@
       "vaddr": "0x0056b302",
       "size": 30,
       "cpp_class": "PAS_MenuListAccessPoint",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1492,9 +1574,10 @@
       "vaddr": "0x0056b33c",
       "size": 16,
       "cpp_class": "PAS_MenuListAccessPoint",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1502,9 +1585,10 @@
       "vaddr": "0x0056b34c",
       "size": 12,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1512,9 +1596,10 @@
       "vaddr": "0x0056b780",
       "size": 36,
       "cpp_class": "PAS_MenuListAccessPoint",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1532,9 +1617,10 @@
       "vaddr": "0x0056ca70",
       "size": 12,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1542,9 +1628,10 @@
       "vaddr": "0x0056ce2c",
       "size": 26,
       "cpp_class": "PAS_MenuSelectMode",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1552,9 +1639,10 @@
       "vaddr": "0x0056d6dc",
       "size": 50,
       "cpp_class": "PAS_MenuSelectMode",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1562,9 +1650,10 @@
       "vaddr": "0x0056da8a",
       "size": 12,
       "cpp_class": "PAS_MenuSelectMode",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1582,9 +1671,10 @@
       "vaddr": "0x0056dcb0",
       "size": 26,
       "cpp_class": "PAS_MenuSelectMode",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1602,9 +1692,10 @@
       "vaddr": "0x0056e97c",
       "size": 12,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1622,9 +1713,10 @@
       "vaddr": "0x00576dd8",
       "size": 12,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1662,9 +1754,10 @@
       "vaddr": "0x00586c2c",
       "size": 92,
       "cpp_class": "PAS_MenuListDeviceList",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1672,9 +1765,10 @@
       "vaddr": "0x00586d3c",
       "size": 16,
       "cpp_class": "PAS_MenuListDeviceList",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1682,9 +1776,10 @@
       "vaddr": "0x00586d4c",
       "size": 12,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1692,9 +1787,10 @@
       "vaddr": "0x00587182",
       "size": 36,
       "cpp_class": "PAS_MenuListDeviceList",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1742,9 +1838,10 @@
       "vaddr": "0x00596ed8",
       "size": 12,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1752,9 +1849,10 @@
       "vaddr": "0x00596ee4",
       "size": 116,
       "cpp_class": "PAS_MenuSelectBeltFn",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1792,9 +1890,10 @@
       "vaddr": "0x00596fca",
       "size": 60,
       "cpp_class": "PAS_MenuSelectBeltFn",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1802,9 +1901,10 @@
       "vaddr": "0x005974b8",
       "size": 440,
       "cpp_class": "PAS_MenuSelectBeltFn",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1822,9 +1922,10 @@
       "vaddr": "0x00597680",
       "size": 16,
       "cpp_class": "PAS_MenuSelectBeltFn",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1832,9 +1933,10 @@
       "vaddr": "0x0059af30",
       "size": 12,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1872,9 +1974,10 @@
       "vaddr": "0x005a45be",
       "size": 12,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -1892,9 +1995,10 @@
       "vaddr": "0x005a5112",
       "size": 12,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -2022,9 +2126,10 @@
       "vaddr": "0x005b3a8e",
       "size": 28,
       "cpp_class": "PAS_EditBox",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -2032,9 +2137,10 @@
       "vaddr": "0x005b3aaa",
       "size": 42,
       "cpp_class": "PAS_EditBox",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -2042,9 +2148,10 @@
       "vaddr": "0x005b3ad4",
       "size": 80,
       "cpp_class": "PAS_EditBox",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -2052,9 +2159,10 @@
       "vaddr": "0x005b3b24",
       "size": 36,
       "cpp_class": "PAS_EditBox",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -2062,9 +2170,10 @@
       "vaddr": "0x005b3b48",
       "size": 16,
       "cpp_class": "PAS_EditBox",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -2072,9 +2181,10 @@
       "vaddr": "0x005b3b78",
       "size": 16,
       "cpp_class": "PAS_EditBox",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -2082,9 +2192,10 @@
       "vaddr": "0x005b3b88",
       "size": 16,
       "cpp_class": "PAS_EditBox",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -2092,9 +2203,10 @@
       "vaddr": "0x005b3c98",
       "size": 260,
       "cpp_class": "PAS_EditBox",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -2132,9 +2244,10 @@
       "vaddr": "0x005b5aaa",
       "size": 40,
       "cpp_class": "PAS_SelectListTab",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -2202,9 +2315,10 @@
       "vaddr": "0x005bbdfc",
       "size": 12,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -2212,9 +2326,10 @@
       "vaddr": "0x005bbe08",
       "size": 308,
       "cpp_class": "PAS_MenuSelectBeltWheel",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -2222,9 +2337,10 @@
       "vaddr": "0x005bbf3c",
       "size": 350,
       "cpp_class": "PAS_MenuSelectBeltWheel",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -2232,9 +2348,10 @@
       "vaddr": "0x005bc09a",
       "size": 88,
       "cpp_class": "PAS_MenuSelectBeltWheel",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -2282,9 +2399,10 @@
       "vaddr": "0x005bd030",
       "size": 12,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -2332,9 +2450,10 @@
       "vaddr": "0x005c0746",
       "size": 44,
       "cpp_class": "PAS_SelectListItem",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -2392,9 +2511,10 @@
       "vaddr": "0x005cb8b8",
       "size": 12,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -2412,9 +2532,10 @@
       "vaddr": "0x005cbf68",
       "size": 12,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -2422,9 +2543,10 @@
       "vaddr": "0x005cbf74",
       "size": 62,
       "cpp_class": "PAS_MenuSelectBeltZako",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -2462,9 +2584,10 @@
       "vaddr": "0x005cc04e",
       "size": 24,
       "cpp_class": "PAS_MenuSelectBeltZako",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -2472,9 +2595,10 @@
       "vaddr": "0x005cc1e4",
       "size": 424,
       "cpp_class": "PAS_MenuSelectBeltZako",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -2482,9 +2606,10 @@
       "vaddr": "0x005cc38c",
       "size": 372,
       "cpp_class": "PAS_MenuSelectBeltZako",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     },
     {
@@ -2502,9 +2627,10 @@
       "vaddr": "0x005cc510",
       "size": 16,
       "cpp_class": "PAS_MenuSelectBeltZako",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E9902"
       ]
     }
   ],
@@ -5899,8 +6025,8 @@
     "total": 247,
     "unmapped": 0,
     "located": 0,
-    "decompiled": 150,
-    "spec_ready": 97,
+    "decompiled": 26,
+    "spec_ready": 221,
     "sample_entries": [
       {
         "vaddr": "0x001f4a8a",

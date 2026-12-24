@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "evidence": "E9895",
+  "image_sha256": "18b06ba859d7849c702b3d77c9e86c9141f29b70c0989aa036758dc8f1c09cb2",
+  "image_bytes": 5445340,
+  "raw_strings": 1937,
+  "active_strings": 1533,
+  "excluded_strings_total": 404,
+  "excluded_strings_by_category": {
+    "unreferenced_duplicate_header_literal": 400,
+    "in_text_instruction_coincidence": 4
+  },
+  "excluded_strings_by_state": {
+    "unmapped": 22,
+    "located": 382,
+    "decompiled": 0,
+    "spec_ready": 0
+  },
+  "excluded_ledger": {
+    "file": "curation-e9895-strings.jsonl",
+    "rows": 404,
+    "bytes": 30228,
+    "sha256": "b40ec4f9331d432a49ecbb9479996355227aafada0c1f384e7974ed9796afc6b"
+  }
+}
