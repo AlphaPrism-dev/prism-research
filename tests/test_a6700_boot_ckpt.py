@@ -18,7 +18,7 @@ EMMC = {"emmc.qcow2": (Path("/b.vmdk"), "vmdk")}
 
 
 def parts(run="/r/one", binary="b1", machine="sony-a6700,x=on", inputs=INPUTS, script=(), storage=None):
-    argv = {"ap": ["/bin/qemu", "-M", machine, "-D", f"{run}/ap-unimp.log"]}
+    argv = {"ap": ["/bin/qemu", "-M", machine, "-D", f"{Path(run)}/ap-unimp.log"]}  # spelled as machine_argv does
     return bc.key_parts(binary, argv, Path(run), inputs, list(script), "ctl", storage)
 
 

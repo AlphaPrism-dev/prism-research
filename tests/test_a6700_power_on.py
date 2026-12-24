@@ -137,7 +137,7 @@ class RomArgvTest(unittest.TestCase):
         self.assertEqual(props["dw"]["darwin-pins"], "P3E:0")
         self.assertIsNone(a6700.sd_card_setup(None, Path("/r"), props))
         ap = a6700.machine_argv("/bin/qemu", "ap", Path("/r"), props["ap"], sd_card=True)
-        self.assertIn("if=sd,index=1,format=qcow2,file=/r/sd.qcow2", ap)
+        self.assertIn(f"if=sd,index=1,format=qcow2,file={R}/sd.qcow2", ap)
         dw = a6700.machine_argv("/bin/qemu", "dw", Path("/r"), props["dw"])
         self.assertIn("darwin-pins=P3E:0", dw[dw.index("-M") + 1].split(","))
 
@@ -165,8 +165,8 @@ class RomArgvTest(unittest.TestCase):
         props = a6700.rom_props(self.PATHS)
         dw = a6700.machine_argv("/bin/qemu", "dw", Path("/r"), props["dw"])
         cp = a6700.machine_argv("/bin/qemu", "cp", Path("/r"), props["cp"])
-        self.assertIn("socket,id=dwcp,path=/r/dwcp.sock,server=on,wait=off", dw)
-        self.assertIn("socket,id=dwcp,path=/r/dwcp.sock", cp)
+        self.assertIn(f"socket,id=dwcp,path={R}/dwcp.sock,server=on,wait=off", dw)
+        self.assertIn(f"socket,id=dwcp,path={R}/dwcp.sock", cp)
         self.assertIn("darwin-link-cp=dwcp", dw[dw.index("-M") + 1].split(","))
         self.assertIn("cp-sio-link-chardev=dwcp", cp[cp.index("-M") + 1].split(","))
         for key in ("cp-sio-link-chardev", "darwin-link-cp"):

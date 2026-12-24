@@ -5,6 +5,7 @@ queue on fake machine clients and real unix sockets in a temporary directory.
 """
 
 import json
+import os
 import socket
 import tempfile
 import threading
@@ -13,6 +14,11 @@ import unittest
 from pathlib import Path
 
 from tools.research import a6700, a6700_keys as k
+
+# The key server listens on a unix socket; "/tmp" keeps its path below the sun_path limit (macOS).
+needs_unix_sockets = unittest.skipUnless(hasattr(socket, "AF_UNIX"),
+                                         "needs AF_UNIX sockets; the a6700 runners run under WSL on Windows")
+SHORT_TMP = "/tmp" if os.name == "posix" else None
 
 
 class FakeClient:
@@ -108,8 +114,9 @@ class CpControlTests(unittest.TestCase):
             with self.assertRaises(ValueError, msg=bad):
                 k.parse_request(bad)
 
+    @needs_unix_sockets
     def test_boundary_drives_the_cp_setter(self):
-        with tempfile.TemporaryDirectory(dir="/tmp") as d:
+        with tempfile.TemporaryDirectory(dir=SHORT_TMP) as d:
             srv = k.KeyServer(Path(d))
             ap, dw, cp = FakeClient(), FakeClient(), FakeClient()
             pn = Panel(srv.path)
@@ -128,6 +135,7 @@ class CpControlTests(unittest.TestCase):
                 pn.s.close()
                 srv.close()
 
+    @needs_unix_sockets
     def test_a_refused_delayed_event_reaches_its_requester(self):
         class Refusing(FakeClient):
             def command(self, name, args=None):
@@ -135,7 +143,7 @@ class CpControlTests(unittest.TestCase):
                     raise k.TimebaseError("no finger")
                 return super().command(name, args)
 
-        with tempfile.TemporaryDirectory(dir="/tmp") as d:
+        with tempfile.TemporaryDirectory(dir=SHORT_TMP) as d:
             srv = k.KeyServer(Path(d), [(0, "touch 1 1 tap 20")])
             ap, dw, cp = FakeClient(), FakeClient(), Refusing()
             pn = Panel(srv.path)
@@ -163,7 +171,7 @@ class LauncherWiringTests(unittest.TestCase):
         plain = a6700.machine_argv("/q", "ap", Path("/r"), props)
         self.assertFalse(any("apk" in a for a in plain))
         argv = a6700.machine_argv("/q", "ap", Path("/r"), {**props, "ap-keys-live": "apk"})
-        self.assertIn("socket,id=apk,path=/r/apk.sock,server=on,wait=off", argv)
+        self.assertIn(f"socket,id=apk,path={Path('/r')}/apk.sock,server=on,wait=off", argv)
 
 
 class Panel:
@@ -185,9 +193,10 @@ class Panel:
         return json.loads(line)
 
 
+@needs_unix_sockets
 class BoundaryTests(unittest.TestCase):
     def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory(dir="/tmp")
+        self.tmp = tempfile.TemporaryDirectory(dir=SHORT_TMP)
         self.run = Path(self.tmp.name)
         self.srv = k.KeyServer(self.run)
         self.ap, self.dw = FakeClient(), FakeClient()
