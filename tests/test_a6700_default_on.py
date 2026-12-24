@@ -52,6 +52,7 @@ AP_HW_ON = {
     "ap-dram-lo-alias",                 # plan L: AP cores see DRAM at its 32-bit bus address (CPU view only)
     "ddrc-cmd",                         # plan R.2: command-driven AP DDRC (WRMODE, INTSTAT, LPSTATE); no prerequisite
     "sd-slot",                          # E9453: removable SD controller always present, slot empty without a card image
+    "apsabin", "aprc",                  # E6700065: AP SABIN vector units and rc resize engines
 }
 # AP models held in file-scope switches (rung layout): property -> declaration
 AP_HW_ON_FILE_SCOPE = {

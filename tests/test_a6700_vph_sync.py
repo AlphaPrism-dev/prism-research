@@ -18,7 +18,8 @@ if emulators_location()[1] == "in-tree":
 
 ROOT = Path(__file__).resolve().parents[1]
 CP = (emulator_dir("qemu-a6700") / "hw/arm/sony-a6700-cp.c").read_text(encoding="utf-8")
-GATES = (ROOT / "artifacts/a6700-boot/gates/e9598_cp_gates.txt").read_text(encoding="utf-8")
+GATES_FILE = ROOT / "artifacts/a6700-boot/gates/e9598_cp_gates.txt"
+GATES = GATES_FILE.read_text(encoding="utf-8") if GATES_FILE.is_file() else None
 
 
 def _body(signature: str) -> str:
@@ -50,7 +51,7 @@ class VphSyncTests(unittest.TestCase):
 
     def test_pulse_sets_only_status_bits_of_matching_enabled_channels(self):
         # E9634 moved the matching loop from cp_vphs_event into the shared helper cp_vphs_set_status
-        self.assertIn("cp_vphs_set_status(m, in)", _body("static void cp_vphs_event("))
+        self.assertIn("cp_vphs_set_status(m, in, now)", _body("static void cp_vphs_event("))
         body = _body("static uint32_t cp_vphs_set_status(")
         self.assertIn("m->u2[0x10 >> 2] & BIT(ch)", body)
         self.assertIn("m->u2[(0x40 >> 2) + ch] == in", body)
@@ -76,6 +77,7 @@ class VphSyncTests(unittest.TestCase):
         struct = CP[CP.index("typedef struct CpVphSync {"):CP.index("} CpVphSync;")]
         self.assertNotIn("VMStateDescription", struct)
 
+    @unittest.skipIf(GATES is None, f"git-ignored gate file missing: {GATES_FILE.name}")
     def test_gates_pin_signatures(self):
         names = re.findall(r"^(E9598_\w+) abs ([0-9a-f]+) .*sig16 ([0-9a-f]{32}) count=1", GATES, re.M)
         self.assertGreaterEqual(len(names), 15)
