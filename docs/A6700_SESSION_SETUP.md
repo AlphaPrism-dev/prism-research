@@ -2486,7 +2486,7 @@ the exposure time one step (emulators d60d161 or later). Hinge changes reach the
 reverse or blank the panel (E6700055). The first touch is read since the model pulses INT after the driver releases the panel's
 reset (P11.13; emulators c95145a or later); what a tap on the shooting screen should change is [U]. S2 reaches the AP as key
 0xA7 inside S1; with a card the capture sequence runs to the raw frame
-(E6700058). `<ms> eye press|release` answers the eye proximity
+(E6700058) and ends in the camera error screen (E6700062). `<ms> eye press|release` answers the eye proximity
 sensor (i2c0 0x38) as well as its interrupt pin, and the panel switches to the viewfinder layout.
 
 Boundary channel and run speed (E6700043): `--boundary-channel ctl` (default) drives the lockstep over each machine's

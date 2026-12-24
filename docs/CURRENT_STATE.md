@@ -94,12 +94,13 @@ Working notes behind them are in `artifacts/a6700-boot/analysis/notes/wifi-shell
 ## ILCE-6700 AP/CP co-sim state
 
 <!-- generated:a6700-current -->
-**Latest (E6700052-E6700059, 2026-12-24; rendered from the records and the map by `tools.research.a6700_summaries`):** **F33 (open):** Functions beyond the shooting screen: the still picture file, the end of power-off, and playback orientation and return to live view. Records: [E6700052](evidence/6700052-a6700-boot-to-shooting-screen.md), [E6700053](evidence/6700053-a6700-panel-live-view.md), [E6700054](evidence/6700054-a6700-camera-timing-epochs-determinism.md), [E6700055](evidence/6700055-a6700-operator-inputs-panel.md), [E6700056](evidence/6700056-a6700-clock-change-power-off.md), [E6700057](evidence/6700057-a6700-wifi-bluetooth.md), [E6700058](evidence/6700058-a6700-still-capture-raw-frame.md), [E6700059](evidence/6700059-a6700-playback-card-picture.md). Full batch summary and next steps: [a6700-cp/FINDINGS.md](a6700-cp/FINDINGS.md).
+**Latest (E6700052-E6700063, 2026-12-24; rendered from the records and the map by `tools.research.a6700_summaries`):** **F33 (open):** Functions beyond the shooting screen: the still picture file, the lens and return to live view after playback. Records: [E6700052](evidence/6700052-a6700-boot-to-shooting-screen.md), [E6700053](evidence/6700053-a6700-panel-live-view.md), [E6700054](evidence/6700054-a6700-camera-timing-epochs-determinism.md), [E6700055](evidence/6700055-a6700-operator-inputs-panel.md), [E6700056](evidence/6700056-a6700-clock-change-power-off.md), [E6700057](evidence/6700057-a6700-wifi-bluetooth.md), [E6700058](evidence/6700058-a6700-still-capture-raw-frame.md), [E6700059](evidence/6700059-a6700-playback-card-picture.md), [E6700060](evidence/6700060-a6700-power-off-by-switch.md), [E6700061](evidence/6700061-a6700-playback-upright-live-view-open.md), [E6700062](evidence/6700062-a6700-still-capture-blade-sensor-curtain-events.md), [E6700063](evidence/6700063-a6700-lens-interface-static-decode.md). Full batch summary and next steps: [a6700-cp/FINDINGS.md](a6700-cp/FINDINGS.md).
 <!-- /generated:a6700-current -->
 
 The simulator boots the way the camera does, from ROM, to the shooting screen with colour live view (test pattern), menus,
-keys, dials, touch, eye sensor, hinge, SD card, idle Wi-Fi and Bluetooth, and playback of card pictures. A still ends at the
-raw frame in RAM; power-off ends before the supply is cut. Records E6700052 to E6700059; handoff
+keys, dials, touch, eye sensor, hinge, SD card, idle Wi-Fi and Bluetooth, upright playback of card pictures, and power-off
+by the switch. It is not complete: a still ends in the camera error screen with no file, live view does not return from
+playback, and there is no lens, audio or movie recording. Records E6700052 to E6700063; handoff
 [NEXT_SESSION](a6700-cp/NEXT_SESSION.md); hub [FINDINGS](a6700-cp/FINDINGS.md). Older co-sim status (E9513 and earlier,
 preloaded CP and stand-in replies) is history in the records and in the map.
 
