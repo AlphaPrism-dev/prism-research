@@ -107,3 +107,13 @@ The L2 +0x810 word of F3830000, F3930000, F3A30000 (plan AJ, parity) and F3C3000
 
 - E6700040
 - E6700045 (plan AJ: CAM2 pages, the four LUT pages and the F3A30000 pinned word)
+
+## Still job ends (cp-camcore-events; emulators a9f239f, 2026-12-24)
+
+For the still frame only. No statistics, detections or other outputs are written: formats [U].
+
+- SGC1 compare [O registers, I interrupt timing]: `0xF3481050/1054` (line in the low half, `0x3FFE3FFE` = none) raise XSYNC_CAM0_BLANK, INTID 0xBC, a pulse; its handler `0x772716` runs the "Trans end" callback `0x492D24`.
+- FOPD unit 0 [O]: the still job subscribes FopdCam0PigInterruption: status `0xF3580764`, enable `+4`, bit 28 start, bit 29 end, INTID 0x68. [I] they are the still frame's start and end. Source ports ch164/165 lose GO.
+- PRC [O registers]: status `0xF35A0004` (write 1 to clear), enable `+8`, bit 1 job end, INTID 0x75. [A] a job started before the still frame ends with that frame. Live view jobs get no end: ending them started the Adam face path and a CP fatal stop (run dv-2) [O].
+- IDT unit 3 [O registers]: start `0xF3590310`, status `+0x304`, enable `+0x308`, INTID 0x6F; status 1 runs the object detection callback. [I] the status latches only for an enabled unit. [A] 5 ms job time.
+- Runs dv-3..dv-5 (S2): ReadEndBase and the OPD wait pass and the CP capture sequence ends [O]. The panel then shows the camera error screen, as in run rw-3 before this change (first at guest 13.6 s) [O]; no develop stage runs [O]. Who raises the error: [U].
