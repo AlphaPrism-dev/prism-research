@@ -22,6 +22,7 @@ DARWIN_SRC = QEMU / "hw/arm/sony-a6700-darwin.c"
 DARWIN_BOOLS: dict = {
     "base-timer": "model",
     "board-power-on": "model",
+    "darwin-battery-sim": "stand-in",
     "darwin-exti-fm3": "model",
     "darwin-i2c-0x6b": "model",
     "darwin-mfs-fm3": "model",
