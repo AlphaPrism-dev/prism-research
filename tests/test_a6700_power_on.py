@@ -607,7 +607,6 @@ class DriftGuardTest(unittest.TestCase):
             quantum = a6700.next_quantum_ns(quantum, False, self.LO, self.HI)
             seen.append(quantum)
         self.assertEqual(seen, [2_000_000, 4_000_000, 8_000_000, 16_000_000] + [self.HI] * 4)
-        self.assertLess(self.HI + a6700.LINE_BOUNDARY_NS, 33_333_333)      # the CP's tick, stop "link-line-late"
 
     @staticmethod
     def _counts(dw_sio=(0, 0), ap_sio=(0, 0), cp_sio=(0, 0), spi0=(0, 0, 0, 0)):
@@ -1310,16 +1309,14 @@ class SioQuantumTest(unittest.TestCase):
 
 
 class LineBoundaryTest(unittest.TestCase):
-    """Plan AV: the boundary after a CP frame falls 5 ms after the frame's end; a late line is its own named stop."""
+    """While the CP's link is live the epochs stay short, so Darwin's P09 line reaches the CP in time."""
 
-    def test_the_quantum_puts_the_next_boundary_at_the_frame_end_plus_5_ms(self):
-        end = 10_000_000
-        self.assertEqual(a6700.line_quantum_ns(end + a6700.LINE_BOUNDARY_NS, end + 200_000), 4_800_000)
-
-    def test_no_frame_or_a_boundary_already_past_it_keeps_the_quantum(self):
-        self.assertIsNone(a6700.line_quantum_ns(None, 1_000_000))
-        self.assertIsNone(a6700.line_quantum_ns(15_000_000, 15_000_000))
-        self.assertIsNone(a6700.line_quantum_ns(15_000_000, 16_000_000))
+    def test_epochs_are_capped_only_while_cp_frames_are_recent(self):
+        long, frame = a6700.Q_MAX_NS, 1_000_000_000
+        self.assertEqual(a6700.line_quantum_ns(long, frame, frame + 16_000_000), a6700.Q_CP_LINK_NS)
+        self.assertEqual(a6700.line_quantum_ns(1_000, frame, frame), 1_000)
+        self.assertEqual(a6700.line_quantum_ns(long, frame, frame + a6700.CP_LINK_RECENT_NS + 1), long)
+        self.assertEqual(a6700.line_quantum_ns(long, None, frame), long)
 
 
 class SioBoundaryStopTest(unittest.TestCase):

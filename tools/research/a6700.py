@@ -40,8 +40,7 @@ CONNECT_S = 60.0
 #: Start and minimum quantum of the drift guard (see next_quantum_ns). Owner decision 2026-12-14: no fixed
 #: 1 ms lockstep; the quantum grows while the chips are quiet and returns to this value when they talk.
 QUANTUM_NS = 1_000_000
-#: Below the CP's 33.3 ms tick: a CP frame can end anywhere in a quiet epoch, and Darwin's P09 line that follows it is applied
-#: only at that epoch's end; a longer epoch makes it late (run cd-board: 64 ms, stop "link-line-late").
+#: The longest quiet epoch (run cd-board: 64 ms made a CP line late, stop "link-line-late").
 Q_MAX_NS = 20_000_000
 #: Plan P.2.3: the quantum after an SPI0 frame epoch, one 16-bit word at the 16 MHz SCK (E6700006 Init SPI).
 Q_SPI_NS = 1_000
@@ -50,10 +49,12 @@ Q_SPI_NS = 1_000
 Q_SIO_NS = 250_000
 #: Plan AR: Darwin's stop at a CP frame lies this much after the CP's (a6700-sio.h A6700_SIO_SETTLE_NS).
 SIO_SETTLE_NS = 64
-#: Plan AV: after a CP frame the next boundary falls this much after the frame's end (Darwin's P09 write follows the frame by
-#: ~0.37 ms, 13 times less); Darwin's line is applied by the CP at that boundary. The CP's tick is 33.3 ms (the stop
-#: "link-line-late" of hw/misc/a6700-sio.c).
-LINE_BOUNDARY_NS = 5_000_000
+#: While the CP's link is live (a CP frame within CP_LINK_RECENT_NS) no epoch is longer than this: the CP applies Darwin's
+#: P09 line only when it resumes at a boundary, and its handshake runs at every camera V (16.7 ms). With the line up to
+#: 19 ms late (one boundary 5 ms after a frame, often already past) the CP ran into Darwin's next slave reset, read a
+#: frame of 0xFF and posted it as a Darwin error.
+Q_CP_LINK_NS = 500_000
+CP_LINK_RECENT_NS = 50_000_000
 #: Plan U.2.2: SIO traffic within this much guest time (the AP's clock) keeps the SIO quantum.
 SIO_RECENT_NS = 5_000_000
 #: Plan P.2.1: host-time limit of one boundary's apply loop (stop reason "link-drain-timeout") and the host pause
@@ -624,12 +625,11 @@ def next_quantum_ns(current_ns: int, traffic: bool, q_min_ns: int, q_max_ns: int
     return min(2 * current_ns, q_max_ns)
 
 
-def line_quantum_ns(line_at: int | None, boundary_ns: int) -> int | None:
-    """Plan AV: the quantum that puts the next boundary at line_at (the end of a CP frame plus LINE_BOUNDARY_NS), measured from
-    the boundary just reached; None when there is no frame, or the boundary is already at or past it."""
-    if line_at is None or line_at - boundary_ns < 1_000:
-        return None
-    return line_at - boundary_ns
+def line_quantum_ns(quantum_ns: int, cp_frame_ns: int | None, boundary_ns: int) -> int:
+    """The next quantum, capped at Q_CP_LINK_NS while the last CP frame is recent (see Q_CP_LINK_NS)."""
+    if cp_frame_ns is None or boundary_ns - cp_frame_ns > CP_LINK_RECENT_NS:
+        return quantum_ns
+    return min(quantum_ns, Q_CP_LINK_NS)
 
 
 def frame_counts_from_boundary(text: str) -> dict | None:
@@ -1195,7 +1195,7 @@ def sio_follow(clients: dict, procs: dict, gate: dict, result: dict, master: str
     seen = {n: state[:2] for n, state in read_states(clients, (master, "dw")).items()}
     epochs, vclocks = power_on_offsets({n: v[0] for n, v in seen.items()}, {n: v[1] for n, v in seen.items()}, gate)
     if master == "cp":
-        result["line_at_ns"] = vclocks["cp"] + LINE_BOUNDARY_NS      # plan AV: the next boundary falls here
+        result["cp_frame_ns"] = vclocks["cp"]      # keeps the epochs short (line_quantum_ns)
         # A frame ending in [B - SIO_SETTLE_NS, B) before the boundary B: the CP cuts inside its epoch, Darwin's cut
         # (SIO_SETTLE_NS later) is at or after B, so a6700_timebase_cut drops it and Darwin runs to B. No drift: Darwin
         # is exactly at the boundary the CP reaches next (darwin_boundary does not run it again), its frame events are
@@ -1443,7 +1443,6 @@ def lockstep(clients: dict, procs: dict, budget_ns: int, end_wall: float, flags:
             if flags.get("keys") is not None:      # plan AT: queued key requests are taken only here, all paused
                 flags["keys"].boundary(epochs["ap"], raw_vclocks["ap"], clients["ap"], clients["dw"],
                                        clients["cp"])
-            line_at = result.pop("line_at_ns", None)      # plan AV: the end of a CP frame in this epoch, plus 5 ms
             if result["drift_policy"] == "adaptive":
                 # All machines are paused here, so the new quantum is set before cont and applies from the
                 # next epoch (a6700-timebase.h, timebase-quantum-ns setter).
@@ -1469,7 +1468,7 @@ def lockstep(clients: dict, procs: dict, budget_ns: int, end_wall: float, flags:
                     else:
                         nxt = next_quantum_ns(quantum, link_crossed(last_counts, counts), QUANTUM_NS, Q_MAX_NS)
                     last_counts = counts
-                    nxt = line_quantum_ns(line_at, vclocks["cp"]) or nxt     # plan AV: one boundary at the frame end + 5 ms
+                    nxt = line_quantum_ns(nxt, result.get("cp_frame_ns"), vclocks["cp"])
                     if nxt != quantum:
                         set_quantum(clients, names, nxt)
                         quantum = nxt
