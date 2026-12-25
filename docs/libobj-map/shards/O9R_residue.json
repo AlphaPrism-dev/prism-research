@@ -4350,8 +4350,10 @@
       "vaddr": "0x00840e52",
       "size": 18,
       "cpp_class": "View",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E2400007"
+      ]
     },
     {
       "symbol": "_ZN4View17endLayoutChangingEN3AFW18ChangeLayoutStatusE",
@@ -30238,9 +30240,9 @@
   "functions": {
     "total": 58992,
     "unmapped": 0,
-    "located": 5002,
+    "located": 5001,
     "decompiled": 1137,
-    "spec_ready": 52853,
+    "spec_ready": 52854,
     "sample_entries": [
       {
         "vaddr": "0x000fcb30",

@@ -206,8 +206,12 @@ class IconMachine(UiMachine):
             back = uc.reg_read(self.a.UC_ARM_REG_LR) & ~1
             if begin <= back <= begin + size or back == base.SENTINEL:
                 shape = next(row[2:] for row in wanted if row[0] == address)
-                given: list[Any] = [uc.reg_read(self.a.UC_ARM_REG_R0 + i) for i in range(len(shape))]
+                given: list[Any] = [uc.reg_read(self.a.UC_ARM_REG_R0 + i) for i in range(4)]
+                given += self.words(uc.reg_read(self.a.UC_ARM_REG_SP), max(len(shape) - 4, 0))
+                del given[len(shape):]
                 for i, value in enumerate(shape):
+                    if value is None:  # room for an answer
+                        given[i] = None
                     if isinstance(value, bytes):  # an argument passed by address: compare what it points to
                         given[i] = bytes(uc.mem_read(given[i], len(value)))
                 seen.append((address, int.from_bytes(uc.mem_read(watch, 4), "little"), *given))
@@ -236,10 +240,10 @@ class Recorder:
     def word(self, offset: int, value: int) -> None:
         self.machine.put(self.icon + offset, value)
 
-    def call(self, target: int | str, *args: int | bytes) -> int:
+    def call(self, target: int | str, *args: int | bytes | None) -> int:
         return self.enter(self.machine.exports[target] if isinstance(target, str) else VU + target | 1, *args)
 
-    def slot(self, item: int, offset: int, *args: int | bytes) -> int:
+    def slot(self, item: int, offset: int, *args: int | bytes | None) -> int:
         """Call a virtual function of an object through its own table."""
         return self.enter(self.machine.get(self.machine.get(item) + offset), item, *args)
 
@@ -248,26 +252,30 @@ class Recorder:
         answer = self.slot(item, offset, *args, struct.pack("<I", start))
         return answer, self.machine.get(base.STACK + 0x100 * (len(args) + 2))
 
-    def enter(self, entry: int, *args: int | bytes) -> int:
-        """Call a function. An argument of type bytes is passed by address, from unused stack."""
-        wanted = [value if isinstance(value, bytes) else value & 0xFFFFFFFF for value in args]
+    def room(self, index: int) -> int:
+        """Where the bytes of argument ``index`` are: unused stack."""
+        return base.STACK + 0x100 * (index + 1)
+
+    def enter(self, entry: int, *args: int | bytes | None) -> int:
+        """Call a function. Bytes are passed by address. None gives the address of room for an answer."""
+        wanted = [value if value is None or isinstance(value, bytes) else value & 0xFFFFFFFF for value in args]
         self.calls.append((entry & ~1, self.machine.get(self.watch), *wanted))
         given = []
         for i, value in enumerate(wanted):
-            if isinstance(value, bytes):
-                self.machine.uc.mem_write(base.STACK + 0x100 * (i + 1), value)
-                value = base.STACK + 0x100 * (i + 1)
+            if value is None or isinstance(value, bytes):
+                self.machine.uc.mem_write(self.room(i), value or bytes(0x10))
+                value = self.room(i)
             given.append(value)
         self.results.append(self.machine.must(entry, *given))
         return self.results[-1]
 
 
 def by_steps(m: Shadow, icon: int, size: int, watch: int, steps: Callable[["Recorder", int], int | None],
-             shown: list[bool] | None) -> int | None:
+             shown: list[bool] | None, recorder_type: type[Recorder] = Recorder) -> int | None:
     """Predict the memory by running the steps, then undo them and expect the same calls."""
     machine = m.machine
     before = machine.snapshot()
-    recorder = Recorder(machine, icon, watch)
+    recorder = recorder_type(machine, icon, watch)
     answer = steps(recorder, icon)
     if shown is not None and [bool(value) for value in recorder.results] != shown:
         raise ReplayError(f"the routine answered {recorder.results}, expected {shown}")

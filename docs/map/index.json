@@ -5355,7 +5355,8 @@
         "OBJ17",
         "OBJ18",
         "C2400002",
-        "C2400003"
+        "C2400003",
+        "C2400004"
       ],
       "inactive_claims": [
         "OBJ14"
@@ -34665,6 +34666,15 @@
         "kind": "claim",
         "id": "C2400003",
         "file": "2400006-libobj-widget-state-replay.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2400007": [
+      {
+        "area": "libobj",
+        "kind": "claim",
+        "id": "C2400004",
+        "file": "2400007-libobj-widget-steps-replay.md",
         "status": "verified-offline"
       }
     ],
@@ -69161,6 +69171,9 @@
       "libobj"
     ],
     "2400006-libobj-widget-state-replay.md": [
+      "libobj"
+    ],
+    "2400007-libobj-widget-steps-replay.md": [
       "libobj"
     ],
     "2401-avcam-panorama-sweep-end-record-producer.md": [

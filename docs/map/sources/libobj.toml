@@ -31,6 +31,7 @@ records = [
   "E2400003",
   "E2400005",
   "E2400006",
+  "E2400007",
 ]
 deep_reviewed = [
   "E0483",
@@ -53,6 +54,7 @@ deep_reviewed = [
   "E2400003",
   "E2400005",
   "E2400006",
+  "E2400007",
 ]
 
 [[entity]]
@@ -357,3 +359,10 @@ entities = ["libObj.so", "libobj.shard-map", "libobj.o1b", "libobj.o1c", "libobj
 status = "verified-offline"
 text = "In the ILCE-6400 2.00 updater libObj.so, 19 exports (10 of O1C, 6 of O1B, 3 of O9R) set widget mode, layer and active state, find and hit-test widgets, start and stop blink timers, clip icon images, update the level meter, calendar highlight and scroll bar, step a highlight through a grid, and read and clear parameter lists as stated in E2400006. Unicorn 2.1.4 replay on widgets built by the original constructors, with no Sony function replaced, matched every return value and every changed byte of writable memory in 1599 of 1599 cases. Several input states were written by the harness; nothing was drawn, and the paths listed in E2400006 were not run."
 evidence = ["E2400006"]
+
+[[claim]]
+id = "C2400004"
+entities = ["libObj.so"]
+status = "verified-offline"
+text = "In the ILCE-6400 2.00 updater libObj.so, 30 exports (20 of O1C, 7 of O1B, 2 of O2D, 1 of O9R) have replayed step lists as stated in E2400007. GEN_GridList queues one request per item of the page and its cached lines, scrolls by line, page, item or bar position, and takes the shorter way when looped. Labels, panels, balloons, content checks, layer creation and highlight updates call other routines in the stated order. Unicorn 2.1.4 replay on objects from original constructors, with no Sony function replaced, matched the same steps run one by one in memory, call order and arguments in 646 of 646 cases. The inner behaviour of the called routines, the paths listed in E2400007 as not run, and on-screen appearance remain open."
+evidence = ["E2400007"]

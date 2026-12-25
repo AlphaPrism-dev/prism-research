@@ -62,3 +62,7 @@ with a written rule. [E2400005](evidence/2400005-libobj-widget-replay.md)
 `tools.research.libobj_widget_state_replay` adds 19 exports on the same process: widget mode, layer,
 search and hit test, blink timers, icon clipping, level meter, calendar highlight, scroll bar,
 highlight steps and parameter lists. [E2400006](evidence/2400006-libobj-widget-state-replay.md)
+
+`tools.research.libobj_widget_steps_replay` adds 30 exports that hand their work to other routines: scrolling and
+item requests of `GEN_GridList`, labels, panels, balloons, content checks, layer creation and highlight updates.
+[E2400007](evidence/2400007-libobj-widget-steps-replay.md)

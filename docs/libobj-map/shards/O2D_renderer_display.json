@@ -160,9 +160,10 @@
       "vaddr": "0x004099e8",
       "size": 26,
       "cpp_class": "HighlightManager",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8503"
+        "E8503",
+        "E2400007"
       ]
     },
     {
@@ -245,9 +246,10 @@
       "vaddr": "0x0040a324",
       "size": 78,
       "cpp_class": "HighlightManager",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8503"
+        "E8503",
+        "E2400007"
       ]
     },
     {
@@ -937,8 +939,8 @@
     "total": 35,
     "unmapped": 0,
     "located": 0,
-    "decompiled": 10,
-    "spec_ready": 25,
+    "decompiled": 8,
+    "spec_ready": 27,
     "sample_entries": [
       {
         "vaddr": "0x001e1a4c",
