@@ -120,6 +120,10 @@ flexible focus point and the manual focus bar. [E3700015](evidence/3700015-viewu
 `tools.research.viewunified2_value_update_replay` adds three calls of the AF window object and the check whether a
 camera setting has an invalid value. [E3700016](evidence/3700016-viewunified2-af-window-replay.md)
 
+`tools.research.viewunified2_playback_service_replay` starts the caution service and the configuration of the camera
+with their original code and replays protection, rating, folder view and calendar.
+[E3700017](evidence/3700017-viewunified2-playback-service-replay.md)
+
 ## 3. Domain Shards (`V1A`–`V9R`)
 
 | Domain | Phase | Functions | Exports | Imports | Tags | ABI |

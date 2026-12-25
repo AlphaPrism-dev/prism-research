@@ -110,9 +110,10 @@
       "vaddr": "0x002f42a8",
       "size": 116,
       "cpp_class": "CmnViewPbProtect",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700017"
       ]
     },
     {
@@ -186,9 +187,10 @@
       "vaddr": "0x0034fd38",
       "size": 156,
       "cpp_class": "CmnViewPbRating",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700017"
       ]
     },
     {
@@ -513,9 +515,10 @@
       "vaddr": "0x004e1c80",
       "size": 48,
       "cpp_class": "ACT_FolderView",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700017"
       ]
     },
     {
@@ -997,9 +1000,10 @@
       "vaddr": "0x0056a750",
       "size": 34,
       "cpp_class": "PAS_GridListCalendar",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700017"
       ]
     },
     {
@@ -1865,8 +1869,8 @@
     "total": 170,
     "unmapped": 0,
     "located": 0,
-    "decompiled": 7,
-    "spec_ready": 163,
+    "decompiled": 3,
+    "spec_ready": 167,
     "sample_entries": [
       {
         "vaddr": "0x001ed0a0",
