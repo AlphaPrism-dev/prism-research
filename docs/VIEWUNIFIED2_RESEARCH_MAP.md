@@ -79,6 +79,12 @@ exports. Ten move the focus area on a 19 x 17 grid, limited to a centered rectan
 model info. Ten step between fifteen wide zones.
 [E3700004](evidence/3700004-viewunified2-focus-cursor-replay.md)
 
+### Widget, icon and menu replay
+
+`tools.research.viewunified2_view_widget_replay` replays six `ViewBaseProduct` exports on an object built by its
+original constructor: highlighted item, wait list and animation triggers.
+[E3700005](evidence/3700005-viewunified2-view-highlight-replay.md)
+
 ## 3. Domain Shards (`V1A`–`V9R`)
 
 | Domain | Phase | Functions | Exports | Imports | Tags | ABI |

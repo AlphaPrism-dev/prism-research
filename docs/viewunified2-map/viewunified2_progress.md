@@ -3,21 +3,21 @@
 - image `viewUnified2.so` (`11,530,552` B)
 - sha256 `1e2867b6bff2d4fd4d3b93bacf8c7da0b9a86f266b4ba1763230e33badb6e7f2`
 
-**Overall maturity: 97.61 %**
+**Overall maturity: 97.63 %**
 
 | Metric | Weight | Maturity | Denominator |
 | --- | ---: | ---: | ---: |
 | ELF ABI & Init | 15% | 100.00 % | 10 |
-| Exported C++ API | 20% | 97.69 % | 1,951 |
+| Exported C++ API | 20% | 97.81 % | 1,951 |
 | `[TAG]` Subsystems | 15% | 100.00 % | 42 |
-| `.ARM.exidx` Functions | 30% | 93.57 % | 31,062 |
+| `.ARM.exidx` Functions | 30% | 93.58 % | 31,062 |
 | External `UND` Imports | 20% | 100.00 % | 1,639 |
 
 ## Domains
 
 | Domain | Phase | Functions | Exports | Imports | Tags | ABI | Maturity |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| V1A ELF ABI, .init_array, ViewBaseProduct & OSAL | 1 | 177 | 177 | 22 | 4 | 5 | 95.22 % |
+| V1A ELF ABI, .init_array, ViewBaseProduct & OSAL | 1 | 177 | 177 | 22 | 4 | 5 | 96.47 % |
 | V1B PAS_*/GEN_* widgets, ux, InputService & Lkm | 1 | 223 | 223 | 947 | 1 | 0 | 99.20 % |
 | V1C Menus, Fn, CmnZakoMenuUtil & Settings wrappers | 1 | 247 | 249 | 423 | 0 | 1 | 97.91 % |
 | V2A Panel display patterns, 3:2/16:9 aspect & ShootingInfo | 2 | 181 | 181 | 2 | 2 | 1 | 98.69 % |
