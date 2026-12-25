@@ -31,7 +31,9 @@ int main(void)
         while (sscanf(line + 2 * n, "%2x", &v) == 1) {
             in[n++] = v;
         }
-        len = a6700_lens_reply(&p, in, n, out, &unknown);
+        unknown = 0;
+        len = line[0] == 'V' ? a6700_lens_vd_frame(&p, out)
+                             : a6700_lens_reply(&p, in, n, out, &unknown);
         printf("%d %u ", len, unknown);
         for (int i = 0; i < len; i++) {
             printf("%02x", out[i]);
@@ -81,7 +83,7 @@ class A6700LensTest(unittest.TestCase):
 
     def exchange(self, *frames):
         out = subprocess.run(
-            [str(self.binary)], input="".join(f.hex() + "\n" for f in frames),
+            [str(self.binary)], input="".join(("V" if f is None else f.hex()) + "\n" for f in frames),
             capture_output=True, text=True, check=True,
         ).stdout.splitlines()
         return [(int(a), int(b), bytes.fromhex(c)) for a, b, c in (line.split(" ") for line in out)]
@@ -100,25 +102,23 @@ class A6700LensTest(unittest.TestCase):
         declared = {i + 1 for i in range(256) if capability[i // 8] >> (i % 8) & 1}
         self.assertTrue({i for i, _, _ in steps} <= declared)
 
-    def test_per_v_blocks_follow_the_mask(self):
+    def test_own_frame_after_a_v(self):
         mask = bytearray(16)
         mask[0x41 // 8] |= 1 << (0x41 % 8)
-        # the per-V frame carries an item without a reply (0x03)
-        replies = self.exchange(frame(b"\x0a" + bytes(mask)), frame(b"\x03" + bytes(20), kind=1))
-        self.assertEqual(items_of(replies[0][2]), b"\x0a" + bytes(mask))
-        items = items_of(replies[1][2])
+        per_v = frame(b"\x03" + bytes(20), kind=1, seq=0xEF)
+        command = frame(b"\x2f" + (0x1500).to_bytes(2, "little"), kind=1, seq=5)
+        replies = self.exchange(None, frame(b"\x0a" + bytes(mask)), per_v, None, command, None)
+        self.assertEqual([r[0] for r in replies[:1]], [0])
+        self.assertEqual(replies[2][0], 0)  # no reply to a command without one
+        first, second = replies[3][2], replies[5][2]
+        # the CP's V counter wraps after 0xEF
+        self.assertEqual((first[3], first[4], second[4]), (1, 0, 6))
+        items = items_of(first)
         # item 0x05 has no requested block; item 0x06 is the 11 bytes of block 0x41
         self.assertEqual((items[:2], len(items)), (b"\x05\x06", 13))
-        # aperture code of F2.8: 0x1000 + 256 * Av
+        # aperture code 0x1000 + 256 * Av: F2.8, then as commanded
         self.assertEqual(int.from_bytes(items[2:4], "little"), 0x1300)
-
-    def test_aperture_command_moves_the_reported_aperture(self):
-        mask = bytearray(16)
-        mask[0x41 // 8] |= 1 << (0x41 % 8)
-        per_v = frame(b"\x03" + bytes(20), kind=1)
-        command = frame(b"\x2f" + (0x1500).to_bytes(2, "little"), kind=1)
-        replies = self.exchange(frame(b"\x0a" + bytes(mask)), command, per_v)
-        self.assertEqual(int.from_bytes(items_of(replies[2][2])[2:4], "little"), 0x1500)
+        self.assertEqual(int.from_bytes(items_of(second)[2:4], "little"), 0x1500)
 
     def test_bad_frames_and_unknown_items(self):
         good = frame(b"\x0b\x00\x00")
