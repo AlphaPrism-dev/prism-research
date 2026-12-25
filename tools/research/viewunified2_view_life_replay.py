@@ -8,7 +8,7 @@ memory. What a called routine does inside is not a claim.
 
 from __future__ import annotations
 
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any
 
@@ -31,7 +31,10 @@ VIEW, FLASH, SOUND, ISO, APERTURE = \
     "ViewBaseProduct", "WrapperFlashCompensation", "WrapperAudioRecordingLevel", "WrapperIso", "CmnFnWrapper"
 SURFACE = 0x6C  # virtual function: the surface number of the view
 CARD_WARNING = 0xE7E  # caution that keeps the time code display as it is
+FAILED = 0xFFFFFFFF
 INPUT_SERVICE = 0x3D0708  # its constructor in libObj.so
+MODE, F64_LENS, STEPS, SPECIAL = 0x3EE1C0, 0x3FA6AC, 18, 5  # settings byte 0xC2; is f/6.4 the lens's smallest number?
+NORMAL_ROW, F64_ROW, OTHER_ROW = 0x7F24, 0x9304, 0x4694  # offset table entries of three rows of f-numbers
 ANSWER = "answer"  # room for a number that the view returns
 # Original screens of the camera and their constructors: root, playback of 4K movies, infrared shooting, beauty effect
 SCREENS = {"ViewRoot": 0x22E974, "ViewSinglePb4K": 0x2B8BEC, "ViewIRShooting": 0x5D83FC, "ViewBeautyEffect": 0x1583AC}
@@ -98,6 +101,94 @@ def set_nfc() -> Steps:
     return steps
 
 
+def read_setting(setting: int, use: Callable[[Recorder, int, int, int], bool]) -> Rule:
+    """Read a camera setting into the caller's word. The result is -1 for a missing or unknown value."""
+    def rule(view: int, answer: int) -> Steps:
+        def steps(r: Recorder, w: int) -> int:
+            r.machine.put(answer, 0)
+            found, value = r.out(r.call(services.SETTINGS, view), 0x0C, setting)
+            return 0 if found and use(r, w, value, answer) else FAILED
+
+        return steps
+
+    return rule
+
+
+def store_level(r: Recorder, _w: int, value: int, answer: int) -> bool:
+    r.machine.put(answer, value)
+    return True
+
+
+def flash_steps(r: Recorder, w: int, value: int, answer: int) -> bool:
+    return bool(r.call(0x2D7858, w, value, answer))
+
+
+def read_iso(_view: int, value: int, upper: int, lower: int, mode: int) -> Steps:
+    """Read the ISO value and the two limits of the automatic mode, and turn those that exist into numbers."""
+    def steps(r: Recorder, w: int) -> int:
+        table = r.call(0x3F6030)
+        r.call(0x3F7590, w, mode, bytes(b"\xff" * 4))
+        r.slot(table, 0x1C, *(bytes(b"\xff" * 4) for _ in range(4)))
+        chosen, _unused, high, low = (r.machine.get(r.room(i)) for i in range(1, 5))
+        for number, answer in ((high, upper), (low, lower), (chosen, value)):
+            if number != FAILED:
+                r.call(0x3F70B0, w, number, answer)
+        return 0
+
+    return steps
+
+
+def aperture_limits(r: Recorder, view: int) -> tuple[int, int, int]:
+    """Current, smallest and largest f-number of the lens, times 100. The limits stay within f/1.8 and f/11."""
+    r.slot(r.call(services.SETTINGS, view), 0x54, 0x155, None, None, None)
+    now, low, high = (r.machine.get(r.room(i)) for i in range(2, 5))
+    return now, low if signed(low) > 0xB3 else 0xB4, high if signed(high) <= 0x44C else 0x44C
+
+
+def signed(value: int) -> int:
+    return value - (value >> 31 << 32)
+
+
+def f_numbers(name: int, r: Recorder) -> tuple[int, ...]:
+    return r.machine.words(r.machine.get(VU + 0x9446A0 + name), STEPS)
+
+
+def aperture_value(view: int) -> Steps:
+    """The place of the current f-number in the row that fits the lens and mode, or -1."""
+    def steps(r: Recorder, w: int) -> int:
+        now, _low, _high = aperture_limits(r, view)
+        for i in range(STEPS):
+            if r.call(MODE) != SPECIAL:
+                row = NORMAL_ROW
+            else:
+                if r.call(F64_LENS, w, view) and f_numbers(F64_ROW, r)[i] == now:
+                    return i
+                if r.call(F64_LENS, w, view):
+                    continue
+                row = OTHER_ROW
+            if f_numbers(row, r)[i] == now:
+                return i
+        return FAILED
+
+    return steps
+
+
+def aperture_range(view: int, first_step: int, last_step: int, macro: int) -> Steps:
+    """The places of both limits in the row, and whether the row for mode 5 was used."""
+    def steps(r: Recorder, w: int) -> None:
+        _now, low, high = aperture_limits(r, view)
+        for limit, answer in ((low, first_step), (high, last_step)):
+            for i in range(STEPS):
+                special = r.call(MODE) == SPECIAL
+                row = (F64_ROW if r.call(F64_LENS, w, view) else OTHER_ROW) if special else NORMAL_ROW
+                if f_numbers(row, r)[i] == limit:
+                    r.machine.put(answer, i)
+                    r.machine.put(macro, int(special))
+                    break
+
+    return steps
+
+
 # --- cases -----------------------------------------------------------------------------------
 def known(w: Widgets, args: tuple[int | str, ...]) -> list[int]:
     """Arguments may name an object of the machine."""
@@ -121,6 +212,64 @@ def warned(message: int) -> Prepare:
     return lambda m, _w: void(m.run(services.CAUTION, message, 1, 1))
 
 
+def value_export(name: str, method: str, va: int, size: int, rule: Rule, answers: int, *more: int,
+                 states: tuple[Prepare, ...] = (nothing,), not_run: str = "") -> Export:
+    """The export of a small helper: it gets a screen and pointers to its answers."""
+    def cases() -> Iterator[Case]:
+        for state in states:
+            for last in more or (None,):
+                def args(w: Widgets, last: int | None = last) -> list[int]:
+                    places = [w[ANSWER] + 0x10 * i for i in range(answers)]
+                    return [w["ViewRoot"], *places, *(() if last is None else (last,))]
+
+                yield Case(state, lambda m, w, a=args: (w[name], *a(w)),
+                           lambda m, w, a=args: icons.by_steps(m, w[name], size, 0, rule(*a(w)), None))
+
+    return Export("V1A", symbol(name, method), va, size, cases, not_run)
+
+
+def mode(number: int) -> Prepare:
+    """The mode byte that these helpers look at."""
+    return lambda m, _w: m.uc.mem_write(m.get(VU + 0x9446A0 + 0x83D4) + 0xC2, bytes((number,)))
+
+
+def lens(now: int, low: int, high: int, mode_number: int = 0) -> Prepare:
+    """What a lens reports: current, smallest and largest f-number, times 100."""
+    def state(m: Any, w: Widgets) -> None:
+        mode(mode_number)(m, w)
+        m.store(VU + CAMERA, {0x34: {0x27E: True, 0x1B5: now, 0x1B6: low, 0x1B7: high, 0x2F0: 280, 0x2F1: 800}})
+
+    return state
+
+
+def flash(steps: int) -> Prepare:
+    """The flash compensation that the flash reports."""
+    def state(m: Any, _w: Widgets) -> None:
+        m.store(VU + 0x667861, {0x2C: {0x1B3: 0, 0x1B0: steps & 0xFFFFFFFF}})
+        m.store(VU + CAMERA, {0x51: {0x287: 2}})
+
+    return state
+
+
+def iso(*numbers: int) -> Prepare:
+    """ISO value, the two limits of the automatic mode and one more number, in the camera model's own numbers."""
+    return lambda m, _w: m.store(VU + CAMERA, {0x48: dict(zip((0x1F4, 0x1F5, 0x1F6, 0x428), numbers))})
+
+
+CAMERA = 0x667129
+LENSES = (mode(0), mode(SPECIAL), lens(560, 350, 1100), lens(570, 100, 2200), lens(560, 350, 800, SPECIAL),
+          lens(640, 640, 800, SPECIAL), lens(570, 640, 800, SPECIAL))
+VALUE_EXPORTS: tuple[Export, ...] = (
+    value_export(FLASH, "20getFlashCompensationEP15ViewBaseProductPi", 0x2D7908, 70, read_setting(0x0B, flash_steps), 1,
+                 states=(nothing, flash(-3), flash(0), flash(6))),
+    value_export(SOUND, "22getAudioRecordingLevelEP15ViewBaseProductPi", 0x3FB358, 54, read_setting(0x40, store_level), 1),
+    value_export(ISO, "9getIsoNewEP15ViewBaseProductPNS_11WRAPPER_ISOES3_S3_S2_", 0x3F7A7C, 138, read_iso, 3, 0, 1, 5, 0x72,
+                 states=(nothing, iso(0, 0, 0, 0), iso(0, 12, 30, 0))),
+    value_export(APERTURE, "16GetApertureValueEP15ViewBaseProduct", 0x3FA82C, 176, aperture_value, 0,
+                 states=LENSES),
+    value_export(APERTURE, "16GetApertureRangeEP15ViewBaseProductPiS2_S2_", 0x3FA71C, 272, aperture_range, 3,
+                 states=LENSES),
+)
 BEGIN = nothing, warned(CARD_WARNING), warned(0xA45)
 VIEW_EXPORTS: tuple[Export, ...] = (
     export("12ProductEntryEv", 0x2F1334, 14, 0, hand_to(0xF8), ((),)),
@@ -155,6 +304,8 @@ def start_machine(fw_dev_dir: Path) -> tuple[UiMachine, Widgets, Any]:
 
 BATCHES = (
     first.Batch("E3700019", "view-life-replay.json", VIEW_EXPORTS, tuple(SCREENS), start_machine, MAP_DIR, SHARDS,
+                "viewunified2-widget-replay-v1", services.STAND_INS),
+    first.Batch("E3700020", "exposure-value-replay.json", VALUE_EXPORTS, ("ViewRoot",), start_machine, MAP_DIR, SHARDS,
                 "viewunified2-widget-replay-v1", services.STAND_INS),
 )
 

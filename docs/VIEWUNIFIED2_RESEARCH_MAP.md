@@ -130,6 +130,9 @@ three original menus of the application. [E3700018](evidence/3700018-viewunified
 `tools.research.viewunified2_view_life_replay` builds original screens of the camera and replays seven of their
 life-cycle exports. [E3700019](evidence/3700019-viewunified2-view-life-replay.md)
 
+`tools.research.viewunified2_view_life_replay` adds five helpers that read flash compensation, sound level, ISO
+limits and f-numbers. [E3700020](evidence/3700020-viewunified2-exposure-value-replay.md)
+
 ## 3. Domain Shards (`V1A`–`V9R`)
 
 | Domain | Phase | Functions | Exports | Imports | Tags | ABI |

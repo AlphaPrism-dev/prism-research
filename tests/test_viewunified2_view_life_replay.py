@@ -54,5 +54,13 @@ class LifeTests(unittest.TestCase):
             self.assertEqual(log.steps[-1], (0x2CA69C, 0, passed))
 
 
+class ValueTests(unittest.TestCase):
+    def test_a_missing_setting_gives_minus_one_and_zero(self) -> None:
+        for setting, result, stored in (((0, 9), life.FAILED, 0), ((1, 9), 0, 9)):
+            log = Log({"setting": setting})
+            self.assertEqual(life.read_setting(0x40, life.store_level)(1, 0x100)(log, 0), result)
+            self.assertEqual(log.memory[0x100], stored)
+
+
 if __name__ == "__main__":
     unittest.main()
