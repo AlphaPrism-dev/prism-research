@@ -1,0 +1,180 @@
+"""Replay time counter, ISO and focus position exports of the ILCE-6400 2.00 viewUnified2.so.
+
+Python: a batch for the existing Unicorn harness in ``libobj_widget_replay``, with the method of
+``viewunified2_icon_update_replay``. The rule for each export is its list of steps. The harness runs
+the steps one by one with the original routines, and the export must make the same calls and leave the
+same memory. What a called routine does inside is not a claim of these records.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable, Iterator
+from pathlib import Path
+from typing import Any
+
+if __package__ in (None, ""):
+    import sys
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
+from tools.research import libobj_widget_replay as first
+from tools.research import viewunified2_icon_update_replay as icons
+from tools.research.libobj_widget_replay import Case, Export, ReplayError, UiMachine, nothing
+from tools.research.viewunified2_icon_update_replay import (
+    KIND, ONE, SHOOT, TWO, FILE_KIND, FRAME, FRAME_RECORD, RECORD_A, RECORD_B, SYNC, Info, Recorder, Steps, record,
+    symbol, sync_cases)
+
+MAP_DIR = icons.MAP_DIR
+SHARDS = {"V2B": "V2B_movie_rec_hlg_audio.json", "V2C": "V2C_still_drive_wb_iso.json",
+          "V2D": "V2D_focus_af_magnify.json", "V9R": "V9R_residue.json"}
+VU = icons.VU
+Widgets = dict[str, int]
+Rule = Callable[..., Steps]
+Prepare = Callable[[Any, Widgets], None]
+
+COUNTER, FOCUS, MAGNIFIER, ISO = "PAS_TcUbCombo", "CmnViewFocus", "CmnViewFocusMagnificationCoordinateMgr", "CmnViewIsoDataMgr"
+FORMAT, NUMBERS, FRAMES, SHOW = 0x31BC, 0x1E4, 0x1E0, 0x57566C  # fields of the time counter; its redraw routine
+PROCESS_DATA, FIND_SETTING, ACTUAL_ISO, NO_ISO = 0x158350, 0x439088, 0x1B, 0xBC
+AF_WINDOW, WINDOW, SETTING = 0x43A424, "CmnWrpAfWindow", "CmnViewProcessDataElementNormal"
+
+
+class CompleteMachine(icons.IconMachine):
+    """Also rejects a call that the rule does not list. Alone, such a call shows only if it changes memory."""
+
+    silent = frozenset(("malloc", "free", "_Znwj", "_ZdlPv", "snprintf"))  # memory shows them; or they make an argument
+
+    def call(self, entry: int, *args: int) -> tuple[str, int]:
+        if self.expected is None:
+            return super().call(entry, *args)
+        _watch, size, wanted = self.expected
+        begin, listed = entry & ~1, {row[0] for row in wanted}
+        listed |= {address & ~1 for address, name in self.stubs.items() if name in self.silent}
+        listed |= {self.exports[name] & ~1 for name in self.silent if name in self.exports}
+        inside, leaving, unlisted = False, False, []
+
+        def block(uc: Any, address: int, _size: int, _data: Any) -> None:
+            nonlocal inside, leaving
+            if begin <= address < begin + size:
+                inside, leaving = True, False
+                return
+            leaving, inside = leaving or inside, False
+            code = bytes(uc.mem_read(address, 4)) if leaving and address != first.base.SENTINEL else b""
+            if code and code[:2] != b"\x78\x47" and code[2:] != b"\x8f\xe2":  # not a part of an import stub
+                leaving = False
+                if address not in listed:
+                    unlisted.append(self.where(address))
+
+        hook = self.uc.hook_add(self.u.UC_HOOK_BLOCK, block)
+        self.uc.ctl_flush_tb()  # code translated before the hook existed would not report its blocks
+        outcome = super().call(entry, *args)
+        self.uc.hook_del(hook)
+        if unlisted:
+            raise ReplayError(f"{self.where(entry)} also called {unlisted}")
+        return outcome
+
+
+# --- steps -----------------------------------------------------------------------------------
+# format: how many numbers it has, where their text slots start, and the text of number i
+def two_digits(i: int) -> str:
+    return f"{i:02d}"
+
+
+COUNTERS: dict[int, tuple[int, int, Callable[[int], str]]] = {
+    0: (24, 0x1E8, two_digits), 1: (60, 0x368, two_digits), 2: (60, 0x368, two_digits), 3: (30, 0xD68, two_digits),
+    4: (25, 0xF48, two_digits), 5: (6, 0x10D8, lambda i: f"{4 * i:02d}"), 6: (256, 0x1138, lambda i: f"{i:02X}"),
+    7: (10, 0x2138, str), 8: (100, 0x728, str)}
+
+
+def counter_steps(kind: int) -> Steps:
+    """Give every number of a time code part its text, then draw. An unknown format counts as 4."""
+    def steps(r: Recorder, widget: int) -> None:
+        count, slots, text = COUNTERS.get(kind, COUNTERS[4])
+        r.word(FORMAT, kind)
+        r.word(NUMBERS, count)
+        from_one = count == 60 and r.machine.uc.mem_read(widget + FRAMES, 1)[0]
+        for i in range(count):
+            shown = str(i + 1) if from_one else text(i)
+            r.call("_ZN16VariantInfoArray9addVarStrEPcS0_", widget + slots + 0x10 * i, b"v1\0",
+                   shown.encode().ljust(2 if count == 10 else 3, b"\0"))  # the whole text buffer
+        r.call(SHOW, widget)
+
+    return steps
+
+
+# --- cases -----------------------------------------------------------------------------------
+def cases_of(name: str, size: int, watch: int, rule: Rule, arguments: tuple[tuple[int, ...], ...],
+             states: tuple[Prepare, ...], static: bool = False) -> Callable[[], Iterator[Case]]:
+    def cases() -> Iterator[Case]:
+        for state in states:
+            for args in arguments:
+                yield Case(state, lambda m, w, a=args: a if static else (w[name], *a),
+                           lambda m, w, a=args: icons.by_steps(m, w[name], size, watch, rule(*a), None))
+
+    return cases
+
+
+def export(shard: str, name: str, method: str, va: int, size: int, watch: int, rule: Rule,
+           arguments: tuple[tuple[int, ...], ...], states: tuple[Prepare, ...] = (nothing,), not_run: str = "",
+           static: bool = False) -> Export:
+    cases = cases_of(name, size, watch, rule, arguments, states, static)
+    return Export(shard, symbol(name, method), va, size, cases, not_run)
+
+
+# class, export address, size, sync byte, routine, models, answer of a model that shows the icon
+SYNC_ICONS: dict[str, tuple[int, int, int, int, tuple[int, ...], Info]] = {
+    "ACT_IconMovieFormat": (0x4A1328, 48, 0x1D8, 0x4A1138, TWO, {FILE_KIND: {KIND: 2}}),
+    "ACT_MovieQuality": (0x514834, 48, 0x5DC, 0x514470, TWO,
+                         {FILE_KIND: {KIND: 2}, SHOOT: {RECORD_B: record(w88=0x01000000)}, FRAME: {FRAME_RECORD: record()}}),
+    "ACT_IsoSensitivityPlay": (0x4EA180, 32, 0xB54, 0x4E9DAC, ONE,
+                               {SHOOT: {RECORD_A: record(), RECORD_B: record(w80=1, w84=100)}}),
+}
+
+
+def sync_export(shard: str, name: str) -> Export:
+    va, size, flag, routine, names, answer = SYNC_ICONS[name]
+    return Export(shard, symbol(name, SYNC), va, size, sync_cases(name, size, flag, routine, names, answer))
+
+
+def from_one(m: Any, w: Widgets) -> None:
+    m.uc.mem_write(w[COUNTER] + FRAMES, b"\x01")
+
+
+SETTINGS = 1, 3, 4, 11, 14  # of the updater's own table: valid, three times invalid and without a value (11)
+COUNTER_EXPORTS: tuple[Export, ...] = (
+    sync_export("V2B", "ACT_IconMovieFormat"),
+    sync_export("V2B", "ACT_MovieQuality"),
+    export("V2B", COUNTER, "14setTimeCounterE14WGT_TimeFormat", 0x575888, 504, NUMBERS, counter_steps,
+           tuple((kind,) for kind in (*range(10), 0xFFFFFFFF)), (nothing, from_one)),
+)
+CONSTRUCTORS = {"ACT_IconMovieFormat": 0x50A9D0, "ACT_MovieQuality": 0x4B0A40, "ACT_IsoSensitivityPlay": 0x4DF00C,
+                "ACT_ISOSensitivity": 0x50D9F8, "ACT_BarFocus_MF": 0x5531F4, COUNTER: 0x574CCC}
+
+
+def start_machine(fw_dev_dir: Path) -> tuple[UiMachine, Widgets, Any]:
+    machine = CompleteMachine(fw_dev_dir)
+    machine.bring_up_ui()
+    machine.bring_up_thread_data(fw_dev_dir)
+    machine.bring_up_resources()
+    objects = {name: machine.alloc(icons.OBJECT_BYTES) for name in (*CONSTRUCTORS, "ViewBaseProduct", FOCUS, MAGNIFIER, ISO, WINDOW)}
+    for name, address in CONSTRUCTORS.items():
+        machine.must(VU + address | 1, objects[name], 0)
+    machine.run(symbol("ViewBaseProduct", "C2EP11ViewManager"), objects["ViewBaseProduct"], 0)
+    machine.run(symbol(FOCUS, "C1EP15ViewBaseProduct"), objects[FOCUS], objects["ViewBaseProduct"])
+    machine.run(symbol(MAGNIFIER, "C1Eiii"), objects[MAGNIFIER], 0, 0, 0)
+    table = machine.must(VU + PROCESS_DATA | 1)
+    objects |= {f"setting {number}": machine.must(VU + FIND_SETTING | 1, table, number) for number in SETTINGS}
+    return machine, objects, machine.snapshot()
+
+
+BATCHES = (
+    first.Batch("E3700013", "time-counter-replay.json", COUNTER_EXPORTS, ("ACT_IconMovieFormat", "ACT_MovieQuality", COUNTER),
+                start_machine, MAP_DIR, SHARDS, "viewunified2-widget-replay-v1", icons.STAND_INS),
+)
+
+
+def main(argv: list[str] | None = None) -> int:
+    return first.main(argv, BATCHES, __doc__.splitlines()[0])
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

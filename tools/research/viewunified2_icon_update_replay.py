@@ -215,7 +215,8 @@ class IconMachine(UiMachine):
         def arrived(uc: Any, address: int, _size: int, _data: Any) -> None:
             back = uc.reg_read(self.a.UC_ARM_REG_LR) & ~1
             if begin <= back <= begin + size or back == base.SENTINEL:
-                shape = next(row[2:] for row in wanted if row[0] == address)
+                due = wanted[len(seen):len(seen) + 1]  # the call that comes next; else any call of this routine
+                shape = next(row[2:] for row in (*due, *wanted) if row[0] == address)
                 given: list[Any] = [uc.reg_read(self.a.UC_ARM_REG_R0 + i) for i in range(4)]
                 given += self.words(uc.reg_read(self.a.UC_ARM_REG_SP), max(len(shape) - 4, 0))
                 del given[len(shape):]

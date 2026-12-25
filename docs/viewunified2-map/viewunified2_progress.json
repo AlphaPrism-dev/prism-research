@@ -1,7 +1,7 @@
 {
   "image_sha256": "1e2867b6bff2d4fd4d3b93bacf8c7da0b9a86f266b4ba1763230e33badb6e7f2",
   "image_bytes": 11530552,
-  "overall_pct": 97.83219701698766,
+  "overall_pct": 97.84565737327118,
   "metrics": {
     "abi": {
       "weight": 0.15,
@@ -14,10 +14,10 @@
     "exports": {
       "weight": 0.2,
       "denominator": 1951,
-      "maturity_pct": 98.7109174782163,
+      "maturity_pct": 98.77242439774474,
       "states": {
-        "SPEC_READY": 1889,
-        "DECOMPILED": 61,
+        "SPEC_READY": 1892,
+        "DECOMPILED": 58,
         "LOCATED": 1
       }
     },
@@ -32,12 +32,12 @@
     "functions": {
       "weight": 0.3,
       "denominator": 31062,
-      "maturity_pct": 93.63337840448136,
+      "maturity_pct": 93.63724164574077,
       "states": {
         "UNMAPPED": 0,
         "LOCATED": 0,
-        "DECOMPILED": 4944,
-        "SPEC_READY": 26118
+        "DECOMPILED": 4941,
+        "SPEC_READY": 26121
       }
     },
     "imports": {
@@ -108,7 +108,7 @@
       "imports": 1,
       "tags": 4,
       "functions": 60,
-      "maturity_pct": 98.0952380952381
+      "maturity_pct": 100.0
     },
     {
       "id": "V2C",

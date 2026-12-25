@@ -3,14 +3,14 @@
 - image `viewUnified2.so` (`11,530,552` B)
 - sha256 `1e2867b6bff2d4fd4d3b93bacf8c7da0b9a86f266b4ba1763230e33badb6e7f2`
 
-**Overall maturity: 97.83 %**
+**Overall maturity: 97.85 %**
 
 | Metric | Weight | Maturity | Denominator |
 | --- | ---: | ---: | ---: |
 | ELF ABI & Init | 15% | 100.00 % | 10 |
-| Exported C++ API | 20% | 98.71 % | 1,951 |
+| Exported C++ API | 20% | 98.77 % | 1,951 |
 | `[TAG]` Subsystems | 15% | 100.00 % | 42 |
-| `.ARM.exidx` Functions | 30% | 93.63 % | 31,062 |
+| `.ARM.exidx` Functions | 30% | 93.64 % | 31,062 |
 | External `UND` Imports | 20% | 100.00 % | 1,639 |
 
 ## Domains
@@ -21,7 +21,7 @@
 | V1B PAS_*/GEN_* widgets, ux, InputService & Lkm | 1 | 223 | 223 | 947 | 1 | 0 | 99.94 % |
 | V1C Menus, Fn, CmnZakoMenuUtil & Settings wrappers | 1 | 247 | 249 | 423 | 0 | 1 | 98.96 % |
 | V2A Panel display patterns, 3:2/16:9 aspect & ShootingInfo | 2 | 181 | 181 | 2 | 2 | 1 | 98.69 % |
-| V2B Movie REC, _169 layouts, HLG, TcUb & Audio UI | 2 | 60 | 60 | 1 | 4 | 1 | 98.10 % |
+| V2B Movie REC, _169 layouts, HLG, TcUb & Audio UI | 2 | 60 | 60 | 1 | 4 | 1 | 100.00 % |
 | V2C Still REC, Drive, WB, ISO, Interval & Color UI | 2 | 57 | 57 | 0 | 8 | 0 | 98.03 % |
 | V2D Focus, AF draw, Focus Magnification & Orientation AF | 2 | 163 | 163 | 0 | 1 | 1 | 98.78 % |
 | V2E Playback, PAS_Index, Calendar, Rating & Folder UI | 2 | 170 | 170 | 0 | 2 | 1 | 98.37 % |
