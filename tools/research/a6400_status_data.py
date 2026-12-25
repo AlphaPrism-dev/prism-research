@@ -219,8 +219,25 @@ class StatusSnapshot:
 
 STATUS_SNAPSHOT = StatusSnapshot(
     schema_version=1,
-    as_of="2026-12-14",
+    as_of="2026-12-25",
     latest=EvidenceRef(
+        evidence_id="E6700072",
+        path="docs/evidence/6700072-a6700-integration-checks-and-reviews.md",
+        date="2026-12-25",
+        title="ILCE-6700 simulator: integration checks and reviews since E6700066",
+        demonstrated=(
+            "On the builds of their packages the simulator wrote still pictures as ARW and JPEG, ran movie live view "
+            "and followed automatic exposure with a generic lens."
+        ),
+        boundary=(
+            "Simulator only. The latest emulator commit as a whole has had no co-simulation run. Autofocus, photo after "
+            "movie, HEIF, movie recording and audio do not work."
+        ),
+        tier="QEMU SIMULATION",
+    ),
+    headline="ILCE-6700 kernel boot & partitions | ILCE-6400A SD boot & 10 mods | ILCE-6100 MLCR & Film Sims",
+    cards=(
+        EvidenceRef(
         evidence_id="E3800001",
         path="docs/evidence/3800001-ilce-6400-8260-wbi-coverage-and-boot-loader-reload-of-av-cam.md",
         date="2026-12-14",
@@ -234,10 +251,8 @@ STATUS_SNAPSHOT = StatusSnapshot(
             "Static analysis of one body's flash dump (REA/Ghidra decompiles of liro.ko and the EXBL loader, WBI and BK4 parsing); no camera, USB, SD or /dev/mem access and no QEMU run. "
             "That a battery pull reverts av-cam patches while a power-switch OFF keeps them is inferred; which boot mode each power event produces was not traced."
         ),
-        tier="OFFLINE STATIC ANALYSIS",
-    ),
-    headline="ILCE-6700 kernel boot & partitions | ILCE-6400A SD boot & 10 mods | ILCE-6100 MLCR & Film Sims",
-    cards=(
+        tier="EMULATOR REPORT",
+        ),
             EvidenceRef(
             evidence_id="E9625",
             path="docs/evidence/9625-a6700-sys-event-3-feeds-empty-row-3-and-devpanel-row-0-is-fed-by-sys-event-0.md",

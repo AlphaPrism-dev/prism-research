@@ -414,5 +414,346 @@ class LoaderSourceTests(unittest.TestCase):
         self.assertEqual(dump.main(["--output-dir", "x", "--loader", "x", "--pmca-source", "x"]), 2)
 
 
+# Constructed info text in the layout of the live INFO_JOB output (E9324 info.txt format).
+BOOT_INFO = (
+    "39.85 121.65\nMemFree:           33208 kB\nmajor minor  #blocks  name\n\n"
+    " 252        1      24512 pnflasha1\n"
+    " 252      126       4096 nflashaB0\n"
+    " 252      127       4096 nflashaB1\n"
+    " 252      129      24512 cnflasha1\n"
+    "nflashaB0 8192\nnflashaB1 8192\n"
+    "lrwxrwxrwx    1 root     0               14 Jan  1 00:00 /dev/nflasha1 -> /dev/cnflasha1\n"
+    "brw-------    1 root     0         252, 126 Jan  1 00:00 /dev/nflashaB0\n"
+    "brw-------    1 root     0         252, 127 Jan  1 00:00 /dev/nflashaB1\n"
+    "__RC__:127\n__JOB__:1\n"
+)
+
+
+def boot_image(seed: int) -> bytes:
+    """4 MiB constructed boot area: a short non-zero head, then zeros (no firmware bytes)."""
+    head = bytes((seed + i) % 251 for i in range(3 * 4096))
+    return head + bytes(dump.BOOT_PARTITIONS["nflashaB0"] - len(head))
+
+
+class BootPartitionTests(unittest.TestCase):
+    def test_boot_jobs_are_read_only_dd_bounded_to_the_4_mib_area(self):
+        job = dump.chunk_job("nflashaB0", RAM, 7 * dump.CHUNK_BYTES, dump.CHUNK_BYTES).decode("ascii")
+        self.assertIn("busybox dd if=/dev/nflashaB0 ", job)
+        self.assertIn("skip=896 count=128", job)
+        self.assertNotIn("of=/dev", job)
+        self.assertNotIn("force_ro", job)
+        for args in (("nflashaB0", RAM, 8 * dump.CHUNK_BYTES, 4096),
+                     ("nflashaB1", RAM, 4 * 1024 * 1024 - 4096, 8192), ("nflashaB2", RAM, 0, 4096)):
+            with self.assertRaises(ValueError):
+                dump.chunk_job(*args)
+
+    def test_all_never_selects_boot_areas_but_explicit_names_do(self):
+        self.assertFalse(set(dump.BOOT_PARTITIONS) & set(dump.expand_partitions(["all"])))
+        self.assertEqual(dump.expand_partitions(["nflashaB1"]), ["nflashaB1"])
+        for bad in (["nflashaB0", "nflashaB0"], ["nflashaB2"], ["mmcblk0boot0"]):
+            with self.assertRaises(ValueError):
+                dump.expand_partitions(bad)
+
+    def test_parse_info_reads_proc_sysfs_and_node_for_boot_areas(self):
+        info = dump.parse_info(BOOT_INFO)
+        self.assertEqual(info["sizes"], {"nflasha1": 24512 * 1024})
+        self.assertEqual(info["boot"]["nflashaB0"], {
+            "proc_bytes": 4194304, "proc_dev": (252, 126), "sysfs_bytes": 4194304,
+            "node": {"type": "b", "dev": (252, 126)}})
+        for name in dump.BOOT_PARTITIONS:
+            dump.check_boot_exposure(name, info)
+
+    def test_exposure_check_fails_closed(self):
+        variants = (
+            BOOT_INFO.replace(" 252      126       4096 nflashaB0\n", ""),
+            BOOT_INFO.replace("nflashaB0 8192", "nflashaB0 4096"),
+            BOOT_INFO.replace(" 252      126       4096 nflashaB0", " 252      125       4096 nflashaB0"),
+            BOOT_INFO.replace("brw-------    1 root     0         252, 126", "crw-------    1 root     0         252, 126"),
+            BOOT_INFO.replace("252, 126 Jan", "252, 1 Jan"),
+            BOOT_INFO.replace("/dev/nflashaB0\n", "/dev/other\n"),
+        )
+        for text in variants:
+            with self.assertRaises(RuntimeError):
+                dump.check_boot_exposure("nflashaB0", dump.parse_info(text))
+
+    def fake_run_job(self, images):
+        state = {}
+
+        def run_job(channel, ram_dir, job, **_):
+            text = job.decode("ascii")
+            name = text.split("if=/dev/")[1].split()[0]
+            skip = int(text.split("skip=")[1].split()[0])
+            count = int(text.split("count=")[1].split()[0])
+            image = images[name] if not callable(images[name]) else images[name]()
+            chunk = image[skip * 4096:(skip + count) * 4096]
+            state["chunk"] = chunk
+            return (f"{count}+0 records in\n{count}+0 records out\n"
+                    f"{hashlib.sha1(chunk).hexdigest()}  {ram_dir}/chunk\n__RC__:0\n__JOB__:1\n")
+
+        channel = mock.Mock()
+        channel.read_retry.side_effect = lambda path: state["chunk"] + b"END"
+        return run_job, channel
+
+    def test_two_passes_agree_and_write_separate_files(self):
+        image = boot_image(3)
+        run_job, channel = self.fake_run_job({"nflashaB0": image})
+        report = {"partitions": {}}
+        dump.STEP_STATE["bytes"] = dump.CHUNK_BYTES
+        with tempfile.TemporaryDirectory() as directory, mock.patch.object(dump, "run_job", run_job):
+            out = Path(directory)
+            agree = dump.capture_boot_partition(channel, RAM, "nflashaB0", dump.parse_info(BOOT_INFO),
+                                                out, report)
+            self.assertEqual((out / "nflashaB0.bin").read_bytes(), image)
+            self.assertEqual((out / "nflashaB0.pass2.bin").read_bytes(), image)
+        self.assertTrue(agree)
+        digest = hashlib.sha256(image).hexdigest()
+        self.assertEqual(report["boot"]["nflashaB0"]["sha256"], [digest, digest])
+        self.assertEqual(report["partitions"]["nflashaB0"]["zero_chunks"], 7)
+        self.assertEqual(report["partitions"]["nflashaB0"]["fetched_chunks"], 1)
+
+    def test_pass_disagreement_is_reported(self):
+        reads = iter([boot_image(1)] * 8 + [boot_image(2)] * 8)
+        run_job, channel = self.fake_run_job({"nflashaB1": lambda: next(reads)})
+        report = {"partitions": {}}
+        dump.STEP_STATE["bytes"] = dump.CHUNK_BYTES
+        with tempfile.TemporaryDirectory() as directory, mock.patch.object(dump, "run_job", run_job):
+            agree = dump.capture_boot_partition(channel, RAM, "nflashaB1", dump.parse_info(BOOT_INFO),
+                                                Path(directory), report)
+        self.assertFalse(agree)
+        self.assertFalse(report["boot"]["nflashaB1"]["agree"])
+
+
+class ExecValidatorTests(unittest.TestCase):
+    def test_accepts_the_read_only_grammar(self):
+        for good in ("busybox cat /proc/version", "busybox cat /proc/partitions /proc/mounts",
+                     "busybox ls -l /dev", "busybox ls /sys/class/block/nflashaB0",
+                     "busybox cat /sys/class/block/nflashaB0/ro", "busybox sha1sum /dev/nflashaB0",
+                     "busybox md5sum /dev/nflashaB1", "busybox dmesg", "busybox uname -a", "busybox id",
+                     "busybox dd if=/dev/nflashaB0 bs=4096 skip=0 count=128 2>/dev/null | busybox sha1sum",
+                     "busybox dd if=/dev/nflashaB1 bs=4096 skip=1023 count=1 2>/dev/null | busybox md5sum"):
+            self.assertEqual(dump.validate_exec_command(good), good)
+
+    def test_refuses_writes_redirection_chaining_and_unsafe_reads(self):
+        for bad in (
+                "busybox cat /proc/uptime > /tmp_bt/x", "busybox cat /proc/uptime >>/tmp/x",
+                "echo 0 > /sys/block/nflashaB0/force_ro", "busybox echo 0",
+                "busybox cat /proc/uptime; busybox reboot", "busybox cat /proc/uptime && busybox rm -f /x",
+                "busybox cat $(busybox ls /dev)", "busybox cat `id`", "busybox cat '/proc/uptime'",
+                "busybox rm -f /tmp/jiritsu/run.sh", "busybox mount", "busybox umount /setting",
+                "busybox dd if=/dev/nflashaB0 of=/tmp_bt/b0 bs=4096 count=1",
+                "busybox dd if=/dev/nflashaB0 bs=4096 skip=1020 count=8 2>/dev/null | busybox sha1sum",
+                "busybox dd if=/dev/nflashaB0 bs=4096 skip=0 count=129 2>/dev/null | busybox sha1sum",
+                "busybox dd if=/dev/nflasha23 bs=4096 skip=0 count=1 2>/dev/null | busybox sha1sum",
+                "busybox dd if=/dev/nflashaB0 bs=4096 skip=0 count=1 | busybox tee /tmp_bt/x",
+                "busybox cat /dev/mem", "busybox cat /dev/stream", "busybox sha1sum /dev/nflasha23",
+                "busybox sha1sum /dev/nflasha2", "busybox cat /dev/nflashaB0",
+                "busybox cat /proc/kcore", "busybox cat /proc/kmsg", "busybox cat /proc/534/mem",
+                "busybox cat /proc/self/environ", "busybox cat /proc/1/task/2/pagemap",
+                "busybox cat /sys/kernel/debug/x", "busybox cat /etc/passwd", "busybox cat /setting/Backup.bin",
+                "busybox cat /proc/self/root/dev/mem", "busybox cat /proc/534/fd/29",
+                "busybox cat /proc/1/cwd/x", "busybox cat /proc/udm/emmc", "busybox cat /proc/bus/pci/00/00.0",
+                "busybox cat /sys/bus/pci/devices/0000:00:00.0/config",
+                "busybox cat /sys/bus/pci/devices/0000:00:00.0/resource0", "busybox cat /sys/power/state",
+                "busybox cat /proc/../etc/passwd", "busybox cat proc/uptime", "busybox cat",
+                "busybox dmesg -c", "busybox dmesg -C", "busybox ls -R /", "busybox uname /x",
+                "cat /proc/uptime", "sh -c id", "busybox  cat /proc/uptime", "busybox cat /proc/uptime\n",
+                "busybox cat /proc/uptime\nbusybox reboot", "busybox insmod x.ko", "busybox kill 1"):
+            with self.assertRaises(ValueError, msg=bad):
+                dump.validate_exec_command(bad)
+
+    def test_cli_refuses_a_bad_exec_before_any_usb(self):
+        with mock.patch.object(dump, "enter_and_open") as enter:
+            self.assertEqual(dump.main(["--dry-run", "--boot", "--exec", "busybox rm -rf /"]), 2)
+            rc = dump.main(["--output-dir", "x-never-created", "--loader", "x", "--pmca-source", "x",
+                            "--confirm-helper-upload", "--exec", "echo 0 >/sys/block/nflashaB0/force_ro"])
+            self.assertEqual(rc, 2)
+            enter.assert_not_called()
+        self.assertFalse(Path("x-never-created").exists())
+
+
+class DarwinTransportTests(unittest.TestCase):
+    class Device:
+        idProduct = 0x0E76
+
+        def __init__(self, active):
+            self.active = active
+            self.detached = False
+
+        def is_kernel_driver_active(self, interface):
+            assert interface == 0
+            return self.active
+
+        def detach_kernel_driver(self, interface):
+            self.detached = True
+
+    def test_no_driver_means_no_detach(self):
+        device, events = self.Device(False), []
+        dump.darwin_release_interface(device, allow_detach=False, events=events, geteuid=lambda: 501)
+        self.assertFalse(device.detached)
+
+    def test_detach_needs_the_flag_root_and_no_mounted_volume(self):
+        cases = ((False, 0, []), (True, 501, []), (True, 0, ["/dev/disk14s1 on /Volumes/Untitled"]))
+        for allow, euid, mounted in cases:
+            device = self.Device(True)
+            with self.assertRaises(RuntimeError):
+                dump.darwin_release_interface(device, allow_detach=allow, events=[],
+                                              geteuid=lambda e=euid: e, mounts=lambda m=mounted: m)
+            self.assertFalse(device.detached)
+        device, events = self.Device(True), []
+        dump.darwin_release_interface(device, allow_detach=True, events=events,
+                                      geteuid=lambda: 0, mounts=lambda: [])
+        self.assertTrue(device.detached)
+        self.assertEqual(events[-1]["event"], "darwin kernel driver detached")
+
+    def test_camera_mounts_come_from_the_camera_ioreg_subtree_only(self):
+        def run(cmd, **_):
+            if cmd[0] == "ioreg":
+                out = ('  |   "BSD Name" = "disk14"\n  |   "BSD Name" = "disk14s1"\n'
+                       '  |   "BSD Name" = "disk15"\n  |   "BSD Name" = "disk15s1"\n')
+            else:
+                out = ("/dev/disk3s1s1 on / (apfs, sealed, local, read-only, journaled)\n"
+                       "/dev/disk15s1 on /Volumes/PMHOME (msdos, local, read-only)\n"
+                       "/dev/disk14s1 on /Volumes/Untitled (exfat, local, nodev)\n"
+                       "/dev/disk140s1 on /Volumes/Other (apfs, local)\n")
+            return mock.Mock(returncode=0, stdout=out)
+
+        self.assertEqual(dump.darwin_camera_mounts(run=run),
+                         ["/dev/disk15s1 on /Volumes/PMHOME", "/dev/disk14s1 on /Volumes/Untitled"])
+        with self.assertRaises(RuntimeError):
+            dump.darwin_camera_mounts(run=lambda cmd, **_: mock.Mock(returncode=1, stdout=""))
+
+    def test_libusb_resolution_order(self):
+        with tempfile.NamedTemporaryFile() as lib, mock.patch.dict(dump.os.environ, {"PRISM_LIBUSB": lib.name}):
+            self.assertEqual(dump.libusb_library(), (lib.name, "PRISM_LIBUSB"))
+        with mock.patch.dict(dump.os.environ, {"PRISM_LIBUSB": "/nonexistent/libusb"}):
+            self.assertEqual(dump.libusb_library()[0], None)
+        with mock.patch.dict(dump.os.environ, {}, clear=False), \
+                mock.patch.dict("sys.modules", {"libusb_package": None}):
+            dump.os.environ.pop("PRISM_LIBUSB", None)
+            self.assertEqual(dump.libusb_library(find=lambda name: "/x/libusb-1.0.dylib"),
+                             ("/x/libusb-1.0.dylib", "system"))
+            self.assertEqual(dump.libusb_library(find=lambda name: None), (None, "not found"))
+
+
+class BootCliTests(unittest.TestCase):
+    BASE = ["--output-dir", "x", "--loader", "x", "--pmca-source", "x", "--confirm-helper-upload"]
+
+    def test_boot_refuses_other_selections(self):
+        with mock.patch.object(dump, "acquire") as acquire:
+            for extra in (["--partitions", "nflasha2"], ["--max-chunks", "1"], ["--diagnose"],
+                          ["--state"]):
+                self.assertEqual(dump.main(self.BASE + ["--boot"] + extra), 2, extra)
+            self.assertEqual(dump.main(self.BASE + ["--boot-passes", "3"]), 2)
+            acquire.assert_not_called()
+
+    def test_dry_run_prints_only_validated_read_only_jobs_and_touches_no_usb(self):
+        import contextlib
+        import io
+        buffer = io.StringIO()
+        with mock.patch.object(dump, "enter_and_open") as enter, mock.patch.object(dump, "acquire") as acquire, \
+                contextlib.redirect_stdout(buffer):
+            rc = dump.main(["--dry-run", "--boot", "--exec", "busybox cat /proc/version"])
+        self.assertEqual(rc, 0)
+        enter.assert_not_called()
+        acquire.assert_not_called()
+        text = buffer.getvalue()
+        jobs = [line[6:] for line in text.splitlines() if line.startswith("    | ")]
+        script = dump.worker_script(dump.RAM_PARENT + "/a6700-" + "0" * 32).decode("ascii").rstrip("\n")
+        jobs = jobs[len(script.split("\n")):]  # the run.sh body comes first
+        chunk_reads = [j for j in jobs if "busybox dd if=/dev/" in j]
+        self.assertEqual(len(chunk_reads), 2 * 2 * 8)  # two areas, two passes, 8 x 512 KiB
+        self.assertTrue(all(" if=/dev/nflashaB" in j and "of=/dev" not in j for j in chunk_reads))
+        self.assertIn("busybox cat /proc/version", jobs)
+        self.assertEqual(jobs[-1], "busybox cat /proc/uptime")
+        self.assertNotIn("nflasha23", text)
+        self.assertNotRegex(text, r">\s*/sys|force_ro\s*=|echo [01]")
+
+
+class BootAcquireTests(unittest.TestCase):
+    """End to end through ``acquire`` with a fake camera; no USB, constructed images only."""
+
+    def test_boot_run_writes_images_sums_coverage_uptime_and_cleans_up(self):
+        images = {"nflashaB0": boot_image(9), "nflashaB1": bytes(4 * 1024 * 1024)}
+        files, chunk = {}, {}
+
+        class Camera:
+            def __init__(self, senser, log):
+                pass
+
+            def exists(self, path):
+                return path in files
+
+            def write(self, path, data, ram_dir):
+                files[path] = data
+                if path.endswith("/stop"):
+                    files.clear()
+
+            def read(self, path):
+                if path.endswith("/ready"):
+                    return b"ready\n"
+                return files[path]
+
+            def read_retry(self, path):
+                return chunk["data"] + b"END"
+
+        uptimes = iter(["39.85 121.65\n", "61.20 130.00\n"])
+
+        def run_job(channel, ram_dir, job, **_):
+            text = job.decode("ascii")
+            if text == dump.INFO_JOB.decode("ascii"):
+                return BOOT_INFO.replace("39.85 121.65\n", next(uptimes))
+            if text == dump.BOOT_PRECHECK_JOB.decode("ascii"):
+                return "nflashaB0 ro 0\nnflashaB1 ro 0\n__RC__:0\n__JOB__:2\n"
+            if text == dump.UPTIME_JOB.decode("ascii"):
+                return next(uptimes) + "__RC__:0\n__JOB__:9\n"
+            if text.startswith("busybox cat /proc/version"):
+                return "Linux version 4.9.337-scel+\n__RC__:0\n__JOB__:8\n"
+            name = text.split("if=/dev/")[1].split()[0]
+            skip = int(text.split("skip=")[1].split()[0])
+            count = int(text.split("count=")[1].split()[0])
+            chunk["data"] = images[name][skip * 4096:(skip + count) * 4096]
+            return (f"{count}+0 records in\n{count}+0 records out\n"
+                    f"{hashlib.sha1(chunk['data']).hexdigest()}  {ram_dir}/chunk\n__RC__:0\n__JOB__:3\n")
+
+        auth = mock.Mock()
+        usb = mock.Mock()
+        dump.STEP_STATE["bytes"] = dump.CHUNK_BYTES
+        with tempfile.TemporaryDirectory() as directory, \
+                mock.patch.object(dump, "enter_and_open",
+                                  return_value=(usb, None, object(), auth, object())) as enter, \
+                mock.patch.object(dump, "Channel", Camera), \
+                mock.patch.object(dump, "run_job", run_job), \
+                mock.patch.object(dump.time, "sleep"):
+            loader = Path(directory) / "loader.so"  # closed before use: Windows cannot reopen an open temp file
+            loader.write_bytes(b"\x7fELF" + bytes(14) + b"\xb7\x00" + bytes(40))
+            out = Path(directory) / "run"
+            rc = dump.main(["--output-dir", str(out), "--loader", str(loader), "--pmca-source", "x",
+                            "--confirm-helper-upload", "--boot", "--macos-detach-msc",
+                            "--exec", "busybox cat /proc/version"])
+            import json
+            report = json.loads((out / "report.json").read_text())
+            coverage = json.loads((out / "coverage.json").read_text())
+            sums = (out / "SHA256SUMS.txt").read_text().splitlines()
+            names = sorted(p.name for p in out.iterdir())
+            exec_text = (out / "exec" / "00.txt").read_text()
+        self.assertEqual(rc, 0, report.get("failure"))
+        self.assertTrue(enter.call_args.kwargs["macos_detach"])
+        self.assertEqual(report["mode"], "boot")
+        self.assertEqual(coverage["captured"], ["nflashaB0", "nflashaB1"])
+        self.assertTrue(coverage["complete"])
+        self.assertIn("nflashaB0", coverage["allowed"])
+        self.assertEqual(len(sums), 4)
+        self.assertIn(f"{hashlib.sha256(images['nflashaB0']).hexdigest()}  nflashaB0.pass2.bin", sums)
+        self.assertTrue(report["boot"]["nflashaB0"]["agree"] and report["boot"]["nflashaB1"]["agree"])
+        self.assertEqual(report["partitions"]["nflashaB1"]["fetched_chunks"], 0)
+        self.assertEqual(report["uptime"], {"start": 39.85, "end": 61.2, "monotonic": True})
+        self.assertFalse(report["boot_precheck"]["force_ro_present"])
+        self.assertTrue(report["cleanup"]["verified"])
+        self.assertIn("Linux version", exec_text)
+        for name in ("boot_precheck.txt", "info.txt", "nflashaB0.bin", "nflashaB0.pass2.bin",
+                     "nflashaB1.bin", "nflashaB1.pass2.bin", "exec"):
+            self.assertIn(name, names)
+
+
 if __name__ == "__main__":
     unittest.main()

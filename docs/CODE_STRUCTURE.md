@@ -296,14 +296,15 @@ models, tools, or camera mods, enforce four translation rules:
 
 ### 4.4 ILCE-6700 (BIONZ XR, `sony-a6700`) hub
 
-`docs/a6700-cp/` is self-contained (46 Markdown files, 81 files total):
+`docs/a6700-cp/` is self-contained (144 Markdown files, 180 files total, 96 of them under `models/`):
 
 | File | Purpose |
 | --- | --- |
 | `FINDINGS.md` | **Start here.** Platform facts, opt-ins, stop points M0..M9, corrections, tooling rules, E-ID index. |
-| `INVENTORY.md` | Hardware/module table per side (AP, CP "Cetus", Adam, aux MCU), model status, needed-for, next action. |
+| `INVENTORY.md` | Index of hardware and module blocks per side (AP, CP "Cetus", Adam, aux MCU, memory, shared links): status, audit state, model file. |
+| `models/` | One Markdown file per index row (`<id>-<slug>.md`): identity, status and options, sources audited, function coverage, code, open items, records. Checked by `tests/test_a6700_model_inventory.py`. |
 | `MILESTONES.md` | Dated, evidence-cited achievements with rendered images. |
-| `NEXT_SESSION.md` | Handoff: current stop per track, built-but-unrun items, exact next steps. |
+| `NEXT_SESSION.md` | Handoff (short): current state, regression heads, open items, next steps; history in `docs/archives/next-session-history-2026-12.md`. |
 | `PUBLIC_SOURCES_SURVEY.md` | Public chips, datasheets, GPL releases, SDKs, PCB findings. |
 | `research/R1..R5-*.md` | SoC/CP/Adam identity; memory/flash; aux controllers; AP module inventory; LDEC contract. |
 | `cp-map/` | Static CP census: shards, contracts, denominators, P0 overrides, reach ranking, sim priority. |
@@ -422,6 +423,7 @@ any `/dev/mem` access).
 | Path | Contents |
 | --- | --- |
 | `tools/native_camera/` | C/ARM helpers pushed to the camera (`ro_page.c`, debugger patches, `mlv2/`, `hook/`, `emunand/`, `zve10/`), WSL build scripts. |
+| `tools/native/a6700-poll-oracle/` | Rust poll oracle: explains a hardware wait from a recorded window_trace loop (exits, slices, solved values, preceding device writes); analysis aid, see its README. |
 | `tools/kits/` | Installable diagnostic kits (`camera_lab.py`, `opengate_a6400.py`). |
 | `tools/fw_profiles/` | Firmware profile ingest/resolve/report plus `profiles/*.json` per body/build (e.g. `ilce6400-fw200-8257.json`). |
 | `tools/codec10/` | High-bit-depth Cortex-A5 codec work (E0758). |
@@ -630,7 +632,7 @@ Rules that save time here:
 | What is known about an address/symbol/E-ID? | `docs/map/README.md`, `knowledge_map query`. |
 | Current project state | `docs/CURRENT_STATE.md`, `README.md`. |
 | Add support for a new camera body | `docs/ADDING_A_BIONZX_CAMERA.md`, `src/a6400/targets/bodies/`. |
-| ILCE-6700 AP/CP work | `docs/a6700-cp/FINDINGS.md` -> `INVENTORY.md` -> `NEXT_SESSION.md`; `docs/map/qemu-a6700.md`; `emulators/qemu-a6700/AGENTS.md`. |
+| ILCE-6700 AP/CP work | `docs/a6700-cp/FINDINGS.md` -> `INVENTORY.md` -> `models/<id>-*.md` -> `NEXT_SESSION.md`; `docs/map/qemu-a6700.md`; `emulators/qemu-a6700/AGENTS.md`. |
 | av-cam / DFE / vcdcodec / SPICA / DMM / libmpr / libObj / `#uxcscn` / viewUnified2 / CP analysis | Section 4.3 table; `docs/INDEX.md`, `docs/mass_research_backlog.md`, `docs/remaining_opens.md`. |
 | QEMU a6400 machine | `emulators/qemu-a6400/README.md`, `STATUS.md`, `docs/map/qemu-a6400.md`. |
 | USB / UVC / PTP | `docs/UVC_PTP_STATUS.md`, `docs/CONTRIBUTING_UVC_PTP.md`, `docs/map/usb-*.md`. |

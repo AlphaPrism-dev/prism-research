@@ -6,7 +6,8 @@ the map sources (``docs/map/sources/qemu-a6700.toml`` and ``a6700-cp.toml``: cla
 frontier items) the only hand-written inputs for these regions:
 
 * ``docs/a6700-cp/FINDINGS.md``: ``a6700-update`` (current batch and frontier) and
-  ``a6700-index`` (section (g), records from ``index_from`` on);
+  ``a6700-index`` (records from ``index_from`` on, or, with ``index_status``, the records whose
+  status in the map's ``[record_status]`` layer is that value);
 * ``AGENTS.md``: ``a6700-checkpoint`` (the section 3 checkpoint line);
 * ``docs/CURRENT_STATE.md``: ``a6700-current`` (the latest co-sim paragraph).
 
@@ -144,6 +145,7 @@ class Context:
     claims: list[dict]
     frontier: dict[str, dict]
     tables: dict[str, dict] | None = None
+    statuses: dict[str, str] | None = None
 
     def batch(self) -> list[Record]:
         first = int(self.config["findings"]["update_from"].lstrip("E"))
@@ -220,7 +222,7 @@ def render_update(ctx: Context) -> str:
     for item in ctx.frontiers():
         table = (ctx.tables or {}).get(item["id"])
         if table is not None:
-            lines += render_frontier_table(item, table)
+            lines += render_frontier_table(item, table, ctx.config["findings"].get("compact", False))
             continue
         lines.append(f"- **{item['id']} ({item['state']}):** {item['title']}")
         if item.get("next"):
@@ -230,13 +232,24 @@ def render_update(ctx: Context) -> str:
     return "\n".join(lines)
 
 
-def render_frontier_table(item: dict, table: dict) -> list[str]:
+def render_frontier_table(item: dict, table: dict, compact: bool = False) -> list[str]:
     """Frontier paragraph from its hypothesis table (``docs/a6700-cp/frontier/<id>.toml``, Rec 5)."""
     fr = table.get("frontier", {})
     rows = table.get("hypothesis", [])
-    lines = [f"- **{item['id']} ({item['state']}):** {fr.get('statement') or item['title']} "
+    compact = bool(compact)
+    lead = item['title'] if compact else (fr.get('statement') or item['title'])
+    lines = [f"- **{item['id']} ({item['state']}):** {lead} "
              f"Facts: {', '.join(fr.get('facts', [])) or 'none'}. Hypotheses "
              f"([table](frontier/{item['id']}.toml), updated {fr.get('updated', 'undated')}):"]
+    if compact:
+        decided: dict[str, list[str]] = {}
+        for row in rows:
+            if row.get("status") != "open":
+                decided.setdefault(str(row.get("status", "?")), []).append(row["id"])
+        if decided:
+            lines.append("  - Decided rows (statements in the table): " + "; ".join(
+                f"{status} {', '.join(ids)}" for status, ids in sorted(decided.items())) + ".")
+        rows = [row for row in rows if row.get("status") == "open"]
     for row in rows:
         text = f"  - **{row['id']} ({row.get('status', '?')}):** {row.get('statement', '').strip()}"
         disc = row.get("discriminator")
@@ -256,10 +269,38 @@ def load_tables(root: Path, ids) -> dict[str, dict]:
 
 
 def render_index(ctx: Context) -> str:
+    wanted = ctx.config["findings"].get("index_status")
+    if wanted:
+        statuses = ctx.statuses or {}
+        chosen = [rec for num, rec in sorted(ctx.records.items()) if statuses.get(rec.rel) == wanted]
+        if not chosen:
+            raise ValueError(f"{CONFIG_REL}: no ILCE-6700 record has record status {wanted!r}")
+        # Compact form: bare ids, 16 per line (titles and links: the map page record index).
+        ids = [rec.eid for rec in chosen]
+        lines = [f"{len(ids)} records with status `{wanted}`:", ""]
+        lines += [", ".join(ids[i:i + 16]) + ("," if i + 16 < len(ids) else ".")
+                  for i in range(0, len(ids), 16)]
+        return "\n".join(lines)
     first = int(ctx.config["findings"]["index_from"].lstrip("E"))
     rows = [f"- {_link(rec, '../evidence/')} {rec.title}"
             for num, rec in sorted(ctx.records.items()) if num >= first]
     return "\n".join(rows)
+
+
+def load_statuses(root: Path) -> dict[str, str]:
+    """{evidence file: status} from the ``[record_status]`` layers of the ILCE-6700 map sources."""
+    from tools.research import knowledge_map as km
+
+    evidence_dir = root / EVIDENCE_REL
+    files = km.evidence_files(evidence_dir)
+    catalog = km.evidence_catalog(evidence_dir)
+    out: dict[str, str] = {}
+    for rel in MAP_SOURCES:
+        table = tomllib.loads((root / rel).read_text(encoding="utf-8")).get("record_status")
+        if table:
+            statuses, _ = km.record_statuses(table, files, catalog)
+            out.update({name: state.status for name, state in statuses.items()})
+    return out
 
 
 def _sentence(text: str) -> str:
@@ -312,7 +353,8 @@ def build_context(root: Path) -> Context:
     config = tomllib.loads((root / CONFIG_REL).read_text(encoding="utf-8"))
     claims, frontier = load_map(root)
     tables = load_tables(root, config.get("findings", {}).get("frontiers", []))
-    return Context(config, load_records(root), claims, frontier, tables)
+    statuses = load_statuses(root) if config.get("findings", {}).get("index_status") else None
+    return Context(config, load_records(root), claims, frontier, tables, statuses)
 
 
 def render_all(root: Path) -> dict[Path, str]:

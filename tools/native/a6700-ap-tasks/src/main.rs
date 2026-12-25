@@ -8,6 +8,7 @@ mod kmem;
 mod mem;
 mod ko;
 mod modules;
+mod usermem;
 mod walk;
 
 use std::path::PathBuf;
@@ -15,8 +16,12 @@ use std::process::ExitCode;
 
 const USAGE: &str = "usage: a6700-ap-tasks (--rung NAME [--store DIR] [--python CMD] | --raw FILE [--raw-base PA])\n\
   [--kallsyms FILE] [--text-pa PA] [--thread-size N] [--pid N] [--threads] [--show-offsets] [--json]\n\
+  [--lenient N]   (live, non-atomic image: tolerate up to N broken list back links / unprintable\n\
+                   comms as [warn] lines instead of exit 2; N is required)\n\
+  [--read-user PID:VA:LEN]   (hex dump of guest user memory, LEN <= 4096)  [--uipc-queues]   (with --threads: /dev/uipc ioctl queue ids)\n\
   [--modules [--write-maps FILE] [--avcam FILE] [--gate FILE.ko SYMBOL[+OFF]]...]   (kernel module list, F-203)\n\
-  [--offsets FILE]   (JSON-free override file: lines `name = number`, used when a check fails)";
+  [--offsets FILE]   (JSON-free override file: lines `name = number`; a supplied field is used\n\
+                      as-is and its in-snapshot detection check is skipped)";
 
 fn num(s: &str) -> Result<u64, String> {
     let r = if let Some(h) = s.strip_prefix("0x") { u64::from_str_radix(h, 16) } else { s.parse() };
@@ -33,6 +38,8 @@ fn run() -> Result<(), String> {
     let (mut want_modules, mut maps_out, mut avcam) = (false, None::<PathBuf>, None::<PathBuf>);
     let mut gates: Vec<(PathBuf, String)> = vec![];
     let mut ovr = None::<PathBuf>;
+    let (mut read_user, mut uipc) = (None::<(u32, u64, usize)>, false);
+    let mut tol = walk::Lenient::new(false, 0);
     while let Some(k) = a.next() {
         let mut val = || a.next().ok_or(format!("{k} needs a value\n{USAGE}"));
         match k.as_str() {
@@ -46,10 +53,20 @@ fn run() -> Result<(), String> {
             "--thread-size" => thread_size = num(&val()?)?,
             "--pid" => pid = Some(num(&val()?)? as u32),
             "--offsets" => ovr = Some(PathBuf::from(val()?)),
+            "--lenient" => { let n = num(&val()?)? as usize; tol = walk::Lenient::new(true, n); }
             "--modules" => want_modules = true,
             "--write-maps" => maps_out = Some(PathBuf::from(val()?)),
             "--gate" => { let f = PathBuf::from(val()?); gates.push((f, val()?)); }
             "--avcam" => avcam = Some(PathBuf::from(val()?)),
+            "--read-user" => {
+                let v = val()?;
+                let p: Vec<&str> = v.split(':').collect();
+                if p.len() != 3 { return Err(format!("--read-user wants PID:VA:LEN\n{USAGE}")); }
+                let len = num(p[2])? as usize;
+                if len == 0 || len > 4096 { return Err("--read-user LEN must be 1..=4096".into()); }
+                read_user = Some((num(p[0])? as u32, num(p[1])?, len));
+            }
+            "--uipc-queues" => uipc = true,
             "--threads" => threads = true,
             "--show-offsets" => show = true,
             "--json" => json = true,
@@ -92,9 +109,16 @@ fn run() -> Result<(), String> {
         }
         return Ok(());
     }
-    let (of, init) = walk::derive_offsets(&mut km, &syms, &overrides)?;
+    let (of, init) = walk::derive_offsets(&mut km, &syms, &overrides, &mut tol)?;
     let w = walk::Walker { init, of, thread_size };
-    let res = walk::listing(&mut km, &syms, &w, pid, threads || pid.is_some())?;
+    if let Some((p, va, rlen)) = read_user {
+        println!("{}", usermem::dump(va, &w.read_user(&mut km, p, va, rlen, &mut tol)?));
+        for m in &tol.warns { eprintln!("[warn] {m}"); }
+        return Ok(());
+    }
+    if uipc && !threads { return Err(format!("--uipc-queues needs --threads\n{USAGE}")); }
+    let res = walk::listing(&mut km, &syms, &w, pid, threads || pid.is_some(), uipc, &mut tol)?;
+    for m in &tol.warns { eprintln!("[warn] {m}"); }
     println!("{}", if json { walk::to_json(&res, &w.of) } else { walk::to_text(&res, &w.of, show) });
     Ok(())
 }

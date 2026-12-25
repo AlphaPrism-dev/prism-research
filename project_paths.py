@@ -44,10 +44,6 @@ _HOST_ENV_KEYS = {
 _HOST_DEFAULTS = {
     "macos": {
         "ghidra_home": "/opt/homebrew/opt/ghidra/libexec",
-        "ghidra_projects": "~/ghidra-projects",
-        "qemu_build": "~/qemu-a6700-build",
-        "a6700_qemu_build": "~/qemu-a6700-build",
-        "tools_root": "~/a6400-rea-tools",
     },
     "linux": {
         "ghidra_home": "~/ghidra_12.2_PUBLIC",
@@ -67,6 +63,25 @@ _HOST_DEFAULTS = {
         "ghidra_projects": "~/ghidra-projects",
     },
 }
+
+
+# macOS keeps its working directories inside the checkout (git-ignored ``artifacts/``), relative to the
+# repository root; the other platforms keep the home-directory defaults above.
+_MACOS_REPO_DEFAULTS = {
+    "ghidra_projects": Path("artifacts") / "toolchains" / "ghidra-projects",
+    "qemu_build": Path("artifacts") / "toolchains" / "qemu-a6700-build",
+    "a6700_qemu_build": Path("artifacts") / "toolchains" / "qemu-a6700-build",
+    "tools_root": Path("artifacts") / "toolchains" / "a6400-rea-tools",
+    "a6700_store": Path("artifacts") / "a6700-store",
+}
+
+
+def _host_defaults(host, root):
+    """Built-in defaults of one platform; on macOS the working directories are resolved from ``root``."""
+    defaults = dict(_HOST_DEFAULTS.get(host, {}))
+    if host == "macos":
+        defaults.update({key: str(Path(root) / rel) for key, rel in _MACOS_REPO_DEFAULTS.items()})
+    return defaults
 
 
 def emulators_location(root=PROJECT_ROOT, env=None):
@@ -172,7 +187,7 @@ def host_config(root=PROJECT_ROOT, env=None):
     root = Path(root)
     env = os.environ if env is None else env
     host = host_platform(env)
-    merged = dict(_HOST_DEFAULTS.get(host, {}))
+    merged = _host_defaults(host, root)
     path = host_config_path(root, host)
     if path.is_file():
         data = json.loads(path.read_text(encoding="utf-8"))
@@ -204,7 +219,8 @@ A6700_STORE_DEFAULT = "~/a6700-store"
 
 def a6700_store(root=PROJECT_ROOT, env=None):
     """The a6700 co-sim store (pair rungs under ``cosim/``): ``A6700_STORE``, then the host
-    config key ``a6700_store``, then ``~/a6700-store``."""
+    config key ``a6700_store``, then the platform default (macOS: ``artifacts/a6700-store`` in the checkout;
+    elsewhere ``~/a6700-store``)."""
     value = host_config(root, env).get("a6700_store") or A6700_STORE_DEFAULT
     return Path(value).expanduser()
 
