@@ -65,5 +65,13 @@ class IsoTests(unittest.TestCase):
             self.assertEqual([step[1:] for step in log.steps[2:]], [(0x1071BE3, struct.pack("<I", 100))] * writes)
 
 
+class FocusTests(unittest.TestCase):
+    def test_a_recall_stops_the_request_and_the_setting_adds_the_reset(self) -> None:
+        for answers, steps in (((1,), 1), ((0, 0, 0, 0), 4), ((0, 0, 0, 1), 7)):
+            log = Log(*answers)
+            values.coordinate_steps(1, 2)(log, 0)
+            self.assertEqual(len(log.steps), steps)
+
+
 if __name__ == "__main__":
     unittest.main()

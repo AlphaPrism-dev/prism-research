@@ -36,6 +36,7 @@ Prepare = Callable[[Any, Widgets], None]
 COUNTER, FOCUS, MAGNIFIER, ISO = "PAS_TcUbCombo", "CmnViewFocus", "CmnViewFocusMagnificationCoordinateMgr", "CmnViewIsoDataMgr"
 FORMAT, NUMBERS, FRAMES, SHOW = 0x31BC, 0x1E4, 0x1E0, 0x57566C  # fields of the time counter; its redraw routine
 WRITE_BACKUP = "_ZN21CmnViewModelIfWrapper11backupWriteEiPKv"
+REQUEST = "_ZN21CmnViewModelIfWrapper19requestModelExecuteEPKcmP9ParamList"
 PROCESS_DATA, FIND_SETTING, ACTUAL_ISO, NO_ISO = 0x158350, 0x439088, 0x1B, 0xBC
 AF_WINDOW, WINDOW, SETTING = 0x43A424, "CmnWrpAfWindow", "CmnViewProcessDataElementNormal"
 CAMERA, FOCUS_KEY, KEY_TABLE = 0x667129, 0x6688B4, 0x9446A0 + 0x83D4  # model names; GOT entry of the settings that 0x19DDD8 reads
@@ -114,6 +115,29 @@ def iso_steps() -> Steps:
     return steps
 
 
+def pos_x_steps() -> Steps:
+    return lambda r, w: r.call(0x353A76, w, r.call(0x353258, w))
+
+
+def pos_y_steps() -> Steps:
+    return lambda r, w: r.call(0x353ADE, w)
+
+
+def coordinate_steps(x: int, y: int) -> Steps:
+    """Send a focus point to the camera model, unless a custom setting is being recalled."""
+    def steps(r: Recorder, focus: int) -> None:
+        if r.call("_ZN29CmnViewModelWrpCameraCustomMR11isRecallingEv"):
+            return
+        r.call("_ZN12CmnViewFocus22doConvertCoordOsdtoYuvEPiS0_", focus, struct.pack("<I", x), struct.pack("<I", y))
+        r.call(0x35F5B8, r.machine.get(r.room(1)), r.machine.get(r.room(2)))
+        if r.call(0x19DDD8) == 1:
+            r.call(WRITE_BACKUP, 0x107088A, b"\xff\xff")
+            r.call(WRITE_BACKUP, 0x107088B, b"\xff\xff")
+            r.call(REQUEST, VU + FOCUS_KEY, 2, 0)
+
+    return steps
+
+
 # --- cases -----------------------------------------------------------------------------------
 def cases_of(name: str, size: int, watch: int, rule: Rule, arguments: tuple[tuple[int, ...], ...],
              states: tuple[Prepare, ...], static: bool = False) -> Callable[[], Iterator[Case]]:
@@ -153,11 +177,30 @@ def from_one(m: Any, w: Widgets) -> None:
     m.uc.mem_write(w[COUNTER] + FRAMES, b"\x01")
 
 
+def setting(value: int) -> Prepare:
+    """The setting that decides whether the flexible spot is reset as well."""
+    return lambda m, _w: m.uc.mem_write(m.get(VU + KEY_TABLE) + 0x13C, bytes((value,)))
+
+
 def sensitivity(value: int) -> Prepare:
     return lambda m, _w: m.store(VU + CAMERA, {0x48: {0x1F4: value, 0x1F5: value, 0x1F6: value}})
 
 
+def recalling(m: Any, w: Widgets) -> None:
+    setting(1)(m, w)
+    m.store(VU + CAMERA, {0xE0: {0x8BE: 1}})
+
+
+def moved(*args: int) -> Prepare:
+    return lambda m, w: void(m.run(symbol(MAGNIFIER, "6setPosEii"), w[MAGNIFIER], *args))
+
+
+def void(_value: Any) -> None:
+    pass
+
+
 SETTINGS = 1, 3, 4, 11, 14  # of the updater's own table: valid, three times invalid and without a value (11)
+POINTS = ((0, 0), (320, 240), (639, 479), (100, 300))
 COUNTER_EXPORTS: tuple[Export, ...] = (
     sync_export("V2B", "ACT_IconMovieFormat"),
     sync_export("V2B", "ACT_MovieQuality"),
@@ -170,6 +213,13 @@ ISO_EXPORTS: tuple[Export, ...] = (
           put_and_call("byte", 0x177C, 0x5591E0)),
     export("V2C", ISO, "23updateIsoActValToBackupEv", 0x2C6B14, 56, 0, iso_steps, ((),),
            (nothing, *(sensitivity(value) for value in (0, 100, 6400, 25600))), "the case without a value"),
+)
+FOCUS_EXPORTS: tuple[Export, ...] = (
+    field("V2D", "ACT_BarFocus_MF", "16widgetUpdateSyncEv", 0x521A98, 12, 0, SWITCH, put_and_call("", 0, 0x521420)),
+    export("V2D", MAGNIFIER, "7getPosXEv", 0x353AC8, 22, 0, pos_x_steps, ((),), (nothing, moved(100, 50), moved(500, 400))),
+    export("V2D", MAGNIFIER, "7getPosYEv", 0x353B30, 12, 0, pos_y_steps, ((),), (nothing, moved(100, 50), moved(500, 400))),
+    export("V2D", FOCUS, "31requestCoordinatesForFlexAndExpEii", 0x2D1618, 120, 0, coordinate_steps, POINTS,
+           (setting(0), setting(1), recalling)),
 )
 CONSTRUCTORS = {"ACT_IconMovieFormat": 0x50A9D0, "ACT_MovieQuality": 0x4B0A40, "ACT_IsoSensitivityPlay": 0x4DF00C,
                 "ACT_ISOSensitivity": 0x50D9F8, "ACT_BarFocus_MF": 0x5531F4, COUNTER: 0x574CCC}
@@ -195,6 +245,8 @@ BATCHES = (
     first.Batch("E3700013", "time-counter-replay.json", COUNTER_EXPORTS, ("ACT_IconMovieFormat", "ACT_MovieQuality", COUNTER),
                 start_machine, MAP_DIR, SHARDS, "viewunified2-widget-replay-v1", icons.STAND_INS),
     first.Batch("E3700014", "iso-value-replay.json", ISO_EXPORTS, ("ACT_IsoSensitivityPlay", "ACT_ISOSensitivity"),
+                start_machine, MAP_DIR, SHARDS, "viewunified2-widget-replay-v1", icons.STAND_INS),
+    first.Batch("E3700015", "focus-position-replay.json", FOCUS_EXPORTS, ("ACT_BarFocus_MF", FOCUS, MAGNIFIER),
                 start_machine, MAP_DIR, SHARDS, "viewunified2-widget-replay-v1", icons.STAND_INS),
 )
 

@@ -114,6 +114,9 @@ movie format and movie quality icons. [E3700013](evidence/3700013-viewunified2-t
 `tools.research.viewunified2_value_update_replay` adds two ISO icon updates and the copy of the ISO value in use to
 backup. [E3700014](evidence/3700014-viewunified2-iso-value-replay.md)
 
+`tools.research.viewunified2_value_update_replay` adds the position of the magnified focus frame, the request for a
+flexible focus point and the manual focus bar. [E3700015](evidence/3700015-viewunified2-focus-position-replay.md)
+
 ## 3. Domain Shards (`V1A`–`V9R`)
 
 | Domain | Phase | Functions | Exports | Imports | Tags | ABI |
