@@ -1,7 +1,7 @@
 {
   "image_sha256": "60ffd2b0f31f4bc139a7c13a4f62c25cdeb6a531ad5ef35df48471e6e36e88b1",
   "image_bytes": 20860436,
-  "overall_pct": 97.08454136446609,
+  "overall_pct": 97.11164105909307,
   "metrics": {
     "abi": {
       "weight": 0.15,
@@ -14,10 +14,10 @@
     "exports": {
       "weight": 0.2,
       "denominator": 1853,
-      "maturity_pct": 96.6729627630869,
+      "maturity_pct": 96.80248246087429,
       "states": {
-        "SPEC_READY": 1747,
-        "DECOMPILED": 51,
+        "SPEC_READY": 1753,
+        "DECOMPILED": 45,
         "LOCATED": 55
       }
     },
@@ -33,12 +33,12 @@
     "functions": {
       "weight": 0.3,
       "denominator": 60213,
-      "maturity_pct": 92.97884177835351,
+      "maturity_pct": 92.98282762858518,
       "states": {
         "UNMAPPED": 0,
         "LOCATED": 5007,
-        "DECOMPILED": 1181,
-        "SPEC_READY": 54025
+        "DECOMPILED": 1175,
+        "SPEC_READY": 54031
       }
     },
     "imports": {
@@ -134,7 +134,7 @@
       "imports": 59,
       "tags": 7,
       "functions": 35,
-      "maturity_pct": 94.16058394160584
+      "maturity_pct": 97.66423357664235
     },
     {
       "id": "O2E",

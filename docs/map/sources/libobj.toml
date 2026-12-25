@@ -41,6 +41,7 @@ records = [
   "E2400014",
   "E2400015",
   "E2400016",
+  "E2400017",
 ]
 deep_reviewed = [
   "E0483",
@@ -73,6 +74,7 @@ deep_reviewed = [
   "E2400014",
   "E2400015",
   "E2400016",
+  "E2400017",
 ]
 
 [[entity]]
@@ -447,3 +449,10 @@ entities = ["libObj.so", "libobj.shard-map"]
 status = "verified-offline"
 text = "In the ILCE-6400 2.00 updater libObj.so, eight O1B exports have replayed contracts. The eight open and switch exports of WidgetLayouter call one of two routines with a place from 0 to 3 in the order of the open layouts, report the result and return it. After the original start-up routines they open original screens of the updater without a camera; result 11 means that the layout is open but has no animation for the trigger. Unicorn 2.1.4 replay on objects from original constructors, with no Sony function replaced, matched the same steps run one by one in memory, call order and arguments in 220 of 220 cases. The inner behaviour of the called routines and the paths listed in E2400016 as not run are not covered."
 evidence = ["E2400016"]
+
+[[claim]]
+id = "C2400014"
+entities = ["libObj.so", "libobj.shard-map"]
+status = "verified-offline"
+text = "In the ILCE-6400 2.00 updater libObj.so, six O2D exports have replayed contracts. HighlightManager follows up to a set number of layouts, collects the selectable items of their shown widgets in a table, moves the selection for keys 0, 2, 4 and 6, tells the widget about keys 8 and 9, and falls back to the default item when the chosen one is gone, as replayed on original menu screens. Unicorn 2.1.4 replay on objects from original constructors, with no Sony function replaced, matched the same steps run one by one in memory, call order and arguments in 336 of 336 cases. The inner behaviour of the called routines and the paths listed in E2400017 as not run are not covered."
+evidence = ["E2400017"]

@@ -58,5 +58,25 @@ class OpenTests(unittest.TestCase):
         self.assertEqual(log.steps[2:], [(layouts.REPORT, 3, 9, 1, 4, 7), (layouts.REPORT, 3, 9, 2, 6, 9)])
 
 
+class HighlightTests(unittest.TestCase):
+    def test_only_seven_keys_have_an_effect(self) -> None:
+        for key in range(11):
+            log = Log({("slot", 0x18): 1, ("slot", 0x20): 1, layouts.WIDGET_OF: 5})
+            layouts.move_highlight(0, key)(log, 0)
+            self.assertEqual(("slot", 0x34) in log.names(), key in (0, 2, 4, 6, 8, 9))
+
+    def test_a_failed_search_is_logged_and_ends_the_key(self) -> None:
+        log = Log({("slot", 0x18): 1, "failure": 4})
+        layouts.move_highlight(0, 8)(log, 0)
+        self.assertEqual(log.names()[-1], layouts.TRACE)
+
+    def test_a_layout_that_is_already_followed_changes_nothing(self) -> None:
+        log = Log({}, {layouts.ROWS: 0x1000, 0x1000: 5, 0x1004: 6})
+        layouts.follow_layout(0, 5, 6, 3)(log, 0)
+        self.assertEqual(log.names(), [layouts.TRACE])
+        layouts.follow_layout(0, 5, 7, 3)(log, 0)
+        self.assertEqual(log.get(0x1004), 7)
+
+
 if __name__ == "__main__":
     unittest.main()

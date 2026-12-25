@@ -91,3 +91,7 @@ the notice that a layout begins to change. [E2400015](evidence/2400015-libobj-st
 
 `tools.research.libobj_layout_replay` opens original screens from the files of the updater and replays the eight
 open and switch exports of `WidgetLayouter`. [E2400016](evidence/2400016-libobj-layout-open-replay.md)
+
+`tools.research.libobj_layout_replay` replays six exports of the highlight manager on opened menu screens: following
+a layout, listing its items, moving and pressing the selection.
+[E2400017](evidence/2400017-libobj-highlight-replay.md)
