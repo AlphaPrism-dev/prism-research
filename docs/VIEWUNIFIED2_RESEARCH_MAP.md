@@ -63,6 +63,73 @@ widget positioning. Which layout the camera selects under each panel
 setting remains open. The `ACT_HLG` tag has four static logging consumers.
 [E9377](evidence/9377-viewunified2-v2b-movie-rec-and-hlg.md)
 
+### Per-orientation AF getters (`V2D`)
+
+Twenty-seven `CmnWrpOrientationRegisterAF` getters are replayed from updater files alone, through their
+singleton and vtable, with `tools.research.viewunified2_orientation_replay`.
+[E3700002](evidence/3700002-viewunified2-orientation-af-getters-replay.md). The other fifteen
+exports of the class (setters, resets, one predicate, one getter) are replayed against original `backup.ko`
+with `tools.research.viewunified2_orientation_requests`.
+[E3700003](evidence/3700003-viewunified2-orientation-af-setters-and-resets-replay.md)
+
+### Focus-area cursor moves (`V1A`)
+
+`tools.research.viewunified2_focus_cursor_replay` replays the twenty `CmnFocusPos::moveCursor...`
+exports. Ten move the focus area on a 19 x 17 grid, limited to a centered rectangle that depends on
+model info. Ten step between fifteen wide zones.
+[E3700004](evidence/3700004-viewunified2-focus-cursor-replay.md)
+
+### Widget, icon and menu replay
+
+`tools.research.viewunified2_view_widget_replay` replays six `ViewBaseProduct` exports on an object built by its
+original constructor: highlighted item, wait list and animation triggers.
+[E3700005](evidence/3700005-viewunified2-view-highlight-replay.md)
+
+`tools.research.viewunified2_view_widget_replay` adds a widget's display level, one dial step and the position of a
+movable icon. [E3700006](evidence/3700006-viewunified2-widget-position-replay.md)
+
+`tools.research.viewunified2_icon_update_replay` replays six exports of playback icons. The original resource
+manager runs on the image and font files of the updater.
+[E3700007](evidence/3700007-viewunified2-playback-icon-replay.md)
+
+`tools.research.viewunified2_icon_update_replay` adds eight `WidgetUpdateSync` exports of print, GPS, panorama, HDR,
+DRO and exposure icons. [E3700008](evidence/3700008-viewunified2-sync-icon-replay.md)
+
+`tools.research.viewunified2_icon_update_replay` adds five exports of the battery icon, zoom bar, viewfinder
+exposure scale and exposure meter. [E3700009](evidence/3700009-viewunified2-meter-icon-replay.md)
+
+`tools.research.viewunified2_pas_widget_replay` replays ten exports of the level bar, image balloon, focus window
+and zone area widgets. [E3700010](evidence/3700010-viewunified2-pas-widget-replay.md)
+
+`tools.research.viewunified2_pas_widget_replay` adds the image setters of the Fn menu button and two calls of the
+menu popup. [E3700011](evidence/3700011-viewunified2-fn-menu-popup-replay.md)
+
+`tools.research.viewunified2_pas_widget_replay` adds the second-level popups of the two settings lists and three
+getters of the menu helper. The original settings tree of CautionConfig.so (18,481 nodes) is built by its own
+start-up code. [E3700012](evidence/3700012-viewunified2-settings-list-replay.md)
+
+`tools.research.viewunified2_value_update_replay` replays the time code and user bit counter and the updates of the
+movie format and movie quality icons. [E3700013](evidence/3700013-viewunified2-time-counter-replay.md)
+
+`tools.research.viewunified2_value_update_replay` adds two ISO icon updates and the copy of the ISO value in use to
+backup. [E3700014](evidence/3700014-viewunified2-iso-value-replay.md)
+
+`tools.research.viewunified2_value_update_replay` adds the position of the magnified focus frame, the request for a
+flexible focus point and the manual focus bar. [E3700015](evidence/3700015-viewunified2-focus-position-replay.md)
+
+`tools.research.viewunified2_value_update_replay` adds three calls of the AF window object and the check whether a
+camera setting has an invalid value. [E3700016](evidence/3700016-viewunified2-af-window-replay.md)
+
+`tools.research.viewunified2_playback_service_replay` starts the caution service and the configuration of the camera
+with their original code and replays protection, rating, folder view and calendar.
+[E3700017](evidence/3700017-viewunified2-playback-service-replay.md)
+
+`tools.research.viewunified2_menu_table_replay` replays seven exports that read and set the older menu tables, on
+three original menus of the application. [E3700018](evidence/3700018-viewunified2-menu-table-replay.md)
+
+`tools.research.viewunified2_view_life_replay` builds original screens of the camera and replays seven of their
+life-cycle exports. [E3700019](evidence/3700019-viewunified2-view-life-replay.md)
+
 ## 3. Domain Shards (`V1A`–`V9R`)
 
 | Domain | Phase | Functions | Exports | Imports | Tags | ABI |
