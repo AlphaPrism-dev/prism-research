@@ -63,3 +63,6 @@ and layer order. [E2400005](evidence/2400005-libobj-sprite-replay.md)
 
 `tools.research.libobj_widget_replay` adds nine exports for panel edges and colors, histogram and line counts,
 picture sizes and index layout. [E2400007](evidence/2400007-libobj-widget-size-replay.md)
+
+`tools.research.libobj_widget_replay` adds eight exports for progress and scroll bars, button state, continuous line
+scroll and list item count. [E2400008](evidence/2400008-libobj-bar-list-replay.md)

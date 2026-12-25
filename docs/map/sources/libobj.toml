@@ -32,6 +32,7 @@ records = [
   "E2400005",
   "E2400006",
   "E2400007",
+  "E2400008",
 ]
 deep_reviewed = [
   "E0483",
@@ -55,6 +56,7 @@ deep_reviewed = [
   "E2400005",
   "E2400006",
   "E2400007",
+  "E2400008",
 ]
 
 [[entity]]
@@ -366,3 +368,10 @@ entities = ["libObj.so", "libobj.shard-map"]
 status = "verified-offline"
 text = "In the ILCE-6400 2.00 updater libObj.so, nine O1C exports have replayed contracts. GEN_Panel lays five rectangles out as a middle and four edges, GEN_CacheInsImg and GEN_QRCode stretch their picture over the widget, and the two index widgets divide their size into whole-pixel cells. Unicorn 2.1.4 replay on objects from original constructors, with no Sony function replaced, matched every return value and every changed byte of writable memory in 140 of 140 cases. Nothing was drawn, and the paths listed in E2400007 as not run are not covered."
 evidence = ["E2400007"]
+
+[[claim]]
+id = "C2400005"
+entities = ["libObj.so", "libobj.shard-map"]
+status = "verified-offline"
+text = "In the ILCE-6400 2.00 updater libObj.so, eight O1C exports have replayed contracts. GEN_BarImage and GEN_BarScroll compute their parts, progress and knob position from the track length, margins and counts, GEN_Button sets two state bytes, and two lists store their item count or line scroll request. Unicorn 2.1.4 replay on objects from original constructors, with no Sony function replaced, matched every return value and every changed byte of writable memory in 486 of 486 cases. Nothing was drawn, and the paths listed in E2400008 as not run are not covered."
+evidence = ["E2400008"]

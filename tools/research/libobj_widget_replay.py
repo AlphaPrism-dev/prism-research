@@ -265,10 +265,127 @@ def panel_edges(m: Shadow, panel: int, width: float, height: float) -> None:
     set_size(m, sprite, 0, full_w - (left + right), inner_h)
 
 
+def bar_layout(m: Shadow, bar: int, head: int, tail: int, show_head: int, show_tail: int) -> None:
+    """Lay out the two ends and the middle of a bar. It has no image, so image sizes count as 0."""
+    sprite, length = bar + 0x1EC, float(m.u16(bar + 0x28A))
+    vertical, plain, tile = m.u32(bar + 0x27C), m.u32(bar + 0x298) == 1, m.u8(bar + 0x29E)
+    thick = float(m.u16(bar + 0x28C)) if plain else 0.0
+    middle = max(length - (head + tail), 0.0)
+    image_length = length if plain else 0.0
+    parts = ((0.0, float(head), 0.0, float(head)),
+             (float(head), middle, float(head), max(image_length - head - tail, 0.0)),
+             (head + middle, float(tail), max(image_length - tail, 0.0), float(tail)))
+    for index, (start, size, image_start, image_size) in enumerate(parts):
+        def along(value: float, across: float = 0.0) -> tuple[float, float]:
+            return (across, value) if vertical else (value, across)
+
+        set_pos(m, sprite, index, *along(start))
+        if not plain:
+            set_image_pos(m, sprite, index, *along(image_start))
+        if index == 1 and not plain:
+            set_size(m, sprite, index, *along(size, thick), image=along(image_size, thick), tile=tile)
+        elif (index == 0 and not show_head) or (index == 2 and not show_tail):
+            set_size(m, sprite, index, 0.0, 0.0)
+        else:
+            set_size(m, sprite, index, *along(size, thick))
+
+
+def bar_length(m: Shadow, bar: int, length: int, show_head: int, show_tail: int) -> None:
+    m.put16(bar + 0x28A, length)
+    bar_layout(m, bar, m.u16(bar + 0x284), m.u16(bar + 0x286), show_head, show_tail)
+
+
+def bar_progress(m: Shadow, bar: int, percent: int) -> None:
+    percent = min(percent, 100)
+    m.put16(bar + 0x29C, percent)
+    rest = m.u16(bar + 0x28A) * (100 - percent) // 100
+    vertical = m.u32(bar + 0x27C)
+    bar_layout(m, bar, rest if vertical else 0, 0 if vertical else rest, 0, 0)
+
+
+def scroll_divide(m: Shadow, scroll: int, parts: int) -> None:
+    bar, share = scroll + 0x190, 0
+    m.put16(scroll + 0x182, parts)
+    if parts:
+        track = m.u16(bar + 0x28E) - m.u16(scroll + 0xD36) - m.u16(scroll + 0xD38)
+        share = int(track / parts) & 0xFFFF
+    knob = max(share, m.u16(bar + 0x284) + m.u16(bar + 0x286) + 1)
+    m.put16(scroll + 0x184, knob)
+    bar_length(m, bar, knob, 1, 1)
+
+
+def scroll_lines(m: Shadow, scroll: int, lines: int, per_page: int) -> None:
+    m.put16(scroll + 0x17C, lines)
+    m.put16(scroll + 0x180, per_page)
+    scroll_divide(m, scroll, -(-lines // per_page))
+
+
+def scroll_top(m: Shadow, scroll: int, index: int) -> None:
+    bar, parts, knob = scroll + 0x190, m.u16(scroll + 0x182), m.u16(scroll + 0x184)
+    track, before, after = m.u16(bar + 0x28E), m.u16(scroll + 0xD36), m.u16(scroll + 0xD38)
+    top = 0
+    if index < parts:
+        room = track - before - after - knob
+        if index == parts - 1:
+            top = max(track - after - knob, 0)
+        elif room >= 0:
+            top = int(before + room / (parts - 1) * index)
+    m.put16(bar + 0x288, top)
+    if m.floats(bar + 0x1EC + (0x20 if m.u32(bar + 0x27C) else 0x1C), float(top)):
+        redraw(m, bar + 0x1EC)
+    bar_length(m, bar, knob, 1, 1)
+
+
 def index_layout(m: Shadow, index: int, columns: int, rows: int) -> None:
     m.put32((index + 0x318, columns), (index + 0x31C, rows), (index + 0x510, columns), (index + 0x514, rows))
     line, step = int(m.f32(index + 0x8C)) // rows, int(m.f32(index + 0x88)) // columns
     m.floats(index + 0x324, float(step), float(line))
+
+
+def eased(m: Shadow, ratio: float) -> float:
+    """The original curve of the current easing mode, in single precision."""
+    if m.u32(m.machine.system + 0x480) != 1:
+        raise ReplayError("the rule covers easing mode 1 only")
+    return ratio * struct.unpack("<f", struct.pack("<f", 2.0 - ratio))[0]
+
+
+def line_scroll(m: Shadow, index: int, direction: int, start: int) -> None:
+    """Start a repeated line scroll, or end one. The list is empty, so its only line is 0."""
+    animating, wanted = m.u8(index + 0x20) >> 2 & 1, 1
+    if start:
+        forward = direction in (1, 3)
+        if not forward and direction not in (0, 2):
+            return
+        m.put8(index + 0x1C0, forward)
+        m.put8(index + 0x1C1, not forward)
+        m.put32((index + 0x19C, 4))
+    elif not m.u8(index + 0x338):  # no smooth scrolling: stop at once
+        m.put32((index + 0x19C, 0))
+        m.write(index + 0x1C0, bytes(2))
+        wanted = 0
+    elif m.u16(index + 0x1C0):  # scrolling: settle on the target line
+        m.put32((index + 0x358, 0), (index + 0x35C, 0), (index + 0x19C, 3))
+        m.floats(index + 0x360, eased(m, m.f32(index + 0x364)))
+        m.write(index + 0x1C0, bytes(2))
+    else:
+        return
+    if animating != wanted:
+        m.put8(index + 0x20, m.u8(index + 0x20) ^ 4)
+        count = m.machine.system + 0x510
+        m.put32((count, m.u32(count) + (1 if wanted else -1)))
+
+
+BUTTON_STATES = {0: (0, 0), 1: (1, 0), 5: (0, 1), 6: (1, 1)}
+
+
+def button_state(m: Shadow, button: int, state: int) -> None:
+    """Any other state keeps the two flags."""
+    m.write(button + 0x29D, bytes(BUTTON_STATES.get(state, m.read(button + 0x29D, 2))))
+
+
+def item_count(m: Shadow, grid: int, count: int) -> None:
+    step = m.u32(grid + 0x318)
+    m.put32((grid + 0x320, count), (grid + 0x38C, m.alloc((count - 1) // step + 1 if step and count else 0)))
 
 
 def layers(m: Shadow) -> list[int]:
@@ -469,7 +586,87 @@ def index_layouts(name: str) -> Callable[[], Iterator[Case]]:
 
 LINE_SCROLL = "_ZN11GEN_IndexTp17reqContLineScrollE17WGT_MoveDirectionb"
 
+
+def line_scrolls() -> Iterator[Case]:
+    for smooth, before in ((1, None), (1, 1), (1, 0), (0, None), (0, 1)):
+        def prepare(m: UiMachine, w: dict[str, int], on: int = smooth, running: int | None = before) -> None:
+            m.uc.mem_write(w["GEN_IndexTp"] + 0x338, bytes((on,)))
+            if running is not None:
+                m.run(LINE_SCROLL, w["GEN_IndexTp"], running, 1)
+
+        for start in (0, 1):
+            for direction in range(6):
+                yield Case(prepare, lambda m, w, a=(direction, start): (w["GEN_IndexTp"], *a),
+                           lambda s, w, a=(direction, start): line_scroll(s, w["GEN_IndexTp"], *a))
+
+
 BUTTON = "_ZN10GEN_Button15initButtonStateE15WGT_ButtonState"
+
+
+def button_cases() -> Iterator[Case]:
+    for before in (0, 1, 5, 6):
+        for state in range(9):
+            yield Case(lambda m, w, b=before: void(m.run(BUTTON, w["GEN_Button"], b)),
+                       lambda m, w, n=state: (w["GEN_Button"], n), lambda s, w, n=state: button_state(s, w["GEN_Button"], n))
+
+
+ITEM_COUNT = "_ZN12GEN_GridList14setListItemNumEj"
+
+
+def item_counts() -> Iterator[Case]:
+    for before in (None, 5):
+        for step in (0, 1, 3):
+            def prepare(m: UiMachine, w: dict[str, int], n: int = step, old: int | None = before) -> None:
+                m.put(w["GEN_GridList"] + 0x318, n)
+                if old is not None:
+                    m.run(ITEM_COUNT, w["GEN_GridList"], old)
+
+            for count in (0, 1, 3, 4, 1000):
+                yield Case(prepare, lambda m, w, n=count: (w["GEN_GridList"], n),
+                           lambda s, w, n=count: item_count(s, w["GEN_GridList"], n))
+
+
+class Bar(NamedTuple):
+    vertical: int
+    plain: int
+    tile: int
+    length: int
+    ends: tuple[int, int]
+
+
+BARS = tuple(Bar(v, p, t, n, e) for v in (0, 1) for p, t in ((0, 0), (0, 1), (1, 0))
+             for n, e in ((200, (0, 0)), (200, (6, 4)), (8, (6, 4))))
+
+
+def set_bar(m: UiMachine, bar: int, shape: Bar) -> None:
+    m.put(bar + 0x27C, shape.vertical)
+    m.put(bar + 0x298, shape.plain)
+    m.uc.mem_write(bar + 0x284, struct.pack("<2H", *shape.ends))
+    m.uc.mem_write(bar + 0x28A, struct.pack("<3H", shape.length, 12, shape.length))
+    m.uc.mem_write(bar + 0x29E, bytes((shape.tile,)))
+    m.put(m.get(bar + 0x1EC + 0x88) + 0x28, 7)  # a plain bar needs a color id
+
+
+def bar_cases(name: str, inner: int, prepare_more: Callable[[UiMachine, int, Bar], None],
+              calls: tuple[tuple[int, ...], ...], rule: Callable[..., None]) -> Callable[[], Iterator[Case]]:
+    def cases() -> Iterator[Case]:
+        for shape in BARS:
+            def prepare(m: UiMachine, w: dict[str, int], b: Bar = shape) -> None:
+                set_bar(m, w[name] + inner, b)
+                prepare_more(m, w[name], b)
+
+            for call in calls:
+                yield Case(prepare, lambda m, w, c=call: (w[name], *c), lambda s, w, c=call: rule(s, w[name], *c))
+    return cases
+
+
+def margins(m: UiMachine, scroll: int, shape: Bar) -> None:
+    m.uc.mem_write(scroll + 0xD36, struct.pack("<2H", 2 * (shape.length // 100), shape.length // 100))
+
+
+def divided(m: UiMachine, scroll: int, shape: Bar) -> None:
+    margins(m, scroll, shape)
+    m.run("_ZN13GEN_BarScroll12setDivideNumEt", scroll, 4 if shape.ends[0] else 1)
 
 
 def add_layers(m: UiMachine, _w: dict[str, int]) -> None:
@@ -522,6 +719,24 @@ SIZE_EXPORTS: tuple[Export, ...] = (
     Export("O1C", "_ZN9GEN_Index14setIndexLayoutEii", 0x3FB0B0, 162, index_layouts("GEN_Index")),
     Export("O1C", "_ZN11GEN_IndexTp14setIndexLayoutEii", 0x401D86, 162, index_layouts("GEN_IndexTp")),
 )
+BAR_EXPORTS: tuple[Export, ...] = (
+    Export("O1C", LINE_SCROLL, 0x40153C, 24, line_scrolls, "a list with content"),
+    Export("O1C", BUTTON, 0x3F8BB2, 30, button_cases),
+    Export("O1C", ITEM_COUNT, 0x3E8A30, 126, item_counts,
+           "the scroll back when the first line is past the new end"),
+    Export("O1C", "_ZN12GEN_BarImage12setLengthTopEtbb", 0x3FBEA4, 98,
+           bar_cases("GEN_BarImage", 0, lambda *_: None, ((50, 1, 1), (50, 0, 1), (120, 1, 0), (0, 0, 0)), bar_length)),
+    Export("O1C", "_ZN12GEN_BarImage20setProgressIndicatorEt", 0x3FC08E, 76,
+           bar_cases("GEN_BarImage", 0, lambda *_: None, ((0,), (33,), (100,), (250,)), bar_progress),
+           "a direction other than 0 and 1"),
+    Export("O1C", "_ZN13GEN_BarScroll12setDivideNumEt", 0x3CC58C, 102,
+           bar_cases("GEN_BarScroll", 0x190, margins, ((0,), (1,), (3,), (500,)), scroll_divide)),
+    Export("O1C", "_ZN13GEN_BarScroll14setLineNumInfoEtt", 0x3CC500, 74,
+           bar_cases("GEN_BarScroll", 0x190, margins, ((0, 4), (11, 4), (12, 4)), scroll_lines),
+           "0 lines per page, which divides by zero"),
+    Export("O1C", "_ZN13GEN_BarScroll12setBarTopPosEt", 0x3CD488, 44,
+           bar_cases("GEN_BarScroll", 0x190, divided, ((0,), (1,), (2,), (3,), (4,)), scroll_top)),
+)
 WIDGETS = ("GEN_Panel", "GEN_Histogram", "GEN_Lines", "GEN_CacheInsImg", "GEN_QRCode", "GEN_Index", "GEN_IndexTp",
            "GEN_Button", "GEN_GridList", "GEN_BarImage", "GEN_BarScroll")
 
@@ -557,6 +772,7 @@ BATCHES = (
     Batch("E2400005", "sprite-replay.json", SPRITE_EXPORTS, WIDGETS, start_machine),
     Batch("E2400006", "sprite-lookup-replay.json", LOOKUP_EXPORTS, WIDGETS, start_machine),
     Batch("E2400007", "widget-size-replay.json", SIZE_EXPORTS, WIDGETS, start_machine),
+    Batch("E2400008", "bar-list-replay.json", BAR_EXPORTS, WIDGETS, start_machine),
 )
 
 
