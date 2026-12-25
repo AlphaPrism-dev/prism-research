@@ -119,9 +119,12 @@ class A6700LensTest(unittest.TestCase):
         self.assertEqual((items_of(switches)[0], len(items_of(switches))), (5, 7))
         items = items_of(first)
         self.assertEqual((items[0], len(items)), (6, 12))
-        # aperture code 0x1000 + 256 * Av: F2.8, then as driven
-        self.assertEqual(int.from_bytes(items[1:3], "little"), 0x1300)
-        self.assertEqual(int.from_bytes(items_of(second)[1:3], "little"), 0x1500)
+        # +0 the focus position, inside the range at +5 / +7
+        position, near, far = (int.from_bytes(items[1 + i:3 + i], "little") for i in (0, 5, 7))
+        self.assertTrue(near <= position <= far)
+        # +2 the aperture code 0x1000 + 256 * Av: F2.8, then as driven
+        self.assertEqual(int.from_bytes(items[3:5], "little"), 0x1300)
+        self.assertEqual(int.from_bytes(items_of(second)[3:5], "little"), 0x1500)
 
     def test_bad_frames_and_unknown_items(self):
         good = frame(b"\x0b\x00\x00")
