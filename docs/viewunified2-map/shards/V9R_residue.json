@@ -481,9 +481,10 @@
       "vaddr": "0x002eca2c",
       "size": 212,
       "cpp_class": "CmnViewMgrSetSave",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700024"
       ]
     },
     {
@@ -868,9 +869,10 @@
       "vaddr": "0x003310d8",
       "size": 780,
       "cpp_class": "CmnViewRemoteUtil",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700024"
       ]
     },
     {
@@ -3246,9 +3248,10 @@
       "vaddr": "0x004a6b30",
       "size": 212,
       "cpp_class": "ACT_ExposureCompensation_Classic",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700024"
       ]
     },
     {
@@ -8386,8 +8389,8 @@
     "total": 29712,
     "unmapped": 0,
     "located": 0,
-    "decompiled": 4886,
-    "spec_ready": 24826,
+    "decompiled": 4883,
+    "spec_ready": 24829,
     "sample_entries": [
       {
         "vaddr": "0x0014e460",

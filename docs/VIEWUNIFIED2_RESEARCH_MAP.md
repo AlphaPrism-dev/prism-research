@@ -142,6 +142,10 @@ completes the playback shard V2E. [E3700022](evidence/3700022-viewunified2-playb
 `tools.research.viewunified2_setting_dial_replay` replays the setting belt, the dial, the menu popup and two mode
 questions, which completes the menu shard V1C. [E3700023](evidence/3700023-viewunified2-setting-dial-replay.md)
 
+`tools.research.viewunified2_setting_save_replay` replays how a set of camera settings is saved, the start of the
+remote control helper and the pictures of the exposure icon.
+[E3700024](evidence/3700024-viewunified2-setting-save-replay.md)
+
 ## 3. Domain Shards (`V1A`–`V9R`)
 
 | Domain | Phase | Functions | Exports | Imports | Tags | ABI |
