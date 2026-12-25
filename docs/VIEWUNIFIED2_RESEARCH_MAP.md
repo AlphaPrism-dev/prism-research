@@ -63,6 +63,35 @@ widget positioning. Which layout the camera selects under each panel
 setting remains open. The `ACT_HLG` tag has four static logging consumers.
 [E9377](evidence/9377-viewunified2-v2b-movie-rec-and-hlg.md)
 
+### Per-orientation AF getters (`V2D`)
+
+Twenty-seven `CmnWrpOrientationRegisterAF` getters are replayed from updater files alone, through their
+singleton and vtable, with `tools.research.viewunified2_orientation_replay`.
+[E3700002](evidence/3700002-viewunified2-orientation-af-getters-replay.md). The other fifteen
+exports of the class (setters, resets, one predicate, one getter) are replayed against original `backup.ko`
+with `tools.research.viewunified2_orientation_requests`.
+[E3700003](evidence/3700003-viewunified2-orientation-af-setters-and-resets-replay.md)
+
+### Focus-area cursor moves (`V1A`)
+
+`tools.research.viewunified2_focus_cursor_replay` replays the twenty `CmnFocusPos::moveCursor...`
+exports. Ten move the focus area on a 19 x 17 grid, limited to a centered rectangle that depends on
+model info. Ten step between fifteen wide zones.
+[E3700004](evidence/3700004-viewunified2-focus-cursor-replay.md)
+
+### Widget, icon and menu replay
+
+`tools.research.viewunified2_view_widget_replay` replays six `ViewBaseProduct` exports on an object built by its
+original constructor: highlighted item, wait list and animation triggers.
+[E3700005](evidence/3700005-viewunified2-view-highlight-replay.md)
+
+`tools.research.viewunified2_view_widget_replay` adds a widget's display level, one dial step and the position of a
+movable icon. [E3700006](evidence/3700006-viewunified2-widget-position-replay.md)
+
+`tools.research.viewunified2_icon_update_replay` replays six exports of playback icons. The original resource
+manager runs on the image and font files of the updater.
+[E3700007](evidence/3700007-viewunified2-playback-icon-replay.md)
+
 ## 3. Domain Shards (`V1A`–`V9R`)
 
 | Domain | Phase | Functions | Exports | Imports | Tags | ABI |
