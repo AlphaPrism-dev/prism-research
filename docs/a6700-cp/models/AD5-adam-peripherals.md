@@ -33,9 +33,10 @@ Index: [INVENTORY.md](../INVENTORY.md), section 3. Row added on 2026-12-16 (plan
 ## Open
 
 - The app's use of the four SP804 timers (all four interrupt lines are wired since E6700049) and the Adam tick after the EOIR rule (E6700050) are [U] until a run shows the tick handler running.
+- `cp-aspi` (C41) replaces the PL022 at 0x01009000 with a slave and adds its DMA unit at 0x100B000 (E6700067).
 - The PL011 output is a log line per completed line ("adam-uart: "); the app's use of the UART is [U].
 - Adam peripherals of the app (HIF, DMA330, SPI, NPU) are not modelled; any access to them stops at the Adam catch-all.
 
 ## Records
 
-- E9423, E6700042, E6700044, E6700049, E6700050
+- E9423, E6700042, E6700044, E6700049, E6700050, E6700067

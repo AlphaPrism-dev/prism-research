@@ -15,7 +15,7 @@ Index: [INVENTORY.md](../INVENTORY.md), section 2. Row text moved here unchanged
 ## Status and options
 
 - Status: **model**. A generic lens is attached from power-on (no hot plug); the CP reaches LIF state 6 and keeps the connection [O]
-- Options (`=off` controls): `cp-lens` (the lens, default on), `cp-lens-mf` (its AF/MF switch at MF, default on; `=off`: AF), `cp-lens-detect-open`
+- Options (`=off` controls): `cp-lens` (the lens, default on), `cp-lens-mf` (its AF/MF switch at MF, default on; `=off`: AF), `cp-fopd-events`, `cp-lens-detect-open`
 
 ## Sources audited
 
@@ -37,13 +37,15 @@ Index: [INVENTORY.md](../INVENTORY.md), section 2. Row text moved here unchanged
 - Start-up: items 0x01, 0x07, 0x0B, 0x08, 0x09, 0x0D, 0x10, 0x0A [O]. The values are a neutral 35 mm F2.8 to F22 lens [A].
 - After each V the lens sends two frames of its own with the requested blocks: item 0x05 and item 0x06. In one frame the CP's parsers lose the 0x05 blocks [O]. Their sequence byte must be the CP's V counter (0 to 0xEF); 239 wrong V in a row end the connection [O]. That the lens takes it from the CP's last frame plus one is [I].
 - AF/MF switch: capability item 0x08 byte 0x0D bit 0, position block 7 byte 2 bit 1 (set = MF [I]) [O].
-- Aperture code `0x1000 + 256 * Av`; command 0x2F moves it at once [O][A].
+- Aperture code `0x1000 + 256 * Av`; the body's per-V item 0x03 payload byte 3 drives the aperture [O]; 0x2F does not follow the F-number [O].
+- Focus: item 0x1F names two positions, the reply ends the scan, 0x1C stops, 0x1D moves; finite speed [A]. Block 0x43 marks scan frames [O]; block 0x41 word 0 is the focus position [I].
+- `cp-fopd-events`: FOPD focus detection start and end per live view frame, no data [O].
 
 ## Open
 
-- Focus: no AF motion and no statistics that follow the focus position. With the switch at AF the camera takes no shot [O run]; that it waits for focus is [I].
+- Autofocus gives no real confirmation; no contrast or phase data on main (branch `fb-af7` unproven).
 - Zoom, stabiliser, firmware identity and hot plug are not modelled.
 
 ## Records
 
-- E9772, E6700063
+- E9772, E6700063, E6700068

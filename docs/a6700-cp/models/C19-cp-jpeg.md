@@ -14,7 +14,7 @@ Index: [INVENTORY.md](../INVENTORY.md), section 2. Row text moved here unchanged
 
 ## Status and options
 
-- Status (as recorded): **model** (decode only, fail closed; encode, trim, rate != 1 refused); no recorded firmware decode yet [U]
+- Status: **model**: decode and encode. The firmware decodes card pictures and encodes developed ones [O runs]; trim and rate != 1 refused. The unit's output starts with the scan header; the CP writes the JPEG header [O].
 - Options (`=off` controls; opt-in; names checked against a6700_options.json): `cp-jpeg`
 
 ## Sources audited
@@ -32,8 +32,9 @@ Index: [INVENTORY.md](../INVENTORY.md), section 2. Row text moved here unchanged
 
 ## Open
 
-- rate 2/4/8, trim, output byte order
+- rate 2/4/8, trim
+- A restart interval and source blocks other than 8 lines are refused [I]
 
 ## Records
 
-- E9464, E9470
+- E9464, E9470, E6700059, E6700067

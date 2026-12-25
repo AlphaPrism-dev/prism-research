@@ -17,6 +17,8 @@ Index: [INVENTORY.md](../INVENTORY.md), section 1. Row text moved here unchanged
 - Status: mmc0 slot **model, default on** (`generic-sdhci` + `sd-card`, sdhci `v4-blkcnt32`); the controller always exists, the slot is empty unless an `A6700_SD` image is attached (IF_SD index 1); the SCU word 0xF1388F44 bit 24 follows the card (1 = empty, active low) [I: mcmn_drv polls it, no IRQ import]; MMC2 (`0xF10D8000`, INTID 210) carries the Wi-Fi SDIO card, model default on (`bcm-wlan`, [X4](X4-wifi-bt.md)); SDIF1 `0xF10D4000` **missing**
 - Options (`=off` controls; default on; names checked against a6700_options.json): `sd-slot`, `sd-card-detect` (inert without `sd-slot`). Record: artifacts/a6700-work/ca-sdslot.md
 
+- `sd-card-uhs` (default auto): a card image above 32 GiB is a UHS-I U3/V30 card (SDR104, CMD19, Auto CMD23) [O run][A size rule]; UHS-II not modelled (E6700071).
+
 ## Sources audited
 
 - None (not audited).
@@ -36,4 +38,4 @@ Index: [INVENTORY.md](../INVENTORY.md), section 1. Row text moved here unchanged
 
 ## Records
 
-- E9461, E9462
+- E9461, E9462, E6700071

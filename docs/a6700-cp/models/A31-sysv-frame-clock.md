@@ -15,6 +15,7 @@ Index: [INVENTORY.md](../INVENTORY.md), section 1. Row text moved here unchanged
 ## Status and options
 
 - Status (as recorded): **model** (16.67 ms tick is a placeholder [A])
+- `sysv-field-irq` (default on): one INTID 69 edge per field and the count in units of 1/119.88 s [I], so that av-cam returns movie frames [O runs]; `=off` holds the level (E6700070).
 - Options (`=off` controls; opt-in; names checked against a6700_options.json): `sysv-clock`
 
 ## Sources audited
@@ -36,4 +37,4 @@ Index: [INVENTORY.md](../INVENTORY.md), section 1. Row text moved here unchanged
 
 ## Records
 
-- E9212
+- E9212, E6700070

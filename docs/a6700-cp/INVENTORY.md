@@ -62,6 +62,8 @@ One row per hardware block, per side (AP, CP, Adam, aux MCU), with its **current
 | A39 | AP CPU view of DRAM | model | not audited | [A39](models/A39-ap-cpu-dram-view.md) |
 | A40 | SABIN vector units 0xF3070000 (`apsabin`) | model | partial | [A40](models/A40-ap-sabin.md) |
 | A41 | AP rc resize engines 0xF30A0000 (`aprc`) | model | partial | [A41](models/A41-ap-rc.md) |
+| A42 | AP JPEG units 0xF3020000 (`apjpeg`) | model | not audited | [A42](models/A42-ap-jpeg.md) |
+| A43 | AP video encoder core 0xF3800000 (`imola`) | model | not audited | [A43](models/A43-ap-imola-encoder.md) |
 
 Kernel modules: 120 `.ko` captured; `pciedma` is built in; 8 named by `insmod_drv2` are absent and none of the absences stops
 the boot ([R5](research/R5-ldec-and-missing-modules.md) section 1).
@@ -108,6 +110,10 @@ the boot ([R5](research/R5-ldec-and-missing-modules.md) section 1).
 | C36 | CP STP block (PBL STP engine, 7 units at 0xF4030000 + n*0x100000; unit 4 on the boot path) | model | partial | [C36](models/C36-cp-stp.md) |
 | C37 | CP HDMI TX block (0xF1280000..0xF129FFFF as one device, cp-hdmitx; 0xF12C0000 and 0xF1348000 owner [U]) | model | partial | [C37](models/C37-cp-hdmitx.md) |
 | C38 | CP panel, mixer and video plane | model | not audited | [C38](models/C38-cp-panel.md) |
+| C39 | CP still development units (`cp-camcore-events`) | model | not audited | [C39](models/C39-cp-still-development.md) |
+| C40 | CP OPD unit and sensor exposure (`cp-opd`) | model | not audited | [C40](models/C40-cp-opd-exposure.md) |
+| C41 | CP SPI master and PL080 DMA (`cp-aspi`) | model | not audited | [C41](models/C41-cp-spi-master-pl080.md) |
+| C42 | CP movie live view path | model | not audited | [C42](models/C42-cp-movie-live-view.md) |
 
 ## 3. Adam (AI unit, booted by the CP over OSPI)
 
@@ -154,12 +160,12 @@ during the live dumps was mode dial A, ring on Photo, power on (archive section 
 | L2 | SPI0 boot link (AP PL022 master, CP PL022 slave) | opt-in | partial | [L2](models/L2-spi0-boot-link.md) |
 | L3 | AP to Darwin SIO link | opt-in | partial | [L3](models/L3-ap-darwin-sio-link.md) |
 
-## 6. Counts (2026-12-24, the first bold status word of each row; the test recounts them from the table above)
+## 6. Counts (2026-12-25, the first bold status word of each row; the test recounts them from the table above)
 
 | Side | model | stand-in | opt-in | stub | missing | rows |
 | --- | --- | --- | --- | --- | --- | --- |
-| AP (A1-A41) | 22 | 2 | 4 | 3 | 10 | 41 |
-| CP (C1-C38) | 30 | 0 | 4 | 3 | 1 | 38 |
+| AP (A1-A43) | 24 | 2 | 4 | 3 | 10 | 43 |
+| CP (C1-C42) | 34 | 0 | 4 | 3 | 1 | 42 |
 | Adam (AD1-AD5) | 5 | 0 | 0 | 0 | 0 | 5 |
 | Aux (X1-X13) | 10 | 1 | 0 | 0 | 2 | 13 |
 | Memory (M1-M4) | 3 | 0 | 1 | 0 | 0 | 4 |
