@@ -95,3 +95,6 @@ open and switch exports of `WidgetLayouter`. [E2400016](evidence/2400016-libobj-
 `tools.research.libobj_layout_replay` replays six exports of the highlight manager on opened menu screens: following
 a layout, listing its items, moving and pressing the selection.
 [E2400017](evidence/2400017-libobj-highlight-replay.md)
+
+`tools.research.libobj_service_replay` replays four calls of the caution service and the start of the configuration.
+[E2400018](evidence/2400018-libobj-caution-service-replay.md)

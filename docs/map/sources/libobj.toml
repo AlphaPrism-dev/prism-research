@@ -42,6 +42,7 @@ records = [
   "E2400015",
   "E2400016",
   "E2400017",
+  "E2400018",
 ]
 deep_reviewed = [
   "E0483",
@@ -75,6 +76,7 @@ deep_reviewed = [
   "E2400015",
   "E2400016",
   "E2400017",
+  "E2400018",
 ]
 
 [[entity]]
@@ -456,3 +458,10 @@ entities = ["libObj.so", "libobj.shard-map"]
 status = "verified-offline"
 text = "In the ILCE-6400 2.00 updater libObj.so, six O2D exports have replayed contracts. HighlightManager follows up to a set number of layouts, collects the selectable items of their shown widgets in a table, moves the selection for keys 0, 2, 4 and 6, tells the widget about keys 8 and 9, and falls back to the default item when the chosen one is gone, as replayed on original menu screens. Unicorn 2.1.4 replay on objects from original constructors, with no Sony function replaced, matched the same steps run one by one in memory, call order and arguments in 336 of 336 cases. The inner behaviour of the called routines and the paths listed in E2400017 as not run are not covered."
 evidence = ["E2400017"]
+
+[[claim]]
+id = "C2400015"
+entities = ["libObj.so", "libobj.shard-map"]
+status = "verified-offline"
+text = "In the ILCE-6400 2.00 updater libObj.so, five O9R exports have replayed contracts. Four SvcCautionIF exports hand their arguments to virtual functions 0x10, 0x18, 0x30 and 0x24 of the one caution service, and initializeConfig builds the configuration object from parts of libObj.so and viewUnified2.so and publishes it. Unicorn 2.1.4 replay on objects from original constructors, with no Sony function replaced, matched the same steps run one by one in memory, call order and arguments in 45 of 45 cases. The inner behaviour of the called routines and the paths listed in E2400018 as not run are not covered."
+evidence = ["E2400018"]

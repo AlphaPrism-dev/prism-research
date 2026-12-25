@@ -1359,40 +1359,50 @@
       "vaddr": "0x003fd8c0",
       "size": 40,
       "cpp_class": "<C/other>",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E2400018"
+      ]
     },
     {
       "symbol": "_ZN12SvcCautionIF10SetTriggerEttb",
       "vaddr": "0x003ff0a0",
       "size": 40,
       "cpp_class": "SvcCautionIF",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E2400018"
+      ]
     },
     {
       "symbol": "_ZN12SvcCautionIF9SetFactorEtb",
       "vaddr": "0x003ff100",
       "size": 36,
       "cpp_class": "SvcCautionIF",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E2400018"
+      ]
     },
     {
       "symbol": "_ZN12SvcCautionIF12IsCautionHitEt",
       "vaddr": "0x003ff190",
       "size": 32,
       "cpp_class": "SvcCautionIF",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E2400018"
+      ]
     },
     {
       "symbol": "_ZN12SvcCautionIF16IsCautionInvalidEv",
       "vaddr": "0x003ff1b0",
       "size": 32,
       "cpp_class": "SvcCautionIF",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E2400018"
+      ]
     },
     {
       "symbol": "_ZN7IdTableC2Ev",
@@ -30244,9 +30254,9 @@
   "functions": {
     "total": 58992,
     "unmapped": 0,
-    "located": 5000,
+    "located": 4995,
     "decompiled": 1135,
-    "spec_ready": 52857,
+    "spec_ready": 52862,
     "sample_entries": [
       {
         "vaddr": "0x000fcb30",
