@@ -5353,7 +5353,14 @@
         "C2400001",
         "OBJ16",
         "OBJ17",
-        "OBJ18"
+        "OBJ18",
+        "C2400002",
+        "C2400003",
+        "C2400004",
+        "C2400005",
+        "C2400006",
+        "C2400007",
+        "C2400008"
       ],
       "inactive_claims": [
         "OBJ14"
@@ -5391,7 +5398,14 @@
         "OBJ06",
         "OBJ16",
         "OBJ17",
-        "OBJ18"
+        "OBJ18",
+        "C2400002",
+        "C2400003",
+        "C2400004",
+        "C2400005",
+        "C2400006",
+        "C2400007",
+        "C2400008"
       ],
       "inactive_claims": []
     },
@@ -11288,7 +11302,15 @@
         "VWU01",
         "VWU02",
         "VWU03",
-        "VWU08"
+        "VWU08",
+        "C3700001",
+        "C3700002",
+        "C3700003",
+        "C3700004",
+        "C3700005",
+        "C3700006",
+        "C3700007",
+        "C3700008"
       ],
       "inactive_claims": []
     },
@@ -34634,6 +34656,69 @@
         "status": "verified-offline"
       }
     ],
+    "E2400005": [
+      {
+        "area": "libobj",
+        "kind": "claim",
+        "id": "C2400002",
+        "file": "2400005-libobj-sprite-replay.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2400006": [
+      {
+        "area": "libobj",
+        "kind": "claim",
+        "id": "C2400003",
+        "file": "2400006-libobj-sprite-lookup-replay.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2400007": [
+      {
+        "area": "libobj",
+        "kind": "claim",
+        "id": "C2400004",
+        "file": "2400007-libobj-widget-size-replay.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2400008": [
+      {
+        "area": "libobj",
+        "kind": "claim",
+        "id": "C2400005",
+        "file": "2400008-libobj-bar-list-replay.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2400009": [
+      {
+        "area": "libobj",
+        "kind": "claim",
+        "id": "C2400006",
+        "file": "2400009-libobj-widget-state-replay.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2400010": [
+      {
+        "area": "libobj",
+        "kind": "claim",
+        "id": "C2400007",
+        "file": "2400010-libobj-parameter-list-replay.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2400011": [
+      {
+        "area": "libobj",
+        "kind": "claim",
+        "id": "C2400008",
+        "file": "2400011-libobj-timer-image-bar-replay.md",
+        "status": "verified-offline"
+      }
+    ],
     "E2401": [
       {
         "area": "imaging-pipeline",
@@ -41916,6 +42001,78 @@
         "kind": "claim",
         "id": "VWU08",
         "file": "3700001-viewunified2-live-snapshot-vtable-and-rec-dag-promotion.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E3700002": [
+      {
+        "area": "viewunified2",
+        "kind": "claim",
+        "id": "C3700001",
+        "file": "3700002-viewunified2-orientation-af-getters-replay.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E3700003": [
+      {
+        "area": "viewunified2",
+        "kind": "claim",
+        "id": "C3700002",
+        "file": "3700003-viewunified2-orientation-af-setters-and-resets-replay.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E3700004": [
+      {
+        "area": "viewunified2",
+        "kind": "claim",
+        "id": "C3700003",
+        "file": "3700004-viewunified2-focus-cursor-replay.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E3700005": [
+      {
+        "area": "viewunified2",
+        "kind": "claim",
+        "id": "C3700004",
+        "file": "3700005-viewunified2-view-highlight-replay.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E3700006": [
+      {
+        "area": "viewunified2",
+        "kind": "claim",
+        "id": "C3700005",
+        "file": "3700006-viewunified2-widget-position-replay.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E3700007": [
+      {
+        "area": "viewunified2",
+        "kind": "claim",
+        "id": "C3700006",
+        "file": "3700007-viewunified2-playback-icon-replay.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E3700008": [
+      {
+        "area": "viewunified2",
+        "kind": "claim",
+        "id": "C3700007",
+        "file": "3700008-viewunified2-sync-icon-replay.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E3700009": [
+      {
+        "area": "viewunified2",
+        "kind": "claim",
+        "id": "C3700008",
+        "file": "3700009-viewunified2-meter-icon-replay.md",
         "status": "verified-offline"
       }
     ],
@@ -69069,6 +69226,27 @@
     "2400004-libobj-o9r-out-of-closure-import-callers.md": [
       "libobj"
     ],
+    "2400005-libobj-sprite-replay.md": [
+      "libobj"
+    ],
+    "2400006-libobj-sprite-lookup-replay.md": [
+      "libobj"
+    ],
+    "2400007-libobj-widget-size-replay.md": [
+      "libobj"
+    ],
+    "2400008-libobj-bar-list-replay.md": [
+      "libobj"
+    ],
+    "2400009-libobj-widget-state-replay.md": [
+      "libobj"
+    ],
+    "2400010-libobj-parameter-list-replay.md": [
+      "libobj"
+    ],
+    "2400011-libobj-timer-image-bar-replay.md": [
+      "libobj"
+    ],
     "2401-avcam-panorama-sweep-end-record-producer.md": [
       "imaging-pipeline",
       "qemu-a6400"
@@ -70756,6 +70934,30 @@
       "vcdcodec"
     ],
     "3700001-viewunified2-live-snapshot-vtable-and-rec-dag-promotion.md": [
+      "viewunified2"
+    ],
+    "3700002-viewunified2-orientation-af-getters-replay.md": [
+      "viewunified2"
+    ],
+    "3700003-viewunified2-orientation-af-setters-and-resets-replay.md": [
+      "viewunified2"
+    ],
+    "3700004-viewunified2-focus-cursor-replay.md": [
+      "viewunified2"
+    ],
+    "3700005-viewunified2-view-highlight-replay.md": [
+      "viewunified2"
+    ],
+    "3700006-viewunified2-widget-position-replay.md": [
+      "viewunified2"
+    ],
+    "3700007-viewunified2-playback-icon-replay.md": [
+      "viewunified2"
+    ],
+    "3700008-viewunified2-sync-icon-replay.md": [
+      "viewunified2"
+    ],
+    "3700009-viewunified2-meter-icon-replay.md": [
       "viewunified2"
     ],
     "3800001-ilce-6400-8260-wbi-coverage-and-boot-loader-reload-of-av-cam.md": [
