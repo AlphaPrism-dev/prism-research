@@ -1,7 +1,7 @@
 {
   "image_sha256": "60ffd2b0f31f4bc139a7c13a4f62c25cdeb6a531ad5ef35df48471e6e36e88b1",
   "image_bytes": 20860436,
-  "overall_pct": 96.58771362963816,
+  "overall_pct": 96.66393152077654,
   "metrics": {
     "abi": {
       "weight": 0.15,
@@ -14,11 +14,11 @@
     "exports": {
       "weight": 0.2,
       "denominator": 1853,
-      "maturity_pct": 94.29843497031843,
+      "maturity_pct": 94.6627091203454,
       "states": {
-        "SPEC_READY": 1672,
+        "SPEC_READY": 1681,
         "DECOMPILED": 86,
-        "LOCATED": 95
+        "LOCATED": 86
       }
     },
     "tags": {
@@ -33,12 +33,12 @@
     "functions": {
       "weight": 0.3,
       "denominator": 60213,
-      "maturity_pct": 92.90576785743944,
+      "maturity_pct": 92.91697806121603,
       "states": {
         "UNMAPPED": 0,
-        "LOCATED": 5047,
+        "LOCATED": 5038,
         "DECOMPILED": 1216,
-        "SPEC_READY": 53950
+        "SPEC_READY": 53959
       }
     },
     "imports": {
@@ -86,7 +86,7 @@
       "imports": 0,
       "tags": 36,
       "functions": 472,
-      "maturity_pct": 92.95616717635068
+      "maturity_pct": 94.3323139653415
     },
     {
       "id": "O2A",

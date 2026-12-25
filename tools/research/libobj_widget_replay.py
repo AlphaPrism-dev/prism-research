@@ -181,6 +181,11 @@ def set_pos(m: Shadow, sprite: int, index: int, x: float, y: float) -> None:
         redraw(m, sprite)
 
 
+def set_image_pos(m: Shadow, sprite: int, index: int, u: float, v: float) -> None:
+    if m.floats(rect(m, sprite, index) + 0x10, u, v):
+        redraw(m, sprite)
+
+
 def set_size(m: Shadow, sprite: int, index: int, width: float, height: float,
              image: tuple[float, float] | None = None, tile: int = 0) -> None:
     """Set a rectangle's size and its image size, and flag how the image fills it."""
@@ -204,6 +209,15 @@ def set_color(m: Shadow, sprite: int, index: int, color: bytes) -> None:
         redraw(m, sprite)
 
 
+def widget_size(m: Shadow, widget: int, width: float, height: float) -> None:
+    """The second pair keeps its previous distance from the first."""
+    extra = [m.f32(widget + 0x108 + i) - m.f32(widget + 0x88 + i) for i in (0, 4)]
+    if m.floats(widget + 0x88, width, height):
+        redraw(m, widget + 0x30)
+    if m.floats(widget + 0x108, width + extra[0], height + extra[1]):
+        redraw(m, widget + 0xB0)
+
+
 def init_sprite(m: Shadow, widget: int, sprite: int, count: int) -> None:
     kept = min(m.u16(sprite + 0x8E), count)
     old = b"".join(m.read(rect(m, sprite, i), RECT) for i in range(kept))
@@ -216,6 +230,45 @@ def init_sprite(m: Shadow, widget: int, sprite: int, count: int) -> None:
         parent, link = widget + 0xB0, sprite + 4
         m.put32((parent + 0x14, link), (parent + 0x18, link | 1), (sprite + 0xC, parent))
     redraw(m, sprite)
+
+
+def flat_image(m: Shadow, sprite: int, width: float, height: float) -> None:
+    set_image_pos(m, sprite, 0, 0.0, 0.0)
+    set_pos(m, sprite, 0, 0.0, 0.0)
+    set_size(m, sprite, 0, width, height)
+
+
+def panel_edges(m: Shadow, panel: int, width: float, height: float) -> None:
+    sprite, sides = panel + 0x15C, panel + 0x1EC
+    m.floats(sides, height, height, width, width)
+    full_w, full_h = m.f32(panel + 0x88), m.f32(panel + 0x8C)
+    if not full_w or not full_h:
+        return
+    if not width and not height:
+        set_pos(m, sprite, 0, 0.0, 0.0)
+        set_size(m, sprite, 0, full_w, full_h)
+        return
+    top = bottom = min(max(height, 0.0), full_h)
+    left = right = min(max(width, 0.0), full_w)
+    if top + bottom > full_h:
+        bottom = full_h - top
+    if left + right > full_w:
+        right = full_w - left
+    m.floats(sides, top, bottom, left, right)
+    inner_h = full_h - (top + bottom)
+    for index, side, x, y, w, h in ((1, top, 0.0, 0.0, full_w, top), (2, bottom, 0.0, full_h - bottom, full_w, bottom),
+                                    (3, left, 0.0, top, left, inner_h), (4, right, full_w - right, top, right, inner_h)):
+        if side:
+            set_pos(m, sprite, index, x, y)
+            set_size(m, sprite, index, w, h)
+    set_pos(m, sprite, 0, left, top)
+    set_size(m, sprite, 0, full_w - (left + right), inner_h)
+
+
+def index_layout(m: Shadow, index: int, columns: int, rows: int) -> None:
+    m.put32((index + 0x318, columns), (index + 0x31C, rows), (index + 0x510, columns), (index + 0x514, rows))
+    line, step = int(m.f32(index + 0x8C)) // rows, int(m.f32(index + 0x88)) // columns
+    m.floats(index + 0x324, float(step), float(line))
 
 
 def layers(m: Shadow) -> list[int]:
@@ -255,6 +308,7 @@ class Export(NamedTuple):
 
 
 SPRITE, SPRITE_GET = "_ZN2ux6gfxeng6Sprite", "_ZNK2ux6gfxeng6Sprite"
+SET_SIZE = "_ZN2ux6wgtsys6Widget7setSizeEff"
 SIZES = ((0.0, 0.0), (40.0, 30.0), (640.0, 480.0), (12.5, 7.25))
 COLORS = (bytes((1, 2, 3, 4)), bytes((255, 128, 0, 255)), bytes(4))
 
@@ -330,6 +384,34 @@ def sprite_sizes() -> Iterator[Case]:
                            lambda s, w, i=index, z=size: set_size(s, panel_sprite(w), i, *z))
 
 
+def panel_colors(indexes: range) -> Callable[[], Iterator[Case]]:
+    def rule(m: Shadow, w: dict[str, int], color: bytes) -> None:
+        for index in indexes:
+            set_color(m, panel_sprite(w), index, color)
+
+    def cases() -> Iterator[Case]:
+        for prepare in (nothing, fill_rects):
+            for color in COLORS:
+                yield Case(prepare, lambda m, w, c=color: (w["GEN_Panel"], stored(m, c)),
+                           lambda s, w, c=color: rule(s, w, c))
+    return cases
+
+
+def sized(name: str, size: tuple[float, float]) -> Callable[[UiMachine, dict[str, int]], None]:
+    return lambda m, w: void(m.run(SET_SIZE, w[name], bits(size[0]), bits(size[1])))
+
+
+def void(_value: Any) -> None:
+    pass
+
+
+def panel_sizes() -> Iterator[Case]:
+    for size in (*SIZES, (40.0, 0.0), (0.0, 30.0)):
+        for edge in ((0.0, 0.0), (2.0, 3.0), (0.0, 3.0), (2.0, 0.0), (25.0, 20.0), (900.0, 900.0), (-1.0, -2.0), (-1.0, 5.0)):
+            yield Case(sized("GEN_Panel", size), lambda m, w, e=edge: (w["GEN_Panel"], bits(e[0]), bits(e[1])),
+                       lambda s, w, e=edge: panel_edges(s, w["GEN_Panel"], *e))
+
+
 def sprite_setup(name: str, sprite: int, field: int = 0, width: int = 0) -> Callable[[], Iterator[Case]]:
     """Cases for exports that give a widget's sprite its rectangles, first and repeated use."""
     helper = "_ZN2ux6wgtsys6Widget10initSpriteERNS_6gfxeng6SpriteEt"
@@ -349,6 +431,39 @@ def sprite_setup(name: str, sprite: int, field: int = 0, width: int = 0) -> Call
 
                 yield Case(prepare, lambda m, w, n=count: (w[name], n) if width else (w[name], w[name] + sprite, n),
                            lambda s, w, n=count: rule(s, w, n))
+    return cases
+
+
+def image_sizes(name: str, rule: Callable[[Shadow, int, float, float], None]) -> Callable[[], Iterator[Case]]:
+    def cases() -> Iterator[Case]:
+        for before in (None, (100.0, 50.0)):
+            for size in (*SIZES, (-1.0, 5.0), (5.0, -1.0)):
+                yield Case(sized(name, before) if before else nothing,
+                           lambda m, w, z=size: (w[name], bits(z[0]), bits(z[1])),
+                           lambda s, w, z=size: rule(s, w[name], *z))
+    return cases
+
+
+def cached_image_size(m: Shadow, widget: int, width: float, height: float) -> None:
+    if width >= 0 and height >= 0:
+        widget_size(m, widget, width, height)
+        flat_image(m, widget + 0x164, width, height)
+
+
+def code_size(m: Shadow, widget: int, width: float, height: float) -> None:
+    widget_size(m, widget, width, height)
+    m.floats(widget + 0x1EC, width)
+    m.floats(widget + 0x1F4, height)
+    if width >= 0 and height >= 0:
+        flat_image(m, widget + 0x15C, width, height)
+
+
+def index_layouts(name: str) -> Callable[[], Iterator[Case]]:
+    def cases() -> Iterator[Case]:
+        for size in SIZES:
+            for grid in ((1, 1), (3, 2), (5, 7), (700, 3)):
+                yield Case(sized(name, size), lambda m, w, g=grid: (w[name], *g),
+                           lambda s, w, g=grid: index_layout(s, w[name], *g))
     return cases
 
 
@@ -396,6 +511,17 @@ LOOKUP_EXPORTS: tuple[Export, ...] = (
     Export("O9R", "_ZNK2ux6wgtsys12WidgetSystem8getLayerERKNS_4core2IDE", 0x5F2AC8, 30, layer_cases(True),
            "a layer that reports itself deleted"),
 )
+SIZE_EXPORTS: tuple[Export, ...] = (
+    Export("O1C", "_ZN9GEN_Panel14setColorDirectERKN6stella6CColorE", 0x41495C, 20, panel_colors(range(1))),
+    Export("O1C", "_ZN9GEN_Panel18setEdgeColorDirectERKN6stella6CColorE", 0x414926, 54, panel_colors(range(1, 5))),
+    Export("O1C", "_ZN9GEN_Panel11setEdgeSizeEff", 0x414E4A, 28, panel_sizes),
+    Export("O1C", "_ZN13GEN_Histogram12setHistoSizeEt", 0x3DABB8, 24, sprite_setup("GEN_Histogram", 0x160, 0x15C, 2)),
+    Export("O1C", "_ZN9GEN_Lines10setLineNumEh", 0x41B36C, 24, sprite_setup("GEN_Lines", 0x15C, 0x1EC, 1)),
+    Export("O1C", "_ZN15GEN_CacheInsImg7setSizeEff", 0x403704, 108, image_sizes("GEN_CacheInsImg", cached_image_size)),
+    Export("O1C", "_ZN10GEN_QRCode7setSizeEff", 0x3DF3E0, 130, image_sizes("GEN_QRCode", code_size)),
+    Export("O1C", "_ZN9GEN_Index14setIndexLayoutEii", 0x3FB0B0, 162, index_layouts("GEN_Index")),
+    Export("O1C", "_ZN11GEN_IndexTp14setIndexLayoutEii", 0x401D86, 162, index_layouts("GEN_IndexTp")),
+)
 WIDGETS = ("GEN_Panel", "GEN_Histogram", "GEN_Lines", "GEN_CacheInsImg", "GEN_QRCode", "GEN_Index", "GEN_IndexTp",
            "GEN_Button", "GEN_GridList", "GEN_BarImage", "GEN_BarScroll")
 
@@ -430,6 +556,7 @@ def start_machine(fw_dev_dir: Path) -> tuple[UiMachine, dict[str, int], Any]:
 BATCHES = (
     Batch("E2400005", "sprite-replay.json", SPRITE_EXPORTS, WIDGETS, start_machine),
     Batch("E2400006", "sprite-lookup-replay.json", LOOKUP_EXPORTS, WIDGETS, start_machine),
+    Batch("E2400007", "widget-size-replay.json", SIZE_EXPORTS, WIDGETS, start_machine),
 )
 
 

@@ -60,3 +60,6 @@ and layer order. [E2400005](evidence/2400005-libobj-sprite-replay.md)
 
 `tools.research.libobj_widget_replay` adds four sprite getters and the layer lookup.
 [E2400006](evidence/2400006-libobj-sprite-lookup-replay.md)
+
+`tools.research.libobj_widget_replay` adds nine exports for panel edges and colors, histogram and line counts,
+picture sizes and index layout. [E2400007](evidence/2400007-libobj-widget-size-replay.md)

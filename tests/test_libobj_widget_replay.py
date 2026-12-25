@@ -54,6 +54,25 @@ class CommittedLedgerTests(unittest.TestCase):
 
 
 class RuleTests(unittest.TestCase):
+    def rect(self, shadow: widgets.Shadow, index: int) -> tuple[float, ...]:
+        return struct.unpack("<4f", shadow.read(RECTS + widgets.RECT * index, 16))
+
+    def panel(self, width: float, height: float, edge: tuple[float, float]) -> widgets.Shadow:
+        memory = FakeMemory()
+        struct.pack_into("<2f", memory.data, BASE + 0x88, width, height)
+        shadow = memory.shadow()
+        widgets.panel_edges(shadow, BASE, *edge)
+        return shadow
+
+    def test_panel_edges_frame_the_middle(self) -> None:
+        shadow = self.panel(40.0, 30.0, (2.0, 3.0))
+        self.assertEqual([self.rect(shadow, i) for i in range(5)], [
+            (2.0, 3.0, 36.0, 24.0), (0.0, 0.0, 40.0, 3.0), (0.0, 27.0, 40.0, 3.0),
+            (0.0, 3.0, 2.0, 24.0), (38.0, 3.0, 2.0, 24.0)])
+
+    def test_panel_edges_are_cut_to_the_panel(self) -> None:
+        self.assertEqual(self.rect(self.panel(40.0, 30.0, (900.0, 900.0)), 0), (40.0, 30.0, 0.0, 0.0))
+
     def test_an_unchanged_value_writes_nothing(self) -> None:
         shadow = FakeMemory().shadow()
         widgets.set_pos(shadow, SPRITE, 0, 0.0, 0.0)
@@ -67,6 +86,13 @@ class RuleTests(unittest.TestCase):
         shadow = memory.shadow()
         widgets.set_pos(shadow, SPRITE, 0, 1.0, 0.0)
         self.assertEqual(shadow.u8(GRAPHICS + widgets.REDRAW_DONE), 0)
+
+    def test_index_layout_divides_whole_pixels(self) -> None:
+        memory = FakeMemory()
+        struct.pack_into("<2f", memory.data, BASE + 0x88, 640.0, 480.0)
+        shadow = memory.shadow()
+        widgets.index_layout(shadow, BASE, 7, 5)
+        self.assertEqual((shadow.f32(BASE + 0x324), shadow.f32(BASE + 0x328)), (91.0, 96.0))
 
 
 if __name__ == "__main__":
