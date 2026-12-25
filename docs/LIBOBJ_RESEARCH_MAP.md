@@ -88,3 +88,6 @@ reading and error images. [E2400014](evidence/2400014-libobj-label-panel-balloon
 
 `tools.research.libobj_state_machine_replay` replays the two table-driven state machines, the start of a timer and
 the notice that a layout begins to change. [E2400015](evidence/2400015-libobj-state-machine-replay.md)
+
+`tools.research.libobj_layout_replay` opens original screens from the files of the updater and replays the eight
+open and switch exports of `WidgetLayouter`. [E2400016](evidence/2400016-libobj-layout-open-replay.md)

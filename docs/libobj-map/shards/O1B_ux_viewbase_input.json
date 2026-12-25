@@ -2708,9 +2708,10 @@
       "vaddr": "0x005ca2b8",
       "size": 64,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8534"
+        "E8534",
+        "E2400016"
       ]
     },
     {
@@ -2718,9 +2719,10 @@
       "vaddr": "0x005ca2f8",
       "size": 66,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8534"
+        "E8534",
+        "E2400016"
       ]
     },
     {
@@ -2728,9 +2730,10 @@
       "vaddr": "0x005ca33a",
       "size": 78,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8534"
+        "E8534",
+        "E2400016"
       ]
     },
     {
@@ -2738,9 +2741,10 @@
       "vaddr": "0x005ca388",
       "size": 78,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8534"
+        "E8534",
+        "E2400016"
       ]
     },
     {
@@ -2748,9 +2752,10 @@
       "vaddr": "0x005ca584",
       "size": 110,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8534"
+        "E8534",
+        "E2400016"
       ]
     },
     {
@@ -2758,9 +2763,10 @@
       "vaddr": "0x005ca5f2",
       "size": 110,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8534"
+        "E8534",
+        "E2400016"
       ]
     },
     {
@@ -2768,9 +2774,10 @@
       "vaddr": "0x005ca660",
       "size": 110,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8534"
+        "E8534",
+        "E2400016"
       ]
     },
     {
@@ -2778,9 +2785,10 @@
       "vaddr": "0x005ca6ce",
       "size": 112,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8534"
+        "E8534",
+        "E2400016"
       ]
     },
     {
@@ -4465,8 +4473,8 @@
     "total": 407,
     "unmapped": 0,
     "located": 2,
-    "decompiled": 30,
-    "spec_ready": 375,
+    "decompiled": 22,
+    "spec_ready": 383,
     "sample_entries": [
       {
         "vaddr": "0x003cf150",
