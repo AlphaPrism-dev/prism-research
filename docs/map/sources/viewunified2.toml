@@ -6,7 +6,7 @@
 area = "viewunified2"
 title = "viewUnified2.so: the ILCE-6400 2.00 unified view and UI library"
 scope = """
-The ILCE-6400 firmware 2.00 viewUnified2.so shared library as a subject: its build identity and ELF shape, the ten-domain shard map (V1A-V1C, V2A-V2F, V9R) and its maturity (97.33 %), the im.elf process-scope import providers, the V2A panel/aspect/display-device contracts, the V2B Movie REC 16:9 layout and ACT_HLG/MovieRecView consumers, the V2C still/drive/WB/ISO predicates, and the V2F BT remote and network UI contracts. Not covered: libObj.so internals (see l3-userspace), av-cam.bin or kernel-side behaviour, and runtime camera execution."""
+The ILCE-6400 firmware 2.00 viewUnified2.so shared library as a subject: its build identity and ELF shape, the ten-domain shard map (V1A-V1C, V2A-V2F, V9R) and its maturity (98.03 %), the im.elf process-scope import providers, the V2A panel/aspect/display-device contracts, the V2B Movie REC 16:9 layout and ACT_HLG/MovieRecView consumers, the V2C still/drive/WB/ISO predicates, and the V2F BT remote and network UI contracts. Not covered: libObj.so internals (see l3-userspace), av-cam.bin or kernel-side behaviour, and runtime camera execution."""
 evidence_span = "see record index"
 reviewed = "2026-12-07"
 records = [
@@ -19,6 +19,27 @@ records = [
   "E9558:viewunified2",
   "E9560:viewunified2",
   "E3700001:viewunified2",
+  "E3700002",
+  "E3700003",
+  "E3700004",
+  "E3700005",
+  "E3700006",
+  "E3700007",
+  "E3700008",
+  "E3700009",
+  "E3700010",
+  "E3700011",
+  "E3700012",
+  "E3700013",
+  "E3700014",
+  "E3700015",
+  "E3700016",
+  "E3700017",
+  "E3700018",
+  "E3700019",
+  "E3700020",
+  "E3700021",
+  "E3700022",
 ]
 deep_reviewed = [
   "E0860",
@@ -30,6 +51,27 @@ deep_reviewed = [
   "E9558:viewunified2",
   "E9560:viewunified2",
   "E3700001:viewunified2",
+  "E3700002",
+  "E3700003",
+  "E3700004",
+  "E3700005",
+  "E3700006",
+  "E3700007",
+  "E3700008",
+  "E3700009",
+  "E3700010",
+  "E3700011",
+  "E3700012",
+  "E3700013",
+  "E3700014",
+  "E3700015",
+  "E3700016",
+  "E3700017",
+  "E3700018",
+  "E3700019",
+  "E3700020",
+  "E3700021",
+  "E3700022",
 ]
 
 [[entity]]
@@ -129,3 +171,150 @@ entities = ["viewunified2.shard-map", "viewunified2.so"]
 status = "verified-offline"
 text = "Live im.elf snapshot replay in Unicorn 2.1.4 (55 im_snapshot SOs + CautionConfig.so @ 0x12000000 + viewUnified2.so @ 0x10000000, 249,474 R_ARM_ABS32 with addends + 87,693 PLT/GLOB_DAT relocs; unmodified warmup of 269/269 libObj.so .init_array + 5/5 libObj.so subsystem initializers + 1,427/1,429 viewUnified2.so .init_array; 4,821 real .rel.dyn vtables across 10 fail-closed profiles rejecting U/V/S, NULL-guard-only baselines, POSIX_IO_BLOCKED_PLT, and insns==0) plus recursive-descent ARM/Thumb-2 CFG and strict Tarjan SCC REC_DAG_CLOSED prove 26,001 SPEC_READY functions (17,346 LIVE_VTABLE_REPLAY + 8,655 REC_DAG_CLOSED) and +1,023 SPEC_READY exports across V1A-V9R, lifting viewUnified2.so from 85.31 % to 97.33 % overall (exports 96.41 % [1,777 S / 173 D / 1 L], functions 93.49 % [26,006 S / 5,056 D]; V2F 100.00 %)."
 evidence = ["E3700001:viewunified2"]
+
+[[claim]]
+id = "C3700001"
+entities = ["viewunified2.so"]
+status = "verified-offline"
+text = "In the ILCE-6400 2.00 updater, 27 CmnWrpOrientationRegisterAF getters (camera orientation, recall state, and per-orientation and registered focus area, tracking mode, flexible-spot size and zone position) dispatch through the singleton at .bss 0xB2EFF4 to AfImplForOrientationRegisterAF (vtable 0x8E6228), which returns one parameter of model 0x00B (info 0x18, 0xD8, 0xD9, 0xDA or 0xDB) or a fixed default (0 to 3). Six Phase getters switch parameter on isGPMAPhaseDetectSensorAvailable; five index a three-entry parameter table. Unicorn 2.1.4 replay from updater files alone, with no Sony function replaced, returned the expected value in 320 of 320 cases through libObj.so's model-info override store (setter 0x41CA10); the normal ViewManager branch and the meaning of the values remain open."
+evidence = ["E3700002"]
+
+[[claim]]
+id = "C3700002"
+entities = ["viewunified2.so"]
+status = "verified-offline"
+text = "In the ILCE-6400 2.00 updater, the fifteen CmnWrpOrientationRegisterAF exports not covered by C3700001 (six setters, seven resets, isAFAreaCyclesupported, getCurrentOrientationAFPointSetting) dispatch to AfImplForOrientationRegisterAF. The setters and resets send model requests 0x16, 0xBB or 0xBC with per-orientation parameters selected by model 0x00B mode 0x615, status 0x62D and recall 0x621; several also write backup items. Unicorn 2.1.4 replay with the stock osal_uipc.ko and backup.ko serving a private copy of the packaged preset, and no Sony function replaced, matched every request and every changed preset byte in 311 of 311 cases, except the second byte of item 0x01070004, which setParamsForPhaseAfGPMALocalNum fills from uninitialized stack. Delivery to the model, flash persistence and the meaning of the values remain open."
+evidence = ["E3700003"]
+
+[[claim]]
+id = "C3700003"
+entities = ["viewunified2.so"]
+status = "verified-offline"
+text = "In the ILCE-6400 2.00 updater, ten CmnFocusPos::moveCursor exports of viewUnified2.so move a focus area numbered 1..323 on a 19 x 17 grid, limited to a centered rectangle chosen from model info, and ten moveCursorSemiWide exports step between fifteen zones when more than 35 cells are selectable. Each sends model request 0x16 (area: 0x153 and 0x156; zone: 0x153 = 8 and 0x42C); the grid moves also store the area in backup item 0x01070004. Unicorn 2.1.4 replay against stock backup.ko, with no Sony function replaced, matched independent movement rules in 1135 of 1135 cases. Only the layout family with 0xD4/0x560 = 1, model 0x0F3 parameter 0x113 = 0 and item 0x01070B50 = 0 was replayed. Delivery to the model and the physical position of an area remain open."
+evidence = ["E3700004"]
+
+[[claim]]
+id = "C3700004"
+entities = ["viewunified2.so"]
+status = "verified-offline"
+text = "In the ILCE-6400 2.00 updater viewUnified2.so, six V1A exports have replayed contracts. ViewBaseProduct::GetHighlightPos, SetHighlightPos and UpdateHighlightInfo pass the surface number at +0x120 to HighlightManager, WaitForComp keeps a list of unique 16-byte records at [+0x138], and the two ProductGet...AnimationTrigger exports only forward their arguments in the base class. Unicorn 2.1.4 replay on objects from original constructors, with no Sony function replaced, matched every return value and every changed byte of writable memory in 190 of 190 cases. Nothing was drawn, and the paths listed in E3700005 as not run are not covered."
+evidence = ["E3700005"]
+
+[[claim]]
+id = "C3700005"
+entities = ["viewunified2.so"]
+status = "verified-offline"
+text = "In the ILCE-6400 2.00 updater viewUnified2.so, three V1B exports have replayed contracts. LayoutableWidgetBaseCustom::setDispLevel hides the widget for level 2 or a cleared display switch, PAS_BarCtrlDial::moveScale requests one step of +1 or -1 from its drag button, and PAS_IconFlex::setIconPos sizes and places its mover and item. Unicorn 2.1.4 replay on objects from original constructors, with no Sony function replaced, matched every return value and every changed byte of writable memory in 232 of 232 cases. Nothing was drawn, and the paths listed in E3700006 as not run are not covered."
+evidence = ["E3700006"]
+
+[[claim]]
+id = "C3700006"
+entities = ["viewunified2.so"]
+status = "verified-offline"
+text = "In the ILCE-6400 2.00 updater viewUnified2.so, six V2E exports have replayed contracts. Five WidgetUpdateSync exports of playback icons set the sync byte, call the icon update routine for one or two model names until one returns nonzero, and clear the byte; ACT_IconRating::setRatingScreenType stores the type at +0xDF0 and calls 0x5307CC. Unicorn 2.1.4 replay on objects from original constructors, with no Sony function replaced, matched the same steps run one by one in memory, call order and arguments in 88 of 88 cases. The inner behaviour of the called routines and the paths listed in E3700007 as not run are not covered."
+evidence = ["E3700007"]
+
+[[claim]]
+id = "C3700007"
+entities = ["viewunified2.so"]
+status = "verified-offline"
+text = "In the ILCE-6400 2.00 updater viewUnified2.so, eight V9R exports have replayed contracts. Eight WidgetUpdateSync exports of print, GPS, panorama, HDR, DRO and exposure icons set the sync byte, call the icon update routine for one to three model names until one returns nonzero, and clear the byte. Unicorn 2.1.4 replay on objects from original constructors, with no Sony function replaced, matched the same steps run one by one in memory, call order and arguments in 144 of 144 cases. The inner behaviour of the called routines and the paths listed in E3700008 as not run are not covered."
+evidence = ["E3700008"]
+
+[[claim]]
+id = "C3700008"
+entities = ["viewunified2.so"]
+status = "verified-offline"
+text = "In the ILCE-6400 2.00 updater viewUnified2.so, five V9R exports have replayed contracts. The battery icon and zoom bar exports store at most one value and call one routine, ACT_ExposureCompensation_Evf::UserSetProperty picks one of two image sets for seven child icons, and ACT_MeterIrisSS::UserSetProperty styles its meter by meter kind and passes values 0 to 3 of property 0 on. Unicorn 2.1.4 replay on objects from original constructors, with no Sony function replaced, matched the same steps run one by one in memory, call order and arguments in 193 of 193 cases. The inner behaviour of the called routines and the paths listed in E3700009 as not run are not covered."
+evidence = ["E3700009"]
+
+[[claim]]
+id = "C3700009"
+entities = ["viewunified2.so"]
+status = "verified-offline"
+text = "In the ILCE-6400 2.00 updater viewUnified2.so, ten V1B exports have replayed contracts. Ten PAS widget exports place, size and fill their child widgets; PAS_ZoneArea_C lays out 25 icons on a grid of five by five by panel shape and zone kind. Unicorn 2.1.4 replay on objects from original constructors, with no Sony function replaced, matched the same steps run one by one in memory, call order and arguments in 386 of 386 cases. The inner behaviour of the called routines and the paths listed in E3700010 as not run are not covered."
+evidence = ["E3700010"]
+
+[[claim]]
+id = "C3700010"
+entities = ["viewunified2.so"]
+status = "verified-offline"
+text = "In the ILCE-6400 2.00 updater viewUnified2.so, five V1C exports have replayed contracts. PAS_BtnFnMenu sets the button image and one image per child for white balance, creative style and zebra, and PAS_MenuPopup hides and empties its parts on closing and passes a filter alpha value to the chosen row. Unicorn 2.1.4 replay on objects from original constructors, with no Sony function replaced, matched the same steps run one by one in memory, call order and arguments in 82 of 82 cases. The inner behaviour of the called routines and the paths listed in E3700011 as not run are not covered."
+evidence = ["E3700011"]
+
+[[claim]]
+id = "C3700011"
+entities = ["viewunified2.so"]
+status = "verified-offline"
+text = "In the ILCE-6400 2.00 updater viewUnified2.so, seven V1C exports have replayed contracts. The start-up code of CautionConfig.so builds 18,481 settings nodes. openLevel2Popup of the two list widgets opens a popup for a node with selectable items and closes it for a node without; closeLevel2Popup forgets the selected line and redraws the list; three CmnSettingNodeUtil getters read the selected item up to two levels below the current node. Unicorn 2.1.4 replay on objects from original constructors, with no Sony function replaced, matched the same steps run one by one in memory, call order and arguments in 86 of 86 cases. The inner behaviour of the called routines and the paths listed in E3700012 as not run are not covered."
+evidence = ["E3700012"]
+
+[[claim]]
+id = "C3700012"
+entities = ["viewunified2.so"]
+status = "verified-offline"
+text = "In the ILCE-6400 2.00 updater viewUnified2.so, three V2B exports have replayed contracts. Two movie icon updates ask two model names in order under a sync byte, and PAS_TcUbCombo::setTimeCounter gives 6 to 256 numbers their text for nine time code formats and then draws the widget. Unicorn 2.1.4 replay on objects from original constructors, with no Sony function replaced, matched the same steps run one by one in memory, call order and arguments in 70 of 70 cases. The inner behaviour of the called routines and the paths listed in E3700013 as not run are not covered."
+evidence = ["E3700013"]
+
+[[claim]]
+id = "C3700013"
+entities = ["viewunified2.so"]
+status = "verified-offline"
+text = "In the ILCE-6400 2.00 updater viewUnified2.so, three V2C exports have replayed contracts. ACT_IsoSensitivityPlay::WidgetUpdateSync asks one model name under a sync byte, ACT_ISOSensitivity::WidgetUpdateSync stores its argument and calls one routine, and updateIsoActValToBackup copies camera setting 0x1B to backup item 0x1071BE3. Unicorn 2.1.4 replay on objects from original constructors, with no Sony function replaced, matched the same steps run one by one in memory, call order and arguments in 21 of 21 cases. The inner behaviour of the called routines and the paths listed in E3700014 as not run are not covered."
+evidence = ["E3700014"]
+
+[[claim]]
+id = "C3700014"
+entities = ["viewunified2.so"]
+status = "verified-offline"
+text = "In the ILCE-6400 2.00 updater viewUnified2.so, four V2D exports have replayed contracts. CmnViewFocus::requestCoordinatesForFlexAndExp converts a screen point and hands it to the camera unless a custom setting is being recalled, and resets two backup items if a setting is 1; getPosX and getPosY of the focus magnifier and ACT_BarFocus_MF::widgetUpdateSync call the stated routines. Unicorn 2.1.4 replay on objects from original constructors, with no Sony function replaced, matched the same steps run one by one in memory, call order and arguments in 22 of 22 cases. The inner behaviour of the called routines and the paths listed in E3700015 as not run are not covered."
+evidence = ["E3700015"]
+
+[[claim]]
+id = "C3700015"
+entities = ["viewunified2.so"]
+status = "verified-offline"
+text = "In the ILCE-6400 2.00 updater viewUnified2.so, four V9R exports have replayed contracts. Three CmnWrpAfWindow exports hand their call to virtual functions 0x34, 0x68 and 0x70 of the one AF window object, and CmnViewProcessDataElementNormal::isCurrentValueInvalid asks a setting whether its current value is invalid and returns 0 without a value. Unicorn 2.1.4 replay on objects from original constructors, with no Sony function replaced, matched the same steps run one by one in memory, call order and arguments in 16 of 16 cases. The inner behaviour of the called routines and the paths listed in E3700016 as not run are not covered."
+evidence = ["E3700016"]
+
+[[claim]]
+id = "C3700016"
+entities = ["viewunified2.so"]
+status = "verified-offline"
+text = "In the ILCE-6400 2.00 updater viewUnified2.so, four V2E exports have replayed contracts. CmnViewPbProtect::setCustomProtect and CmnViewPbRating::setCustomRating send a request to the playback model or, for each obstacle in a fixed order, a caution number to the caution service; ACT_FolderView::WidgetUpdateSync asks two models under a sync byte, and PAS_GridListCalendar::setContentList takes a list once. Unicorn 2.1.4 replay on objects from original constructors, with no Sony function replaced, matched the same steps run one by one in memory, call order and arguments in 20 of 20 cases. The inner behaviour of the called routines and the paths listed in E3700017 as not run are not covered."
+evidence = ["E3700017"]
+
+[[claim]]
+id = "C3700017"
+entities = ["viewunified2.so"]
+status = "verified-offline"
+text = "In the ILCE-6400 2.00 updater viewUnified2.so, seven V1C exports have replayed contracts. Six CmnMenuTableUtil exports and CmnZakoMenuUtil::hasThirdLayerItems read the chosen item of a menu table up to two levels below the current menu, return its number and resource numbers, change its grey state only if it differs, and move the cursor through the menu above, as replayed on three menu tables of viewUnified2.so. Unicorn 2.1.4 replay on objects from original constructors, with no Sony function replaced, matched the same steps run one by one in memory, call order and arguments in 77 of 77 cases. The inner behaviour of the called routines and the paths listed in E3700018 as not run are not covered."
+evidence = ["E3700018"]
+
+[[claim]]
+id = "C3700018"
+entities = ["viewunified2.so"]
+status = "verified-offline"
+text = "In the ILCE-6400 2.00 updater viewUnified2.so, seven V1A exports have replayed contracts. ViewBaseProduct prepares a screen with ProductInitialize, switches the time code display off unless a caution prevents it, gives power-off and display control back in ProductTerminate, and passes NFC answer 0, 1 or 2 on for its surface, as replayed on four original screens of the camera built by their own constructors. Unicorn 2.1.4 replay on objects from original constructors, with no Sony function replaced, matched the same steps run one by one in memory, call order and arguments in 40 of 40 cases. The inner behaviour of the called routines and the paths listed in E3700019 as not run are not covered."
+evidence = ["E3700019"]
+
+[[claim]]
+id = "C3700019"
+entities = ["viewunified2.so"]
+status = "verified-offline"
+text = "In the ILCE-6400 2.00 updater viewUnified2.so, five V1A exports have replayed contracts. Five helpers read flash compensation, sound level, ISO limits and f-numbers of a screen from the table of camera settings; the aperture helpers cut the limits of the lens to f/1.8 and f/11 and look the numbers up in one of three rows of 18 f-numbers, chosen by settings byte 0xC2 and a smallest f-number of 6.4. Unicorn 2.1.4 replay on objects from original constructors, with no Sony function replaced, matched the same steps run one by one in memory, call order and arguments in 31 of 31 cases. The inner behaviour of the called routines and the paths listed in E3700020 as not run are not covered."
+evidence = ["E3700020"]
+
+[[claim]]
+id = "C3700020"
+entities = ["viewunified2.so"]
+status = "verified-offline"
+text = "In the ILCE-6400 2.00 updater viewUnified2.so, five V2A exports have replayed contracts. The camera starts HDMI output next to its own display only if backup item 0x1070B63 is 1 and the output is not active yet, and leaves the viewfinder before it; ending the output does not depend on the active state, as replayed in all eight states of the three questions. Unicorn 2.1.4 replay on objects from original constructors, with no Sony function replaced, matched the same steps run one by one in memory, call order and arguments in 40 of 40 cases. The inner behaviour of the called routines and the paths listed in E3700021 as not run are not covered."
+evidence = ["E3700021"]
+
+[[claim]]
+id = "C3700021"
+entities = ["viewunified2.so"]
+status = "verified-offline"
+text = "In the ILCE-6400 2.00 updater viewUnified2.so, three V2E exports have replayed contracts. PAS_Index mode 2 shows the image list at 0.75 of its height and moves it down by an eighth of the height, with images and gaps from two tables chosen by the layout, and the date code widget reports its size and place as four whole 16-bit numbers. Unicorn 2.1.4 replay on objects from original constructors, with no Sony function replaced, matched the same steps run one by one in memory, call order and arguments in 24 of 24 cases. The inner behaviour of the called routines and the paths listed in E3700022 as not run are not covered."
+evidence = ["E3700022"]
