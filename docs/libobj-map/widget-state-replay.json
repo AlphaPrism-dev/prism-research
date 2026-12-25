@@ -1,0 +1,112 @@
+{
+  "schema": "libobj-widget-replay-v1",
+  "evidence": "E2400009",
+  "inputs": {
+    "viewUnified2.so": "1e2867b6bff2d4fd4d3b93bacf8c7da0b9a86f266b4ba1763230e33badb6e7f2",
+    "CautionConfig.so": "bfd1bd7bad0ab3478b894da5dbb51c15464b1bedc4201240ccb61cd743150ef7",
+    "libObj.so": "60ffd2b0f31f4bc139a7c13a4f62c25cdeb6a531ad5ef35df48471e6e36e88b1",
+    "libMWF.so": "a79dc0d558e6454e31e57ea3b026364be924d0e78c1b6101015125a249f7e274",
+    "libbackup.so": "ab3ad7b492a1654bfa3f1468106785f933539fffcbe709f808af8dc2c59bbc15",
+    "libosal_uipc.so": "b6ded35add9582413b401cf4db78ec2c9a201b632e78c2731d6bbb379249b3eb",
+    "libosal_utm.so": "dcdb2ac0cae38fe6a1960e3bc9d9aca9cfdf117068db06fecf76ffbaab1023e8",
+    "libosal_ulogio.so": "41d7e6c96537cb50619a733cf8732428c9ce2f0cbc7800d16792ae66d48a0f86",
+    "libpthread-2.11.2.so": "938387093567f5721bdeafa5bf68275d3a8705c8c6536745358e229af27fcab8",
+    "libc-2.11.2.so": "bceb5cfb7769b54bf9c9d178b8a5f4579531c0f60e673cbcae872a8c7a3508fb",
+    "libstdc++.so.6.0.14": "aee778e0f0d6a4dc6031d3e50940ff831a4222d9efa438fcdd28599e07e75918",
+    "libm-2.11.2.so": "242ead6d18e4daf0654e77dacab176a6bda111e2471295a90c41e1808e01dcf2",
+    "libgcc_s.so.1": "8bd5d5090857668a81b23077a662a7749279ff1c729fb205b9c886d2178a51a9",
+    "libdl-2.11.2.so": "ec86a3438cf7df1951be3023b3ddc90d5b6360fa48e60d20cc8b497a6345ef35"
+  },
+  "sony_functions_replaced": 0,
+  "stand_ins": [
+    "display driver size 640x480",
+    "clock_gettime"
+  ],
+  "widgets_built_by_original_constructors": [
+    "GEN_Panel",
+    "GEN_Histogram",
+    "GEN_Lines",
+    "GEN_CacheInsImg",
+    "GEN_QRCode",
+    "GEN_Button",
+    "GEN_BarScroll",
+    "GEN_EditBox",
+    "GEN_Icon",
+    "GEN_IconLoop",
+    "GEN_AudioLvMeterBI",
+    "GEN_Calendar",
+    "GEN_CalcHltInfo"
+  ],
+  "cases_passed": 248,
+  "exports": [
+    {
+      "symbol": "_ZN2ux6wgtsys6Widget7setModeENS1_10WidgetModeE",
+      "shard": "O1B",
+      "vaddr": "0x005ed9a0",
+      "size": 12,
+      "cases": 36,
+      "not_run": "the reset of child widgets",
+      "bytes_not_executed": []
+    },
+    {
+      "symbol": "_ZN2ux6wgtsys5Layer9setActiveEb",
+      "shard": "O1B",
+      "vaddr": "0x005ef1a6",
+      "size": 14,
+      "cases": 16,
+      "not_run": "",
+      "bytes_not_executed": []
+    },
+    {
+      "symbol": "_ZN2ux6wgtsys6Widget10setLayerIDERKNS_4core2IDE",
+      "shard": "O1B",
+      "vaddr": "0x005ed584",
+      "size": 92,
+      "cases": 48,
+      "not_run": "the reset for the empty id",
+      "bytes_not_executed": [
+        [
+          80,
+          92
+        ]
+      ]
+    },
+    {
+      "symbol": "_ZN2ux6wgtsys6Widget5isHitERKNS_4core7Vector2E",
+      "shard": "O1B",
+      "vaddr": "0x005ed0f8",
+      "size": 218,
+      "cases": 117,
+      "not_run": "a class with its own hit test",
+      "bytes_not_executed": []
+    },
+    {
+      "symbol": "_ZN2ux6wgtsys6Widget17calcLocalMousePosEh",
+      "shard": "O1B",
+      "vaddr": "0x005ed268",
+      "size": 96,
+      "cases": 16,
+      "not_run": "",
+      "bytes_not_executed": [
+        [
+          86,
+          96
+        ]
+      ]
+    },
+    {
+      "symbol": "_ZN13AppWidgetBase10setArenaIDEh",
+      "shard": "O1B",
+      "vaddr": "0x003fedea",
+      "size": 94,
+      "cases": 15,
+      "not_run": "",
+      "bytes_not_executed": [
+        [
+          46,
+          60
+        ]
+      ]
+    }
+  ]
+}

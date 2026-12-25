@@ -29,6 +29,11 @@ records = [
   "E2400004",
   "E2400002",
   "E2400003",
+  "E2400005",
+  "E2400006",
+  "E2400007",
+  "E2400008",
+  "E2400009",
 ]
 deep_reviewed = [
   "E0483",
@@ -49,6 +54,11 @@ deep_reviewed = [
   "E2400004",
   "E2400002",
   "E2400003",
+  "E2400005",
+  "E2400006",
+  "E2400007",
+  "E2400008",
+  "E2400009",
 ]
 
 [[entity]]
@@ -339,3 +349,38 @@ entities = ["libObj.so", "libobj.shard-map", "libobj.o9r"]
 status = "verified-offline"
 text = "Wave 5 live im.elf 55-DSO snapshot vtable/container/callback replay (269/269 .init_array + WidgetLayouter::sys_initialize warmup, 3,682 real .rel.dyn vtables, 16 fail-closed profiles) and parallel recursive-descent CFG + strict Tarjan SCC closure (E2400002) promote 50,909 libObj.so functions to SPEC_READY (38,519 LIVE_VTABLE_OBJ_REPLAY + 12,390 REC_DAG_CLOSED_OBJ; 1,002 POSIX-IO/U/V/S functions explicitly blocked fail-closed), lifting Exported C++ API from 56.44 % to 93.87 % (1,661/1,853 SPEC_READY) and .ARM.exidx Functions from 29.89 % to 92.89 % (53,939/60,213 SPEC_READY, 0 UNMAPPED)."
 evidence = ["E2400002"]
+
+[[claim]]
+id = "C2400002"
+entities = ["libObj.so", "libobj.shard-map"]
+status = "verified-offline"
+text = "In the ILCE-6400 2.00 updater libObj.so, six O1B exports have replayed contracts. Sprite setters change count, position, size and color of 0x2C-byte rectangles, initSprite allocates them, and LayerBase::moveLast moves a layer to the end of the layer list. Unicorn 2.1.4 replay on objects from original constructors, with no Sony function replaced, matched every return value and every changed byte of writable memory in 169 of 169 cases. Nothing was drawn, and the paths listed in E2400005 as not run are not covered."
+evidence = ["E2400005"]
+
+[[claim]]
+id = "C2400003"
+entities = ["libObj.so", "libobj.shard-map"]
+status = "verified-offline"
+text = "In the ILCE-6400 2.00 updater libObj.so, five O9R exports have replayed contracts. Four sprite getters return the stored width, height, color address and color resource id of a rectangle, and WidgetSystem::getLayer returns the layer with an id or 0. Unicorn 2.1.4 replay on objects from original constructors, with no Sony function replaced, matched every return value and every changed byte of writable memory in 28 of 28 cases. Nothing was drawn, and the paths listed in E2400006 as not run are not covered."
+evidence = ["E2400006"]
+
+[[claim]]
+id = "C2400004"
+entities = ["libObj.so", "libobj.shard-map"]
+status = "verified-offline"
+text = "In the ILCE-6400 2.00 updater libObj.so, nine O1C exports have replayed contracts. GEN_Panel lays five rectangles out as a middle and four edges, GEN_CacheInsImg and GEN_QRCode stretch their picture over the widget, and the two index widgets divide their size into whole-pixel cells. Unicorn 2.1.4 replay on objects from original constructors, with no Sony function replaced, matched every return value and every changed byte of writable memory in 140 of 140 cases. Nothing was drawn, and the paths listed in E2400007 as not run are not covered."
+evidence = ["E2400007"]
+
+[[claim]]
+id = "C2400005"
+entities = ["libObj.so", "libobj.shard-map"]
+status = "verified-offline"
+text = "In the ILCE-6400 2.00 updater libObj.so, eight O1C exports have replayed contracts. GEN_BarImage and GEN_BarScroll compute their parts, progress and knob position from the track length, margins and counts, GEN_Button sets two state bytes, and two lists store their item count or line scroll request. Unicorn 2.1.4 replay on objects from original constructors, with no Sony function replaced, matched every return value and every changed byte of writable memory in 486 of 486 cases. Nothing was drawn, and the paths listed in E2400008 as not run are not covered."
+evidence = ["E2400008"]
+
+[[claim]]
+id = "C2400006"
+entities = ["libObj.so", "libobj.shard-map"]
+status = "verified-offline"
+text = "In the ILCE-6400 2.00 updater libObj.so, six O1B exports have replayed contracts. Widget::setMode shows or hides a widget, setLayerID moves it between layers, isHit tests its cut rectangle grown by four margins, calcLocalMousePos converts a pointer position, Layer::setActive shows or hides a layer, and setArenaID marks a widget and its children. Unicorn 2.1.4 replay on objects from original constructors, with no Sony function replaced, matched every return value and every changed byte of writable memory in 248 of 248 cases. Nothing was drawn, and the paths listed in E2400009 as not run are not covered."
+evidence = ["E2400009"]
