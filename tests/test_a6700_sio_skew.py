@@ -140,7 +140,10 @@ class Link:
 class SioSkew(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        source = (emulator_dir("qemu-a6700") / "hw/misc/a6700-sio.c").read_text(encoding="utf-8")
+        path = emulator_dir("qemu-a6700") / "hw/misc/a6700-sio.c"
+        if not path.is_file():
+            raise unittest.SkipTest("no emulators checkout")
+        source = path.read_text(encoding="utf-8")
         block = source[source.index("/* test-block-begin: sio-cp-stop */"):source.index("/* test-block-end: sio-cp-stop */")]
         cls.tmp = tempfile.TemporaryDirectory()
         d = Path(cls.tmp.name)
