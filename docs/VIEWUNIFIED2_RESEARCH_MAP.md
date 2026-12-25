@@ -104,6 +104,10 @@ and zone area widgets. [E3700010](evidence/3700010-viewunified2-pas-widget-repla
 `tools.research.viewunified2_pas_widget_replay` adds the image setters of the Fn menu button and two calls of the
 menu popup. [E3700011](evidence/3700011-viewunified2-fn-menu-popup-replay.md)
 
+`tools.research.viewunified2_pas_widget_replay` adds the second-level popups of the two settings lists and three
+getters of the menu helper. The original settings tree of CautionConfig.so (18,481 nodes) is built by its own
+start-up code. [E3700012](evidence/3700012-viewunified2-settings-list-replay.md)
+
 ## 3. Domain Shards (`V1A`–`V9R`)
 
 | Domain | Phase | Functions | Exports | Imports | Tags | ABI |

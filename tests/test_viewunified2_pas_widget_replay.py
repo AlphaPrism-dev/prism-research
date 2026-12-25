@@ -61,6 +61,18 @@ class ZoneTests(unittest.TestCase):
 
 
 class MenuTests(unittest.TestCase):
+    def test_the_deepest_selected_item_counts_up_to_two_levels(self) -> None:
+        memory = {0xC: 100}
+        self.assertEqual(pas.item_of(Log(0, memory=memory), 0), 0)
+        self.assertEqual(pas.item_of(Log(1, (1, 200), 0, memory=memory), 0), 200)
+        self.assertEqual(pas.item_of(Log(1, (1, 200), 1, (1, 300), memory=memory), 0), 300)
+
+    def test_a_node_without_items_closes_the_popup(self) -> None:
+        for answer in ((0, 0), (1, 0), (1, 0xFFFFFFFF)):
+            log = Log(0, answer)
+            self.assertEqual(pas.open_steps(pas.LIST_TAB, pas.TAB_POPUP)(9)(log, 0), 0)
+            self.assertEqual(log.steps[-1], (pas.symbol(pas.LIST_TAB, "16closeLevel2PopupEv"), 0))
+
     def test_zebra_switch_swaps_the_first_two_places(self) -> None:
         def places(on: int) -> list[int]:
             log = Log()

@@ -11,7 +11,7 @@ from __future__ import annotations
 import struct
 from collections.abc import Callable, Iterator
 from pathlib import Path
-from typing import Any
+from typing import Any, NamedTuple
 
 if __package__ in (None, ""):
     import sys
@@ -129,6 +129,117 @@ def zebra_steps(*images: int) -> Steps:
     return steps
 
 
+def close_steps(popup: int, close: int, flag: int, first_mode: int, second_mode: int,
+                fields: tuple[int, ...], state: int) -> Rule:
+    """Close the second-level popup and put the list back into its state 2."""
+    def rule() -> Steps:
+        def steps(r: Recorder, w: int) -> int:
+            answer = r.call(close, w + popup)
+            if answer:
+                r.byte(flag, 0)
+                r.call(first_mode, w, 0)
+                r.call(second_mode, w, 1)
+                for offset, value in zip(fields, (0xFFFFFFFF, 0)):
+                    r.word(offset, value)
+                r.call(state, w, 2)
+                r.slot(w, 0x1AC)
+            return answer
+
+        return steps
+
+    return rule
+
+
+class Level2(NamedTuple):
+    """A list widget with a second-level popup: offsets and routines of its class."""
+
+    popup: int
+    flag: int
+    before: int
+    describe: int
+    reset: tuple[int, ...]
+    fill: int
+    clear: tuple[int, ...]
+    place: int
+    move: int
+    state: int
+    after: int
+    fields: tuple[int, ...]
+
+
+TAB_POPUP = Level2(0xE618, 0x16055, 0x5B56DC, 0x5B411E, (0x55D70E,), 0x55F468, (0x208,), 0x55D9B0, 0x5B4964, 0x5B4BCA, 0x5B6954,
+                   (0x20C, 0x208))
+ITEM_POPUP = Level2(0x13FD0, 0x1B3AD, 0x5C027C, 0x5615BA, (0x5AFA3A, 0x5B163C), 0x5B0E20, (), 0x5AFCD8, 0x5BF54C, 0x5BF812, 0x5BF82C,
+                    (0xD250,))
+
+
+def open_steps(name: str, k: Level2) -> Rule:
+    """Open the popup for a settings node that has selectable items, else close it."""
+    close = symbol(name, "16closeLevel2PopupEv")
+
+    def rule(node: int) -> Steps:
+        def steps(r: Recorder, w: int) -> int:
+            r.call(k.before, w)
+            known, count = r.out(node, 0x10)
+            if not known or not 0 < count < 1 << 31:
+                r.call(close, w)
+                return 0
+            r.call(k.describe, b"")
+            info = bytes(r.machine.uc.mem_read(base.STACK + 0x100, 0x10)) + bytes(4)
+            if r.machine.uc.mem_read(w + 0x1D8, 1) != b"\0":
+                return 0
+            r.call(k.reset[0], w + k.popup, 5)
+            for routine in k.reset[1:]:
+                r.call(routine, w + k.popup)
+            answer = r.call(k.fill, w + k.popup, info, node)
+            for offset in k.clear:
+                r.word(offset, 0)
+            r.byte(k.flag, answer)
+            r.call(k.place, b"", w + k.popup)
+            r.call(k.move, w, *r.machine.words(base.STACK + 0x100, 2))
+            if answer:
+                r.call(k.state, w, 3)
+            else:
+                r.call(close, w)
+            r.call(k.after, w)
+            return answer
+
+        return steps
+
+    return rule
+
+
+def item_of(r: Recorder, util: int) -> int:
+    """The selected item of the selected item of the current settings node, as deep as the tree goes."""
+    node = r.machine.get(util + 0xC)
+    if not r.slot(node, 0xAC):
+        return 0
+    _found, item = r.out(node, 0x28)
+    if r.slot(item, 0xAC):
+        _found, item = r.out(item, 0x28)
+    return item
+
+
+def value_steps() -> Steps:
+    def steps(r: Recorder, util: int) -> int:
+        item = item_of(r, util)
+        return r.call(symbol(MENU, "19getProcValIdForItemEP18CmnViewSettingNode"), util, item) if item else 0xFFFFFFFF
+
+    return steps
+
+
+def text_steps(kind: int) -> Rule:
+    """The text id that the selected item keeps as its property of the given kind."""
+    def rule() -> Steps:
+        def steps(r: Recorder, util: int) -> int:
+            item = item_of(r, util)
+            return r.out(item, 0x80, kind, start=0xFFFFFFFF)[1] if item else 0xFFFFFFFF
+
+        return steps
+
+    return rule
+
+
 WIDE_KINDS, TALL_KINDS = (1, 2, 4, 5, 7), (3, 6)
 
 
@@ -227,6 +338,41 @@ def zone_state(panel: int, width: int = 90, height: int = 50) -> Prepare:
     return state
 
 
+def list_of(name: str, node: str) -> Callable[[Any, int], None]:
+    return lambda m, w: void(m.run(symbol(name, "19initMenuDataForListEP18CmnViewSettingNode"), w, m.exports[node]))
+
+
+def used(name: str, k: Level2, node: str, shown: bool) -> Prepare:
+    """A list on a settings node, with its popup open or not."""
+    def state(m: Any, w: int) -> None:
+        list_of(name, node)(m, w)
+        if shown:
+            opened(k.popup, k.flag)(m, w)
+            for offset in k.fields:  # the choice that closing has to forget
+                m.put(w + offset, 3)
+
+    return state
+
+
+def locked(name: str, k: Level2) -> Prepare:
+    """The byte at 0x1D8 keeps the popup from opening."""
+    def state(m: Any, w: int) -> None:
+        list_of(name, TREES[0])(m, w)
+        m.uc.mem_write(w + 0x1D8, b"\x01")
+
+    return state
+
+
+def menu_at(node: str, current: str = "") -> Prepare:
+    """The menu helper on a settings tree. ``current`` then moves it to a single item."""
+    def state(m: Any, w: int) -> None:
+        m.run(symbol(MENU, "19initSettingNodeDataEP18CmnViewSettingNode"), w, m.exports[node])
+        if current:
+            m.put(w + 0xC, m.exports[current])
+
+    return state
+
+
 def opened(offset: int, flag: int) -> Prepare:
     """Text, image and mode of the popup as after an earlier use, so that closing has something to undo."""
     def state(m: Any, w: int) -> None:
@@ -259,6 +405,8 @@ FOUR = (IMAGES[:4], IMAGES[3:])
 ZONES = tuple((other, kind) for other in (0, 1) for kind in range(9))
 ZONE_STATES = tuple(zone_state(panel) for panel in (0, 1, 2, 3, 4))
 SWITCH = ((0,), (1,))
+NO_FILL = "closing the popup again when it could not be filled"
+MENUS = (*(menu_at(node) for node in TREES), menu_at(TREES[0], ITEMS[1]))
 BAR_KINDS = tuple(words(w1dc=value) for value in (0, 1, 7))
 
 
@@ -295,6 +443,24 @@ BUTTON_EXPORTS: tuple[Export, ...] = (
     export("V1C", POPUP, "19setFilterAlphaValueEii", 0x5A688C, 34, 0, alpha_steps,
            tuple((i, alpha) for i in range(6) for alpha in (0, 128, 255, 0x1FF)), (words(),)),
     export("V1C", POPUP, "14closeMenuPopupEv", 0x5A5158, 256, 0x6490, popup_close_steps, ((),), (popup_open,)),
+)
+LIST_EXPORTS: tuple[Export, ...] = (
+    export("V1C", LIST_TAB, "16closeLevel2PopupEv", 0x5B558C, 80, 0x208,
+           close_steps(0xE618, 0x55D738, 0x16055, 0x5B5570, 0x5B551E, TAB_POPUP.fields, 0x5B4BCA), ((),),
+           tuple(used(LIST_TAB, TAB_POPUP, tree, shown) for tree in TREES for shown in (False, True))),
+    export("V1C", LIST_ITEM, "16closeLevel2PopupEv", 0x5C0164, 80, 0xD250,
+           close_steps(0x13FD0, 0x5AFA64, 0x1B3AD, 0x5C014A, 0x5C00F2, ITEM_POPUP.fields, 0x5BF812), ((),),
+           tuple(used(LIST_ITEM, ITEM_POPUP, tree, shown) for tree in TREES for shown in (False, True))),
+    export("V1C", LIST_TAB, "15openLevel2PopupEP18CmnViewSettingNode", 0x5B6A50, 196, 0x208, open_steps(LIST_TAB, TAB_POPUP),
+           tuple((node,) for node in (*ITEMS, *TREES)), (*(used(LIST_TAB, TAB_POPUP, tree, False) for tree in TREES[:2]), locked(LIST_TAB, TAB_POPUP)),
+           NO_FILL),
+    export("V1C", LIST_ITEM, "15openLevel2PopupEP18CmnViewSettingNode", 0x5C02D0, 196, 0xD250,
+           open_steps(LIST_ITEM, ITEM_POPUP), tuple((node,) for node in (*ITEMS, *TREES)),
+           (*(used(LIST_ITEM, ITEM_POPUP, tree, False) for tree in TREES[:2]), locked(LIST_ITEM, ITEM_POPUP)),
+           NO_FILL),
+    export("V1C", MENU, "10getProcValEv", 0x2FEA8A, 90, 0xC, value_steps, ((),), MENUS),
+    export("V1C", MENU, "17getGuideTitleTextEv", 0x2FED78, 102, 0xC, text_steps(0), ((),), MENUS),
+    export("V1C", MENU, "12getGuideTextEv", 0x2FEDDE, 102, 0xC, text_steps(6), ((),), MENUS),
 )
 
 
@@ -335,6 +501,8 @@ BATCHES = (
     first.Batch("E3700010", "pas-widget-replay.json", WIDGET_EXPORTS, WIDGETS, start_machine, MAP_DIR, SHARDS,
                 "viewunified2-widget-replay-v1", icons.STAND_INS),
     first.Batch("E3700011", "fn-menu-popup-replay.json", BUTTON_EXPORTS, WIDGETS, start_machine, MAP_DIR, SHARDS,
+                "viewunified2-widget-replay-v1", icons.STAND_INS),
+    first.Batch("E3700012", "settings-list-replay.json", LIST_EXPORTS, WIDGETS, start_machine, MAP_DIR, SHARDS,
                 "viewunified2-widget-replay-v1", icons.STAND_INS),
 )
 
