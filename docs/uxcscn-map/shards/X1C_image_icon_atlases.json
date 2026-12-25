@@ -32,7 +32,7 @@
           "E0857",
           "map:uxcscn#UXC04",
           "index:uxcscn_map",
-          "E9896"
+          "E3500003"
         ],
         "note": "Live Unicorn 2.1.4 verified uxd\\x07 + 4 slot lookups + 24 libObj 0x007a2696..0x007a272c getter calls; 264/264 LDEC 8x8 RGBA4444 exact matches (2 9-patch 0xe8000000)."
       },
@@ -51,7 +51,7 @@
           "E0857",
           "map:uxcscn#UXC04",
           "index:uxcscn_map",
-          "E9896"
+          "E3500003"
         ],
         "note": "Live Unicorn 2.1.4 verified uxd\\x07 + 6 slot lookups + 32 libObj 0x007a2696..0x007a272c getter calls; 2207/2207 LDEC 8x8 RGBA4444 exact matches (5 9-patch 0xe8000000)."
       },
@@ -70,7 +70,7 @@
           "E0857",
           "map:uxcscn#UXC04",
           "index:uxcscn_map",
-          "E9896"
+          "E3500003"
         ],
         "note": "Live Unicorn 2.1.4 verified uxd\\x07 + 6 slot lookups + 32 libObj 0x007a2696..0x007a272c getter calls; 676/676 LDEC 8x8 RGBA4444 exact matches (13 9-patch 0xe8000000)."
       },
@@ -89,7 +89,7 @@
           "E0857",
           "map:uxcscn#UXC04",
           "index:uxcscn_map",
-          "E9896"
+          "E3500003"
         ],
         "note": "Live Unicorn 2.1.4 verified uxd\\x07 + 5 slot lookups + 24 libObj 0x007a2696..0x007a272c getter calls; 1746/1746 LDEC 8x8 RGBA4444 exact matches (0 9-patch 0xe8000000)."
       },
@@ -108,7 +108,7 @@
           "E0857",
           "map:uxcscn#UXC04",
           "index:uxcscn_map",
-          "E9896"
+          "E3500003"
         ],
         "note": "Live Unicorn 2.1.4 verified uxd\\x07 + 3 slot lookups + 16 libObj 0x007a2696..0x007a272c getter calls; 37/37 LDEC 8x8 RGBA4444 exact matches (0 9-patch 0xe8000000)."
       },
@@ -127,7 +127,7 @@
           "E0857",
           "map:uxcscn#UXC04",
           "index:uxcscn_map",
-          "E9896"
+          "E3500003"
         ],
         "note": "Live Unicorn 2.1.4 verified uxd\\x07 + 4 slot lookups + 16 libObj 0x007a2696..0x007a272c getter calls; 168/168 LDEC 8x8 RGBA4444 exact matches (0 9-patch 0xe8000000)."
       },
@@ -146,7 +146,7 @@
           "E0857",
           "map:uxcscn#UXC04",
           "index:uxcscn_map",
-          "E9896"
+          "E3500003"
         ],
         "note": "Live Unicorn 2.1.4 verified uxd\\x07 + 6 slot lookups + 32 libObj 0x007a2696..0x007a272c getter calls; 6550/6550 LDEC 8x8 RGBA4444 exact matches (90 9-patch 0xe8000000)."
       },
@@ -165,7 +165,7 @@
           "E0857",
           "map:uxcscn#UXC04",
           "index:uxcscn_map",
-          "E9896"
+          "E3500003"
         ],
         "note": "Live Unicorn 2.1.4 verified uxd\\x07 + O_DIRECT bit26 (0x0079d5e2==1) + 16 descriptor getter calls; 2/2 raw 640x480x2 512B-aligned frames."
       }

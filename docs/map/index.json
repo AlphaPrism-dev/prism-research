@@ -22,7 +22,7 @@
     "avcam": {
       "title": "av-cam.bin (ORIL RTOS) static index, cross-build translation, and shard maturity",
       "doc": "docs/map/avcam.md",
-      "reviewed": "2026-12-14",
+      "reviewed": "2026-12-24",
       "evidence_span": "see record index"
     },
     "bionz-xr": {
@@ -100,7 +100,7 @@
     "mods": {
       "title": "Mod Loader and firmware mods",
       "doc": "docs/map/mods.md",
-      "reviewed": "2026-12-07",
+      "reviewed": "2026-12-21",
       "evidence_span": "see record index"
     },
     "native-debugger": {
@@ -166,13 +166,13 @@
     "uxcscn": {
       "title": "BIONZ X .uxc/.uxd UI containers, offset-table parser, and scene records",
       "doc": "docs/map/uxcscn.md",
-      "reviewed": "2026-12-07",
+      "reviewed": "2026-12-13",
       "evidence_span": "see record index"
     },
     "vcdcodec": {
       "title": "vcd_firmware.bin: IMOLA codec CPU firmware (MIPS32LE)",
       "doc": "docs/map/vcdcodec.md",
-      "reviewed": "2026-12-07",
+      "reviewed": "2026-12-20",
       "evidence_span": "see record index"
     },
     "viewunified2": {
@@ -617,7 +617,10 @@
       "active_claims": [
         "AVC06",
         "AVC07",
-        "AVC08"
+        "AVC08",
+        "C1300005",
+        "C1300006",
+        "C1300007"
       ],
       "inactive_claims": []
     },
@@ -683,6 +686,23 @@
       "anchor": "avcam.md#avcam-a7m3-s1c-s2a",
       "active_claims": [
         "AVC07"
+      ],
+      "inactive_claims": []
+    },
+    "avcam.a7c_203": {
+      "area": "avcam",
+      "name": "ILCE-7C FW 2.03 av-cam.bin",
+      "kind": "source",
+      "address": null,
+      "aliases": [
+        "0c77df57",
+        "0c77df5708ce672306a431ec26f4bce41765598b487402fe32eb887f3169c3b9"
+      ],
+      "anchor": "avcam.md#avcam-a7c-203",
+      "active_claims": [
+        "C1300005",
+        "C1300006",
+        "C1300007"
       ],
       "inactive_claims": []
     },
@@ -998,7 +1018,15 @@
         "DMM2806",
         "DMM2807",
         "DMM2808",
-        "DMM2782"
+        "DMM2782",
+        "DMM2809",
+        "C1600001",
+        "C1600002",
+        "C1600003",
+        "C1600004",
+        "C1600005",
+        "C1600006",
+        "C1600007"
       ],
       "inactive_claims": [
         "DMM05",
@@ -1039,7 +1067,10 @@
         "DMM44",
         "DMM2780A",
         "DMM2783",
-        "DMM2782"
+        "DMM2782",
+        "DMM2809",
+        "C1600001",
+        "C1600003"
       ],
       "inactive_claims": [
         "DMM05",
@@ -1104,7 +1135,10 @@
         "DMM2806",
         "DMM2807",
         "DMM2808",
-        "DMM2782"
+        "DMM2782",
+        "DMM2809",
+        "C1600002",
+        "C1600003"
       ],
       "inactive_claims": []
     },
@@ -4708,6 +4742,18 @@
         "MPR210",
         "MPR211",
         "MPR212",
+        "MPR213",
+        "MPR214",
+        "MPR215",
+        "MPR216",
+        "MPR217",
+        "MPR218",
+        "MPR219",
+        "MPR220",
+        "MPR221",
+        "MPR222",
+        "MPR223",
+        "MPR224",
         "C2300014",
         "C2300015",
         "C2300016",
@@ -4750,7 +4796,8 @@
       "active_claims": [
         "MPR13",
         "MPR14",
-        "MPR124"
+        "MPR124",
+        "MPR213"
       ],
       "inactive_claims": []
     },
@@ -4820,7 +4867,16 @@
         "MPR180",
         "MPR182",
         "MPR184",
-        "MPR01"
+        "MPR01",
+        "MPR214",
+        "MPR216",
+        "MPR217",
+        "MPR218",
+        "MPR219",
+        "MPR220",
+        "MPR221",
+        "MPR222",
+        "MPR223"
       ],
       "inactive_claims": [
         "MPR38",
@@ -4892,7 +4948,10 @@
         "MPR187",
         "MPR188",
         "MPR05",
-        "MPR06"
+        "MPR06",
+        "MPR219",
+        "MPR222",
+        "MPR223"
       ],
       "inactive_claims": [
         "MPR40",
@@ -5071,7 +5130,9 @@
         "MPR131",
         "MPR163",
         "MPR169",
-        "MPR07"
+        "MPR07",
+        "MPR220",
+        "MPR221"
       ],
       "inactive_claims": []
     },
@@ -5117,7 +5178,8 @@
         "MPR162",
         "MPR166",
         "MPR186",
-        "MPR09"
+        "MPR09",
+        "MPR220"
       ],
       "inactive_claims": []
     },
@@ -5167,7 +5229,10 @@
         "MPR187",
         "MPR188",
         "MPR05",
-        "MPR06"
+        "MPR06",
+        "MPR219",
+        "MPR222",
+        "MPR223"
       ],
       "inactive_claims": []
     },
@@ -5230,7 +5295,9 @@
       "active_claims": [
         "MPR10",
         "MPR110",
-        "MPR113"
+        "MPR113",
+        "MPR218",
+        "MPR220"
       ],
       "inactive_claims": []
     },
@@ -5779,6 +5846,22 @@
       ],
       "inactive_claims": []
     },
+    "mod.eshutter-speed": {
+      "area": "mods",
+      "name": "EShutterSpeed (ILCE-7C FW 2.03)",
+      "kind": "module",
+      "address": null,
+      "aliases": [
+        "EShutterSpeed.mod",
+        "eshutter_speed",
+        "Hybrid M+E"
+      ],
+      "anchor": "mods.md#mod-eshutter-speed",
+      "active_claims": [
+        "C2600001"
+      ],
+      "inactive_claims": []
+    },
     "mod.loader-v2": {
       "area": "mods",
       "name": "Mod Loader v2",
@@ -5836,7 +5919,19 @@
         "C9135",
         "C9137",
         "C9138",
-        "C_MODS_A7C_AUTO_EVAL"
+        "C_MODS_A7C_AUTO_EVAL",
+        "C2600001",
+        "C2600002",
+        "C2600003",
+        "C2600004",
+        "C2600005",
+        "C2600006",
+        "C2600007",
+        "C2600008",
+        "C2600009",
+        "C2600010",
+        "C2600011",
+        "C2600012"
       ],
       "inactive_claims": [
         "C18",
@@ -5958,7 +6053,8 @@
         "C9107",
         "C9108",
         "C9109",
-        "C9120"
+        "C9120",
+        "C2600012"
       ],
       "inactive_claims": [
         "C18"
@@ -8240,12 +8336,16 @@
         "C9364",
         "C9367",
         "C9368",
+        "C9369",
         "C9370",
         "C9371",
         "C9372",
         "C9373",
         "C9374",
+        "C9375",
         "C9376",
+        "C9377",
+        "C9380",
         "C9381",
         "C9382",
         "C9507",
@@ -8388,11 +8488,7 @@
         "C9160",
         "C9176",
         "C9178",
-        "C9202",
-        "C9369",
-        "C9375",
-        "C9377",
-        "C9380"
+        "C9202"
       ]
     },
     "qemu.a6700-gpe": {
@@ -9915,16 +10011,16 @@
         "SPC16",
         "SPC18",
         "SPC25",
-        "SPC35",
+        "SPC26",
         "SPC28",
-        "SPC36",
-        "SPC34"
+        "SPC30",
+        "SPC35",
+        "SPC36"
       ],
       "inactive_claims": [
         "SPC14",
-        "SPC26",
-        "SPC30",
-        "SPC32"
+        "SPC32",
+        "SPC34"
       ]
     },
     "spica.ccnr": {
@@ -9946,10 +10042,12 @@
         "SPC20",
         "SPC21",
         "SPC22",
-        "SPC34"
+        "SPC35",
+        "SPC37"
       ],
       "inactive_claims": [
-        "SPC32"
+        "SPC32",
+        "SPC34"
       ]
     },
     "spica.apl": {
@@ -9975,10 +10073,11 @@
         "SPC21",
         "SPC22",
         "SPC29",
-        "SPC34"
+        "SPC35"
       ],
       "inactive_claims": [
-        "SPC32"
+        "SPC32",
+        "SPC34"
       ]
     },
     "spica.tap-tables": {
@@ -10042,10 +10141,11 @@
         "SPC12",
         "SPC13",
         "SPC31",
-        "SPC34"
+        "SPC35"
       ],
       "inactive_claims": [
-        "SPC33"
+        "SPC33",
+        "SPC34"
       ]
     },
     "spica.yc-pin": {
@@ -10061,10 +10161,11 @@
         "SPC17",
         "SPC24",
         "SPC25",
-        "SPC34"
+        "SPC35"
       ],
       "inactive_claims": [
-        "SPC33"
+        "SPC33",
+        "SPC34"
       ]
     },
     "spica.4k-tap-record": {
@@ -10081,10 +10182,11 @@
         "SPC16",
         "SPC23",
         "SPC27",
-        "SPC34"
+        "SPC35"
       ],
       "inactive_claims": [
-        "SPC33"
+        "SPC33",
+        "SPC34"
       ]
     },
     "proc.storage-ringbuffer": {
@@ -10698,7 +10800,8 @@
       ],
       "anchor": "uxcscn.md#uxcscn-container-format",
       "active_claims": [
-        "UXC01"
+        "UXC01",
+        "UXC22"
       ],
       "inactive_claims": []
     },
@@ -10729,7 +10832,9 @@
         "UXC20",
         "C3500006",
         "UXC09",
-        "UXC10"
+        "UXC10",
+        "UXC21",
+        "UXC22"
       ],
       "inactive_claims": []
     },
@@ -10792,7 +10897,8 @@
         "UXC13",
         "UXC17",
         "UXC18",
-        "C3500006"
+        "C3500006",
+        "UXC21"
       ],
       "inactive_claims": []
     },
@@ -10864,7 +10970,14 @@
         "VCD58",
         "VCD57",
         "VCD59",
-        "VCD60"
+        "VCD60",
+        "VCD61",
+        "VCD62",
+        "VCD63",
+        "VCD64",
+        "VCD65",
+        "VCD66",
+        "C3600001"
       ],
       "inactive_claims": [
         "VCD35",
@@ -10916,7 +11029,8 @@
         "VCD51",
         "VCD54",
         "VCD57",
-        "VCD59"
+        "VCD59",
+        "VCD63"
       ],
       "inactive_claims": [
         "VCD35",
@@ -24455,7 +24569,7 @@
         "kind": "claim",
         "id": "SPC26",
         "file": "0869-spica-p2a-dual-stripe-p2b-ycpin-callers-and-p1c-tap-copy-decode.md",
-        "status": "retracted"
+        "status": "verified-offline"
       },
       {
         "area": "spica",
@@ -24626,13 +24740,6 @@
         "kind": "claim",
         "id": "SPC30",
         "file": "0874-spica-p1a-p1b-p2a-register-and-function-decode.md",
-        "status": "retracted"
-      },
-      {
-        "area": "spica",
-        "kind": "claim",
-        "id": "SPC36",
-        "file": "0874-spica-p1a-p1b-p2a-register-and-function-decode.md",
         "status": "verified-offline"
       },
       {
@@ -24763,7 +24870,7 @@
         "kind": "claim",
         "id": "SPC34",
         "file": "0880-spica-spec-ready-register-and-function-contracts.md",
-        "status": "verified-offline"
+        "status": "retracted"
       }
     ],
     "E0881": [
@@ -24922,7 +25029,7 @@
         "kind": "claim",
         "id": "SPC34",
         "file": "0886-tier1-strict-bar-grade-recalibration.md",
-        "status": "verified-offline"
+        "status": "retracted"
       },
       {
         "area": "vcdcodec",
@@ -25294,28 +25401,6 @@
         "status": "verified-offline"
       }
     ],
-    "E0901": [
-      {
-        "area": "spica",
-        "kind": "claim",
-        "id": "SPC35",
-        "file": "0901-yc-clamp-diagnostic-arguments.md",
-        "status": "verified-offline"
-      },
-      {
-        "area": "spica",
-        "kind": "claim",
-        "id": "SPC36",
-        "file": "0901-yc-clamp-diagnostic-arguments.md",
-        "status": "verified-offline"
-      },
-      {
-        "area": "spica",
-        "kind": "frontier",
-        "id": "F03",
-        "file": "0901-yc-clamp-diagnostic-arguments.md"
-      }
-    ],
     "E0902": [
       {
         "area": "imaging-pipeline",
@@ -25395,12 +25480,111 @@
         "file": "1300004-avcam-concolic-v16-s9r-upgrades.md"
       }
     ],
+    "E1300005": [
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300005",
+        "file": "1300005-ilce-7c-203-opengate-tier-a-and-imx410-vtotal.md",
+        "status": "verified-physical"
+      }
+    ],
+    "E1300006": [
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300006",
+        "file": "1300006-ilce-7c-203-imx410-tier-c-6k-spec.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1300007": [
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300007",
+        "file": "1300007-ilce-7c-203-tierc-6k-opengate-physical.md",
+        "status": "verified-physical"
+      }
+    ],
     "E1600001": [
       {
         "area": "dmm-idt",
         "kind": "claim",
         "id": "DMM2782",
         "file": "1600001-dmm-f03-rule0-headroom-and-dynamic-pool-resizing.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1600002": [
+      {
+        "area": "dmm-idt",
+        "kind": "claim",
+        "id": "DMM2809",
+        "file": "1600002-idtdmm-d2b-mass-dmm-ko-grant-verification.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1600003": [
+      {
+        "area": "dmm-idt",
+        "kind": "claim",
+        "id": "C1600001",
+        "file": "1600003-dmmko-k1a-module-config-and-ksym-abi.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1600004": [
+      {
+        "area": "dmm-idt",
+        "kind": "claim",
+        "id": "C1600002",
+        "file": "1600004-dmmko-k1b-extent-allocator-unicorn-replay.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1600005": [
+      {
+        "area": "dmm-idt",
+        "kind": "claim",
+        "id": "C1600003",
+        "file": "1600005-dmmko-k1c-unit-table-and-opengate-override.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1600006": [
+      {
+        "area": "dmm-idt",
+        "kind": "claim",
+        "id": "C1600004",
+        "file": "1600006-dmmko-k2a-ctrl-fsm-and-queue-arbitration.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1600007": [
+      {
+        "area": "dmm-idt",
+        "kind": "claim",
+        "id": "C1600005",
+        "file": "1600007-dmmko-k2b-uipc-and-senser-ipc-bridge.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1600008": [
+      {
+        "area": "dmm-idt",
+        "kind": "claim",
+        "id": "C1600006",
+        "file": "1600008-dmmko-k2c-memplug-pm-and-timer-watchdog.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1600009": [
+      {
+        "area": "dmm-idt",
+        "kind": "claim",
+        "id": "C1600007",
+        "file": "1600009-dmmko-k2d-procfs-and-ring-logging.md",
         "status": "verified-offline"
       }
     ],
@@ -32893,6 +33077,112 @@
         "status": "verified-offline"
       }
     ],
+    "E2300001": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR213",
+        "file": "2300001-libmpr-f02-non169-mp4-and-f05-cross-body-gates.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR224",
+        "file": "2300001-libmpr-f02-non169-mp4-and-f05-cross-body-gates.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2300002": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR214",
+        "file": "2300002-libmpr-deep-abi-import-tag-and-tls-unicorn-replay.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2300003": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR215",
+        "file": "2300003-libmpr-qemu-im-elf-avcam-ipc-and-abi-contracts.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2300004": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR216",
+        "file": "2300004-libmpr-symbolic-call-dag-and-stateful-cpp-replay.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2300005": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR217",
+        "file": "2300005-libmpr-dead-import-and-cli-tag-curation.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2300006": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR218",
+        "file": "2300006-libmpr-live-qemu-a6400-im-elf-ipc-and-coverage.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2300007": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR219",
+        "file": "2300007-libmpr-recursive-cfg-console-warmup-and-vtable-promotion.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2300008": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR220",
+        "file": "2300008-libmpr-tags-abi-uipc-peers-and-e2752-imports.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2300009": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR222",
+        "file": "2300009-libmpr-wave2-constream-mp4cb-and-vtable-promotion.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2300010": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR221",
+        "file": "2300010-libmpr-wave2-tag-replay-and-uipc-mediadetect-server.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2300011": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "MPR223",
+        "file": "2300011-libmpr-wave3-3hop-constream-zero-vtable-and-callback-promotion.md",
+        "status": "verified-offline"
+      }
+    ],
     "E2300012": [
       {
         "area": "libmpr",
@@ -37487,6 +37777,114 @@
         "status": "verified-offline"
       }
     ],
+    "E2600001": [
+      {
+        "area": "mods",
+        "kind": "claim",
+        "id": "C2600001",
+        "file": "2600001-ilce-7c-203-eshutter-speed-and-hybrid-auto.md",
+        "status": "verified-physical"
+      }
+    ],
+    "E2600002": [
+      {
+        "area": "mods",
+        "kind": "claim",
+        "id": "C2600002",
+        "file": "2600002-prism-link-dev-backplane.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2600003": [
+      {
+        "area": "mods",
+        "kind": "claim",
+        "id": "C2600003",
+        "file": "2600003-prism-link-physical-a7c-203.md",
+        "status": "verified-physical"
+      }
+    ],
+    "E2600004": [
+      {
+        "area": "mods",
+        "kind": "claim",
+        "id": "C2600004",
+        "file": "2600004-prism-link-phase2-busv2-and-targets.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2600005": [
+      {
+        "area": "mods",
+        "kind": "claim",
+        "id": "C2600005",
+        "file": "2600005-prism-link-phase2-physical-a7c-203.md",
+        "status": "verified-physical"
+      }
+    ],
+    "E2600006": [
+      {
+        "area": "mods",
+        "kind": "claim",
+        "id": "C2600006",
+        "file": "2600006-prism-link-bidirectional-pcremote-and-align8.md",
+        "status": "verified-physical"
+      }
+    ],
+    "E2600007": [
+      {
+        "area": "mods",
+        "kind": "claim",
+        "id": "C2600007",
+        "file": "2600007-prism-link-streamlining-live-usb-silent-ui-hud-and-debugd-a7c.md",
+        "status": "verified-physical"
+      }
+    ],
+    "E2600008": [
+      {
+        "area": "mods",
+        "kind": "claim",
+        "id": "C2600008",
+        "file": "2600008-prism-link-audit-hardening-and-physical-a7c-verification.md",
+        "status": "verified-physical"
+      }
+    ],
+    "E2600009": [
+      {
+        "area": "mods",
+        "kind": "claim",
+        "id": "C2600009",
+        "file": "2600009-ilce-7c-203-mrpw-remote-keypad.md",
+        "status": "verified-physical"
+      }
+    ],
+    "E2600010": [
+      {
+        "area": "mods",
+        "kind": "claim",
+        "id": "C2600010",
+        "file": "2600010-ilce-7c-203-seven-mod-effect-verification.md",
+        "status": "verified-physical"
+      }
+    ],
+    "E2600011": [
+      {
+        "area": "mods",
+        "kind": "claim",
+        "id": "C2600011",
+        "file": "2600011-ilce-7c-203-arrivederci-modsui-wifisync-physical.md",
+        "status": "verified-physical"
+      }
+    ],
+    "E2600012": [
+      {
+        "area": "mods",
+        "kind": "claim",
+        "id": "C2600012",
+        "file": "2600012-ilce-7c-203-opengate-endurance-and-hd-50p-60p.md",
+        "status": "verified-physical"
+      }
+    ],
     "E2601": [
       {
         "area": "imaging-pipeline",
@@ -41908,6 +42306,69 @@
         "id": "VCD60",
         "file": "3600016-vcdcodec-zima-pe-vliw-wave5-replays.md",
         "status": "verified-offline"
+      }
+    ],
+    "E3600017": [
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "VCD61",
+        "file": "3600017-vcdcodec-zima-pe-vliw-wave6-c9r-replays.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E3600018": [
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "VCD62",
+        "file": "3600018-vcdcodec-zima-codec-pe-wave2-encoders-avc.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E3600019": [
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "VCD63",
+        "file": "3600019-vcdcodec-mips-wave5-concolic-v6-rec-dag-v5-strings.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E3600020": [
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "VCD64",
+        "file": "3600020-vcdcodec-zima-audio-encoder-full-pe-replays.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E3600021": [
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "VCD65",
+        "file": "3600021-vcdcodec-zima-wave6b-dfdet-replays.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E3600022": [
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "VCD66",
+        "file": "3600022-vcdcodec-ilce-7c-silicon-jpeg-xavcs-and-sajpeg-audit.md",
+        "status": "verified-physical"
+      }
+    ],
+    "E3600023": [
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "C3600001",
+        "file": "3600023-vcdcodec-ilce-7c-203-live-tier2-vcd-zima-telemetry.md",
+        "status": "verified-physical"
       }
     ],
     "E3700001": [
@@ -58597,6 +59058,13 @@
         "id": "MPR66",
         "file": "9631-libmpr-m2b-mmgr-playctrl-xavc-proxy-tags.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "spica",
+        "kind": "claim",
+        "id": "SPC35",
+        "file": "9631-avcam-p2b-yc-pin-handoff-slice.md",
+        "status": "verified-offline"
       }
     ],
     "E9632": [
@@ -58642,6 +59110,13 @@
         "file": "9632-a6700-fn-6c3f56-is-called-from-the-updyuvpin-vt-plus-0x14-method-which-runs-in-no-window-and-its-invoker-is-not-identified.md"
       },
       {
+        "area": "spica",
+        "kind": "claim",
+        "id": "SPC35",
+        "file": "9632-avcam-p1a-spica-core-write-order.md",
+        "status": "verified-offline"
+      },
+      {
         "area": "uxcscn",
         "kind": "claim",
         "id": "UXC08",
@@ -58683,6 +59158,13 @@
         "kind": "frontier",
         "id": "F29",
         "file": "9633-a6700-cmd-0x014f-goes-through-dataflowinfra-sendvdf-updateyuv-and-its-ap-senders-are-playback-auto-review-and-capture-sequences-none-reached-in-the-window.md"
+      },
+      {
+        "area": "spica",
+        "kind": "claim",
+        "id": "SPC35",
+        "file": "9633-avcam-p2a-stripe-mode-word-search.md",
+        "status": "verified-offline"
       }
     ],
     "E9634": [
@@ -58747,6 +59229,13 @@
         "kind": "frontier",
         "id": "F29",
         "file": "9634-a6700-a-diagnostic-input-15-pulse-reaches-the-devpanel-walker-with-tag-0x25-and-does-not-release-the-parked-0x0119-entry.md"
+      },
+      {
+        "area": "spica",
+        "kind": "claim",
+        "id": "SPC35",
+        "file": "9634-avcam-p1a-completion.md",
+        "status": "verified-offline"
       }
     ],
     "E9635": [
@@ -58853,6 +59342,13 @@
         "kind": "frontier",
         "id": "F29",
         "file": "9635-a6700-both-devpanel-walk-tags-are-literals-in-devpanelcmdoutv-and-the-tag-2-release-walk-is-gated-by-a-firmware-flag-that-stays-nonzero.md"
+      },
+      {
+        "area": "spica",
+        "kind": "claim",
+        "id": "SPC35",
+        "file": "9635-avcam-p2b-completion.md",
+        "status": "verified-offline"
       }
     ],
     "E9636": [
@@ -58904,6 +59400,13 @@
         "id": "C9273",
         "file": "9636-a6700-the-devpanel-release-flag-is-zeroed-only-by-the-readiness-init-and-the-owner-branch-which-fire-at-the-first-two-executes.md",
         "status": "inference"
+      },
+      {
+        "area": "spica",
+        "kind": "claim",
+        "id": "SPC35",
+        "file": "9636-avcam-p1b-ccnr-completion.md",
+        "status": "verified-offline"
       }
     ],
     "E9637": [
@@ -58968,6 +59471,13 @@
         "kind": "frontier",
         "id": "F29",
         "file": "9637-a6700-the-devpanel-parks-the-0x0119-request-by-a-kind-table-with-no-device-state-and-release-needs-a-class-2-or-k3-record.md"
+      },
+      {
+        "area": "spica",
+        "kind": "claim",
+        "id": "SPC35",
+        "file": "9637-avcam-p1c-p9r-loader-reporters.md",
+        "status": "verified-offline"
       }
     ],
     "E9638": [
@@ -59018,6 +59528,13 @@
         "kind": "frontier",
         "id": "F29",
         "file": "9638-a6700-the-class-3-accessor-is-rebuilt-per-mtg-tick-by-the-vdfdisplay-executor-and-devpanel-has-no-standing-counterpart.md"
+      },
+      {
+        "area": "spica",
+        "kind": "claim",
+        "id": "SPC35",
+        "file": "9638-avcam-p2a-dumpers-replayed.md",
+        "status": "verified-offline"
       }
     ],
     "E9639": [
@@ -59062,6 +59579,13 @@
         "id": "C9256",
         "file": "9639-a6700-the-devpanel-readiness-word-has-only-its-init-writer-in-the-window-and-the-0x003e014d-ap-sends-do-not-dispatch-on-the-cp.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "spica",
+        "kind": "claim",
+        "id": "SPC35",
+        "file": "9639-avcam-p2b-vdf-replay.md",
+        "status": "verified-offline"
       }
     ],
     "E9640": [
@@ -59098,6 +59622,13 @@
         "kind": "claim",
         "id": "C9268",
         "file": "9640-a6700-the-54-ap-sends-with-qid-0x003e014d-take-the-ap-local-ioctl-route-and-never-reach-the-link-or-the-cp-disp-block.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "spica",
+        "kind": "claim",
+        "id": "SPC35",
+        "file": "9640-avcam-p1c-tap-record.md",
         "status": "verified-offline"
       }
     ],
@@ -59150,6 +59681,13 @@
         "id": "C9269",
         "file": "9641-a6700-three-release-walk-sites-exist-and-without-the-input-15-stand-in-the-devpanel-walk-never-runs-so-the-flag-is-untested.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "spica",
+        "kind": "claim",
+        "id": "SPC35",
+        "file": "9641-avcam-p2a-mode-words.md",
+        "status": "verified-offline"
       }
     ],
     "E9642": [
@@ -59186,6 +59724,13 @@
         "kind": "frontier",
         "id": "F29",
         "file": "9642-a6700-the-kernel-uipc-route-keeps-the-ap-sends-with-qid-0x003e014d-local-and-the-forwarder-slot-is-never-taken.md"
+      },
+      {
+        "area": "spica",
+        "kind": "claim",
+        "id": "SPC35",
+        "file": "9642-avcam-weak-batch-audit.md",
+        "status": "verified-offline"
       }
     ],
     "E9643": [
@@ -59313,6 +59858,13 @@
         "kind": "frontier",
         "id": "F29",
         "file": "9643-a6700-the-f29-wide-questions-settle-the-sysv-walks-the-815-count-and-the-retry-allocation-and-show-the-release-owner-counter-is-unmodelled.md"
+      },
+      {
+        "area": "spica",
+        "kind": "claim",
+        "id": "SPC35",
+        "file": "9643-avcam-spica-strict-bar-reassessment.md",
+        "status": "verified-offline"
       }
     ],
     "E9644": [
@@ -59533,6 +60085,22 @@
         "kind": "frontier",
         "id": "F31",
         "file": "9647-a6700-f31-static-pass-h3-refuted-as-benign-h4-supported-stub-edges-are-1-to-1-with-cp-doorbell-toggles-h2-osdtrans-consumer-and-new-h7-doorbell-line-contract.md"
+      }
+    ],
+    "E9648": [
+      {
+        "area": "spica",
+        "kind": "claim",
+        "id": "SPC36",
+        "file": "9648-spica-f03-f01-f04-contracts.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "spica",
+        "kind": "claim",
+        "id": "SPC37",
+        "file": "9648-spica-f03-f01-f04-contracts.md",
+        "status": "verified-offline"
       }
     ],
     "E9650": [
@@ -60199,7 +60767,7 @@
         "kind": "claim",
         "id": "C9369",
         "file": "9767-a6700-cp-camera-v-sync-missing-blocks-the-0x409d-reply-opt-in-cp-camv-sync-and-next-blocker-capcon-request-0x3003.md",
-        "status": "retracted"
+        "status": "open"
       }
     ],
     "E9768": [
@@ -60223,12 +60791,6 @@
         "id": "C9372",
         "file": "9768-a6700-cp-capcon-request-0x3003-fails-in-the-mode-sequencer-because-six-backup-items-are-absent-from-map-a-overlay-6cb-ms.md",
         "status": "verified-offline"
-      },
-      {
-        "area": "qemu-a6700",
-        "kind": "frontier",
-        "id": "F31",
-        "file": "9768-a6700-cp-capcon-request-0x3003-fails-in-the-mode-sequencer-because-six-backup-items-are-absent-from-map-a-overlay-6cb-ms.md"
       }
     ],
     "E9769": [
@@ -60251,13 +60813,7 @@
         "kind": "claim",
         "id": "C9375",
         "file": "9769-a6700-cp-imagingmain-does-not-answer-mode-command-0x05-the-mtg-clock-change-is-never-scheduled-because-sys-event-class-7-intid-0xca-0xcd-never-fires.md",
-        "status": "retracted"
-      },
-      {
-        "area": "qemu-a6700",
-        "kind": "frontier",
-        "id": "F31",
-        "file": "9769-a6700-cp-imagingmain-does-not-answer-mode-command-0x05-the-mtg-clock-change-is-never-scheduled-because-sys-event-class-7-intid-0xca-0xcd-never-fires.md"
+        "status": "open"
       }
     ],
     "E9770": [
@@ -60273,13 +60829,7 @@
         "kind": "claim",
         "id": "C9377",
         "file": "9770-a6700-cp-mtg-reference-v-contract-opt-in-cp-mtg-ref-tick-class-7-reaches-its-subscribers-the-mtg-mailbox-stays-gated-by-the-sys-event-state-byte.md",
-        "status": "retracted"
-      },
-      {
-        "area": "qemu-a6700",
-        "kind": "frontier",
-        "id": "F31",
-        "file": "9770-a6700-cp-mtg-reference-v-contract-opt-in-cp-mtg-ref-tick-class-7-reaches-its-subscribers-the-mtg-mailbox-stays-gated-by-the-sys-event-state-byte.md"
+        "status": "open"
       }
     ],
     "E9771": [
@@ -60302,13 +60852,7 @@
         "kind": "claim",
         "id": "C9380",
         "file": "9771-a6700-sys-event-op-3-is-sent-by-av-cam-on-the-ap-from-its-camera-v-interrupt-intid-32-of-the-sysv-block-model-sysv-camv-irq-the-time-stamp-exchange-runs-next-stop-mode-sequencer-module-2.md",
-        "status": "retracted"
-      },
-      {
-        "area": "qemu-a6700",
-        "kind": "frontier",
-        "id": "F31",
-        "file": "9771-a6700-sys-event-op-3-is-sent-by-av-cam-on-the-ap-from-its-camera-v-interrupt-intid-32-of-the-sysv-block-model-sysv-camv-irq-the-time-stamp-exchange-runs-next-stop-mode-sequencer-module-2.md"
+        "status": "open"
       }
     ],
     "E9772": [
@@ -60325,12 +60869,6 @@
         "id": "C9382",
         "file": "9772-a6700-mode-sequencer-module-3-answers-command-0x23-only-when-the-lens-interface-is-idle-lens-gpio-backup-items-and-lens-detect-line-model-next-stop-lif-sub-state.md",
         "status": "open"
-      },
-      {
-        "area": "qemu-a6700",
-        "kind": "frontier",
-        "id": "F31",
-        "file": "9772-a6700-mode-sequencer-module-3-answers-command-0x23-only-when-the-lens-interface-is-idle-lens-gpio-backup-items-and-lens-detect-line-model-next-stop-lif-sub-state.md"
       }
     ],
     "E9773": [
@@ -63105,6 +63643,22 @@
         "kind": "claim",
         "id": "MPR188",
         "file": "9890-libmpr-retained-avc-count-and-media-timelines.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E9905": [
+      {
+        "area": "uxcscn",
+        "kind": "claim",
+        "id": "UXC21",
+        "file": "9905-uxc-runtime-loading-and-native-widget-contracts.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "uxcscn",
+        "kind": "claim",
+        "id": "UXC22",
+        "file": "9905-uxc-runtime-loading-and-native-widget-contracts.md",
         "status": "verified-offline"
       }
     ],
@@ -66735,10 +67289,40 @@
     "1300004-avcam-concolic-v16-s9r-upgrades.md": [
       "avcam"
     ],
+    "1300005-ilce-7c-203-opengate-tier-a-and-imx410-vtotal.md": [
+      "avcam"
+    ],
+    "1300006-ilce-7c-203-imx410-tier-c-6k-spec.md": [
+      "avcam"
+    ],
+    "1300007-ilce-7c-203-tierc-6k-opengate-physical.md": [
+      "avcam"
+    ],
     "1600001-dmm-f03-rule0-headroom-and-dynamic-pool-resizing.md": [
       "dmm-idt"
     ],
     "1600002-idtdmm-d2b-mass-dmm-ko-grant-verification.md": [
+      "dmm-idt"
+    ],
+    "1600003-dmmko-k1a-module-config-and-ksym-abi.md": [
+      "dmm-idt"
+    ],
+    "1600004-dmmko-k1b-extent-allocator-unicorn-replay.md": [
+      "dmm-idt"
+    ],
+    "1600005-dmmko-k1c-unit-table-and-opengate-override.md": [
+      "dmm-idt"
+    ],
+    "1600006-dmmko-k2a-ctrl-fsm-and-queue-arbitration.md": [
+      "dmm-idt"
+    ],
+    "1600007-dmmko-k2b-uipc-and-senser-ipc-bridge.md": [
+      "dmm-idt"
+    ],
+    "1600008-dmmko-k2c-memplug-pm-and-timer-watchdog.md": [
+      "dmm-idt"
+    ],
+    "1600009-dmmko-k2d-procfs-and-ring-logging.md": [
       "dmm-idt"
     ],
     "1777-avcam-compound-imaging-and-lens-correction.md": [
@@ -69792,6 +70376,42 @@
       "imaging-pipeline",
       "qemu-a6400"
     ],
+    "2600001-ilce-7c-203-eshutter-speed-and-hybrid-auto.md": [
+      "mods"
+    ],
+    "2600002-prism-link-dev-backplane.md": [
+      "mods"
+    ],
+    "2600003-prism-link-physical-a7c-203.md": [
+      "mods"
+    ],
+    "2600004-prism-link-phase2-busv2-and-targets.md": [
+      "mods"
+    ],
+    "2600005-prism-link-phase2-physical-a7c-203.md": [
+      "mods"
+    ],
+    "2600006-prism-link-bidirectional-pcremote-and-align8.md": [
+      "mods"
+    ],
+    "2600007-prism-link-streamlining-live-usb-silent-ui-hud-and-debugd-a7c.md": [
+      "mods"
+    ],
+    "2600008-prism-link-audit-hardening-and-physical-a7c-verification.md": [
+      "mods"
+    ],
+    "2600009-ilce-7c-203-mrpw-remote-keypad.md": [
+      "mods"
+    ],
+    "2600010-ilce-7c-203-seven-mod-effect-verification.md": [
+      "mods"
+    ],
+    "2600011-ilce-7c-203-arrivederci-modsui-wifisync-physical.md": [
+      "mods"
+    ],
+    "2600012-ilce-7c-203-opengate-endurance-and-hd-50p-60p.md": [
+      "mods"
+    ],
     "2601-avcam-photometric-correction-selection-and-publication.md": [
       "imaging-pipeline",
       "qemu-a6400"
@@ -70753,6 +71373,27 @@
       "vcdcodec"
     ],
     "3600016-vcdcodec-zima-pe-vliw-wave5-replays.md": [
+      "vcdcodec"
+    ],
+    "3600017-vcdcodec-zima-pe-vliw-wave6-c9r-replays.md": [
+      "vcdcodec"
+    ],
+    "3600018-vcdcodec-zima-codec-pe-wave2-encoders-avc.md": [
+      "vcdcodec"
+    ],
+    "3600019-vcdcodec-mips-wave5-concolic-v6-rec-dag-v5-strings.md": [
+      "vcdcodec"
+    ],
+    "3600020-vcdcodec-zima-audio-encoder-full-pe-replays.md": [
+      "vcdcodec"
+    ],
+    "3600021-vcdcodec-zima-wave6b-dfdet-replays.md": [
+      "vcdcodec"
+    ],
+    "3600022-vcdcodec-ilce-7c-silicon-jpeg-xavcs-and-sajpeg-audit.md": [
+      "vcdcodec"
+    ],
+    "3600023-vcdcodec-ilce-7c-203-live-tier2-vcd-zima-telemetry.md": [
       "vcdcodec"
     ],
     "3700001-viewunified2-live-snapshot-vtable-and-rec-dag-promotion.md": [
@@ -72983,7 +73624,8 @@
       "qemu-a6700"
     ],
     "9631-avcam-p2b-yc-pin-handoff-slice.md": [
-      "qemu-a6700"
+      "qemu-a6700",
+      "spica"
     ],
     "9631-libmpr-m2b-mmgr-playctrl-xavc-proxy-tags.md": [
       "libmpr",
@@ -72993,7 +73635,8 @@
       "qemu-a6700"
     ],
     "9632-avcam-p1a-spica-core-write-order.md": [
-      "qemu-a6700"
+      "qemu-a6700",
+      "spica"
     ],
     "9632-libmpr-m2d-video-codec-tags.md": [
       "libmpr",
@@ -73007,19 +73650,22 @@
       "qemu-a6700"
     ],
     "9633-avcam-p2a-stripe-mode-word-search.md": [
-      "qemu-a6700"
+      "qemu-a6700",
+      "spica"
     ],
     "9634-a6700-a-diagnostic-input-15-pulse-reaches-the-devpanel-walker-with-tag-0x25-and-does-not-release-the-parked-0x0119-entry.md": [
       "qemu-a6700"
     ],
     "9634-avcam-p1a-completion.md": [
-      "qemu-a6700"
+      "qemu-a6700",
+      "spica"
     ],
     "9635-a6700-both-devpanel-walk-tags-are-literals-in-devpanelcmdoutv-and-the-tag-2-release-walk-is-gated-by-a-firmware-flag-that-stays-nonzero.md": [
       "qemu-a6700"
     ],
     "9635-avcam-p2b-completion.md": [
-      "qemu-a6700"
+      "qemu-a6700",
+      "spica"
     ],
     "9636-a6700-the-devpanel-release-flag-is-zeroed-only-by-the-readiness-init-and-the-owner-branch-which-fire-at-the-first-two-executes.md": [
       "qemu-a6700"
@@ -73031,31 +73677,36 @@
       "qemu-a6700"
     ],
     "9637-avcam-p1c-p9r-loader-reporters.md": [
-      "qemu-a6700"
+      "qemu-a6700",
+      "spica"
     ],
     "9638-a6700-the-class-3-accessor-is-rebuilt-per-mtg-tick-by-the-vdfdisplay-executor-and-devpanel-has-no-standing-counterpart.md": [
       "qemu-a6700"
     ],
     "9638-avcam-p2a-dumpers-replayed.md": [
-      "qemu-a6700"
+      "qemu-a6700",
+      "spica"
     ],
     "9639-a6700-the-devpanel-readiness-word-has-only-its-init-writer-in-the-window-and-the-0x003e014d-ap-sends-do-not-dispatch-on-the-cp.md": [
       "qemu-a6700"
     ],
     "9639-avcam-p2b-vdf-replay.md": [
-      "qemu-a6700"
+      "qemu-a6700",
+      "spica"
     ],
     "9640-a6700-the-54-ap-sends-with-qid-0x003e014d-take-the-ap-local-ioctl-route-and-never-reach-the-link-or-the-cp-disp-block.md": [
       "qemu-a6700"
     ],
     "9640-avcam-p1c-tap-record.md": [
-      "qemu-a6700"
+      "qemu-a6700",
+      "spica"
     ],
     "9641-a6700-three-release-walk-sites-exist-and-without-the-input-15-stand-in-the-devpanel-walk-never-runs-so-the-flag-is-untested.md": [
       "qemu-a6700"
     ],
     "9641-avcam-p2a-mode-words.md": [
-      "qemu-a6700"
+      "qemu-a6700",
+      "spica"
     ],
     "9642-a6700-the-kernel-uipc-route-keeps-the-ap-sends-with-qid-0x003e014d-local-and-the-forwarder-slot-is-never-taken.md": [
       "qemu-a6700"
@@ -73066,8 +73717,14 @@
     "9643-a6700-the-f29-wide-questions-settle-the-sysv-walks-the-815-count-and-the-retry-allocation-and-show-the-release-owner-counter-is-unmodelled.md": [
       "qemu-a6700"
     ],
+    "9643-avcam-spica-strict-bar-reassessment.md": [
+      "spica"
+    ],
     "9644-a6700-mtg-vfc2-counter-contract-and-the-opt-in-vph-pnl-frame-model-moves-the-ap-past-await1-in-run-e9644-m2.md": [
       "qemu-a6700"
+    ],
+    "9644-avcam-sysv-sync-byte-consumer.md": [
+      "spica"
     ],
     "9645-a6700-fenced-probes-forcing-the-devpanel-readiness-word-is-sufficient-for-the-release-but-not-for-a-reply-and-the-owner-word-as-well-lets-the-ap-leave-its-wait.md": [
       "qemu-a6700"
@@ -73077,6 +73734,9 @@
     ],
     "9647-a6700-f31-static-pass-h3-refuted-as-benign-h4-supported-stub-edges-are-1-to-1-with-cp-doorbell-toggles-h2-osdtrans-consumer-and-new-h7-doorbell-line-contract.md": [
       "qemu-a6700"
+    ],
+    "9648-spica-f03-f01-f04-contracts.md": [
+      "spica"
     ],
     "9650-libmpr-m9r-diagnostic-tag-consumers.md": [
       "libmpr"
@@ -73722,6 +74382,9 @@
     ],
     "9890-libmpr-retained-avc-count-and-media-timelines.md": [
       "libmpr"
+    ],
+    "9905-uxc-runtime-loading-and-native-widget-contracts.md": [
+      "uxcscn"
     ],
     "cross_model/a6400-scalarwebapi-2026-11-20-transcript.jsonl": [
       "wifi-and-remote"

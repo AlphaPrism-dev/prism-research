@@ -193,6 +193,23 @@ class Cine422Machine:
             mu.reg_write(A.UC_ARM_REG_R0, 0)
             return
 
+        if nr == 19:  # lseek
+            info = self.fds[r0]
+            data = self.files[info["path"]]
+            off = r1 - 0x100000000 if r1 >= 0x80000000 else r1
+            if r2 == 0:  # SEEK_SET
+                new_pos = off
+            elif r2 == 1:  # SEEK_CUR
+                new_pos = info["pos"] + off
+            elif r2 == 2:  # SEEK_END
+                new_pos = len(data) + off
+            else:
+                mu.reg_write(A.UC_ARM_REG_R0, (-22) & 0xFFFFFFFF)
+                return
+            info["pos"] = max(0, new_pos)
+            mu.reg_write(A.UC_ARM_REG_R0, info["pos"] & 0xFFFFFFFF)
+            return
+
         if nr == 39:  # mkdir
             mu.reg_write(A.UC_ARM_REG_R0, 0)
             return

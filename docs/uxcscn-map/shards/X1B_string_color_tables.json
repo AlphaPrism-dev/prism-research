@@ -31,7 +31,7 @@
         "evidence": [
           "E0857",
           "map:uxcscn#UXC04",
-          "E9896"
+          "E3500003"
         ],
         "note": "Live Unicorn 2.1.4 verified all 36 slots via libObj.so 0x0079d5a4; 28/35 valid 0x3a RGBA8888 records matching libObj.so 0x0079e666."
       },
@@ -49,7 +49,7 @@
         "evidence": [
           "E0857",
           "map:uxcscn#UXC04",
-          "E9896"
+          "E3500003"
         ],
         "note": "Live Unicorn 2.1.4 verified all 48 slots + 78 alcor::FontAttribute getter calls (0x00789876/0x00789884); mixed 5 0x36 ASCII font names + 42 0x26 language/alignment records."
       },
@@ -68,7 +68,7 @@
           "E0513",
           "E0857",
           "index:uxcscn_map",
-          "E9896"
+          "E3500003"
         ],
         "note": "Live Unicorn 2.1.4 (boundary 11-slot sweep) + 100% fail-closed UTF-8/NUL/res_id check (7216/7778 valid, 458880 UTF-8 B); mode=3 thresh=1809 (payload 506436 B > 262,136 B max mode-0 offset)."
       },
@@ -87,7 +87,7 @@
           "E0513",
           "E0857",
           "index:uxcscn_map",
-          "E9896"
+          "E3500003"
         ],
         "note": "Live Unicorn 2.1.4 (boundary 11-slot sweep) + 100% fail-closed UTF-8/NUL/res_id check (7216/7778 valid, 327565 UTF-8 B); mode=3 thresh=2484 (payload 374988 B > 262,136 B max mode-0 offset)."
       },
@@ -106,7 +106,7 @@
           "E0513",
           "E0857",
           "index:uxcscn_map",
-          "E9896"
+          "E3500003"
         ],
         "note": "Live Unicorn 2.1.4 (boundary 11-slot sweep) + 100% fail-closed UTF-8/NUL/res_id check (7216/7778 valid, 535342 UTF-8 B); mode=3 thresh=1623 (payload 582656 B > 262,136 B max mode-0 offset)."
       },
@@ -125,7 +125,7 @@
           "E0513",
           "E0857",
           "index:uxcscn_map",
-          "E9896"
+          "E3500003"
         ],
         "note": "Live Unicorn 2.1.4 (full 7779-slot sweep) + 100% fail-closed UTF-8/NUL/res_id check (7216/7778 valid, 203608 UTF-8 B); mode=0 (payload 254360 B <= 262,136 B max mode-0 offset)."
       },
@@ -144,7 +144,7 @@
           "E0513",
           "E0857",
           "index:uxcscn_map",
-          "E9896"
+          "E3500003"
         ],
         "note": "Live Unicorn 2.1.4 (boundary 11-slot sweep) + 100% fail-closed UTF-8/NUL/res_id check (7216/7778 valid, 312235 UTF-8 B); mode=3 thresh=2564 (payload 359536 B > 262,136 B max mode-0 offset)."
       },
@@ -163,7 +163,7 @@
           "E0513",
           "E0857",
           "index:uxcscn_map",
-          "E9896"
+          "E3500003"
         ],
         "note": "Live Unicorn 2.1.4 (boundary 11-slot sweep) + 100% fail-closed UTF-8/NUL/res_id check (7216/7778 valid, 326223 UTF-8 B); mode=3 thresh=2511 (payload 373596 B > 262,136 B max mode-0 offset)."
       },
@@ -182,7 +182,7 @@
           "E0513",
           "E0857",
           "index:uxcscn_map",
-          "E9896"
+          "E3500003"
         ],
         "note": "Live Unicorn 2.1.4 (boundary 11-slot sweep) + 100% fail-closed UTF-8/NUL/res_id check (7216/7778 valid, 307992 UTF-8 B); mode=3 thresh=2600 (payload 355192 B > 262,136 B max mode-0 offset)."
       },
@@ -201,7 +201,7 @@
           "E0513",
           "E0857",
           "index:uxcscn_map",
-          "E9896"
+          "E3500003"
         ],
         "note": "Live Unicorn 2.1.4 (boundary 11-slot sweep) + 100% fail-closed UTF-8/NUL/res_id check (7216/7778 valid, 325034 UTF-8 B); mode=3 thresh=2541 (payload 372272 B > 262,136 B max mode-0 offset)."
       },
@@ -220,7 +220,7 @@
           "E0513",
           "E0857",
           "map:uxcscn#UXC03",
-          "E9896"
+          "E3500003"
         ],
         "note": "Live Unicorn 2.1.4 (full 7779-slot sweep) + 100% fail-closed UTF-8/NUL/res_id check (7216/7778 valid, 302802 UTF-8 B); mode=3 thresh=2825 (payload 349676 B > 262,136 B max mode-0 offset)."
       },
@@ -239,7 +239,7 @@
           "E0513",
           "E0857",
           "index:uxcscn_map",
-          "E9896"
+          "E3500003"
         ],
         "note": "Live Unicorn 2.1.4 (boundary 11-slot sweep) + 100% fail-closed UTF-8/NUL/res_id check (7216/7778 valid, 304762 UTF-8 B); mode=3 thresh=2605 (payload 352112 B > 262,136 B max mode-0 offset)."
       },
@@ -258,7 +258,7 @@
           "E0513",
           "E0857",
           "index:uxcscn_map",
-          "E9896"
+          "E3500003"
         ],
         "note": "Live Unicorn 2.1.4 (boundary 11-slot sweep) + 100% fail-closed UTF-8/NUL/res_id check (7216/7778 valid, 354681 UTF-8 B); mode=3 thresh=2389 (payload 401956 B > 262,136 B max mode-0 offset)."
       },
@@ -277,7 +277,7 @@
           "E0513",
           "E0857",
           "index:uxcscn_map",
-          "E9896"
+          "E3500003"
         ],
         "note": "Live Unicorn 2.1.4 (boundary 11-slot sweep) + 100% fail-closed UTF-8/NUL/res_id check (7216/7778 valid, 334523 UTF-8 B); mode=3 thresh=2475 (payload 381652 B > 262,136 B max mode-0 offset)."
       },
@@ -296,7 +296,7 @@
           "E0513",
           "E0857",
           "index:uxcscn_map",
-          "E9896"
+          "E3500003"
         ],
         "note": "Live Unicorn 2.1.4 (boundary 11-slot sweep) + 100% fail-closed UTF-8/NUL/res_id check (7216/7778 valid, 582725 UTF-8 B); mode=3 thresh=1574 (payload 630100 B > 262,136 B max mode-0 offset)."
       },
@@ -315,7 +315,7 @@
           "E0513",
           "E0857",
           "index:uxcscn_map",
-          "E9896"
+          "E3500003"
         ],
         "note": "Live Unicorn 2.1.4 (boundary 11-slot sweep) + 100% fail-closed UTF-8/NUL/res_id check (7216/7778 valid, 731531 UTF-8 B); mode=3 thresh=1199 (payload 778872 B > 262,136 B max mode-0 offset)."
       },
@@ -334,7 +334,7 @@
           "E0513",
           "E0857",
           "index:uxcscn_map",
-          "E9896"
+          "E3500003"
         ],
         "note": "Live Unicorn 2.1.4 (boundary 11-slot sweep) + 100% fail-closed UTF-8/NUL/res_id check (7216/7778 valid, 342829 UTF-8 B); mode=3 thresh=2413 (payload 390108 B > 262,136 B max mode-0 offset)."
       },
@@ -353,7 +353,7 @@
           "E0513",
           "E0857",
           "index:uxcscn_map",
-          "E9896"
+          "E3500003"
         ],
         "note": "Live Unicorn 2.1.4 (boundary 11-slot sweep) + 100% fail-closed UTF-8/NUL/res_id check (7216/7778 valid, 304982 UTF-8 B); mode=3 thresh=2586 (payload 352372 B > 262,136 B max mode-0 offset)."
       },
@@ -372,7 +372,7 @@
           "E0513",
           "E0857",
           "index:uxcscn_map",
-          "E9896"
+          "E3500003"
         ],
         "note": "Live Unicorn 2.1.4 (boundary 11-slot sweep) + 100% fail-closed UTF-8/NUL/res_id check (7216/7778 valid, 347796 UTF-8 B); mode=3 thresh=2406 (payload 395080 B > 262,136 B max mode-0 offset)."
       },
@@ -391,7 +391,7 @@
           "E0513",
           "E0857",
           "index:uxcscn_map",
-          "E9896"
+          "E3500003"
         ],
         "note": "Live Unicorn 2.1.4 (boundary 11-slot sweep) + 100% fail-closed UTF-8/NUL/res_id check (7216/7778 valid, 385647 UTF-8 B); mode=3 thresh=2311 (payload 432356 B > 262,136 B max mode-0 offset)."
       },
@@ -410,7 +410,7 @@
           "E0513",
           "E0857",
           "index:uxcscn_map",
-          "E9896"
+          "E3500003"
         ],
         "note": "Live Unicorn 2.1.4 (boundary 11-slot sweep) + 100% fail-closed UTF-8/NUL/res_id check (7216/7778 valid, 348324 UTF-8 B); mode=3 thresh=2393 (payload 395528 B > 262,136 B max mode-0 offset)."
       },
@@ -429,7 +429,7 @@
           "E0513",
           "E0857",
           "index:uxcscn_map",
-          "E9896"
+          "E3500003"
         ],
         "note": "Live Unicorn 2.1.4 (boundary 11-slot sweep) + 100% fail-closed UTF-8/NUL/res_id check (7216/7778 valid, 302718 UTF-8 B); mode=3 thresh=2605 (payload 349900 B > 262,136 B max mode-0 offset)."
       },
@@ -448,7 +448,7 @@
           "E0513",
           "E0857",
           "index:uxcscn_map",
-          "E9896"
+          "E3500003"
         ],
         "note": "Live Unicorn 2.1.4 (boundary 11-slot sweep) + 100% fail-closed UTF-8/NUL/res_id check (7216/7778 valid, 298207 UTF-8 B); mode=3 thresh=2623 (payload 345628 B > 262,136 B max mode-0 offset)."
       },
@@ -467,7 +467,7 @@
           "E0513",
           "E0857",
           "index:uxcscn_map",
-          "E9896"
+          "E3500003"
         ],
         "note": "Live Unicorn 2.1.4 (boundary 11-slot sweep) + 100% fail-closed UTF-8/NUL/res_id check (7216/7778 valid, 504029 UTF-8 B); mode=3 thresh=1758 (payload 551584 B > 262,136 B max mode-0 offset)."
       },
@@ -486,7 +486,7 @@
           "E0513",
           "E0857",
           "index:uxcscn_map",
-          "E9896"
+          "E3500003"
         ],
         "note": "Live Unicorn 2.1.4 (boundary 11-slot sweep) + 100% fail-closed UTF-8/NUL/res_id check (7216/7778 valid, 327936 UTF-8 B); mode=3 thresh=2504 (payload 375180 B > 262,136 B max mode-0 offset)."
       },
@@ -505,7 +505,7 @@
           "E0513",
           "E0857",
           "index:uxcscn_map",
-          "E9896"
+          "E3500003"
         ],
         "note": "Live Unicorn 2.1.4 (boundary 11-slot sweep) + 100% fail-closed UTF-8/NUL/res_id check (7216/7778 valid, 323233 UTF-8 B); mode=3 thresh=2523 (payload 370428 B > 262,136 B max mode-0 offset)."
       },
@@ -524,7 +524,7 @@
           "E0513",
           "E0857",
           "index:uxcscn_map",
-          "E9896"
+          "E3500003"
         ],
         "note": "Live Unicorn 2.1.4 (boundary 11-slot sweep) + 100% fail-closed UTF-8/NUL/res_id check (7216/7778 valid, 342131 UTF-8 B); mode=3 thresh=2422 (payload 389644 B > 262,136 B max mode-0 offset)."
       },
@@ -543,7 +543,7 @@
           "E0513",
           "E0857",
           "index:uxcscn_map",
-          "E9896"
+          "E3500003"
         ],
         "note": "Live Unicorn 2.1.4 (boundary 11-slot sweep) + 100% fail-closed UTF-8/NUL/res_id check (7216/7778 valid, 552402 UTF-8 B); mode=3 thresh=1630 (payload 599748 B > 262,136 B max mode-0 offset)."
       },
@@ -562,7 +562,7 @@
           "E0513",
           "E0857",
           "index:uxcscn_map",
-          "E9896"
+          "E3500003"
         ],
         "note": "Live Unicorn 2.1.4 (boundary 11-slot sweep) + 100% fail-closed UTF-8/NUL/res_id check (7216/7778 valid, 252270 UTF-8 B); mode=3 thresh=3191 (payload 299552 B > 262,136 B max mode-0 offset)."
       },
@@ -581,7 +581,7 @@
           "E0513",
           "E0857",
           "index:uxcscn_map",
-          "E9896"
+          "E3500003"
         ],
         "note": "Live Unicorn 2.1.4 (boundary 11-slot sweep) + 100% fail-closed UTF-8/NUL/res_id check (7216/7778 valid, 335370 UTF-8 B); mode=3 thresh=2470 (payload 382600 B > 262,136 B max mode-0 offset)."
       },
@@ -600,7 +600,7 @@
           "E0513",
           "E0857",
           "index:uxcscn_map",
-          "E9896"
+          "E3500003"
         ],
         "note": "Live Unicorn 2.1.4 (boundary 11-slot sweep) + 100% fail-closed UTF-8/NUL/res_id check (7216/7778 valid, 302085 UTF-8 B); mode=3 thresh=2650 (payload 349304 B > 262,136 B max mode-0 offset)."
       },
@@ -619,7 +619,7 @@
           "E0513",
           "E0857",
           "index:uxcscn_map",
-          "E9896"
+          "E3500003"
         ],
         "note": "Live Unicorn 2.1.4 (boundary 11-slot sweep) + 100% fail-closed UTF-8/NUL/res_id check (7216/7778 valid, 700439 UTF-8 B); mode=3 thresh=1348 (payload 747880 B > 262,136 B max mode-0 offset)."
       },
@@ -638,7 +638,7 @@
           "E0513",
           "E0857",
           "index:uxcscn_map",
-          "E9896"
+          "E3500003"
         ],
         "note": "Live Unicorn 2.1.4 (boundary 11-slot sweep) + 100% fail-closed UTF-8/NUL/res_id check (7216/7778 valid, 254492 UTF-8 B); mode=3 thresh=3163 (payload 301760 B > 262,136 B max mode-0 offset)."
       },
@@ -657,7 +657,7 @@
           "E0513",
           "E0857",
           "index:uxcscn_map",
-          "E9896"
+          "E3500003"
         ],
         "note": "Live Unicorn 2.1.4 (boundary 11-slot sweep) + 100% fail-closed UTF-8/NUL/res_id check (7216/7778 valid, 318415 UTF-8 B); mode=3 thresh=2530 (payload 365468 B > 262,136 B max mode-0 offset)."
       },
@@ -676,7 +676,7 @@
           "E0513",
           "E0857",
           "index:uxcscn_map",
-          "E9896"
+          "E3500003"
         ],
         "note": "Live Unicorn 2.1.4 (boundary 11-slot sweep) + 100% fail-closed UTF-8/NUL/res_id check (7216/7778 valid, 549781 UTF-8 B); mode=3 thresh=1609 (payload 597080 B > 262,136 B max mode-0 offset)."
       },
@@ -695,7 +695,7 @@
           "E0513",
           "E0857",
           "index:uxcscn_map",
-          "E9896"
+          "E3500003"
         ],
         "note": "Live Unicorn 2.1.4 (boundary 11-slot sweep) + 100% fail-closed UTF-8/NUL/res_id check (7216/7778 valid, 381567 UTF-8 B); mode=3 thresh=2203 (payload 428936 B > 262,136 B max mode-0 offset)."
       },
@@ -713,7 +713,7 @@
         "evidence": [
           "E0857",
           "map:uxcscn#UXC04",
-          "E9896"
+          "E3500003"
         ],
         "note": "Live Unicorn 2.1.4 verified all 60 slots + 302 alcor::FontAttribute getter calls (0x00789876..0x0078991c); 33 mask=0x0006 (24 B) + 26 mask=0x0008 (36 B) records."
       }

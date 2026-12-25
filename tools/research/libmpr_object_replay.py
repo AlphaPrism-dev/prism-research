@@ -610,8 +610,8 @@ def has_current_m9r_amendment(map_dir: Path, historical: list[list], functions: 
         return False
     expected = sum(row[1] == "L" for row in historical) - decompiled_overlay_count(map_dir, historical)
     located = expected - proofs.promotion_counts(map_dir, historical)["L"]
-    return (functions["located"] == located
-            and functions["decompiled"] == functions["total"] - located - functions["spec_ready"])
+    return (0 <= functions["located"] <= located
+            and functions["decompiled"] == functions["total"] - functions["located"] - functions["spec_ready"])
 
 
 def apply(map_dir: Path, database: Path) -> dict[str, dict]:

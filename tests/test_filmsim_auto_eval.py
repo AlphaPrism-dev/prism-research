@@ -655,7 +655,26 @@ class TestFilmSimAutoEval(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmp:
             mod_path = Path(tmp) / "FilmSimulations.mod"
-            raw_mod = b"SMOD" + struct.pack("<II", 2, 0) + (b"\xAA" * 256)
+            code = b"\xAA" * 256
+            fnv = 0x811C9DC5
+            for b in code:
+                fnv = ((fnv ^ b) * 0x01000193) & 0xFFFFFFFF
+            raw_mod = (
+                struct.pack(
+                    "<III32s6I",
+                    0x444F4D53,
+                    2,
+                    0,
+                    b"FilmSimulations".ljust(32, b"\x00"),
+                    len(code),
+                    fnv,
+                    0,
+                    0,
+                    0,
+                    0,
+                )
+                + code
+            )
             mod_path.write_bytes(raw_mod)
             sent_name, sent_len, _ = wifi_push_mod(
                 mod_path,

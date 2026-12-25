@@ -28,7 +28,7 @@
           "E0513",
           "E0857",
           "map:uxcscn#UXC02",
-          "E9896"
+          "E3500003"
         ],
         "goal": "Verify u8[1] and bit7 flag consumers in callers.",
         "note": "Live Unicorn 2.1.4 verified across all 11 inner-header & mode-0/1/3 lookup functions (0x0079d4b4..0x0079d5a4); bit7 (0x0079d4b4) gates on-demand cache/load callers (0x0079daac/0x0079dd06/0x0079de2a/0x0079de9e) using filename at r0+1 (0x0079d4be), and u8[1] (0x0079d4de) is checked at 0x0079db14/0x0079db2c (0x00 in all 228 files)."
@@ -43,7 +43,7 @@
           "E0513",
           "E0857",
           "map:uxcscn#UXC02",
-          "E9896"
+          "E3500003"
         ],
         "goal": "Trace caller-side resource type registration.",
         "note": "Live Unicorn 2.1.4 verified on 0x0079dc40 ('uxc\\x07'), 0x0079dc9c ('uxd\\x07'), 0x0079d5c4/0x0079d5ce, and 0x0079d5e2 (outer_flags bit 26 = O_DIRECT flag, set only on image_cmn_o_direct_169.uxc), including negative bad-magic fail-closed tests."
@@ -57,8 +57,8 @@
         "evidence": [
           "E0513",
           "E9573",
-          "E9896",
-          "E9899"
+          "E3500003",
+          "E3500005"
         ],
         "goal": "Decompile database mount/registration wrapper into 0x0079ec10+.",
         "note": "Tail-calls internal ResourceManager DB mount at 0x0079ec10; live Unicorn confirms hard runtime wall at 0x0079ec14 (uninitialized ResourceManager singleton)."
@@ -72,8 +72,8 @@
         "evidence": [
           "E0513",
           "E9573",
-          "E9896",
-          "E9899"
+          "E3500003",
+          "E3500005"
         ],
         "goal": "Decompile synchronous text/image prefetch path into 0x007a1a68+.",
         "note": "Forwards 8-arg prefetch tuple to internal 0x007a1a68; live Unicorn confirms hard runtime wall at 0x007a1a70 (uninitialized ResourceManager singleton)."
@@ -86,7 +86,7 @@
         "state": "DECOMPILED",
         "evidence": [
           "E8534",
-          "E9899"
+          "E3500005"
         ],
         "goal": "Verify Layout/LayoutGroup virtual slots beyond +0x18/+0x20/+0x2c.",
         "note": "Live Unicorn 2.1.4 verified factory dispatch + NULL converter (ret=3) and bad type (ret=0xe); full Layout open/trigger (0x25->0x27) honestly blocked at WidgetSystem 0x005f1504."
@@ -99,7 +99,7 @@
         "state": "DECOMPILED",
         "evidence": [
           "E8534",
-          "E9899"
+          "E3500005"
         ],
         "goal": "Verify closing/opening trigger and status code 0x25..0x29 contracts.",
         "note": "Live Unicorn 2.1.4 verified same-layout guard (ret=3), NULL converter (ret=3), and bad type (ret=0xe); distinct-layout creation honestly blocked at WidgetSystem 0x005f1504."
@@ -112,7 +112,7 @@
         "state": "DECOMPILED",
         "evidence": [
           "E8534",
-          "E9899"
+          "E3500005"
         ],
         "goal": "Map LayoutGroup map lookup and converter ID verification.",
         "note": "Live Unicorn 2.1.4 verified error/validation contracts (NULL->3, id mismatch->3, type>1->0xe after real LayoutGroup insertion); full Layout::Layout (0x005c4bb4) honestly blocked at uninitialized WidgetSystem singleton 0x005f1504."
@@ -125,8 +125,8 @@
         "state": "SPEC_READY",
         "evidence": [
           "E8536",
-          "E9896",
-          "E9899"
+          "E3500003",
+          "E3500005"
         ],
         "goal": "Identify concrete LayoutConverter subclasses for .uxc scenes.",
         "note": "Live Unicorn 2.1.4 verified 100% of straight-line body (0x005c8f20..0x005c8f4c) against initialized WidgetLayouter singleton (0x005cb700) via real WidgetLayouter::getWidget (0x005ca856): returns 0 with err=0x2 (ERR_GROUP_NOT_FOUND) before LayoutGroup insertion and err=0x3 (ERR_LAYOUT_NOT_FOUND) after real LayoutGroup(0x1111) creation; 183/183 concrete LG_*::MyLayoutGroupConverter subclasses mapped across viewUnified2..8.so."
@@ -139,7 +139,7 @@
         "state": "SPEC_READY",
         "evidence": [
           "E8536",
-          "E9898"
+          "E3500004"
         ],
         "goal": "Map static widget/animation class registrations.",
         "note": "Live Unicorn 2.1.4 verified unmodified libObj.so 0x005cb700 with zero external stubs beyond malloc: 1st call allocates 0xe0-byte WidgetLayouter singleton via 0x005cabc4, registers 0x14-byte root factory via 0x005cb6c8, and returns 1; 2nd call increments refcount and returns 0 with identical singleton at 0x005ca2a0."
@@ -153,7 +153,7 @@
         "evidence": [
           "E0511",
           "E9573",
-          "E9899"
+          "E3500005"
         ],
         "goal": "Decompile ViewSettingMenu lifecycle and layout factory binding.",
         "note": "Allocates ViewSettingMenu and calls ViewBase::ViewBase(ViewManager*); live Unicorn confirms hard external-DSO wall at _ZN8ViewBaseC2EP11ViewManager (libAppFw.so)."
@@ -166,7 +166,7 @@
         "state": "SPEC_READY",
         "evidence": [
           "E0511",
-          "E9896"
+          "E3500003"
         ],
         "goal": "Decode factory_fn binding 0xaadca2c7 to viewSettingMenu.uxc.",
         "note": "Live Unicorn 2.1.4 verified factory_fn 0x00204fb4 (GOT 0x0094d2b8) constructing LG_viewsettingmenu::MyLayoutGroupConverter (ctor 0x00204f90, vtable 0x008e15e0+8, 17 concrete Layout* subclasses) for 0xaadca2c7, plus LG_viewrootpowersw::MyLayoutGroupConverter (ctor 0x002321f0, vtable 0x008e28d8+8, getLayoutGroupID 0x00231688 -> 0xfb002cb9, 8 concrete Layout* subclasses)."
@@ -179,11 +179,11 @@
         "state": "DECOMPILED",
         "evidence": [
           "E0511",
-          "E9896",
-          "E9899"
+          "E3500003",
+          "E3500005"
         ],
         "goal": "Decompile state 1..4 widget transitions.",
-        "note": "Decompiled state machine on [this+0x14c] (1..2 -> widget 0xa056f604, 3..4 -> widget 0xdabd8bcb; guard states 0/5 live-verified in E9896); active states 1..4 hit hard external-DSO wall at _ZN8ViewBase9getWidgetEj (libAppFw.so)."
+        "note": "Decompiled state machine on [this+0x14c] (1..2 -> widget 0xa056f604, 3..4 -> widget 0xdabd8bcb; guard states 0/5 live-verified in E3500003); active states 1..4 hit hard external-DSO wall at _ZN8ViewBase9getWidgetEj (libAppFw.so)."
       }
     ]
   },

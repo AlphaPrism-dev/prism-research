@@ -30,6 +30,7 @@
     pick_mlv2_folder: [],
     run_debugger_check_only: [],
     collect_onboarding: [],
+    export_support_bundle: [],
     open_folder: ["which"],
     poll_events: ["after_seq"],
     enter_practice_mode: [],
@@ -141,6 +142,70 @@
     return `<span class="pill ${cls}">${esc(label)}</span>`;
   }
 
+  function getModById(catalog, modId) {
+    return (catalog?.runtime_mods || []).find((m) => m.id === modId) || null;
+  }
+
+  function getRequiredByEnabled(catalog, selection) {
+    const byDep = {};
+    for (const mod of catalog?.runtime_mods || []) {
+      if (!selection?.[mod.id] || !mod.available) continue;
+      for (const depId of mod.requires_mods || []) {
+        if (!byDep[depId]) byDep[depId] = [];
+        if (!byDep[depId].some((m) => m.id === mod.id)) {
+          byDep[depId].push(mod);
+        }
+      }
+    }
+    return byDep;
+  }
+
+  function enforceRuntimeDependencies(catalog, selection) {
+    const autoEnabled = [];
+    const unavailable = [];
+    let changed = true;
+    while (changed) {
+      changed = false;
+      for (const mod of catalog?.runtime_mods || []) {
+        if (!selection[mod.id] || !mod.available) continue;
+        for (const depId of mod.requires_mods || []) {
+          const dep = getModById(catalog, depId);
+          if (!dep || !dep.available) {
+            selection[mod.id] = false;
+            unavailable.push({ mod, dep, depId });
+            changed = true;
+            break;
+          }
+          if (!selection[depId]) {
+            selection[depId] = true;
+            autoEnabled.push({ dep, by: mod });
+            changed = true;
+          }
+        }
+      }
+    }
+    return { autoEnabled, unavailable };
+  }
+
+  function expandModsWithDeps(catalog, modsList) {
+    const out = [];
+    const seen = new Set();
+    const queue = [...(modsList || [])];
+    while (queue.length) {
+      const mod = queue.shift();
+      if (!mod || seen.has(mod.id)) continue;
+      seen.add(mod.id);
+      out.push(mod);
+      for (const depId of mod.requires_mods || []) {
+        const dep = getModById(catalog, depId);
+        if (dep && !seen.has(dep.id)) {
+          queue.push(dep);
+        }
+      }
+    }
+    return out;
+  }
+
   function initializeSelections(catalog) {
     const nextRuntime = {};
     for (const mod of catalog.runtime_mods || []) {
@@ -150,6 +215,7 @@
         nextRuntime[mod.id] = Boolean(mod.default_enabled && mod.available);
       }
     }
+    enforceRuntimeDependencies(catalog, nextRuntime);
     state.runtimeSelection = nextRuntime;
 
     for (const tw of catalog.pmca_tweaks || []) {
@@ -180,7 +246,11 @@
     titleEl.textContent = `${cam.model_name || "Sony Camera"}${fw}`;
     if (cam.state === "debugger_ready") {
       const stagedCount = (cam.staged_mods || []).length;
-      subEl.textContent = `USB Debugger Ready · MLv2: ${cam.mlv2_hook_state || "unknown"} · ${stagedCount} staged`;
+      const subLabel = cam.subbuild_id ? ` · ${cam.subbuild_id}` : (cam.oril_id_hex ? ` · ORIL ${cam.oril_id_hex}` : "");
+      const loaderTag = cam.needs_core_upgrade
+        ? " · Upgrade MLv2 core.bin!"
+        : (cam.loader_label ? ` · ${cam.loader_label}` : "");
+      subEl.textContent = `USB Debugger Ready${subLabel} · MLv2: ${cam.mlv2_hook_state || "unknown"}${loaderTag} · ${stagedCount} staged`;
     } else if (cam.state === "msc_verified") {
       subEl.textContent = "Mass Storage Ready · 1-Click will bootstrap debugger";
     } else if (cam.state === "msc_sd_boot") {
@@ -213,6 +283,18 @@
   function renderMlv2Banner() {
     const banner = document.getElementById("mlv2-banner");
     const mlv2 = state.toolchain?.mlv2;
+    const cam = state.camera;
+    if (mlv2 && mlv2.available && cam && cam.connected && cam.needs_core_upgrade) {
+      const loaderLabel = cam.loader_label || "pre-TGT1 Mod Loader v2";
+      banner.innerHTML = `
+        <div>
+          <strong>Camera Mod Loader v2 update recommended:</strong>
+          <span>Camera is running <code>${esc(loaderLabel)}</code>. Sync / Install will upgrade <code>core.bin</code> to TGT1-capable build-6 before staging mods.</span>
+        </div>
+      `;
+      banner.classList.remove("hidden");
+      return;
+    }
     if (!mlv2 || mlv2.available) {
       banner.classList.add("hidden");
       return;
@@ -257,9 +339,14 @@
       ...mods.filter((m) => m.flagship),
       ...mods.filter((m) => !m.flagship),
     ];
+    const requiredByMap = getRequiredByEnabled(state.catalog, state.runtimeSelection);
 
     container.innerHTML = orderedMods.map((mod) => {
       const isOn = Boolean(state.runtimeSelection[mod.id] && mod.available);
+      const lockedByMods = requiredByMap[mod.id] || [];
+      const isDepLocked = lockedByMods.length > 0;
+      const lockedByTitles = lockedByMods.map((m) => m.title).join(", ");
+      const reqDepTitles = (mod.requires_mods || []).map((id) => getModById(state.catalog, id)?.title || id);
       const smod = mod.smod || {};
       const hookStr = smod.hook_count !== undefined ? `${smod.hook_count} hook(s)` : "N/A";
       const verStr = smod.version ? `SMOD v${smod.version}` : "Unavailable";
@@ -273,12 +360,21 @@
       const flagshipPill = mod.flagship ? `<span class="pill pill-flagship">Flagship</span>` : "";
       const deviceTestedPill = mod.device_tested ? `<span class="pill pill-verified">Device Tested</span>` : "";
       const authorPill = mod.author ? `<span class="pill pill-muted">by ${esc(mod.author)}</span>` : "";
+      const requiresPill = reqDepTitles.length
+        ? `<span class="pill pill-dep">Requires: ${esc(reqDepTitles.join(", "))}</span>`
+        : "";
+      const lockedByPill = isDepLocked
+        ? `<span class="pill pill-dep-locked">Required by ${esc(lockedByTitles)}</span>`
+        : "";
       const removeBtn = mod.builtin
         ? ""
         : `<button class="btn btn-danger-sm" data-remove-mod="${esc(mod.id)}" type="button">Remove</button>`;
+      const switchTitle = !mod.available
+        ? mod.unavailable_reason
+        : (isDepLocked ? `Required by ${lockedByTitles} — turn that mod OFF first` : "Toggle ON/OFF");
 
       return `
-        <article class="mod-card ${isOn ? "is-on" : ""} ${mod.flagship ? "is-flagship" : ""} ${mod.available ? "" : "is-unavailable"}" data-mod-card="${esc(mod.id)}">
+        <article class="mod-card ${isOn ? "is-on" : ""} ${isDepLocked ? "is-dep-locked" : ""} ${mod.flagship ? "is-flagship" : ""} ${mod.available ? "" : "is-unavailable"}" data-mod-card="${esc(mod.id)}">
           <div class="mod-main">
             <div class="mod-info">
               <div class="mod-title-row">
@@ -287,18 +383,21 @@
                 ${statusPill(mod.status)}
                 ${deviceTestedPill}
                 ${releasePill}
+                ${requiresPill}
+                ${lockedByPill}
                 ${authorPill}
                 <span class="pill pill-muted mono">${esc(mod.filename)}</span>
               </div>
               <div class="mod-summary">${esc(mod.available ? mod.summary : mod.unavailable_reason)}</div>
+              ${isDepLocked ? `<div class="mod-dep-note">Locked ON — required by ${esc(lockedByTitles)}. Turn that mod OFF to disable.</div>` : ""}
               ${mod.warning ? `<div class="mod-warning">${esc(mod.warning)}</div>` : ""}
             </div>
             <div class="mod-right">
               ${removeBtn}
-              <label class="switch" title="${mod.available ? "Toggle ON/OFF" : esc(mod.unavailable_reason)}">
-                <input type="checkbox" data-runtime-toggle="${esc(mod.id)}" ${isOn ? "checked" : ""} ${mod.available ? "" : "disabled"}>
+              <label class="switch" title="${esc(switchTitle)}">
+                <input type="checkbox" data-runtime-toggle="${esc(mod.id)}" ${isOn ? "checked" : ""} ${(!mod.available || isDepLocked) ? "disabled" : ""}>
                 <span class="switch-track"><span class="switch-thumb"></span></span>
-                <span class="switch-label">${isOn ? "ON" : "OFF"}</span>
+                <span class="switch-label">${isDepLocked ? "LOCKED" : (isOn ? "ON" : "OFF")}</span>
               </label>
               <button class="mod-expand-btn" data-expand-card="${esc(mod.id)}" type="button" aria-label="Details">&#x25BE;</button>
             </div>
@@ -307,6 +406,7 @@
             <div>${esc(mod.details)}</div>
             <div class="meta-grid">
               <div class="meta-item"><strong>Target</strong><span>${esc(mod.target_note)}</span></div>
+              ${reqDepTitles.length ? `<div class="meta-item"><strong>Requires</strong><span>${esc(reqDepTitles.join(", "))}</span></div>` : ""}
               ${mod.author ? `<div class="meta-item"><strong>Author</strong><span>${esc(mod.author)}</span></div>` : ""}
               <div class="meta-item"><strong>Format</strong><span>${esc(verStr)} · ${esc(hookStr)} · ${esc(sizeStr)}</span></div>
               <div class="meta-item"><strong>SHA-256</strong><span class="mono">${esc(shaShort)}</span></div>
@@ -869,6 +969,12 @@
       renderAll();
 
       const plan = preview.plan;
+      if (plan.auto_included_mods?.length) {
+        for (const dep of plan.auto_included_mods) {
+          state.runtimeSelection[dep.id] = true;
+        }
+        renderAll();
+      }
       if (plan.blocking_errors?.length) {
         toast(plan.blocking_errors[0], "err");
         return;
@@ -1121,6 +1227,7 @@
       for (const m of state.catalog.runtime_mods || []) {
         state.runtimeSelection[m.id] = Boolean(m.default_enabled && m.available);
       }
+      enforceRuntimeDependencies(state.catalog, state.runtimeSelection);
       for (const t of state.catalog.pmca_tweaks || []) {
         state.tweakSelection[t.id] = t.id in state.knownTweaks ? state.knownTweaks[t.id] : null;
       }
@@ -1133,10 +1240,27 @@
       const modId = ev.target?.getAttribute("data-runtime-toggle");
       if (!modId) return;
       const checked = Boolean(ev.target.checked);
+      if (!checked) {
+        const lockedBy = getRequiredByEnabled(state.catalog, state.runtimeSelection)[modId] || [];
+        if (lockedBy.length > 0) {
+          state.runtimeSelection[modId] = true;
+          toast(`Cannot turn OFF ${getModById(state.catalog, modId)?.title || modId} while ${lockedBy.map((m) => m.title).join(", ")} is ON.`, "warn");
+          renderRuntimeMods();
+          renderActionBar();
+          return;
+        }
+      }
       state.runtimeSelection[modId] = checked;
       if (checked) {
-        const mod = state.catalog.runtime_mods.find((m) => m.id === modId);
-        if (mod?.exclusive_group) {
+        const depRes = enforceRuntimeDependencies(state.catalog, state.runtimeSelection);
+        for (const item of depRes.unavailable) {
+          toast(`${item.mod.title} requires ${item.dep?.title || item.depId}, which is unavailable.`, "err");
+        }
+        for (const item of depRes.autoEnabled) {
+          toast(`Also turned ON ${item.dep.title} (required by ${item.by.title}).`, "warn");
+        }
+        const mod = getModById(state.catalog, modId);
+        if (state.runtimeSelection[modId] && mod?.exclusive_group) {
           for (const other of state.catalog.runtime_mods) {
             if (other.id !== modId && other.exclusive_group === mod.exclusive_group && state.runtimeSelection[other.id]) {
               state.runtimeSelection[other.id] = false;
@@ -1316,6 +1440,20 @@
       }
     });
 
+    document.getElementById("btn-export-support-bundle")?.addEventListener("click", async () => {
+      const out = document.getElementById("diag-output");
+      out.classList.remove("hidden");
+      out.textContent = "Collecting read-only support bundle (logs, /version.txt, core & mod hashes)...";
+      try {
+        const res = await apiCall("export_support_bundle");
+        out.textContent = JSON.stringify(res, null, 2);
+        toast(`Support bundle saved: ${res.filename || "support-bundle.zip"}`, "ok");
+      } catch (err) {
+        out.textContent = `Error: ${err.message}`;
+        handleMaybeDriverError(err);
+      }
+    });
+
     document.getElementById("btn-collect-onboarding").addEventListener("click", async () => {
       const out = document.getElementById("diag-output");
       out.classList.remove("hidden");
@@ -1370,9 +1508,9 @@
     fuji_flagship: {
       title: "Flagship: Fujifilm Film Simulations",
       badge: (c) => (flagshipMods(c).some((m) => m.device_tested) ? "Device tested · by taylptrsn" : "Flagship · by taylptrsn"),
-      describe: (c) => `${flagshipMods(c).map((m) => m.title).join(" + ") || "Fujifilm Film Simulations"}. Runs in camera memory only; turning the camera off restores stock.`,
-      selectMods: (c) => flagshipMods(c),
-      available: (c) => flagshipMods(c).length > 0,
+      describe: (c) => `${expandModsWithDeps(c, flagshipMods(c)).map((m) => m.title).join(" + ") || "Fujifilm Film Simulations"}. Runs in camera memory only; turning the camera off restores stock.`,
+      selectMods: (c) => expandModsWithDeps(c, flagshipMods(c)),
+      available: (c) => flagshipMods(c).length > 0 && expandModsWithDeps(c, flagshipMods(c)).every((m) => m.available),
       tweaks: {},
     },
     ram_rec: {
@@ -1393,6 +1531,7 @@
     for (const mod of state.catalog.runtime_mods || []) {
       state.runtimeSelection[mod.id] = selected.has(mod.id);
     }
+    enforceRuntimeDependencies(state.catalog, state.runtimeSelection);
     for (const tw of state.catalog.pmca_tweaks || []) {
       state.tweakSelection[tw.id] = tw.id in preset.tweaks ? preset.tweaks[tw.id] : null;
     }

@@ -12,7 +12,7 @@
       "state": "SPEC_READY",
       "description": "MP4 tkhd/stsd/avc1 width/height and sample-entry writer contract",
       "evidence": [
-        "E2965",
+        "E2300021",
         "E2892",
         "E2891",
         "E0795:M2B:writer-chain",
@@ -24,8 +24,8 @@
         "E9816",
         "E0893",
         "E0895",
-        "E9649",
-        "E9655"
+        "E2300001",
+        "E2300002"
       ],
       "notes": "E9816 verifies both original buffered tkhd versions and the stsd visual entry and avcC writer at two load bases. E0893 and E0895 establish the captured-build display-height rewrite at clip close. The native coded geometry and live stsd descriptor path remain open (F02)."
     },
@@ -42,7 +42,7 @@
         "E9845",
         "E9803",
         "E9848",
-        "E9662"
+        "E2300008"
       ],
       "notes": "Original stock updater filter-to-native-muxer ownership, boxed output and acknowledged stop are verified in QEMU. Original replay verifies native buffered and lower-backend guard propagation. The imported names and observed XavcMovieWriterFilter are distinct. Product destruction and external transport recovery are outside the verified box-emission ABI."
     }
@@ -59,7 +59,7 @@
         "E0882",
         "E0886",
         "E9846",
-        "E9660"
+        "E2300006"
       ]
     },
     {
@@ -72,7 +72,7 @@
         "E0882",
         "E0886",
         "E9838",
-        "E9658"
+        "E2300004"
       ]
     },
     {
@@ -85,7 +85,7 @@
         "E0882",
         "E0886",
         "E9838",
-        "E9658"
+        "E2300004"
       ]
     },
     {
@@ -110,7 +110,7 @@
         "E0882",
         "E0886",
         "E9880",
-        "E9660"
+        "E2300006"
       ]
     },
     {
@@ -125,7 +125,7 @@
         "E0882",
         "E0886",
         "E9880",
-        "E9660"
+        "E2300006"
       ]
     },
     {
@@ -225,8 +225,8 @@
         "E0886",
         "E9631",
         "E9859",
-        "E9655",
-        "E9659"
+        "E2300002",
+        "E2300005"
       ]
     },
     {
@@ -241,7 +241,7 @@
         "E0886",
         "E9572",
         "E9810",
-        "E9660"
+        "E2300006"
       ]
     },
     {
@@ -256,7 +256,7 @@
         "E0886",
         "E9572",
         "E9813",
-        "E9659"
+        "E2300005"
       ]
     },
     {
@@ -271,7 +271,7 @@
         "E0886",
         "E9572",
         "E9815",
-        "E9659"
+        "E2300005"
       ]
     },
     {
@@ -286,7 +286,7 @@
         "E0886",
         "E9572",
         "E9810",
-        "E9660"
+        "E2300006"
       ]
     },
     {
@@ -301,7 +301,7 @@
         "E0886",
         "E9572",
         "E9813",
-        "E9659"
+        "E2300005"
       ]
     },
     {
@@ -316,8 +316,8 @@
         "E0886",
         "E9631",
         "E9810",
-        "E9655",
-        "E9659"
+        "E2300002",
+        "E2300005"
       ]
     },
     {
@@ -332,8 +332,8 @@
         "E0886",
         "E9631",
         "E9810",
-        "E9655",
-        "E9659"
+        "E2300002",
+        "E2300005"
       ]
     },
     {
@@ -348,8 +348,8 @@
         "E0886",
         "E9631",
         "E9810",
-        "E9655",
-        "E9659"
+        "E2300002",
+        "E2300005"
       ]
     },
     {
@@ -364,8 +364,8 @@
         "E0886",
         "E9631",
         "E9810",
-        "E9655",
-        "E9659"
+        "E2300002",
+        "E2300005"
       ]
     },
     {
@@ -380,8 +380,8 @@
         "E0886",
         "E9631",
         "E9831",
-        "E9655",
-        "E9659"
+        "E2300002",
+        "E2300005"
       ]
     },
     {
@@ -396,8 +396,8 @@
         "E0886",
         "E9631",
         "E9831",
-        "E9655",
-        "E9659"
+        "E2300002",
+        "E2300005"
       ]
     },
     {
@@ -412,7 +412,7 @@
         "E0886",
         "E9572",
         "E9831",
-        "E9659"
+        "E2300005"
       ]
     }
   ],

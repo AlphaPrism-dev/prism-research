@@ -326,7 +326,15 @@ def configure_libusb_backend() -> dict[str, object]:
     ]
     if os.name == "nt":
         pmca_deps.extend((("win32file", "pywin32"), ("comtypes", "comtypes")))
-    missing_pmca = [pkg for mod, pkg in pmca_deps if importlib.util.find_spec(mod) is None]
+    def _mod_present(mod_name: str) -> bool:
+        if mod_name in sys.modules:
+            return True
+        try:
+            return importlib.util.find_spec(mod_name) is not None
+        except ValueError:
+            return False
+
+    missing_pmca = [pkg for mod, pkg in pmca_deps if not _mod_present(mod)]
     missing.extend(missing_pmca)
     if missing_pmca and not detail:
         detail = "Missing PMCA runtime package(s): " + ", ".join(missing_pmca)
@@ -439,7 +447,9 @@ def validate_mlv2_build(build_dir: Path) -> dict[str, object]:
         "entry_ints": list(entries),
         "reload_capable": RELOAD_MARKER in core_bytes,
         "tgt1_capable": b"oril_id" in core_bytes,
-        "excl_capable": b"oril_id" in core_bytes and b"ctx_v4_migrated" in core_bytes,
+        "aux_capable": b"tgt_aux_nomatch" in core_bytes,
+        "excl_capable": (b"EXC1" in core_bytes) or (b"oril_id" in core_bytes and b"ctx_v4_migrated" in core_bytes),
+        "bus_capable": b"BUS1" in core_bytes,
         "ctx_v4_migration": b"ctx_v4_migrated" in core_bytes,
         "error": None,
     }
@@ -524,6 +534,7 @@ def resolve_mlv2_build(
             auto_valid,
             key=lambda v: (
                 int(v.get("shim_addr") or 0) >= safe_min,
+                bool(v.get("bus_capable")),
                 bool(v.get("tgt1_capable")),
                 bool(v.get("ctx_v4_migration")),
             ),
@@ -545,7 +556,9 @@ def resolve_mlv2_build(
         "entry_ints": [],
         "reload_capable": False,
         "tgt1_capable": False,
+        "aux_capable": False,
         "excl_capable": False,
+        "bus_capable": False,
         "ctx_v4_migration": False,
         "is_official_release": False,
         "release_tag": None,

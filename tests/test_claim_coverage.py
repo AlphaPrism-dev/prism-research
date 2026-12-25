@@ -148,6 +148,30 @@ class ClaimCoverageValidationTest(unittest.TestCase):
         self.row(ledger, "U-01")["map_area"] = "no-such-map-area"
         self.assert_violates(ledger, "R1", "is not a [meta] area in docs/map/sources")
 
+    def test_evidence_slug_collision_rejected_by_r6(self):
+        # E9655 exists as 9655-a6700-*; unrelated or partial/numeric slugs must NOT resolve.
+        for bad in (
+            "E9655:libmpr",
+            "E9655:a",
+            "E9655:0",
+            "E9655:6700",
+            "E2300001:f",
+            "E2300001:2300001",
+        ):
+            self.assertFalse(cc.evidence_resolves(bad), bad)
+        for good in (
+            "E9655:a6700",
+            "E0602:sabin",
+            "E0795:a6400-libmpr",
+            "E0813:a6400",
+            "E0825:7rm4a",
+            "E9566:f01-bitrate-vbv-gop",
+        ):
+            self.assertTrue(cc.evidence_resolves(good), good)
+        ledger = self.copy_ledger()
+        self.row(ledger, "U-13")["evidence"].append("E9655:libmpr")
+        self.assert_violates(ledger, "R6", "evidence id 'E9655:libmpr' does not resolve")
+
 
 if __name__ == "__main__":
     unittest.main()

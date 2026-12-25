@@ -1370,3 +1370,26 @@ body:not(.show-advanced) .advanced-only {
   font-size: 11px;
   color: var(--text-muted);
 }
+
+.pill-dep {
+  background: rgba(59, 130, 246, 0.14);
+  color: #93c5fd;
+  border: 1px solid rgba(59, 130, 246, 0.35);
+}
+
+.pill-dep-locked {
+  background: rgba(245, 158, 11, 0.16);
+  color: #fcd34d;
+  border: 1px solid rgba(245, 158, 11, 0.38);
+}
+
+.mod-dep-note {
+  margin-top: 5px;
+  font-size: 11.5px;
+  color: #fcd34d;
+}
+
+.mod-card.is-dep-locked .switch input:disabled + .switch-track {
+  opacity: 0.72;
+  cursor: not-allowed;
+}

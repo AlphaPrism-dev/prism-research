@@ -12,6 +12,7 @@ import shlex
 import struct
 import sys
 import threading
+import zipfile
 
 _DNU_ROOT_LOCK = threading.Lock()
 import time
@@ -32,10 +33,11 @@ from tools.research.reload_mod import hook_bytes, parse_result, parse_smod_v2
 from tools.setup_usb_debugger import build_onboarding_bundle, detect_msc_camera
 
 from . import driver_broker, sd_sync, usb_driver
-from .catalog import RETIRED_MANAGED_MOD_FILENAMES
+from .catalog import RETIRED_MANAGED_MOD_FILENAMES, expand_runtime_selection
 from .ledger import KIND_DEBUGGER, KIND_SD_BOOT, KIND_TWEAK, CameraLedger, b64, unb64
 from .smod import parse_smod, validate_mod_filename
 from .tools_bundle import (
+    RELOAD_MARKER,
     configure_libusb_backend,
     ensure_pmca,
     repo_root,
@@ -263,6 +265,174 @@ def _unique_receipt_path(receipts_dir: Path, prefix: str) -> Path:
         candidate = receipts_dir / f"{prefix}-{stamp}-{counter}.json"
         counter += 1
     return candidate
+
+
+
+_SUBBUILD_BY_VERSION_TXT: dict[str, tuple[str, str, str]] = {
+    "38111_03.2019052701": ("8.2.5.7", "ILCE-6400 FW 2.00 · 8.2.5.7 (Retail)", "ilce_6400_8257"),
+    "38111_06.2021081003": ("8.2.6.0", "ILCE-6400 FW 2.00 · 8.2.6.0", "ilce_6400"),
+}
+
+_SUBBUILD_BY_ORIL: dict[int, tuple[str, str, str]] = {
+    0x644D3380: ("8.2.5.7", "ILCE-6400 FW 2.00 · 8.2.5.7 (Retail)", "ilce_6400_8257"),
+    0x644F1000: ("8.2.6.0", "ILCE-6400 FW 2.00 · 8.2.6.0", "ilce_6400"),
+    0x644F5B80: ("1.01", "ILCE-6400A FW 1.01", "ilce_6400a"),
+    0x64588400: ("2.03", "ILCE-7C FW 2.03", "ilce_7c_203"),
+    0x64696C80: ("4.04", "ILCE-7M3 FW 4.04", "ilce_7m3"),
+    0x645B1A00: ("1.13", "ILCE-7RM4A FW 1.13", "ilce_7rm4a"),
+    0x64560700: ("2.02", "ZV-E10 FW 2.02/2.03", "zv_e10"),
+}
+
+
+def classify_camera_subbuild(
+    version_txt: str | None,
+    oril_b8: int | None,
+    oril_bc: int | None = None,
+    *,
+    model_name: str = "",
+    target_id: str = "",
+) -> dict[str, object]:
+    """Identify the camera sub-build from /version.txt and/or ORIL_DATA_VA (0xB8)."""
+    del oril_bc
+    ver_clean = (version_txt or "").strip().splitlines()[0].strip() if (version_txt or "").strip() else ""
+    oril_hex = f"{oril_b8:08x}" if oril_b8 is not None else None
+    model_upper = (model_name or "").upper()
+    is_a6100 = target_id == "ilce_6100" or "6100" in model_upper
+
+    if ver_clean in _SUBBUILD_BY_VERSION_TXT:
+        sub_id, label, resolved = _SUBBUILD_BY_VERSION_TXT[ver_clean]
+        return {
+            "subbuild_id": sub_id,
+            "subbuild_label": label,
+            "resolved_target_id": resolved,
+            "version_txt": ver_clean or None,
+            "oril_id_hex": oril_hex,
+        }
+    if oril_b8 == 0x644F1000 and is_a6100:
+        return {
+            "subbuild_id": "1.00",
+            "subbuild_label": "ILCE-6100 FW 1.00",
+            "resolved_target_id": "ilce_6100",
+            "version_txt": ver_clean or None,
+            "oril_id_hex": oril_hex,
+        }
+    if oril_b8 is not None and oril_b8 in _SUBBUILD_BY_ORIL:
+        sub_id, label, resolved = _SUBBUILD_BY_ORIL[oril_b8]
+        return {
+            "subbuild_id": sub_id,
+            "subbuild_label": label,
+            "resolved_target_id": resolved,
+            "version_txt": ver_clean or None,
+            "oril_id_hex": oril_hex,
+        }
+    return {
+        "subbuild_id": None,
+        "subbuild_label": None,
+        "resolved_target_id": target_id or None,
+        "version_txt": ver_clean or None,
+        "oril_id_hex": oril_hex,
+    }
+
+
+def parse_mod_loader_log_meta(log_text: str) -> dict[str, object]:
+    """Extract core_init version, oril_id, and diagnostic error lines from mod_loader.log."""
+    core_init: int | None = None
+    oril_b8: int | None = None
+    error_lines: list[str] = []
+    for raw_line in (log_text or "").splitlines():
+        line = raw_line.strip()
+        if not line:
+            continue
+        parts = line.split()
+        idx = 0
+        if len(parts) >= 3 and len(parts[0]) == 8 and all(ch in "0123456789abcdefABCDEF" for ch in parts[0]):
+            idx = 1
+        key = parts[idx] if idx < len(parts) else ""
+        val_tok = parts[idx + 1] if idx + 1 < len(parts) else ""
+        if key == "core_init" and val_tok:
+            try:
+                core_init = int(val_tok, 16)
+            except ValueError:
+                pass
+        elif key == "oril_id" and val_tok:
+            try:
+                oril_b8 = int(val_tok, 16)
+            except ValueError:
+                pass
+        elif key in ("tgl_err", "oril_err", "tgt_nomatch", "tgt_nolib"):
+            error_lines.append(line)
+    return {
+        "core_init_version": core_init,
+        "oril_b8": oril_b8,
+        "oril_id_hex": f"{oril_b8:08x}" if oril_b8 is not None else None,
+        "error_lines": error_lines[-10:],
+    }
+
+
+def inspect_remote_core(
+    core_bytes: bytes | None,
+    local_mlv2_status: dict[str, object] | None,
+    log_meta: dict[str, object],
+) -> dict[str, object]:
+    """Summarize live /tmp_bt/mlv2/core.bin capabilities and upgrade status."""
+    core_init = log_meta.get("core_init_version")
+    local_can_upgrade = bool(
+        local_mlv2_status and local_mlv2_status.get("available") and local_mlv2_status.get("tgt1_capable")
+    )
+    local_aux = bool(local_mlv2_status and local_mlv2_status.get("aux_capable"))
+    local_bus = bool(local_mlv2_status and local_mlv2_status.get("bus_capable"))
+    if core_bytes is None:
+        outdated = bool(isinstance(core_init, int) and core_init < 6)
+        return {
+            "remote_core_sha256": None,
+            "remote_core_bytes": 0,
+            "remote_core_tgt1_capable": None,
+            "remote_core_aux_capable": None,
+            "remote_core_excl_capable": None,
+            "remote_core_bus_capable": None,
+            "remote_core_reload_capable": None,
+            "remote_core_outdated": outdated,
+            "needs_core_upgrade": bool(outdated and local_can_upgrade),
+            "core_init_version": core_init,
+            "loader_label": (
+                f"MLv2 pre-TGT1 (CTX v{core_init})" if outdated else "Not staged"
+            ),
+        }
+
+    tgt1_cap = b"oril_id" in core_bytes
+    aux_cap = b"tgt_aux_nomatch" in core_bytes
+    excl_cap = (b"EXC1" in core_bytes) or (tgt1_cap and b"ctx_v4_migrated" in core_bytes)
+    bus_cap = b"BUS1" in core_bytes
+    reload_cap = RELOAD_MARKER in core_bytes
+    outdated = ((not tgt1_cap) or (isinstance(core_init, int) and core_init < 6)
+                or (local_aux and not aux_cap) or (local_bus and not bus_cap))
+    if bus_cap and tgt1_cap and excl_cap and aux_cap:
+        label = "MLv2 build-7+ (BUS1+TGT1+aux)"
+    elif bus_cap:
+        label = "MLv2 build-7+ (BUS1)"
+    elif tgt1_cap and excl_cap and aux_cap:
+        label = "MLv2 build-6+ (TGT1+aux)"
+    elif tgt1_cap and excl_cap:
+        label = "MLv2 build-6+ (TGT1)"
+    elif tgt1_cap:
+        label = "MLv2 (TGT1)"
+    elif isinstance(core_init, int):
+        label = f"MLv2 pre-TGT1 (CTX v{core_init} / build-5)"
+    else:
+        label = "MLv2 pre-TGT1 (update needed)"
+    return {
+        "remote_core_sha256": _sha256_bytes(core_bytes),
+        "remote_core_bytes": len(core_bytes),
+        "remote_core_tgt1_capable": tgt1_cap,
+        "remote_core_aux_capable": aux_cap,
+        "remote_core_excl_capable": excl_cap,
+        "remote_core_bus_capable": bus_cap,
+        "remote_core_reload_capable": reload_cap,
+        "remote_core_outdated": outdated,
+        "needs_core_upgrade": bool(outdated and local_can_upgrade),
+        "core_init_version": core_init,
+        "loader_label": label,
+    }
 
 
 class LiveCameraTransport:
@@ -667,9 +837,31 @@ class CameraService:
                     "sha256": digest,
                 }
             )
-        log_tail = self._exec(
-            dbg, "tail -n 20 /tmp_bt/mods/mod_loader.log 2>/dev/null"
-        ).strip()
+        try:
+            ver_blob, _ = dbg.read_all("/version.txt", limit=4096)
+            version_txt = ver_blob.decode("utf-8", errors="replace").strip()
+        except Exception:
+            try:
+                ver_blob, _ = dbg.read_all("/version.txt", limit=4096)
+                version_txt = ver_blob.decode("utf-8", errors="replace").strip()
+            except Exception:
+                version_txt = self._exec(dbg, "cat /version.txt 2>/dev/null").strip()
+        try:
+            log_blob, _ = dbg.read_all("/tmp_bt/mods/mod_loader.log", limit=64 * 1024)
+            log_lines = log_blob.decode("utf-8", errors="replace").splitlines()
+            log_tail = "\n".join(log_lines[-60:]).strip()
+        except Exception:
+            log_tail = self._exec(
+                dbg, "tail -n 60 /tmp_bt/mods/mod_loader.log 2>/dev/null"
+            ).strip()
+        remote_core_bytes: bytes | None = None
+        if core_present:
+            try:
+                blob, truncated = dbg.read_all("/tmp_bt/mlv2/core.bin", limit=256 * 1024)
+                if not truncated and blob:
+                    remote_core_bytes = blob
+            except Exception:
+                remote_core_bytes = None
         caution_md5 = None
         if target_id == "ilce_6100":
             md5_out = self._exec(dbg, "md5sum /usr/lib/CautionConfig.so 2>/dev/null").strip().split()
@@ -684,6 +876,8 @@ class CameraService:
             "testcmd_bias": testcmd_bias,
             "hooks": hooks,
             "core_present": core_present,
+            "remote_core_bytes": remote_core_bytes,
+            "version_txt": version_txt,
             "staged_mods": staged_mods,
             "log_tail": log_tail,
             "caution_md5": caution_md5,
@@ -755,6 +949,18 @@ class CameraService:
                     hook_state = "v2"
             if hook_state == "unknown" and dbg_details.get("core_present"):
                 hook_state = "v2_core_staged"
+            log_meta = parse_mod_loader_log_meta(str(dbg_details.get("log_tail") or ""))
+            core_info = inspect_remote_core(
+                dbg_details.get("remote_core_bytes"),
+                mlv2_status,
+                log_meta,
+            )
+            subbuild = classify_camera_subbuild(
+                str(dbg_details.get("version_txt") or ""),
+                log_meta.get("oril_b8"),
+                model_name=model_name,
+                target_id=inspect_target_id,
+            )
             return {
                 "connected": True,
                 "state": "debugger_ready",
@@ -773,6 +979,8 @@ class CameraService:
                 "im_comm": dbg_details["im_comm"],
                 "debugger_info": dbg_details["debugger_info"],
                 "log_tail": dbg_details["log_tail"],
+                **subbuild,
+                **core_info,
                 "detail": "Native USB debugger active in normal Mass Storage mode.",
             }
 
@@ -929,6 +1137,26 @@ class CameraService:
         warnings: list[str] = []
         confirmation_items: list[dict[str, str]] = []
 
+        dep_res = expand_runtime_selection(runtime_sel, catalog)
+        runtime_sel = dep_res["selection"]
+        blocking_errors.extend(dep_res["blocking_errors"])
+        auto_added_ids: list[str] = list(dep_res["auto_added"])
+        required_by: dict[str, list[str]] = dict(dep_res["required_by"])
+        auto_included_mods = [
+            {
+                "id": dep_id,
+                "title": str(catalog_mods[dep_id]["title"]),
+                "filename": str(catalog_mods[dep_id]["filename"]),
+                "required_by": [
+                    str(catalog_mods[req_id]["title"])
+                    for req_id in required_by.get(dep_id, [])
+                    if req_id in catalog_mods
+                ],
+            }
+            for dep_id in auto_added_ids
+            if dep_id in catalog_mods
+        ]
+
         if not camera.get("connected"):
             blocking_errors.append("No Sony camera detected in USB Mass Storage mode.")
         elif camera.get("state") == "msc_blocked":
@@ -1045,6 +1273,11 @@ class CameraService:
         is_jiritsu_ram = camera.get("state") == "msc_jiritsu_ram"
         needs_sd_boot_install = bool(is_sd_boot and wants_runtime_ops)
         needs_jiritsu_ram_install = bool(is_jiritsu_ram and wants_runtime_ops)
+        needs_core_upgrade = bool(
+            camera.get("needs_core_upgrade")
+            and mlv2_status.get("available")
+            and mlv2_status.get("tgt1_capable")
+        )
         needs_runtime_sync = bool(
             (not is_sd_boot)
             and (not is_jiritsu_ram)
@@ -1052,6 +1285,7 @@ class CameraService:
                 mods_to_add
                 or mods_to_update
                 or mods_to_remove
+                or needs_core_upgrade
                 or (enabled_mods and hook_state != "v2")
             )
         )
@@ -1239,6 +1473,8 @@ class CameraService:
             "has_changes": has_changes,
             "blocking_errors": blocking_errors,
             "warnings": warnings,
+            "auto_included_mods": auto_included_mods,
+            "required_by": required_by,
             "requires_confirmation": bool(confirmation_items),
             "confirmation_items": confirmation_items,
             "needs_debugger_bootstrap": needs_debugger_bootstrap,
@@ -1567,10 +1803,15 @@ class CameraService:
                             f"Refusing install: hook state is unrecognized ({state_line or check_out.strip()!r})."
                         )
 
+                    receipt["core_upgraded"] = not core_matches
                     if core_matches:
                         receipt["core_skipped"] = True
                     else:
-                        emit("mlv2_sync", "running", "Staging Mod Loader v2 core.bin atomically...")
+                        emit(
+                            "mlv2_sync",
+                            "running",
+                            "Upgrading Mod Loader v2 core.bin atomically to TGT1-capable build...",
+                        )
                         with timed_step(timings_ms, "push_core"):
                             push_atomic(dbg, "/tmp_bt/mlv2/core.bin", core_bytes)
 
@@ -1601,6 +1842,16 @@ class CameraService:
                 if gate_info.has_excl and not verified_mlv2.get("excl_capable"):
                     raise RuntimeError(
                         f"{fname_gate} requires an EXC1-capable Mod Loader v2 core; "
+                        "update Mod Loader v2 before installing this mod."
+                    )
+                if any(aux for _b8, _bc, aux in gate_info.target_orils) and not verified_mlv2.get("aux_capable"):
+                    raise RuntimeError(
+                        f"{fname_gate} requires a TGT1-aux-capable Mod Loader v2 core (tgt_aux_nomatch); "
+                        "update Mod Loader v2 before installing this mod."
+                    )
+                if gate_info.has_bus and not verified_mlv2.get("bus_capable"):
+                    raise RuntimeError(
+                        f"{fname_gate} requires a BUS1-capable Mod Loader v2 core (BUS1); "
                         "update Mod Loader v2 before installing this mod."
                     )
 
@@ -2128,6 +2379,123 @@ class CameraService:
 
         self.transport.run_senser(_on_senser)
         return result
+
+    def export_support_bundle(
+        self,
+        *,
+        mlv2_status: dict[str, object] | None = None,
+        output_dir: Path | None = None,
+    ) -> dict[str, object]:
+        """Collect a read-only diagnostic zip bundle (logs, /version.txt, core & mod hashes)."""
+        bundle_root_dir = Path(output_dir) if output_dir is not None else (self.data_dir / "support-bundles")
+        bundle_root_dir.mkdir(parents=True, exist_ok=True)
+        stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+        zip_path = bundle_root_dir / f"support-bundle-{stamp}.zip"
+
+        log_paths = (
+            "/tmp_bt/mods/mod_loader.log",
+            "/tmp_bt/mods/film_sim_live.log",
+            "/tmp_bt/mods/film_post.log",
+            "/tmp_bt/mods/rear_lcd_60fps.log",
+            "/tmp_bt/mods/dcv_soft.log",
+        )
+        manifest: dict[str, object] = {
+            "schema": "bionzx-support-bundle/v1",
+            "created_at": datetime.now().isoformat(timespec="seconds"),
+            "logs": {},
+            "staged_mods": [],
+        }
+        collected_files: dict[str, bytes] = {}
+
+        with self.transport.debugger_session() as dbg:
+            try:
+                ver_blob, _ = dbg.read_all("/version.txt", limit=4096)
+                version_txt = ver_blob.decode("utf-8", errors="replace").strip()
+            except Exception:
+                version_txt = self._exec(dbg, "cat /version.txt 2>/dev/null").strip()
+            uptime_txt = self._exec(dbg, "cat /proc/uptime").strip()
+            collected_files["version.txt"] = (version_txt + "\n").encode("utf-8") if version_txt else b""
+            collected_files["uptime.txt"] = (uptime_txt + "\n").encode("utf-8") if uptime_txt else b""
+
+            for rpath in log_paths:
+                try:
+                    data, truncated = dbg.read_all(rpath, limit=256 * 1024)
+                except Exception:
+                    data, truncated = b"", False
+                name = Path(rpath).name
+                if data:
+                    collected_files[f"logs/{name}"] = data
+                    manifest["logs"][name] = {"bytes": len(data), "truncated": truncated}
+
+            core_bytes: bytes | None = None
+            try:
+                if self._exec(dbg, "test -f /tmp_bt/mlv2/core.bin && echo YES").strip() == "YES":
+                    blob, truncated = dbg.read_all("/tmp_bt/mlv2/core.bin", limit=256 * 1024)
+                    if not truncated and blob:
+                        core_bytes = blob
+            except Exception:
+                core_bytes = None
+
+            mod_loader_text = collected_files.get("logs/mod_loader.log", b"").decode("utf-8", errors="replace")
+            log_meta = parse_mod_loader_log_meta(mod_loader_text)
+            core_info = inspect_remote_core(core_bytes, mlv2_status, log_meta)
+            subbuild = classify_camera_subbuild(version_txt, log_meta.get("oril_b8"))
+
+            raw_mods = self._exec(dbg, 'for f in /tmp_bt/mods/*.mod; do [ -f "$f" ] && echo "$f"; done')
+            staged_entries: list[dict[str, object]] = []
+            for ln in raw_mods.splitlines():
+                remote_path = ln.strip()
+                if not remote_path.endswith(".mod"):
+                    continue
+                fname = Path(remote_path).name
+                entry: dict[str, object] = {"filename": fname, "remote_path": remote_path}
+                try:
+                    mbytes, truncated = dbg.read_all(remote_path, limit=1024 * 1024)
+                    entry["bytes"] = len(mbytes)
+                    entry["truncated"] = truncated
+                    if not truncated:
+                        entry["sha256"] = _sha256_bytes(mbytes)
+                        info = parse_smod(mbytes, filename=fname)
+                        entry["smod"] = {
+                            "version": info.version,
+                            "flags": info.flags,
+                            "hook_count": info.hook_count,
+                            "has_targets": info.has_targets,
+                            "has_reloc": info.has_reloc,
+                            "has_submenu": info.has_submenu,
+                            "has_excl": info.has_excl,
+                            "has_bus": info.has_bus,
+                            "targets_count": info.targets_count,
+                        }
+                except Exception as exc:
+                    entry["error"] = f"{type(exc).__name__}: {exc}"
+                staged_entries.append(entry)
+
+            manifest["staged_mods"] = staged_entries
+            manifest["subbuild"] = subbuild
+            manifest["core"] = core_info
+            manifest["log_meta"] = log_meta
+            manifest["summary"] = {
+                "subbuild_id": subbuild.get("subbuild_id"),
+                "subbuild_label": subbuild.get("subbuild_label"),
+                "oril_id_hex": subbuild.get("oril_id_hex"),
+                "loader_label": core_info.get("loader_label"),
+                "needs_core_upgrade": core_info.get("needs_core_upgrade"),
+                "staged_mod_count": len(staged_entries),
+            }
+
+        with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+            zf.writestr("manifest.json", json.dumps(manifest, indent=2) + "\n")
+            for arcname, payload in collected_files.items():
+                if payload:
+                    zf.writestr(arcname, payload)
+
+        return {
+            "status": "support_bundle_exported",
+            "bundle_path": str(zip_path),
+            "filename": zip_path.name,
+            "summary": manifest["summary"],
+        }
 
     def list_receipts(self, limit: int = 15) -> list[dict[str, object]]:
         """List recent install and SD sync receipts newest-first."""
