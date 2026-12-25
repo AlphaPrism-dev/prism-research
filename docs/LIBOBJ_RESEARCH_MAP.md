@@ -66,3 +66,6 @@ picture sizes and index layout. [E2400007](evidence/2400007-libobj-widget-size-r
 
 `tools.research.libobj_widget_replay` adds eight exports for progress and scroll bars, button state, continuous line
 scroll and list item count. [E2400008](evidence/2400008-libobj-bar-list-replay.md)
+
+`tools.research.libobj_widget_state_replay` adds widget mode, layer change, layer activity, hit test, pointer
+position and arena number. [E2400009](evidence/2400009-libobj-widget-state-replay.md)
