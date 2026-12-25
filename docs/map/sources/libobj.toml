@@ -45,6 +45,7 @@ records = [
   "E2400018",
   "E2400019",
   "E2400020",
+  "E2400021",
 ]
 deep_reviewed = [
   "E0483",
@@ -81,6 +82,7 @@ deep_reviewed = [
   "E2400018",
   "E2400019",
   "E2400020",
+  "E2400021",
 ]
 
 [[entity]]
@@ -483,3 +485,10 @@ entities = ["libObj.so", "libobj.shard-map"]
 status = "verified-offline"
 text = "In the ILCE-6400 2.00 updater libObj.so, five O1C exports have replayed contracts. GEN_CacheInsImg::setCacheIns stores a copy of a message and lets the widget read it, setImage shows its image, CmnViewMenuData::initMenuData loads a menu table after dropping the old one, and the destructors of GEN_Calendar and GEN_CacheInsBase release the objects they own in a fixed order. Unicorn 2.1.4 replay on objects from original constructors, with no Sony function replaced, matched the same steps run one by one in memory, call order and arguments in 33 of 33 cases. The inner behaviour of the called routines and the paths listed in E2400020 as not run are not covered."
 evidence = ["E2400020"]
+
+[[claim]]
+id = "C2400018"
+entities = ["libObj.so", "libobj.shard-map"]
+status = "verified-offline"
+text = "In the ILCE-6400 2.00 updater libObj.so, nine O1B exports have replayed contracts. ViewBase::Constructor and Destructor start and end a screen around its own virtual functions, the transformToFuncEvent exports translate keys through a table that the screen chooses, and InputService hands driver records and events on under two semaphores and restarts the power-saving timer only for user input. Unicorn 2.1.4 replay on objects from original constructors, with no Sony function replaced, matched the same steps run one by one in memory, call order and arguments in 61 of 61 cases. The inner behaviour of the called routines and the paths listed in E2400021 as not run are not covered."
+evidence = ["E2400021"]

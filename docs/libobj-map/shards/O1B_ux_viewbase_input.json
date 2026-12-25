@@ -327,9 +327,10 @@
       "vaddr": "0x003d1678",
       "size": 124,
       "cpp_class": "InputService",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8511"
+        "E8511",
+        "E2400021"
       ]
     },
     {
@@ -370,9 +371,10 @@
       "vaddr": "0x003d21ec",
       "size": 44,
       "cpp_class": "InputService",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8512"
+        "E8512",
+        "E2400021"
       ]
     },
     {
@@ -413,9 +415,10 @@
       "vaddr": "0x003d2cb4",
       "size": 14,
       "cpp_class": "InputService",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8512"
+        "E8512",
+        "E2400021"
       ]
     },
     {
@@ -423,9 +426,10 @@
       "vaddr": "0x003d2d06",
       "size": 18,
       "cpp_class": "InputService",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8512"
+        "E8512",
+        "E2400021"
       ]
     },
     {
@@ -563,9 +567,10 @@
       "vaddr": "0x003ebb80",
       "size": 20,
       "cpp_class": "ViewBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8529"
+        "E8529",
+        "E2400021"
       ]
     },
     {
@@ -573,9 +578,10 @@
       "vaddr": "0x003ebb94",
       "size": 30,
       "cpp_class": "ViewBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8529"
+        "E8529",
+        "E2400021"
       ]
     },
     {
@@ -583,9 +589,10 @@
       "vaddr": "0x003ebbb2",
       "size": 28,
       "cpp_class": "ViewBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8529"
+        "E8529",
+        "E2400021"
       ]
     },
     {
@@ -701,9 +708,10 @@
       "vaddr": "0x003ec098",
       "size": 48,
       "cpp_class": "ViewBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8528"
+        "E8528",
+        "E2400021"
       ]
     },
     {
@@ -711,9 +719,10 @@
       "vaddr": "0x003ec104",
       "size": 24,
       "cpp_class": "ViewBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8528"
+        "E8528",
+        "E2400021"
       ]
     },
     {
@@ -4479,8 +4488,8 @@
     "total": 407,
     "unmapped": 0,
     "located": 2,
-    "decompiled": 16,
-    "spec_ready": 389,
+    "decompiled": 7,
+    "spec_ready": 398,
     "sample_entries": [
       {
         "vaddr": "0x003cf150",

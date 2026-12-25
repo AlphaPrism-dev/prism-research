@@ -104,3 +104,6 @@ widget that accepts a drop. [E2400019](evidence/2400019-libobj-view-input-replay
 
 `tools.research.libobj_cache_menu_replay` replays the hand-over of cached images, the loading of a menu table and
 two destructors. [E2400020](evidence/2400020-libobj-cache-menu-replay.md)
+
+`tools.research.libobj_view_base_replay` replays nine exports of the screen base class and the input service on four
+original screens. [E2400021](evidence/2400021-libobj-view-base-replay.md)
