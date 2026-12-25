@@ -43,6 +43,7 @@ AP_HW_ON = {
     "timer-count-reset", "usbphy-sram-bypass",    # E6700005: =off controls of two E6700002 AP changes
     "sysv-camv-irq",    # E9771: camera V line of the SYSV block on INTID 32
     "sysv-field-irq",    # INTID 69 as one edge per field, so that the AP returns movie frames
+    "imola",             # AP video encoder core, command-level model
     # 2026-12-13 backlog session (AP items): default-on hardware models, =off controls
     "scu-seed", "scu-size-2k",          # AP-02: live SCU words + 2 KiB SCU window
     "pl330-abort-line",                 # AP-04: dedicated PL330 abort lines INTID 144/177
