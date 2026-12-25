@@ -93,6 +93,13 @@ display level, one dial step and the position of a movable icon.
 resource manager runs on the updater's own image and font files.
 [E3700006](evidence/3700006-viewunified2-icon-update-replay.md)
 
+### Settings menus and `PAS` widgets (`V1B`, `V1C`)
+
+`tools.research.viewunified2_pas_widget_replay` replays 22 exports: the second-level popups of the two list widgets,
+the menu helper `CmnSettingNodeUtil`, the menu popup, the Fn menu button, and the level bar, zone and focus window
+widgets. The original settings tree of CautionConfig.so (18,481 nodes) is built by its own start-up code.
+[E3700007](evidence/3700007-viewunified2-pas-widget-replay.md)
+
 ## 3. Domain Shards (`V1A`–`V9R`)
 
 | Domain | Phase | Functions | Exports | Imports | Tags | ABI |

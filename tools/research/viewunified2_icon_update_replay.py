@@ -56,18 +56,20 @@ STILL_MODEL = ("_ZN17CmnModelAndTreeId11getInstanceEv", "_ZN17CmnModelAndTreeId2
 PLAYBACK, OTHER, PANORAMA_A, PANORAMA_B = 0x666E9B, 0x7BA552, 0x7BBF1D, 0x7BBF23
 PLAY_STATE, DISPLAY = 0x666ED0, 0x667129
 
-Steps = Callable[["Recorder", int], None]
+Steps = Callable[["Recorder", int], "int | None"]
 
 
 class IconMachine(UiMachine):
     """The widget process plus the updater's resource files, served read-only."""
+
+    data_files = DATA_FILES
 
     def __init__(self, fw_dev_dir: Path) -> None:
         self.data_dir = fw_dev_dir / DATA_DIR
         self.files: dict[int, tuple[str, bytes]] = {}
         self.offsets: dict[int, int] = {}
         self.free_area = FILE_AREA
-        self.expected: list[tuple[int, ...]] | None = None
+        self.expected: tuple[int, int, list[tuple[Any, ...]]] | None = None
         super().__init__(fw_dev_dir)
 
     # --- operating system services ---
@@ -86,10 +88,10 @@ class IconMachine(UiMachine):
             name = bytes(uc.mem_read(r[0], 128)).split(b"\0")[0].decode("ascii").rsplit("/", 1)[-1]
             if not (self.data_dir / name).is_file():
                 return -2  # the updater has no such file
-            if name not in DATA_FILES:
+            if name not in self.data_files:
                 return None
             raw = (self.data_dir / name).read_bytes()
-            if hashlib.sha256(raw).hexdigest() != DATA_FILES[name]:
+            if hashlib.sha256(raw).hexdigest() != self.data_files[name]:
                 raise ReplayError(f"{name}: SHA-256 does not match the pinned updater file")
             handle = 20 + len(self.files)
             self.files[handle], self.offsets[handle] = (name, raw), 0
@@ -197,15 +199,18 @@ class IconMachine(UiMachine):
         if self.expected is None:
             return super().call(entry, *args)
         (watch, size, wanted), self.expected = self.expected, None
-        seen: list[tuple[int, ...]] = []
+        seen: list[tuple[Any, ...]] = []
         begin = entry & ~1
 
         def arrived(uc: Any, address: int, _size: int, _data: Any) -> None:
             back = uc.reg_read(self.a.UC_ARM_REG_LR) & ~1
             if begin <= back <= begin + size or back == base.SENTINEL:
-                count = next(len(row) - 2 for row in wanted if row[0] == address)
-                registers = [uc.reg_read(self.a.UC_ARM_REG_R0 + i) for i in range(count)]
-                seen.append((address, int.from_bytes(uc.mem_read(watch, 4), "little"), *registers))
+                shape = next(row[2:] for row in wanted if row[0] == address)
+                given: list[Any] = [uc.reg_read(self.a.UC_ARM_REG_R0 + i) for i in range(len(shape))]
+                for i, value in enumerate(shape):
+                    if isinstance(value, bytes):  # an argument passed by address: compare what it points to
+                        given[i] = bytes(uc.mem_read(given[i], len(value)))
+                seen.append((address, int.from_bytes(uc.mem_read(watch, 4), "little"), *given))
 
         hooks = [self.uc.hook_add(self.u.UC_HOOK_CODE, arrived, begin=target, end=target)
                  for target in {row[0] for row in wanted}]
@@ -222,7 +227,7 @@ class Recorder:
 
     def __init__(self, machine: IconMachine, icon: int, watch: int) -> None:
         self.machine, self.icon, self.watch = machine, icon, icon + watch
-        self.calls: list[tuple[int, ...]] = []
+        self.calls: list[tuple[Any, ...]] = []
         self.results: list[int] = []
 
     def byte(self, offset: int, value: int) -> None:
@@ -231,19 +236,39 @@ class Recorder:
     def word(self, offset: int, value: int) -> None:
         self.machine.put(self.icon + offset, value)
 
-    def call(self, target: int | str, *args: int) -> int:
-        entry = self.machine.exports[target] if isinstance(target, str) else VU + target | 1
-        self.calls.append((entry & ~1, self.machine.get(self.watch), *(value & 0xFFFFFFFF for value in args)))
-        self.results.append(self.machine.must(entry, *args))
+    def call(self, target: int | str, *args: int | bytes) -> int:
+        return self.enter(self.machine.exports[target] if isinstance(target, str) else VU + target | 1, *args)
+
+    def slot(self, item: int, offset: int, *args: int | bytes) -> int:
+        """Call a virtual function of an object through its own table."""
+        return self.enter(self.machine.get(self.machine.get(item) + offset), item, *args)
+
+    def out(self, item: int, offset: int, *args: int, start: int = 0) -> tuple[int, int]:
+        """Call a virtual function whose last argument is a pointer to a result word."""
+        answer = self.slot(item, offset, *args, struct.pack("<I", start))
+        return answer, self.machine.get(base.STACK + 0x100 * (len(args) + 2))
+
+    def enter(self, entry: int, *args: int | bytes) -> int:
+        """Call a function. An argument of type bytes is passed by address, from unused stack."""
+        wanted = [value if isinstance(value, bytes) else value & 0xFFFFFFFF for value in args]
+        self.calls.append((entry & ~1, self.machine.get(self.watch), *wanted))
+        given = []
+        for i, value in enumerate(wanted):
+            if isinstance(value, bytes):
+                self.machine.uc.mem_write(base.STACK + 0x100 * (i + 1), value)
+                value = base.STACK + 0x100 * (i + 1)
+            given.append(value)
+        self.results.append(self.machine.must(entry, *given))
         return self.results[-1]
 
 
-def by_steps(m: Shadow, icon: int, size: int, watch: int, steps: Steps, shown: list[bool] | None) -> None:
+def by_steps(m: Shadow, icon: int, size: int, watch: int, steps: Callable[["Recorder", int], int | None],
+             shown: list[bool] | None) -> int | None:
     """Predict the memory by running the steps, then undo them and expect the same calls."""
     machine = m.machine
     before = machine.snapshot()
     recorder = Recorder(machine, icon, watch)
-    steps(recorder, icon)
+    answer = steps(recorder, icon)
     if shown is not None and [bool(value) for value in recorder.results] != shown:
         raise ReplayError(f"the routine answered {recorder.results}, expected {shown}")
     mark, spans = before[0]
@@ -254,6 +279,7 @@ def by_steps(m: Shadow, icon: int, size: int, watch: int, steps: Steps, shown: l
             m.changes.update((start + i, byte) for i, byte in enumerate(new) if byte != old[i])
     machine.restore(before)
     machine.expected = icon + watch, size, recorder.calls
+    return answer
 
 
 # --- steps -----------------------------------------------------------------------------------

@@ -781,9 +781,10 @@
       "vaddr": "0x00583d32",
       "size": 26,
       "cpp_class": "PAS_FocusWindow",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700007"
       ]
     },
     {
@@ -1374,9 +1375,10 @@
       "vaddr": "0x005a404c",
       "size": 16,
       "cpp_class": "PAS_IconLevelBarAndSetting",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700007"
       ]
     },
     {
@@ -1384,9 +1386,10 @@
       "vaddr": "0x005a405c",
       "size": 112,
       "cpp_class": "PAS_IconLevelBarAndSetting",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700007"
       ]
     },
     {
@@ -1394,9 +1397,10 @@
       "vaddr": "0x005a40cc",
       "size": 112,
       "cpp_class": "PAS_IconLevelBarAndSetting",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700007"
       ]
     },
     {
@@ -1415,9 +1419,10 @@
       "vaddr": "0x005a41a8",
       "size": 112,
       "cpp_class": "PAS_IconLevelBarAndSetting",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700007"
       ]
     },
     {
@@ -1436,9 +1441,10 @@
       "vaddr": "0x005a4598",
       "size": 38,
       "cpp_class": "PAS_IconLevelBarAndSetting",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700007"
       ]
     },
     {
@@ -1499,9 +1505,10 @@
       "vaddr": "0x005a4b16",
       "size": 16,
       "cpp_class": "PAS_BtnImageTpBalloon",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700007"
       ]
     },
     {
@@ -1509,9 +1516,10 @@
       "vaddr": "0x005a4b26",
       "size": 16,
       "cpp_class": "PAS_BtnImageTpBalloon",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700007"
       ]
     },
     {
@@ -2064,9 +2072,10 @@
       "vaddr": "0x005bb03a",
       "size": 386,
       "cpp_class": "PAS_ZoneArea_C",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700007"
       ]
     },
     {
@@ -2085,9 +2094,10 @@
       "vaddr": "0x005bb7fc",
       "size": 134,
       "cpp_class": "PAS_ZoneArea_C",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700007"
       ]
     },
     {
@@ -9918,8 +9928,8 @@
     "total": 223,
     "unmapped": 0,
     "located": 0,
-    "decompiled": 11,
-    "spec_ready": 212,
+    "decompiled": 1,
+    "spec_ready": 222,
     "sample_entries": [
       {
         "vaddr": "0x0040129c",
