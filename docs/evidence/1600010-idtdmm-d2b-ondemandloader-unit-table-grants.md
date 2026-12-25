@@ -1,4 +1,4 @@
-# E1600003 - libOnDemandLoader.so picks DMM units from two Backup size tables: six units granted (D2B)
+# E1600010 - libOnDemandLoader.so picks DMM units from two Backup size tables: six units granted (D2B)
 
 2026-12-25. Offline static checks and Unicorn replays for shard `D2B` of
 [docs/IDTDMM_RESEARCH_MAP.md](../IDTDMM_RESEARCH_MAP.md). No camera, USB,
@@ -101,7 +101,7 @@ that this layout holds together:
 E0883 paired each unit with the size of the entry after it (for example
 `0x1c4300` with `0xa0000`). The loader reads each entry as size first, then
 type, so `0x1c4300` belongs with `0x80000`. The shard notes of E0883 keep the
-old pairing; E1600003's notes give the loader's.
+old pairing; E1600010's notes give the loader's.
 
 ## Tools
 

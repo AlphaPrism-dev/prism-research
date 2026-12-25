@@ -1,4 +1,4 @@
-"""D2B: libOnDemandLoader.so picks its DMM unit from two Backup size tables (E1600003).
+"""D2B: libOnDemandLoader.so picks its DMM unit from two Backup size tables (E1600010).
 
 ``Odl_Backup::Odl_Backup`` (``0x5a80``) reads Backup items into the object with ``Backup_nread``:
 ``0x00bd0003`` (0x40 B) to ``+0x1970``, ``0x00bd0004`` (0xa0 B, 20 DDR entries) to ``+0x19b0`` and
