@@ -79,3 +79,6 @@ highlight, scroll bar update and highlight steps. [E2400011](evidence/2400011-li
 `tools.research.libobj_widget_steps_replay` replays seven exports that hand their work to other routines: widget
 reset, update and dirty handling, layer creation, font registration and rectangle colour number.
 [E2400012](evidence/2400012-libobj-layout-layer-replay.md)
+
+`tools.research.libobj_widget_steps_replay` adds scrolling and item requests of `GEN_GridList` and the content
+checks and events of index and calendar. [E2400013](evidence/2400013-libobj-list-content-replay.md)
