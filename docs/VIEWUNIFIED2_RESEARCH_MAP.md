@@ -86,6 +86,13 @@ constructors: six `ViewBaseProduct` calls (highlighted item, wait list, animatio
 display level, one dial step and the position of a movable icon.
 [E3700005](evidence/3700005-viewunified2-view-widget-replay.md)
 
+### Icon updates (`V2A`-`V2E`, `V9R`)
+
+`tools.research.viewunified2_icon_update_replay` replays 25 exports of 23 icon and meter classes: sixteen
+`WidgetUpdateSync` calls, seven that store a value and update, and two `UserSetProperty` calls. The original
+resource manager runs on the updater's own image and font files.
+[E3700006](evidence/3700006-viewunified2-icon-update-replay.md)
+
 ## 3. Domain Shards (`V1A`–`V9R`)
 
 | Domain | Phase | Functions | Exports | Imports | Tags | ABI |

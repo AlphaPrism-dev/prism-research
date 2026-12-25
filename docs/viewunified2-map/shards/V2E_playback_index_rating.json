@@ -470,9 +470,10 @@
       "vaddr": "0x004d0a30",
       "size": 32,
       "cpp_class": "ACT_IconCreativeStylePb",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700006"
       ]
     },
     {
@@ -574,9 +575,10 @@
       "vaddr": "0x004e53e0",
       "size": 32,
       "cpp_class": "ACT_FlashCompensationPb",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700006"
       ]
     },
     {
@@ -731,9 +733,10 @@
       "vaddr": "0x0051ebac",
       "size": 32,
       "cpp_class": "ACT_IconLPFilterPb",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700006"
       ]
     },
     {
@@ -751,9 +754,10 @@
       "vaddr": "0x005239c8",
       "size": 48,
       "cpp_class": "ACT_FrameRatePb",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700006"
       ]
     },
     {
@@ -845,9 +849,10 @@
       "vaddr": "0x005307e0",
       "size": 16,
       "cpp_class": "ACT_IconRating",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700006"
       ]
     },
     {
@@ -855,9 +860,10 @@
       "vaddr": "0x00530908",
       "size": 32,
       "cpp_class": "ACT_IconRating",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700006"
       ]
     },
     {
@@ -1859,8 +1865,8 @@
     "total": 170,
     "unmapped": 0,
     "located": 0,
-    "decompiled": 13,
-    "spec_ready": 157,
+    "decompiled": 7,
+    "spec_ready": 163,
     "sample_entries": [
       {
         "vaddr": "0x001ed0a0",

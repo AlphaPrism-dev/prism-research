@@ -6,7 +6,7 @@
 area = "viewunified2"
 title = "viewUnified2.so: the ILCE-6400 2.00 unified view and UI library"
 scope = """
-The ILCE-6400 firmware 2.00 viewUnified2.so shared library as a subject: its build identity and ELF shape, the ten-domain shard map (V1A-V1C, V2A-V2F, V9R) and its maturity (97.65 %), the im.elf process-scope import providers, the V2A panel/aspect/display-device contracts, the V2B Movie REC 16:9 layout and ACT_HLG/MovieRecView consumers, the V2C still/drive/WB/ISO predicates, and the V2F BT remote and network UI contracts. Not covered: libObj.so internals (see l3-userspace), av-cam.bin or kernel-side behaviour, and runtime camera execution."""
+The ILCE-6400 firmware 2.00 viewUnified2.so shared library as a subject: its build identity and ELF shape, the ten-domain shard map (V1A-V1C, V2A-V2F, V9R) and its maturity (97.76 %), the im.elf process-scope import providers, the V2A panel/aspect/display-device contracts, the V2B Movie REC 16:9 layout and ACT_HLG/MovieRecView consumers, the V2C still/drive/WB/ISO predicates, and the V2F BT remote and network UI contracts. Not covered: libObj.so internals (see l3-userspace), av-cam.bin or kernel-side behaviour, and runtime camera execution."""
 evidence_span = "see record index"
 reviewed = "2026-12-07"
 records = [
@@ -23,6 +23,7 @@ records = [
   "E3700003",
   "E3700004",
   "E3700005",
+  "E3700006",
 ]
 deep_reviewed = [
   "E0860",
@@ -38,6 +39,7 @@ deep_reviewed = [
   "E3700003",
   "E3700004",
   "E3700005",
+  "E3700006",
 ]
 
 [[entity]]
@@ -165,3 +167,10 @@ entities = ["viewunified2.so"]
 status = "verified-offline"
 text = "In the ILCE-6400 2.00 updater, nine viewUnified2.so exports have replayed contracts. ViewBaseProduct::GetHighlightPos, SetHighlightPos and UpdateHighlightInfo pass the surface number at +0x120 to HighlightManager; WaitForComp keeps a list of unique 16-byte records at [+0x138]; the two ProductGet...AnimationTrigger exports only forward their arguments in the base class. LayoutableWidgetBaseCustom::setDispLevel hides the widget for level 2 or a cleared display switch, PAS_BarCtrlDial::moveScale requests one step of +1 or -1 from its drag button, and PAS_IconFlex::setIconPos sizes and places its mover and item. Unicorn 2.1.4 replay on objects from original constructors, with no Sony function replaced, matched every changed byte in 422 of 422 cases. The highlight cases have no open screen layout and use tables written by the harness; the dial's button refused every step; runtime use and on-screen appearance remain open."
 evidence = ["E3700005"]
+
+[[claim]]
+id = "C3700005"
+entities = ["viewunified2.so"]
+status = "verified-offline"
+text = "In the ILCE-6400 2.00 updater, 25 icon update exports of viewUnified2.so have replayed contracts. Sixteen WidgetUpdateSync exports set the sync byte of their icon, call its update routine for one to three model names until one returns nonzero, and clear the byte. Seven exports store at most one value and call one routine. ACT_ExposureCompensation_Evf::UserSetProperty picks one of two image sets for seven child icons, and ACT_MeterIrisSS::UserSetProperty styles its meter by meter kind and passes values 0 to 3 of property 0 on. Unicorn 2.1.4 replay on objects from original constructors, with the original resource manager on updater files and no Sony function replaced, matched the same steps run one by one in memory, call order and arguments in 497 of 497 cases. The inner behaviour of the called routines, real model answers and on-screen appearance remain open."
+evidence = ["E3700006"]

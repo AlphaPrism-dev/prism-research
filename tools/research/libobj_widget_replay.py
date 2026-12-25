@@ -747,6 +747,7 @@ class Batch(NamedTuple):
     map_dir: Path = MAP_DIR
     shards: dict[str, str] = SHARDS
     schema: str = "libobj-widget-replay-v1"
+    stand_ins: tuple[str, ...] = ("display driver size 640x480", "clock_gettime")
 
 
 def start_machine(fw_dev_dir: Path) -> tuple[UiMachine, dict[str, int], Any]:
@@ -836,7 +837,7 @@ def document(batch: Batch, unexecuted: dict[str, list[list[int]]]) -> dict[str, 
         "evidence": batch.evidence,
         "inputs": {name: digest for name, _part, _base, digest in base.LIBS},
         "sony_functions_replaced": 0,
-        "stand_ins": ["display driver size 640x480", "clock_gettime"],
+        "stand_ins": list(batch.stand_ins),
         "widgets_built_by_original_constructors": list(batch.widgets),
         "cases_passed": sum(row["cases"] for row in rows),
         "exports": rows,
