@@ -88,6 +88,10 @@ original constructor: highlighted item, wait list and animation triggers.
 `tools.research.viewunified2_view_widget_replay` adds a widget's display level, one dial step and the position of a
 movable icon. [E3700006](evidence/3700006-viewunified2-widget-position-replay.md)
 
+`tools.research.viewunified2_icon_update_replay` replays six exports of playback icons. The original resource
+manager runs on the image and font files of the updater.
+[E3700007](evidence/3700007-viewunified2-playback-icon-replay.md)
+
 ## 3. Domain Shards (`V1A`–`V9R`)
 
 | Domain | Phase | Functions | Exports | Imports | Tags | ABI |

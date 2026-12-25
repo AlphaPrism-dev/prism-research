@@ -6,7 +6,7 @@
 area = "viewunified2"
 title = "viewUnified2.so: the ILCE-6400 2.00 unified view and UI library"
 scope = """
-The ILCE-6400 firmware 2.00 viewUnified2.so shared library as a subject: its build identity and ELF shape, the ten-domain shard map (V1A-V1C, V2A-V2F, V9R) and its maturity (97.65 %), the im.elf process-scope import providers, the V2A panel/aspect/display-device contracts, the V2B Movie REC 16:9 layout and ACT_HLG/MovieRecView consumers, the V2C still/drive/WB/ISO predicates, and the V2F BT remote and network UI contracts. Not covered: libObj.so internals (see l3-userspace), av-cam.bin or kernel-side behaviour, and runtime camera execution."""
+The ILCE-6400 firmware 2.00 viewUnified2.so shared library as a subject: its build identity and ELF shape, the ten-domain shard map (V1A-V1C, V2A-V2F, V9R) and its maturity (97.68 %), the im.elf process-scope import providers, the V2A panel/aspect/display-device contracts, the V2B Movie REC 16:9 layout and ACT_HLG/MovieRecView consumers, the V2C still/drive/WB/ISO predicates, and the V2F BT remote and network UI contracts. Not covered: libObj.so internals (see l3-userspace), av-cam.bin or kernel-side behaviour, and runtime camera execution."""
 evidence_span = "see record index"
 reviewed = "2026-12-07"
 records = [
@@ -24,6 +24,7 @@ records = [
   "E3700004",
   "E3700005",
   "E3700006",
+  "E3700007",
 ]
 deep_reviewed = [
   "E0860",
@@ -40,6 +41,7 @@ deep_reviewed = [
   "E3700004",
   "E3700005",
   "E3700006",
+  "E3700007",
 ]
 
 [[entity]]
@@ -174,3 +176,10 @@ entities = ["viewunified2.so"]
 status = "verified-offline"
 text = "In the ILCE-6400 2.00 updater viewUnified2.so, three V1B exports have replayed contracts. LayoutableWidgetBaseCustom::setDispLevel hides the widget for level 2 or a cleared display switch, PAS_BarCtrlDial::moveScale requests one step of +1 or -1 from its drag button, and PAS_IconFlex::setIconPos sizes and places its mover and item. Unicorn 2.1.4 replay on objects from original constructors, with no Sony function replaced, matched every return value and every changed byte of writable memory in 232 of 232 cases. Nothing was drawn, and the paths listed in E3700006 as not run are not covered."
 evidence = ["E3700006"]
+
+[[claim]]
+id = "C3700006"
+entities = ["viewunified2.so"]
+status = "verified-offline"
+text = "In the ILCE-6400 2.00 updater viewUnified2.so, six V2E exports have replayed contracts. Five WidgetUpdateSync exports of playback icons set the sync byte, call the icon update routine for one or two model names until one returns nonzero, and clear the byte; ACT_IconRating::setRatingScreenType stores the type at +0xDF0 and calls 0x5307CC. Unicorn 2.1.4 replay on objects from original constructors, with no Sony function replaced, matched the same steps run one by one in memory, call order and arguments in 88 of 88 cases. The inner behaviour of the called routines and the paths listed in E3700007 as not run are not covered."
+evidence = ["E3700007"]
