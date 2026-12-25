@@ -1,6 +1,7 @@
 """Offline tests for the time counter, ISO and focus position contracts."""
 from __future__ import annotations
 
+import struct
 from types import SimpleNamespace
 from typing import Any
 import unittest
@@ -54,6 +55,14 @@ class CounterTests(unittest.TestCase):
     def test_sixty_numbers_can_start_at_one(self) -> None:
         self.assertEqual(self.texts(1, byte=1)[::59], [b"1", b"60"])
         self.assertEqual(self.texts(0, byte=1)[0], b"00")
+
+
+class IsoTests(unittest.TestCase):
+    def test_a_missing_value_is_not_stored(self) -> None:
+        for found, writes in ((0, 0), (1, 1)):
+            log = Log(5, (found, 100))
+            values.iso_steps()(log, 0)
+            self.assertEqual([step[1:] for step in log.steps[2:]], [(0x1071BE3, struct.pack("<I", 100))] * writes)
 
 
 if __name__ == "__main__":

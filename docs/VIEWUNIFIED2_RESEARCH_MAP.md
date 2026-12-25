@@ -111,6 +111,9 @@ start-up code. [E3700012](evidence/3700012-viewunified2-settings-list-replay.md)
 `tools.research.viewunified2_value_update_replay` replays the time code and user bit counter and the updates of the
 movie format and movie quality icons. [E3700013](evidence/3700013-viewunified2-time-counter-replay.md)
 
+`tools.research.viewunified2_value_update_replay` adds two ISO icon updates and the copy of the ISO value in use to
+backup. [E3700014](evidence/3700014-viewunified2-iso-value-replay.md)
+
 ## 3. Domain Shards (`V1A`–`V9R`)
 
 | Domain | Phase | Functions | Exports | Imports | Tags | ABI |

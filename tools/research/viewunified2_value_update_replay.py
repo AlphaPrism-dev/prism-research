@@ -8,6 +8,7 @@ same memory. What a called routine does inside is not a claim of these records.
 
 from __future__ import annotations
 
+import struct
 from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any
@@ -21,8 +22,8 @@ from tools.research import libobj_widget_replay as first
 from tools.research import viewunified2_icon_update_replay as icons
 from tools.research.libobj_widget_replay import Case, Export, ReplayError, UiMachine, nothing
 from tools.research.viewunified2_icon_update_replay import (
-    KIND, ONE, SHOOT, TWO, FILE_KIND, FRAME, FRAME_RECORD, RECORD_A, RECORD_B, SYNC, Info, Recorder, Steps, record,
-    symbol, sync_cases)
+    KIND, ONE, SHOOT, TWO, FILE_KIND, FRAME, FRAME_RECORD, RECORD_A, RECORD_B, SYNC, Info, Recorder, Steps, field,
+    put_and_call, record, symbol, sync_cases)
 
 MAP_DIR = icons.MAP_DIR
 SHARDS = {"V2B": "V2B_movie_rec_hlg_audio.json", "V2C": "V2C_still_drive_wb_iso.json",
@@ -34,8 +35,10 @@ Prepare = Callable[[Any, Widgets], None]
 
 COUNTER, FOCUS, MAGNIFIER, ISO = "PAS_TcUbCombo", "CmnViewFocus", "CmnViewFocusMagnificationCoordinateMgr", "CmnViewIsoDataMgr"
 FORMAT, NUMBERS, FRAMES, SHOW = 0x31BC, 0x1E4, 0x1E0, 0x57566C  # fields of the time counter; its redraw routine
+WRITE_BACKUP = "_ZN21CmnViewModelIfWrapper11backupWriteEiPKv"
 PROCESS_DATA, FIND_SETTING, ACTUAL_ISO, NO_ISO = 0x158350, 0x439088, 0x1B, 0xBC
 AF_WINDOW, WINDOW, SETTING = 0x43A424, "CmnWrpAfWindow", "CmnViewProcessDataElementNormal"
+CAMERA, FOCUS_KEY, KEY_TABLE = 0x667129, 0x6688B4, 0x9446A0 + 0x83D4  # model names; GOT entry of the settings that 0x19DDD8 reads
 
 
 class CompleteMachine(icons.IconMachine):
@@ -101,6 +104,16 @@ def counter_steps(kind: int) -> Steps:
     return steps
 
 
+def iso_steps() -> Steps:
+    """Copy the ISO value in use to backup item 0x1071BE3, if there is one."""
+    def steps(r: Recorder, _manager: int) -> None:
+        found, value = r.out(r.call(PROCESS_DATA), 0xC, ACTUAL_ISO, start=NO_ISO)
+        if found:
+            r.call(WRITE_BACKUP, 0x1071BE3, struct.pack("<I", value))
+
+    return steps
+
+
 # --- cases -----------------------------------------------------------------------------------
 def cases_of(name: str, size: int, watch: int, rule: Rule, arguments: tuple[tuple[int, ...], ...],
              states: tuple[Prepare, ...], static: bool = False) -> Callable[[], Iterator[Case]]:
@@ -128,6 +141,7 @@ SYNC_ICONS: dict[str, tuple[int, int, int, int, tuple[int, ...], Info]] = {
     "ACT_IsoSensitivityPlay": (0x4EA180, 32, 0xB54, 0x4E9DAC, ONE,
                                {SHOOT: {RECORD_A: record(), RECORD_B: record(w80=1, w84=100)}}),
 }
+SWITCH = (0, 1)
 
 
 def sync_export(shard: str, name: str) -> Export:
@@ -139,12 +153,23 @@ def from_one(m: Any, w: Widgets) -> None:
     m.uc.mem_write(w[COUNTER] + FRAMES, b"\x01")
 
 
+def sensitivity(value: int) -> Prepare:
+    return lambda m, _w: m.store(VU + CAMERA, {0x48: {0x1F4: value, 0x1F5: value, 0x1F6: value}})
+
+
 SETTINGS = 1, 3, 4, 11, 14  # of the updater's own table: valid, three times invalid and without a value (11)
 COUNTER_EXPORTS: tuple[Export, ...] = (
     sync_export("V2B", "ACT_IconMovieFormat"),
     sync_export("V2B", "ACT_MovieQuality"),
     export("V2B", COUNTER, "14setTimeCounterE14WGT_TimeFormat", 0x575888, 504, NUMBERS, counter_steps,
            tuple((kind,) for kind in (*range(10), 0xFFFFFFFF)), (nothing, from_one)),
+)
+ISO_EXPORTS: tuple[Export, ...] = (
+    sync_export("V2C", "ACT_IsoSensitivityPlay"),
+    field("V2C", "ACT_ISOSensitivity", "16WidgetUpdateSyncEb", 0x5592E2, 20, 0x177C, SWITCH,
+          put_and_call("byte", 0x177C, 0x5591E0)),
+    export("V2C", ISO, "23updateIsoActValToBackupEv", 0x2C6B14, 56, 0, iso_steps, ((),),
+           (nothing, *(sensitivity(value) for value in (0, 100, 6400, 25600))), "the case without a value"),
 )
 CONSTRUCTORS = {"ACT_IconMovieFormat": 0x50A9D0, "ACT_MovieQuality": 0x4B0A40, "ACT_IsoSensitivityPlay": 0x4DF00C,
                 "ACT_ISOSensitivity": 0x50D9F8, "ACT_BarFocus_MF": 0x5531F4, COUNTER: 0x574CCC}
@@ -168,6 +193,8 @@ def start_machine(fw_dev_dir: Path) -> tuple[UiMachine, Widgets, Any]:
 
 BATCHES = (
     first.Batch("E3700013", "time-counter-replay.json", COUNTER_EXPORTS, ("ACT_IconMovieFormat", "ACT_MovieQuality", COUNTER),
+                start_machine, MAP_DIR, SHARDS, "viewunified2-widget-replay-v1", icons.STAND_INS),
+    first.Batch("E3700014", "iso-value-replay.json", ISO_EXPORTS, ("ACT_IsoSensitivityPlay", "ACT_ISOSensitivity"),
                 start_machine, MAP_DIR, SHARDS, "viewunified2-widget-replay-v1", icons.STAND_INS),
 )
 
