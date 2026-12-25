@@ -107,10 +107,11 @@ class A6700LensTest(unittest.TestCase):
         mask[0x07 // 8] |= 1 << (0x07 % 8)
         mask[0x41 // 8] |= 1 << (0x41 % 8)
         per_v = frame(b"\x03" + bytes(20), kind=1, seq=0xEF)
-        command = frame(b"\x2f" + (0x1500).to_bytes(2, "little"), kind=1, seq=5)
+        # the body drives the aperture with the per-V item 0x03, payload +3
+        command = frame(b"\x03" + bytes(3) + (0x1500).to_bytes(2, "little") + bytes(15), kind=1, seq=5)
         replies = self.exchange(5, frame(b"\x0a" + bytes(mask)), per_v, 5, 6, command, 6)
         self.assertEqual(replies[0][0], 0)  # nothing to send before the start-up
-        self.assertEqual(replies[2][0], 0)  # no reply to a command without one
+        self.assertEqual(replies[2][0], 0)  # no reply to an item without one
         switches, first, second = replies[3][2], replies[4][2], replies[6][2]
         # the CP's V counter wraps after 0xEF
         self.assertEqual((first[3], first[4], second[4]), (1, 0, 6))
@@ -118,7 +119,7 @@ class A6700LensTest(unittest.TestCase):
         self.assertEqual((items_of(switches)[0], len(items_of(switches))), (5, 7))
         items = items_of(first)
         self.assertEqual((items[0], len(items)), (6, 12))
-        # aperture code 0x1000 + 256 * Av: F2.8, then as commanded
+        # aperture code 0x1000 + 256 * Av: F2.8, then as driven
         self.assertEqual(int.from_bytes(items[1:3], "little"), 0x1300)
         self.assertEqual(int.from_bytes(items_of(second)[1:3], "little"), 0x1500)
 
