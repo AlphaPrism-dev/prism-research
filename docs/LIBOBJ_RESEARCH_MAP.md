@@ -107,3 +107,6 @@ two destructors. [E2400020](evidence/2400020-libobj-cache-menu-replay.md)
 
 `tools.research.libobj_view_base_replay` replays nine exports of the screen base class and the input service on four
 original screens. [E2400021](evidence/2400021-libobj-view-base-replay.md)
+
+`tools.research.libobj_view_main_replay` replays how a screen is loaded and handles an event, and two functions of
+the widget base class. [E2400022](evidence/2400022-libobj-view-main-replay.md)

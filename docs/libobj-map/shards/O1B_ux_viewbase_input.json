@@ -818,9 +818,10 @@
       "vaddr": "0x003ec2c6",
       "size": 210,
       "cpp_class": "ViewBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8527"
+        "E8527",
+        "E2400022"
       ]
     },
     {
@@ -1068,9 +1069,10 @@
       "vaddr": "0x003eddc4",
       "size": 152,
       "cpp_class": "ViewBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8527"
+        "E8527",
+        "E2400022"
       ]
     },
     {
@@ -1708,9 +1710,10 @@
       "vaddr": "0x004125ac",
       "size": 94,
       "cpp_class": "LayoutableWidgetBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8533"
+        "E8533",
+        "E2400022"
       ]
     },
     {
@@ -1903,9 +1906,10 @@
       "vaddr": "0x004130f8",
       "size": 208,
       "cpp_class": "LayoutableWidgetBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8520"
+        "E8520",
+        "E2400022"
       ]
     },
     {
@@ -4488,8 +4492,8 @@
     "total": 407,
     "unmapped": 0,
     "located": 2,
-    "decompiled": 7,
-    "spec_ready": 398,
+    "decompiled": 3,
+    "spec_ready": 402,
     "sample_entries": [
       {
         "vaddr": "0x003cf150",
