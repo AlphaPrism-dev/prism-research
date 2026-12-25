@@ -64,7 +64,7 @@ it untraced to store the boot checkpoint). Keep runs short and ask one question 
 1. **Integration run** of emulators main and the three unproven branches (E6700072); needs the owner's word to run.
 2. **Photo after movie:** F33-H8 (E6700070 section 3).
 3. **Autofocus:** F33-H9, the kept peak and the path to the focus mark (E6700068 section 4).
-4. **Exposure:** F11 (E6700069 section 3), digital gain, movie metering.
+4. **Exposure:** F11 (E6700069 section 3), digital gain, movie metering, brightness jumps between quick shots.
 5. **Smaller:** HEIF (no HEVC encoder), thumbnail lower lines, recording, dark green frames, AP SABIN programs, empty
    exposure value after a second start (run `po-18`), battery number, long stability run, selfie touch axis (needs one
    real-camera observation), Wi-Fi op_mode and scans (E6700057), `boot-uart` head on the current HEAD.
