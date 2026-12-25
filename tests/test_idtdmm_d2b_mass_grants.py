@@ -21,7 +21,8 @@ class TestIdtdmmD2bMassGrants(unittest.TestCase):
         for x in items:
             counts[x["state"]] += 1
         self.assertEqual(d2b["summary"]["spec_ready"], counts["SPEC_READY"])
-        self.assertGreaterEqual(counts["SPEC_READY"], 546)
+        # E1600011 restored 171 literal-only units to their pre-E9654 state.
+        self.assertGreaterEqual(counts["SPEC_READY"], 389)
 
     @unittest.skipUnless(RECEIPT_PATH.exists(), "E9654 local receipt not staged")
     def test_receipt_and_spot_unicorn_dmm_ko_grants(self) -> None:

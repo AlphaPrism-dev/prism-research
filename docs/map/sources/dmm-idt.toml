@@ -102,6 +102,7 @@ records = [
   "E2807",
   "E2808",
   "E1600010",
+  "E1600011",
   "E9006",
   "external-a6000-emulator/*",
   "E1600001:dmm",
@@ -826,6 +827,13 @@ entities = ["dmm.ko", "dmm.pool", "dmm.unit"]
 status = "verified-offline"
 text = "ILCE-6400 2.00 libOnDemandLoader.so reads a DDR (size, unit type) table from Backup item 0x00bd0004 and an ESRAM table from 0x00bd0005 (CX62600_ALLLANG.bin), picks the first type whose size fits the program in Odl_MemArea::fixMemUnit, and sends AllocUnitNew (opcode 1, cookie 0x00bd017a, mode 0x11 or 1) to dmm.ko's queue 0x0061003c. Running the loader's own code in Unicorn and sending its messages from av-cam, the original dmm.ko grants each of the 13 table units its table size: 0x1c3c00 0x8000 B, 0x1c4100 0x40000, 0x1c4300 0x80000, 0x1c4400 0xa0000, 0x1c4500 0x100000 and 0x801c4300 0x80000 among them."
 evidence = ["E1600010"]
+
+[[claim]]
+id = "DMM2810"
+entities = ["dmm.ko", "dmm.unit"]
+status = "verified-offline"
+text = "Audit of E9654 (E1600002): 171 D2B units that E9654 promoted to SPEC_READY had no ILCE-6400 owner from any other record (166 owner-unattributed, 5 with a caller only on ILCE-7M3 or ZV-1). E9654's aligned-word match does not name an owner for them: 162 of the numbers are below 0x10000 and each occurs as an aligned word in at least 20 firmware files; 0x41716 and 0x55416 are R_ARM_JUMP_SLOT r_info words in libObj.so .rel.plt; libObj.so loads of 0x50b5f and 0x50d73 into r1 feed the MWF::ParamStd_Template<unsigned int> constructor. The 171 units are restored to their pre-E9654 state (64 LOCATED, 107 DECOMPILED); their dmm.ko grants stand. D2B: 389 SPEC_READY, 122 DECOMPILED, 81 LOCATED."
+evidence = ["E1600011"]
 
 # --------------------------------------------------------------- frontier
 
