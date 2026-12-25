@@ -1,7 +1,7 @@
 {
   "image_sha256": "1e2867b6bff2d4fd4d3b93bacf8c7da0b9a86f266b4ba1763230e33badb6e7f2",
   "image_bytes": 11530552,
-  "overall_pct": 97.99820807781768,
+  "overall_pct": 98.02064200495687,
   "metrics": {
     "abi": {
       "weight": 0.15,
@@ -14,10 +14,10 @@
     "exports": {
       "weight": 0.2,
       "denominator": 1951,
-      "maturity_pct": 99.46950281906713,
+      "maturity_pct": 99.57201435161456,
       "states": {
-        "SPEC_READY": 1926,
-        "DECOMPILED": 24,
+        "SPEC_READY": 1931,
+        "DECOMPILED": 19,
         "LOCATED": 1
       }
     },
@@ -32,12 +32,12 @@
     "functions": {
       "weight": 0.3,
       "denominator": 31062,
-      "maturity_pct": 93.68102504668082,
+      "maturity_pct": 93.68746378211318,
       "states": {
         "UNMAPPED": 0,
         "LOCATED": 0,
-        "DECOMPILED": 4907,
-        "SPEC_READY": 26155
+        "DECOMPILED": 4902,
+        "SPEC_READY": 26160
       }
     },
     "imports": {
@@ -96,7 +96,7 @@
       "imports": 2,
       "tags": 2,
       "functions": 181,
-      "maturity_pct": 98.69209809264304
+      "maturity_pct": 99.78201634877384
     },
     {
       "id": "V2B",
