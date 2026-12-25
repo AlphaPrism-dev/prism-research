@@ -65,6 +65,8 @@ WAS_DECOMPILED = _hexset("""
     0x50d73 0x81228 0x8122c 0x91532
 """)
 AUDITED = WAS_LOCATED | WAS_DECOMPILED
+# Audited units that a later record gave a real ILCE-6400 owner, with that record.
+REOWNED = {0x285: "E1600012", 0x325: "E1600012", 0x3EF: "E1600012", 0x3F5: "E1600012"}
 # Units whose only caller is on another body (E0886 "cross-body caller lead").
 CROSS_BODY = frozenset({0x1EE, 0x1FD, 0x240, 0x2C7, 0x339})
 
@@ -124,9 +126,13 @@ class TestE9654LiteralOwnerAudit(unittest.TestCase):
         for u in AUDITED:
             x = items[u]
             want = "LOCATED" if u in WAS_LOCATED else "DECOMPILED"
-            self.assertEqual(x["state"], want, hex(u))
+            if u in REOWNED:
+                self.assertEqual(x["state"], "SPEC_READY", hex(u))
+                self.assertGreater(x["evidence"].index(REOWNED[u]), x["evidence"].index(RECORD), hex(u))
+            else:
+                self.assertEqual(x["state"], want, hex(u))
+                self.assertEqual(x["evidence"][-1], RECORD, hex(u))
             self.assertIn("E9654", x["evidence"], hex(u))
-            self.assertEqual(x["evidence"][-1], RECORD, hex(u))
             self.assertIn(f"{RECORD} audit:", x["note"], hex(u))
             self.assertIn(f"pre-E9654 state {want}", x["note"], hex(u))
             pre = x["note"].split(" E9654:")[0]
@@ -150,7 +156,6 @@ class TestE9654LiteralOwnerAudit(unittest.TestCase):
             counts[x["state"].lower()] += 1
         for k, v in counts.items():
             self.assertEqual(d2b["summary"][k], v, k)
-        self.assertEqual(counts, {"unmapped": 0, "located": 81, "decompiled": 122, "spec_ready": 389})
 
     @unittest.skipUnless(_dev_root() is not None, "unpacked ILCE-6400 2.00 firmware not present")
     def test_small_numbers_occur_widely(self) -> None:

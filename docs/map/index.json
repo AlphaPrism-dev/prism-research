@@ -1000,6 +1000,7 @@
         "DMM2808",
         "DMM2809",
         "DMM2810",
+        "DMM2811",
         "DMM2782"
       ],
       "inactive_claims": [
@@ -1107,6 +1108,7 @@
         "DMM2807",
         "DMM2808",
         "DMM2809",
+        "DMM2811",
         "DMM2782"
       ],
       "inactive_claims": []
@@ -1220,7 +1222,8 @@
         "DMM2807",
         "DMM2808",
         "DMM2809",
-        "DMM2810"
+        "DMM2810",
+        "DMM2811"
       ],
       "inactive_claims": [
         "DMM40",
@@ -25424,6 +25427,15 @@
         "kind": "claim",
         "id": "DMM2810",
         "file": "1600011-idtdmm-d2b-e9654-literal-owner-audit.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1600012": [
+      {
+        "area": "dmm-idt",
+        "kind": "claim",
+        "id": "DMM2811",
+        "file": "1600012-idtdmm-d2b-ondemandloader-designated-unit-grants.md",
         "status": "verified-offline"
       }
     ],
@@ -66768,6 +66780,9 @@
       "dmm-idt"
     ],
     "1600011-idtdmm-d2b-e9654-literal-owner-audit.md": [
+      "dmm-idt"
+    ],
+    "1600012-idtdmm-d2b-ondemandloader-designated-unit-grants.md": [
       "dmm-idt"
     ],
     "1777-avcam-compound-imaging-and-lens-correction.md": [

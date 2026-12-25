@@ -103,6 +103,7 @@ records = [
   "E2808",
   "E1600010",
   "E1600011",
+  "E1600012",
   "E9006",
   "external-a6000-emulator/*",
   "E1600001:dmm",
@@ -834,6 +835,13 @@ entities = ["dmm.ko", "dmm.unit"]
 status = "verified-offline"
 text = "Audit of E9654 (E1600002): 171 D2B units that E9654 promoted to SPEC_READY had no ILCE-6400 owner from any other record (166 owner-unattributed, 5 with a caller only on ILCE-7M3 or ZV-1). E9654's aligned-word match does not name an owner for them: 162 of the numbers are below 0x10000 and each occurs as an aligned word in at least 20 firmware files; 0x41716 and 0x55416 are R_ARM_JUMP_SLOT r_info words in libObj.so .rel.plt; libObj.so loads of 0x50b5f and 0x50d73 into r1 feed the MWF::ParamStd_Template<unsigned int> constructor. The 171 units are restored to their pre-E9654 state (64 LOCATED, 107 DECOMPILED); their dmm.ko grants stand. D2B: 389 SPEC_READY, 122 DECOMPILED, 81 LOCATED."
 evidence = ["E1600011"]
+
+[[claim]]
+id = "DMM2811"
+entities = ["dmm.ko", "dmm.pool", "dmm.unit"]
+status = "verified-offline"
+text = "ILCE-6400 2.00 libOnDemandLoader.so Odl_MemArea::fixMemUnit uses fixed unit 0x285 for alc_mem 3 (programs up to 0x40000 B) and, for alc_mem 6, the unit Backup item 0x00bd0008 lists for the client and program: 0x93/0xde 0x325, 0x93/0x3c 0x3ef, 0x93/0x3e 0x3f5. Those three keys are exactly the programs with alc_mem 6 in Backup item 0x00bd0002. Replaying the loader's own code and sending its messages from av-cam, the original dmm.ko grants 0x285 0x40000 B, 0x325 0x20000, 0x3ef 0x25800 and 0x3f5 0x116680, each large enough for its program file."
+evidence = ["E1600012"]
 
 # --------------------------------------------------------------- frontier
 
