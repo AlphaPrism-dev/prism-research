@@ -1179,8 +1179,229 @@ def validate_safe_rel_filename(name: str, *, suffixes: tuple[str, ...], max_len:
 _PLU0_MAX_BYTES = 65536
 _PTP_ONLY_COMMANDS = frozenset({
     "liveview", "composite", "shoot", "pull-latest", "snapshot-bundle",
-    "key", "wheel", "shell", "props", "prop-set",
+    "key", "key-seq", "menu-goto", "ntsc-pal-swap", "wheel", "shell", "props", "prop-set",
 })
+SONY_MENU_TABS: tuple[str, ...] = ("cam1", "cam2", "network", "playback", "setup", "mymenu", "mods")
+
+
+def detect_sony_menu_state(
+    blob: bytes,
+    *,
+    width: int = 640,
+    height: int = 480,
+    on_mods_tab: int = 0,
+) -> dict[str, Any]:
+    """Classify the active Sony 640x480 menu `(tab, page, row)` from a `PLSH` or raw RGBA8888 frame.
+
+    Uses fixed Sony OSD geometry verified on ILCE-7C FW 2.03 (zero OCR / Pillow dependency):
+    - Top tab bar: 7 equally spaced tab headers across 640 px (`y = 6..18`), active tab has high luminance.
+    - Row highlight: orange bar along `x = 22`, `y = 120..425` (`row = (y_mid - 125) // 50`, `0..5`).
+    - Page dots: 11 px opaque squares along `y = 450` (`x = 140..500`, 18 px pitch); the orange dot is active.
+    """
+    if len(blob) >= 16 and struct.unpack_from("<I", blob, 0)[0] == PL_SHOT_RAW_MAGIC:
+        width, height, rgba = decode_plsh_rgba4444(blob)
+    else:
+        rgba = blob
+    if width != 640 or height != 480 or len(rgba) < width * height * 4:
+        return {"in_menu": False, "tab": None, "tab_name": None, "page": None, "total_pages": 0, "row": None}
+
+    def _px(x: int, y: int) -> tuple[int, int, int, int]:
+        o = (y * 640 + x) * 4
+        return rgba[o], rgba[o + 1], rgba[o + 2], rgba[o + 3]
+
+    # Menu header bar at (30, 90) is opaque dark/black; LiveView is transparent.
+    hr, hg, hb, ha = _px(30, 90)
+    header_dark = ha > 200 and hr < 45 and hg < 45 and hb < 45
+
+    # Active orange row highlight at x = 22, y = 120..425.
+    orange_ys = [
+        y for y in range(120, 426)
+        if (lambda p: p[3] > 200 and p[0] > 140 and p[1] < 115 and p[2] < 45)(_px(22, y))
+    ]
+    row: int | None = None
+    if len(orange_ys) >= 10:
+        y_mid = (orange_ys[0] + orange_ys[-1]) // 2
+        row = max(0, min(5, (y_mid - 125) // 50))
+
+    # Page indicator dots along y = 450, x = 150..470 (clear of bottom-right help/MENU icons).
+    dots: list[tuple[int, bool]] = []
+    in_run = False
+    run_start = 0
+    run_orange = 0
+    for x in range(150, 471):
+        r, g, b, a = _px(x, 450)
+        is_dot = a > 200 and (r > 70 or g > 70 or b > 70)
+        if is_dot:
+            if not in_run:
+                in_run = True
+                run_start = x
+                run_orange = 0
+            if r > 150 and b < 55:
+                run_orange += 1
+        elif in_run:
+            if x - run_start >= 5:
+                dots.append(((run_start + x - 1) // 2, run_orange >= 3))
+            in_run = False
+    if in_run and (471 - run_start) >= 5:
+        dots.append(((run_start + 470) // 2, run_orange >= 3))
+
+    page: int | None = None
+    for idx, (_cx, is_org) in enumerate(dots, start=1):
+        if is_org:
+            page = idx
+            break
+
+    in_menu = bool(header_dark and (row is not None or bool(dots) or on_mods_tab))
+    if not in_menu:
+        return {"in_menu": False, "tab": None, "tab_name": None, "page": None, "total_pages": 0, "row": None}
+
+    if on_mods_tab:
+        tab = 6
+    else:
+        tab_xs = (45, 137, 228, 320, 411, 502, 594)
+        scores: list[int] = []
+        for tx in tab_xs:
+            tot = 0
+            for y in range(6, 18):
+                for x in range(tx - 15, tx + 15):
+                    r, g, b, a = _px(x, y)
+                    tot += (r + g + b) // 3 if a > 128 else 0
+            scores.append(tot // (12 * 30))
+        tab = max(range(len(scores)), key=lambda i: scores[i])
+        if scores[tab] < 50:
+            tab = 6 if (row is not None and not dots) else tab
+
+    return {
+        "in_menu": True,
+        "tab": tab,
+        "tab_name": SONY_MENU_TABS[tab] if 0 <= tab < len(SONY_MENU_TABS) else None,
+        "page": page,
+        "total_pages": len(dots),
+        "row": row,
+    }
+
+
+def parse_key_seq(spec: str) -> list[tuple[str, int, float]]:
+    """Parse a comma/whitespace-separated virtual key macro into ``(action, count, wait_s)`` steps.
+
+    Supports ``<key>``, ``<key>:<count>``, and ``wait:<seconds>`` (or ``sleep:<seconds>``).
+    """
+    raw_tokens = [tok.strip().lower() for tok in spec.replace(",", " ").split() if tok.strip()]
+    if not raw_tokens:
+        raise ValueError("key-seq specification must contain at least one token")
+    steps: list[tuple[str, int, float]] = []
+    for tok in raw_tokens:
+        if ":" in tok:
+            name, arg = tok.split(":", 1)
+            if name in ("wait", "sleep"):
+                secs = float(arg)
+                if secs < 0.0:
+                    raise ValueError(f"negative wait duration in {tok!r}")
+                steps.append(("wait", 1, secs))
+                continue
+            if name not in PTP_KEYS:
+                raise ValueError(f"unknown key {name!r}; expected one of {sorted(PTP_KEYS)}")
+            cnt = int(arg)
+            if cnt < 1:
+                raise ValueError(f"key count must be >= 1 in {tok!r}")
+            steps.append((name, cnt, 0.0))
+        else:
+            if tok not in PTP_KEYS:
+                raise ValueError(f"unknown key {tok!r}; expected one of {sorted(PTP_KEYS)}")
+            steps.append((tok, 1, 0.0))
+    return steps
+
+
+def wait_for_usb_reconnect(
+    *,
+    mode: str = "any",
+    expect_disconnect: bool = False,
+    timeout_s: float = 45.0,
+    poll_s: float = 0.5,
+    probe_status: bool = True,
+    detect_fn: Any = None,
+    probe_status_fn: Any = None,
+    sleep_fn: Any = None,
+    clock_fn: Any = None,
+) -> dict[str, Any]:
+    """Wait for a Sony camera to disconnect (optional), re-enumerate on USB, and answer Prism Link."""
+    detect = detect_fn or _detect_sony_usb
+    sleep = sleep_fn or time.sleep
+    clock = clock_fn or time.monotonic
+    t0 = clock()
+    deadline = t0 + max(0.5, float(timeout_s))
+    interval = max(0.05, float(poll_s))
+    disconnected = not expect_disconnect
+
+    if expect_disconnect:
+        while clock() < deadline:
+            kind, pid = detect()
+            if kind is None and pid is None:
+                disconnected = True
+                break
+            sleep(interval)
+        if not disconnected:
+            return {
+                "ok": False,
+                "error": "disconnect_timeout",
+                "disconnected": False,
+                "elapsed_s": round(clock() - t0, 3),
+            }
+
+    found_kind: str | None = None
+    found_pid: int | None = None
+    while clock() < deadline:
+        kind, pid = detect()
+        if pid is not None and (
+            (mode == "any" and kind in ("ptp", "msc")) or (mode == kind)
+        ):
+            found_kind = kind
+            found_pid = pid
+            break
+        sleep(interval)
+
+    if found_kind is None or found_pid is None:
+        return {
+            "ok": False,
+            "error": "reconnect_timeout",
+            "mode": mode,
+            "disconnected": disconnected,
+            "elapsed_s": round(clock() - t0, 3),
+        }
+
+    result: dict[str, Any] = {
+        "ok": True,
+        "kind": found_kind,
+        "pid": f"{found_pid:#06x}",
+        "disconnected": disconnected,
+        "elapsed_s": round(clock() - t0, 3),
+    }
+
+    if found_kind == "ptp" and probe_status:
+        def _default_probe(p_id: int) -> dict[str, Any]:
+            with _host_lock():
+                sess_w = PtpLinkSession(pid=p_id)
+                try:
+                    return sess_w.get_status()
+                finally:
+                    sess_w.close()
+
+        probe = probe_status_fn or _default_probe
+        last_err = ""
+        while clock() < deadline:
+            try:
+                st = probe(found_pid)
+                if isinstance(st, dict) and st.get("pid") is not None:
+                    result["status"] = st
+                    result["elapsed_s"] = round(clock() - t0, 3)
+                    return result
+            except Exception as exc:
+                last_err = str(exc)
+            sleep(interval)
+        result["ok"] = False
+        result["error"] = f"status_probe_timeout: {last_err}" if last_err else "status_probe_timeout"
+        result["elapsed_s"] = round(clock() - t0, 3)
+    return result
 _UI_VERBS = frozenset({
     "mods", "mod-on", "mod-off", "mod-set", "reload",
     "unload-all", "prepare-off", "widget", "emit", "tap",
@@ -1891,6 +2112,91 @@ class PtpLinkSession:
         self._set_prop_u8(PTP_MENU_CODE, 1)
         time.sleep(0.35)
 
+    def _find_filmsim_mod_idx(self) -> int | None:
+        """Return the loaded mod index of Film Simulations if currently ON, else None."""
+        try:
+            rep = self.ui_cmd("mods", auto_menu=False, wait_s=1.0, silent_wait_s=0.6)
+            if not parse_cmd_reply(rep)[0]:
+                return None
+            mods_obj = json.loads(self.read_channel(PL_CH_MODS).decode("utf-8", errors="replace"))
+            for m in mods_obj.get("mods") or []:
+                name = str(m.get("name", "")).lower()
+                if "film sim" in name and m.get("on"):
+                    return int(m["idx"])
+        except Exception:
+            return None
+        return None
+
+    def menu_goto(
+        self,
+        tab: str | int,
+        page: int,
+        *,
+        row: int | None = None,
+        delay_s: float = 0.30,
+        max_steps: int = 24,
+    ) -> dict[str, Any]:
+        """Deterministically home Sony's menu via `shot --buf` and navigate to `(tab, page, row)`."""
+        if isinstance(tab, int):
+            target_tab = tab
+        else:
+            t_low = tab.strip().lower()
+            if t_low not in SONY_MENU_TABS:
+                raise ValueError(f"unknown menu tab {tab!r}; expected one of {SONY_MENU_TABS}")
+            target_tab = SONY_MENU_TABS.index(t_low)
+        if page < 1:
+            raise ValueError("page must be >= 1")
+        if row is not None and not (0 <= row <= 5):
+            raise ValueError("row must be in 0..5")
+
+        def _snap_state() -> dict[str, Any]:
+            st_cur = self.get_status()
+            blob = self.capture_shot_buf(wait_s=2.0)
+            return detect_sony_menu_state(blob, on_mods_tab=int(st_cur.get("on_mods_tab", 0)))
+
+        state = _snap_state()
+        if not state["in_menu"]:
+            self.press_key("menu")
+            time.sleep(0.65)
+            state = _snap_state()
+            if not state["in_menu"]:
+                raise RuntimeError("failed to open Sony MENU (ensure Film Simulations is OFF or dial allows MENU)")
+
+        for _ in range(max_steps):
+            if not state["in_menu"]:
+                self.press_key("menu")
+                time.sleep(0.65)
+                state = _snap_state()
+                continue
+            cur_tab = state["tab"]
+            cur_page = state["page"]
+            cur_row = state["row"]
+            if cur_tab != target_tab:
+                fwd = (target_tab - (cur_tab or 0)) % len(SONY_MENU_TABS)
+                direction = "right" if fwd <= 3 else "left"
+                self.press_key(direction)
+                time.sleep(delay_s)
+                state = _snap_state()
+                continue
+            if cur_page is not None and cur_page != page:
+                direction = "right" if cur_page < page else "left"
+                self.press_key(direction)
+                time.sleep(delay_s)
+                state = _snap_state()
+                continue
+            if row is None or cur_row == row:
+                return state
+            if cur_row is None:
+                self.press_key("down")
+            else:
+                self.press_key("down" if cur_row < row else "up")
+            time.sleep(delay_s)
+            state = _snap_state()
+
+        raise RuntimeError(
+            f"menu_goto({SONY_MENU_TABS[target_tab]}, page={page}, row={row}) did not converge; last={state}"
+        )
+
     def ui_cmd(self, line: str, *, auto_menu: bool = True, wait_s: float = 1.0, silent_wait_s: float = 0.6) -> str:
         """Send a UI-thread command, waiting briefly for silent ui_dispatch drain before Menu fallback."""
         res = self.cmd([line], wait_s=wait_s)
@@ -2308,6 +2614,28 @@ def main(argv: list[str] | None = None) -> int:
     p_key.add_argument("name", choices=sorted(PTP_KEYS))
     p_key.add_argument("--count", type=int, default=1)
     p_key.add_argument("--delay", type=float, default=0.15)
+    p_kseq = _add_sub("key-seq", help="Press a sequence of virtual camera keys in one PTP session (e.g. 'menu,right:2,down,enter')")
+    p_kseq.add_argument("spec", help="Comma/space-separated tokens: <key>, <key>:<count>, or wait:<seconds>")
+    p_kseq.add_argument("--delay", type=float, default=0.25, help="Delay between keypresses in seconds (default: 0.25)")
+    p_kseq.add_argument("--shot-after", type=Path, default=None, help="Capture OSD shot (--buf) to this path after the sequence")
+    p_mg = _add_sub("menu-goto", help="Deterministically home Sony MENU via shot --buf and navigate to <tab> <page> [--row N]")
+    p_mg.add_argument("tab", choices=SONY_MENU_TABS, help="Target top-level menu tab")
+    p_mg.add_argument("page", type=int, help="1-indexed page number within the tab (e.g. 2 for Setup2)")
+    p_mg.add_argument("--row", type=int, default=None, help="0-indexed row to highlight (0..5)")
+    p_mg.add_argument("--enter", action="store_true", help="Press Enter once the target row is verified")
+    p_mg.add_argument("--delay", type=float, default=0.30, help="Delay between navigation steps in seconds")
+    p_mg.add_argument("--keep-filmsim", action="store_true", help="Do not temporarily disable Film Simulations before opening MENU")
+    p_mg.add_argument("--shot-after", type=Path, default=None, help="Save final OSD screenshot to this path")
+    p_np = _add_sub("ntsc-pal-swap", help="Touchlessly home to Setup2 -> NTSC/PAL Selector, confirm reboot, and wait for reconnect")
+    p_np.add_argument("--no-wait-reboot", action="store_true", help="Return immediately after confirming reboot without waiting for USB reconnect")
+    p_np.add_argument("--timeout-s", type=float, default=45.0, help="USB reconnect timeout in seconds (default: 45)")
+    p_np.add_argument("--delay", type=float, default=0.30, help="Delay between menu navigation steps in seconds")
+    p_wr = _add_sub("wait-reboot", help="Wait for camera USB disconnect (optional), re-enumeration, and Prism Link readiness")
+    p_wr.add_argument("--mode", choices=("any", "ptp", "msc"), default="any", help="Expected USB mode after reconnect (default: any)")
+    p_wr.add_argument("--expect-disconnect", action="store_true", help="Wait for USB disconnect first before polling for reconnect")
+    p_wr.add_argument("--timeout-s", type=float, default=45.0, help="Total wait timeout in seconds (default: 45)")
+    p_wr.add_argument("--poll-s", type=float, default=0.5, help="USB poll interval in seconds (default: 0.5)")
+    p_wr.add_argument("--no-probe-status", action="store_true", help="Return as soon as USB enumerates without probing Prism Link status")
     p_whl = _add_sub("wheel", help="Turn virtual wheel/dial over PTP 0x9207 (0xD2FC..0xD2FD)")
     p_whl.add_argument("which", choices=sorted(PTP_WHEELS))
     p_whl.add_argument("steps", type=int, help="Signed byte detents (-128..127)")
@@ -2782,6 +3110,23 @@ def main(argv: list[str] | None = None) -> int:
         else:
             print(f"RECOVER_0x9282 result={res_rec!r}")
         return 0 if ok_rec else 1
+    if args.command == "wait-reboot":
+        res_wr = wait_for_usb_reconnect(
+            mode=args.mode,
+            expect_disconnect=args.expect_disconnect,
+            timeout_s=args.timeout_s,
+            poll_s=args.poll_s,
+            probe_status=not args.no_probe_status,
+        )
+        if args.json:
+            print(json.dumps(res_wr, indent=2))
+        elif res_wr.get("ok"):
+            st_wr = res_wr.get("status") or {}
+            extra = f" uptime_ms={st_wr.get('uptime_ms')} mods={st_wr.get('mod_count')}" if st_wr else ""
+            print(f"RECONNECTED kind={res_wr.get('kind')} pid={res_wr.get('pid')} elapsed_s={res_wr.get('elapsed_s')}{extra}")
+        else:
+            print(f"WAIT_REBOOT_FAILED error={res_wr.get('error')} elapsed_s={res_wr.get('elapsed_s')}", file=sys.stderr)
+        return 0 if res_wr.get("ok") else 1
 
     use_ptp = args.ptp or (args.qemu_socket is not None)
     ptp_pid = args.ptp_pid
@@ -2872,6 +3217,106 @@ def main(argv: list[str] | None = None) -> int:
                     elif not args.quiet or not ok:
                         print(f"KEY {args.name} ({PTP_KEYS[args.name]:#x}) x{args.count} -> rc={rc:#x}", file=(sys.stdout if ok else sys.stderr))
                     return 0 if ok else 1
+                if args.command == "key-seq":
+                    try:
+                        steps = parse_key_seq(args.spec)
+                    except ValueError as exc:
+                        print(f"key-seq error: {exc}", file=sys.stderr)
+                        return 2
+                    ran: list[dict[str, Any]] = []
+                    for act, cnt, w_s in steps:
+                        if act == "wait":
+                            time.sleep(w_s)
+                            ran.append({"action": "wait", "seconds": w_s, "ok": True})
+                            continue
+                        rc = sess_p.press_key(act, count=cnt, delay_s=args.delay)
+                        ok_s = rc == PTP_RC_OK
+                        ran.append({"action": act, "count": cnt, "rc": f"{rc:#x}", "ok": ok_s})
+                        if not ok_s:
+                            if args.json:
+                                print(json.dumps({"ok": False, "steps": ran}, indent=2))
+                            else:
+                                print(f"KEY_SEQ_FAILED at {act} x{cnt} rc={rc:#x}", file=sys.stderr)
+                            return 1
+                        time.sleep(args.delay)
+                    shot_info: dict[str, Any] | None = None
+                    if args.shot_after is not None:
+                        time.sleep(0.25)
+                        data = sess_p.capture_shot_buf(wait_s=2.0)
+                        payload, fmt = save_shot_output(data, args.shot_after, raw_ppm=False)
+                        shot_info = {"saved": str(args.shot_after), "bytes": len(payload), "format": fmt}
+                    if args.json:
+                        out_ks: dict[str, Any] = {"ok": True, "steps": ran}
+                        if shot_info is not None:
+                            out_ks["shot"] = shot_info
+                        print(json.dumps(out_ks, indent=2))
+                    elif not args.quiet:
+                        extra = f" shot={shot_info['saved']} ({shot_info['bytes']} B)" if shot_info else ""
+                        print(f"KEY_SEQ_OK steps={len(ran)}{extra}")
+                    return 0
+                if args.command == "menu-goto":
+                    fs_idx = None if args.keep_filmsim else sess_p._find_filmsim_mod_idx()
+                    if fs_idx is not None:
+                        sess_p.ui_cmd(f"mod-off {fs_idx}", auto_menu=False, wait_s=1.5)
+                    try:
+                        state_mg = sess_p.menu_goto(args.tab, args.page, row=args.row, delay_s=args.delay)
+                        if args.enter:
+                            sess_p.press_key("enter")
+                            time.sleep(0.6)
+                        shot_info_mg: dict[str, Any] | None = None
+                        if args.shot_after is not None:
+                            data_mg = sess_p.capture_shot_buf(wait_s=2.0)
+                            payload_mg, fmt_mg = save_shot_output(data_mg, args.shot_after, raw_ppm=False)
+                            shot_info_mg = {"saved": str(args.shot_after), "bytes": len(payload_mg), "format": fmt_mg}
+                    finally:
+                        if fs_idx is not None and not args.enter:
+                            try:
+                                sess_p.ui_cmd(f"mod-on {fs_idx}", auto_menu=False, wait_s=1.5)
+                            except Exception:
+                                pass
+                    if args.json:
+                        out_mg: dict[str, Any] = {"ok": True, "state": state_mg}
+                        if shot_info_mg is not None:
+                            out_mg["shot"] = shot_info_mg
+                        print(json.dumps(out_mg, indent=2))
+                    elif not args.quiet:
+                        print(f"MENU_GOTO_OK tab={state_mg['tab_name']} page={state_mg['page']}/{state_mg['total_pages']} row={state_mg['row']}")
+                    return 0
+                if args.command == "ntsc-pal-swap":
+                    fs_idx = sess_p._find_filmsim_mod_idx()
+                    if fs_idx is not None:
+                        sess_p.ui_cmd(f"mod-off {fs_idx}", auto_menu=False, wait_s=1.5)
+                    state_np = sess_p.menu_goto("setup", 2, row=3, delay_s=args.delay)
+                    sess_p.press_key("enter")
+                    time.sleep(0.8)
+                    # Confirm dialog opened (Setup2 menu row/dots replaced by modal prompt)
+                    dlg_blob = sess_p.capture_shot_buf(wait_s=2.0)
+                    dlg_st = detect_sony_menu_state(dlg_blob)
+                    if dlg_st["in_menu"] and dlg_st["tab_name"] == "setup" and dlg_st["page"] == 2:
+                        raise RuntimeError("NTSC/PAL Selector dialog did not open; aborting before confirm")
+                    sess_p.press_key("up")
+                    time.sleep(0.3)
+                    sess_p.press_key("enter")
+                    if args.no_wait_reboot:
+                        if args.json:
+                            print(json.dumps({"ok": True, "triggered": True, "from_state": state_np}, indent=2))
+                        else:
+                            print("NTSC_PAL_SWAP_TRIGGERED")
+                        return 0
+                    sess_p.close()
+                    res_np = wait_for_usb_reconnect(
+                        mode="ptp",
+                        expect_disconnect=True,
+                        timeout_s=args.timeout_s,
+                        probe_status=True,
+                    )
+                    if args.json:
+                        print(json.dumps({"ok": bool(res_np.get("ok")), "reconnect": res_np}, indent=2))
+                    elif res_np.get("ok"):
+                        print(f"NTSC_PAL_SWAP_OK pid={res_np.get('pid')} elapsed_s={res_np.get('elapsed_s')}")
+                    else:
+                        print(f"NTSC_PAL_SWAP_RECONNECT_FAILED error={res_np.get('error')}", file=sys.stderr)
+                    return 0 if res_np.get("ok") else 1
                 if args.command == "wheel":
                     rc = sess_p.turn_wheel(args.which, args.steps)
                     ok = rc == PTP_RC_OK
@@ -3696,6 +4141,16 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "push" and args.watch:
         print("Use --ptp or flash_ram_fast --watch for watch loops.", file=sys.stderr)
         return 2
+    if args.command == "stage":
+        pre_core_path = args.core or _default_core_for_msc_pid(msc_pid)
+        if pre_core_path is None or not pre_core_path.is_file():
+            body_name = _default_target_for_msc_pid(msc_pid)
+            print(
+                f"Missing core.bin for {body_name}; pass --core <path> "
+                f"(build via `tools/native_camera/mlv2/build_macos.sh` or `build_wsl.sh`).",
+                file=sys.stderr,
+            )
+            return 2
 
     with _host_lock(), _temporary_msc_winusb_swap(msc_pid, enabled=not args.no_driver_swap):
         sess = _open_senser(msc_pid)
@@ -4350,6 +4805,7 @@ def main(argv: list[str] | None = None) -> int:
                             print("WARM_REBOOT_DETECTED", file=sys.stderr)
                     except Exception:
                         pass
+                defer_ptp_reload = False
                 if st_pre != 0:
                     try:
                         st_rec, raw_rec = _senser_read_bytes(sess, "/tmp_bt/mlv2/receipt")
@@ -4402,6 +4858,8 @@ def main(argv: list[str] | None = None) -> int:
                             for stale_log in (
                                 "/tmp_bt/mlv2/prism_autoboot.log",
                                 "/tmp_bt/mlv2/prism_guard.log",
+                                "/tmp_bt/mlv2/prism_autoboot.lock/pid",
+                                "/tmp_bt/mlv2/prism_autoboot.lock",
                             ):
                                 try:
                                     sess.j_delete(senser_path(stale_log))
@@ -4477,7 +4935,52 @@ def main(argv: list[str] | None = None) -> int:
                         sess = None
                         ptp_found = _wait_for_usb_mode("ptp", timeout_s=max(args.wait_s, 25.0))
                         if ptp_found is None:
-                            print("Timed out waiting for PC Remote USB enumeration.", file=sys.stderr)
+                            rem_kind, rem_pid = _detect_sony_usb()
+                            diag_ab = ""
+                            diag_g = ""
+                            diag_st = False
+                            if rem_kind == "msc" and mode_tag == "touchless_jit_a2":
+                                sess_diag = None
+                                try:
+                                    sess_diag = _open_senser(rem_pid or msc_pid)
+                                    st_ab, raw_ab = _senser_read_bytes(sess_diag, "/tmp_bt/mlv2/prism_autoboot.log")
+                                    if st_ab == 0 and raw_ab:
+                                        diag_ab = raw_ab.decode("utf-8", errors="replace").strip()
+                                    st_g, raw_g = _senser_read_bytes(sess_diag, "/tmp_bt/mlv2/prism_guard.log")
+                                    if st_g == 0 and raw_g:
+                                        diag_g = raw_g.decode("utf-8", errors="replace").strip()
+                                    st_sj, _ = _senser_read_bytes(sess_diag, PL_STATUS)
+                                    diag_st = st_sj == 0
+                                except Exception:
+                                    pass
+                                finally:
+                                    if sess_diag is not None:
+                                        _close_senser_bounded(sess_diag)
+                            if args.json:
+                                print(json.dumps({
+                                    "ok": False,
+                                    "error": "ptp_enum_timeout",
+                                    "mode": mode_tag,
+                                    "usb_kind": rem_kind,
+                                    "usb_pid": f"{rem_pid:#06x}" if rem_pid is not None else None,
+                                    "status_json_present": diag_st,
+                                    "autoboot_log": diag_ab or None,
+                                    "guard_log": diag_g or None,
+                                }, indent=2))
+                            else:
+                                pid_str = f"{rem_pid:#06x}" if rem_pid is not None else "none"
+                                print(
+                                    f"Timed out waiting for PC Remote USB enumeration (usb_kind={rem_kind or 'none'}, pid={pid_str}).",
+                                    file=sys.stderr,
+                                )
+                                if diag_ab:
+                                    print(f"prism_autoboot.log:\n{diag_ab}", file=sys.stderr)
+                                if diag_g:
+                                    print(f"prism_guard.log:\n{diag_g}", file=sys.stderr)
+                                if rem_kind == "msc" and diag_st:
+                                    print("Hint: PrismLink status.json IS present; try `prism_link usb pcremote --apply`.", file=sys.stderr)
+                                elif rem_kind == "msc":
+                                    print("Hint: Camera stayed in MSC without loading PrismLink; press MENU once or retry `stage --no-hop`.", file=sys.stderr)
                             return 1
                         st_hop: dict[str, Any] | None = None
                         deadline = time.monotonic() + 6.0
@@ -4523,20 +5026,33 @@ def main(argv: list[str] | None = None) -> int:
                         print("Timed out waiting for PrismLink status.json.", file=sys.stderr)
                         return 1
                 else:
-                    try:
-                        sess.j_delete(senser_path("/tmp_bt/mlv2/reload.result"))
-                    except Exception:
-                        pass
-                    r_wrl = _senser_cmd(sess, [f"reload {args.mod.name}"], wait_s=1.2)
-                    if not parse_cmd_reply(r_wrl)[0]:
-                        return _emit_reply_or_err(r_wrl, json_mode=args.json, quiet=args.quiet)
-                    rr_ok_s, rr_txt_s = _poll_reload_result_senser(sess, [args.mod.name], wait_s=3.0)
-                    if not rr_ok_s:
-                        if args.json:
-                            print(json.dumps({"ok": False, "error": "warm_reload_failed", "reload_result": rr_txt_s}, indent=2))
-                        else:
-                            print(f"Warm stage reload failed: {rr_txt_s}", file=sys.stderr)
-                        return 1
+                    need_warm_reload = (args.mod.name not in skipped) or any(
+                        p.name not in skipped for p in (args.extra_mod or [])
+                    )
+                    if need_warm_reload:
+                        try:
+                            sess.j_delete(senser_path("/tmp_bt/mlv2/reload.result"))
+                        except Exception:
+                            pass
+                        r_wrl = _senser_cmd(sess, [f"reload {args.mod.name}"], wait_s=1.2)
+                        if not parse_cmd_reply(r_wrl)[0]:
+                            return _emit_reply_or_err(r_wrl, json_mode=args.json, quiet=args.quiet)
+                        rr_ok_s, rr_txt_s = _poll_reload_result_senser(sess, [args.mod.name], wait_s=3.0)
+                        if not rr_ok_s:
+                            if "reload_timeout" in rr_txt_s:
+                                # Sony MSC media view parks the im.elf UI loop; hop to PC Remote first and reload there.
+                                defer_ptp_reload = True
+                                if not args.json and not args.quiet:
+                                    print(
+                                        f"Note: MSC UI loop parked ({rr_txt_s}); deferring reload until after PC Remote hop.",
+                                        file=sys.stderr,
+                                    )
+                            else:
+                                if args.json:
+                                    print(json.dumps({"ok": False, "error": "warm_reload_failed", "reload_result": rr_txt_s}, indent=2))
+                                else:
+                                    print(f"Warm stage reload failed: {rr_txt_s}", file=sys.stderr)
+                                return 1
                 try:
                     rep_sw = _senser_cmd(sess, ["usb pcremote apply"], wait_s=1.5)
                     if not args.json and not args.quiet:
@@ -4563,7 +5079,12 @@ def main(argv: list[str] | None = None) -> int:
                             time.sleep(0.35)
                             continue
                         st_hop = json.loads(sess_hop.read_channel(PL_CH_STATUS).decode("utf-8", errors="replace"))
-                        if st_pre == 0 and (core_changed or not (int(st_hop.get("bus_caps", 0)) & 0x40)):
+                        if defer_ptp_reload:
+                            sess_hop.ui_cmd(f"reload {args.mod.name}", auto_menu=True, wait_s=2.0)
+                            r_hop_rl = sess_hop.cmd(["status"], wait_s=1.0)
+                            if parse_cmd_reply(r_hop_rl)[0]:
+                                st_hop = json.loads(sess_hop.read_channel(PL_CH_STATUS).decode("utf-8", errors="replace"))
+                        elif st_pre == 0 and (core_changed or not (int(st_hop.get("bus_caps", 0)) & 0x40)):
                             sess_hop.pulse_menu()
                             time.sleep(0.5)
                             r_hop2 = sess_hop.cmd(["status"], wait_s=1.0)

@@ -1,6 +1,6 @@
 # Prism Link Quick Reference
 
-One-page cheat-sheet for developers and AI agents using `PrismLink.mod` (`prism-mods` `mods/prism_link/README.md`, promoted full mod — verified on `ILCE-7C` FW 2.03 via `E2600003`–`E2600008`, emulator-only on `ILCE-6400` `8.2.5.7`), `tools/research/prism_link.py`, and `tools/research/prism_check.py`.
+One-page cheat-sheet for developers and AI agents using `PrismLink.mod` (`mods/prism_link/README.md` (in `AlphaPrism-dev/prism-mods`), promoted full mod — verified on `ILCE-7C` FW 2.03 via `E2600003`–`E2600008`, emulator-only on `ILCE-6400` `8.2.5.7`), `tools/research/prism_link.py`, and `tools/research/prism_check.py`.
 
 ## Global Flags (`prism_link`)
 
@@ -24,13 +24,13 @@ One-page cheat-sheet for developers and AI agents using `PrismLink.mod` (`prism-
 
 | Group | Subcommands |
 | :--- | :--- |
-| Health & lifecycle | `doctor`, `status [--brief]`, `preflight`, `stage [--extra-mod]`, `rebootstrap [--extra-mod]`, `prepare-off`, `teardown`, `selftest --mode unicorn\|qemu\|live`, `recover` |
+| Health & lifecycle | `doctor`, `status [--brief]`, `preflight`, `stage [--extra-mod]`, `rebootstrap [--extra-mod]`, `wait-reboot [--expect-disconnect\|--mode]`, `prepare-off`, `teardown`, `selftest --mode unicorn\|qemu\|live`, `recover` |
 | Mod dev & reload | `push [--watch \| --wifi \| --if-changed \| --unload-first \| --no-reload]`, `reload [mod\|all]`, `unload-all`, `mods`, `enable`, `disable`, `set`, `uxc-push` |
 | Inspect & capture | `maps [--filter\|--summary\|--out]`, `peek [--fmt\|--symbolicate\|--out]`, `diff [--symbolicate]`, `watch [--symbolicate]`, `read [--out]`, `truncate <path>`, `logs [--loader\|--mod\|--dmesg\|--offset\|--since-bookmark]`, `phys-peek [--width 1\|2\|4] [--go-ahead]`, `phys-diff`, `phys-watch`, `reg-dump --profile`, `phys-ring`, `shot [--buf\|--ram\|--half\|--ppm\|--out]`, `liveview [--wait-s\|--retry\|--burst\|--check-seams]`, `record --duration S`, `composite`, `shoot`, `pull-latest`, `snapshot-bundle`, `dump` |
-| Control & debug | `cmd`, `batch [--stdin\|--fail-fast\|--wait-s]`, `shell [--jsonl\|--wait-s]`, `sweep <plan.json> [--out-dir]`, `key`, `wheel`, `props [--all\|--writable\|--diff\|--save]`, `prop-set`, `wait-dial-cycle`, `events`, `hud`, `keypad`, `breadcrumbs`, `gfx-off`, `widget`, `emit`, `tap`, `usb [--apply\|--debugger]`, `debugger`, `dbg-ping`, `usb-state` |
+| Control & debug | `cmd`, `batch [--stdin\|--fail-fast\|--wait-s]`, `shell [--jsonl\|--wait-s]`, `sweep <plan.json> [--out-dir]`, `key`, `key-seq [--shot-after]`, `menu-goto <tab> <page> [--row\|--enter]`, `ntsc-pal-swap`, `wheel`, `props [--all\|--writable\|--diff\|--save]`, `prop-set`, `wait-dial-cycle`, `events`, `hud`, `keypad`, `breadcrumbs`, `gfx-off`, `widget`, `emit`, `tap`, `usb [--apply\|--debugger]`, `debugger`, `dbg-ping`, `usb-state` |
 | Wi-Fi LCC | `lcc-bank <ip[:port]> <2140B.bin>`, `lcc-bypass <ip[:port]> on`, `lcc-stat <ip[:port]>` |
 
-> **Caveats:** `shell`, `key`, `wheel`, `props`, `prop-set`, `liveview`, `composite`, `shoot`, `pull-latest`, and `snapshot-bundle` require PC Remote PTP (`--ptp` or `--qemu-socket`). `phys-peek` enforces `tools/devmem_policy.py` (`E0647`, `<= 256 B`, single 4 KiB page) and requires `--go-ahead` on `GO`-classified pages. `batch` supports channel reads over both PTP and Senser; `--symbolicate` works on both PTP and Senser `peek`/`diff`/`watch`.
+> **Caveats:** `shell`, `key`, `key-seq`, `menu-goto`, `ntsc-pal-swap`, `wheel`, `props`, `prop-set`, `liveview`, `composite`, `shoot`, `pull-latest`, and `snapshot-bundle` require PC Remote PTP (`--ptp` or `--qemu-socket`). `menu-goto` / `ntsc-pal-swap` automatically disable `Film Simulations` temporarily if `ON` (it swallows virtual `MENU` `0x01AB`). For `.MP4` clip verification without `ffmpeg`, record with `record --duration S` (no `--pull-latest`), switch to MSC (`usb msc --apply`), and run `python -m tools.research.mp4_verify /Volumes/Untitled/PRIVATE/M4ROOT/CLIP/*.MP4`. `phys-peek` enforces `tools/devmem_policy.py` (`E0647`, `<= 256 B`, single 4 KiB page) and requires `--go-ahead` on `GO`-classified pages. `batch` supports channel reads over both PTP and Senser; `--symbolicate` works on both PTP and Senser `peek`/`diff`/`watch`.
 
 ## Top 10 Recipes
 

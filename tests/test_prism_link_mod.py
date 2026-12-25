@@ -1336,5 +1336,267 @@ class TestPrismLinkHostCliHelpers(unittest.TestCase):
                 self.assertEqual(usb_host.unmount_sony_disks_macos(retries=0), ["/dev/disk9"])
 
 
+    def test_key_seq_and_wait_reboot_helpers(self) -> None:
+        from unittest import mock
+        from tools.research import prism_link
+
+        # 1. parse_key_seq valid + invalid specs
+        self.assertEqual(
+            prism_link.parse_key_seq("menu, right:2, wait:0.5, enter"),
+            [("menu", 1, 0.0), ("right", 2, 0.0), ("wait", 1, 0.5), ("enter", 1, 0.0)],
+        )
+        with self.assertRaises(ValueError):
+            prism_link.parse_key_seq("")
+        with self.assertRaises(ValueError):
+            prism_link.parse_key_seq("bogus_key")
+        with self.assertRaises(ValueError):
+            prism_link.parse_key_seq("right:0")
+
+        # 2. key-seq CLI executes all steps in one PTP session
+        pressed: list[tuple[str, int]] = []
+
+        class FakeKeyPtp:
+            def __init__(self, pid=None, wire=None):
+                pass
+            def close(self):
+                pass
+            def press_key(self, name, count=1, delay_s=0.15):
+                pressed.append((name, count))
+                return prism_link.PTP_RC_OK
+
+        buf = io.StringIO()
+        with (
+            mock.patch.object(prism_link, "PtpLinkSession", FakeKeyPtp),
+            mock.patch.object(prism_link.time, "sleep", lambda _s: None),
+            contextlib.redirect_stdout(buf),
+        ):
+            rc = prism_link.main(["--ptp", "--json", "key-seq", "menu,right:2,wait:0.1,enter"])
+        self.assertEqual(rc, 0)
+        self.assertEqual(pressed, [("menu", 1), ("right", 2), ("enter", 1)])
+        self.assertTrue(json.loads(buf.getvalue())["ok"])
+
+        # 3. wait_for_usb_reconnect handles disconnect -> reconnect -> status probe
+        seq = iter([
+            ("ptp", 0x0D2B),
+            (None, None),
+            (None, None),
+            ("ptp", 0x0D2B),
+        ])
+        now = [0.0]
+
+        def fake_clock() -> float:
+            return now[0]
+
+        def fake_sleep(s: float) -> None:
+            now[0] += s
+
+        res = prism_link.wait_for_usb_reconnect(
+            mode="ptp",
+            expect_disconnect=True,
+            timeout_s=10.0,
+            poll_s=0.5,
+            probe_status=True,
+            detect_fn=lambda: next(seq),
+            probe_status_fn=lambda pid: {"pid": 162, "uptime_ms": 12000, "mod_count": 14},
+            sleep_fn=fake_sleep,
+            clock_fn=fake_clock,
+        )
+        self.assertTrue(res["ok"])
+        self.assertEqual(res["kind"], "ptp")
+        self.assertEqual(res["pid"], "0x0d2b")
+        self.assertTrue(res["disconnected"])
+        self.assertEqual(res["status"]["uptime_ms"], 12000)
+
+        # 4. wait_for_usb_reconnect timeout when disconnect never occurs
+        now_t = [0.0]
+        res_to = prism_link.wait_for_usb_reconnect(
+            mode="ptp",
+            expect_disconnect=True,
+            timeout_s=1.0,
+            poll_s=0.5,
+            detect_fn=lambda: ("ptp", 0x0D2B),
+            sleep_fn=lambda s: now_t.__setitem__(0, now_t[0] + s),
+            clock_fn=lambda: now_t[0],
+        )
+        self.assertFalse(res_to["ok"])
+        self.assertEqual(res_to["error"], "disconnect_timeout")
+
+    def test_stage_pre_senser_core_check_and_msc_reload_deferral(self) -> None:
+        from unittest import mock
+        from tools.research import prism_link
+
+        # 1. Missing core.bin fails BEFORE opening Senser (never drops camera into 054C:0336)
+        open_senser = mock.Mock()
+        with (
+            mock.patch.object(prism_link, "_detect_sony_usb", return_value=("msc", 0x0D29)),
+            mock.patch.object(prism_link, "_open_senser", open_senser),
+        ):
+            rc = prism_link.main(["stage", "--core", "/nonexistent/core.bin", "--no-auto-usb-switch"])
+        self.assertEqual(rc, 2)
+        open_senser.assert_not_called()
+
+        # 2. Warm MSC stage with reload_timeout_stale defers reload until after PC Remote hop
+        with tempfile.TemporaryDirectory() as td:
+            td_p = Path(td)
+            core_p = td_p / "core.bin"
+            mod_p = td_p / "PrismLink.mod"
+            core_p.write_bytes(b"BUS1" + b"\x00" * 60)
+            from src.a6400.mod_manager.smod import SMOD_MAGIC, fnv1a_32
+
+            code = b"\x70\x47\x00\x00\x00\x00\x00\x00"
+            hdr = struct.pack(
+                "<III32s6I",
+                SMOD_MAGIC, 2, 0, b"PrismLink".ljust(32, b"\x00"),
+                len(code), fnv1a_32(code), 0, 0, 0, 0,
+            )
+            mod_p.write_bytes(hdr + code)
+
+            files = {
+                prism_link.PL_STATUS: json.dumps({"pid": 162, "uptime_ms": 5000, "bus_caps": 127}).encode(),
+                "/tmp_bt/mlv2/core.bin": core_p.read_bytes(),
+                "/tmp_bt/mods/PrismLink.mod": b"old_mod_bytes",
+            }
+            senser_cmds: list[str] = []
+
+            class FakeSenserMsc:
+                def j_write(self, path: str, data: bytes) -> None:
+                    norm = path.replace("/tmp/jiritsu/../../", "/")
+                    files[norm] = bytes(data)
+                    if norm == prism_link.PL_CMD:
+                        txt = bytes(data).decode("utf-8", errors="replace")
+                        senser_cmds.append(txt.strip())
+                        seq_tok = txt.splitlines()[0].split()[0].lstrip("@")
+                        files[prism_link.PL_RESULTS] = f"{seq_tok} OK\n".encode()
+
+                def j_read(self, path: str) -> tuple[int, bytes]:
+                    norm = path.replace("/tmp/jiritsu/../../", "/")
+                    return (0, files[norm]) if norm in files else (0x10000006, b"")
+
+                def j_delete(self, path: str) -> int:
+                    files.pop(path.replace("/tmp/jiritsu/../../", "/"), None)
+                    return 0
+
+                def close(self) -> None:
+                    pass
+
+            ptp_ui_cmds: list[str] = []
+
+            class FakePtpHop:
+                def __init__(self, pid=None, wire=None):
+                    pass
+                def close(self):
+                    pass
+                def cmd(self, lines, wait_s=1.0):
+                    return "1 OK\n"
+                def ui_cmd(self, line, auto_menu=True, wait_s=1.0):
+                    ptp_ui_cmds.append(line)
+                    return "2 OK\n"
+                def read_channel(self, chan):
+                    return json.dumps({"pid": 162, "uptime_ms": 6000, "bus_caps": 127}).encode()
+
+            with (
+                mock.patch.object(prism_link, "_detect_sony_usb", return_value=("msc", 0x0D29)),
+                mock.patch.object(prism_link, "_open_senser", return_value=FakeSenserMsc()),
+                mock.patch.object(prism_link, "_poll_reload_result_senser", return_value=(False, "reload_timeout_stale (reload_scan 00000001)")),
+                mock.patch.object(prism_link, "_wait_for_usb_mode", return_value=0x0D2B),
+                mock.patch.object(prism_link, "PtpLinkSession", FakePtpHop),
+                mock.patch.object(prism_link, "check_core_gate", lambda *_a, **_kw: None),
+                mock.patch.object(prism_link, "check_warm_reboot", return_value=False),
+            ):
+                rc2 = prism_link.main([
+                    "stage", "--core", str(core_p), "--mod", str(mod_p),
+                    "--no-stage-debugger", "--no-auto-usb-switch",
+                ])
+            self.assertEqual(rc2, 0)
+            self.assertTrue(any("usb pcremote apply" in c for c in senser_cmds))
+            self.assertEqual(ptp_ui_cmds, ["reload PrismLink.mod"])
+
+    def test_menu_goto_and_detect_sony_menu_state(self) -> None:
+        from unittest import mock
+        from tools.research import prism_link
+
+        def _make_menu_rgba(tab: int, page: int, total_pages: int, row: int | None) -> bytes:
+            buf = bytearray(640 * 480 * 4)
+            # Dark menu header at (30, 90)
+            o_hdr = (90 * 640 + 30) * 4
+            buf[o_hdr : o_hdr + 4] = bytes([10, 10, 10, 255])
+            # Active tab highlight patch
+            tab_xs = (45, 137, 228, 320, 411, 502, 594)
+            tx = tab_xs[tab]
+            for y in range(6, 18):
+                for x in range(tx - 15, tx + 15):
+                    o = (y * 640 + x) * 4
+                    buf[o : o + 4] = bytes([110, 95, 85, 255])
+            # Orange row highlight at x=22
+            if row is not None:
+                y0 = 127 + row * 50
+                for y in range(y0, y0 + 30):
+                    o = (y * 640 + 22) * 4
+                    buf[o : o + 4] = bytes([200, 80, 10, 255])
+            # Page indicator dots at y=450
+            start_x = 320 - (total_pages * 18) // 2
+            for p_i in range(1, total_pages + 1):
+                x0 = start_x + (p_i - 1) * 18
+                col = bytes([220, 90, 10, 255]) if p_i == page else bytes([120, 120, 120, 255])
+                for x in range(x0, x0 + 10):
+                    o = (450 * 640 + x) * 4
+                    buf[o : o + 4] = col
+            return bytes(buf)
+
+        # 1. Verify classifier on Setup2 row 3, Playback2 row 0, MODS, and LiveView
+        st_s2 = prism_link.detect_sony_menu_state(_make_menu_rgba(4, 2, 7, 3))
+        self.assertEqual((st_s2["in_menu"], st_s2["tab_name"], st_s2["page"], st_s2["total_pages"], st_s2["row"]), (True, "setup", 2, 7, 3))
+        st_pb = prism_link.detect_sony_menu_state(_make_menu_rgba(3, 2, 3, 0))
+        self.assertEqual((st_pb["in_menu"], st_pb["tab_name"], st_pb["page"], st_pb["row"]), (True, "playback", 2, 0))
+        st_mods = prism_link.detect_sony_menu_state(_make_menu_rgba(6, 1, 1, 0), on_mods_tab=1)
+        self.assertEqual((st_mods["in_menu"], st_mods["tab_name"]), (True, "mods"))
+        st_lv = prism_link.detect_sony_menu_state(bytes(640 * 480 * 4))
+        self.assertFalse(st_lv["in_menu"])
+
+        # 2. Verify PtpLinkSession.menu_goto homes from MODS -> Setup2 row 3 cleanly
+        sess = object.__new__(prism_link.PtpLinkSession)
+        nav_state = {"in_menu": False, "tab": 6, "page": 1, "total_pages": 1, "row": 0}
+        keys_sent: list[str] = []
+
+        def fake_status() -> dict[str, int]:
+            return {"on_mods_tab": 1 if (nav_state["in_menu"] and nav_state["tab"] == 6) else 0}
+
+        def fake_shot(wait_s: float = 2.0) -> bytes:
+            if not nav_state["in_menu"]:
+                return bytes(640 * 480 * 4)
+            return _make_menu_rgba(nav_state["tab"], nav_state["page"], nav_state["total_pages"], nav_state["row"])
+
+        def fake_press(name: str, count: int = 1, delay_s: float = 0.15) -> int:
+            keys_sent.append(name)
+            if name == "menu":
+                nav_state["in_menu"] = not nav_state["in_menu"]
+            elif name == "left":
+                nav_state["tab"] = (nav_state["tab"] - 1) % 7
+                nav_state["total_pages"] = 7 if nav_state["tab"] == 4 else 1
+                nav_state["page"] = 1
+                nav_state["row"] = 0
+            elif name == "right":
+                if nav_state["page"] < nav_state["total_pages"]:
+                    nav_state["page"] += 1
+                else:
+                    nav_state["tab"] = (nav_state["tab"] + 1) % 7
+                    nav_state["page"] = 1
+            elif name == "down":
+                nav_state["row"] = min(5, nav_state["row"] + 1)
+            elif name == "up":
+                nav_state["row"] = max(0, nav_state["row"] - 1)
+            return prism_link.PTP_RC_OK
+
+        sess.get_status = fake_status  # type: ignore[method-assign]
+        sess.capture_shot_buf = fake_shot  # type: ignore[method-assign]
+        sess.press_key = fake_press  # type: ignore[method-assign]
+
+        with mock.patch.object(prism_link.time, "sleep", lambda _s: None):
+            final = sess.menu_goto("setup", 2, row=3, delay_s=0.0)
+        self.assertEqual((final["tab_name"], final["page"], final["row"]), ("setup", 2, 3))
+        # Shortest wrap from MODS (6) -> Setup (4) is left x2, then right to page 2, then down x3
+        self.assertEqual(keys_sent, ["menu", "left", "left", "right", "down", "down", "down"])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
