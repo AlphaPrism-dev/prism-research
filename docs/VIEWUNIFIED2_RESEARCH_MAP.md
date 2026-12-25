@@ -98,6 +98,9 @@ DRO and exposure icons. [E3700008](evidence/3700008-viewunified2-sync-icon-repla
 `tools.research.viewunified2_icon_update_replay` adds five exports of the battery icon, zoom bar, viewfinder
 exposure scale and exposure meter. [E3700009](evidence/3700009-viewunified2-meter-icon-replay.md)
 
+`tools.research.viewunified2_pas_widget_replay` replays ten exports of the level bar, image balloon, focus window
+and zone area widgets. [E3700010](evidence/3700010-viewunified2-pas-widget-replay.md)
+
 ## 3. Domain Shards (`V1A`–`V9R`)
 
 | Domain | Phase | Functions | Exports | Imports | Tags | ABI |
