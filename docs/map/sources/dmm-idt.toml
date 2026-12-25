@@ -101,6 +101,9 @@ records = [
   "E2806",
   "E2807",
   "E2808",
+  "E1600010",
+  "E1600011",
+  "E1600012",
   "E9006",
   "external-a6000-emulator/*",
   "E1600001:dmm",
@@ -818,6 +821,27 @@ entities = ["dmm.ko", "dmm.pool", "dmm.unit"]
 status = "verified-offline"
 text = "Three ILCE-6400 2.00 user-space functions that E2771 did not list build AllocUnitNew themselves (opcode 1, unit at +4, -1 at +0xc, mode 1) and send it to dmm.ko's queue 0x0061003c: libInfraMscServer UsbSyncAllocPhysBuffer (unit 0x190800, two sites), libInfraRemote usb_sync_alloc_phys_buffer (0x3a9) and libInfraCacheMgr Canvas::AllocMemory (0x82d0c or 0x82d7e from Canvas::CreateCanvas). Sending the same messages from av-cam, the original dmm.ko grants 0x190800 0x80000 B, 0x3a9 0x200, 0x82d0c 0x400000 and 0x82d7e 0x800000."
 evidence = ["E2808"]
+
+[[claim]]
+id = "DMM2809"
+entities = ["dmm.ko", "dmm.pool", "dmm.unit"]
+status = "verified-offline"
+text = "ILCE-6400 2.00 libOnDemandLoader.so reads a DDR (size, unit type) table from Backup item 0x00bd0004 and an ESRAM table from 0x00bd0005 (CX62600_ALLLANG.bin), picks the first type whose size fits the program in Odl_MemArea::fixMemUnit, and sends AllocUnitNew (opcode 1, cookie 0x00bd017a, mode 0x11 or 1) to dmm.ko's queue 0x0061003c. Running the loader's own code in Unicorn and sending its messages from av-cam, the original dmm.ko grants each of the 13 table units its table size: 0x1c3c00 0x8000 B, 0x1c4100 0x40000, 0x1c4300 0x80000, 0x1c4400 0xa0000, 0x1c4500 0x100000 and 0x801c4300 0x80000 among them."
+evidence = ["E1600010"]
+
+[[claim]]
+id = "DMM2810"
+entities = ["dmm.ko", "dmm.unit"]
+status = "verified-offline"
+text = "Audit of E9654 (E1600002): 171 D2B units that E9654 promoted to SPEC_READY had no ILCE-6400 owner from any other record (166 owner-unattributed, 5 with a caller only on ILCE-7M3 or ZV-1). E9654's aligned-word match does not name an owner for them: 162 of the numbers are below 0x10000 and each occurs as an aligned word in at least 20 firmware files; 0x41716 and 0x55416 are R_ARM_JUMP_SLOT r_info words in libObj.so .rel.plt; libObj.so loads of 0x50b5f and 0x50d73 into r1 feed the MWF::ParamStd_Template<unsigned int> constructor. The 171 units are restored to their pre-E9654 state (64 LOCATED, 107 DECOMPILED); their dmm.ko grants stand. D2B: 389 SPEC_READY, 122 DECOMPILED, 81 LOCATED."
+evidence = ["E1600011"]
+
+[[claim]]
+id = "DMM2811"
+entities = ["dmm.ko", "dmm.pool", "dmm.unit"]
+status = "verified-offline"
+text = "ILCE-6400 2.00 libOnDemandLoader.so Odl_MemArea::fixMemUnit uses fixed unit 0x285 for alc_mem 3 (programs up to 0x40000 B) and, for alc_mem 6, the unit Backup item 0x00bd0008 lists for the client and program: 0x93/0xde 0x325, 0x93/0x3c 0x3ef, 0x93/0x3e 0x3f5. Those three keys are exactly the programs with alc_mem 6 in Backup item 0x00bd0002. Replaying the loader's own code and sending its messages from av-cam, the original dmm.ko grants 0x285 0x40000 B, 0x325 0x20000, 0x3ef 0x25800 and 0x3f5 0x116680, each large enough for its program file."
+evidence = ["E1600012"]
 
 # --------------------------------------------------------------- frontier
 
