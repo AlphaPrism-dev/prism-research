@@ -47,6 +47,7 @@ records = [
   "E2400020",
   "E2400021",
   "E2400022",
+  "E2400023",
 ]
 deep_reviewed = [
   "E0483",
@@ -85,6 +86,7 @@ deep_reviewed = [
   "E2400020",
   "E2400021",
   "E2400022",
+  "E2400023",
 ]
 
 [[entity]]
@@ -501,3 +503,10 @@ entities = ["libObj.so", "libobj.shard-map"]
 status = "verified-offline"
 text = "In the ILCE-6400 2.00 updater libObj.so, four O1B exports have replayed contracts. A screen opens in the state that its own load function names, or with a caution if it cannot open, and starts from its last state when it was loaded before; its main step handles one event and changes state afterwards; widgets report changes only to a parent of type 2 with bind type 1. Unicorn 2.1.4 replay on objects from original constructors, with no Sony function replaced, matched the same steps run one by one in memory, call order and arguments in 51 of 51 cases. The inner behaviour of the called routines and the paths listed in E2400022 as not run are not covered."
 evidence = ["E2400022"]
+
+[[claim]]
+id = "C2400020"
+entities = ["libObj.so", "libobj.shard-map"]
+status = "verified-offline"
+text = "In the ILCE-6400 2.00 updater libObj.so, three O9R exports have replayed contracts. A line around an area is held back while a visible layer above its own is open; when a layout closes, the icon guide tells all widgets of exactly that layout; resources of cautions come from CautionRsrcConfig.so through a manager. Unicorn 2.1.4 replay on objects from original constructors, with no Sony function replaced, matched the same steps run one by one in memory, call order and arguments in 80 of 80 cases. The inner behaviour of the called routines and the paths listed in E2400023 as not run are not covered."
+evidence = ["E2400023"]

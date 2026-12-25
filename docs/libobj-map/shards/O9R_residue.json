@@ -825,8 +825,10 @@
       "vaddr": "0x003dafe0",
       "size": 36,
       "cpp_class": "CautionRsrcMgrIF",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E2400023"
+      ]
     },
     {
       "symbol": "_ZN16AnimationManagerC1Ei",
@@ -1777,8 +1779,10 @@
       "vaddr": "0x0040f210",
       "size": 248,
       "cpp_class": "LkmIconguide",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E2400023"
+      ]
     },
     {
       "symbol": "_ZN12LkmIconguideC2Ei",
@@ -2030,9 +2034,10 @@
       "vaddr": "0x0041b47c",
       "size": 202,
       "cpp_class": "LkmLineout",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9903"
+        "E9903",
+        "E2400023"
       ]
     },
     {
@@ -30254,9 +30259,9 @@
   "functions": {
     "total": 58992,
     "unmapped": 0,
-    "located": 4995,
-    "decompiled": 1135,
-    "spec_ready": 52862,
+    "located": 4993,
+    "decompiled": 1134,
+    "spec_ready": 52865,
     "sample_entries": [
       {
         "vaddr": "0x000fcb30",

@@ -110,3 +110,6 @@ original screens. [E2400021](evidence/2400021-libobj-view-base-replay.md)
 
 `tools.research.libobj_view_main_replay` replays how a screen is loaded and handles an event, and two functions of
 the widget base class. [E2400022](evidence/2400022-libobj-view-main-replay.md)
+
+`tools.research.libobj_overlay_replay` replays how icon guide, overlay lines and caution resources follow the
+screen. [E2400023](evidence/2400023-libobj-overlay-replay.md)
