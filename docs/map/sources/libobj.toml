@@ -38,6 +38,7 @@ records = [
   "E2400011",
   "E2400012",
   "E2400013",
+  "E2400014",
 ]
 deep_reviewed = [
   "E0483",
@@ -67,6 +68,7 @@ deep_reviewed = [
   "E2400011",
   "E2400012",
   "E2400013",
+  "E2400014",
 ]
 
 [[entity]]
@@ -420,3 +422,10 @@ entities = ["libObj.so", "libobj.shard-map"]
 status = "verified-offline"
 text = "In the ILCE-6400 2.00 updater libObj.so, ten O1C exports have replayed contracts. GEN_GridList queues one request per item of the page and its cached lines, scrolls by line, page, item or bar position, and takes the shorter way when looped; index and calendar widgets post an event only for valid content. Unicorn 2.1.4 replay on objects from original constructors, with no Sony function replaced, matched the same steps run one by one in memory, call order and arguments in 370 of 370 cases. The inner behaviour of the called routines and the paths listed in E2400013 as not run are not covered."
 evidence = ["E2400013"]
+
+[[claim]]
+id = "C2400011"
+entities = ["libObj.so", "libobj.shard-map"]
+status = "verified-offline"
+text = "In the ILCE-6400 2.00 updater libObj.so, ten O1C exports have replayed contracts. Label blink, size and scroll switches, panel colours, icon loop image, balloon tail position and cached image centring call the stated routines in the stated order. Unicorn 2.1.4 replay on objects from original constructors, with no Sony function replaced, matched the same steps run one by one in memory, call order and arguments in 208 of 208 cases. The inner behaviour of the called routines and the paths listed in E2400014 as not run are not covered."
+evidence = ["E2400014"]

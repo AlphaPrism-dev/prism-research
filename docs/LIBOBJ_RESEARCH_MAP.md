@@ -82,3 +82,6 @@ reset, update and dirty handling, layer creation, font registration and rectangl
 
 `tools.research.libobj_widget_steps_replay` adds scrolling and item requests of `GEN_GridList` and the content
 checks and events of index and calendar. [E2400013](evidence/2400013-libobj-list-content-replay.md)
+
+`tools.research.libobj_widget_steps_replay` adds labels, panel colours, icon loop, balloons and the centring of
+reading and error images. [E2400014](evidence/2400014-libobj-label-panel-balloon-replay.md)

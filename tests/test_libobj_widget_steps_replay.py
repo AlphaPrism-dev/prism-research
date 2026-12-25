@@ -50,5 +50,13 @@ class GridTests(unittest.TestCase):
         self.assertEqual(target(50, 1, 10), 50)
 
 
+class PanelTests(unittest.TestCase):
+    def test_a_refused_edge_ends_the_work(self) -> None:
+        for answers, edges in (((1, 1, 1, 1), 4), ((1, 0), 2)):
+            log = Log(*answers)
+            steps.edge_color(5)(log, 0)
+            self.assertEqual(len(log.steps), edges)
+
+
 if __name__ == "__main__":
     unittest.main()

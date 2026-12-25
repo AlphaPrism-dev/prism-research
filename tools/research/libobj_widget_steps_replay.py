@@ -39,6 +39,13 @@ Prepare = Callable[[Any, dict[str, int]], None]
 GOT = OBJ + 0x136A320
 EMPTY_ID, LAYER_SYSTEM, LABEL_CALLBACK = 0x6320, 0x71F4, 0x33C8  # GOT entries
 ALLOCATORS = NEW, MALLOC, DELETE, FREE = "_Znwj", "malloc", "_ZdlPv", "free"
+ID_DIFFERS = "_ZNK2ux4core2IDneES1_"
+REMOVE_TIMER = "_ZN2ux6wgtsys10WidgetBase11removeTimerERKNS_4core2IDE"
+BASE_SIZE = "_ZN2ux6wgtsys6Widget7setSizeEff"
+MODE = "_ZNK2ux6wgtsys6Widget7getModeEv"
+READ_BACKUP = "_ZN13BackupManager9Bkup_ReadEiPv"
+RECT_COLOR = "_ZN2ux6gfxeng6Sprite17setRectColorResIDEtj"
+ICON_IMAGE = "_ZN8GEN_Icon8setImageEjb"
 PARAMS, ADD_PARAM = "_ZN9ParamListC1Ej", "_ZN9ParamList3addEmP9ParamBase"
 CONTENTS = "_ZN14PrmCntInfoList"
 
@@ -83,6 +90,53 @@ def void(_value: Any) -> None:
 
 
 # --- text, icon and image steps --------------------------------------------------------------
+def stop_blink() -> Steps:
+    def steps(r: Recorder, w: int) -> None:
+        empty = r.machine.get(r.machine.get(GOT + EMPTY_ID))
+        if r.call(ID_DIFFERS, w + 0x160, empty):
+            r.call(REMOVE_TIMER, w, w + 0x160)
+            r.word(0x160, empty)
+        r.slot(w, 0x44, 0xFF)
+        r.half(0x15C, 0)
+
+    return steps
+
+
+def label_size(width: int, height: int) -> Steps:
+    def steps(r: Recorder, w: int) -> None:
+        r.word(0x164, width)
+        r.word(0x168, height)
+        r.call(BASE_SIZE, w, width, height)
+        r.call(0x5FFBA6, w + 0x16C, width, height)
+        r.call(0x3C8E94, w)
+        r.call(READ_BACKUP, 0x1070CC7, None)
+        if r.answer(1)[0] & 0xFF:
+            r.call(0x3C9224, w)
+
+    return steps
+
+
+def label_scroll(on: int) -> Steps:
+    def steps(r: Recorder, w: int) -> None:
+        if r.flag(0x370) == on:
+            return
+        r.byte(0x370, on)
+        if on:
+            r.call("_ZN9GEN_Label20setImageLoadCallbackEPFvPN2ux6gfxeng10TextSpriteEPN5libra9ImageDataEPvES7_", w,
+                   r.machine.get(GOT + LABEL_CALLBACK), w)
+            r.call(0x3C9614, w)
+        else:
+            r.call(0x3C958C, w)
+
+    return steps
+
+
+def edge_color(color: int) -> Steps:
+    """The four edges are rectangles 1 to 4. The first refusal ends the work."""
+    def steps(r: Recorder, w: int) -> None:
+        all(r.call(RECT_COLOR, w + 0x15C, edge, color) for edge in range(1, 5))
+
+    return steps
 
 
 def rect_color(rect: int, color: int) -> Steps:
@@ -98,6 +152,50 @@ def rect_color(rect: int, color: int) -> Steps:
         return 1
 
     return steps
+
+
+def loop_image(image: int) -> Steps:
+    def steps(r: Recorder, w: int) -> None:
+        r.call(ICON_IMAGE, w + 0x15C, image, 0)
+        r.call(ICON_IMAGE, w + 0x37C, image, 0)
+        if image != 0xFFFFFFFF:
+            r.call(icons.IMAGE_SIZE, image, None, None)
+            size = [r.answer(i)[0] & 0xFFFF for i in (1, 2)]
+            r.slot(w, 0x2C, *(bits(float(value)) for value in size))
+        r.call("_ZN12GEN_IconLoop10setSiftPosEs", w, 0)
+
+    return steps
+
+
+def balloon_point(field: int, size: Callable[[Recorder, int], tuple[int, int]], *parts: int) -> Rule:
+    """Keep the point. A visible balloon with a size is then placed, and its tail is drawn to the point."""
+    first_place, second_place, corner, fit, draw = parts
+
+    def rule(x: int, y: int) -> Steps:
+        def steps(r: Recorder, w: int) -> None:
+            r.word(field, x)
+            r.word(field + 4, y)
+            width, height = size(r, w)
+            if not number(width) or not number(height) or r.call(MODE, w) == 3:
+                return
+            across, down = r.call(first_place, w, width), r.call(second_place, w, height)
+            r.call(corner, None, w, width, height)
+            r.call(fit, None, w, *r.answer(0, 2), across, down)
+            r.call(draw, w, *r.answer(0, 2), across, down)
+
+        return steps
+
+    return rule
+
+
+def own_size(r: Recorder, w: int) -> tuple[int, int]:
+    return r.slot(w, 0x24), r.slot(w, 0x28)
+
+
+def image_size(r: Recorder, w: int) -> tuple[int, int]:
+    r.call(icons.IMAGE_SIZE, r.slot(w, 0x108), None, None)
+    width, height = (bits(float(r.answer(i)[0] & 0xFFFF)) for i in (1, 2))
+    return width, height
 
 
 # --- content steps ---------------------------------------------------------------------------
@@ -499,6 +597,7 @@ GRIDS = (grid(), grid(live=True), grid(1), grid(1, True, 11), grid(live=True, st
          grid(b380=1, w19c=3, w358=7))
 SWITCH: Arguments = ((0,), (1,))
 NONE: Arguments = ((),)
+IMAGES: Arguments = ((0x205C06A,), (0x20E8080,), (0x205D498,), (0xFFFFFFFF,))
 COLORS: Arguments = tuple((value,) for value in (0x1000001, 0xFFFFFFFF, 0))
 LABEL, PANEL, LOOP, GRID = "GEN_Label", "GEN_Panel", "GEN_IconLoop", "GEN_GridList"
 INDEX, TOUCH_INDEX, CALENDAR, CACHE = "GEN_Index", "GEN_IndexTp", "GEN_Calendar", "GEN_CacheInsImg"
@@ -548,6 +647,36 @@ LIST_EXPORTS: tuple[Export, ...] = (
            ((0, 0, 5), (100, 0, 0), (100, 7, 33), (100, 0, 99)), GRIDS),
     export("O1C", GRID, "16startItemRequestEv", 0x3EB3BC, 212, 0x340, grid_request, NONE, (*GRIDS, grid(step=90))),
 )
+LABEL_EXPORTS: tuple[Export, ...] = (
+    export("O1C", LABEL, "9stopBlinkEv", 0x3C8770, 68, 0x160, stop_blink, NONE,
+           (nothing, words(LABEL, w15c=0x50003),
+            *(run(LABEL, ("10startBlinkE10WGT_Period", period)) for period in (1, 2)))),
+    export("O1C", LABEL, "7setSizeEff", 0x3C93F8, 72, 0x168, label_size,
+           ((F(0.0), F(0.0)), (F(40.0), F(30.0)), (F(12.5), F(7.25)), (F(640.0), F(480.0))),
+           not_run="the branch for a set backup flag"),
+    export("O1C", LABEL, "14setAutoHScrollEb", 0x3C973C, 64, 0x370, label_scroll, SWITCH,
+           (nothing, words(LABEL, b370=1), words(LABEL, w378=500), words(LABEL, w378=500, b2d4=1),
+            both(words(LABEL, w378=500), run(LABEL, ("14setAutoHScrollEb", 1))))),
+    export("O1C", PANEL, "12setEdgeColorEj", 0x4148B0, 62, 0, edge_color, COLORS),
+    export("O1C", PANEL, "8setColorEj", 0x4148EE, 20, 0,
+           lambda color: lambda r, w: void(r.call(RECT_COLOR, w + 0x15C, 0, color)), COLORS),
+    export("O1C", LOOP, "8setImageEj", 0x3E8134, 110, 0x59C, loop_image, IMAGES),
+    export("O1C", BALLOON, "23setBalloonPointWorldPosEN2ux4core7Vector2E", 0x3D6F88, 174, 0x3B4,
+           balloon_point(0x3B0, own_size, 0x3D6918, 0x3D693C, 0x3D698C, 0x3D6BB4, 0x3D6DF2),
+           ((F(10.0), F(20.0)), (F(600.0), F(400.0)), (F(320.0), F(0.0))),
+           tuple(both(words(BALLOON, b51=mode), run(BALLOON, ("12setDirectionENS_12BlnDirectionE", way)),
+                      lambda m, w, s=size: void(m.run(BASE_SIZE, w[BALLOON], *s)))
+                 for mode in (0, 3) for way in range(5) for size in ((F(0.0), F(9.0)), (F(100.0), F(50.0))))),
+    export("O1C", ICON_BALLOON, "23setBalloonPointWorldPosEN2ux4core7Vector2E", 0x3C7EF0, 206, 0x23C,
+           balloon_point(0x238, image_size, 0x3C79EC, 0x3C7A10, 0x3C7A6E, 0x3C7C88, 0x3C7EA6),
+           ((F(10.0), F(20.0)), (F(600.0), F(400.0)), (F(320.0), F(0.0))),
+           tuple(both(run(ICON_BALLOON, ("12setDirectionENS_12BlnDirectionE", way), ("8setImageEjb", image, 0)))
+                 for way in range(5) for image in (0x20E8080, 0xFFFFFFFF))),
+    export("O1C", CACHE, "21setReadingImageCenterEj", 0x40359A, 14, 0,
+           lambda image: lambda r, w: void(r.slot(w, 0x128, image)), IMAGES),
+    export("O1C", CACHE, "19setErrorImageCenterEj", 0x4035A8, 14, 0,
+           lambda image: lambda r, w: void(r.slot(w, 0x128, image)), IMAGES),
+)
 WIDGETS = (LABEL, PANEL, LOOP, GRID, INDEX, TOUCH_INDEX, CALENDAR, BALLOON, ICON_BALLOON, CACHE, LAYOUT)
 
 
@@ -580,6 +709,7 @@ def start_machine(fw_dev_dir: Path) -> tuple[Any, dict[str, int], Any]:
 BATCHES = (
     first.Batch("E2400012", "layout-layer-replay.json", WIDGET_EXPORTS, WIDGETS, start_machine, stand_ins=icons.STAND_INS),
     first.Batch("E2400013", "list-content-replay.json", LIST_EXPORTS, WIDGETS, start_machine, stand_ins=icons.STAND_INS),
+    first.Batch("E2400014", "label-panel-balloon-replay.json", LABEL_EXPORTS, WIDGETS, start_machine, stand_ins=icons.STAND_INS),
 )
 
 
