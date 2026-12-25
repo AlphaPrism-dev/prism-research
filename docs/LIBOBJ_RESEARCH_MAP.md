@@ -51,3 +51,59 @@ to one of ten domain shards (`O1A`–`O1C`, `O2A`–`O2F`, `O9R`).
 | `O2E` `ObjSpeaker`, `AudioProcessor` & `ObjMixer` | 2 | 14 | 14 | 2 | 12 | 0 |
 | `O2F` USB, PTP, Network & External Interfaces | 2 | 48 | 48 | 74 | 18 | 0 |
 | `O9R` Residue: unclassified tags, exports, imports & functions | 2 | 58,992 | 630 | 1,247 | 1,363 | 0 |
+
+## 4. Widget replay
+
+`tools.research.libobj_widget_replay` starts the original widget system, builds widgets with their own constructors
+and compares every changed byte of writable memory with a written rule. The first six exports set sprite rectangles
+and layer order. [E2400005](evidence/2400005-libobj-sprite-replay.md)
+
+`tools.research.libobj_widget_replay` adds four sprite getters and the layer lookup.
+[E2400006](evidence/2400006-libobj-sprite-lookup-replay.md)
+
+`tools.research.libobj_widget_replay` adds nine exports for panel edges and colors, histogram and line counts,
+picture sizes and index layout. [E2400007](evidence/2400007-libobj-widget-size-replay.md)
+
+`tools.research.libobj_widget_replay` adds eight exports for progress and scroll bars, button state, continuous line
+scroll and list item count. [E2400008](evidence/2400008-libobj-bar-list-replay.md)
+
+`tools.research.libobj_widget_state_replay` adds widget mode, layer change, layer activity, hit test, pointer
+position and arena number. [E2400009](evidence/2400009-libobj-widget-state-replay.md)
+
+`tools.research.libobj_widget_state_replay` adds the widget search and the lookup and clearing of a parameter list.
+[E2400010](evidence/2400010-libobj-parameter-list-replay.md)
+
+`tools.research.libobj_widget_state_replay` adds blink timers, icon clipping, icon loop, level meter, calendar
+highlight, scroll bar update and highlight steps. [E2400011](evidence/2400011-libobj-timer-image-bar-replay.md)
+
+`tools.research.libobj_widget_steps_replay` replays seven exports that hand their work to other routines: widget
+reset, update and dirty handling, layer creation, font registration and rectangle colour number.
+[E2400012](evidence/2400012-libobj-layout-layer-replay.md)
+
+`tools.research.libobj_widget_steps_replay` adds scrolling and item requests of `GEN_GridList` and the content
+checks and events of index and calendar. [E2400013](evidence/2400013-libobj-list-content-replay.md)
+
+`tools.research.libobj_widget_steps_replay` adds labels, panel colours, icon loop, balloons and the centring of
+reading and error images. [E2400014](evidence/2400014-libobj-label-panel-balloon-replay.md)
+
+`tools.research.libobj_state_machine_replay` replays the two table-driven state machines, the start of a timer and
+the notice that a layout begins to change. [E2400015](evidence/2400015-libobj-state-machine-replay.md)
+
+`tools.research.libobj_layout_replay` opens original screens from the files of the updater and replays the eight
+open and switch exports of `WidgetLayouter`. [E2400016](evidence/2400016-libobj-layout-open-replay.md)
+
+`tools.research.libobj_layout_replay` replays six exports of the highlight manager on opened menu screens: following
+a layout, listing its items, moving and pressing the selection.
+[E2400017](evidence/2400017-libobj-highlight-replay.md)
+
+`tools.research.libobj_service_replay` replays four calls of the caution service and the start of the configuration.
+[E2400018](evidence/2400018-libobj-caution-service-replay.md)
+
+`tools.research.libobj_service_replay` replays caution calls and configuration of a view, and the search for a
+widget that accepts a drop. [E2400019](evidence/2400019-libobj-view-input-replay.md)
+
+`tools.research.libobj_cache_menu_replay` replays the hand-over of cached images, the loading of a menu table and
+two destructors. [E2400020](evidence/2400020-libobj-cache-menu-replay.md)
+
+`tools.research.libobj_view_base_replay` replays nine exports of the screen base class and the input service on four
+original screens. [E2400021](evidence/2400021-libobj-view-base-replay.md)
