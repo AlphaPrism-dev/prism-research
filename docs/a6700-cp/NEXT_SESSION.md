@@ -8,8 +8,24 @@ Look things up on demand: `python -m tools.research.knowledge_map query <id|addr
 section you need of [FINDINGS.md](FINDINGS.md), [INVENTORY.md](INVENTORY.md), [frontier/F33.toml](frontier/F33.toml) or
 [A6700_SESSION_SETUP.md section 3.11](../A6700_SESSION_SETUP.md#311-rom-only-power-on-a6700-power-on-e6700020-e6700059).
 
-**The simulator is not complete.** A shot produces no picture file, the CP stops about 10 s after it, there is no lens
-on emulators main, no audio and no movie recording.
+**The simulator is not complete.** The section "State after E6700066" is newer than the rest of this file and wins where
+they differ.
+
+## State after E6700066 (2026-12-25, emulators `fd47a9d`; no evidence records written yet)
+
+Seen in co-simulation runs, each on the build of its own package:
+
+- Photos: developed pictures as JPEG files on the card (RAW+JPEG setting), playback of them, six quick shots in a row.
+- A generic lens on the mount (AF/MF switch at MF by default), aperture and focus drive, automatic exposure.
+- Movie live view (no recording), a 64 GiB UHS-I card, the CP's SPI link to Adam.
+
+`fd47a9d` as a whole has host tests and the boot head only, **no co-simulation run**; simulator runs are paused by the
+owner. Three branches are finished but not proven by a run: `fc-dgain` (digital gain, exposure at F11), `en-sacore`
+(CP audio cores and ring, for a photo after the movie position) and `fb-af7` (contrast autofocus).
+
+Next: one integration branch of the three; one run at MF (photos, F11, movie, photo after movie) and one at AF; then the
+evidence records and model pages for this section. Still open: photo after the movie position, autofocus, brightness
+jumps between quick shots, thumbnail bars, HEIF, movie recording, audio.
 
 ## What works
 
