@@ -825,8 +825,10 @@
       "vaddr": "0x003dafe0",
       "size": 36,
       "cpp_class": "CautionRsrcMgrIF",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E2400023"
+      ]
     },
     {
       "symbol": "_ZN16AnimationManagerC1Ei",
@@ -1359,40 +1361,50 @@
       "vaddr": "0x003fd8c0",
       "size": 40,
       "cpp_class": "<C/other>",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E2400018"
+      ]
     },
     {
       "symbol": "_ZN12SvcCautionIF10SetTriggerEttb",
       "vaddr": "0x003ff0a0",
       "size": 40,
       "cpp_class": "SvcCautionIF",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E2400018"
+      ]
     },
     {
       "symbol": "_ZN12SvcCautionIF9SetFactorEtb",
       "vaddr": "0x003ff100",
       "size": 36,
       "cpp_class": "SvcCautionIF",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E2400018"
+      ]
     },
     {
       "symbol": "_ZN12SvcCautionIF12IsCautionHitEt",
       "vaddr": "0x003ff190",
       "size": 32,
       "cpp_class": "SvcCautionIF",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E2400018"
+      ]
     },
     {
       "symbol": "_ZN12SvcCautionIF16IsCautionInvalidEv",
       "vaddr": "0x003ff1b0",
       "size": 32,
       "cpp_class": "SvcCautionIF",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E2400018"
+      ]
     },
     {
       "symbol": "_ZN7IdTableC2Ev",
@@ -1767,8 +1779,10 @@
       "vaddr": "0x0040f210",
       "size": 248,
       "cpp_class": "LkmIconguide",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E2400023"
+      ]
     },
     {
       "symbol": "_ZN12LkmIconguideC2Ei",
@@ -2020,9 +2034,10 @@
       "vaddr": "0x0041b47c",
       "size": 202,
       "cpp_class": "LkmLineout",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9903"
+        "E9903",
+        "E2400023"
       ]
     },
     {
@@ -2967,16 +2982,20 @@
       "vaddr": "0x005f19f8",
       "size": 30,
       "cpp_class": "K2ux6wgtsys12WidgetSystem9getWidgetERKNS_4core2IDE",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E2400010"
+      ]
     },
     {
       "symbol": "_ZNK2ux6wgtsys12WidgetSystem8getLayerERKNS_4core2IDE",
       "vaddr": "0x005f2ac8",
       "size": 30,
       "cpp_class": "K2ux6wgtsys12WidgetSystem8getLayerERKNS_4core2IDE",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E2400006"
+      ]
     },
     {
       "symbol": "_ZNK2ux6wgtsys10MouseEvent12getEventTypeEv",
@@ -3135,32 +3154,40 @@
       "vaddr": "0x006051c8",
       "size": 52,
       "cpp_class": "K2ux6gfxeng6Sprite12getRectWidthEt",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E2400006"
+      ]
     },
     {
       "symbol": "_ZNK2ux6gfxeng6Sprite13getRectHeightEt",
       "vaddr": "0x006051fc",
       "size": 52,
       "cpp_class": "K2ux6gfxeng6Sprite13getRectHeightEt",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E2400006"
+      ]
     },
     {
       "symbol": "_ZNK2ux6gfxeng6Sprite12getRectColorEt",
       "vaddr": "0x00605298",
       "size": 52,
       "cpp_class": "K2ux6gfxeng6Sprite12getRectColorEt",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E2400006"
+      ]
     },
     {
       "symbol": "_ZNK2ux6gfxeng6Sprite17getRectColorResIDEt",
       "vaddr": "0x006052cc",
       "size": 80,
       "cpp_class": "K2ux6gfxeng6Sprite17getRectColorResIDEt",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E2400006"
+      ]
     },
     {
       "symbol": "_ZNK2ux6wgtsys10WidgetBase10isWidget3DEv",
@@ -4338,8 +4365,10 @@
       "vaddr": "0x00840e52",
       "size": 18,
       "cpp_class": "View",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E2400015"
+      ]
     },
     {
       "symbol": "_ZN4View17endLayoutChangingEN3AFW18ChangeLayoutStatusE",
@@ -4407,8 +4436,10 @@
       "vaddr": "0x0084135c",
       "size": 12,
       "cpp_class": "ParamList",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E2400010"
+      ]
     },
     {
       "symbol": "_ZN9ParamListD1Ev",
@@ -4425,9 +4456,10 @@
       "vaddr": "0x00841ea4",
       "size": 284,
       "cpp_class": "K9ParamList3getEmm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8559"
+        "E8559",
+        "E2400010"
       ]
     },
     {
@@ -4516,8 +4548,10 @@
       "vaddr": "0x008427c2",
       "size": 90,
       "cpp_class": "TimerManager",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E2400015"
+      ]
     },
     {
       "symbol": "_ZN12TimerManager6removeEP18timeCallBackRecord",
@@ -6011,9 +6045,10 @@
       "vaddr": "0x00d66778",
       "size": 228,
       "cpp_class": "StateMgr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9903"
+        "E9903",
+        "E2400015"
       ]
     },
     {
@@ -6309,9 +6344,10 @@
       "vaddr": "0x00d697f4",
       "size": 248,
       "cpp_class": "StatMgr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9903"
+        "E9903",
+        "E2400015"
       ]
     },
     {
@@ -30223,9 +30259,9 @@
   "functions": {
     "total": 58992,
     "unmapped": 0,
-    "located": 5009,
-    "decompiled": 1138,
-    "spec_ready": 52845,
+    "located": 4993,
+    "decompiled": 1134,
+    "spec_ready": 52865,
     "sample_entries": [
       {
         "vaddr": "0x000fcb30",
