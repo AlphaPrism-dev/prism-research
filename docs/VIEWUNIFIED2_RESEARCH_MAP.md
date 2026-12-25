@@ -124,6 +124,9 @@ camera setting has an invalid value. [E3700016](evidence/3700016-viewunified2-af
 with their original code and replays protection, rating, folder view and calendar.
 [E3700017](evidence/3700017-viewunified2-playback-service-replay.md)
 
+`tools.research.viewunified2_menu_table_replay` replays seven exports that read and set the older menu tables, on
+three original menus of the application. [E3700018](evidence/3700018-viewunified2-menu-table-replay.md)
+
 ## 3. Domain Shards (`V1A`–`V9R`)
 
 | Domain | Phase | Functions | Exports | Imports | Tags | ABI |

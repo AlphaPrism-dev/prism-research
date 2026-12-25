@@ -6,7 +6,7 @@
 area = "viewunified2"
 title = "viewUnified2.so: the ILCE-6400 2.00 unified view and UI library"
 scope = """
-The ILCE-6400 firmware 2.00 viewUnified2.so shared library as a subject: its build identity and ELF shape, the ten-domain shard map (V1A-V1C, V2A-V2F, V9R) and its maturity (97.91 %), the im.elf process-scope import providers, the V2A panel/aspect/display-device contracts, the V2B Movie REC 16:9 layout and ACT_HLG/MovieRecView consumers, the V2C still/drive/WB/ISO predicates, and the V2F BT remote and network UI contracts. Not covered: libObj.so internals (see l3-userspace), av-cam.bin or kernel-side behaviour, and runtime camera execution."""
+The ILCE-6400 firmware 2.00 viewUnified2.so shared library as a subject: its build identity and ELF shape, the ten-domain shard map (V1A-V1C, V2A-V2F, V9R) and its maturity (97.94 %), the im.elf process-scope import providers, the V2A panel/aspect/display-device contracts, the V2B Movie REC 16:9 layout and ACT_HLG/MovieRecView consumers, the V2C still/drive/WB/ISO predicates, and the V2F BT remote and network UI contracts. Not covered: libObj.so internals (see l3-userspace), av-cam.bin or kernel-side behaviour, and runtime camera execution."""
 evidence_span = "see record index"
 reviewed = "2026-12-07"
 records = [
@@ -35,6 +35,7 @@ records = [
   "E3700015",
   "E3700016",
   "E3700017",
+  "E3700018",
 ]
 deep_reviewed = [
   "E0860",
@@ -62,6 +63,7 @@ deep_reviewed = [
   "E3700015",
   "E3700016",
   "E3700017",
+  "E3700018",
 ]
 
 [[entity]]
@@ -273,3 +275,10 @@ entities = ["viewunified2.so"]
 status = "verified-offline"
 text = "In the ILCE-6400 2.00 updater viewUnified2.so, four V2E exports have replayed contracts. CmnViewPbProtect::setCustomProtect and CmnViewPbRating::setCustomRating send a request to the playback model or, for each obstacle in a fixed order, a caution number to the caution service; ACT_FolderView::WidgetUpdateSync asks two models under a sync byte, and PAS_GridListCalendar::setContentList takes a list once. Unicorn 2.1.4 replay on objects from original constructors, with no Sony function replaced, matched the same steps run one by one in memory, call order and arguments in 20 of 20 cases. The inner behaviour of the called routines and the paths listed in E3700017 as not run are not covered."
 evidence = ["E3700017"]
+
+[[claim]]
+id = "C3700017"
+entities = ["viewunified2.so"]
+status = "verified-offline"
+text = "In the ILCE-6400 2.00 updater viewUnified2.so, seven V1C exports have replayed contracts. Six CmnMenuTableUtil exports and CmnZakoMenuUtil::hasThirdLayerItems read the chosen item of a menu table up to two levels below the current menu, return its number and resource numbers, change its grey state only if it differs, and move the cursor through the menu above, as replayed on three menu tables of viewUnified2.so. Unicorn 2.1.4 replay on objects from original constructors, with no Sony function replaced, matched the same steps run one by one in memory, call order and arguments in 77 of 77 cases. The inner behaviour of the called routines and the paths listed in E3700018 as not run are not covered."
+evidence = ["E3700018"]

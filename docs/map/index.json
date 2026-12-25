@@ -11334,7 +11334,8 @@
         "C3700013",
         "C3700014",
         "C3700015",
-        "C3700016"
+        "C3700016",
+        "C3700017"
       ],
       "inactive_claims": []
     },
@@ -42244,6 +42245,15 @@
         "status": "verified-offline"
       }
     ],
+    "E3700018": [
+      {
+        "area": "viewunified2",
+        "kind": "claim",
+        "id": "C3700017",
+        "file": "3700018-viewunified2-menu-table-replay.md",
+        "status": "verified-offline"
+      }
+    ],
     "E3800001": [
       {
         "area": "wifi-and-remote",
@@ -71174,6 +71184,9 @@
       "viewunified2"
     ],
     "3700017-viewunified2-playback-service-replay.md": [
+      "viewunified2"
+    ],
+    "3700018-viewunified2-menu-table-replay.md": [
       "viewunified2"
     ],
     "3800001-ilce-6400-8260-wbi-coverage-and-boot-loader-reload-of-av-cam.md": [

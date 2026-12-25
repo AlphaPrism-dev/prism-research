@@ -1,7 +1,7 @@
 {
   "image_sha256": "1e2867b6bff2d4fd4d3b93bacf8c7da0b9a86f266b4ba1763230e33badb6e7f2",
   "image_bytes": 11530552,
-  "overall_pct": 97.91295915468875,
+  "overall_pct": 97.94436665268361,
   "metrics": {
     "abi": {
       "weight": 0.15,
@@ -14,10 +14,10 @@
     "exports": {
       "weight": 0.2,
       "denominator": 1951,
-      "maturity_pct": 99.07995899538696,
+      "maturity_pct": 99.22347514095334,
       "states": {
-        "SPEC_READY": 1907,
-        "DECOMPILED": 43,
+        "SPEC_READY": 1914,
+        "DECOMPILED": 36,
         "LOCATED": 1
       }
     },
@@ -32,12 +32,12 @@
     "functions": {
       "weight": 0.3,
       "denominator": 31062,
-      "maturity_pct": 93.65655785203786,
+      "maturity_pct": 93.66557208164316,
       "states": {
         "UNMAPPED": 0,
         "LOCATED": 0,
-        "DECOMPILED": 4926,
-        "SPEC_READY": 26136
+        "DECOMPILED": 4919,
+        "SPEC_READY": 26143
       }
     },
     "imports": {
@@ -84,7 +84,7 @@
       "imports": 423,
       "tags": 0,
       "functions": 247,
-      "maturity_pct": 98.95652173913045
+      "maturity_pct": 99.56521739130434
     },
     {
       "id": "V2A",
