@@ -3,14 +3,14 @@
 - image `viewUnified2.so` (`11,530,552` B)
 - sha256 `1e2867b6bff2d4fd4d3b93bacf8c7da0b9a86f266b4ba1763230e33badb6e7f2`
 
-**Overall maturity: 97.68 %**
+**Overall maturity: 97.71 %**
 
 | Metric | Weight | Maturity | Denominator |
 | --- | ---: | ---: | ---: |
 | ELF ABI & Init | 15% | 100.00 % | 10 |
-| Exported C++ API | 20% | 97.99 % | 1,951 |
+| Exported C++ API | 20% | 98.16 % | 1,951 |
 | `[TAG]` Subsystems | 15% | 100.00 % | 42 |
-| `.ARM.exidx` Functions | 30% | 93.59 % | 31,062 |
+| `.ARM.exidx` Functions | 30% | 93.60 % | 31,062 |
 | External `UND` Imports | 20% | 100.00 % | 1,639 |
 
 ## Domains
@@ -26,4 +26,4 @@
 | V2D Focus, AF draw, Focus Magnification & Orientation AF | 2 | 163 | 163 | 0 | 1 | 1 | 98.78 % |
 | V2E Playback, PAS_Index, Calendar, Rating & Folder UI | 2 | 170 | 170 | 0 | 2 | 1 | 98.37 % |
 | V2F Network, Bluetooth Remote, USB/HDMI & External UI | 2 | 72 | 72 | 3 | 1 | 0 | 100.00 % |
-| V9R Residue: unclassified tags, exports, imports & functions | 2 | 29,712 | 599 | 241 | 19 | 0 | 93.56 % |
+| V9R Residue: unclassified tags, exports, imports & functions | 2 | 29,712 | 599 | 241 | 19 | 0 | 93.58 % |

@@ -92,6 +92,9 @@ movable icon. [E3700006](evidence/3700006-viewunified2-widget-position-replay.md
 manager runs on the image and font files of the updater.
 [E3700007](evidence/3700007-viewunified2-playback-icon-replay.md)
 
+`tools.research.viewunified2_icon_update_replay` adds eight `WidgetUpdateSync` exports of print, GPS, panorama, HDR,
+DRO and exposure icons. [E3700008](evidence/3700008-viewunified2-sync-icon-replay.md)
+
 ## 3. Domain Shards (`V1A`–`V9R`)
 
 | Domain | Phase | Functions | Exports | Imports | Tags | ABI |

@@ -24,7 +24,7 @@ from tools.research import libobj_widget_replay as first
 from tools.research.libobj_widget_replay import Case, Export, ReplayError, Shadow, UiMachine, base
 
 MAP_DIR = first.MAP_DIR.parent / "viewunified2-map"
-SHARDS = {"V2E": "V2E_playback_index_rating.json"}
+SHARDS = {"V2E": "V2E_playback_index_rating.json", "V9R": "V9R_residue.json"}
 OBJ, VU = base.OBJ_BASE, base.VU_BASE
 Widgets = dict[str, int]
 Info = dict[int, dict[int, "int | bool | bytes"]]
@@ -388,6 +388,20 @@ SYNC_ICONS: tuple[tuple[str, str, int, int, int, int, int, tuple[int, ...], Info
     ("V2E", "ACT_FrameRatePb", 0x5239C8, 48, 0x4F19D0, 0x1D8, 0x523720, TWO,
      {FILE_KIND: {KIND: 2}, FRAME: {FRAME_RECORD: record(w24=1, w28=25, w2c=1)}}),
     ("V2E", "ACT_IconRating", 0x530908, 32, 0x53EB3C, 0xDF4, 0x530564, ONE, {FILE_KIND: {KIND: 5}}),
+    ("V9R", "ACT_IconPrintDpof", 0x4A3CC8, 32, 0x4DA5A0, 0x5E0, 0x4A3B78, ONE, {0xD09: {0x11FFFE32: 1}}),
+    ("V9R", "ACT_GPSinfo", 0x4AD6E4, 48, 0x50D38C, 0x10C1, 0x4AD424, TWO,
+     {0xD0B: {0x11FFFE39: record(w4=1, w8=1, wc=0x10023, w10=0x10029, w14=0x1000A,
+                                 w18=1, w1c=1, w20=0x10087, w24=0x1002A, w28=0x1000B)}}),
+    ("V9R", "ACT_IconPanorama", 0x4C68CC, 64, 0x54F984, 0x5E0, 0x4C671C, THREE,
+     {FILE_KIND: {KIND: 9}, FRAME: {FRAME_RECORD: record()}}),
+    ("V9R", "ACT_IconPanoramaSizePlay", 0x553EE8, 64, 0x529318, 0x5DC, 0x553C5C, THREE,
+     {FILE_KIND: {KIND: 9}, FRAME: {FRAME_RECORD: record(wc=0x2000, w10=0x740)}}),
+    ("V9R", "ACT_AutoHDRPlay", 0x4DB5FC, 32, 0x514980, 0x1D8, 0x4DB14C, ONE,
+     {SHOOT: {RECORD_A: record(w40=1, w48=1, w4c=0x10014)}}),
+    ("V9R", "ACT_DROPlay", 0x51E960, 32, 0x5560CC, 0x1D8, 0x51E594, ONE, {SHOOT: {RECORD_A: record(w40=1, w44=3, w48=24)}}),
+    ("V9R", "ACT_ExpCompensationPlay", 0x52366C, 32, 0x522FE8, 0x1D8, 0x5232A0, ONE,
+     {SHOOT: {RECORD_B: record(w1c=1, w20=7, w24=10)}}),
+    ("V9R", "ACT_AutoHDRErrorPlay", 0x52C638, 32, 0x519648, 0x1D8, 0x52C504, ONE, {SHOOT: {RECORD_A: record(w48=1, w4c=0x20000)}}),
 )
 CONSTRUCTORS = {name: constructor for _shard, name, _va, _size, constructor, *_ in SYNC_ICONS}
 OBJECT_BYTES = 0x8000  # more than any of these icons uses
@@ -404,7 +418,7 @@ def field(shard: str, name: str, method: str, va: int, size: int, watch: int, va
 
 def sync_exports(wanted: str) -> tuple[Export, ...]:
     return tuple(Export(shard, symbol(name, SYNC), va, size,
-                        sync_cases(name, size, flag, routine, names, answer, name == "ACT_IconRating"))
+                        sync_cases(name, size, flag, routine, names, answer, name in ("ACT_IconRating", "ACT_IconPrintDpof")))
                  for shard, name, va, size, _constructor, flag, routine, names, answer in SYNC_ICONS if shard == wanted)
 
 
@@ -417,6 +431,7 @@ PLAYBACK_EXPORTS: tuple[Export, ...] = (
     field("V2E", "ACT_IconRating", "19setRatingScreenTypeE20WGT_RatingScreenType", 0x5307E0, 16, 0xDF0, (0, 1, 2, 7),
           put_and_call("word", 0xDF0, 0x5307CC)),
 )
+SYNC_EXPORTS = sync_exports("V9R")
 
 
 def start_machine(fw_dev_dir: Path) -> tuple[UiMachine, Widgets, Any]:
@@ -435,6 +450,8 @@ STAND_INS = ("display driver size 640x480", "clock_gettime", "read-only resource
              "two resource loader threads not started", "log messages off", "empty table of registered models")
 BATCHES = (
     first.Batch("E3700007", "playback-icon-replay.json", PLAYBACK_EXPORTS, sync_icons("V2E"), start_machine, MAP_DIR, SHARDS,
+                "viewunified2-widget-replay-v1", STAND_INS),
+    first.Batch("E3700008", "sync-icon-replay.json", SYNC_EXPORTS, sync_icons("V9R"), start_machine, MAP_DIR, SHARDS,
                 "viewunified2-widget-replay-v1", STAND_INS),
 )
 
