@@ -3538,9 +3538,10 @@
       "vaddr": "0x005edbfc",
       "size": 22,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8538"
+        "E8538",
+        "E2400005"
       ]
     },
     {
@@ -3838,8 +3839,10 @@
       "vaddr": "0x006013a8",
       "size": 24,
       "cpp_class": "ux",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E2400005"
+      ]
     },
     {
       "symbol": "_ZN2ux6gfxeng7Element10setVisibleEb",
@@ -3918,16 +3921,20 @@
       "vaddr": "0x00605ed4",
       "size": 68,
       "cpp_class": "ux",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E2400005"
+      ]
     },
     {
       "symbol": "_ZN2ux6gfxeng6Sprite10setRectPosEtRKNS_4core7Vector2E",
       "vaddr": "0x00605f18",
       "size": 76,
       "cpp_class": "ux",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E2400005"
+      ]
     },
     {
       "symbol": "_ZN2ux6gfxeng6Sprite17setRectColorResIDEtj",
@@ -3942,16 +3949,20 @@
       "vaddr": "0x00606054",
       "size": 80,
       "cpp_class": "ux",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E2400005"
+      ]
     },
     {
       "symbol": "_ZN2ux6gfxeng6Sprite11setRectSizeEtff",
       "vaddr": "0x0060652c",
       "size": 180,
       "cpp_class": "ux",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E2400005"
+      ]
     },
     {
       "symbol": "_ZN2ux6gfxeng6Sprite18setPatchImageCacheEb",
@@ -4438,9 +4449,9 @@
   "functions": {
     "total": 407,
     "unmapped": 0,
-    "located": 9,
-    "decompiled": 42,
-    "spec_ready": 356,
+    "located": 4,
+    "decompiled": 41,
+    "spec_ready": 362,
     "sample_entries": [
       {
         "vaddr": "0x003cf150",

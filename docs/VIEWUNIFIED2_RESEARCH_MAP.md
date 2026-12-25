@@ -63,6 +63,22 @@ widget positioning. Which layout the camera selects under each panel
 setting remains open. The `ACT_HLG` tag has four static logging consumers.
 [E9377](evidence/9377-viewunified2-v2b-movie-rec-and-hlg.md)
 
+### Per-orientation AF getters (`V2D`)
+
+Twenty-seven `CmnWrpOrientationRegisterAF` getters are replayed from updater files alone, through their
+singleton and vtable, with `tools.research.viewunified2_orientation_replay`.
+[E3700002](evidence/3700002-viewunified2-orientation-af-getters-replay.md). The other fifteen
+exports of the class (setters, resets, one predicate, one getter) are replayed against original `backup.ko`
+with `tools.research.viewunified2_orientation_requests`.
+[E3700003](evidence/3700003-viewunified2-orientation-af-setters-and-resets-replay.md)
+
+### Focus-area cursor moves (`V1A`)
+
+`tools.research.viewunified2_focus_cursor_replay` replays the twenty `CmnFocusPos::moveCursor...`
+exports. Ten move the focus area on a 19 x 17 grid, limited to a centered rectangle that depends on
+model info. Ten step between fifteen wide zones.
+[E3700004](evidence/3700004-viewunified2-focus-cursor-replay.md)
+
 ## 3. Domain Shards (`V1A`–`V9R`)
 
 | Domain | Phase | Functions | Exports | Imports | Tags | ABI |
