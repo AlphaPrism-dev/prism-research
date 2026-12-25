@@ -127,6 +127,9 @@ with their original code and replays protection, rating, folder view and calenda
 `tools.research.viewunified2_menu_table_replay` replays seven exports that read and set the older menu tables, on
 three original menus of the application. [E3700018](evidence/3700018-viewunified2-menu-table-replay.md)
 
+`tools.research.viewunified2_view_life_replay` builds original screens of the camera and replays seven of their
+life-cycle exports. [E3700019](evidence/3700019-viewunified2-view-life-replay.md)
+
 ## 3. Domain Shards (`V1A`–`V9R`)
 
 | Domain | Phase | Functions | Exports | Imports | Tags | ABI |

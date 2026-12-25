@@ -236,9 +236,10 @@
       "vaddr": "0x002f1334",
       "size": 14,
       "cpp_class": "ViewBaseProduct",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700019"
       ]
     },
     {
@@ -246,9 +247,10 @@
       "vaddr": "0x002f1342",
       "size": 14,
       "cpp_class": "ViewBaseProduct",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700019"
       ]
     },
     {
@@ -454,9 +456,10 @@
       "vaddr": "0x002f141c",
       "size": 26,
       "cpp_class": "ViewBaseProduct",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700019"
       ]
     },
     {
@@ -579,9 +582,10 @@
       "vaddr": "0x002f1660",
       "size": 22,
       "cpp_class": "ViewBaseProduct",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700019"
       ]
     },
     {
@@ -717,9 +721,10 @@
       "vaddr": "0x002f1c94",
       "size": 54,
       "cpp_class": "ViewBaseProduct",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700019"
       ]
     },
     {
@@ -749,9 +754,10 @@
       "vaddr": "0x002f1e16",
       "size": 58,
       "cpp_class": "ViewBaseProduct",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700019"
       ]
     },
     {
@@ -790,9 +796,10 @@
       "vaddr": "0x002f1fb2",
       "size": 96,
       "cpp_class": "ViewBaseProduct",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700019"
       ]
     },
     {
@@ -2170,8 +2177,8 @@
     "total": 177,
     "unmapped": 0,
     "located": 0,
-    "decompiled": 17,
-    "spec_ready": 160,
+    "decompiled": 10,
+    "spec_ready": 167,
     "sample_entries": [
       {
         "vaddr": "0x002c89d4",
