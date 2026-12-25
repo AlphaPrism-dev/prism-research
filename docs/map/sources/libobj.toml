@@ -36,6 +36,7 @@ records = [
   "E2400009",
   "E2400010",
   "E2400011",
+  "E2400012",
 ]
 deep_reviewed = [
   "E0483",
@@ -63,6 +64,7 @@ deep_reviewed = [
   "E2400009",
   "E2400010",
   "E2400011",
+  "E2400012",
 ]
 
 [[entity]]
@@ -402,3 +404,10 @@ entities = ["libObj.so", "libobj.shard-map"]
 status = "verified-offline"
 text = "In the ILCE-6400 2.00 updater libObj.so, ten O1C exports have replayed contracts. Ten GEN widget exports start and stop blink timers, clip and shift icon images, update the level meter, calendar highlight and scroll bar, and step a highlight through a grid with three loop types. Unicorn 2.1.4 replay on objects from original constructors, with no Sony function replaced, matched every return value and every changed byte of writable memory in 1268 of 1268 cases. Nothing was drawn, and the paths listed in E2400011 as not run are not covered."
 evidence = ["E2400011"]
+
+[[claim]]
+id = "C2400009"
+entities = ["libObj.so", "libobj.shard-map"]
+status = "verified-offline"
+text = "In the ILCE-6400 2.00 updater libObj.so, seven O1B exports have replayed contracts. Widget::reset, the update and dirty handlers of LayoutableWidgetBase, widgetUserTest, createLayer, registerFontFaceFile and Sprite::setRectColorResID call the stated routines in the stated order. Unicorn 2.1.4 replay on objects from original constructors, with no Sony function replaced, matched the same steps run one by one in memory, call order and arguments in 55 of 55 cases. The inner behaviour of the called routines and the paths listed in E2400012 as not run are not covered."
+evidence = ["E2400012"]

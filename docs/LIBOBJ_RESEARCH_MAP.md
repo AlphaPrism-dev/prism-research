@@ -75,3 +75,7 @@ position and arena number. [E2400009](evidence/2400009-libobj-widget-state-repla
 
 `tools.research.libobj_widget_state_replay` adds blink timers, icon clipping, icon loop, level meter, calendar
 highlight, scroll bar update and highlight steps. [E2400011](evidence/2400011-libobj-timer-image-bar-replay.md)
+
+`tools.research.libobj_widget_steps_replay` replays seven exports that hand their work to other routines: widget
+reset, update and dirty handling, layer creation, font registration and rectangle colour number.
+[E2400012](evidence/2400012-libobj-layout-layer-replay.md)
