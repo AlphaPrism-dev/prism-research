@@ -6,7 +6,7 @@
 area = "viewunified2"
 title = "viewUnified2.so: the ILCE-6400 2.00 unified view and UI library"
 scope = """
-The ILCE-6400 firmware 2.00 viewUnified2.so shared library as a subject: its build identity and ELF shape, the ten-domain shard map (V1A-V1C, V2A-V2F, V9R) and its maturity (97.33 %), the im.elf process-scope import providers, the V2A panel/aspect/display-device contracts, the V2B Movie REC 16:9 layout and ACT_HLG/MovieRecView consumers, the V2C still/drive/WB/ISO predicates, and the V2F BT remote and network UI contracts. Not covered: libObj.so internals (see l3-userspace), av-cam.bin or kernel-side behaviour, and runtime camera execution."""
+The ILCE-6400 firmware 2.00 viewUnified2.so shared library as a subject: its build identity and ELF shape, the ten-domain shard map (V1A-V1C, V2A-V2F, V9R) and its maturity (97.61 %), the im.elf process-scope import providers, the V2A panel/aspect/display-device contracts, the V2B Movie REC 16:9 layout and ACT_HLG/MovieRecView consumers, the V2C still/drive/WB/ISO predicates, and the V2F BT remote and network UI contracts. Not covered: libObj.so internals (see l3-userspace), av-cam.bin or kernel-side behaviour, and runtime camera execution."""
 evidence_span = "see record index"
 reviewed = "2026-12-07"
 records = [
@@ -19,6 +19,9 @@ records = [
   "E9558:viewunified2",
   "E9560:viewunified2",
   "E3700001:viewunified2",
+  "E3700002",
+  "E3700003",
+  "E3700004",
 ]
 deep_reviewed = [
   "E0860",
@@ -30,6 +33,9 @@ deep_reviewed = [
   "E9558:viewunified2",
   "E9560:viewunified2",
   "E3700001:viewunified2",
+  "E3700002",
+  "E3700003",
+  "E3700004",
 ]
 
 [[entity]]
@@ -129,3 +135,24 @@ entities = ["viewunified2.shard-map", "viewunified2.so"]
 status = "verified-offline"
 text = "Live im.elf snapshot replay in Unicorn 2.1.4 (55 im_snapshot SOs + CautionConfig.so @ 0x12000000 + viewUnified2.so @ 0x10000000, 249,474 R_ARM_ABS32 with addends + 87,693 PLT/GLOB_DAT relocs; unmodified warmup of 269/269 libObj.so .init_array + 5/5 libObj.so subsystem initializers + 1,427/1,429 viewUnified2.so .init_array; 4,821 real .rel.dyn vtables across 10 fail-closed profiles rejecting U/V/S, NULL-guard-only baselines, POSIX_IO_BLOCKED_PLT, and insns==0) plus recursive-descent ARM/Thumb-2 CFG and strict Tarjan SCC REC_DAG_CLOSED prove 26,001 SPEC_READY functions (17,346 LIVE_VTABLE_REPLAY + 8,655 REC_DAG_CLOSED) and +1,023 SPEC_READY exports across V1A-V9R, lifting viewUnified2.so from 85.31 % to 97.33 % overall (exports 96.41 % [1,777 S / 173 D / 1 L], functions 93.49 % [26,006 S / 5,056 D]; V2F 100.00 %)."
 evidence = ["E3700001:viewunified2"]
+
+[[claim]]
+id = "C3700001"
+entities = ["viewunified2.so"]
+status = "verified-offline"
+text = "In the ILCE-6400 2.00 updater, 27 CmnWrpOrientationRegisterAF getters (camera orientation, recall state, and per-orientation and registered focus area, tracking mode, flexible-spot size and zone position) dispatch through the singleton at .bss 0xB2EFF4 to AfImplForOrientationRegisterAF (vtable 0x8E6228), which returns one parameter of model 0x00B (info 0x18, 0xD8, 0xD9, 0xDA or 0xDB) or a fixed default (0 to 3). Six Phase getters switch parameter on isGPMAPhaseDetectSensorAvailable; five index a three-entry parameter table. Unicorn 2.1.4 replay from updater files alone, with no Sony function replaced, returned the expected value in 320 of 320 cases through libObj.so's model-info override store (setter 0x41CA10); the normal ViewManager branch and the meaning of the values remain open."
+evidence = ["E3700002"]
+
+[[claim]]
+id = "C3700002"
+entities = ["viewunified2.so"]
+status = "verified-offline"
+text = "In the ILCE-6400 2.00 updater, the fifteen CmnWrpOrientationRegisterAF exports not covered by C3700001 (six setters, seven resets, isAFAreaCyclesupported, getCurrentOrientationAFPointSetting) dispatch to AfImplForOrientationRegisterAF. The setters and resets send model requests 0x16, 0xBB or 0xBC with per-orientation parameters selected by model 0x00B mode 0x615, status 0x62D and recall 0x621; several also write backup items. Unicorn 2.1.4 replay with the stock osal_uipc.ko and backup.ko serving a private copy of the packaged preset, and no Sony function replaced, matched every request and every changed preset byte in 311 of 311 cases, except the second byte of item 0x01070004, which setParamsForPhaseAfGPMALocalNum fills from uninitialized stack. Delivery to the model, flash persistence and the meaning of the values remain open."
+evidence = ["E3700003"]
+
+[[claim]]
+id = "C3700003"
+entities = ["viewunified2.so"]
+status = "verified-offline"
+text = "In the ILCE-6400 2.00 updater, ten CmnFocusPos::moveCursor exports of viewUnified2.so move a focus area numbered 1..323 on a 19 x 17 grid, limited to a centered rectangle chosen from model info, and ten moveCursorSemiWide exports step between fifteen zones when more than 35 cells are selectable. Each sends model request 0x16 (area: 0x153 and 0x156; zone: 0x153 = 8 and 0x42C); the grid moves also store the area in backup item 0x01070004. Unicorn 2.1.4 replay against stock backup.ko, with no Sony function replaced, matched independent movement rules in 1135 of 1135 cases. Only the layout family with 0xD4/0x560 = 1, model 0x0F3 parameter 0x113 = 0 and item 0x01070B50 = 0 was replayed. Delivery to the model and the physical position of an area remain open."
+evidence = ["E3700004"]
