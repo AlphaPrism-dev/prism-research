@@ -139,6 +139,9 @@ and two icon switches. [E3700021](evidence/3700021-viewunified2-hdmi-mode-replay
 `tools.research.viewunified2_playback_list_replay` replays the image list, the date code and one still icon, which
 completes the playback shard V2E. [E3700022](evidence/3700022-viewunified2-playback-list-replay.md)
 
+`tools.research.viewunified2_setting_dial_replay` replays the setting belt, the dial, the menu popup and two mode
+questions, which completes the menu shard V1C. [E3700023](evidence/3700023-viewunified2-setting-dial-replay.md)
+
 ## 3. Domain Shards (`V1A`–`V9R`)
 
 | Domain | Phase | Functions | Exports | Imports | Tags | ABI |

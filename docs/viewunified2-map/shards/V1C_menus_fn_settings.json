@@ -373,9 +373,10 @@
       "vaddr": "0x002fef78",
       "size": 340,
       "cpp_class": "CmnSettingNodeUtil",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700023"
       ]
     },
     {
@@ -1349,9 +1350,10 @@
       "vaddr": "0x00414f20",
       "size": 116,
       "cpp_class": "WrapperSettingUtil",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700023"
       ]
     },
     {
@@ -1370,9 +1372,10 @@
       "vaddr": "0x00415344",
       "size": 52,
       "cpp_class": "WrapperSettingUtil",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700023"
       ]
     },
     {
@@ -1547,9 +1550,10 @@
       "vaddr": "0x00568610",
       "size": 920,
       "cpp_class": "PAS_DialSelect",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700023"
       ]
     },
     {
@@ -2073,9 +2077,10 @@
       "vaddr": "0x005a6d44",
       "size": 256,
       "cpp_class": "PAS_MenuPopup",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700023"
       ]
     },
     {
@@ -6046,8 +6051,8 @@
     "total": 247,
     "unmapped": 0,
     "located": 0,
-    "decompiled": 5,
-    "spec_ready": 242,
+    "decompiled": 0,
+    "spec_ready": 247,
     "sample_entries": [
       {
         "vaddr": "0x001f4a8a",
