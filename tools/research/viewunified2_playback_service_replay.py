@@ -32,6 +32,7 @@ Widgets = dict[str, int]
 
 QUEUE_CALLS, ABSENT_QUEUES = (0x80000003, 0x8000000A), (0x8F0139, 0x1010227)  # status and new message
 WAIT, SIGNAL = 0x80000001, 0x80000002
+PROCESS = 0x321  # the process id that the harness reports
 WAKE_PIPE = 0x136CFD0  # libObj.so offset table entry of the pipe's file number
 SET_MANAGERS, CAUTION_SERVICE, CONFIGURATION, FACTORS = 0x843097, 0x3FF4F9, "initializeConfig", 0x100
 LOADER = "dlopen", "dlsym", "dlerror"
@@ -151,6 +152,8 @@ class ServiceMachine(layouts.LayoutMachine):
     def serve(self, uc: Any, service: int, r: list[int]) -> int | None:
         if service == 54 and r[1] in (WAIT, SIGNAL):
             return self.semaphore(r[1], self.get(r[2]))
+        if service == 20:
+            return PROCESS  # getpid
         if service == 4 and r[2] == 1 and r[0] == self.get(self.get(OBJ + WAKE_PIPE)):
             return 1  # EventManager wakes the main loop with one byte
         if service == 54 and r[1] in QUEUE_CALLS and self.get(r[2]) in ABSENT_QUEUES:

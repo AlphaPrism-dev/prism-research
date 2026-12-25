@@ -136,6 +136,9 @@ limits and f-numbers. [E3700020](evidence/3700020-viewunified2-exposure-value-re
 `tools.research.viewunified2_hdmi_mode_replay` replays how the camera switches its displays for HDMI and USB output,
 and two icon switches. [E3700021](evidence/3700021-viewunified2-hdmi-mode-replay.md)
 
+`tools.research.viewunified2_playback_list_replay` replays the image list, the date code and one still icon, which
+completes the playback shard V2E. [E3700022](evidence/3700022-viewunified2-playback-list-replay.md)
+
 ## 3. Domain Shards (`V1A`–`V9R`)
 
 | Domain | Phase | Functions | Exports | Imports | Tags | ABI |
