@@ -146,6 +146,9 @@ questions, which completes the menu shard V1C. [E3700023](evidence/3700023-viewu
 remote control helper and the pictures of the exposure icon.
 [E3700024](evidence/3700024-viewunified2-setting-save-replay.md)
 
+`tools.research.viewunified2_product_main_replay` replays the main step that all camera screens share, their
+configuration and the places for remote control. [E3700025](evidence/3700025-viewunified2-product-main-replay.md)
+
 ## 3. Domain Shards (`V1A`–`V9R`)
 
 | Domain | Phase | Functions | Exports | Imports | Tags | ABI |
