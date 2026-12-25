@@ -43,6 +43,7 @@ records = [
   "E2400016",
   "E2400017",
   "E2400018",
+  "E2400019",
 ]
 deep_reviewed = [
   "E0483",
@@ -77,6 +78,7 @@ deep_reviewed = [
   "E2400016",
   "E2400017",
   "E2400018",
+  "E2400019",
 ]
 
 [[entity]]
@@ -465,3 +467,10 @@ entities = ["libObj.so", "libobj.shard-map"]
 status = "verified-offline"
 text = "In the ILCE-6400 2.00 updater libObj.so, five O9R exports have replayed contracts. Four SvcCautionIF exports hand their arguments to virtual functions 0x10, 0x18, 0x30 and 0x24 of the one caution service, and initializeConfig builds the configuration object from parts of libObj.so and viewUnified2.so and publishes it. Unicorn 2.1.4 replay on objects from original constructors, with no Sony function replaced, matched the same steps run one by one in memory, call order and arguments in 45 of 45 cases. The inner behaviour of the called routines and the paths listed in E2400018 as not run are not covered."
 evidence = ["E2400018"]
+
+[[claim]]
+id = "C2400016"
+entities = ["libObj.so", "libobj.shard-map"]
+status = "verified-offline"
+text = "In the ILCE-6400 2.00 updater libObj.so, six O1B exports have replayed contracts. ViewBase::setCautionTrigger reports a message for the whole camera or for the surface of the view, setConfig copies eight configuration answers into the view, and Widget::findDropReceiveWidget and drop ask the widget under a point whether it accepts a drop, which no widget class of the updater does. Unicorn 2.1.4 replay on objects from original constructors, with no Sony function replaced, matched the same steps run one by one in memory, call order and arguments in 59 of 59 cases. The inner behaviour of the called routines and the paths listed in E2400019 as not run are not covered."
+evidence = ["E2400019"]

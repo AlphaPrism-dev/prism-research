@@ -98,3 +98,6 @@ a layout, listing its items, moving and pressing the selection.
 
 `tools.research.libobj_service_replay` replays four calls of the caution service and the start of the configuration.
 [E2400018](evidence/2400018-libobj-caution-service-replay.md)
+
+`tools.research.libobj_service_replay` replays caution calls and configuration of a view, and the search for a
+widget that accepts a drop. [E2400019](evidence/2400019-libobj-view-input-replay.md)

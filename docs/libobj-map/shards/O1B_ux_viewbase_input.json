@@ -593,9 +593,10 @@
       "vaddr": "0x003ebbce",
       "size": 102,
       "cpp_class": "ViewBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8527"
+        "E8527",
+        "E2400019"
       ]
     },
     {
@@ -753,9 +754,10 @@
       "vaddr": "0x003ec1a6",
       "size": 70,
       "cpp_class": "ViewBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8529"
+        "E8529",
+        "E2400019"
       ]
     },
     {
@@ -785,9 +787,10 @@
       "vaddr": "0x003ec230",
       "size": 16,
       "cpp_class": "ViewBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8529"
+        "E8529",
+        "E2400019"
       ]
     },
     {
@@ -1275,9 +1278,10 @@
       "vaddr": "0x003fe87a",
       "size": 14,
       "cpp_class": "AppWidgetBase",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8532"
+        "E8532",
+        "E2400019"
       ]
     },
     {
@@ -3599,9 +3603,10 @@
       "vaddr": "0x005edd80",
       "size": 160,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8538"
+        "E8538",
+        "E2400019"
       ]
     },
     {
@@ -3609,9 +3614,10 @@
       "vaddr": "0x005ede20",
       "size": 118,
       "cpp_class": "ux",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8538"
+        "E8538",
+        "E2400019"
       ]
     },
     {
@@ -4473,8 +4479,8 @@
     "total": 407,
     "unmapped": 0,
     "located": 2,
-    "decompiled": 22,
-    "spec_ready": 383,
+    "decompiled": 16,
+    "spec_ready": 389,
     "sample_entries": [
       {
         "vaddr": "0x003cf150",

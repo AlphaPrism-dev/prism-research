@@ -5367,7 +5367,8 @@
         "C2400012",
         "C2400013",
         "C2400014",
-        "C2400015"
+        "C2400015",
+        "C2400016"
       ],
       "inactive_claims": [
         "OBJ14"
@@ -5419,7 +5420,8 @@
         "C2400012",
         "C2400013",
         "C2400014",
-        "C2400015"
+        "C2400015",
+        "C2400016"
       ],
       "inactive_claims": []
     },
@@ -34801,6 +34803,15 @@
         "kind": "claim",
         "id": "C2400015",
         "file": "2400018-libobj-caution-service-replay.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2400019": [
+      {
+        "area": "libobj",
+        "kind": "claim",
+        "id": "C2400016",
+        "file": "2400019-libobj-view-input-replay.md",
         "status": "verified-offline"
       }
     ],
@@ -69423,6 +69434,9 @@
       "libobj"
     ],
     "2400018-libobj-caution-service-replay.md": [
+      "libobj"
+    ],
+    "2400019-libobj-view-input-replay.md": [
       "libobj"
     ],
     "2401-avcam-panorama-sweep-end-record-producer.md": [
