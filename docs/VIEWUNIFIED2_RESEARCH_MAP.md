@@ -95,6 +95,9 @@ manager runs on the image and font files of the updater.
 `tools.research.viewunified2_icon_update_replay` adds eight `WidgetUpdateSync` exports of print, GPS, panorama, HDR,
 DRO and exposure icons. [E3700008](evidence/3700008-viewunified2-sync-icon-replay.md)
 
+`tools.research.viewunified2_icon_update_replay` adds five exports of the battery icon, zoom bar, viewfinder
+exposure scale and exposure meter. [E3700009](evidence/3700009-viewunified2-meter-icon-replay.md)
+
 ## 3. Domain Shards (`V1A`–`V9R`)
 
 | Domain | Phase | Functions | Exports | Imports | Tags | ABI |

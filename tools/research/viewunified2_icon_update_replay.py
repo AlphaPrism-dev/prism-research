@@ -46,8 +46,11 @@ NUMBER_PARAM, BLOB_PARAM = 0x345604, 0x350AB8
 OVERRIDE_REMOVE = 0x41C768
 SET_DATABASE = "_ZN2ux6resmgr15ResourceManager11setDatabaseEPKc"
 IMAGE_SIZE = "_ZN2ux6resmgr15ResourceManager12getImageSizeEjRtS2_"
+SHOW = "_ZN20LayoutableWidgetBase12setDispStateEb"
 # viewUnified2.so
 FLAG_PARAM = 0x15810C
+SET_IMAGE = 0x575C40
+STILL_MODEL = ("_ZN17CmnModelAndTreeId11getInstanceEv", "_ZN17CmnModelAndTreeId25getCurrentStillRecModelIdEv")
 # Model names, by the address of the string that the exports pass.
 PLAYBACK, OTHER, PANORAMA_A, PANORAMA_B = 0x666E9B, 0x7BA552, 0x7BBF1D, 0x7BBF23
 PLAY_STATE, DISPLAY = 0x666ED0, 0x667129
@@ -308,6 +311,40 @@ def update_sync(flag: int, routine: int, names: tuple[int, ...]) -> Steps:
     return steps
 
 
+def exposure_steps(value: int) -> Steps:
+    """Property 1 selects the one image set, any other value the other."""
+    small, large = ((0x20E8080, (0x20E820E, 0x20E820F)) if value == 1 else (0x20E807F, (0x20E8081, 0x20E8082)))
+
+    def steps(r: Recorder, icon: int) -> None:
+        for offset in (0x15EC, 0x19F0, 0x1DF4, 0x21F8, 0x25FC):
+            r.call(SET_IMAGE, icon + offset, small)
+        for offset, image in zip((0xDE4, 0x11E8), large):
+            r.call(SET_IMAGE, icon + offset, image)
+        r.call(0x4F3F70, icon)
+
+    return steps
+
+
+def meter_steps(kind: int, value: int) -> Steps:
+    def steps(r: Recorder, icon: int) -> None:
+        meter = icon + 0x1D8
+        style = 3, 0, 0
+        if r.call(0x4D6C84, icon) != 2 and r.call(0x4D6C84, icon) == 3:
+            style = (2, 1, r.call(0x4D6E18, icon)) if r.call(0x4D6EE6, icon) else (2, 0, 0)
+        r.call(0x59C6C8, meter, *style)
+        r.call(SHOW, meter, 1)
+        if kind != 0:
+            return
+        if 0 <= value <= 3:
+            r.call(0x59BB04, meter, value)
+            r.word(0x1B90, value)
+            r.call(0x4D736C, icon)
+        else:
+            r.word(0x1B90, 4)
+
+    return steps
+
+
 # --- cases -----------------------------------------------------------------------------------
 def record(**words: int) -> bytes:
     """A 0xC0-byte answer record. Keyword ``w4c`` sets the 32-bit value at 0x4C."""
@@ -373,6 +410,28 @@ def put_and_call(kind: str, offset: int, routine: int) -> Callable[[int], Steps]
     return steps
 
 
+def meter_cases() -> Iterator[Case]:
+    """Meter kinds 0, 2 and 3. For kind 3 the two switches of the lens and the exposure mode vary."""
+    icon = "ACT_MeterIrisSS"
+    for meter in (None, 0, 2, 3):
+        for mode, lens in ((0, 0), (2, 0), (0, 1)) if meter == 3 else ((0, 0),):
+            for limit in ((None, 0, 9) if meter == 3 else (None,)):
+                def prepare(m: Any, w: Widgets, a: tuple[Any, ...] = (meter, mode, lens, limit)) -> None:
+                    meter, mode, lens, limit = a
+                    still = m.run(STILL_MODEL[1], m.run(STILL_MODEL[0]))
+                    m.store(still, {0x28: {0x1AA: mode}, 0x49: {0x22A: 1}, 0x29: {0x1AB: lens}})
+                    if meter is not None:
+                        m.store(VU + DISPLAY, {0x51: {0x287: meter}})
+                    if limit is not None:
+                        m.store(VU + DISPLAY, {0x35: {0x1BB: limit}})
+
+                for kind in (0, 1):
+                    for value in (0, 1, 2, 3, 4, 0xFFFFFFFF):
+                        signed = value - (value >> 31 << 32)
+                        yield Case(prepare, lambda m, w, a=(kind, value): (w[icon], *a),
+                                   lambda m, w, a=(kind, signed): by_steps(m, w[icon], 180, 0x1B90, meter_steps(*a), None))
+
+
 SYNC = "16WidgetUpdateSyncEv"
 FRAME, SHOOT, FILE_KIND = 0xD0C, 0xD0A, 0xD01
 KIND = 0x11FFFE25
@@ -403,7 +462,9 @@ SYNC_ICONS: tuple[tuple[str, str, int, int, int, int, int, tuple[int, ...], Info
      {SHOOT: {RECORD_B: record(w1c=1, w20=7, w24=10)}}),
     ("V9R", "ACT_AutoHDRErrorPlay", 0x52C638, 32, 0x519648, 0x1D8, 0x52C504, ONE, {SHOOT: {RECORD_A: record(w48=1, w4c=0x20000)}}),
 )
-CONSTRUCTORS = {name: constructor for _shard, name, _va, _size, constructor, *_ in SYNC_ICONS}
+METERS = {"ACT_IconBattery": 0x515DB0, "ACT_IconZoomBarAssist": 0x516DA8, "ACT_MeterIrisSS": 0x52FAB8,
+          "ACT_ExposureCompensation_Evf": 0x531DB0}
+CONSTRUCTORS = {name: constructor for _shard, name, _va, _size, constructor, *_ in SYNC_ICONS} | METERS
 OBJECT_BYTES = 0x8000  # more than any of these icons uses
 
 
@@ -426,12 +487,23 @@ def sync_icons(wanted: str) -> tuple[str, ...]:
     return tuple(name for shard, name, *_ in SYNC_ICONS if shard == wanted)
 
 
+SWITCH = (0, 1)
 PLAYBACK_EXPORTS: tuple[Export, ...] = (
     *sync_exports("V2E"),
     field("V2E", "ACT_IconRating", "19setRatingScreenTypeE20WGT_RatingScreenType", 0x5307E0, 16, 0xDF0, (0, 1, 2, 7),
           put_and_call("word", 0xDF0, 0x5307CC)),
 )
 SYNC_EXPORTS = sync_exports("V9R")
+METER_EXPORTS: tuple[Export, ...] = (
+    field("V9R", "ACT_IconBattery", SYNC, 0x4EF7A4, 12, 0, SWITCH, put_and_call("", 0, 0x4EF41C)),
+    field("V9R", "ACT_IconZoomBarAssist", "13checkViewTypeENS_11WGT_setViewE", 0x51AA08, 18, 0x1318, (0, 1, 2, 3, 9),
+          put_and_call("word", 0x1318, 0x51A39C)),
+    field("V9R", "ACT_IconZoomBarAssist", "15UserSetPropertyEb", 0x51AA1A, 20, 0x12E8, SWITCH,
+          put_and_call("byte", 0x12E8, 0x51A39C)),
+    field("V9R", "ACT_ExposureCompensation_Evf", "15UserSetPropertyEi", 0x4F41E0, 208, 0, (0, 1, 2, 0xFFFFFFFF),
+          exposure_steps),
+    Export("V9R", symbol("ACT_MeterIrisSS", "15UserSetPropertyEii"), 0x4D771C, 180, meter_cases),
+)
 
 
 def start_machine(fw_dev_dir: Path) -> tuple[UiMachine, Widgets, Any]:
@@ -452,6 +524,8 @@ BATCHES = (
     first.Batch("E3700007", "playback-icon-replay.json", PLAYBACK_EXPORTS, sync_icons("V2E"), start_machine, MAP_DIR, SHARDS,
                 "viewunified2-widget-replay-v1", STAND_INS),
     first.Batch("E3700008", "sync-icon-replay.json", SYNC_EXPORTS, sync_icons("V9R"), start_machine, MAP_DIR, SHARDS,
+                "viewunified2-widget-replay-v1", STAND_INS),
+    first.Batch("E3700009", "meter-icon-replay.json", METER_EXPORTS, tuple(METERS), start_machine, MAP_DIR, SHARDS,
                 "viewunified2-widget-replay-v1", STAND_INS),
 )
 

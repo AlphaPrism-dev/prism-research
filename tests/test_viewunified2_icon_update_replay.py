@@ -41,6 +41,35 @@ class StepTests(unittest.TestCase):
             calls = [(0x1000, 7, VU + name) for name in (0x10, 0x20, 0x30)[:asked]]
             self.assertEqual(log.steps, [("byte", 0x5E0, 1), *calls, ("byte", 0x5E0, 0)])
 
+    def meter(self, kind: int, value: int, *answers: int) -> list[tuple]:
+        log = Log(*answers)
+        icons.meter_steps(kind, value)(log, 0)
+        return log.steps
+
+    def test_meter_style_follows_the_meter_kind(self) -> None:
+        def style(*answers: int) -> tuple:
+            return next(step for step in self.meter(1, 0, *answers) if step[0] == 0x59C6C8)[2:]
+
+        self.assertEqual(style(2), (3, 0, 0))
+        self.assertEqual(style(0, 0), (3, 0, 0))
+        self.assertEqual(style(3, 3, 0), (2, 0, 0))
+        self.assertEqual(style(3, 3, 1, 1), (2, 1, 1))
+
+    def test_meter_value_is_kept_only_for_property_0(self) -> None:
+        self.assertNotIn("word", [step[0] for step in self.meter(1, 2)])
+        self.assertEqual(self.meter(0, 2)[-3:], [(0x59BB04, 0x1D8, 2), ("word", 0x1B90, 2), (0x4D736C, 0)])
+        for value in (4, -1):
+            self.assertEqual(self.meter(0, value)[-1], ("word", 0x1B90, 4))
+
+    def test_exposure_property_picks_one_of_two_image_sets(self) -> None:
+        images = []
+        for value in (0, 1, 2):
+            log = Log()
+            icons.exposure_steps(value)(log, 0)
+            images.append([step[-1] for step in log.steps])
+        self.assertEqual(images[0], images[2])
+        self.assertFalse(set(images[0][:-1]) & set(images[1][:-1]))
+
 
 if __name__ == "__main__":
     unittest.main()
