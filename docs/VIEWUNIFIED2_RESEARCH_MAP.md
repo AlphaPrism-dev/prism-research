@@ -101,6 +101,9 @@ exposure scale and exposure meter. [E3700009](evidence/3700009-viewunified2-mete
 `tools.research.viewunified2_pas_widget_replay` replays ten exports of the level bar, image balloon, focus window
 and zone area widgets. [E3700010](evidence/3700010-viewunified2-pas-widget-replay.md)
 
+`tools.research.viewunified2_pas_widget_replay` adds the image setters of the Fn menu button and two calls of the
+menu popup. [E3700011](evidence/3700011-viewunified2-fn-menu-popup-replay.md)
+
 ## 3. Domain Shards (`V1A`–`V9R`)
 
 | Domain | Phase | Functions | Exports | Imports | Tags | ABI |

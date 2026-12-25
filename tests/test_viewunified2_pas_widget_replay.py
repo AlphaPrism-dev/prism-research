@@ -60,5 +60,15 @@ class ZoneTests(unittest.TestCase):
             self.assertEqual((log.memory[0x1DC], log.memory[0x1E0]), size)
 
 
+class MenuTests(unittest.TestCase):
+    def test_zebra_switch_swaps_the_first_two_places(self) -> None:
+        def places(on: int) -> list[int]:
+            log = Log()
+            pas.zebra_steps(*range(1, 8), on)(log, 0)
+            return [step[2] for step in log.steps[:2]]
+
+        self.assertEqual(places(0), places(1)[::-1])
+
+
 if __name__ == "__main__":
     unittest.main()

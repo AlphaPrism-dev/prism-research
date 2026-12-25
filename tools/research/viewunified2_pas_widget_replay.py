@@ -25,7 +25,7 @@ from tools.research.libobj_widget_replay import Case, Export, UiMachine, bits
 from tools.research.viewunified2_icon_update_replay import Recorder, Steps, by_steps, symbol
 
 MAP_DIR = icons.MAP_DIR
-SHARDS = {"V1B": "V1B_ux_widgets_pas.json"}
+SHARDS = {"V1B": "V1B_ux_widgets_pas.json", "V1C": "V1C_menus_fn_settings.json"}
 VU = icons.VU
 Widgets = dict[str, int]
 DATA_FILES = icons.DATA_FILES | {
@@ -36,6 +36,8 @@ MENU_BUDGET = 60_000_000  # instructions; the first routine needs more than the 
 
 SET_IMAGE, SET_ICON = icons.SET_IMAGE, "_ZN8GEN_Icon8setImageEjb"
 SET_POSITION = "_ZN2ux6wgtsys6Widget11setLocalPosERKNS_4core7Vector2E"
+SET_MODE = "_ZN2ux6wgtsys6Widget7setModeENS1_10WidgetModeE"
+SET_TEXT = "_ZN9GEN_Label7setTextEj"
 WIDE_PANEL = "_ZN21CmnViewFeatureManager17isPanelAspect16_9Ev"
 FEATURES, PANEL_KIND = 0x9446A0 + 0x83D4, 0x86
 NO_IMAGE, NO_TEXT = 0x205C6BD, 0x204E003
@@ -101,6 +103,32 @@ def magnification_steps(rate: int) -> Steps:
     return steps
 
 
+def button_images(button: int, targets: tuple[tuple[int, int], ...]) -> Rule:
+    """Set the button's own image, then one image per child. ``targets`` is (child offset, argument index)."""
+    def rule(*images: int) -> Steps:
+        def steps(r: Recorder, w: int) -> None:
+            r.call(SET_ICON, w + 0x5A0, images[button] if button >= 0 else NO_IMAGE, 0)
+            for offset, index in targets:
+                r.call(SET_IMAGE, w + offset, images[index])
+
+        return steps
+
+    return rule
+
+
+def zebra_steps(*images: int) -> Steps:
+    """The last argument selects where the first image goes. The other place becomes empty."""
+    def steps(r: Recorder, w: int) -> None:
+        shown = images[0], NO_IMAGE
+        icon, child = shown[::-1] if images[7] else shown
+        r.call(SET_ICON, w + 0x5A0, icon, 0)
+        r.call(SET_IMAGE, w + 0x3208, child)
+        for i in range(1, 7):
+            r.call(SET_IMAGE, w + 0x3208 + 0x404 * i, images[i])
+
+    return steps
+
+
 WIDE_KINDS, TALL_KINDS = (1, 2, 4, 5, 7), (3, 6)
 
 
@@ -131,6 +159,30 @@ def zone_position_steps(other: int, kind: int) -> Steps:
                 r.word(0x1E8 + 8 * i, origin[1] + (height + 1) * (i // 5))
         for i in range(25):
             r.slot(w + 0x2AC + 0x404 * i, 0x20, pair(*(r.machine.get(w + at + 8 * i) for at in (0x1E4, 0x1E8))))
+
+    return steps
+
+
+def alpha_steps(index: int, alpha: int) -> Steps:
+    return lambda r, w: void(r.slot(w + 0x1070 + 0x398 * index, 0x44, alpha & 0xFF))
+
+
+def popup_close_steps() -> Steps:
+    """Switch every part to widget mode 3, empty all texts and images and forget the open menu."""
+    def steps(r: Recorder, w: int) -> int:
+        for offset in (0x314, 0x510, 0x2780):
+            r.call(SET_MODE, w + offset, 3)
+        for i in range(6):
+            for offset in (0x1070 + 0x398 * i, 0x36A8 + 0x220 * i, 0x4368 + 0x220 * i, *((0x5028 + 0x220 * i,) if i < 5 else ())):
+                r.call(SET_MODE, w + offset, 3)
+            r.slot(w + 0x1070 + 0x398 * i, 0x10C, NO_TEXT)
+            r.slot(w + 0x36A8 + 0x220 * i, 0x104, NO_IMAGE, 0)
+        r.call(SET_TEXT, w + 0x60D8, NO_TEXT)
+        r.call(SET_ICON, w + 0xC30, NO_IMAGE, 0)
+        r.word(0x6494, 0)
+        r.word(0x6490, 0)
+        r.call(0x5A514A, w, 0)
+        return 1
 
     return steps
 
@@ -175,12 +227,35 @@ def zone_state(panel: int, width: int = 90, height: int = 50) -> Prepare:
     return state
 
 
+def opened(offset: int, flag: int) -> Prepare:
+    """Text, image and mode of the popup as after an earlier use, so that closing has something to undo."""
+    def state(m: Any, w: int) -> None:
+        popup = w + offset
+        for part in (0x314, 0x510, 0x2780, 0x1070, 0x36A8, 0x4368, 0x5028):
+            m.run(SET_MODE, popup + part, 1)
+        m.run(SET_ICON, popup + 0xC30, 0x205C06A, 0)
+        m.run(SET_ICON, popup + 0x36A8, 0x205C06A, 0)
+        if flag:
+            m.uc.mem_write(w + flag, b"\x01")
+
+    return state
+
+
+def popup_open(m: Any, w: int) -> None:
+    opened(0, 0)(m, w)
+    m.put(w + 0x6490, w)
+    m.put(w + 0x6494, w)
+    m.uc.mem_write(w + 0x648E, b"\x01")
+
+
 NODE = "cmnViewSettingNode"
 # Settings trees of one to five levels, and single items.
 TREES = tuple(NODE + name for name in ("RootISOSetting", "RootCustomFunctionShooting", "RootDispButton", "PictureProfileKneePage1",
                                        "AFMFButton1GroupZoom"))
 ITEMS = tuple(NODE + name for name in ("DriveModeSelftimer", "DriveModeSingleImageShooting", "DriveModeBracketCont"))
 BOXES = ((0, 0, 0, 0), (10, 20, 100, 50), (0xFFFFFFF6, 5, 640, 480))
+SEVEN = (IMAGES, IMAGES[::-1])
+FOUR = (IMAGES[:4], IMAGES[3:])
 ZONES = tuple((other, kind) for other in (0, 1) for kind in range(9))
 ZONE_STATES = tuple(zone_state(panel) for panel in (0, 1, 2, 3, 4))
 SWITCH = ((0,), (1,))
@@ -209,6 +284,17 @@ WIDGET_EXPORTS: tuple[Export, ...] = (
            tuple((bits(rate),) for rate in (0.0, 1.0, 5.9, 11.7))),
     export("V1B", ZONE, "11setIconSizeEbi", 0x5BB7FC, 134, 0x1DC, zone_size_steps, ZONES, ZONE_STATES),
     export("V1B", ZONE, "19selLocalCoordinatesEbi", 0x5BB03A, 386, 0x1E4, zone_position_steps, ZONES, ZONE_STATES),
+)
+BUTTON_EXPORTS: tuple[Export, ...] = (
+    export("V1C", FN_MENU, "10setImageWbEjjjjjjj", 0x5673C8, 114, 0,
+           button_images(0, ((0x9E0, 6), (0x1DF4, 1), (0x21F8, 2), (0x25FC, 3), (0x2A00, 4), (0x2E04, 5))), SEVEN),
+    export("V1C", FN_MENU, "10setImageCsEjjjj", 0x56743C, 88, 0,
+           button_images(-1, ((0xDE4, 0), (0x11E8, 1), (0x15EC, 2), (0x19F0, 3))), FOUR),
+    export("V1C", FN_MENU, "13setImageZebraEjjjjjjjb", 0x567494, 168, 0, zebra_steps,
+           tuple((*images, on) for images in SEVEN for on in (0, 1))),
+    export("V1C", POPUP, "19setFilterAlphaValueEii", 0x5A688C, 34, 0, alpha_steps,
+           tuple((i, alpha) for i in range(6) for alpha in (0, 128, 255, 0x1FF)), (words(),)),
+    export("V1C", POPUP, "14closeMenuPopupEv", 0x5A5158, 256, 0x6490, popup_close_steps, ((),), (popup_open,)),
 )
 
 
@@ -247,6 +333,8 @@ def start_machine(fw_dev_dir: Path) -> tuple[UiMachine, Widgets, Any]:
 
 BATCHES = (
     first.Batch("E3700010", "pas-widget-replay.json", WIDGET_EXPORTS, WIDGETS, start_machine, MAP_DIR, SHARDS,
+                "viewunified2-widget-replay-v1", icons.STAND_INS),
+    first.Batch("E3700011", "fn-menu-popup-replay.json", BUTTON_EXPORTS, WIDGETS, start_machine, MAP_DIR, SHARDS,
                 "viewunified2-widget-replay-v1", icons.STAND_INS),
 )
 
