@@ -281,6 +281,14 @@ def fill_rects(m: UiMachine, w: dict[str, int]) -> None:
         m.put(address + 0x28, 0x100 + index)
 
 
+def sprite_reads(rule: Callable[[Shadow, int], int]) -> Callable[[], Iterator[Case]]:
+    def cases() -> Iterator[Case]:
+        for index in range(5):
+            yield Case(fill_rects, lambda m, w, i=index: (panel_sprite(w), i),
+                       lambda s, w, i=index: rule(s, rect(s, panel_sprite(w), i)))
+    return cases
+
+
 def sprite_counts() -> Iterator[Case]:
     for count in range(6):
         yield Case(nothing, lambda m, w, n=count: (panel_sprite(w), n),
@@ -379,6 +387,15 @@ SPRITE_EXPORTS: tuple[Export, ...] = (
     Export("O1B", "_ZN2ux6wgtsys6Widget10initSpriteERNS_6gfxeng6SpriteEt", 0x5EDBFC, 22,
            sprite_setup("GEN_Histogram", 0x160)),
 )
+LOOKUP_EXPORTS: tuple[Export, ...] = (
+    Export("O9R", SPRITE_GET + "12getRectWidthEt", 0x6051C8, 52, sprite_reads(lambda m, r: m.u32(r + 8)), BAD_INDEX),
+    Export("O9R", SPRITE_GET + "13getRectHeightEt", 0x6051FC, 52, sprite_reads(lambda m, r: m.u32(r + 0xC)), BAD_INDEX),
+    Export("O9R", SPRITE_GET + "12getRectColorEt", 0x605298, 52, sprite_reads(lambda m, r: r + 0x22), BAD_INDEX),
+    Export("O9R", SPRITE_GET + "17getRectColorResIDEt", 0x6052CC, 80, sprite_reads(lambda m, r: m.u32(r + 0x28)),
+           BAD_INDEX + " and the warning for an unset id"),
+    Export("O9R", "_ZNK2ux6wgtsys12WidgetSystem8getLayerERKNS_4core2IDE", 0x5F2AC8, 30, layer_cases(True),
+           "a layer that reports itself deleted"),
+)
 WIDGETS = ("GEN_Panel", "GEN_Histogram", "GEN_Lines", "GEN_CacheInsImg", "GEN_QRCode", "GEN_Index", "GEN_IndexTp",
            "GEN_Button", "GEN_GridList", "GEN_BarImage", "GEN_BarScroll")
 
@@ -412,6 +429,7 @@ def start_machine(fw_dev_dir: Path) -> tuple[UiMachine, dict[str, int], Any]:
 
 BATCHES = (
     Batch("E2400005", "sprite-replay.json", SPRITE_EXPORTS, WIDGETS, start_machine),
+    Batch("E2400006", "sprite-lookup-replay.json", LOOKUP_EXPORTS, WIDGETS, start_machine),
 )
 
 

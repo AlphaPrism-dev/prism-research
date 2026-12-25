@@ -57,3 +57,6 @@ to one of ten domain shards (`O1A`–`O1C`, `O2A`–`O2F`, `O9R`).
 `tools.research.libobj_widget_replay` starts the original widget system, builds widgets with their own constructors
 and compares every changed byte of writable memory with a written rule. The first six exports set sprite rectangles
 and layer order. [E2400005](evidence/2400005-libobj-sprite-replay.md)
+
+`tools.research.libobj_widget_replay` adds four sprite getters and the layer lookup.
+[E2400006](evidence/2400006-libobj-sprite-lookup-replay.md)
