@@ -53,6 +53,7 @@ AP_HW_ON = {
     "ddrc-cmd",                         # plan R.2: command-driven AP DDRC (WRMODE, INTSTAT, LPSTATE); no prerequisite
     "sd-slot",                          # E9453: removable SD controller always present, slot empty without a card image
     "apsabin", "aprc",                  # E6700065: AP SABIN vector units and rc resize engines
+    "apjpeg",                           # AP JPEG units 0xF3020000.. (the cp-jpeg device on the AP bus)
 }
 # AP models held in file-scope switches (rung layout): property -> declaration
 AP_HW_ON_FILE_SCOPE = {
