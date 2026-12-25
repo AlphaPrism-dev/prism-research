@@ -85,3 +85,6 @@ checks and events of index and calendar. [E2400013](evidence/2400013-libobj-list
 
 `tools.research.libobj_widget_steps_replay` adds labels, panel colours, icon loop, balloons and the centring of
 reading and error images. [E2400014](evidence/2400014-libobj-label-panel-balloon-replay.md)
+
+`tools.research.libobj_state_machine_replay` replays the two table-driven state machines, the start of a timer and
+the notice that a layout begins to change. [E2400015](evidence/2400015-libobj-state-machine-replay.md)

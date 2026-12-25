@@ -39,6 +39,7 @@ records = [
   "E2400012",
   "E2400013",
   "E2400014",
+  "E2400015",
 ]
 deep_reviewed = [
   "E0483",
@@ -69,6 +70,7 @@ deep_reviewed = [
   "E2400012",
   "E2400013",
   "E2400014",
+  "E2400015",
 ]
 
 [[entity]]
@@ -429,3 +431,10 @@ entities = ["libObj.so", "libobj.shard-map"]
 status = "verified-offline"
 text = "In the ILCE-6400 2.00 updater libObj.so, ten O1C exports have replayed contracts. Label blink, size and scroll switches, panel colours, icon loop image, balloon tail position and cached image centring call the stated routines in the stated order. Unicorn 2.1.4 replay on objects from original constructors, with no Sony function replaced, matched the same steps run one by one in memory, call order and arguments in 208 of 208 cases. The inner behaviour of the called routines and the paths listed in E2400014 as not run are not covered."
 evidence = ["E2400014"]
+
+[[claim]]
+id = "C2400012"
+entities = ["libObj.so", "libobj.shard-map"]
+status = "verified-offline"
+text = "In the ILCE-6400 2.00 updater libObj.so, four O9R exports have replayed contracts. StateMgr::ChangeState and StatMgr::ChangeState search a list of tables for the current state and event, ask a guard, run an action and enter the next state, where a refused row ends the search after its cell; TimerManager::add adds a timer under a lock, and View::beginLayoutChanging hands two fields to one routine. Unicorn 2.1.4 replay on objects from original constructors, with no Sony function replaced, matched the same steps run one by one in memory, call order and arguments in 61 of 61 cases. The inner behaviour of the called routines and the paths listed in E2400015 as not run are not covered."
+evidence = ["E2400015"]

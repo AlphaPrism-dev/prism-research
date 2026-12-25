@@ -3,12 +3,12 @@
 - image `libObj.so` (`20,860,436` B)
 - sha256 `60ffd2b0f31f4bc139a7c13a4f62c25cdeb6a531ad5ef35df48471e6e36e88b1`
 
-**Overall maturity: 97.02 %**
+**Overall maturity: 97.05 %**
 
 | Metric | Weight | Maturity | Denominator |
 | --- | ---: | ---: | ---: |
 | ELF ABI & Init | 15% | 100.00 % | 10 |
-| Exported C++ API | 20% | 96.38 % | 1,853 |
+| Exported C++ API | 20% | 96.50 % | 1,853 |
 | `[TAG]` Subsystems | 15% | 99.07 % | 1,548 |
 | `.ARM.exidx` Functions | 30% | 92.97 % | 60,213 |
 | External `UND` Imports | 20% | 99.98 % | 1,919 |
@@ -26,4 +26,4 @@
 | O2D ObjRenderer, ObjDisplay & HighlightManager | 2 | 35 | 35 | 59 | 7 | 1 | 94.16 % |
 | O2E ObjSpeaker, AudioProcessor & ObjMixer | 2 | 14 | 14 | 2 | 12 | 0 | 94.29 % |
 | O2F USB, PTP, Network & External Interfaces | 2 | 48 | 48 | 74 | 18 | 0 | 99.15 % |
-| O9R Residue: unclassified tags, exports, imports & functions | 2 | 58,992 | 630 | 1,247 | 1,363 | 0 | 93.15 % |
+| O9R Residue: unclassified tags, exports, imports & functions | 2 | 58,992 | 630 | 1,247 | 1,363 | 0 | 93.16 % |

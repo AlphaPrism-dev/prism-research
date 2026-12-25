@@ -4350,8 +4350,10 @@
       "vaddr": "0x00840e52",
       "size": 18,
       "cpp_class": "View",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E2400015"
+      ]
     },
     {
       "symbol": "_ZN4View17endLayoutChangingEN3AFW18ChangeLayoutStatusE",
@@ -4531,8 +4533,10 @@
       "vaddr": "0x008427c2",
       "size": 90,
       "cpp_class": "TimerManager",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E2400015"
+      ]
     },
     {
       "symbol": "_ZN12TimerManager6removeEP18timeCallBackRecord",
@@ -6026,9 +6030,10 @@
       "vaddr": "0x00d66778",
       "size": 228,
       "cpp_class": "StateMgr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9903"
+        "E9903",
+        "E2400015"
       ]
     },
     {
@@ -6324,9 +6329,10 @@
       "vaddr": "0x00d697f4",
       "size": 248,
       "cpp_class": "StatMgr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9903"
+        "E9903",
+        "E2400015"
       ]
     },
     {
@@ -30238,9 +30244,9 @@
   "functions": {
     "total": 58992,
     "unmapped": 0,
-    "located": 5002,
-    "decompiled": 1137,
-    "spec_ready": 52853,
+    "located": 5000,
+    "decompiled": 1135,
+    "spec_ready": 52857,
     "sample_entries": [
       {
         "vaddr": "0x000fcb30",
