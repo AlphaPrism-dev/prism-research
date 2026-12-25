@@ -2967,8 +2967,10 @@
       "vaddr": "0x005f19f8",
       "size": 30,
       "cpp_class": "K2ux6wgtsys12WidgetSystem9getWidgetERKNS_4core2IDE",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E2400010"
+      ]
     },
     {
       "symbol": "_ZNK2ux6wgtsys12WidgetSystem8getLayerERKNS_4core2IDE",
@@ -4417,8 +4419,10 @@
       "vaddr": "0x0084135c",
       "size": 12,
       "cpp_class": "ParamList",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E2400010"
+      ]
     },
     {
       "symbol": "_ZN9ParamListD1Ev",
@@ -4435,9 +4439,10 @@
       "vaddr": "0x00841ea4",
       "size": 284,
       "cpp_class": "K9ParamList3getEmm",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E8559"
+        "E8559",
+        "E2400010"
       ]
     },
     {
@@ -30233,9 +30238,9 @@
   "functions": {
     "total": 58992,
     "unmapped": 0,
-    "located": 5004,
-    "decompiled": 1138,
-    "spec_ready": 52850,
+    "located": 5002,
+    "decompiled": 1137,
+    "spec_ready": 52853,
     "sample_entries": [
       {
         "vaddr": "0x000fcb30",

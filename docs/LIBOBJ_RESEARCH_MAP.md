@@ -69,3 +69,6 @@ scroll and list item count. [E2400008](evidence/2400008-libobj-bar-list-replay.m
 
 `tools.research.libobj_widget_state_replay` adds widget mode, layer change, layer activity, hit test, pointer
 position and arena number. [E2400009](evidence/2400009-libobj-widget-state-replay.md)
+
+`tools.research.libobj_widget_state_replay` adds the widget search and the lookup and clearing of a parameter list.
+[E2400010](evidence/2400010-libobj-parameter-list-replay.md)

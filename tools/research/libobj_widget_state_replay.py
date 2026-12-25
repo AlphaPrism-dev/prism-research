@@ -28,6 +28,10 @@ from tools.research import libobj_widget_replay as first  # noqa: E402
 from tools.research.libobj_widget_replay import OBJ, REDRAW_DONE, Case, Export, ReplayError, Shadow, UiMachine, nothing, redraw, stored  # noqa: E402
 
 # libObj.so image virtual addresses
+INT_PARAM, INT_PARAM_BASE = 0x345604, 0xF05660  # constructor; vtable left by the destructor
+BOOL_PARAM = 0x345638
+PARAM_BASE = 0x108DB4B0  # loaded address of the ParamBase vtable, which viewUnified2.so provides
+INT_TYPE, BOOL_TYPE = 1, 5
 
 STAGE = 0x134A380  # method table of the container that holds the layers. It has no position
 ELEMENT = 0x30  # a widget's graphics element
@@ -102,6 +106,23 @@ def set_layer(m: Shadow, widget: int, layer: int) -> None:
 
 def layer_element(m: Shadow, layer: int) -> int:
     return m.u32(layer + 0x34) + 0x20
+
+
+def children(m: Shadow, node: int) -> Iterator[int]:
+    link = m.u32(node + WIDGET_LINKS)
+    while link:
+        yield link - 4
+        link = m.u32(link)
+
+
+def get_widget(m: Shadow, wanted: int) -> int:
+    waiting = [layer + 0x18 for layer in first.layers(m)]
+    while waiting:
+        for node in children(m, waiting.pop()):
+            if m.u32(node + 0x20) == wanted:
+                return node - 4
+            waiting.append(node)
+    return 0
 
 
 def layer_active(m: Shadow, layer: int, on: int) -> None:
@@ -185,6 +206,29 @@ def set_arena(m: Shadow, widget: int, arena: int) -> None:
 
 
 # --- parameter list --------------------------------------------------------------------------
+def params_of(m: Shadow, params: int) -> list[int]:
+    vector = m.u32(params)
+    return [m.u32(at) for at in range(m.u32(vector), m.u32(vector + 4), 4)]
+
+
+def param_get(m: Shadow, params: int, key: int, kind: int) -> int:
+    """The newest match, or in search mode the match after sorting the list by type and key."""
+    found = params_of(m, params)
+    if m.u8(m.u32(params + 0x10)):
+        if not m.u8(m.u32(params + 8)):
+            found.sort(key=lambda p: (m.u32(p + 4), m.u32(p + 8)))
+            m.put32(*((m.u32(m.u32(params)) + 4 * i, p) for i, p in enumerate(found)))
+            m.put8(m.u32(params + 8), 1)
+    return next((p for p in reversed(found) if (m.u32(p + 8), m.u32(p + 4)) == (key, kind)), 0)
+
+
+def param_clear(m: Shadow, params: int) -> None:
+    vector = m.u32(params)
+    for param in params_of(m, params):
+        m.put32((param, OBJ + INT_PARAM_BASE if m.u32(param + 4) == INT_TYPE else PARAM_BASE))
+    m.put32((vector + 4, m.u32(vector)), (m.u32(params + 0xC), 1))
+    m.put8(m.u32(params + 8), 0)
+    m.put8(m.u32(params + 0x10), 0)
 
 
 # --- cases -----------------------------------------------------------------------------------
@@ -194,6 +238,7 @@ SET_POS = "_ZN2ux6wgtsys6Widget11setLocalPosERKNS_4core7Vector2E"
 SET_MODE, SET_LAYER = "_ZN2ux6wgtsys6Widget7setModeENS1_10WidgetModeE", "_ZN2ux6wgtsys6Widget10setLayerIDERKNS_4core2IDE"
 IS_HIT, ACTIVE = "_ZN2ux6wgtsys6Widget5isHitERKNS_4core7Vector2E", "_ZN2ux6wgtsys5Layer9setActiveEb"
 SCROLL, METER = "_ZN13GEN_BarScroll15updateBarScrollEtttb", "_ZN18GEN_AudioLvMeterBI13updateLvMeterEtt"
+GET_PARAM, CLEAR_PARAMS = "_ZNK9ParamList3getEmm", "_ZN9ParamList5clearEv"
 
 
 def vector(m: UiMachine, x: float, y: float) -> int:
@@ -253,6 +298,18 @@ def layer_id_cases() -> Iterator[Case]:
                            lambda s, w, n=name, i=index: set_layer(s, w[n], first.layers(s)[i]))
 
 
+def numbered(m: UiMachine, w: Widgets) -> None:
+    for number, widget in enumerate(w.values()):
+        m.put(widget + 0x24, 0x5000 + number)
+
+
+def find_cases() -> Iterator[Case]:
+    for prepare in (numbered, chain(numbered, first.add_layers, on_layer("GEN_Panel", 2), on_layer("GEN_Button", 3))):
+        for number in range(len(WIDGETS) + 1):
+            yield Case(prepare, lambda m, w, n=number: (m.system, stored(m, struct.pack("<I", 0x5000 + n))),
+                       lambda s, w, n=number: get_widget(s, 0x5000 + n))
+
+
 def placed(x: float, y: float, scale: tuple[float, float], margins: tuple[int, ...] = (0, 0, 0, 0)) -> Prepare:
     return chain(first.sized("GEN_Panel", (40.0, 30.0)), poked("GEN_Panel", ELEMENT + 0x24, "2f", *scale),
                  poked("GEN_Panel", 0x130, "4h", *margins),
@@ -295,6 +352,44 @@ def arena_cases() -> Iterator[Case]:
             yield Case(nothing, lambda m, w, n=name, a=arena: (w[n], a), lambda s, w, n=name, a=arena: set_arena(s, w[n], a))
 
 
+def new_list(m: UiMachine, entries: tuple[tuple[int, int], ...], search: int) -> int:
+    params = m.alloc(0x14)
+    m.run("_ZN9ParamListC1Ej", params, 0)
+    for number, (key, kind) in enumerate(entries):
+        param = m.alloc(0x14)
+        m.must(OBJ + (INT_PARAM if kind == INT_TYPE else BOOL_PARAM) | 1, param, number)
+        m.run("_ZN9ParamList3addEmP9ParamBase", params, key, param)
+    m.uc.mem_write(m.get(params + 0x10), bytes((search,)))
+    return params
+
+
+ENTRIES = ((5, INT_TYPE), (2, BOOL_TYPE), (2, INT_TYPE), (9, BOOL_TYPE), (0, INT_TYPE))
+
+
+def param_cases(clear: bool) -> Callable[[], Iterator[Case]]:
+    lists = ((), ENTRIES[:1], ENTRIES, *(() if clear else (ENTRIES + ENTRIES[:2],)))
+
+    def cases() -> Iterator[Case]:
+        for entries in lists:
+            for search in (0, 1):
+                if search and len(set(entries)) != len(entries):
+                    continue  # the original sort does not keep the order of equal entries
+                box: list[int] = []
+
+                def args(m: UiMachine, _w: Widgets, *rest: int, e: Any = entries, f: int = search,
+                         b: list[int] = box) -> tuple[int, ...]:
+                    b[:] = [new_list(m, e, f)]
+                    return b[0], *rest
+
+                if clear:
+                    yield Case(nothing, args, lambda s, w, b=box: param_clear(s, b[0]))
+                    continue
+                for key, kind in (*ENTRIES, (5, BOOL_TYPE), (7, INT_TYPE)):
+                    yield Case(nothing, lambda m, w, k=(key, kind), a=args: a(m, w, *k),
+                               lambda s, w, k=(key, kind), b=box: param_get(s, b[0], *k))
+    return cases
+
+
 WIDGET_EXPORTS: tuple[Export, ...] = (
     Export("O1B", SET_MODE, 0x5ED9A0, 12, mode_cases, "the reset of child widgets"),
     Export("O1B", ACTIVE, 0x5EF1A6, 14, active_cases),
@@ -302,6 +397,12 @@ WIDGET_EXPORTS: tuple[Export, ...] = (
     Export("O1B", IS_HIT, 0x5ED0F8, 218, hit_cases, "a class with its own hit test"),
     Export("O1B", "_ZN2ux6wgtsys6Widget17calcLocalMousePosEh", 0x5ED268, 96, mouse_cases),
     Export("O1B", "_ZN13AppWidgetBase10setArenaIDEh", 0x3FEDEA, 94, arena_cases),
+)
+LOOKUP_EXPORTS: tuple[Export, ...] = (
+    Export("O9R", "_ZNK2ux6wgtsys12WidgetSystem9getWidgetERKNS_4core2IDE", 0x5F19F8, 30, find_cases,
+           "a widget that reports itself deleted"),
+    Export("O9R", GET_PARAM, 0x841EA4, 284, param_cases(False)),
+    Export("O9R", CLEAR_PARAMS, 0x84135C, 12, param_cases(True)),
 )
 WIDGETS = ("GEN_Panel", "GEN_Histogram", "GEN_Lines", "GEN_CacheInsImg", "GEN_QRCode", "GEN_Button", "GEN_BarScroll",
            "GEN_EditBox", "GEN_Icon", "GEN_IconLoop", "GEN_AudioLvMeterBI", "GEN_Calendar", "GEN_CalcHltInfo")
@@ -318,6 +419,7 @@ def start_machine(fw_dev_dir: Path) -> tuple[UiMachine, Widgets, Any]:
 
 BATCHES = (
     first.Batch("E2400009", "widget-state-replay.json", WIDGET_EXPORTS, WIDGETS, start_machine),
+    first.Batch("E2400010", "parameter-list-replay.json", LOOKUP_EXPORTS, WIDGETS, start_machine),
 )
 
 
