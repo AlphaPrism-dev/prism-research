@@ -100,7 +100,7 @@ the boot ([R5](research/R5-ldec-and-missing-modules.md) section 1).
 | C28 | CP CetusSlvsecMphy (SLVS-EC M-PHY) | model | not audited | [C28](models/C28-cp-slvsec-mphy.md) |
 | C29 | CP video output units | model | not audited | [C29](models/C29-cp-video-output.md) |
 | C30 | HDMI CEC controller `0xF4810000` (`cp-cec`; earlier "transfer-engine page") | model | partial | [C30](models/C30-cp-transfer-engine.md) |
-| C31 | CP lens detect | model | not audited | [C31](models/C31-cp-lens-detect.md) |
+| C31 | CP lens detect and generic lens (`cp-lens`) | model | not audited | [C31](models/C31-cp-lens-detect.md) |
 | C32 | CP SPI0 (PL022) slave and GPIO REQ/ACK | opt-in | not audited | [C32](models/C32-cp-spi0-slave.md) |
 | C33 | CP eFuse block and DDR controller/PHY after it | model | partial | [C33](models/C33-cp-efuse-ddr.md) |
 | C34 | CP FUSB GPIO-interrupt block (GPIOINT, 0xF1030000) | model | partial | [C34](models/C34-cp-gpioint.md) |

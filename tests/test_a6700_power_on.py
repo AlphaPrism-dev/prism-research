@@ -1318,6 +1318,16 @@ class LineBoundaryTest(unittest.TestCase):
         self.assertEqual(a6700.line_quantum_ns(long, frame, frame + a6700.CP_LINK_RECENT_NS + 1), long)
         self.assertEqual(a6700.line_quantum_ns(long, None, frame), long)
 
+    def test_a_boundary_falls_before_the_line_limit_when_no_newer_cp_frame_came(self):
+        frame, step = 1_000_000_000, a6700.Q_CP_LINK_NS
+        limit = frame + a6700.CP_LINE_TICK_NS
+        near = limit - a6700.CP_LINE_MARGIN_NS - 123_000
+        self.assertEqual(a6700.line_quantum_ns(step, frame, near), 123_000)
+        self.assertEqual(a6700.line_quantum_ns(step, frame, limit - a6700.CP_LINE_MARGIN_NS - 1), a6700.Q_SPI_NS)
+        # elsewhere the epochs are the old ones, before and after the limit
+        self.assertEqual(a6700.line_quantum_ns(step, frame, near - step), step)
+        self.assertEqual(a6700.line_quantum_ns(step, frame, limit), step)
+
 
 class SioBoundaryStopTest(unittest.TestCase):
     """Plan U.1.2 / U.2: Darwin's named fail-stops in dw.log; other Darwin refusals and the AP's lines are not these."""

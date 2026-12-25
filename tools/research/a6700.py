@@ -59,6 +59,11 @@ CP_CUT_LATE_NS = 10_000
 #: frame of 0xFF and posted it as a Darwin error.
 Q_CP_LINK_NS = 500_000
 CP_LINK_RECENT_NS = 50_000_000
+#: The emulator's limit for a line that follows a CP frame (SIO_LINE_TICK_NS, hw/misc/a6700-sio.c): applied later than one
+#: tick after the frame's end it is the stop "link-line-late".  A line is applied when the CP resumes, and Darwin stamps it
+#: only after the CP has run the epoch, so with no newer CP frame a boundary has to fall just before that limit.
+CP_LINE_TICK_NS = 33_333_333
+CP_LINE_MARGIN_NS = 10_000
 #: Plan U.2.2: SIO traffic within this much guest time (the AP's clock) keeps the SIO quantum.
 SIO_RECENT_NS = 5_000_000
 #: Plan P.2.1: host-time limit of one boundary's apply loop (stop reason "link-drain-timeout") and the host pause
@@ -660,10 +665,15 @@ def next_quantum_ns(current_ns: int, traffic: bool, q_min_ns: int, q_max_ns: int
 
 
 def line_quantum_ns(quantum_ns: int, cp_frame_ns: int | None, boundary_ns: int) -> int:
-    """The next quantum, capped at Q_CP_LINK_NS while the last CP frame is recent (see Q_CP_LINK_NS)."""
+    """The next quantum, capped at Q_CP_LINK_NS while the last CP frame is recent (see Q_CP_LINK_NS), and ending just
+    before CP_LINE_TICK_NS after that frame if that falls inside it. Only that one epoch differs: a run whose CP frames
+    come within a tick of each other keeps its boundaries."""
     if cp_frame_ns is None or boundary_ns - cp_frame_ns > CP_LINK_RECENT_NS:
         return quantum_ns
-    return min(quantum_ns, Q_CP_LINK_NS)
+    quantum_ns = min(quantum_ns, Q_CP_LINK_NS)
+    left = cp_frame_ns + CP_LINE_TICK_NS - CP_LINE_MARGIN_NS - boundary_ns
+    # never shorter than the shortest epoch in use (Q_SPI_NS < CP_LINE_MARGIN_NS): a 1 ns epoch cannot be armed
+    return max(left, Q_SPI_NS) if 0 < left < quantum_ns else quantum_ns
 
 
 def frame_counts_from_boundary(text: str) -> dict | None:

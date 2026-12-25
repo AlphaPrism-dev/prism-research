@@ -14,8 +14,8 @@ Index: [INVENTORY.md](../INVENTORY.md), section 2. Row text moved here unchanged
 
 ## Status and options
 
-- Status (as recorded): **model** ([A] empty mount); LIF parks in state `0x13` with sub-state `0xB` [O]
-- Options (`=off` controls; opt-in; names checked against a6700_options.json): `cp-lens-detect-open`
+- Status: **model**. A generic lens is attached from power-on (no hot plug); the CP reaches LIF state 6 and keeps the connection [O]
+- Options (`=off` controls): `cp-lens` (the lens, default on), `cp-lens-mf` (its AF/MF switch at MF, default on; `=off`: AF), `cp-lens-detect-open`
 
 ## Sources audited
 
@@ -28,11 +28,21 @@ Index: [INVENTORY.md](../INVENTORY.md), section 2. Row text moved here unchanged
 
 ## Code
 
-- hw/arm/sony-a6700-cp.c (CP machine); function names not recorded in the old row (file level).
+- hw/misc/a6700-lens.c (device: UART, DMAC `0xF1058000`, CS and detect lines), hw/misc/a6700-lens-proto.h (frames and replies; host test tests/test_a6700_lens.py).
+- hw/arm/sony-a6700-cp.c: `cp-lens`, the lens V line (event unit 2 input 19).
+
+## Contract
+
+- Frames: `F0`, length, type, sequence, items, byte sum, `55`; item length table at CP `0x11D4E0E` [O].
+- Start-up: items 0x01, 0x07, 0x0B, 0x08, 0x09, 0x0D, 0x10, 0x0A [O]. The values are a neutral 35 mm F2.8 to F22 lens [A].
+- After each V the lens sends two frames of its own with the requested blocks: item 0x05 and item 0x06. In one frame the CP's parsers lose the 0x05 blocks [O]. Their sequence byte must be the CP's V counter (0 to 0xEF); 239 wrong V in a row end the connection [O]. That the lens takes it from the CP's last frame plus one is [I].
+- AF/MF switch: capability item 0x08 byte 0x0D bit 0, position block 7 byte 2 bit 1 (set = MF [I]) [O].
+- Aperture code `0x1000 + 256 * Av`; command 0x2F moves it at once [O][A].
 
 ## Open
 
-- No lens model. The interface (UART 0xF1001000, pins, frames, handshake, start-up order) is decoded statically in E6700063.
+- Focus: no AF motion and no statistics that follow the focus position. With the switch at AF the camera takes no shot [O run]; that it waits for focus is [I].
+- Zoom, stabiliser, firmware identity and hot plug are not modelled.
 
 ## Records
 
