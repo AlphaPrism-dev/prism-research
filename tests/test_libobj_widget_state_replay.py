@@ -16,6 +16,23 @@ class CommittedLedgerTests(unittest.TestCase):
 
 
 class RuleTests(unittest.TestCase):
+    def step(self, direction: int, item: int, loop: int, count: int = 10) -> int:
+        """Ten items in three lines of four: the last line has two items."""
+        memory = FakeMemory()
+        struct.pack_into("<I2H", memory.data, BASE + 0x15C, count, 3, 4)
+        struct.pack_into("<3I", memory.data, BASE + 0x16C, loop, loop, loop)
+        shadow = memory.shadow()
+        changed = state.next_item(shadow, BASE, direction, item, 0x4000)
+        self.assertEqual(changed, shadow.u32(0x4000) != item)
+        return shadow.u32(0x4000)
+
+    def test_highlight_steps_follow_the_loop_type(self) -> None:
+        self.assertEqual([self.step(3, 3, loop) for loop in (0, 1, 2)], [3, 0, 4])
+        self.assertEqual([self.step(3, 9, loop) for loop in (0, 1, 2)], [9, 8, 0])
+        self.assertEqual([self.step(2, 4, loop) for loop in (0, 1, 2)], [4, 7, 3])
+        self.assertEqual([self.step(0, 0, loop) for loop in (0, 1, 2)], [0, 8, 9])
+        self.assertEqual([self.step(1, 8, loop) for loop in (0, 1, 2)], [8, 0, 3])
+
     def test_hit_area_includes_left_and_top_only(self) -> None:
         memory = FakeMemory()
         struct.pack_into("<4f", memory.data, BASE + state.ELEMENT + 0x60, 10.0, 20.0, 30.0, 40.0)
@@ -34,6 +51,9 @@ class RuleTests(unittest.TestCase):
         self.assertEqual(list(state.children(shadow, old)), [nodes[0], nodes[2]])
         self.assertEqual(list(state.children(shadow, new)), [nodes[1]])
         self.assertEqual(shadow.u32(nodes[2] + 8), nodes[0] + 4)
+
+    def test_quotient_rounds_toward_zero(self) -> None:
+        self.assertEqual([state.quotient(a, 4) for a in (7, -7, 0)], [1, -1, 0])
 
 
 if __name__ == "__main__":

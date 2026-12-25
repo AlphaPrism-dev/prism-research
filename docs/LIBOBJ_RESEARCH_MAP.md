@@ -72,3 +72,6 @@ position and arena number. [E2400009](evidence/2400009-libobj-widget-state-repla
 
 `tools.research.libobj_widget_state_replay` adds the widget search and the lookup and clearing of a parameter list.
 [E2400010](evidence/2400010-libobj-parameter-list-replay.md)
+
+`tools.research.libobj_widget_state_replay` adds blink timers, icon clipping, icon loop, level meter, calendar
+highlight, scroll bar update and highlight steps. [E2400011](evidence/2400011-libobj-timer-image-bar-replay.md)

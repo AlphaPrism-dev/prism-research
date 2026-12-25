@@ -35,6 +35,7 @@ records = [
   "E2400008",
   "E2400009",
   "E2400010",
+  "E2400011",
 ]
 deep_reviewed = [
   "E0483",
@@ -61,6 +62,7 @@ deep_reviewed = [
   "E2400008",
   "E2400009",
   "E2400010",
+  "E2400011",
 ]
 
 [[entity]]
@@ -393,3 +395,10 @@ entities = ["libObj.so", "libobj.shard-map"]
 status = "verified-offline"
 text = "In the ILCE-6400 2.00 updater libObj.so, three O9R exports have replayed contracts. WidgetSystem::getWidget searches all layers and child widgets for an id, ParamList::get returns the last parameter with a key and type, by halving in a sorted list if a flag is set, and ParamList::clear destroys all parameters. Unicorn 2.1.4 replay on objects from original constructors, with no Sony function replaced, matched every return value and every changed byte of writable memory in 83 of 83 cases. Nothing was drawn, and the paths listed in E2400010 as not run are not covered."
 evidence = ["E2400010"]
+
+[[claim]]
+id = "C2400008"
+entities = ["libObj.so", "libobj.shard-map"]
+status = "verified-offline"
+text = "In the ILCE-6400 2.00 updater libObj.so, ten O1C exports have replayed contracts. Ten GEN widget exports start and stop blink timers, clip and shift icon images, update the level meter, calendar highlight and scroll bar, and step a highlight through a grid with three loop types. Unicorn 2.1.4 replay on objects from original constructors, with no Sony function replaced, matched every return value and every changed byte of writable memory in 1268 of 1268 cases. Nothing was drawn, and the paths listed in E2400011 as not run are not covered."
+evidence = ["E2400011"]
