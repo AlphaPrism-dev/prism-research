@@ -1052,14 +1052,15 @@
       "evidence": [
         "E0035",
         "E0870",
-        "E0878"
+        "E0878",
+        "E1600003"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x1c3b00 (extent id(s) 0xbd).",
-      "note": "Live QEMU /proc/udm/dmm_units (1x): h=0x0410, pa=0x23fe8000, sz=0x1000 (0115 < 0012). Config E0870: 0xbd->0x26e->0x31->0x3be->... (R0=1,R5=1,nRules=64)."
+      "note": "Live QEMU /proc/udm/dmm_units (1x): h=0x0410, pa=0x23fe8000, sz=0x1000 (0115 < 0012). Config E0870: 0xbd->0x26e->0x31->0x3be->... (R0=1,R5=1,nRules=64). E1600003 replay: libOnDemandLoader.so picks this unit from its DDR size table (Backup item 0x00bd0004 entry 0: size 0x1000, read by Odl_Backup::Odl_Backup 0x5a80 from CX62600_ALLLANG.bin). Odl_MemArea::fixMemUnit (0x7e9c) keeps the first type whose size fits the program, and allocMemUnit/reqDmmCmdAlcUnitNew send AllocUnitNew (mode 0x11, or 1 with a wait) to dmm.ko's queue 0x0061003c; the loader's own code was run in Unicorn to build the message. Sent from av-cam with all its fields, the original dmm.ko grants one extent of 0x1000 B (first placement 0x23fe8000), the table's size. Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x1c3c00",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x1c3c00",
       "extents": [
@@ -1069,10 +1070,11 @@
         "E0035",
         "E0870",
         "E0883",
-        "E0886"
+        "E0886",
+        "E1600003"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x1c3c00 (extent id(s) 0xbe).",
-      "note": "Config E0870: 0xbe->0x26e->0x31->0x3be->... (R0=1,R5=1,nRules=64). E0883 consumer: CX62600_ALLLANG.bin Backup DMM table 0xadbc8 (sz=0x10000, alongside SPEC_READY 0x1c3b00). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0xbe->0x26e->0x31->0x3be->... (R0=1,R5=1,nRules=64). E0883 consumer: CX62600_ALLLANG.bin Backup DMM table 0xadbc8 (sz=0x10000, alongside SPEC_READY 0x1c3b00). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E1600003 replay: libOnDemandLoader.so picks this unit from its DDR size table (Backup item 0x00bd0004 entry 1: size 0x8000, read by Odl_Backup::Odl_Backup 0x5a80 from CX62600_ALLLANG.bin). Odl_MemArea::fixMemUnit (0x7e9c) keeps the first type whose size fits the program, and allocMemUnit/reqDmmCmdAlcUnitNew send AllocUnitNew (mode 0x11, or 1 with a wait) to dmm.ko's queue 0x0061003c; the loader's own code was run in Unicorn to build the message. Sent from av-cam with all its fields, the original dmm.ko grants one extent of 0x8000 B (first placement 0x23ee8000), the table's size. Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x1c3d00",
@@ -1087,10 +1089,11 @@
         "E0870",
         "E0883",
         "E0886",
-        "E9654"
+        "E9654",
+        "E1600003"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x1c3d00 (extent id(s) 0xbf).",
-      "note": "Config E0870: 0xbf->0x26e->0x31->0x3be->... (R0=1,R5=1,nRules=64). E0883 consumer: CX62600_ALLLANG.bin Backup DMM table 0xadbd0 (sz=0x18000). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E9654: literal ref in firmware/extracted_Update_ILCE6400V200/firmware.tar_unpacked/0700_part_image/dev/nflasha15_unpacked/bin/openssl@0x80f84; dmm.ko Alloc(rule=0) -> PA 0x23ed8000, size=65536B, handle=0x403."
+      "note": "Config E0870: 0xbf->0x26e->0x31->0x3be->... (R0=1,R5=1,nRules=64). E0883 consumer: CX62600_ALLLANG.bin Backup DMM table 0xadbd0 (sz=0x18000). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E9654: literal ref in firmware/extracted_Update_ILCE6400V200/firmware.tar_unpacked/0700_part_image/dev/nflasha15_unpacked/bin/openssl@0x80f84; dmm.ko Alloc(rule=0) -> PA 0x23ed8000, size=65536B, handle=0x403. E1600003 replay: libOnDemandLoader.so picks this unit from its DDR size table (Backup item 0x00bd0004 entry 2: size 0x10000, read by Odl_Backup::Odl_Backup 0x5a80 from CX62600_ALLLANG.bin). Odl_MemArea::fixMemUnit (0x7e9c) keeps the first type whose size fits the program, and allocMemUnit/reqDmmCmdAlcUnitNew send AllocUnitNew (mode 0x11, or 1 with a wait) to dmm.ko's queue 0x0061003c; the loader's own code was run in Unicorn to build the message. Sent from av-cam with all its fields, the original dmm.ko grants one extent of 0x10000 B (first placement 0x23ed8000), the table's size. Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x1c3e00",
@@ -1105,10 +1108,11 @@
         "E0870",
         "E0883",
         "E0886",
-        "E9654"
+        "E9654",
+        "E1600003"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x1c3e00 (extent id(s) 0xc0).",
-      "note": "Config E0870: 0xc0->0x44c->0x33->0x1f1 (R0=1,R5=1,nRules=8). E0883 consumer: CX62600_ALLLANG.bin Backup DMM table 0xadbd8 (sz=0x20000). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E9654: literal ref in firmware/extracted_Update_ILCE6400V200/firmware.tar_unpacked/0700_part_image/dev/nflasha15_unpacked/bin/openssl@0x87e98; dmm.ko Alloc(rule=0) -> PA 0x23ec0000, size=98304B, handle=0x403."
+      "note": "Config E0870: 0xc0->0x44c->0x33->0x1f1 (R0=1,R5=1,nRules=8). E0883 consumer: CX62600_ALLLANG.bin Backup DMM table 0xadbd8 (sz=0x20000). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E9654: literal ref in firmware/extracted_Update_ILCE6400V200/firmware.tar_unpacked/0700_part_image/dev/nflasha15_unpacked/bin/openssl@0x87e98; dmm.ko Alloc(rule=0) -> PA 0x23ec0000, size=98304B, handle=0x403. E1600003 replay: libOnDemandLoader.so picks this unit from its DDR size table (Backup item 0x00bd0004 entry 3: size 0x18000, read by Odl_Backup::Odl_Backup 0x5a80 from CX62600_ALLLANG.bin). Odl_MemArea::fixMemUnit (0x7e9c) keeps the first type whose size fits the program, and allocMemUnit/reqDmmCmdAlcUnitNew send AllocUnitNew (mode 0x11, or 1 with a wait) to dmm.ko's queue 0x0061003c; the loader's own code was run in Unicorn to build the message. Sent from av-cam with all its fields, the original dmm.ko grants one extent of 0x18000 B (first placement 0x23ec0000), the table's size. Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x1c3f00",
@@ -1123,10 +1127,11 @@
         "E0870",
         "E0883",
         "E0886",
-        "E9654"
+        "E9654",
+        "E1600003"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x1c3f00 (extent id(s) 0xc1).",
-      "note": "Config E0870: 0xc1->0x263->0x44c->0x33->... (R0=1,R5=1,nRules=8). E0883 consumer: CX62600_ALLLANG.bin Backup DMM table 0xadbe0 (sz=0x30000). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E9654: literal ref in firmware/extracted_Update_ILCE6400V200/firmware.tar_unpacked/0700_part_image/dev/nflasha15_unpacked/lib/libmpr.so@0x4b040; dmm.ko Alloc(rule=0) -> PA 0x23e60000, size=131072B, handle=0x403."
+      "note": "Config E0870: 0xc1->0x263->0x44c->0x33->... (R0=1,R5=1,nRules=8). E0883 consumer: CX62600_ALLLANG.bin Backup DMM table 0xadbe0 (sz=0x30000). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E9654: literal ref in firmware/extracted_Update_ILCE6400V200/firmware.tar_unpacked/0700_part_image/dev/nflasha15_unpacked/lib/libmpr.so@0x4b040; dmm.ko Alloc(rule=0) -> PA 0x23e60000, size=131072B, handle=0x403. E1600003 replay: libOnDemandLoader.so picks this unit from its DDR size table (Backup item 0x00bd0004 entry 4: size 0x20000, read by Odl_Backup::Odl_Backup 0x5a80 from CX62600_ALLLANG.bin). Odl_MemArea::fixMemUnit (0x7e9c) keeps the first type whose size fits the program, and allocMemUnit/reqDmmCmdAlcUnitNew send AllocUnitNew (mode 0x11, or 1 with a wait) to dmm.ko's queue 0x0061003c; the loader's own code was run in Unicorn to build the message. Sent from av-cam with all its fields, the original dmm.ko grants one extent of 0x20000 B (first placement 0x23e60000), the table's size. Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x1c4000",
@@ -1141,14 +1146,15 @@
         "E0870",
         "E0883",
         "E0886",
-        "E9654"
+        "E9654",
+        "E1600003"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x1c4000 (extent id(s) 0xc2).",
-      "note": "Config E0870: 0xc2->0x264->0x263->0x44c->... (R0=1,R5=1,nRules=8). E0883 consumer: CX62600_ALLLANG.bin Backup DMM table 0xadbe8 (sz=0x40000). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E9654: literal ref in firmware/extracted_Update_ILCE6400V200/firmware.tar_unpacked/0700_part_image/dev/nflasha15_unpacked/bin/openssl@0x6e618; dmm.ko Alloc(rule=0) -> PA 0x23e00000, size=196608B, handle=0x403."
+      "note": "Config E0870: 0xc2->0x264->0x263->0x44c->... (R0=1,R5=1,nRules=8). E0883 consumer: CX62600_ALLLANG.bin Backup DMM table 0xadbe8 (sz=0x40000). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E9654: literal ref in firmware/extracted_Update_ILCE6400V200/firmware.tar_unpacked/0700_part_image/dev/nflasha15_unpacked/bin/openssl@0x6e618; dmm.ko Alloc(rule=0) -> PA 0x23e00000, size=196608B, handle=0x403. E1600003 replay: libOnDemandLoader.so picks this unit from its DDR size table (Backup item 0x00bd0004 entry 5: size 0x30000, read by Odl_Backup::Odl_Backup 0x5a80 from CX62600_ALLLANG.bin). Odl_MemArea::fixMemUnit (0x7e9c) keeps the first type whose size fits the program, and allocMemUnit/reqDmmCmdAlcUnitNew send AllocUnitNew (mode 0x11, or 1 with a wait) to dmm.ko's queue 0x0061003c; the loader's own code was run in Unicorn to build the message. Sent from av-cam with all its fields, the original dmm.ko grants one extent of 0x30000 B (first placement 0x23e00000), the table's size. Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x1c4100",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x1c4100",
       "extents": [
@@ -1158,10 +1164,11 @@
         "E0035",
         "E0870",
         "E0883",
-        "E0886"
+        "E0886",
+        "E1600003"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x1c4100 (extent id(s) 0xc3).",
-      "note": "Config E0870: 0xc3->0x265->0x264->0x263->... (R0=1,R5=1,nRules=64). E0883 consumer: CX62600_ALLLANG.bin Backup DMM table 0xadbf0 (sz=0x50000). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0xc3->0x265->0x264->0x263->... (R0=1,R5=1,nRules=64). E0883 consumer: CX62600_ALLLANG.bin Backup DMM table 0xadbf0 (sz=0x50000). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E1600003 replay: libOnDemandLoader.so picks this unit from its DDR size table (Backup item 0x00bd0004 entry 6: size 0x40000, read by Odl_Backup::Odl_Backup 0x5a80 from CX62600_ALLLANG.bin). Odl_MemArea::fixMemUnit (0x7e9c) keeps the first type whose size fits the program, and allocMemUnit/reqDmmCmdAlcUnitNew send AllocUnitNew (mode 0x11, or 1 with a wait) to dmm.ko's queue 0x0061003c; the loader's own code was run in Unicorn to build the message. Sent from av-cam with all its fields, the original dmm.ko grants one extent of 0x40000 B (first placement 0x23e00000), the table's size. Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x1c4200",
@@ -1176,14 +1183,15 @@
         "E0870",
         "E0883",
         "E0886",
-        "E9654"
+        "E9654",
+        "E1600003"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x1c4200 (extent id(s) 0xc4).",
-      "note": "Config E0870: 0xc4->0x44c->0x33->0x1f1 (R0=1,R5=1,nRules=8). E0883 consumer: CX62600_ALLLANG.bin Backup DMM table 0xadbf8 (sz=0x80000). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E9654: literal ref in firmware/extracted_Update_ILCE6400V200/firmware.tar_unpacked/0700_part_image/dev/nflasha15_unpacked/bin/openssl@0x1219c0; dmm.ko Alloc(rule=0) -> PA 0x23f00000, size=327680B, handle=0x403."
+      "note": "Config E0870: 0xc4->0x44c->0x33->0x1f1 (R0=1,R5=1,nRules=8). E0883 consumer: CX62600_ALLLANG.bin Backup DMM table 0xadbf8 (sz=0x80000). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E9654: literal ref in firmware/extracted_Update_ILCE6400V200/firmware.tar_unpacked/0700_part_image/dev/nflasha15_unpacked/bin/openssl@0x1219c0; dmm.ko Alloc(rule=0) -> PA 0x23f00000, size=327680B, handle=0x403. E1600003 replay: libOnDemandLoader.so picks this unit from its DDR size table (Backup item 0x00bd0004 entry 7: size 0x50000, read by Odl_Backup::Odl_Backup 0x5a80 from CX62600_ALLLANG.bin). Odl_MemArea::fixMemUnit (0x7e9c) keeps the first type whose size fits the program, and allocMemUnit/reqDmmCmdAlcUnitNew send AllocUnitNew (mode 0x11, or 1 with a wait) to dmm.ko's queue 0x0061003c; the loader's own code was run in Unicorn to build the message. Sent from av-cam with all its fields, the original dmm.ko grants one extent of 0x50000 B (first placement 0x23f00000), the table's size. Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x1c4300",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x1c4300",
       "extents": [
@@ -1193,14 +1201,15 @@
         "E0035",
         "E0870",
         "E0883",
-        "E0886"
+        "E0886",
+        "E1600003"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x1c4300 (extent id(s) 0xc6).",
-      "note": "Config E0870: 0xc6->0x44c->0x33->0x1f1 (R0=1,R5=1,nRules=8). E0883 consumer: CX62600_ALLLANG.bin Backup DMM table 0xadc00 (sz=0xa0000). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0xc6->0x44c->0x33->0x1f1 (R0=1,R5=1,nRules=8). E0883 consumer: CX62600_ALLLANG.bin Backup DMM table 0xadc00 (sz=0xa0000). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E1600003 replay: libOnDemandLoader.so picks this unit from its DDR size table (Backup item 0x00bd0004 entry 8: size 0x80000, read by Odl_Backup::Odl_Backup 0x5a80 from CX62600_ALLLANG.bin). Odl_MemArea::fixMemUnit (0x7e9c) keeps the first type whose size fits the program, and allocMemUnit/reqDmmCmdAlcUnitNew send AllocUnitNew (mode 0x11, or 1 with a wait) to dmm.ko's queue 0x0061003c; the loader's own code was run in Unicorn to build the message. Sent from av-cam with all its fields, the original dmm.ko grants one extent of 0x80000 B (first placement 0x23f00000), the table's size. Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x801c4300",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x801c4300",
       "extents": [
@@ -1210,14 +1219,15 @@
         "E0035",
         "E0870",
         "E0883",
-        "E0886"
+        "E0886",
+        "E1600003"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x801c4300 (extent id(s) 0xc7).",
-      "note": "Config E0870: 0xc7->0x44c->0x33->0x1f1 (R0=1,R5=1,nRules=8). E0883 consumer: CX62600_ALLLANG.bin Backup DMM table 0xadc68 (sz=0x80000). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0xc7->0x44c->0x33->0x1f1 (R0=1,R5=1,nRules=8). E0883 consumer: CX62600_ALLLANG.bin Backup DMM table 0xadc68 (sz=0x80000). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E1600003 replay: libOnDemandLoader.so picks this unit from its ESRAM size table (Backup item 0x00bd0005 entry 1: size 0x80000, read by Odl_Backup::Odl_Backup 0x5a80 from CX62600_ALLLANG.bin). Odl_MemArea::fixMemUnit (0x7e9c) keeps the first type whose size fits the program, and allocMemUnit/reqDmmCmdAlcUnitNew send AllocUnitNew (mode 0x11, or 1 with a wait) to dmm.ko's queue 0x0061003c; the loader's own code was run in Unicorn to build the message. Sent from av-cam with all its fields, the original dmm.ko grants one extent of 0x80000 B (first placement 0xfe3d2000), the table's size. Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x1c4400",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x1c4400",
       "extents": [
@@ -1227,14 +1237,15 @@
         "E0035",
         "E0870",
         "E0883",
-        "E0886"
+        "E0886",
+        "E1600003"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x1c4400 (extent id(s) 0xc8).",
-      "note": "Config E0870: 0xc8->0x44c->0x33->0x1f1 (R0=1,R5=1,nRules=8). E0883 consumer: CX62600_ALLLANG.bin Backup DMM table 0xadc08 (sz=0x100000). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0xc8->0x44c->0x33->0x1f1 (R0=1,R5=1,nRules=8). E0883 consumer: CX62600_ALLLANG.bin Backup DMM table 0xadc08 (sz=0x100000). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E1600003 replay: libOnDemandLoader.so picks this unit from its DDR size table (Backup item 0x00bd0004 entry 9: size 0xa0000, read by Odl_Backup::Odl_Backup 0x5a80 from CX62600_ALLLANG.bin). Odl_MemArea::fixMemUnit (0x7e9c) keeps the first type whose size fits the program, and allocMemUnit/reqDmmCmdAlcUnitNew send AllocUnitNew (mode 0x11, or 1 with a wait) to dmm.ko's queue 0x0061003c; the loader's own code was run in Unicorn to build the message. Sent from av-cam with all its fields, the original dmm.ko grants one extent of 0xa0000 B (first placement 0x23f00000), the table's size. Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x1c4500",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x1c4500",
       "extents": [
@@ -1244,10 +1255,11 @@
         "E0035",
         "E0870",
         "E0883",
-        "E0886"
+        "E0886",
+        "E1600003"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x1c4500 (extent id(s) 0xc9).",
-      "note": "Config E0870: 0xc9->0x44c->0x33->0x1f1 (R0=1,R5=1,nRules=8). E0883 consumer: CX62600_ALLLANG.bin Backup DMM table 0xadc10 (sz=0x0). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: 0xc9->0x44c->0x33->0x1f1 (R0=1,R5=1,nRules=8). E0883 consumer: CX62600_ALLLANG.bin Backup DMM table 0xadc10 (sz=0x0). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E1600003 replay: libOnDemandLoader.so picks this unit from its DDR size table (Backup item 0x00bd0004 entry 10: size 0x100000, read by Odl_Backup::Odl_Backup 0x5a80 from CX62600_ALLLANG.bin). Odl_MemArea::fixMemUnit (0x7e9c) keeps the first type whose size fits the program, and allocMemUnit/reqDmmCmdAlcUnitNew send AllocUnitNew (mode 0x11, or 1 with a wait) to dmm.ko's queue 0x0061003c; the loader's own code was run in Unicorn to build the message. Sent from av-cam with all its fields, the original dmm.ko grants one extent of 0x100000 B (first placement 0x23f00000), the table's size. Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x121e00",
@@ -9930,10 +9942,11 @@
         "E0870",
         "E0883",
         "E0886",
-        "E9654"
+        "E9654",
+        "E1600003"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x39c (extent id(s) 0x4de).",
-      "note": "Config E0870: 0x4de->0x2c->0x2cf (R0=1,R5=1,nRules=64). E0883 consumer: CX62600_ALLLANG.bin Backup DMM table 0xadc60 (sz=0x60000/0x80000). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E9654: literal ref in firmware/extracted_Update_ILCE6400V200/firmware.tar_unpacked/0700_part_image/dev/nflasha3_unpacked/av-cam.bin@0x5d26f4; dmm.ko Alloc(rule=0) -> PA 0xfe000000, size=393216B, handle=0x403."
+      "note": "Config E0870: 0x4de->0x2c->0x2cf (R0=1,R5=1,nRules=64). E0883 consumer: CX62600_ALLLANG.bin Backup DMM table 0xadc60 (sz=0x60000/0x80000). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E9654: literal ref in firmware/extracted_Update_ILCE6400V200/firmware.tar_unpacked/0700_part_image/dev/nflasha3_unpacked/av-cam.bin@0x5d26f4; dmm.ko Alloc(rule=0) -> PA 0xfe000000, size=393216B, handle=0x403. E1600003 replay: libOnDemandLoader.so picks this unit from its ESRAM size table (Backup item 0x00bd0005 entry 0: size 0x60000, read by Odl_Backup::Odl_Backup 0x5a80 from CX62600_ALLLANG.bin). Odl_MemArea::fixMemUnit (0x7e9c) keeps the first type whose size fits the program, and allocMemUnit/reqDmmCmdAlcUnitNew send AllocUnitNew (mode 0x11, or 1 with a wait) to dmm.ko's queue 0x0061003c; the loader's own code was run in Unicorn to build the message. Sent from av-cam with all its fields, the original dmm.ko grants one extent of 0x60000 B (first placement 0xfe000000), the table's size. Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x39d",
@@ -10879,8 +10892,8 @@
   "summary": {
     "unmapped": 0,
     "located": 17,
-    "decompiled": 21,
-    "spec_ready": 554,
+    "decompiled": 15,
+    "spec_ready": 560,
     "total": 592
   }
 }

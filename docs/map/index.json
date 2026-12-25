@@ -998,6 +998,7 @@
         "DMM2806",
         "DMM2807",
         "DMM2808",
+        "DMM2809",
         "DMM2782"
       ],
       "inactive_claims": [
@@ -1104,6 +1105,7 @@
         "DMM2806",
         "DMM2807",
         "DMM2808",
+        "DMM2809",
         "DMM2782"
       ],
       "inactive_claims": []
@@ -1215,7 +1217,8 @@
         "DMM2805",
         "DMM2806",
         "DMM2807",
-        "DMM2808"
+        "DMM2808",
+        "DMM2809"
       ],
       "inactive_claims": [
         "DMM40",
@@ -25401,6 +25404,15 @@
         "kind": "claim",
         "id": "DMM2782",
         "file": "1600001-dmm-f03-rule0-headroom-and-dynamic-pool-resizing.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1600003": [
+      {
+        "area": "dmm-idt",
+        "kind": "claim",
+        "id": "DMM2809",
+        "file": "1600003-idtdmm-d2b-ondemandloader-unit-table-grants.md",
         "status": "verified-offline"
       }
     ],
@@ -66739,6 +66751,9 @@
       "dmm-idt"
     ],
     "1600002-idtdmm-d2b-mass-dmm-ko-grant-verification.md": [
+      "dmm-idt"
+    ],
+    "1600003-idtdmm-d2b-ondemandloader-unit-table-grants.md": [
       "dmm-idt"
     ],
     "1777-avcam-compound-imaging-and-lens-correction.md": [
