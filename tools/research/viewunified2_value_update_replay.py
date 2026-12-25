@@ -138,6 +138,20 @@ def coordinate_steps(x: int, y: int) -> Steps:
     return steps
 
 
+def window_steps(slot: int) -> Rule:
+    """Hand the call to the one AF window object that fits the camera."""
+    return lambda *args: lambda r, _w: r.slot(r.call(AF_WINDOW), slot, *args)
+
+
+def invalid_steps() -> Steps:
+    """Read the value of a setting and ask the setting whether that value is invalid. Without a value: no."""
+    def steps(r: Recorder, item: int) -> int:
+        known, value = r.out(item, 0x14)
+        return r.slot(item, 0x4C, value) if known else 0
+
+    return steps
+
+
 # --- cases -----------------------------------------------------------------------------------
 def cases_of(name: str, size: int, watch: int, rule: Rule, arguments: tuple[tuple[int, ...], ...],
              states: tuple[Prepare, ...], static: bool = False) -> Callable[[], Iterator[Case]]:
@@ -199,7 +213,13 @@ def void(_value: Any) -> None:
     pass
 
 
+def setting_cases() -> Iterator[Case]:
+    for number in SETTINGS:
+        yield from cases_of(f"setting {number}", 44, 0, invalid_steps, ((),), (nothing,))()
+
+
 SETTINGS = 1, 3, 4, 11, 14  # of the updater's own table: valid, three times invalid and without a value (11)
+AREAS = tuple((area,) for area in (0, 1, 2, 5, 0xFFFFFFFF))
 POINTS = ((0, 0), (320, 240), (639, 479), (100, 300))
 COUNTER_EXPORTS: tuple[Export, ...] = (
     sync_export("V2B", "ACT_IconMovieFormat"),
@@ -220,6 +240,12 @@ FOCUS_EXPORTS: tuple[Export, ...] = (
     export("V2D", MAGNIFIER, "7getPosYEv", 0x353B30, 12, 0, pos_y_steps, ((),), (nothing, moved(100, 50), moved(500, 400))),
     export("V2D", FOCUS, "31requestCoordinatesForFlexAndExpEii", 0x2D1618, 120, 0, coordinate_steps, POINTS,
            (setting(0), setting(1), recalling)),
+)
+WINDOW_EXPORTS: tuple[Export, ...] = (
+    export("V9R", WINDOW, "15getSelectedZoneEv", 0x43A548, 16, 0, window_steps(0x34), ((),), static=True),
+    export("V9R", WINDOW, "12setLocalAreaEi", 0x43A658, 20, 0, window_steps(0x68), AREAS, static=True),
+    export("V9R", WINDOW, "15setSemiWideAreaEi", 0x43A680, 20, 0, window_steps(0x70), AREAS, static=True),
+    Export("V9R", symbol(SETTING, "21isCurrentValueInvalidEv"), 0x4479E8, 44, setting_cases),
 )
 CONSTRUCTORS = {"ACT_IconMovieFormat": 0x50A9D0, "ACT_MovieQuality": 0x4B0A40, "ACT_IsoSensitivityPlay": 0x4DF00C,
                 "ACT_ISOSensitivity": 0x50D9F8, "ACT_BarFocus_MF": 0x5531F4, COUNTER: 0x574CCC}
@@ -247,6 +273,8 @@ BATCHES = (
     first.Batch("E3700014", "iso-value-replay.json", ISO_EXPORTS, ("ACT_IsoSensitivityPlay", "ACT_ISOSensitivity"),
                 start_machine, MAP_DIR, SHARDS, "viewunified2-widget-replay-v1", icons.STAND_INS),
     first.Batch("E3700015", "focus-position-replay.json", FOCUS_EXPORTS, ("ACT_BarFocus_MF", FOCUS, MAGNIFIER),
+                start_machine, MAP_DIR, SHARDS, "viewunified2-widget-replay-v1", icons.STAND_INS),
+    first.Batch("E3700016", "af-window-replay.json", WINDOW_EXPORTS, (SETTING,),
                 start_machine, MAP_DIR, SHARDS, "viewunified2-widget-replay-v1", icons.STAND_INS),
 )
 

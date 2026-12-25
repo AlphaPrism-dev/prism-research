@@ -2801,9 +2801,10 @@
       "vaddr": "0x0043a548",
       "size": 16,
       "cpp_class": "CmnWrpAfWindow",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700016"
       ]
     },
     {
@@ -2811,9 +2812,10 @@
       "vaddr": "0x0043a658",
       "size": 20,
       "cpp_class": "CmnWrpAfWindow",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700016"
       ]
     },
     {
@@ -2832,9 +2834,10 @@
       "vaddr": "0x0043a680",
       "size": 20,
       "cpp_class": "CmnWrpAfWindow",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700016"
       ]
     },
     {
@@ -2993,9 +2996,10 @@
       "vaddr": "0x004479e8",
       "size": 44,
       "cpp_class": "CmnViewProcessDataElementNormal",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700016"
       ]
     },
     {
@@ -8382,8 +8386,8 @@
     "total": 29712,
     "unmapped": 0,
     "located": 0,
-    "decompiled": 4890,
-    "spec_ready": 24822,
+    "decompiled": 4886,
+    "spec_ready": 24826,
     "sample_entries": [
       {
         "vaddr": "0x0014e460",

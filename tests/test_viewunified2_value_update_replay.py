@@ -73,5 +73,11 @@ class FocusTests(unittest.TestCase):
             self.assertEqual(len(log.steps), steps)
 
 
+class SettingTests(unittest.TestCase):
+    def test_a_setting_without_a_value_is_not_invalid(self) -> None:
+        self.assertEqual(values.invalid_steps()(Log((0, 7), 1), 0), 0)
+        self.assertEqual(values.invalid_steps()(Log((1, 7), 1), 0), 1)
+
+
 if __name__ == "__main__":
     unittest.main()

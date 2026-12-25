@@ -117,6 +117,9 @@ backup. [E3700014](evidence/3700014-viewunified2-iso-value-replay.md)
 `tools.research.viewunified2_value_update_replay` adds the position of the magnified focus frame, the request for a
 flexible focus point and the manual focus bar. [E3700015](evidence/3700015-viewunified2-focus-position-replay.md)
 
+`tools.research.viewunified2_value_update_replay` adds three calls of the AF window object and the check whether a
+camera setting has an invalid value. [E3700016](evidence/3700016-viewunified2-af-window-replay.md)
+
 ## 3. Domain Shards (`V1A`–`V9R`)
 
 | Domain | Phase | Functions | Exports | Imports | Tags | ABI |
