@@ -1,7 +1,7 @@
 {
   "image_sha256": "1e2867b6bff2d4fd4d3b93bacf8c7da0b9a86f266b4ba1763230e33badb6e7f2",
   "image_bytes": 11530552,
-  "overall_pct": 97.63477845816278,
+  "overall_pct": 97.6482388144463,
   "metrics": {
     "abi": {
       "weight": 0.15,
@@ -14,10 +14,10 @@
     "exports": {
       "weight": 0.2,
       "denominator": 1951,
-      "maturity_pct": 97.80881599179908,
+      "maturity_pct": 97.8703229113275,
       "states": {
-        "SPEC_READY": 1845,
-        "DECOMPILED": 105,
+        "SPEC_READY": 1848,
+        "DECOMPILED": 102,
         "LOCATED": 1
       }
     },
@@ -32,12 +32,12 @@
     "functions": {
       "weight": 0.3,
       "denominator": 31062,
-      "maturity_pct": 93.57671753267658,
+      "maturity_pct": 93.58058077393599,
       "states": {
         "UNMAPPED": 0,
         "LOCATED": 0,
-        "DECOMPILED": 4988,
-        "SPEC_READY": 26074
+        "DECOMPILED": 4985,
+        "SPEC_READY": 26077
       }
     },
     "imports": {
@@ -72,7 +72,7 @@
       "imports": 947,
       "tags": 1,
       "functions": 223,
-      "maturity_pct": 99.19655667144907
+      "maturity_pct": 99.36872309899567
     },
     {
       "id": "V1C",

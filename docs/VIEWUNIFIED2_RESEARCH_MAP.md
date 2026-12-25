@@ -85,6 +85,9 @@ model info. Ten step between fifteen wide zones.
 original constructor: highlighted item, wait list and animation triggers.
 [E3700005](evidence/3700005-viewunified2-view-highlight-replay.md)
 
+`tools.research.viewunified2_view_widget_replay` adds a widget's display level, one dial step and the position of a
+movable icon. [E3700006](evidence/3700006-viewunified2-widget-position-replay.md)
+
 ## 3. Domain Shards (`V1A`–`V9R`)
 
 | Domain | Phase | Functions | Exports | Imports | Tags | ABI |

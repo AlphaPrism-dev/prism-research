@@ -18,10 +18,11 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from tools.research import libobj_widget_replay as first
+from tools.research import libobj_widget_state_replay as state
 from tools.research.libobj_widget_replay import Case, Export, ReplayError, Shadow, UiMachine, base, nothing, stored
 
 MAP_DIR = first.MAP_DIR.parent / "viewunified2-map"
-SHARDS = {"V1A": "V1A_elf_abi_viewbase.json"}
+SHARDS = {"V1A": "V1A_elf_abi_viewbase.json", "V1B": "V1B_ux_widgets_pas.json"}
 OBJ, VU = base.OBJ_BASE, base.VU_BASE
 Widgets = dict[str, int]
 
@@ -131,6 +132,35 @@ def wait_for(m: Shadow, view: int, record: tuple[int, ...]) -> None:
     m.put32((end, entry), (vector, begin), (vector + 4, end + 4), (vector + 8, limit))
 
 
+def icon_pos(m: Shadow, flex: int, x: int, y: int, centre: int, limit: int) -> None:
+    mover = flex + 0x1D8
+    item = m.u32(mover + 0x168)
+    size = [m.f32(item + 0x88 + i) if item else 0.0 for i in (0, 4)]
+    if item:
+        first.widget_size(m, mover, *size)
+    state.set_local_pos(m, mover, *(value - half / 2 * centre for value, half in zip((x, y), size)))
+    if not item:
+        return
+    element = mover + state.ELEMENT
+    state.update_world(m, element)
+    place = []
+    for i, value in enumerate((x, y)):
+        scale = m.f32(element + 0x34 + 4 * i)
+        local = (value - m.f32(element + 0x2C + 4 * i)) / scale if scale else 0.0
+        local -= size[i] / 2 * centre
+        if limit:  # keep the item inside the mover, which has the item's own size
+            local = min(max(local, 0.0), m.f32(mover + 0x88 + 4 * i) - size[i])
+        place.append(local)
+    state.set_local_pos(m, item, *place)
+
+
+def display_level(m: Shadow, widget: int, level: int) -> None:
+    """Level 2 hides the widget, as does any of its three display switches."""
+    m.put32((widget + 0x1CC, level))
+    shown = level != 2 and all(m.u8(widget + switch) for switch in (0x15C, 0x15D, 0x1D0))
+    state.set_mode(m, widget, m.u32(widget + 0x180) if shown else 3)
+
+
 # --- cases -----------------------------------------------------------------------------------
 def highlighted(m: UiMachine, w: Widgets, surface: int, item: tuple[int, int], count: int) -> None:
     """Item tables as the camera's set-up step makes them. No layout is open in any slot."""
@@ -207,7 +237,65 @@ def wait_cases() -> Iterator[Case]:
                        lambda m, w, r=record: wait_for(m, w["ViewBaseProduct"], r))
 
 
+def icon_cases() -> Iterator[Case]:
+    def prepare(m: UiMachine, w: Widgets, size: tuple[float, float], corner: tuple[float, float],
+                scale: tuple[float, float], item: bool) -> None:
+        flex = w["PAS_IconFlex"]
+        m.run(state.SET_POS, flex, state.vector(m, *corner))
+        m.uc.mem_write(flex + state.ELEMENT + 0x24, struct.pack("<2f", *scale))
+        if item:
+            m.run(first.SET_SIZE, m.get(flex + 0x1D8 + 0x168), *(first.bits(value) for value in size))
+        else:
+            m.put(flex + 0x1D8 + 0x168, 0)
+
+    for size, corner, scale, item in (((0.0, 0.0), (0.0, 0.0), (1.0, 1.0), True), ((40.0, 30.0), (0.0, 0.0), (1.0, 1.0), True),
+                                      ((41.0, 25.5), (15.0, 60.0), (1.0, 1.0), True), ((40.0, 30.0), (100.0, 9.0), (2.0, 0.5), True),
+                                      ((40.0, 30.0), (100.0, 9.0), (0.0, 1.0), True), ((40.0, 30.0), (5.0, 6.0), (1.0, 1.0), False)):
+        for x, y in ((0, 0), (30, 40), (-12, 400)):
+            for centre in (0, 1):
+                for limit in (0, 1):
+                    yield Case(lambda m, w, a=(size, corner, scale, item): prepare(m, w, *a),
+                               lambda m, w, a=(x, y, centre, limit): (w["PAS_IconFlex"], *a),
+                               lambda m, w, a=(x, y, centre, limit): icon_pos(m, w["PAS_IconFlex"], *a))
+
+
+def level_cases() -> Iterator[Case]:
+    name = "LayoutableWidgetBaseCustom"
+    for switches in ((1, 1, 1), (0, 1, 1), (1, 0, 1), (1, 1, 0)):
+        for mode in (0, 2):
+            for before in (0, 3):
+                for layer in (0, 1):
+                    def prepare(m: UiMachine, w: Widgets, s: tuple[int, ...] = switches, mode: int = mode,
+                                before: int = before, layer: int = layer) -> None:
+                        m.run(state.SET_MODE, w[name], before)
+                        for offset, value in zip((0x15C, 0x15D, 0x1D0), s):
+                            m.uc.mem_write(w[name] + offset, bytes((value,)))
+                        m.put(w[name] + 0x180, mode)
+                        m.put(w[name] + 0x1D4, layer)
+
+                    for level in range(4):
+                        yield Case(prepare, lambda m, w, v=level: (w[name], v), lambda m, w, v=level: display_level(m, w[name], v))
+
+
+def dial_cases() -> Iterator[Case]:
+    """The drag button refuses every step here, so only the request to it is checked."""
+    for resets in (0, 1):
+        def prepare(m: UiMachine, w: Widgets, r: int = resets) -> None:
+            m.uc.mem_write(w["PAS_BarCtrlDial"] + 0x590 + 0x9C6, struct.pack("<2H", 1, 0))  # lowest above highest
+            m.uc.mem_write(w["PAS_BarCtrlDial"] + 0x331D, bytes((r,)))
+
+        for direction in range(4):
+            for flag in (0, 1):
+                for finish in (0, 1):
+                    def rule(m: Shadow, w: Widgets, a: tuple[int, int] = (direction, flag)) -> None:
+                        if a[0] < 2:
+                            m.machine.forward = m.machine.exports[STEP], (w["PAS_BarCtrlDial"] + 0x590, (1, -1)[a[0]], a[1])
+
+                    yield Case(prepare, lambda m, w, a=(direction, flag, finish): (w["PAS_BarCtrlDial"], *a), rule)
+
+
 WAIT = VIEW + "11WaitForCompEiiPFbPvES0_"
+STEP = "_ZN14GEN_ButtonDrag9moveScaleEsb"
 
 VIEW_EXPORTS: tuple[Export, ...] = (
     Export("V1A", VIEW + "19UpdateHighlightInfoEv", 0x2F161A, 18, highlight_cases("update")),
@@ -216,6 +304,11 @@ VIEW_EXPORTS: tuple[Export, ...] = (
     Export("V1A", VIEW + "30ProductGetOpenAnimationTriggerEiiPjP15ContainerHelper", 0x2F17A8, 50, trigger_cases("Open")),
     Export("V1A", VIEW + "31ProductGetCloseAnimationTriggerEiiPjP15ContainerHelper", 0x2F17E0, 50, trigger_cases("Close")),
     Export("V1A", WAIT, 0x2F330A, 148, wait_cases),
+)
+WIDGET_EXPORTS: tuple[Export, ...] = (
+    Export("V1B", "_ZN26LayoutableWidgetBaseCustom12setDispLevelE13WGT_DispLevel", 0x40129C, 18, level_cases),
+    Export("V1B", "_ZN15PAS_BarCtrlDial9moveScaleE17WGT_MoveDirectionbb", 0x5B8964, 56, dial_cases),
+    Export("V1B", "_ZN12PAS_IconFlex10setIconPosEiiNS_13StandardPointEb", 0x5BA518, 232, icon_cases),
 )
 WIDGETS = ("ViewBaseProduct", *CONSTRUCTORS)
 
@@ -232,6 +325,8 @@ def start_machine(fw_dev_dir: Path) -> tuple[UiMachine, Widgets, Any]:
 
 BATCHES = (
     first.Batch("E3700005", "view-highlight-replay.json", VIEW_EXPORTS, WIDGETS, start_machine, MAP_DIR, SHARDS,
+                "viewunified2-widget-replay-v1"),
+    first.Batch("E3700006", "widget-position-replay.json", WIDGET_EXPORTS, WIDGETS, start_machine, MAP_DIR, SHARDS,
                 "viewunified2-widget-replay-v1"),
 )
 
