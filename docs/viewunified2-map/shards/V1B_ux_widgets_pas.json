@@ -13,9 +13,10 @@
       "vaddr": "0x0040129c",
       "size": 18,
       "cpp_class": "LayoutableWidgetBaseCustom",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700006"
       ]
     },
     {
@@ -1903,9 +1904,10 @@
       "vaddr": "0x005b8964",
       "size": 56,
       "cpp_class": "PAS_BarCtrlDial",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700006"
       ]
     },
     {
@@ -2030,9 +2032,10 @@
       "vaddr": "0x005ba518",
       "size": 232,
       "cpp_class": "PAS_IconFlex",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700006"
       ]
     },
     {
@@ -9915,8 +9918,8 @@
     "total": 223,
     "unmapped": 0,
     "located": 0,
-    "decompiled": 14,
-    "spec_ready": 209,
+    "decompiled": 11,
+    "spec_ready": 212,
     "sample_entries": [
       {
         "vaddr": "0x0040129c",
