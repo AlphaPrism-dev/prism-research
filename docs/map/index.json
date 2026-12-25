@@ -7839,7 +7839,8 @@
 "C8621",
 "C8622",
 "C6700056",
-"C6700057"
+"C6700057",
+"C6700068"
 ],
 "inactive_claims": []
 },
@@ -8402,7 +8403,7 @@
 "C6700053",
 "C6700054",
 "C6700058",
-"C6700061"
+"C6700069"
 ],
 "inactive_claims": [
 "C49",
@@ -8432,7 +8433,8 @@
 "C9459",
 "C9460",
 "C9464",
-"C6700002"
+"C6700002",
+"C6700061"
 ]
 },
 "qemu.a6700-gpe": {
@@ -9370,11 +9372,11 @@
 "C106",
 "C118",
 "C6700051",
-"C6700056",
-"C6700062"
+"C6700056"
 ],
 "inactive_claims": [
-"C6700060"
+"C6700060",
+"C6700062"
 ]
 },
 "qemu.a6700-icdt": {
@@ -9948,6 +9950,65 @@
 ],
 "inactive_claims": []
 },
+"qemu.a6700-lens": {
+"area": "qemu-a6700",
+"name": "ILCE-6700 generic lens and exposure model (cp-lens, cp-opd)",
+"kind": "device",
+"address": null,
+"aliases": [
+"cp-lens",
+"cp-lens-mf",
+"cp-fopd-events",
+"cp-opd",
+"a6700-lens",
+"0xF1001000",
+"0xF3590000"
+],
+"anchor": "qemu-a6700.md#qemu-a6700-lens",
+"active_claims": [
+"C6700065",
+"C6700066"
+],
+"inactive_claims": []
+},
+"qemu.a6700-still": {
+"area": "qemu-a6700",
+"name": "ILCE-6700 still development, file and CP SPI link to Adam (apjpeg, cp-aspi)",
+"kind": "device",
+"address": null,
+"aliases": [
+"apjpeg",
+"cp-aspi",
+"a6700-pl080",
+"0xF101C000",
+"0xF1058000",
+"0xF3020000"
+],
+"anchor": "qemu-a6700.md#qemu-a6700-still",
+"active_claims": [
+"C6700064"
+],
+"inactive_claims": []
+},
+"qemu.a6700-movie": {
+"area": "qemu-a6700",
+"name": "ILCE-6700 movie live view and video encoder core (imola, sysv-field-irq)",
+"kind": "device",
+"address": null,
+"aliases": [
+"imola",
+"sysv-field-irq",
+"0xF3800000",
+"0xF3804000",
+"sd-card-uhs"
+],
+"anchor": "qemu-a6700.md#qemu-a6700-movie",
+"active_claims": [
+"C6700067",
+"C6700068"
+],
+"inactive_claims": []
+},
 "qemu.a6700-darwin": {
 "area": "qemu-a6700",
 "name": "Darwin sub-MCU machine and the AP SIO ch0 link (sony-a6700-darwin, a6700-sio, darwin-link)",
@@ -9988,10 +10049,11 @@
 "C6700054",
 "C6700056",
 "C6700058",
-"C6700062"
+"C6700064"
 ],
 "inactive_claims": [
-"C6700060"
+"C6700060",
+"C6700062"
 ]
 },
 "qemu.a6700-ap-ddrc": {
@@ -44591,7 +44653,7 @@
 "kind": "claim",
 "id": "C6700061",
 "file": "6700063-a6700-lens-interface-static-decode.md",
-"status": "verified-offline"
+"status": "retracted"
 },
 {
 "area": "qemu-a6700",
@@ -44606,7 +44668,7 @@
 "kind": "claim",
 "id": "C6700062",
 "file": "6700064-a6700-shot-ends-without-camera-error.md",
-"status": "verified-offline"
+"status": "retracted"
 }
 ],
 "E6700065": [
@@ -44616,6 +44678,90 @@
 "id": "C6700063",
 "file": "6700065-a6700-playback-return-to-live-view-ap-engines.md",
 "status": "verified-offline"
+}
+],
+"E6700067": [
+{
+"area": "qemu-a6700",
+"kind": "claim",
+"id": "C6700064",
+"file": "6700067-a6700-still-development-jpeg-file-and-quick-shots.md",
+"status": "verified-offline"
+},
+{
+"area": "qemu-a6700",
+"kind": "frontier",
+"id": "F33",
+"file": "6700067-a6700-still-development-jpeg-file-and-quick-shots.md"
+}
+],
+"E6700068": [
+{
+"area": "qemu-a6700",
+"kind": "claim",
+"id": "C6700065",
+"file": "6700068-a6700-generic-lens-aperture-focus-drive.md",
+"status": "verified-offline"
+},
+{
+"area": "qemu-a6700",
+"kind": "frontier",
+"id": "F33",
+"file": "6700068-a6700-generic-lens-aperture-focus-drive.md"
+}
+],
+"E6700069": [
+{
+"area": "qemu-a6700",
+"kind": "claim",
+"id": "C6700066",
+"file": "6700069-a6700-automatic-exposure-opd.md",
+"status": "verified-offline"
+},
+{
+"area": "qemu-a6700",
+"kind": "frontier",
+"id": "F33",
+"file": "6700069-a6700-automatic-exposure-opd.md"
+}
+],
+"E6700070": [
+{
+"area": "qemu-a6700",
+"kind": "claim",
+"id": "C6700067",
+"file": "6700070-a6700-movie-live-view-and-encoder-core.md",
+"status": "verified-offline"
+},
+{
+"area": "qemu-a6700",
+"kind": "frontier",
+"id": "F33",
+"file": "6700070-a6700-movie-live-view-and-encoder-core.md"
+}
+],
+"E6700071": [
+{
+"area": "qemu-a6700",
+"kind": "claim",
+"id": "C6700068",
+"file": "6700071-a6700-uhs-card-link-stop-and-lockstep-skew.md",
+"status": "verified-offline"
+}
+],
+"E6700072": [
+{
+"area": "qemu-a6700",
+"kind": "claim",
+"id": "C6700069",
+"file": "6700072-a6700-integration-checks-and-reviews.md",
+"status": "verified-offline"
+},
+{
+"area": "qemu-a6700",
+"kind": "frontier",
+"id": "F33",
+"file": "6700072-a6700-integration-checks-and-reviews.md"
 }
 ],
 "E7000": [
@@ -72411,6 +72557,24 @@
 "6700066-a6700-integration-check-and-review-of-the-shot-and-return-models.md": [
 "qemu-a6700"
 ],
+"6700067-a6700-still-development-jpeg-file-and-quick-shots.md": [
+"qemu-a6700"
+],
+"6700068-a6700-generic-lens-aperture-focus-drive.md": [
+"qemu-a6700"
+],
+"6700069-a6700-automatic-exposure-opd.md": [
+"qemu-a6700"
+],
+"6700070-a6700-movie-live-view-and-encoder-core.md": [
+"qemu-a6700"
+],
+"6700071-a6700-uhs-card-link-stop-and-lockstep-skew.md": [
+"qemu-a6700"
+],
+"6700072-a6700-integration-checks-and-reviews.md": [
+"qemu-a6700"
+],
 "7000-avcam-leaf-function-contracts-batch-3.md": [
 "qemu-a6400"
 ],
@@ -75541,6 +75705,30 @@
 "status": "current"
 },
 "6700066-a6700-integration-check-and-review-of-the-shot-and-return-models.md": {
+"area": "qemu-a6700",
+"status": "current"
+},
+"6700067-a6700-still-development-jpeg-file-and-quick-shots.md": {
+"area": "qemu-a6700",
+"status": "current"
+},
+"6700068-a6700-generic-lens-aperture-focus-drive.md": {
+"area": "qemu-a6700",
+"status": "current"
+},
+"6700069-a6700-automatic-exposure-opd.md": {
+"area": "qemu-a6700",
+"status": "current"
+},
+"6700070-a6700-movie-live-view-and-encoder-core.md": {
+"area": "qemu-a6700",
+"status": "current"
+},
+"6700071-a6700-uhs-card-link-stop-and-lockstep-skew.md": {
+"area": "qemu-a6700",
+"status": "current"
+},
+"6700072-a6700-integration-checks-and-reviews.md": {
 "area": "qemu-a6700",
 "status": "current"
 },

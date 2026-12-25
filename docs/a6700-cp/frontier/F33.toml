@@ -4,10 +4,10 @@
 [frontier]
 id = "F33"
 title = "Functions beyond the shooting screen: the still picture file and the lens."
-statement = "The simulator reaches the shooting screen with live view and operator inputs, powers off by the switch and shows card pictures upright. Live view returns from playback (E6700065) and a shot ends without the camera error screen (E6700064), but no picture is developed or written, the CP stops after a shot, and there is no lens on main."
+statement = "Still files, a lens, exposure and movie live view work in part (E6700067 to E6700070). Open: the shutter after the movie position, autofocus, a steady exposure at F11, HEIF, and one co-simulation run of emulators fd47a9d (E6700072)."
 status = "open"
-updated = "2026-12-24"
-facts = ["E6700061", "E6700062", "E6700063", "E6700064", "E6700065", "E6700066"]
+updated = "2026-12-25"
+facts = ["E6700061", "E6700062", "E6700063", "E6700064", "E6700065", "E6700066", "E6700067", "E6700068", "E6700069", "E6700070", "E6700071", "E6700072"]
 
 [[hypothesis]]
 id = "F33-H1"
@@ -52,3 +52,25 @@ id = "F33-H7"
 statement = "Live view does not return from playback because the AP has no model for the engines on which av-cam runs the VGA-cache resize."
 status = "supported"
 evidence_for = ["E6700065"]
+
+[[hypothesis]]
+id = "F33-H8"
+statement = "After the movie position the shutter stays disabled because the CP audio DSP core raises no completion, so zoom noise reduction never finishes its start."
+status = "open"
+evidence_for = ["E6700070"]
+
+[hypothesis.discriminator]
+kind = "trace-query"
+tool = "CP window trace of one movie-to-photo run on branch en-sacore (needs the run pause lifted)"
+text = "Does zoom noise reduction get its start reply and does the CP shutter enable word return to 1 after the lever?"
+
+[[hypothesis]]
+id = "F33-H9"
+statement = "Autofocus keeps no contrast peak because several focus records share one lens position."
+status = "open"
+evidence_for = ["E6700068"]
+
+[hypothesis.discriminator]
+kind = "trace-query"
+tool = "CP watch on the focus history entries in one AF run on branch fb-af7 (needs the run pause lifted)"
+text = "Does each focus record have its own lens position, and does the CP then show the focus mark?"

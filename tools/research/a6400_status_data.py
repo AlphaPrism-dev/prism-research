@@ -219,19 +219,19 @@ class StatusSnapshot:
 
 STATUS_SNAPSHOT = StatusSnapshot(
     schema_version=1,
-    as_of="2026-12-24",
+    as_of="2026-12-25",
     latest=EvidenceRef(
-        evidence_id="E6700066",
-        path="docs/evidence/6700066-a6700-integration-check-and-review-of-the-shot-and-return-models.md",
-        date="2026-12-24",
-        title="ILCE-6700 simulator: shot without error screen and return to live view, integration check",
+        evidence_id="E6700072",
+        path="docs/evidence/6700072-a6700-integration-checks-and-reviews.md",
+        date="2026-12-25",
+        title="ILCE-6700 simulator: integration checks and reviews since E6700066",
         demonstrated=(
-            "On the merged build the simulator returns from playback to live view and a shot ends in live view; a run "
-            "resumed from the boot checkpoint matches the real boot frame for frame."
+            "On the builds of their packages the simulator wrote still pictures as ARW and JPEG, ran movie live view "
+            "and followed automatic exposure with a generic lens."
         ),
         boundary=(
-            "Simulator only, with assumed MCU revision and shutter times. No developed picture or file is produced and the "
-            "CP stops about 10 s after a shot. There is no lens, audio or movie recording."
+            "Simulator only. The latest emulator commit as a whole has had no co-simulation run. Autofocus, photo after "
+            "movie, HEIF, movie recording and audio do not work."
         ),
         tier="QEMU SIMULATION",
     ),
