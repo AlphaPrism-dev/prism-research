@@ -101,3 +101,6 @@ a layout, listing its items, moving and pressing the selection.
 
 `tools.research.libobj_service_replay` replays caution calls and configuration of a view, and the search for a
 widget that accepts a drop. [E2400019](evidence/2400019-libobj-view-input-replay.md)
+
+`tools.research.libobj_cache_menu_replay` replays the hand-over of cached images, the loading of a menu table and
+two destructors. [E2400020](evidence/2400020-libobj-cache-menu-replay.md)

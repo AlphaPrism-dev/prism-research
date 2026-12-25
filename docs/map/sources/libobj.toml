@@ -44,6 +44,7 @@ records = [
   "E2400017",
   "E2400018",
   "E2400019",
+  "E2400020",
 ]
 deep_reviewed = [
   "E0483",
@@ -79,6 +80,7 @@ deep_reviewed = [
   "E2400017",
   "E2400018",
   "E2400019",
+  "E2400020",
 ]
 
 [[entity]]
@@ -474,3 +476,10 @@ entities = ["libObj.so", "libobj.shard-map"]
 status = "verified-offline"
 text = "In the ILCE-6400 2.00 updater libObj.so, six O1B exports have replayed contracts. ViewBase::setCautionTrigger reports a message for the whole camera or for the surface of the view, setConfig copies eight configuration answers into the view, and Widget::findDropReceiveWidget and drop ask the widget under a point whether it accepts a drop, which no widget class of the updater does. Unicorn 2.1.4 replay on objects from original constructors, with no Sony function replaced, matched the same steps run one by one in memory, call order and arguments in 59 of 59 cases. The inner behaviour of the called routines and the paths listed in E2400019 as not run are not covered."
 evidence = ["E2400019"]
+
+[[claim]]
+id = "C2400017"
+entities = ["libObj.so", "libobj.shard-map"]
+status = "verified-offline"
+text = "In the ILCE-6400 2.00 updater libObj.so, five O1C exports have replayed contracts. GEN_CacheInsImg::setCacheIns stores a copy of a message and lets the widget read it, setImage shows its image, CmnViewMenuData::initMenuData loads a menu table after dropping the old one, and the destructors of GEN_Calendar and GEN_CacheInsBase release the objects they own in a fixed order. Unicorn 2.1.4 replay on objects from original constructors, with no Sony function replaced, matched the same steps run one by one in memory, call order and arguments in 33 of 33 cases. The inner behaviour of the called routines and the paths listed in E2400020 as not run are not covered."
+evidence = ["E2400020"]
