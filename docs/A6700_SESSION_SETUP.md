@@ -471,6 +471,9 @@ use `-processor AARCH64:LE:64:v8A -loader BinaryLoader`; never import these file
   strmaps and `a6700_disasm` (section 2.10) instead.
 - **ILCE-6400 history.** [The saved-state comparison](evidence/1300010-avcam-preview-shutter-floor.md#inputs-and-setup)
   requires `--history` for the E8146 capture directory and accepts the same two replay options below.
+  [The finder extension](evidence/1300018-avcam-finder-transition.md#inputs-and-setup) uses
+  `--finder` for the independent preview controls. Add `--finder-log FILE` to verify one of
+  the four pinned QEMU logs. These are ILCE-6400 inputs only.
 - **ILCE-6400 only.** [The two still EE verifiers](evidence/1300009-avcam-cs-command-rows.md#inputs-and-setup)
   accept an updater image. `--reverse` changes the replay order. `--delay-latch` permits exactly one
   guest delay store and readback. Neither tool uses the ILCE-6700 setup.

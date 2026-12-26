@@ -588,7 +588,8 @@
         "C1300008",
         "C1300009",
         "C1300010",
-        "C1300011"
+        "C1300011",
+        "C1300021"
       ],
       "inactive_claims": []
     },
@@ -724,14 +725,28 @@
         "0x64353584",
         "0x64353588",
         "0x63928c32",
-        "shutter floor"
+        "shutter floor",
+        "finder frame rate",
+        "0x63927b70",
+        "0x63927b78",
+        "0x638e91ec",
+        "0x63b9dc38",
+        "0x63ba15ba",
+        "0x63c12eda",
+        "0x64191ef0",
+        "0x638f53bc",
+        "0x6433f4f4",
+        "0x63b98b90",
+        "0x63b98eae",
+        "0x638fb668"
       ],
       "anchor": "avcam.md#avcam-still-ee",
       "active_claims": [
         "C1300008",
         "C1300009",
         "C1300010",
-        "C1300011"
+        "C1300011",
+        "C1300021"
       ],
       "inactive_claims": []
     },
@@ -25488,6 +25503,13 @@
         "id": "C1300011",
         "file": "1300009-avcam-cs-command-rows.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300021",
+        "file": "1300009-avcam-cs-command-rows.md",
+        "status": "verified-offline"
       }
     ],
     "E1300010": [
@@ -25496,6 +25518,22 @@
         "kind": "claim",
         "id": "C1300011",
         "file": "1300010-avcam-preview-shutter-floor.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300021",
+        "file": "1300010-avcam-preview-shutter-floor.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1300018": [
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300021",
+        "file": "1300018-avcam-finder-transition.md",
         "status": "verified-offline"
       }
     ],
@@ -45832,6 +45870,13 @@
         "area": "avcam",
         "kind": "claim",
         "id": "C1300011",
+        "file": "8146-dfeout-resource-mask-lifetime.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300021",
         "file": "8146-dfeout-resource-mask-lifetime.md",
         "status": "verified-offline"
       },
@@ -66853,6 +66898,9 @@
       "avcam"
     ],
     "1300010-avcam-preview-shutter-floor.md": [
+      "avcam"
+    ],
+    "1300018-avcam-finder-transition.md": [
       "avcam"
     ],
     "1600001-dmm-f03-rule0-headroom-and-dynamic-pool-resizing.md": [

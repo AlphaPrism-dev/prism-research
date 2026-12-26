@@ -118,6 +118,7 @@ snapshot or its recorded test count.
 
 | ID | Date | Claim |
 | --- | --- | --- |
+| [E1300018](1300018-avcam-finder-transition.md) | 2026-12-26 | Why the ILCE-6400 finder keeps its previous timing for four intervals and when the next shutter count changes in QEMU. |
 | [E1300010](1300010-avcam-preview-shutter-floor.md) | 2026-12-26 | Two inputs independently mask the rate difference in the E8146 QEMU preview data. |
 | [E1300009](1300009-avcam-cs-command-rows.md) | 2026-12-26 | All 96 packaged CS command rows, four display requests each, with explicit event and imager boundaries. |
 | [E1300008](1300008-avcam-still-ee-profile-and-shutter-count.md) | 2026-12-26 | ILCE-6400 updater display quality, profile keys 1 and 3 and the next shutter count consumed by ZAF. |

@@ -9,6 +9,8 @@ from unittest.mock import patch
 
 from tools.research import avcam_ee_commands as commands
 from tools.research import avcam_ee_history as history
+from tools.research import _avcam_ee_trace as finder_log
+from tools.research import _avcam_ee_timing as timing
 from tools.research import avcam_still_ee as ee
 from tools.research import _avcam_still_ee_vm as vm
 
@@ -113,6 +115,118 @@ class CommandRows(unittest.TestCase):
     def test_wrong_boundary_is_never_an_empty_reply(self):
         with self.assertRaisesRegex(ValueError, "Unqualified stop"):
             commands.qualify_stop(None, 0, 0)
+
+
+class FinderAndRate(unittest.TestCase):
+    def test_deadline_is_relative_to_the_queued_stamp_and_wraps(self):
+        self.assertEqual(timing.deadline(682, 0, 0, 0), 685)
+        self.assertEqual(timing.deadline(805, 0, 4, 0), 808)
+        self.assertEqual(timing.deadline(0xFFFFFE, 1, 4, 0), 0)
+        self.assertEqual(timing.deadline(0xFFFFFF, 0, 4, 0), 2)
+        self.assertEqual(timing.deadline(0, 0, 2, 1), 13)
+        for bad in ((-1, 0, 0, 0), (1, 2, 0, 0), (1, 0, 3, 0), (1, 0, 0, 2)):
+            with self.assertRaises(ValueError):
+                timing.deadline(*bad)
+
+    def test_clearing_enable_preserves_a_stale_pair(self):
+        state = timing.enabled_tuple(4, 0, (0, 0, 0))
+        self.assertEqual(state, (3, 0, 1, 1))
+        self.assertEqual(timing.enabled_tuple(0, 0, state[:3]), (3, 0, 1, 0))
+        self.assertEqual(timing.enabled_tuple(4, 1, state[:3]), (2, 0, 1, 1))
+        self.assertEqual(timing.enabled_tuple(5, 1, state[:3]), (5, 0, 2, 1))
+        with self.assertRaises(ValueError):
+            timing.enabled_tuple(4, 2, state[:3])
+
+    def test_probe_order_accepts_interleaving_and_rejects_repeated_required_hits(self):
+        order = ["F", "calc", "dest", "delayEntry"]
+        finder_log.check_order(["F", "job", "calc", "dest", "select", "delayEntry"], order)
+        for seq in (order[:-1], [*order, "F"], ["F", "dest", "calc", "delayEntry"]):
+            with self.assertRaises(ValueError):
+                finder_log.check_order(seq, order)
+        self.assertEqual(finder_log.profile("stamp")["calc"], "0x63c12eda")
+        self.assertEqual(finder_log.profile("timing")["slotEnable"], "0x63b98eae")
+
+    def test_deadline_may_precede_main_but_must_precede_the_consumer(self):
+        names = "queued driver early first source calc delta before publish save dest finish".split()
+        def verify(order, cpu=2):
+            events = [{"id": name, "cpu": cpu if name in names else 0} for name in order]
+            finder_log.check_deadline_path(events)
+        verify(["arm", "tick", *names, "begin", "F", "delayEntry"])
+        verify(["arm", "tick", "begin", "F", *names[:-1], "job", "ecSource", "finish", "delayEntry"], 0)
+        for invalid in (["arm", *names, "tick", "delayEntry"],
+                        ["arm", "tick", *names[:-1], "delayEntry", "finish"]):
+            with self.assertRaises(ValueError):
+                verify(invalid)
+        with self.assertRaises(ValueError):
+            verify(["arm", "tick", *names, "delayEntry"], 4)
+
+    def test_trace_distinguishes_skipped_reads_and_zero_operands(self):
+        evf = ["evf0", "evf0Test", "high", "highTest", "evf", "evfTest", "hint"]
+        monitor = ["evf0", "evf0Test", "evf", "evfTest", "rate", "rateTest", "auto2", "hint"]
+        fast = ["evf0", "evf0Test", "high", "highTest", "gateArg", "gateResult", "fastHint", "hint"]
+        for path, state in ((evf, (1, 0)), (monitor, (0, 0)), (monitor, (0, 1)), (fast, (1, 1))):
+            finder_log.check_menu_path(path, *state)
+            for idx in range(len(path)):
+                with self.assertRaises(ValueError):
+                    finder_log.check_menu_path(path[:idx] + path[idx + 1:], *state)
+        with self.assertRaises(ValueError):
+            finder_log.check_menu_path(monitor, 1, 0)
+
+    def test_pinned_probe_and_ram_addresses(self):
+        sites = finder_log.profile()
+        self.assertEqual((sites["rate"], sites["fallback"]), ("0x63927bba", "0x63ba15ba"))
+        raw = {"id": "outN", "deref": [{"addr": "0x64353570", "hex": "04000000"}]}
+        self.assertEqual(finder_log.word(finder_log.block(raw, 0, ee.AUX, 4)), 4)
+        for va, size in ((ee.AUX + 4, 4), (ee.AUX, 2)):
+            with self.assertRaises(ValueError):
+                finder_log.block(raw, 0, va, size)
+        with self.assertRaises(ValueError):
+            finder_log.word(bytes(3))
+        with self.assertRaises(ValueError):
+            finder_log.verify_trace(Path(__file__))
+
+    def test_retained_control_is_a_separate_source(self):
+        for index in range(8):
+            flags = tuple((index >> bit) & 1 for bit in range(3))
+            for code in (0, 1):
+                self.assertEqual(history.retained_pair(flags, 2, code),
+                                 (0, code) if index else (4, 0))
+                self.assertEqual(history.retained_pair(flags, 4, code), (4, 0))
+        with self.assertRaises(ValueError):
+            history.retained_pair((0, 1, 0), 3, 1)
+
+    def test_evf_precedes_rate_and_high_speed_requires_both_words(self):
+        for eye, high, mask, state, expected in (
+                (0, 0, 2, 0, (True, 2)), (0, 1, 2, 0, (True, 2)),
+                (1, 0, 2, 0, (False, 0)), (1, 1, 2, 0, (False, 4)),
+                (1, 1, 2, 1, (False, 0)), (1, 1, 8, 1, (False, 4))):
+            gate = history.Finder(eye, high, mask, state, 0)
+            self.assertEqual(gate.request(0), expected)
+            self.assertEqual(gate.request(1), (not eye, 0 if not eye else expected[1]))
+        for bad in ((2, 0, 2, 0, 0), (0, 2, 2, 0, 0), (1, 1, -1, 1, 1),
+                    (1, 1, 2, 2, 0), (1, 1, 2, 1, 2)):
+            with self.assertRaises(ValueError):
+                history.Finder(*bad)
+
+    def test_held_candidate_and_phase_are_separate(self):
+        # A requested STD mode can leave the old key 3 in place.
+        gate = history.Finder(1, 1, 2, 0, 0)
+        self.assertEqual(gate.keys(0), (1, 3))
+        self.assertEqual(replace(gate, code=1).keys(0), (18, 3))
+        self.assertEqual(replace(gate, status=1).keys(0), (1, 1))
+        self.assertEqual(replace(gate, code=1, status=1).keys(1), (3, 3))
+        for count, ordinary in ((0, 1), (1, 1), (2, 2), (3, 4), (4, 4), (129, 128)):
+            self.assertEqual(history.phase_count(count, 0), ordinary)
+            self.assertEqual(history.phase_count(count, 1), 1)
+        with self.assertRaises(ValueError):
+            history.phase_count(4, 2)
+
+    def test_finder_matrix_keeps_captured_and_counterfactual_cases(self):
+        cases = list(history.finder_cases())
+        self.assertEqual(len(cases), 240)
+        self.assertEqual(len(set(cases)), len(cases))
+        self.assertIn((0, 0, history.HISTORICAL, history.Finder(0, 0, 2, 1, 0)), cases)
+        self.assertIn((1, 0, (0, 4, 4), history.Finder(0, 1, 2, 0, 1)), cases)
 
 
 class PriorState(unittest.TestCase):

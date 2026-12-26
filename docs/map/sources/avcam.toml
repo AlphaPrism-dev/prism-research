@@ -29,6 +29,7 @@ records = [
   "E1300008",
   "E1300009",
   "E1300010",
+  "E1300018",
 ]
 deep_reviewed = [
   "E0759",
@@ -46,6 +47,7 @@ deep_reviewed = [
   "E1300008",
   "E1300009",
   "E1300010",
+  "E1300018",
 ]
 not_covered = """
 DMM kernel driver internals (dmm-idt area), per-mod FilmSimulations/SLog3Ext userland
@@ -109,8 +111,8 @@ summary = "Shard 1C (8 functions, 3 tags, 5 MMIO pages; 58.75 %) and Shard 2A (2
 id = "avcam.still-ee"
 kind = "process"
 name = "ILCE-6400 display resolution and still EE shutter selection"
-aliases = ["still EE", "display resolution", "VD_Pre", "UpdateModeState", "shut(next)", "0x4033", "0x40e1", "0x40ec", "0x410d", "0x64407cec", "0x64407cfc", "0x63927bba", "0x638f6216", "0x639233c2", "0x63928c62", "0x63923f96", "0x63f17d14", "0xf340203c", "CS_Command", "0x638f54a4", "0x63e1f978", "0x6392776c", "0x64351f1c", "0x64330600", "0x64353574", "0x64353584", "0x64353588", "0x63928c32", "shutter floor"]
-summary = "Two independent updater command bytes reach the imager profile and the next shutter count under explicit frame-state conditions."
+aliases = ["still EE", "display resolution", "VD_Pre", "UpdateModeState", "shut(next)", "0x4033", "0x40e1", "0x40ec", "0x410d", "0x64407cec", "0x64407cfc", "0x63927bba", "0x638f6216", "0x639233c2", "0x63928c62", "0x63923f96", "0x63f17d14", "0xf340203c", "CS_Command", "0x638f54a4", "0x63e1f978", "0x6392776c", "0x64351f1c", "0x64330600", "0x64353574", "0x64353584", "0x64353588", "0x63928c32", "shutter floor", "finder frame rate", "0x63927b70", "0x63927b78", "0x638e91ec", "0x63b9dc38", "0x63ba15ba", "0x63c12eda", "0x64191ef0", "0x638f53bc", "0x6433f4f4", "0x63b98b90", "0x63b98eae", "0x638fb668"]
+summary = "Two independent updater command bytes reach the imager profile and the next shutter count under explicit frame-state conditions. The original finder path can skip the rate load and keep using the previous timing state for four intervals."
 
 # ---------------------------------------------------------------- claims
 
@@ -218,6 +220,13 @@ entities = ["avcam.still-ee", "avcam.a6400_map_build"]
 status = "verified-offline"
 text = "The E8146 QEMU preview capture contains command 0x102, IMX284 key 3 and shutter count 4. In independent original-code windows AUTO and MAX change the hint to 2 or 0 but both leave the next count at 4. A request at 0x64353574 and the floor at 0x64353584 independently mask the difference. Eight of 53 input triples distinguish the two rates. Recording controls stop at an event before the tested loads. No physical panel rate is established."
 evidence = ["E1300010", "E1300009", "E1300008", "E8146"]
+
+[[claim]]
+id = "C1300021"
+entities = ["avcam.still-ee", "avcam.a6400_map_build"]
+status = "verified-offline"
+text = "In the observed ILCE-6400 QEMU preview with CS ID 0x102, an active finder skips the still EE rate load. Across two builds the EC worker retained the previous mode for four intervals on all 18 exits from fast finder mode, publishing (0,1) instead of (4,0). The next selector can then produce 2/4/4. An independent phase test explains 1/1/1. Standard kept 4/4/4 for all 3416 complete intervals. The guest deadline is relative to the following task input. Physical refresh rate remains unknown."
+evidence = ["E1300018", "E1300010", "E1300009", "E8146"]
 
 # ---------------------------------------------------------------- frontier
 

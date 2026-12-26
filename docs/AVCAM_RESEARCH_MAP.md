@@ -212,6 +212,11 @@ answer. Effort is quoted as the measured scope, not as an estimate.
 
 ### 2B — IMX284 sensor, readout timing and P2S
 
+[E1300018](evidence/1300018-avcam-finder-transition.md) separates the finder request,
+the applied timing word and the retained EC choice. On the observed QEMU route
+the old mode lasts four intervals and the next selector consumes the resulting
+pair one interval later. The guest deadline and the panel clock are distinct.
+
 [E1300010](evidence/1300010-avcam-preview-shutter-floor.md) finds command 0x102 in a
 saved QEMU preview. The existing request and a second lower bound hold its next shutter
 count at 4 under both AUTO and MAX. Physical timing remains unmeasured.

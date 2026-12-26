@@ -52,6 +52,9 @@ WATCH = (
 )
 COMMAND_WATCH = (0x638E82DC, 0x638E82EA, 0x638E8410, 0x63D380E2, 0x638F54A4, 0x63AC49CC, 0x63D89D4E,
                  0x638FADD2, 0x63928BD8, 0x63928C30, 0x63928C32, 0x63928C3E)
+FINDER_WATCH = (0x63927B70, 0x63927B78, 0x63927B86, 0x63927BB4, 0x63929ADC,
+                0x638FADD8, 0x638FB668, 0x63B9DC72, 0x63BA15BA, 0x63B9DCBC, 0x63B9DCCC,
+                0x63B98EAE, 0x638F53BC, 0x638F526C, 0x63C12F16)
 
 
 def check(got, expected, label: str):
@@ -112,7 +115,8 @@ class DelayLatch:
 class Guest:
     """Single case, pinned image, new stack for every independent window."""
 
-    def __init__(self, image: bytes, scratch: int, observed: bool, latch: bool, *, commands=False):
+    def __init__(self, image: bytes, scratch: int, observed: bool, latch: bool, *, commands=False,
+                 finder=False, timing=False):
         self.base = scratch
         self.sp = scratch + 0x10000
         self.poison = 0xA7 if scratch == 0x18000000 else 0x5C
@@ -131,11 +135,14 @@ class Guest:
         vm.mem_protect(ORIL_BASE, CODE_END - ORIL_BASE, r | x)
         for page in WRITABLE + (COMMAND_RAM if commands else ()):
             vm.mem_protect(page, 4096, r | w)
+        if timing:
+            # Only the isolated countdown windows need the timing globals.
+            vm.mem_protect(0x6433F000, 4096, r | w)
         vm.mem_map(scratch, 0x5000, r | w)
         vm.mem_map(self.sp - 0x2000, 0x3000, r | w)
         self.latch = DelayLatch(vm) if latch else None
         if observed:
-            for pc in WATCH + (COMMAND_WATCH if commands else ()):
+            for pc in WATCH + (COMMAND_WATCH if commands else ()) + (FINDER_WATCH if finder else ()):
                 self.hooks.append(vm.hook_add(uc.UC_HOOK_CODE, self._visit, begin=pc, end=pc))
             for lo, hi in ((SETTINGS + 0xAC, SETTINGS + 0xCC), (FRAME + 0xAC, FRAME + 0xCC),
                            (FRAME + 0xA44, FRAME + 0xA68), (FRAME + 0xEB8, FRAME + 0xED4),
