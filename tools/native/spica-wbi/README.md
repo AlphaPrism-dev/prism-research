@@ -1,8 +1,9 @@
 # spica-wbi
 
-Check a bounded [E3000003](../../../docs/evidence/3000003-spica-scheduled-movie-taps.md)
-capture from a stock ILCE-6400 v2.00 WBI session. This program only opens a
-receipt and its trace. It never launches a VM.
+Check a bounded stock ILCE-6400 v2.00 WBI session from
+[E3000003](../../../docs/evidence/3000003-spica-scheduled-movie-taps.md) or
+[E3000004](../../../docs/evidence/3000004-spica-stripe-geometry.md).
+This program opens a receipt and its trace. It never launches a VM.
 
 ## Inputs and setup
 
@@ -56,12 +57,14 @@ counter stops the capture.
 | `--profile late` | Tap address, second selector, table operands and SPICA core stores |
 | `--profile origin` | Source of both task parameter words, task assignment and dispatch through DMM and RC |
 | `--profile refresh` | Conditional parameter updates and the frame fields written by the guest |
+| `--profile stripe` | Three DMM shares, RC windows, both SPICA image channels and the subsequent APL addresses and dimensions |
 | `--zoom off` (default), `2x`, `sweep` | Leave zoom unchanged, set ×2 before MOVIE or move in and out during REC |
 | `--plugin` | Optional exact recorded v7 build. Omit to compile the pinned source with the QEMU headers, GLib and pkg-config. |
 
 The probe table columns are ID, instruction address and profiles
 ([`f` flow, `t` tasks, `m` RAM](sites.tsv), [`l` files](files.tsv),
-[`r` late](late.tsv), [`o` origin](origin.tsv), [`g` refresh](refresh.tsv)).
+[`r` late](late.tsv), [`o` origin](origin.tsv), [`g` refresh](refresh.tsv),
+[`s` stripe](stripe.tsv)).
 The two kernel probes in the file profile are ARM. The av-cam probes
 are Thumb. The reader checks the profile digest, input
 identities, key sequence, menu receipt, descriptor, recording geometry and
@@ -125,3 +128,25 @@ only complete blocks. `index_208_248_by_retained_q` groups the later
 index and last two values by retained integer input.
 `retained_q_halfword_index_208_248` records the counts after also
 distinguishing the halfword at retained row offset 8.
+
+For `stripe`, use `--zoom off` and repeat in `hd`, `4k24` and `4k30`.
+The separate zoom control uses `--mode 4k24 --profile stripe --zoom 2x`.
+The reader checks complete jobs from the first share through APL,
+including the second output record in 4K. Each `first_job` names the
+line interval, task parameter, key and three DMM handles and bases in
+share order `+0x10c`, `+0x94`, `+0x1c`. Its `first_stripes` rows show
+the observed RC x and width, links, APL addresses and the four size
+words in write order (width, height for each bank). Each
+`side_input_output_rc_height` row contains the side, input link, output
+link and RC height from `+0x32`. `rc_widths_cdc_14a` gives the nonzero
+width pairs from parameter `+0xcdc` and `+0x14a` on the checked arithmetic
+branch. `zero_multiplier_jobs` separately records each key, parameter,
+operands and handoff lines where the first word is zero. A missing
+divisor, mismatched sides or a run without a positive pair fails.
+The step repair is checked separately in Unicorn.
+`rc_36_3e_42` records three raw halfwords by their
+offsets from `0x6434bfcc`. The two sets of bases are the observed
+left or single ME and MBL address operands. The check compares the
+right additions and reference subtraction within the same recording.
+See E3000004 for the separate Unicorn controls and the limits on
+inferring pixel transfers from the programmed values.

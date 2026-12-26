@@ -1,4 +1,4 @@
-//! Read a single E3000003 capture. No guest, plugin, firmware or disk image is opened.
+//! Read E3000003 or E3000004 captures. No guest, plugin, firmware or disk image is opened.
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
@@ -11,6 +11,7 @@ const FILE_SITES: &str = include_str!("../files.tsv");
 const LATE_SITES: &str = include_str!("../late.tsv");
 const ORIGIN_SITES: &str = include_str!("../origin.tsv");
 const REFRESH_SITES: &str = include_str!("../refresh.tsv");
+const STRIPE_SITES: &str = include_str!("../stripe.tsv");
 const PAIR: [u32; 4] = [0x11e28c00, 88000, 0x11e3e400, 88000];
 const PRIMARY: u32 = 0x6434ca54;
 const SUB: u32 = 0x64351898;
@@ -28,6 +29,7 @@ mod late;
 mod movie;
 mod origin;
 mod refresh;
+mod stripe;
 mod tasks;
 
 #[derive(Debug, Default)]
@@ -98,6 +100,7 @@ fn sites(profile: &str) -> Result<(&'static str, char)> {
         "late" => Ok((LATE_SITES, 'r')),
         "origin" => Ok((ORIGIN_SITES, 'o')),
         "refresh" => Ok((REFRESH_SITES, 'g')),
+        "stripe" => Ok((STRIPE_SITES, 's')),
         _ => Err("unknown profile".into()),
     }
 }
@@ -553,6 +556,8 @@ fn inspect(dir: &Path) -> Result<Value> {
         files::check(&trace, mode != "hd")?
     } else if profile == "late" {
         late::check(&trace.hits, &recording, mode != "hd", r["zoom"] == "sweep")?
+    } else if profile == "stripe" {
+        stripe::check(&trace.hits, &recording, mode != "hd")?
     } else {
         movie::check(
             &trace,

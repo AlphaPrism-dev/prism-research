@@ -10,7 +10,8 @@ The SPICA 2D bivariate polynomial engine windows at 0xF3810000 and 0xF3910000 (u
 0 and 1), the 0xF3850000/0xF3950000/0xF3A50000 windows the av-cam driver calls APL,
 and the engine the QEMU models call CCNR at 0xF3850000. Covers the
 /usr/sabin/spica_musashi_mov_4k tap tables, the loader state at 0x6435cc38, the
-movie tap submission and the two YC SPICA diagnostic reporters. Includes the adjacent
+movie tap submission, RC stripe coordinates, APL addresses and dimensions,
+and the two YC SPICA diagnostic reporters. Includes the adjacent
 DCV pointer only to distinguish it from the tap record. Excludes the dcv_psf
 deconvolution maths and PP_Detail sharpening (imaging-pipeline), AIF or DFE windows outside the
 SPICA/APL blocks, the VPH display layer, and any optical or ISP meaning that a record
@@ -46,6 +47,7 @@ records = [
   "E3000003",
   "3000003-spica-scheduled-movie-taps/captures.csv",
   "3000003-spica-scheduled-movie-taps/holdout.csv",
+  "E3000004",
 ]
 deep_reviewed = [
   "E0602:sabin",
@@ -65,6 +67,7 @@ deep_reviewed = [
   "E3000001",
   "E3000002",
   "E3000003",
+  "E3000004",
 ]
 
 [[entity]]
@@ -82,10 +85,11 @@ id = "spica.ccnr"
 kind = "device"
 name = "CCNR engine at 0xF3850000"
 aliases = ["CCNR", "0xF3850000", "IRQ 74"]
-summary = """Engine the QEMU models call CCNR: register base 0xF3850000, GIC IRQ 74.
-While a movie records, av-cam programs +0x4A4 with the panel luma plane and
-+0x24/+0x28/+0x2C with its geometry; a still capture uses the same engine with a
-narrow, tall pitch-0 layout."""
+summary = """The QEMU CCNR model uses base 0xF3850000 and GIC IRQ 74.
+On the ILCE-7RM4A the +0x4A4 words matched the panel luma addresses.
+Still capture used a narrow, tall pitch-0 layout.
+The ILCE-6400 movie driver labels this field MBL__OUT_ADDR and configures
+two separate banks for 4K. Its register writes do not establish pixel format."""
 
 [[entity]]
 id = "spica.apl"
@@ -185,6 +189,20 @@ summary = """The update reads the two words at 0x64354280/84, writes
 parameter +0xd04/+0xd08 and mirrors them at 0x64351f2c/30. A task may
 copy the initial 65535/65535 before the update. The staging row, current
 row and retained row start at 0x6434c868, 0x6434c880 and 0x6434c898."""
+
+[[entity]]
+id = "spica.movie-stripes"
+kind = "address"
+name = "Sequence_MovieSplit RC windows and APL output records"
+address = "0x63919206"
+aliases = ["0x638fc62c", "0x638fcaf6", "0x6434bfcc", "0x6392d3e0", "0x6392c48c",
+           "0x6375523c", "0x63752f40", "0x63753948", "0x637544cc",
+           "0x63919584", "0x637548ce", "0x6375474a", "SRC_SHFT_XPOS",
+           "MBL__OUT_ADDR", "ME___OUT_ADDR", "COPY_SRC_ADDR", "REF0_OUT_ADDR",
+           "0x2d8", "0x2d9", "0xf395042c", "0xf39504a4"]
+summary = """The ILCE-6400 v2.00 split caller builds two overlapping RC
+windows and passes local image sizes to SPICA. APL receives the output
+links. The two full-width records have separate DMM owners."""
 
 [[claim]]
 id = "SPC01"
@@ -668,6 +686,37 @@ The 32-word loop at 0x63a1bc4a writes core +0x200 through +0x27c.
 In 4K the words at +0x208 and +0x248 can change with index 0."""
 evidence = ["E3000003", "E3000002", "E3000001"]
 
+[[claim]]
+id = "C3000012"
+entities = ["spica.movie-stripes", "spica.unit"]
+status = "verified-offline"
+text = """ILCE-6400 v2.00 job 4 rounds floor(W/2) up to a multiple of 64 and
+extends each side by 64 at the seam. For W=3840 the RC fields at
+0x6434bfcc +0x34/+0x38 and +0x8c/+0x90 give [0,1984) and [1856,3840).
+The SPICA surfaces have zero local origins in Unicorn. In WBI QEMU
+the image channels use start 0xff000000 with distinct link numbers
+in control bits 16-19. APL receives the output link. HD has one
+[0,1920) interval. Without zoom the RC handoff at 0x638fcaf6 has
+r8/r9 = 6000/1996 in HD, 3912/3912 at 4K 24p and 3976/3976 at 4K 30p.
+In a 24p x2 control three jobs have 0/3912 on both sides. The split
+persists. In Unicorn a zero multiplier makes 0x638fca4e and 0x638fca52
+write 4096 to both steps before the diagnostic call."""
+evidence = ["E3000004", "E3000003"]
+
+[[claim]]
+id = "C3000013"
+entities = ["spica.movie-stripes", "spica.apl", "spica.ccnr"]
+status = "verified-offline"
+text = """In ILCE-6400 v2.00 WBI QEMU, APL IDs 0 and 19 are the left
+and right rows of one 3840x2160 job. Both program 1920x540 and
+1920x2160 size banks. The right +0x420 and +0x4a4 receive separate
+DMM bases plus 1920. The right +0x42c receives the first base plus
+1792. After the first job, +0x450 matches that side's preceding
++0x42c. The caller retains the full record for unit 0x2d9 and
+builds a 3840x540 copy for 0x2d8. HD uses ID 3 and units 0x295
+and 0x293. Physical transfers and seam processing remain unverified."""
+evidence = ["E3000004", "E0856", "E9636:avcam"]
+
 [[frontier]]
 id = "F01"
 title = "Consumption of the 4K tap tables by the SPICA engine"
@@ -702,9 +751,9 @@ next = """E0869 decodes all 3 P2B YC_PIN functions (0x6369ffcc, 0x636a9900, 0x63
 id = "F04"
 title = "Movie noise-reduction and sharpening control"
 state = "open"
-entities = ["spica.ccnr"]
-evidence = ["E0825:7rm4a", "E0851", "E0856"]
-next = """Extend the CCNR model past the luma fill: find where chroma lives and
-identify the input and reference frames at +0x418/+0x428 and +0x420/+0x42C/+0x450.
-A sharpening control claim needs its own register evidence; only the luma-plane
-programming is verified."""
+entities = ["spica.ccnr", "spica.movie-stripes"]
+evidence = ["E0825:7rm4a", "E0851", "E0856", "E3000004"]
+next = """E3000004 identifies the ILCE-6400 address calculations for
++0x420/+0x42c/+0x450. Verify the device accesses, chroma layout and
+handling of the overlapping columns. Trace the +0x418/+0x428 pair
+independently. A sharpening control claim needs its own register evidence."""

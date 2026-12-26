@@ -175,6 +175,22 @@ class MovieCapture(unittest.TestCase):
             self.assertFalse(capture.complete_boundary(first + ret + second + ret + first,
                                                        profile, "4k30"))
 
+    def test_stripe_profile_waits_past_spica_for_apl(self):
+        left = b'{"id":"movie","regs":{"r1":"0x00000001"}}\n'
+        right = b'{"id":"movie","regs":{"r1":"0x10000001"}}\n'
+        end = b'{"id":"end4"}\n'
+        self.assertFalse(capture.complete_boundary(left + end, "stripe", "4k24"))
+        self.assertFalse(capture.complete_boundary(left + right + b'{"id":"splitpost"}\n',
+                                                   "stripe", "4k30"))
+        self.assertTrue(capture.complete_boundary(left + right + end, "stripe", "4k24"))
+        self.assertFalse(capture.complete_boundary(left + right + end + left, "stripe", "4k30"))
+        start = b'{"id":"share","regs":{"lr":"0x63918dd7"}}\n'
+        other = b'{"id":"share","regs":{"lr":"0x638fd84f"}}\n'
+        self.assertFalse(capture.complete_boundary(left + right + end + start, "stripe", "4k30"))
+        self.assertTrue(capture.complete_boundary(left + right + end + other, "stripe", "4k30"))
+        self.assertFalse(capture.complete_boundary(left + b'{"id":"singlepost"}\n', "stripe", "hd"))
+        self.assertTrue(capture.complete_boundary(left + b'{"id":"endHd"}\n', "stripe", "hd"))
+
     @patch.object(capture.time, "sleep", return_value=None)
     def test_shutdown_requires_a_return_after_the_last_job(self, delay):
         base = capture.PROJECT_ROOT / "artifacts/tests"

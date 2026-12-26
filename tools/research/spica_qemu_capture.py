@@ -1,4 +1,4 @@
-"""Capture the stock ILCE-6400 v2.00 movie path for E3000003.
+"""Capture the stock ILCE-6400 v2.00 movie path for E3000003 and E3000004.
 
 Python is QMP harness glue for the existing WBI session, logging-input reader
 and TCG plugin builder. The independent spica-wbi reader checks the trace.
@@ -26,18 +26,19 @@ from tools.research.inventory import digest
 from tools.research.qemu_runtime import check_qemu_abi, require_qemu_run_script
 
 SITES = PROJECT_ROOT / "tools/native/spica-wbi/sites.tsv"
-TABLES = {p: SITES.with_name(p + ".tsv") for p in ("files", "late", "origin", "refresh")}
+TABLES = {p: SITES.with_name(p + ".tsv") for p in ("files", "late", "origin", "refresh", "stripe")}
 TABLE_HASHES = {
     SITES: "e08ba614ff245202247ca507e03ac5816f44d2e5d751fe296b30661bbbf084eb",
     TABLES["files"]: "0d4d9ab7c0b3895f4b718d8b34eb53ffac1d527ea1a06434afd7114cdbf8d853",
     TABLES["late"]: "6a56bf0e8df623abb2c125bc950dad11984a008caadbf585dc2e85a143fce8c0",
     TABLES["origin"]: "c609db5a72c0d65cc7cb4adfc3f07dfac4cbb1bc030f7c8d6b5e886840c2a366",
     TABLES["refresh"]: "ad1107df5a03b0f41cbcc8c6de670e3443ae10840a3bdd64db480a76c061e113",
+    TABLES["stripe"]: "8a26176e7790f40169feb75b3fe3170bee42de40f2222891f6e749f4684cd27e",
 }
 SCHEMA = "A6SPW003"
 PROFILES = {"plain": ("-", 0), "flow": ("f", 64), "tasks": ("t", 64),
             "ram": ("m", 54), "files": ("l", 23), "late": ("r", 64),
-            "origin": ("o", 64), "refresh": ("g", 64)}
+            "origin": ("o", 64), "refresh": ("g", 64), "stripe": ("s", 64)}
 KERNEL_PCS = (0x601BF0C4, 0x601BF0C8)
 MAX_EVENTS = 85_000
 SD = "8f3436af3c8e8b61270096f4efe4129a27ced2d44f07b3f98fab0e01bab6d0b2"
@@ -279,8 +280,17 @@ def complete_boundary(tail, profile, mode):
         return tail.rfind(b'"id":"done"') > tail.rfind(b'"id":"job"')
     start = tail.rfind(b'"id":"movie"')
     post = b'"id":"singlepost"' if mode == "hd" else b'"id":"splitpost"'
-    if start < 0 or tail.rfind(post) <= start:
+    if profile == "stripe":
+        # APL runs after SPICA returns. Wait for the output descriptor too.
+        post = b'"id":"endHd"' if mode == "hd" else b'"id":"end4"'
+    end = tail.rfind(post)
+    if start < 0 or end <= start:
         return False
+    if profile == "stripe":
+        # A new job can already own a DMM record before its first movie call.
+        lr = b'"lr":"0x6391513f"' if mode == "hd" else b'"lr":"0x63918dd7"'
+        if any(b'"id":"share"' in row and lr in row for row in tail[end:].splitlines()):
+            return False
     # Stopping after the first stripe's return still cuts a split submission.
     entry = tail[start:tail.find(b"\n", start)]
     return mode == "hd" or b'"r1":"0x1' in entry

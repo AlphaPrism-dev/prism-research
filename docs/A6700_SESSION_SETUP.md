@@ -53,8 +53,10 @@ they are.
 The [ILCE-6400 SPICA capture](../tools/native/spica-wbi/README.md) pins
 the pre-split launcher for its own invocation. Its `--updater`, `--data-dir`,
 `--qemu-dir`, `--out`, `--mode`, `--profile`, `--zoom` and optional `--plugin`
-belong to `tools.research.spica_qemu_capture` only. Keep the ILCE-6700 resolver
-settings above when returning to AP/CP work.
+belong to `tools.research.spica_qemu_capture` only. Its
+[`--profile stripe`](evidence/3000004-spica-stripe-geometry.md#inputs-and-setup)
+compares the two movie regions. Keep the ILCE-6700 resolver settings
+above when returning to AP/CP work.
 
 **Keeping the boundary.** While upstream `prism-research` still tracks `emulators/`, its
 `emulators/qemu-a6700/` is a frozen pre-split copy that nothing builds or tests once the emulators

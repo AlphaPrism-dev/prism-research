@@ -70,6 +70,13 @@ ratio reaches the second selector. That result chooses tables for a
 32-word core register block. U-05 remains partial pending a device-side
 read of the selected span and a measured image effect.
 
+[E3000004](evidence/3000004-spica-stripe-geometry.md) follows the two
+image paths beside those tap channels. The 4K job gives RC the horizontal
+intervals `[0,1984)` and `[1856,3840)`. SPICA uses local origins of zero.
+Each APL bank programs 1920×540 and 1920×2160. The two full-width
+records have separate DMM owners. Actual pixel disposal or blending at
+the seam remains open.
+
 #### Inputs and setup
 
 Use the repository Python environment and the local updater image pinned above.
@@ -78,7 +85,8 @@ The test cases below use constructed inputs only.
 
 ```sh
 python -m tools.research.spica_tap_replay firmware/extracted_a6400/firmware.tar_unpacked/0700_part_image/dev/nflasha3_unpacked/av-cam.bin
-python -m unittest tests.test_spica_tap_replay -q
+python -m tools.research.spica_stripe_replay firmware/extracted_a6400/firmware.tar_unpacked/0700_part_image/dev/nflasha3_unpacked/av-cam.bin
+python -m unittest tests.test_spica_tap_replay tests.test_spica_stripe_replay -q
 ```
 
 The [saved-frame verifier](../tools/research/spica_frame_replay.py) additionally

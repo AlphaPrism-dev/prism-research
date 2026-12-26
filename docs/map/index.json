@@ -9922,7 +9922,8 @@
         "C3000004",
         "C3000008",
         "C3000010",
-        "C3000011"
+        "C3000011",
+        "C3000012"
       ],
       "inactive_claims": [
         "SPC14",
@@ -9951,7 +9952,8 @@
         "SPC20",
         "SPC21",
         "SPC22",
-        "SPC34"
+        "SPC34",
+        "C3000013"
       ],
       "inactive_claims": [
         "SPC32"
@@ -9980,7 +9982,8 @@
         "SPC21",
         "SPC22",
         "SPC29",
-        "SPC34"
+        "SPC34",
+        "C3000013"
       ],
       "inactive_claims": [
         "SPC32"
@@ -10195,6 +10198,41 @@
       "anchor": "spica.md#spica-movie-zoom-input",
       "active_claims": [
         "C3000011"
+      ],
+      "inactive_claims": []
+    },
+    "spica.movie-stripes": {
+      "area": "spica",
+      "name": "Sequence_MovieSplit RC windows and APL output records",
+      "kind": "address",
+      "address": "0x63919206",
+      "aliases": [
+        "0x638fc62c",
+        "0x638fcaf6",
+        "0x6434bfcc",
+        "0x6392d3e0",
+        "0x6392c48c",
+        "0x6375523c",
+        "0x63752f40",
+        "0x63753948",
+        "0x637544cc",
+        "0x63919584",
+        "0x637548ce",
+        "0x6375474a",
+        "SRC_SHFT_XPOS",
+        "MBL__OUT_ADDR",
+        "ME___OUT_ADDR",
+        "COPY_SRC_ADDR",
+        "REF0_OUT_ADDR",
+        "0x2d8",
+        "0x2d9",
+        "0xf395042c",
+        "0xf39504a4"
+      ],
+      "anchor": "spica.md#spica-movie-stripes",
+      "active_claims": [
+        "C3000012",
+        "C3000013"
       ],
       "inactive_claims": []
     },
@@ -11602,6 +11640,7 @@
     "0x602b2c68": "fn.dwc3-ep0-interrupt",
     "0x602b94a4": "fn.setup-req",
     "0x635c6000": "avcam.oril_header",
+    "0x63919206": "spica.movie-stripes",
     "0x6392d794": "spica.movie-taps",
     "0x63ab48e8": "img.photometric-square-root",
     "0x63acac20": "img.color-axis-classifier",
@@ -24185,6 +24224,13 @@
         "area": "spica",
         "kind": "claim",
         "id": "SPC21",
+        "file": "0856-spica-ccnr-register-writers-and-irq74-handler.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "spica",
+        "kind": "claim",
+        "id": "C3000013",
         "file": "0856-spica-ccnr-register-writers-and-irq74-handler.md",
         "status": "verified-offline"
       },
@@ -41255,9 +41301,38 @@
       },
       {
         "area": "spica",
+        "kind": "claim",
+        "id": "C3000012",
+        "file": "3000003-spica-scheduled-movie-taps.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "spica",
         "kind": "frontier",
         "id": "F01",
         "file": "3000003-spica-scheduled-movie-taps.md"
+      }
+    ],
+    "E3000004": [
+      {
+        "area": "spica",
+        "kind": "claim",
+        "id": "C3000012",
+        "file": "3000004-spica-stripe-geometry.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "spica",
+        "kind": "claim",
+        "id": "C3000013",
+        "file": "3000004-spica-stripe-geometry.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "spica",
+        "kind": "frontier",
+        "id": "F04",
+        "file": "3000004-spica-stripe-geometry.md"
       }
     ],
     "E3001": [
@@ -59203,6 +59278,13 @@
         "id": "C9273",
         "file": "9636-a6700-the-devpanel-release-flag-is-zeroed-only-by-the-readiness-init-and-the-owner-branch-which-fire-at-the-first-two-executes.md",
         "status": "inference"
+      },
+      {
+        "area": "spica",
+        "kind": "claim",
+        "id": "C3000013",
+        "file": "9636-avcam-p1b-ccnr-completion.md",
+        "status": "verified-offline"
       }
     ],
     "E9637": [
@@ -70911,6 +70993,9 @@
       "spica"
     ],
     "3000003-spica-scheduled-movie-taps/holdout.csv": [
+      "spica"
+    ],
+    "3000004-spica-stripe-geometry.md": [
       "spica"
     ],
     "3001-avcam-s1b-uipc-linked-command-contracts.md": [
