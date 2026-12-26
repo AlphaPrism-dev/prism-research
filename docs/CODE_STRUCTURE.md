@@ -617,7 +617,7 @@ Rules that save time here:
 | Port a hook or constant across bodies | `docs/TCG_TRACE_WORKFLOW.md` §4 | `signature_scanner` (13 bodies + ILCE-6400A) |
 | Prove a stop without perturbing the guest | `docs/TCG_TRACE_WORKFLOW.md` §5 | `a6700_run` observer-free (E9211 rule) |
 | Read or compress huge run logs | `docs/TCG_TRACE_WORKFLOW.md` §6 | `log_store` (`compress`, `verify`, `open_log`) |
-| Plan a module call-chain analysis | `docs/DEPENDENCY_WORKFLOW.md`, `docs/REA_WORKFLOW.md` | `dependency_plan`, `rea_wsl_batch`, `artifacts/cache/dependency-planner/` |
+| Inventory extracted ELF files and plan an ARM module call chain | [Dependency workflow](DEPENDENCY_WORKFLOW.md#inputs-and-setup) | `elf_inventory --report-dir`, `dependency_plan --inventory`, `artifacts/cache/dependency-planner/` |
 | Compare an emulator run against a camera; define a valid run | `docs/VALIDATION.md` | run definition, seven observation dimensions, required negative cases |
 | Do live read-only camera work and execute original code in the emulator | `docs/LIVE_CAMERA_EMULATOR_WORKFLOW.md` | `camera_debugger.py`, `devmem_policy`, menu snapshot probes |
 

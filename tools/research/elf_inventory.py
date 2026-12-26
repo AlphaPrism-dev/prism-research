@@ -1,14 +1,16 @@
 """Static ELF/dependency inventory. Candidate providers are not runtime bindings."""
 import argparse
 from collections import Counter, defaultdict
+import hashlib
 import json
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 import sys
 
 from elftools.elf.elffile import ELFFile
 from elftools.elf.relocation import RelocationSection
 from project_paths import PROJECT_ROOT
 from tools.research.inventory import digest
+from tools.research.knowledge_map import load_inventories
 
 
 def inspect_elf(path):
@@ -94,16 +96,34 @@ def summarize(entries):
                             'Architecture fields do not establish CPU model, core count, memory map, or boot behavior.']}
 
 
+def inventory_bytes(entries, errors):
+    # The firmware.elf pin was made with Windows path ordering and CRLF.
+    # Keep actual project-relative names and input hashes on every host.
+    data = json.dumps({'entries': entries, 'errors': errors}, indent=2)
+    return data.replace('\n', '\r\n').encode('utf-8')
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(
         prog='elf_inventory',
-        description='Inventory the ELF files of the extracted ILCE-6400 firmware tree and write '
-                    'artifacts/inventory/elf-inventory.json and elf-summary.json.')
+        description='Inventory an extracted firmware tree. The default destination '
+                    'artifacts/inventory is reserved for the pinned ILCE-6400 inventory.')
     parser.add_argument('--root', type=Path, default=PROJECT_ROOT / 'firmware/extracted_a6400',
                         help='extracted firmware tree (default: firmware/extracted_a6400)')
+    parser.add_argument('--report-dir', type=Path,
+                        help='new directory under artifacts for a separate inventory and summary')
     args = parser.parse_args(argv)
     entries, errors = [], []
-    root = args.root
+    root = (PROJECT_ROOT / args.root).resolve()
+    if not root.is_relative_to(PROJECT_ROOT):
+        parser.error('The input tree must be inside the project')
+    output = PROJECT_ROOT / 'artifacts/inventory'
+    if args.report_dir is not None:
+        output = (PROJECT_ROOT / args.report_dir).resolve()
+        if not output.is_relative_to(PROJECT_ROOT / 'artifacts') or output.exists():
+            parser.error('--report-dir must name a new directory under artifacts')
+        if output == PROJECT_ROOT / 'artifacts/inventory':
+            parser.error('Use a separate directory for an unpinned inventory')
     if not root.is_dir() or not any(root.iterdir()):
         # An absent input is unknown, not an empty inventory: keep the existing reports.
         print(f'elf_inventory: input tree {root} is missing or empty; the existing reports under '
@@ -111,7 +131,7 @@ def main(argv=None):
               'comes from the documented firmware extraction or the data sync '
               '(docs/HOST_SWITCHING.md).', file=sys.stderr)
         return 2
-    for path in sorted(root.rglob('*')):
+    for path in sorted(root.rglob('*'), key=lambda p: (PureWindowsPath(p), p.as_posix())):
         if not path.is_file():
             continue
         try:
@@ -120,10 +140,23 @@ def main(argv=None):
                 entries.append(entry)
         except Exception as error:
             errors.append({'path': path.relative_to(PROJECT_ROOT).as_posix(), 'error': str(error)})
-    output = PROJECT_ROOT / 'artifacts/inventory'
-    output.mkdir(parents=True, exist_ok=True)
+    if not entries:
+        print(f'elf_inventory: no ELF files parsed under {root} ({len(errors)} errors). '
+              'Existing reports are unchanged.', file=sys.stderr)
+        return 2
+    data = inventory_bytes(entries, errors)
+    if args.report_dir is None:
+        pin = next((item['source_sha256'] for item in load_inventories(PROJECT_ROOT)
+                    if item['id'] == 'firmware.elf'), None)
+        actual = hashlib.sha256(data).hexdigest()
+        if actual != pin:
+            print(f'elf_inventory: SHA-256 {actual} differs from firmware.elf ({pin}). '
+                  'Existing reports are unchanged. Use --report-dir artifacts/analysis/NEW_ELF '
+                  'for a separate inventory.', file=sys.stderr)
+            return 2
+    output.mkdir(parents=True, exist_ok=args.report_dir is None)
     summary = summarize(entries)
-    (output / 'elf-inventory.json').write_text(json.dumps({'entries': entries, 'errors': errors}, indent=2), encoding='utf-8')
+    (output / 'elf-inventory.json').write_bytes(data)
     (output / 'elf-summary.json').write_text(json.dumps(summary, indent=2), encoding='utf-8')
     print(json.dumps({key: summary[key] for key in ('elf_count', 'architectures', 'types', 'first_blocker_providers')}, indent=2))
     print(f'Parse errors: {len(errors)}; reports: {output}')

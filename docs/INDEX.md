@@ -68,7 +68,7 @@ For subject lookups (an address, symbol, device, or "is E0xxx still valid?") use
 | [REA_WORKFLOW.md](REA_WORKFLOW.md) | Connected REA/provider availability and Ghidra / WSL workflow (`tools.research.rea_wsl_batch`) |
 | [QEMU workflow](../emulators/qemu-a6400/README.md) | Reproducible captured boot inputs (`ILCE-6400` and `ILCE-6400A` [E0678](evidence/0678-qemu-ilce-6400a-captured-firmware-boot.md)), native eMMC regression checks, and the later device-model records through the viewfinder console |
 | [TOOLCHAIN.md](TOOLCHAIN.md) | Qualified current/legacy research tools, dependency pins, QEMU compatibility checks and rollback |
-| [DEPENDENCY_WORKFLOW.md](DEPENDENCY_WORKFLOW.md) | Dependency and call-chain tracing workflow |
+| [DEPENDENCY_WORKFLOW.md](DEPENDENCY_WORKFLOW.md) | Create a separate ELF inventory and trace bounded ARM module dependencies on Windows, macOS or Linux |
 | [A6700_ADDRESS_MAP.md](A6700_ADDRESS_MAP.md) | Canonical table translating ELF virtual addresses, file offsets and Ghidra addresses for the ILCE-6700 artifacts; converter `tools.research.a6700_address_map`. |
 | [A6700_DUMPING_GUIDE.md](A6700_DUMPING_GUIDE.md) | User how-to for an ILCE-6700 owner: why a full dump is needed, the step-by-step capture with the repo's tool, checking the result, placing files for the emulator, sharing without publishing firmware, FAQ and troubleshooting, with an evidence appendix |
 | [REPRODUCE_A6700.md](REPRODUCE_A6700.md) | Reproducing the ILCE-6700 environment from inputs alone: firmware 2.00 / dump (A), Sony GPL kernel source (B), host tools (C) with paths, sizes and SHA-256 (manifest `tools/research/a6700_inputs.toml`), and the one bootstrap command that runs every tool's `ensure_ready()` (`tools.research.a6700_setup`) |
