@@ -22,7 +22,7 @@
     "avcam": {
       "title": "av-cam.bin (ORIL RTOS) static index, cross-build translation, and shard maturity",
       "doc": "docs/map/avcam.md",
-      "reviewed": "2026-12-14",
+      "reviewed": "2026-12-26",
       "evidence_span": "see record index"
     },
     "bionz-xr": {
@@ -584,7 +584,9 @@
         "C1300001",
         "C1300002",
         "C1300003",
-        "C1300004"
+        "C1300004",
+        "C1300008",
+        "C1300009"
       ],
       "inactive_claims": []
     },
@@ -683,6 +685,38 @@
       "anchor": "avcam.md#avcam-a7m3-s1c-s2a",
       "active_claims": [
         "AVC07"
+      ],
+      "inactive_claims": []
+    },
+    "avcam.still-ee": {
+      "area": "avcam",
+      "name": "ILCE-6400 display resolution and still EE shutter selection",
+      "kind": "process",
+      "address": null,
+      "aliases": [
+        "still EE",
+        "display resolution",
+        "VD_Pre",
+        "UpdateModeState",
+        "shut(next)",
+        "0x4033",
+        "0x40e1",
+        "0x40ec",
+        "0x410d",
+        "0x64407cec",
+        "0x64407cfc",
+        "0x63927bba",
+        "0x638f6216",
+        "0x639233c2",
+        "0x63928c62",
+        "0x63923f96",
+        "0x63f17d14",
+        "0xf340203c"
+      ],
+      "anchor": "avcam.md#avcam-still-ee",
+      "active_claims": [
+        "C1300008",
+        "C1300009"
       ],
       "inactive_claims": []
     },
@@ -25393,6 +25427,22 @@
         "kind": "frontier",
         "id": "F02",
         "file": "1300004-avcam-concolic-v16-s9r-upgrades.md"
+      }
+    ],
+    "E1300008": [
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300008",
+        "file": "1300008-avcam-still-ee-profile-and-shutter-count.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300009",
+        "file": "1300008-avcam-still-ee-profile-and-shutter-count.md",
+        "status": "verified-offline"
       }
     ],
     "E1600001": [
@@ -66733,6 +66783,9 @@
       "avcam"
     ],
     "1300004-avcam-concolic-v16-s9r-upgrades.md": [
+      "avcam"
+    ],
+    "1300008-avcam-still-ee-profile-and-shutter-count.md": [
       "avcam"
     ],
     "1600001-dmm-f03-rule0-headroom-and-dynamic-pool-resizing.md": [

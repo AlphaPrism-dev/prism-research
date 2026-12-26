@@ -1,0 +1,142 @@
+"""E1300008 hermetic controls. No camera, Sony image, external index or tools required."""
+from collections import Counter
+from dataclasses import replace
+from pathlib import Path
+from struct import pack
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
+
+from tools.research import avcam_still_ee as ee
+from tools.research import _avcam_still_ee_vm as vm
+
+
+class Expectations(unittest.TestCase):
+    def test_independent_inputs(self):
+        for quality, key in ((0, 1), (1, 3)):
+            for rate, hint, shutter in ((0, 2, 2), (1, 0, 1)):
+                p = ee.predict(ee.Case(quality, rate))
+                self.assertEqual((p.key, p.hint, p.active, p.pending, p.shutter),
+                                 (key, hint, shutter, shutter, shutter))
+                self.assertEqual(p.stop, ee.LOCK)
+
+    def test_two_inhibitors_have_different_effects(self):
+        normal = ee.Case(0, 0)
+        q = ee.predict(replace(normal, policy=0))
+        self.assertEqual((q.key, q.hint, q.shutter), (3, 2, 2))
+        for kw in (dict(inhibit=1), dict(evf=1), dict(flags=8), dict(stage=0)):
+            p = ee.predict(replace(normal, **kw))
+            self.assertEqual((p.key, p.rate_read, p.shutter), (1, False, 1))
+
+    def test_different_inputs_can_feed_the_two_clamps(self):
+        for flags, scene, prior, expected in (
+            (2, 1, 0, (2, 1, 2)), (10, 0, 0, (1, 2, 1)), (10, 1, 4, (2, 4, 2)),
+            (11, 1, 0, (1, 2, 1)), (8, 1, 0, (1, 1, 1)),
+        ):
+            p = ee.predict(ee.Case(1, 0, flags=flags, scene=scene, prior=prior))
+            self.assertEqual((p.active, p.pending, p.shutter), expected)
+
+    def test_heat_hysteresis_changes_the_key(self):
+        for held, threshold in ((0, 4000), (1, 3800)):
+            for temp, key in ((-500, 3), (threshold - 1, 3), (threshold, 1)):
+                p = ee.predict(ee.Case(1, 0, held=held, temperature=temp))
+                self.assertEqual((p.key, p.shutter), (key, 2))
+
+    def test_early_boundaries_do_not_predict_a_shutter(self):
+        for kw, stop in ((dict(phase=0), ee.CLEAR_FLAG), (dict(evf=1, fast=1), ee.SET_FLAG),
+                         (dict(stage=4), ee.SET_FLAG), (dict(force=1), ee.SET_FLAG)):
+            p = ee.predict(ee.Case(1, 0, **kw))
+            self.assertEqual(p.stop, stop)
+            self.assertIsNone(p.shutter)
+            self.assertIsNone(p.delay)
+
+    def test_invalid_operands(self):
+        for kw in (dict(resolution=2), dict(rate=-1), dict(evf=2), dict(stage=8),
+                   dict(flags=16), dict(index=0)):
+            with self.assertRaises(ValueError):
+                ee.predict(replace(ee.Case(0, 1), **kw))
+
+    def test_matrix_has_no_duplicate_rows(self):
+        cases = list(ee.scenarios())
+        self.assertEqual(len(cases), 208)
+        self.assertEqual(len({c for _, c in cases}), len(cases))
+        self.assertEqual(Counter(name for name, _ in cases).most_common()[-1][1], 4)
+        self.assertEqual(Counter(ee.predict(c).stop for _, c in cases),
+                         {ee.LOCK: 188, ee.CLEAR_FLAG: 4, ee.SET_FLAG: 16})
+
+    def test_wrong_input_never_starts_a_vm(self):
+        directory = ee.PROJECT_ROOT / "artifacts" / "tests"
+        directory.mkdir(parents=True, exist_ok=True)
+        with TemporaryDirectory(dir=directory) as tmp, patch.object(ee, "Guest") as create:
+            image = Path(tmp) / "fixture"
+            with self.assertRaisesRegex(ValueError, "unpack_firmware"):
+                ee.verify(image)
+            image.write_bytes(b"fixture")
+            with self.assertRaisesRegex(ValueError, "size"):
+                ee.verify(image)
+            with patch.object(vm, "IMAGE_SIZE", 7), self.assertRaisesRegex(ValueError, "SHA-256"):
+                ee.verify(image)
+            create.assert_not_called()
+
+
+class SyntheticWindows(unittest.TestCase):
+    def guest(self, latch=False):
+        g = vm.Guest(bytes(vm.IMAGE_SIZE), ee.LAYOUTS[0], False, latch)
+        self.addCleanup(g.close)
+        return g
+
+    def test_real_return_required_and_instruction_count_bounded(self):
+        g = self.guest()
+        start = vm.ORIL_BASE + 0x100
+        # movs r0, #7 / bx lr / b .
+        g.vm.mem_write(start, pack("<3H", 0x2007, 0x4770, 0xE7FE))
+        self.assertEqual(g.run(start, vm.RETURN, budget=3), 7)
+        with self.assertRaisesRegex(ValueError, "limit"):
+            g.run(start + 4, vm.RETURN, budget=8)
+        for limit in (0, 80001):
+            with self.assertRaisesRegex(ValueError, "window"):
+                g.run(start, vm.RETURN, budget=limit)
+
+    def test_no_return_substitution_or_invalid_stack_argument(self):
+        g = self.guest()
+        with self.assertRaisesRegex(ValueError, "continuation"):
+            g.run(vm.ORIL_BASE, vm.RETURN, {0: 0}, resume=True)
+        for offset in (-4, 3, 0x1000):
+            with self.assertRaisesRegex(ValueError, "argument"):
+                g.run(vm.ORIL_BASE, vm.RETURN, stack={offset: 1})
+
+    def test_host_fixture_and_guest_permissions(self):
+        g = self.guest()
+        start = vm.ORIL_BASE + 0x100
+        g.vm.mem_write(start, pack("<H", 0x6001))  # str r1, [r0]
+        for address in (start, vm.GOT, vm.TABLE, vm.DELAY, vm.RETURN):
+            with self.assertRaisesRegex(ValueError, "namespace"):
+                g.put(address, 1)
+            with self.assertRaisesRegex(ValueError, "faulted"):
+                g.run(start, start + 2, {0: address, 1: 1})
+
+    def test_integer_delay_latch_is_one_write_then_one_read(self):
+        g = self.guest(True)
+        start = ee.DELAY_STORE
+        # str r1,[r0] / nop / nop / ldr r2,[r0]
+        g.vm.mem_write(start, pack("<4H", 0x6001, 0xBF00, 0xBF00, 0x6802))
+        g.run(start, start + 8, {0: vm.DELAY, 1: 0x1234ABCD})
+        self.assertEqual(g.reg(2), 0x1234ABCD)
+        self.assertEqual(g.latch.events, [0x1234ABCD, 0x1234ABCD])
+        with self.assertRaisesRegex(ValueError, "unexpected delay"):
+            g.run(start, start + 2, {0: vm.DELAY, 1: 42})
+
+    def test_no_initial_hardware_value_or_adjacent_cell(self):
+        for pc, op, address in ((ee.DELAY_STORE + 6, 0x6802, vm.DELAY),
+                                (ee.DELAY_STORE, 0x6001, vm.DELAY + 4),
+                                (ee.DELAY_STORE, 0x7001, vm.DELAY),
+                                (ee.DELAY_STORE - 2, 0x6001, vm.DELAY)):
+            g = self.guest(True)
+            g.vm.mem_write(pc, pack("<H", op))
+            with self.assertRaisesRegex(ValueError, "unexpected delay"):
+                g.run(pc, pc + 2, {0: address})
+            self.assertEqual(g.latch.events, [])
+
+
+if __name__ == "__main__":
+    unittest.main()

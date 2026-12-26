@@ -393,6 +393,7 @@ One-purpose research, analysis, probe and replay modules. Family prefixes:
 | `a6400a_` | ILCE-6400A acquisition, Jiritsu/Senser, MSC/read-only transports. |
 | `a6700_` | ILCE-6700 AP/CP: env, run, snapshots, state compare, disassembly, link harness, address map, strmap, verdict, preflight. |
 | `cp_`, `cpmap_` | CP image/volume parsing and static census (indexer, domains, shards, dashboard, query, fieldscan, reach). |
+| [`avcam_still_ee`](../tools/research/avcam_still_ee.py) | ILCE-6400 frame selection in bounded Unicorn windows. [E1300008](evidence/1300008-avcam-still-ee-profile-and-shutter-count.md) lists command handlers, fixtures and service boundaries. |
 | `avcam_` | av-cam.bin indexing, shards, domains, xrefs, spec engines (`linked_v12..v15`, `concolic_v16`), dashboard, Ghidra import, cross-build translation. |
 | `dfeout_` | DFE output-path indexing, shards, domains, scans, dashboard. |
 | `dmm_`, `idt_`, `idtdmm_` | `idt_cam.bin` container decode, `DmmConfig` multi-body budgets (`dmm_bodies`), DMM unit consumer scans, dashboard. |
