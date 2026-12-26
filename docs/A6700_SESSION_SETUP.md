@@ -171,6 +171,12 @@ runs the full suite (about 4 min) unless it is absolutely necessary, for example
 shared infrastructure that many modules import; then say why in the report. New tests only where real logic could regress; wording, labels and
 doc changes get a manual check, not a test (keeps the suite lean).
 
+**ILCE-6400 gamma companion.** The offline
+[`avcam_gamma_history` study](evidence/2000007-ilce6400-ec-gamma-publication.md)
+uses `--transition` to fit the preview and movie filter counts and
+`--tcg LOG` to check a pinned ILCE-6400 trace. Both are independent of
+the ILCE-6700 preflight.
+
 ## 2. Ghidra MCP
 
 Three shared headless GhidraMCP 7.1.0 servers run, one project each; a fourth is started on
