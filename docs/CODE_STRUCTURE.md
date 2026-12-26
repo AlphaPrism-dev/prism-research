@@ -398,6 +398,7 @@ One-purpose research, analysis, probe and replay modules. Family prefixes:
 | `dmm_`, `idt_`, `idtdmm_` | `idt_cam.bin` container decode, `DmmConfig` multi-body budgets (`dmm_bodies`), DMM unit consumer scans, dashboard. |
 | `spica_`, `uxcscn_`, `vcdcodec_` | SPICA/CCNR, `.uxc`/`.uxd` scene containers, and MIPS32LE VCD codec indexers, Unicorn replays (`vcdcodec_mips_replay`), dashboards. |
 | `libmpr_`, `libobj_`, `viewunified2_` | Per-library image indexing, process scope, shards, Unicorn object replay (`libmpr_object_replay`), tail witnesses, dashboard. |
+| [`libmpr_record_attributes`](../tools/research/libmpr_record_attributes.py) | Bounded ILCE-6400 XAVC request, recorder, MP4 and clip metadata checks. [E2300043](evidence/2300043-libmpr-xavc-record-attributes.md) gives inputs and limits. [Hermetic tests](../tests/test_libmpr_record_attributes.py) use constructed bytes. |
 | `elf_` | Generic ELF inventory, `[TAG]` tables, entry-witness locator, ABI tables, symbols, DAG/leaf/linked specs. |
 | `render_` | Tier-1, per-track, and knowledge-map status SVG / Markdown renderers (`render_tier1_svg.py`, `render_idtdmm_status.py`, `render_spica_status.py`, `render_uxcscn_status.py`, `render_vcdcodec_status.py`, `render_research_status.py`). |
 | `wbi_` | WBI memory/pagewalk/GRM/GLES/log clients & `ILCE-7M3` WBI mapper (`wbi_map_ilce7m3.py`). |

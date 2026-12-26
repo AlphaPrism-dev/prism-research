@@ -9,6 +9,12 @@ See the [tracked shard dashboard](libmpr-map/libmpr_progress.md) for current map
 maturity. The 52.62 % in E0886 is the snapshot in §2.
 For delivery verdicts, see the [claim coverage ledger](map/coverage.toml).
 
+[E2300043](evidence/2300043-libmpr-xavc-record-attributes.md) traces the
+updater's recording dimensions from the definition selector to the recorder,
+MP4 and clip metadata in bounded Unicorn runs. The recorder checks eight
+width/height pairs before the AVC width check. Native arbitrary-aspect recording
+remains open under [F02](map/libmpr.md#f02).
+
 | Item | Value |
 | --- | --- |
 | Input (FW 2.00 updater) | `firmware/extracted_a6400/firmware.tar_unpacked/0700_part_image/dev/nflasha15_unpacked/lib/libmpr.so` |
