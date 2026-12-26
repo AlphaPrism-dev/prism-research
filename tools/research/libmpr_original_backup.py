@@ -63,7 +63,11 @@ class BackupBridge(orig.LoggerBridge):
         self.output = None
 
     def initialize_backup(self, data: bytes) -> dict:
-        kernel = self.kernel
+        return self.initialize_kernel_backup(self.kernel, data)
+
+    @staticmethod
+    def initialize_kernel_backup(kernel: stock.KernelLogger, data: bytes) -> dict:
+        """Share the read-only original provider with ORIL callers outside libmpr."""
         exact = {symbol["name"]: symbol["address"] for symbol in stock.decode(kernel.image)["symbols"]
                  if symbol["name"] in LOCK_SYMBOLS}
         require(exact.keys() == LOCK_SYMBOLS, "The original kernel Backup lock symbols differ")

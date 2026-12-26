@@ -196,14 +196,23 @@ answer. Effort is quoted as the measured scope, not as an estimate.
 
 ### 2A — Mode sequencer, camera state machine and diagnostics
 
+[E1300011](evidence/1300011-avcam-mode-directory-and-replies.md) verifies all 341
+transition rows with the original reply predicate. [E1300012](evidence/1300012-avcam-mode-history.md)
+checks the active preview and recording state against three saved QEMU frames.
+[E1300020](evidence/1300020-avcam-s1-half-press.md) follows the QEMU S1 input through the
+0x3012 and 0x3015 requests. It distinguishes the CS row switch from the
+later EC publication and the phase gate on the next shutter count.
+The full timing and individual producer schedules remain open.
+
 - **Shard:** `S2A_mode_sequencer` — 25 tags (`[DBGCMD]` 89, `[CDIAG]` 37,
   `[STATECACHE]` 31, `[RE]` 30, `[PMV]` 16), 20 attributed functions, no MMIO
   page of its own.
 - **Measured entry points:** `0x6368eb5c`, `0x6368ec34` (functions whose
-  `[STATECACHE]`/`[DBGCMD]` strings made them attributable). Still weak: the
-  sequencer is observed through its effects (steps 12/26/32/42), so the
-  remaining step functions must be found from their strings and from callers of
-  the 1B handlers.
+  `[STATECACHE]`/`[DBGCMD]` strings made them attributable). The original
+  assignment at `0x63d38122`, reply check at `0x638e85a0` and completion
+  reader at `0x638e851e` are now exercised on the preview S1 route.
+  The state-cache readers for the earlier 12/26/32/42 observations
+  still need separate attribution.
 - **Deep research:** step numbering, guards, timeouts and the healthy stop
   point; state-cache readers that gate steps 32/42; which `[CDIAG]`/`[DBGCMD]`
   commands mutate state; `VD_Sequence` versus VPH frames; the Ydet wait.
