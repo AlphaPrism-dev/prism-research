@@ -28,8 +28,10 @@ OSD A/B unit 0x4092e, the ILCE-7M3 4.04 config parse and its ERR_DMM 0xe0b00 loo
 six-body package extent/rule matrix including ILCE-6400A 1.01 and ILCE-7C 2.03, the
 static AllocNew caller scan on the ILCE-6400 and ILCE-7C av-cam images, the
 sabin/idt_cam.bin preload and the 0xF3030000 IDT/RCRAW read-back that couples to that
-allocation failure, and the ILCE-6000 synthetic DmmConfig.bin rebuild. Not covered:
-the semantic meanings of idt_cam.bin's +0x20..+0x7C header words and 37 section payloads beyond structural header/directory layout (E0849), av-cam's
+allocation failure, the ILCE-6400 sum map and miniRAW banks, and the ILCE-6000
+synthetic DmmConfig.bin rebuild. Beyond the structural work (E0849, E2759), E1600003
+tests a partial interpretation of four IDT slots. Still open are the full controller
+semantics, the numeric reduction from miniRAW to the sum map, av-cam's
 allocation consumers that are not statically resolved here (the 4.04 call site is not
 imaged on this host), GRM allocator internals (see the
 l3-userspace area), DMM code on the CXD90057 (BIONZ XR) bodies, the /setting writer or
@@ -105,6 +107,8 @@ records = [
   "external-a6000-emulator/*",
   "E1600001:dmm",
   "E1600002:idtdmm",
+  "E1600003:idtdmm",
+  "1600003-idtdmm/summap.toml",
 ]
 # Read in full and checked claim by claim (see docs/map/CURATION_PLAN.md).
 deep_reviewed = [
@@ -247,6 +251,22 @@ summary = """
 The 4 KiB MMIO page at PA 0xF3030000 shared by the RCRAW/IDT driver. The ILCE-6400 rule
 table marks +0x17C4 write-only (the firmware writes 0x16796000); the ILCE-7M3 4.04 av-cam
 reads that word back as a buffer address, so a zero read becomes a NULL base at 0xB0."""
+
+[[entity]]
+id = "dmm.idt-summap"
+kind = "process"
+name = "ILCE-6400 2.00 IDT sum map and miniRAW banks"
+aliases = [
+  "summap.adrs", "smap", "miniRAW", "44x30", "48x26", "S_KickFOPD", "S_SetIDTSA", "S_KickIDTSA",
+  "0x20600", "0x80020500", "0x1679a390", "0x7679a390", "0x643d1b58", "0x643f5054", "0x63babd98", "0x63babe12",
+  "0xfe413e80", "0xfe442e80", "0x63b384ec", "0xf3020280", "0xf302051c", "0xf3020d44", "0xf30317c0",
+  "0xf30317c8", "0xf303108c", "0xf3031098", "0xf30310b0", "0xf303000c", "0x4a004390",
+]
+summary = """
+The CPU posts a miniRAW input and the sum-map PA in alternating IDT records.
+It publishes the preceding descriptor on the next active kick. The observed
+Movie transition changes the published geometry while the caller skips the reader.
+The candidate slot-11 row addresses are inferred from the packaged controller image."""
 
 [[entity]]
 id = "dmm.err-dmm"
@@ -863,3 +883,17 @@ entities = ["dmm.ko", "dmm.config", "dmm.pool"]
 status = "verified-offline"
 text = "ILCE-6400 2.00 (8.2.6.0/8.2.5.7) and ILCE-7M3 4.04 DmmConfig.bin share 22 identical primary 20-byte extent records (0x50..0x208, 1893.34 MiB); 8-bit 3264x2160 NV12 uses 10575360 B/frame (-15.0% vs 3840x2160) while 10-bit 2 Bpp uses 14100480 B/frame (+13.3%)."
 evidence = ["E1600001:dmm"]
+
+[[claim]]
+id = "C1600001"
+entities = ["dmm.idt-summap", "dmm.unit", "dmm.idt-f303"]
+status = "verified-offline"
+text = "ILCE-6400 2.00 av-cam names unit 0x20600 + 0x4390 (PA 0x1679a390) as the IDT sum map. FOPD programs AIF channel 18 for a half of 0x80020500. The 0xf303108c upload pairs the staged miniRAW address at +0x120 with the sum map at +0x158. The tested QEMU build models FOPD status without the miniRAW payload and has no handler for IDT request bit 1 at 0xf303000c. After Movie the published shape becomes 48 x 26 while the reader cache remains 44 x 30. M1 records 29 full reads of 1,320 zero halfwords at 0x63babe12. Synthetic values were checked only in Unicorn."
+evidence = ["E1600003:idtdmm"]
+
+[[claim]]
+id = "C1600002"
+entities = ["dmm.idt-summap", "dmm.idt-cam"]
+status = "inference"
+text = "Under a partial decode of idt_cam.bin, slot 11 pairs miniRAW lines at local 0xe800 and 0xf000. It derives a work window from upload +0x150, replaces +0x158 with 0x4a004390 and describes rows at that alias plus 2 x width x (row - 1). The other endpoint selects local 0xf980 or 0x10180. Slots 14 and 12 independently reference the same alias. Dispatch, bus routing, pixel arithmetic and transfer execution remain unverified."
+evidence = ["E1600003:idtdmm"]

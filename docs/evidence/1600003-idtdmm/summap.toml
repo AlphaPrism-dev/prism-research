@@ -1,0 +1,227 @@
+# E1600003. SHA-256 of packaged inputs and private observations.
+[boot]
+"av-cam.bin" = "90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e"
+"emmc.img" = "62425b59ef1ed9f6590e277f827d9da24a6ff33be07bd637122b164141f72dd7"
+"idt_cam.bin" = "d21e2c0b6b87f49f70ccf451781093037db8093b5a378587ec0029a16dcaef92"
+"nflasha3-Image" = "12eeec829407595e28265f7d0db3b88c56f63a9f0fdd725c9c53c66a49643707"
+"nflasha3-initrd" = "15803c2d5e2ba7be50de08edc87f7cce335f1763b38a814a133cce2663a13e83"
+"setting.tar" = "a9d680acf98ac433c288d78590c4ee3981714bd0969cb5fb80450a12b9bfd871"
+"submicro-frames-packaged.bin" = "ef44b519be116c9827e3d4498646e4efcafa89a90dbe7c9d787450930ecffbc9"
+"submicro-frames-powered.bin" = "7dfdd07a5b9292ec20187c934663f39bc470718372d33a4d9e2a7872fbc664c2"
+
+[inputs]
+avcam_code_1000_810000 = "feb58d8aabd1a0fbb4c8386ff8b9fbde76bcb803a491b0a946b17e6685e9c7f2"
+ulogio = "a7b1aa1919c3f3273baa1e4a9ece71c620e0d755b9d9c197e49be74c4a790a44"
+wbi = "19a702b030306a32f4287131da314e5c89d66163997f0f9a23b0967981b0001b"
+card = "8f3436af3c8e8b61270096f4efe4129a27ced2d44f07b3f98fab0e01bab6d0b2"
+launcher = "75bcac5470dc3344acb7b133bb75f3f25e7d74476bb2aea53bb023f0d2fc0446"
+front_end = "a78ae667bde200636d9ab270bf02ebb173aa1d01c59f84f19789acae4dab959c"
+observer = "3798d07451d23dd295f162db94b97f211373290871a92cfaadb2e79543f2cc51"
+index = "04a002dc1ed5d249cc9e4e576a0cac8900c4f11c112c29496ea021a4427ac362"
+plugin = "e9cddff7f9f5b407a5d4d1b463ff1aea7156681dbc10abe5d822d36132dc4075"
+machine = "c1479cf21f088ad663b3ae41d18842c38bb250132f7dab85988d2a01f054eb8c"
+aif = "7f1b778f83478f8d9f7738daef39f59a9ff61b256882c97a2c4097eb665490b7"
+fopd = "422218cfddf03c61f8a1712ae9c37ca815250a3db8706c12be53cdd56005cb89"
+manifest = "bd3f4e92010450e0c491a6f637e9750ebc886f97702186f53500dec6eaf9e148"
+"qemu-system-arm" = "0d749026d3f13fc131bb69837eb2df2f488a403e19bf13df558bfba02c66d441"
+"qemu-io" = "bfd3a1745c17d8ad99dd5f5fb2f7226cf6c6877931e5b46e7d8dea450d659a00"
+"qemu-img" = "43c2d3a699edc3b239e2cf6983289b3b4fe2d76fb2bdf1391a40438a925c263e"
+
+# 44 bytes from the geometry builder at VA 0x641e2d34, keyed by input height.
+[geometry]
+"570" = "28c9dacdf444f2487bbac66175c3bc75c304f9140cba093983ce9a7be459d608"
+"800" = "85c6d668689731d23be2f1661d25acaa27a8647840f6b83dbe49da13eed46c50"
+"1122" = "ad12c63af53ba201452d6260ca709823dba3ece1faaceb56b792729bc83b86fa"
+
+[runs.s2]
+capture = "747c022b1d5b7e852552fd942f108bd4ce5a5113ea749f083ca213b3e7cbe677"
+launch = "ccf168fec409accb957a0855b5a9571e061eb1c6349507b1d7633de6f703cbc9"
+trace = "881352c43924a65b74f302f64babee99b7d61f2aae137c5d174f5495160cc6ca"
+profile = "f3503872a8fbbbd70e8c53164f858c5c991e9f2a28caf94dc59b32a10fac1142"
+cuts = [785067, 10333176, 10789180, 12971322, 13674167]
+max_events = 180000
+sites = [
+  "load", "alloc", "grant", "base", "rawAlloc", "rawBase", "rawSecond", "layout",
+  "ain", "mapreg", "mapcell", "select", "raw", "dims", "preA", "preB",
+  "prepare", "ch", "cfg", "sz", "pa", "ctl", "enable", "ret",
+  "stage", "stage2", "picked", "direct", "delay", "inPA", "inWH", "smap",
+  "msg", "rawEntry", "param", "verify", "verified", "upload", "ptr", "rawWire",
+  "post", "reg", "copy", "msa", "mode", "width", "height", "grid",
+  "slot", "pub", "pub2", "seq", "next", "wflip", "rflip", "send1",
+  "send2", "status", "decision", "use", "fetch", "fetch2", "read", "end",
+]
+
+[runs.m1]
+capture = "772a54ea9d3e437928cf4066ea76af297b2000063f1518661230606837361705"
+launch = "735f84fd5c6929dd21eefe94954b36c5481c53301d2f7c2eeedf99e88846248c"
+trace = "15adff500f8a5369ce45889e1df4195fd9e01dc9482f4dca1a5e77680825e47f"
+profile = "d60921104812c809116b993ae08f007f36d95a9beab9bdf28de30857bfc69d25"
+cuts = [2153884, 5416871, 5870911, 7901416, 8392390]
+max_events = 350000
+sites = [
+  "load", "alloc", "grant", "base", "initW", "initR", "layout", "ain",
+  "mapreg", "mapcell", "smap", "set", "msg", "param", "ccreg", "ecreg",
+  "verify", "verified", "upload", "ptr", "post", "reg", "copy", "pack",
+  "msa", "mode", "width", "height", "grid", "slot", "kick", "pub",
+  "pub2", "seq", "next", "wflip", "rflip", "send1", "send2", "send3",
+  "send4", "status", "use", "fetch", "fetch2", "convert", "read", "end",
+  "ready", "msaready", "setEnd", "before", "decision", "call", "ycheck", "xcheck",
+  "adr", "sink", "sendReturn", "first", "sendBit0", "sendBit16", "slotset", "bank",
+]
+# Half-open, physical guest RAM only.
+mem = [
+  "0x1679a380:0x1679aed8",
+  "0x1679ded8:0x1679dedc",
+  "0x1679e058:0x1679e05c",
+  "0x1679e108:0x1679e10c",
+  "0x1679e188:0x1679e18c",
+  "0x167a1d90:0x167a1d94",
+]
+
+[runs.f1]
+capture = "fcb81d2db67a5e26d708542074c3c570fcb85729867de5220fad9014fb9d2627"
+launch = "4e3de4e733ef2fe6ad8a307b85ecaa753a1dbd49c56e76a2320c6c4e357c7c05"
+trace = "b6ab39dafd06a0d415d02d01501f206126b3b1bff0b4870981edd1a6a1c16e26"
+profile = "09b2fa91b398d0882047bb8e48bec8fa9e70e6a1910e9bcf3365467a28ec888f"
+cuts = [1220247, 5686707, 6383347, 9120918, 10189656]
+max_events = 180000
+sites = [
+  "load", "alloc", "grant", "base", "rawAlloc", "rawBase", "rawSecond", "layout",
+  "dimsAgain", "geomIn", "select", "raw", "dims", "preB", "prepare", "ch",
+  "sz", "pa", "ctl", "enable", "ret", "stage", "inPA", "inWH",
+  "rawWire", "msg", "ptr", "post", "reg", "mode", "send1", "pub",
+  "startW0", "fopd", "rate", "rateStore", "compare", "original", "scaled", "aligned",
+  "heightIn", "ddl", "calc", "aspect", "smallW", "smallH", "w0", "alt",
+  "r40", "r44", "r48", "r50", "r54", "r58", "r5c", "r60",
+  "r64", "r68", "r6c", "r70", "r10", "r20", "skip", "lines",
+]
+
+[runs.c1]
+capture = "dfb97badf1ea196a2260cea9a45287f36165cbc0220c7e22b8aecaf8e8e4b1c0"
+launch = "bb6a8f4ca920340e4fdec1c423736171a2426a588424a7bf5dc4920510b8f294"
+
+# Instruction virtual addresses in av-cam.bin. Each site logs registers only.
+[pc]
+load = 0x6377928a
+alloc = 0x63b3aa32
+grant = 0x63b3aa3e
+base = 0x63b3aa46
+rawAlloc = 0x63b3ab2a
+rawBase = 0x63b3ab40
+rawSecond = 0x63b3ab5c
+layout = 0x63b3a7f4
+ain = 0x63b3a814
+mapreg = 0x63b3a8c4
+mapcell = 0x63b3a8fc
+select = 0x63b397fc
+raw = 0x63b39828
+dims = 0x63768724
+preA = 0x63b382d8
+preB = 0x63b38818
+prepare = 0x63db2916
+ch = 0x6376843a
+cfg = 0x63cd2ba8
+sz = 0x639afa78
+pa = 0x639afa88
+ctl = 0x639afa8c
+enable = 0x639afc3c
+ret = 0x637685c6
+stage = 0x63b39ea6
+stage2 = 0x63b3a068
+picked = 0x63b3b52c
+direct = 0x63b3a1b4
+delay = 0x63b3a104
+inPA = 0x63b3a39e
+inWH = 0x63b3a436
+smap = 0x63b3a6ba
+msg = 0x63b37ad6
+rawEntry = 0x63db1dc2
+param = 0x63b33488
+verify = 0x63db20a2
+verified = 0x63b33db8
+upload = 0x63b33f46
+ptr = 0x63b33f82
+rawWire = 0x63b33fa0
+post = 0x63b33fb4
+reg = 0x63778e0a
+copy = 0x63b2e446
+msa = 0x637691de
+mode = 0x63b2d984
+width = 0x63b2dca0
+height = 0x63b2df34
+grid = 0x63b37b2c
+slot = 0x63b3eab2
+pub = 0x63b3ebf0
+pub2 = 0x63b3ebf6
+seq = 0x63769552
+next = 0x6376956a
+wflip = 0x63b3ebb4
+rflip = 0x63b3ebc2
+send1 = 0x63779248
+send2 = 0x637791d0
+status = 0x63b2ebce
+decision = 0x63bc77de
+use = 0x63babd98
+fetch = 0x63b3ede0
+fetch2 = 0x63b3ede6
+read = 0x63babe0e
+end = 0x63babe3c
+initW = 0x63b39dac
+initR = 0x63b39db8
+set = 0x63b37978
+ccreg = 0x63b334c6
+ecreg = 0x63b334bc
+pack = 0x63b2d958
+kick = 0x63b392b0
+send3 = 0x637791f8
+send4 = 0x63779214
+convert = 0x63babdbe
+ready = 0x63b33f32
+msaready = 0x63769566
+setEnd = 0x63b37b7e
+before = 0x63bc77da
+call = 0x63bc77e4
+ycheck = 0x63b2dd34
+xcheck = 0x63b2da08
+adr = 0x63b33f56
+sink = 0x63b3944e
+sendReturn = 0x63b3f1de
+first = 0x63b3a7de
+sendBit0 = 0x63778e1c
+sendBit16 = 0x63778e2c
+slotset = 0x63b3eab4
+bank = 0x63b3ebee
+dimsAgain = 0x63b3a4ae
+geomIn = 0x63b3c460
+startW0 = 0x63cd4fc6
+fopd = 0x63b384ec
+rate = 0x63b3b914
+rateStore = 0x63b39aec
+compare = 0x63b3cfe4
+original = 0x63b3cffc
+scaled = 0x63b3d0f8
+aligned = 0x63b3cd8a
+heightIn = 0x63b3cd5c
+ddl = 0x63b386f6
+calc = 0x63768702
+aspect = 0x637677c2
+smallW = 0x63767a84
+smallH = 0x63767a86
+w0 = 0x637687c6
+alt = 0x63b38806
+r40 = 0x63cd4fca
+r44 = 0x63cd4fe6
+r48 = 0x63cd5004
+r50 = 0x63cd500a
+r54 = 0x63cd500e
+r58 = 0x63cd5012
+r5c = 0x63cd5016
+r60 = 0x63cd501a
+r64 = 0x63cd501e
+r68 = 0x63cd503a
+r6c = 0x63cd5058
+r70 = 0x63cd505e
+r10 = 0x63cd5066
+r20 = 0x63cd5082
+skip = 0x639afb9a
+lines = 0x639afb9e

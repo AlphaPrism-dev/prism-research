@@ -1215,7 +1215,8 @@
         "DMM2805",
         "DMM2806",
         "DMM2807",
-        "DMM2808"
+        "DMM2808",
+        "C1600001"
       ],
       "inactive_claims": [
         "DMM40",
@@ -1282,7 +1283,8 @@
         "DMM29",
         "DMM35",
         "DMM36",
-        "DMM44"
+        "DMM44",
+        "C1600002"
       ],
       "inactive_claims": [
         "DMM40",
@@ -1306,11 +1308,55 @@
         "DMM13",
         "DMM25",
         "DMM35",
-        "DMM44"
+        "DMM44",
+        "C1600001"
       ],
       "inactive_claims": [
         "DMM40"
       ]
+    },
+    "dmm.idt-summap": {
+      "area": "dmm-idt",
+      "name": "ILCE-6400 2.00 IDT sum map and miniRAW banks",
+      "kind": "process",
+      "address": null,
+      "aliases": [
+        "summap.adrs",
+        "smap",
+        "miniRAW",
+        "44x30",
+        "48x26",
+        "S_KickFOPD",
+        "S_SetIDTSA",
+        "S_KickIDTSA",
+        "0x20600",
+        "0x80020500",
+        "0x1679a390",
+        "0x7679a390",
+        "0x643d1b58",
+        "0x643f5054",
+        "0x63babd98",
+        "0x63babe12",
+        "0xfe413e80",
+        "0xfe442e80",
+        "0x63b384ec",
+        "0xf3020280",
+        "0xf302051c",
+        "0xf3020d44",
+        "0xf30317c0",
+        "0xf30317c8",
+        "0xf303108c",
+        "0xf3031098",
+        "0xf30310b0",
+        "0xf303000c",
+        "0x4a004390"
+      ],
+      "anchor": "dmm-idt.md#dmm-idt-summap",
+      "active_claims": [
+        "C1600001",
+        "C1600002"
+      ],
+      "inactive_claims": []
     },
     "dmm.err-dmm": {
       "area": "dmm-idt",
@@ -25402,6 +25448,22 @@
         "id": "DMM2782",
         "file": "1600001-dmm-f03-rule0-headroom-and-dynamic-pool-resizing.md",
         "status": "verified-offline"
+      }
+    ],
+    "E1600003": [
+      {
+        "area": "dmm-idt",
+        "kind": "claim",
+        "id": "C1600001",
+        "file": "1600003-idtdmm-sum-map.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "dmm-idt",
+        "kind": "claim",
+        "id": "C1600002",
+        "file": "1600003-idtdmm-sum-map.md",
+        "status": "inference"
       }
     ],
     "E1777": [
@@ -66739,6 +66801,12 @@
       "dmm-idt"
     ],
     "1600002-idtdmm-d2b-mass-dmm-ko-grant-verification.md": [
+      "dmm-idt"
+    ],
+    "1600003-idtdmm-sum-map.md": [
+      "dmm-idt"
+    ],
+    "1600003-idtdmm/summap.toml": [
       "dmm-idt"
     ],
     "1777-avcam-compound-imaging-and-lens-correction.md": [
