@@ -10,7 +10,7 @@ and can finish at that first wait. The latter case produces the state in
 a saved QEMU preview. A separate 0x3001 request from state 8 produces
 the recording state. The original code clears a completion when read.
 
-| Prior state | Request | First command | First mask | Waits | Accepted mismatch patterns out of 8,192 |
+| Prior state | Request | First command | First mask | Wait markers | Accepted mismatch patterns out of 8,192 |
 | --- | --- | --- | --- | ---: | ---: |
 | 0 | 0x3003 | 0x0105 | 0x0347 | 7 | 128 |
 | 0x77 | 0x3003 | 0x0102 | 0x017f | 1 | 32 |
@@ -33,17 +33,26 @@ workflow for the owner-supplied updater. Set `DEV_A` and `DEV_B` to
 commands need no live camera, external index, trace service or QEMU.
 
 ```sh
+set -eu
 python -m unittest -q tests.test_avcam_mode_sequencer
 python -m tools.research.libmpr_original_backup verify --tree "$DEV_A"
 out=$(mktemp -d)
 python -m tools.research.avcam_mode_sequencer --dev "$DEV_A" > "$out/a.json"
 python -m tools.research.avcam_mode_sequencer --dev "$DEV_B" --reverse > "$out/b.json"
 cmp "$out/a.json" "$out/b.json"
+python - "$out/a.json" <<'PY'
+from hashlib import sha256
+from pathlib import Path
+import sys
+expected = "efd2eb62399d6d9448357dec622dc1ad920e4e52ed60da6e288bb9b8716b138b"
+if sha256(Path(sys.argv[1]).read_bytes()).hexdigest() != expected:
+    raise SystemExit("Unexpected sequencer receipt")
+PY
 ```
 
 Measured with CPython 3.15.2 and optimized CPython 3.13.18, Unicorn 2.1.4
 and pyelftools 0.33. Both orders give LF JSON SHA-256
-`adea8e9178344dea6a8e3327c0fbccf8a1736654230672ca03938d83d114772a`.
+`efd2eb62399d6d9448357dec622dc1ad920e4e52ed60da6e288bb9b8716b138b`.
 The original [E9858](9858-libmpr-original-backup-read-ipc.md) ledger
 also reproduced byte for byte after sharing its kernel-only initializer.
 Input hashes are checked before use. The kernel module identities and the
@@ -107,7 +116,10 @@ and other camera builds have not been tested.
 ## The 341 transitions
 
 Each transition entry gives a source, destination, halfword pointer and
-length. All 341 lookup pairs are unique and refer to 235 distinct scripts.
+length. The 341 unique lookup pairs reference 235 different pointers.
+The contents of the halfword lists give 190 distinct scripts. Counting
+markers once per row gives 854, once per pointer 553 and once per
+distinct script 472. No pointer occurs with different lengths.
 A fresh copy of the initialized 76-byte object precedes each experiment.
 
 - `0x63d3813e` finds the pair. `0x63d3810a` reads assignments up to a
@@ -119,7 +131,7 @@ A fresh copy of the initialized 76-byte object precedes each experiment.
   `0x63d380fa` recognizes the terminal cursor. When separately exercised,
   `0x63d3812a` advances and executes the following assignments.
 - An independent parser predicts every cursor and all 13 targets. The
-  sweep covers 3,969 assignments and 854 waits with 81 distinct masks.
+  sweep covers 3,969 assignments and 854 markers with 81 distinct masks.
   Seventy-two distinct low bytes appear in slot zero at these boundaries.
   Each marker admits the all-equal control. Toggling each slot in turn
   gives 11,102 single-slot controls, of which 2,490 block and 8,612
@@ -133,6 +145,27 @@ A fresh copy of the initialized 76-byte object precedes each experiment.
 The parser supplies expectations and artificial response patterns only.
 The script reader, comparison, pointer decisions and stores run in the
 original firmware.
+
+## When a stored response is sufficient
+
+A marker does not always require a new reply. Each row begins with
+thirteen zero response words. At every marker, two explicit controls
+provide different histories of these words. The guest checks readiness,
+calls the original response setter at `0x638e8430` for each selected
+mismatch, then checks again after **each** update. Readiness becomes
+true when the final selected mismatch clears. Reversing the order of
+these updates gives the same counts.
+
+| Response array on entry | Already ready out of 854 | Total selected mismatches |
+| --- | ---: | ---: |
+| Previous marker's complete target array, zero at the first marker | 29 | 2,241 |
+| Retain only updates required by past masks | 22 | 2,489 |
+
+Both controls pass the 22 empty masks immediately. The seven further
+passes in the first control explain all differences in readiness.
+An earlier update to an unselected response can matter when a later
+mask includes it. These are counts under two supplied policies. They
+give neither a measured number of task wakeups nor an elapsed time.
 
 ## From request to one-shot completion
 
@@ -163,10 +196,13 @@ and do not prove which earlier events took place.
    of each route. The number admitted is two raised to the number of
    unselected slots. The actual poll at `0x638e8444` also retains its
    state with no replies, or with only module one stale at 0x0100.
-5. The positive controls explicitly pass matching command words through
-   the original response setter `0x638e8430` and poll at every wait.
+5. The positive controls pass matching command words through the
+   original response setter and poll at every marker. At cursor 26
+   on the startup path the poll runs **without a new report**. Mask
+   0x004 already matches the third module's stored response. The
+   cursor advances to 28 with all thirteen response words unchanged.
    The reader `0x638e8518` then returns the request once and zero on the
-   second call. The same test reaches seven waits on the startup path.
+   second call. The test visits all seven markers on the startup path.
    This does not model worker scheduling. The historical comparison in
    E1300012 separately exercises the twelve HS calls.
 

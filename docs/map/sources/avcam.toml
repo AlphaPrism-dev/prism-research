@@ -165,7 +165,7 @@ evidence = ["E0859"]
 id = "C1300012"
 entities = ["avcam.mode-sequencer", "avcam.a6400_map_build"]
 status = "verified-offline"
-text = "The ILCE-6400 updater runs the mode initializer at 0x638e7eec through six original four-byte Backup reads and builds the same 341-entry transition directory on eleven packaged presets. The 235 distinct scripts produce 854 waits in the per-row sweep. Of 11,102 single-slot mismatch controls, 2,490 block and 8,612 pass the original predicate."
+text = "The ILCE-6400 initializer at 0x638e7eec runs six original four-byte Backup reads and builds the same 341-entry directory on eleven presets. The 235 script pointers have 190 distinct contents. Of 11,102 single-slot mismatches at 854 per-row markers, 2,490 block. Seven markers change readiness between two supplied reply histories. The startup poll advances from cursor 26 to 28 without a fresh report."
 evidence = ["E1300011"]
 
 [[claim]]

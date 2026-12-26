@@ -30,14 +30,23 @@ imported from a snapshot.
 | rec60b.bin | `ce177351b45b61325c622578900af45454139788ffa0aba36d85fb84cf079c3d` |
 
 ```sh
+set -eu
 out=$(mktemp -d)
 python -m tools.research.avcam_mode_sequencer --dev "$DEV_A" --timer-counter --history "$HISTORY" > "$out/a.json"
 python -m tools.research.avcam_mode_sequencer --dev "$DEV_B" --timer-counter --history "$HISTORY" --reverse > "$out/b.json"
 cmp "$out/a.json" "$out/b.json"
+python - "$out/a.json" <<'PY'
+from hashlib import sha256
+from pathlib import Path
+import sys
+expected = "8cfd9e87d66d3734a6edeb7013aae829c1338cbb7ec1594a13e98980a7ed3e13"
+if sha256(Path(sys.argv[1]).read_bytes()).hexdigest() != expected:
+    raise SystemExit("Unexpected sequencer receipt")
+PY
 ```
 
 The two local extractions reproduced JSON SHA-256
-`88f7ac102946245a232bbeb8029a1bd8a0ae99607f49c02548b1d055e0678f4d`
+`8cfd9e87d66d3734a6edeb7013aae829c1338cbb7ec1594a13e98980a7ed3e13`
 with LF output on CPython 3.15.2 and optimized CPython 3.13.18, Unicorn
 2.1.4, pyelftools 0.33. The reverse flag reverses preset, script,
 combined mask, route and historical directory traversal. Mode commands
@@ -173,8 +182,9 @@ meaning to either discriminator.
   0x20. The other four are 0x20 → 0x1b, 0x20 → 1, 0x6c → 0x5f and
   0x61 → 2. A path return alone does not demonstrate a completed mode
   transition or a missing implementation.
-- With only a cold frame vector, 28 callbacks encountered missing context.
-  A partial import left 12 incomplete. Two cases initially stopped on
+- With only a cold frame vector, 28 callback invocations encountered
+  missing context. A partial import left 12 invocations incomplete.
+  Two cases initially stopped on
   protected imager data. The final experiment allows those two identified
   stores in the private guest and checks every destination, PC and width.
   Reversing row order reproduces the result.

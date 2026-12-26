@@ -48,6 +48,15 @@ class ScriptParsing(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unique lookup"):
             modes.directory(g, 0, 2)
 
+    def test_duplicates_by_address_and_content_have_different_counts(self):
+        x, y = (0x105, 0x8001), (0x102, 0x8100, 0x8001)
+        entries = [(16, x), (16, x), (32, x), (48, y)]
+        self.assertEqual(modes.directory_counts(entries), {
+            "script_pointers": 3, "distinct_scripts": 2, "waits_by_pointer": 4, "waits_by_content": 3,
+        })
+        with self.assertRaisesRegex(ValueError, "inconsistent extents"):
+            modes.directory_counts([(16, x), (16, y)])
+
 
 class Responses(unittest.TestCase):
     def test_each_bit_changes_exactly_one_low_byte(self):
@@ -72,6 +81,14 @@ class Responses(unittest.TestCase):
         self.assertEqual(modes.RECORD.generation, 6)
         self.assertEqual(replace(modes.PREVIEW, previous=0xFFFFFFFE).generation, 0xFFFFFFFF)
         self.assertEqual(replace(modes.PREVIEW, previous=0xFFFFFFFF).generation, 1)
+
+    def test_retained_word_can_satisfy_a_later_mask_without_a_fresh_report(self):
+        first, later = modes.parse((0x105, 0x302, 0x8001, 0x106, 0x8004))
+        self.assertEqual(modes.pending(later, first.targets), ())
+        held = (first.targets[0],) + (0,) * 12
+        self.assertEqual(modes.pending(later, held), (2,))
+        with self.assertRaisesRegex(ValueError, "thirteen"):
+            modes.pending(later, held[:12])
 
 
 class Provenance(unittest.TestCase):

@@ -119,7 +119,7 @@ snapshot or its recorded test count.
 | ID | Date | Claim |
 | --- | --- | --- |
 | [E1300012](1300012-avcam-mode-history.md) | 2026-12-26 | Three QEMU state comparisons, original HS report aggregation and all 392 path selectors. |
-| [E1300011](1300011-avcam-mode-directory-and-replies.md) | 2026-12-26 | Original ILCE-6400 Backup initialization of 341 transitions and 854 module waits. |
+| [E1300011](1300011-avcam-mode-directory-and-replies.md) | 2026-12-26 | Original ILCE-6400 Backup initialization of 341 transitions and the effect of stored replies at 854 wait markers. |
 | [E3800001](3800001-ilce-6400-8260-wbi-coverage-and-boot-loader-reload-of-av-cam.md) | 2026-12-14 | ILCE-6400 2.00 (8.2.6.0), static, one owner's dump: the WBI saves 78.48 MiB of Linux low memory and 60.04 MiB at `0x20021000..0x24000000` but not av-cam (`0x035C6000..0x048C6000`) or the second DRAM bank. The EXBL loader reads its file table from backup item `0x00FA0080` and, in boot modes 10 to 12, loads only the three flag-`0x05` files (av-cam, idt_cam, bonobo), the table's files the WBI does not hold. `liro.ko` saves the av-cam service table and data range only for a pm state 4 (snapshot) suspend and restores them only after DRAM loss, so a battery pull reverts av-cam patches; a power-switch OFF does not. Closes E1908's `liro_suspend` save-path item for this build; prompted by issue #1259 |
 | [E0902](0902-zve10-chroma-grid-entry-and-tables.md) | 2026-12-12 | ZV-E10 2.02 grid entry and offline comparison of the chroma tables and readers with ILCE-6400 2.00. |
 | [E0901](0901-yc-clamp-diagnostic-arguments.md) | 2026-12-12 | Original logger arguments distinguish ARC from NR_STL clamp values in E0869 and E0880. |

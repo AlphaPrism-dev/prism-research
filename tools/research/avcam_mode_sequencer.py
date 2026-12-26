@@ -81,16 +81,54 @@ def check_step(g: Machine, pointer: int, length: int, step: Step):
     check(g.run(FINISHED, SEQUENCE), int(step.cursor == length - 1), "terminal marker")
 
 
+def pending(step: Step, replies: tuple[int, ...]) -> tuple[int, ...]:
+    """Selected slots that differ from the replies currently held by the sequencer."""
+    if len(replies) != 13:
+        raise ValueError("Expected thirteen prior replies")
+    return tuple(i for i, value in enumerate(replies)
+                 if step.mask & (1 << i) and step.targets[i] != value)
+
+
+def retained_gate(g: Machine, step: Step, old: tuple[int, ...], reverse: bool) -> tuple[tuple[int, ...], int]:
+    """Check readiness before and after the original setter supplies only differing selected words."""
+    g.vm.mem_write(REPLIES, pack("<13H", *old))
+    missing = pending(step, old)
+    check(g.run(GATE, SEQUENCE, budget=256), int(not missing), "retained replies")
+    held = list(old)
+    for j, slot in enumerate(reversed(missing) if reverse else missing, 1):
+        held[slot] = step.targets[slot]
+        g.run(REPORT, slot, held[slot], budget=32)
+        check(g.run(GATE, SEQUENCE, budget=256), int(j == len(missing)), "remaining selected replies")
+    check(g.read(REPLIES, 26), pack("<13H", *held), "retained array")
+    return tuple(held), len(missing)
+
+
+def directory_counts(entries) -> dict:
+    """Keep row, storage and content counts separate, including repeated lists."""
+    by_address = {}
+    for pointer, words in entries:
+        if pointer in by_address and by_address[pointer] != words:
+            raise ValueError("A script pointer has inconsistent extents")
+        by_address[pointer] = words
+    unique = set(by_address.values())
+    return dict(script_pointers=len(by_address), distinct_scripts=len(unique),
+                waits_by_pointer=sum(len(parse(words)) for words in by_address.values()),
+                waits_by_content=sum(len(parse(words)) for words in unique))
+
+
 def exercise_scripts(g: Machine, reverse: bool) -> dict:
     """Replay the full directory. Each row starts from the same native initializer output."""
     start = g.read(SEQUENCE, 76)
     check(start, INITIAL_RECORD, "initial mode record")
     rows = directory(g, TABLE, TABLE_COUNT)
     counts, ids, masks = Counter(), set(), set()
-    phases = []
+    phases, entries = [], []
+    history = Counter()
     for src, dst, pointer, length in reversed(rows) if reverse else rows:
         g.vm.mem_write(SEQUENCE, start)
         steps = script(g, pointer, length)
+        entries.append((pointer, unpack(f"<{length}H", g.read(pointer, 2 * length))))
+        previous = selected_only = (0,) * 13
         check(g.run(SETUP, SEQUENCE, src, dst), 1, "selected script")
         check(g.kernel.hits[0x63D3810A], 1, "native script reader")
         counts["assignments"] += length - len(steps)
@@ -101,6 +139,17 @@ def exercise_scripts(g: Machine, reverse: bool) -> dict:
             ids.add(step.targets[0] & 255)
             masks.add(step.mask)
             before = g.read(SEQUENCE, 50)
+            # Compare a complete previous reply array with a history
+            # that supplies only the selected words different at each step.
+            _, full_count = retained_gate(g, step, previous, reverse)
+            selected_only, selected_count = retained_gate(g, step, selected_only, reverse)
+            previous = step.targets
+            history["empty_masks"] += int(step.mask == 0)
+            history["full_ready"] += int(full_count == 0)
+            history["selected_ready"] += int(selected_count == 0)
+            history["full_missing"] += full_count
+            history["selected_missing"] += selected_count
+            history["changed_decisions"] += int(bool(full_count) != bool(selected_count))
             for different in (0, *(1 << k for k in range(13))):
                 g.vm.mem_write(REPLIES, reply_bytes(step.targets, different))
                 ready = not (different & step.mask)
@@ -120,8 +169,15 @@ def exercise_scripts(g: Machine, reverse: bool) -> dict:
     g.vm.mem_write(SEQUENCE, start)
     check(dict(counts), {"assignments": 3969, "waits": 854, "required": 2490, "ignored": 8612},
           "script census")
-    check((len(set(r[2] for r in rows)), len(masks)), (235, 81), "scripts and masks")
-    return dict(counts, rows=len(rows), scripts=235, masks=len(masks), first_slot_values=len(ids),
+    distinct = directory_counts(entries)
+    check(distinct, dict(script_pointers=235, distinct_scripts=190, waits_by_pointer=553,
+                         waits_by_content=472), "directory counts")
+    check(dict(history), dict(full_ready=29, selected_ready=22, full_missing=2241,
+                              selected_missing=2489, empty_masks=22, changed_decisions=7),
+          "retained response controls")
+    check((len(masks), len(ids)), (81, 72), "masks and first-slot values")
+    return dict(counts, **distinct, rows=len(rows), retention=dict(history),
+                masks=len(masks), first_slot_values=len(ids),
                 phases_sha256=sha256(b"".join(pack("<6I", *p) for p in sorted(phases))).hexdigest())
 
 
@@ -260,9 +316,9 @@ def follow(g: Machine, route: Route, reverse=False, *, exhaustive=True, channel=
     for n, step in enumerate(steps):
         check_step(g, pointer, size, step)
         if not n:
-            pending = state(g)
+            no_response = state(g)
             g.run(POLL)
-            check(state(g), pending, "no response cannot complete")
+            check(state(g), no_response, "no response cannot complete")
             # With only module one stale, the original polling worker must
             # hold the same position, including at the E0550 step-12 gate.
             replies = g.read(REPLIES, 26)
@@ -271,12 +327,21 @@ def follow(g: Machine, route: Route, reverse=False, *, exhaustive=True, channel=
             g.run(POLL)
             check(state(g), delayed, "first module still reports 0x0100")
             g.vm.mem_write(REPLIES, replies)
-        # No worker is implemented on the host. Exercise the original
-        # response setter with explicit matching inputs for this command.
-        for slot, token in enumerate(step.targets):
-            g.run(REPORT, slot, token, budget=32)
-        check(g.read(REPLIES, 26), g.read(SLOTS, 26), "matching responses")
-        g.run(POLL)
+        if route == COLD and step.cursor == 26:
+            # Mask 0x004 already matches the previous response. The
+            # original poll advances to cursor 28 with no new reports.
+            previous = g.read(REPLIES, 26)
+            check((step.mask, pending(step, unpack("<13H", previous))), (4, ()), "module three ready")
+            g.run(POLL)
+            check((g.word(SEQUENCE + 20), g.read(REPLIES, 26)), (28, previous), "retained module three")
+            check(g.kernel.hits[REPORT], 0, "fresh report at cursor 26")
+        else:
+            # No worker is implemented on the host. Exercise the original
+            # response setter with explicit matching inputs for this command.
+            for slot, token in enumerate(step.targets):
+                g.run(REPORT, slot, token, budget=32)
+            check(g.read(REPLIES, 26), g.read(SLOTS, 26), "matching responses")
+            g.run(POLL)
         if n + 1 < len(steps):
             check(g.word(STATE + 4), 0, "no intermediate completion")
     check(g.read(FLAGS, 3), bytes(3), "released flags")
