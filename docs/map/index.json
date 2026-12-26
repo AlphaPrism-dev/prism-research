@@ -1869,6 +1869,7 @@
         "C8507",
         "C8508",
         "C8509",
+        "C2200001",
         "C8514",
         "C8516",
         "C8518",
@@ -4288,6 +4289,7 @@
       "anchor": "l3-userspace.md#lib-viewunified2",
       "active_claims": [
         "C1255",
+        "C2200001",
         "C8588"
       ],
       "inactive_claims": []
@@ -5799,7 +5801,7 @@
         "C08",
         "C09",
         "C10",
-        "C17",
+        "C2600013",
         "C19",
         "C20",
         "C22",
@@ -5839,6 +5841,7 @@
         "C_MODS_A7C_AUTO_EVAL"
       ],
       "inactive_claims": [
+        "C17",
         "C18",
         "C9133",
         "C9136"
@@ -5934,11 +5937,13 @@
       ],
       "anchor": "mods.md#mod-rear-lcd-60fps",
       "active_claims": [
-        "C17",
+        "C2600013",
         "C35",
         "C9119"
       ],
-      "inactive_claims": []
+      "inactive_claims": [
+        "C17"
+      ]
     },
     "mod.open-gate-32": {
       "area": "mods",
@@ -10113,6 +10118,7 @@
       "anchor": "storage-sd-backup.md#proc-backup",
       "active_claims": [
         "C03",
+        "C3100001",
         "C05",
         "C06",
         "C08"
@@ -21482,6 +21488,13 @@
         "area": "mods",
         "kind": "claim",
         "id": "C17",
+        "file": "0740-rear-lcd-60fps-high-quality-mod.md",
+        "status": "retracted"
+      },
+      {
+        "area": "mods",
+        "kind": "claim",
+        "id": "C2600013",
         "file": "0740-rear-lcd-60fps-high-quality-mod.md",
         "status": "verified-offline"
       },
@@ -37487,6 +37500,22 @@
         "status": "verified-offline"
       }
     ],
+    "E2600013": [
+      {
+        "area": "l3-userspace",
+        "kind": "claim",
+        "id": "C2200001",
+        "file": "2600013-a6400-display-quality-and-still-ee.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "mods",
+        "kind": "claim",
+        "id": "C2600013",
+        "file": "2600013-a6400-display-quality-and-still-ee.md",
+        "status": "verified-offline"
+      }
+    ],
     "E2601": [
       {
         "area": "imaging-pipeline",
@@ -41343,6 +41372,15 @@
         "kind": "claim",
         "id": "C3102",
         "file": "3100-avcam-s1a-tags-and-functions-closure.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E3100001": [
+      {
+        "area": "storage-sd-backup",
+        "kind": "claim",
+        "id": "C3100001",
+        "file": "3100001-a6400-panel-backup-returns-and-set-save.md",
         "status": "verified-offline"
       }
     ],
@@ -46139,6 +46177,13 @@
         "area": "l3-userspace",
         "kind": "claim",
         "id": "C8509",
+        "file": "8509-libobj-o2a-model-camera.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "l3-userspace",
+        "kind": "claim",
+        "id": "C2200001",
         "file": "8509-libobj-o2a-model-camera.md",
         "status": "verified-offline"
       }
@@ -69792,6 +69837,10 @@
       "imaging-pipeline",
       "qemu-a6400"
     ],
+    "2600013-a6400-display-quality-and-still-ee.md": [
+      "l3-userspace",
+      "mods"
+    ],
     "2601-avcam-photometric-correction-selection-and-publication.md": [
       "imaging-pipeline",
       "qemu-a6400"
@@ -70643,6 +70692,9 @@
     ],
     "3100-avcam-s1a-tags-and-functions-closure.md": [
       "qemu-a6400"
+    ],
+    "3100001-a6400-panel-backup-returns-and-set-save.md": [
+      "storage-sd-backup"
     ],
     "3101-avcam-s1b-zero-unmapped-and-spec-closure.md": [
       "qemu-a6400"
