@@ -4756,24 +4756,30 @@
       "vaddr": "0x0084b704",
       "size": 84,
       "cpp_class": "<C/other>",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E2400024"
+      ]
     },
     {
       "symbol": "infra_hotshoe_res",
       "vaddr": "0x0084c3b8",
       "size": 88,
       "cpp_class": "<C/other>",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E2400024"
+      ]
     },
     {
       "symbol": "infra_hotshoe_sus",
       "vaddr": "0x0084c410",
       "size": 88,
       "cpp_class": "<C/other>",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E2400024"
+      ]
     },
     {
       "symbol": "infra_hotshoe_init",
@@ -4874,8 +4880,10 @@
       "vaddr": "0x008543c0",
       "size": 84,
       "cpp_class": "<C/other>",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E2400024"
+      ]
     },
     {
       "symbol": "infra_sircs_res",
@@ -4912,8 +4920,10 @@
       "vaddr": "0x008551dc",
       "size": 140,
       "cpp_class": "InfraTp",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E2400024"
+      ]
     },
     {
       "symbol": "_ZN7InfraTp14SetTpDirectionEbb",
@@ -5021,8 +5031,10 @@
       "vaddr": "0x00857f30",
       "size": 88,
       "cpp_class": "<C/other>",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E2400024"
+      ]
     },
     {
       "symbol": "infra_tp_init",
@@ -5139,8 +5151,10 @@
       "vaddr": "0x0085f8f4",
       "size": 140,
       "cpp_class": "InfraInput",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E2400024"
+      ]
     },
     {
       "symbol": "_ZN10InfraInput10RmCallbackEi",
@@ -5197,16 +5211,20 @@
       "vaddr": "0x0086043c",
       "size": 60,
       "cpp_class": "<C/other>",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E2400024"
+      ]
     },
     {
       "symbol": "infra_input_sus",
       "vaddr": "0x00860478",
       "size": 60,
       "cpp_class": "<C/other>",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E2400024"
+      ]
     },
     {
       "symbol": "_ZN10InfraInput9SetOsalIdEPii",
@@ -30259,9 +30277,9 @@
   "functions": {
     "total": 58992,
     "unmapped": 0,
-    "located": 4993,
+    "located": 4984,
     "decompiled": 1134,
-    "spec_ready": 52865,
+    "spec_ready": 52874,
     "sample_entries": [
       {
         "vaddr": "0x000fcb30",

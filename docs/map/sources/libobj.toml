@@ -48,6 +48,7 @@ records = [
   "E2400021",
   "E2400022",
   "E2400023",
+  "E2400024",
 ]
 deep_reviewed = [
   "E0483",
@@ -87,6 +88,7 @@ deep_reviewed = [
   "E2400021",
   "E2400022",
   "E2400023",
+  "E2400024",
 ]
 
 [[entity]]
@@ -510,3 +512,10 @@ entities = ["libObj.so", "libobj.shard-map"]
 status = "verified-offline"
 text = "In the ILCE-6400 2.00 updater libObj.so, three O9R exports have replayed contracts. A line around an area is held back while a visible layer above its own is open; when a layout closes, the icon guide tells all widgets of exactly that layout; resources of cautions come from CautionRsrcConfig.so through a manager. Unicorn 2.1.4 replay on objects from original constructors, with no Sony function replaced, matched the same steps run one by one in memory, call order and arguments in 80 of 80 cases. The inner behaviour of the called routines and the paths listed in E2400023 as not run are not covered."
 evidence = ["E2400023"]
+
+[[claim]]
+id = "C2400021"
+entities = ["libObj.so", "libobj.shard-map"]
+status = "verified-offline"
+text = "In the ILCE-6400 2.00 updater libObj.so, nine O9R exports have replayed contracts. The buttons, touch panel, infrared remote and accessory shoe of the camera each have one shared service object: suspend and resume borrow it for one call, the last user deletes it under a lock, and the end of the infrared and shoe subsystems deletes it whatever the number of users. Unicorn 2.1.4 replay on objects from original constructors, with no Sony function replaced, matched the same steps run one by one in memory, call order and arguments in 78 of 78 cases. The inner behaviour of the called routines and the paths listed in E2400024 as not run are not covered."
+evidence = ["E2400024"]

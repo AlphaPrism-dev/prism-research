@@ -113,3 +113,6 @@ the widget base class. [E2400022](evidence/2400022-libobj-view-main-replay.md)
 
 `tools.research.libobj_overlay_replay` replays how icon guide, overlay lines and caution resources follow the
 screen. [E2400023](evidence/2400023-libobj-overlay-replay.md)
+
+`tools.research.libobj_input_service_replay` replays how the camera suspends, resumes and closes its buttons, touch
+panel, infrared remote and accessory shoe. [E2400024](evidence/2400024-libobj-input-service-replay.md)
