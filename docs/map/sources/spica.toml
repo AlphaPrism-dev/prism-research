@@ -43,6 +43,8 @@ records = [
   "E9642:avcam",
   "E3000001",
   "E3000002",
+  "E3000003",
+  "3000003-spica-scheduled-movie-taps/captures.csv",
 ]
 deep_reviewed = [
   "E0602:sabin",
@@ -61,6 +63,7 @@ deep_reviewed = [
   "E2128",
   "E3000001",
   "E3000002",
+  "E3000003",
 ]
 
 [[entity]]
@@ -107,10 +110,11 @@ id = "spica.ram-state"
 kind = "field"
 name = "spica_4k_sizes in the loader state at 0x6435cc38"
 aliases = ["0x6435cc38", "0x6435fe90", "0x0435fe90", "GOT[0x3eb0]"]
-summary = """Four uint16 file sizes at +0x3258 (VA 0x6435fe90, PA 0x0435fe90) inside
-the global that the dcv_psf and spica loaders share. In MSC mode the tuple is
-65129/64973/65213/521; the 4K values the static loader writes are
-48000/40000/48000/40000."""
+summary = """Four uint16 slots at +0x3258 (VA 0x6435fe90, PA 0x0435fe90) in the
+shared dcv_psf and spica global. The E0604 writer can mirror
+48000/40000/48000/40000 here. The E3000003 WBI runs bypass the mirror
+stores even when both 4K pairs are ready. In MSC mode E0605 observed
+65129/64973/65213/521."""
 
 [[entity]]
 id = "spica.report"
@@ -159,10 +163,27 @@ name = "Sequence_Movie tap selection and AIF submission"
 address = "0x6392d794"
 aliases = ["SpicaApiSetTaneKeisuu", "SpicaApiExpandParam", "0x6392d7b2", "0x6398e880", "0x63a1b2d0",
            "0x63928ae8", "0x64351948", "0x63913404", "0x6434b9d4", "0x638f3ebc",
-           "0x6434c8b0", "0x63d3cdc6", "0x63920fb0"]
+           "0x6434c8b0", "0x63d3cdc6", "0x63920fb0", "0x63917084", "0x63919434",
+           "0x63915c6e", "0x6392330c", "0x6392d898", "0x6434c8b4", "0x63d3ce02",
+           "0x6398f33c", "0x63a1bc4a", "0x639281de", "0x63927f66",
+           "0x6398ef3a", "0x6398f0f4", "0x63a1a154", "0x63d70b3c", "0x639afa88"]
 summary = """Six direct calls supply a frame vector to the movie routine.
 It registers two pairs, selects one during expansion and programs the selected
-SPICA unit's AIF tap channel on the accepted path."""
+SPICA unit's AIF tap channel on the accepted path. The later selector
+uses the retained ratio for a separate parameter block."""
+
+[[entity]]
+id = "spica.movie-zoom-input"
+kind = "field"
+name = "Movie zoom numerator and denominator"
+address = "0x64354280"
+aliases = ["0x64354284", "0x6435416c", "0x639350c4", "0x63904bf8", "0x63904e3e",
+           "0x638f859a", "0x63904e52", "0x63d3b9fc", "0x63d3df76", "0x6434c868",
+           "0x64351f2c", "0x6434c880", "0x6434c898"]
+summary = """The update reads the two words at 0x64354280/84, writes
+parameter +0xd04/+0xd08 and mirrors them at 0x64351f2c/30. A task may
+copy the initial 65535/65535 before the update. The staging row, current
+row and retained row start at 0x6434c868, 0x6434c880 and 0x6434c898."""
 
 [[claim]]
 id = "SPC01"
@@ -611,17 +632,53 @@ indices 0 then 1 with 0x11e28c00 programmed. Repeating the frame key
 at 0x6434c8b0 suppresses the shift to 0x6434c898 and gives 0 then 0."""
 evidence = ["E3000002"]
 
+[[claim]]
+id = "C3000010"
+entities = ["spica.movie-taps", "spica.4k-tap-record", "spica.tap-tables", "spica.ram-state", "spica.unit"]
+status = "verified-offline"
+text = """In stock ILCE-6400 v2.00 WBI QEMU, after confirming XAVC S 4K
+the preview still measures 1024x684 and the tap record is zero.
+MOVIE schedules job 4 at 3840x2160 with mode 31 for 24p 60M or 19 for
+30p 100M. Both use 0x63917084 and two 1984x2160 calls through
+0x63919434 per key. DMM
+share unit 0x2d8, RC, the primary record at 0x64351e44 and tap channels
+0x34 and 0x37 are observed. The HD control uses unit 0x293 and channel
+0x34. The four file reads and CPU copies populate the same two RAM
+addresses with different verified HD and 4K Y+C files. The size mirror
+at 0x6435fe90 stays zero at the checkpoints.
+AIF programming does not establish a DMA fetch."""
+evidence = ["E3000003", "E3000002", "E3000001"]
+
+[[claim]]
+id = "C3000011"
+entities = ["spica.movie-taps", "spica.movie-zoom-input", "spica.unit"]
+status = "verified-offline"
+text = """During a stock HD recording in QEMU, zooming from 24/16 to
+25/16 gives selector results 1 then 0 and programs 0x11e3e400. Zooming
+back gives 0 then 1 and programs 0x11e28c00. The first call uses the
+current row. In 4K 24p a parameter copy at 0x63d3b9fc can propagate
+65535/65535 before 0x63904e52 updates the original from 0x64354280.
+The second selector uses the previous admitted row after submission,
+even when an intervening rejected task stages a different ratio. The
+branch at 0x6392d898 bypasses it while the initial tag repeats. With
+subobject +0x74 equal to 4, both observed 4K selectors choose 0 even at
+32/16. The later result selects parameter tables at 0x6398f33c.
+The 32-word loop at 0x63a1bc4a writes core +0x200 through +0x27c.
+In 4K the words at +0x208 and +0x248 can change with index 0."""
+evidence = ["E3000003", "E3000002", "E3000001"]
+
 [[frontier]]
 id = "F01"
 title = "Consumption of the 4K tap tables by the SPICA engine"
 state = "in-progress"
 entities = ["spica.tap-tables", "spica.unit", "spica.ram-state", "spica.4k-tap-record", "spica.movie-taps", "spica.vd-pre-snapshot"]
-evidence = ["E0602:sabin", "E0604", "E6004", "E0846:avcam", "E0863", "E0869:spica", "E3000001", "E3000002"]
-next = """Correlate a scheduled 4K frame's vector at 0x6392d7b0 with the
-pair loaded at 0x63a1a154 and a transfer reading that span after enable.
-E3000002 reaches the DMM request on saved HD inputs with a counter
-fixture. Close the DMM and RC gaps and check other workers for reads
-overlapping 0x64355f24..0x64355f33. The read at 0x64355f20 is DCV."""
+evidence = ["E0602:sabin", "E0604", "E6004", "E0846:avcam", "E0863", "E0869:spica", "E3000001", "E3000002", "E3000003"]
+next = """E3000003 follows scheduled HD and 4K calls through DMM and RC
+to the AIF stores. Correlate a device-side read of the selected 88,000
+bytes after enable with an output change. Keep the CPU's descriptor
+loads and the model's completion timer separate. Check other workers
+for reads overlapping 0x64355f24..0x64355f33. The adjacent 0x64355f20
+read supplies DCV."""
 read_in_result = "A transfer on tap channel 0x34 or 0x37, distinguished from image-channel traffic on 0x35 or 0x38, and a measured effect on the output."
 
 [[frontier]]

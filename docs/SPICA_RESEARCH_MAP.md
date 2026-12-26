@@ -61,7 +61,14 @@ The YC callback reads the DCV pointer at `0x64355f20`. None of the
 tested windows reads the 16-byte tap copy at `0x64355f24`. The saved
 movie tasks use the primary vector. A counter fixture admits the
 resource requests, with DMM and RC still outside the later AIF replay.
-U-05 remains partial pending a scheduled transfer and a measured image effect.
+
+[E3000003](evidence/3000003-spica-scheduled-movie-taps.md) follows the stock
+menu and MOVIE button through scheduled HD and 4K tasks in QEMU. The split
+path submits the first pair to channels `0x34` and `0x37`. Zooming across
+the HD threshold changes the address at `0xf3811320` before the retained
+ratio reaches the second selector. That result chooses tables for a
+32-word core register block. U-05 remains partial pending a device-side
+read of the selected span and a measured image effect.
 
 #### Inputs and setup
 
@@ -77,6 +84,8 @@ python -m unittest tests.test_spica_tap_replay -q
 The [saved-frame verifier](../tools/research/spica_frame_replay.py) additionally
 needs the extracted movie DCV table and three private E8146 RAM samples.
 See [input identities and commands](evidence/3000002-spica-vd-pre-frame-selection.md#inputs-and-setup).
+
+For fresh WBI runs, see [the QMP capture and Rust trace checks](../tools/native/spica-wbi/README.md).
 
 ## 2. How the denominators are built
 
@@ -183,9 +192,9 @@ Deliverable: Stripe geometry contract: overlap rule, height checks and the input
 
 Deliverable: Correlate the programmed tap address and length with a DMA read and a measured output change.
 
-- Does the 4K tap loader write the four /usr/sabin sizes into spica_4k_sizes before or after the engine is armed, and who reads the table afterwards?
+- Which settings admit the size mirror stores at 0x6435fe90, bypassed in the E3000003 runs, and who reads the mirror afterwards?
 - Which shard owns the shared dcv_psf/spica loader global at 0x6435cc38: this one or the imaging pipeline?
-- Does a scheduled 4K frame fetch the selected span on channel 0x34 or 0x37, and does any path beyond the tested HD workers read the VD_Pre tap copy at 0x64355f24?
+- Does a scheduled 4K frame fetch the selected span on channel 0x34 or 0x37, and does any path beyond the tested HD and 4K workers read the VD_Pre tap copy at 0x64355f24?
 
 ### `P2A_dual_stripe_split` - Dual-stripe 4K left/right tile split
 

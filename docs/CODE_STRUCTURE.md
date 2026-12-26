@@ -233,7 +233,7 @@ progress dashboards and JSONL ledgers. The generated SQLite databases live under
 | `av-cam.bin` (ILCE-7M3 4.04) | - (progress files in dir) | `docs/avcam-map-a7m3/` (10 shards, 3 JSONL) | `avcam_a7m3_` | `test_avcam_a7m3_` |
 | DFE output path | `docs/DFEOUT_RESEARCH_MAP.md` | `docs/dfeout-map/` (9 shards, 1 JSONL) | `dfeout_` | `test_dfeout_` |
 | `vcd_firmware.bin` (`#vcdcodec`) | `docs/VCDCODEC_RESEARCH_MAP.md` | `docs/vcdcodec-map/` (9 shards, 1 JSONL) | `vcdcodec_` | `test_vcdcodec_` |
-| `SPICA` / `CCNR` (`#spica`) | [SPICA research map](SPICA_RESEARCH_MAP.md), [movie tap replay](evidence/3000001-spica-movie-tap-aif.md) and [VD_Pre frame selection](evidence/3000002-spica-vd-pre-frame-selection.md) | `docs/spica-map/` (7 shards) | `spica_` | `test_spica_` |
+| `SPICA` / `CCNR` (`#spica`) | [SPICA research map](SPICA_RESEARCH_MAP.md), [movie tap replay](evidence/3000001-spica-movie-tap-aif.md), [VD_Pre frame selection](evidence/3000002-spica-vd-pre-frame-selection.md) and [scheduled HD and 4K calls](evidence/3000003-spica-scheduled-movie-taps.md) | `docs/spica-map/` (7 shards) | `spica_` | `test_spica_` |
 | `IDT_CAM` & `DMM` (`#dmm-ko`/`#idtdmm`) | `docs/IDTDMM_RESEARCH_MAP.md` | `docs/idtdmm-map/` (7 shards) | `idtdmm_`, `dmm_`, `idt_` | `test_idtdmm_`, `test_dmm_`, `test_idt_` |
 | `.uxc`/`.uxd` scenes (`#uxcscn`) | `docs/UXCSCN_RESEARCH_MAP.md` | `docs/uxcscn-map/` (7 shards) | `uxcscn_` | `test_uxcscn_` |
 | `libmpr.so` (`#libmpr`) | `docs/LIBMPR_RESEARCH_MAP.md` ([Trace XAVC, MCF and DCF chapter position handling](evidence/2300022-chapter-position-width-and-status.md)) | `docs/libmpr-map/` (10 shards, 75 JSONL) | `libmpr_` | `test_libmpr_` |
@@ -396,7 +396,7 @@ One-purpose research, analysis, probe and replay modules. Family prefixes:
 | `avcam_` | av-cam.bin indexing, shards, domains, xrefs, spec engines (`linked_v12..v15`, `concolic_v16`), dashboard, Ghidra import, cross-build translation. |
 | `dfeout_` | DFE output-path indexing, shards, domains, scans, dashboard. |
 | `dmm_`, `idt_`, `idtdmm_` | `idt_cam.bin` container decode, `DmmConfig` multi-body budgets (`dmm_bodies`), DMM unit consumer scans, dashboard. |
-| `spica_`, `uxcscn_`, `vcdcodec_` | SPICA/CCNR, `.uxc`/`.uxd` scene containers, and MIPS32LE VCD codec indexers, Unicorn replays ([`spica_tap_replay`](../tools/research/spica_tap_replay.py), [`spica_frame_replay`](../tools/research/spica_frame_replay.py), `vcdcodec_mips_replay`), dashboards. |
+| `spica_`, `uxcscn_`, `vcdcodec_` | SPICA/CCNR, `.uxc`/`.uxd` scene containers, and MIPS32LE VCD codec indexers, Unicorn replays ([`spica_tap_replay`](../tools/research/spica_tap_replay.py), [`spica_frame_replay`](../tools/research/spica_frame_replay.py), `vcdcodec_mips_replay`), dashboards. [`spica_qemu_capture`](../tools/research/spica_qemu_capture.py) drives the WBI session. [`spica-wbi`](../tools/native/spica-wbi/README.md) checks its traces. |
 | `libmpr_`, `libobj_`, `viewunified2_` | Per-library image indexing, process scope, shards, Unicorn object replay (`libmpr_object_replay`), tail witnesses, dashboard. |
 | `elf_` | Generic ELF inventory, `[TAG]` tables, entry-witness locator, ABI tables, symbols, DAG/leaf/linked specs. |
 | `render_` | Tier-1, per-track, and knowledge-map status SVG / Markdown renderers (`render_tier1_svg.py`, `render_idtdmm_status.py`, `render_spica_status.py`, `render_uxcscn_status.py`, `render_vcdcodec_status.py`, `render_research_status.py`). |

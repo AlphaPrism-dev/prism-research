@@ -3,13 +3,13 @@
   "shard": "P1C_open_scope",
   "title": "SPICA/CCNR ingest and loader path (scope open)",
   "phase": 1,
-  "summary": "E3000001 follows a cached movie tap record to the SPICA AIF registers. E3000002 separates the adjacent DCV pointer and replays saved HD tasks. Scheduled 4K transfer and scaling remain open.",
+  "summary": "E3000001 follows a cached movie tap record to SPICA AIF. E3000002 separates the adjacent DCV pointer. E3000003 follows scheduled HD and 4K tasks through submission. Device-side transfer and scaling remain open.",
   "owner": "unassigned",
   "status": "UNMAPPED",
   "questions": [
-    "Does the 4K tap loader write the four /usr/sabin sizes into spica_4k_sizes before or after the engine is armed, and who reads the table afterwards?",
+    "Which settings admit the size mirror stores at 0x6435fe90, bypassed in the E3000003 runs, and who reads the mirror afterwards?",
     "Which shard owns the shared dcv_psf/spica loader global at 0x6435cc38: this one or the imaging pipeline?",
-    "Does a scheduled 4K frame fetch the selected span on channel 0x34 or 0x37, and does any path beyond the tested HD workers read the VD_Pre tap copy at 0x64355f24?"
+    "Does a scheduled 4K frame fetch the selected span on channel 0x34 or 0x37, and does any path beyond the tested HD and 4K workers read the VD_Pre tap copy at 0x64355f24?"
   ],
   "deliverable": "Correlate the programmed tap address and length with a DMA read and a measured output change.",
   "scope": {
@@ -37,10 +37,11 @@
           "E9637",
           "E9640",
           "E3000001",
-          "E3000002"
+          "E3000002",
+          "E3000003"
         ],
         "goal": "Who reads the 16-byte 4K SPICA tap descriptor record at 0x64351e44, and how does the loaded four-file record reach an engine input?",
-        "note": "The movie reader at 0x6392d7b2 uses 0x64351e44 or the HS copy at 0x6434dce4. E3000001 verifies AIF programming on both units with cached fixtures. In E3000002 the YC worker reads 0x64355f20 for DCV. No tested publisher or worker reads 0x64355f24. Scheduled 4K selection, DMA and scaling remain open."
+        "note": "E3000001 exercises the primary and HS paths with cached fixtures. The E3000003 scheduled calls use 0x64351e44 through the primary vector. Both units receive the first pair in 4K. In HD the current ratio can select the second pair. The read at 0x64355f20 is DCV. A reader of 0x64355f24, DMA fetch and scaling remain open."
       }
     ]
   },

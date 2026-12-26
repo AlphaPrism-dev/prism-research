@@ -9920,7 +9920,9 @@
         "SPC34",
         "C3000003",
         "C3000004",
-        "C3000008"
+        "C3000008",
+        "C3000010",
+        "C3000011"
       ],
       "inactive_claims": [
         "SPC14",
@@ -10000,7 +10002,8 @@
         "SPC09",
         "SPC15",
         "SPC31",
-        "C3000001"
+        "C3000001",
+        "C3000010"
       ],
       "inactive_claims": [
         "SPC14",
@@ -10024,7 +10027,8 @@
         "SPC10",
         "SPC23",
         "SPC27",
-        "SPC31"
+        "SPC31",
+        "C3000010"
       ],
       "inactive_claims": []
     },
@@ -10090,7 +10094,8 @@
         "C3000001",
         "C3000003",
         "C3000005",
-        "C3000008"
+        "C3000008",
+        "C3000010"
       ],
       "inactive_claims": [
         "SPC16",
@@ -10134,7 +10139,23 @@
         "0x638f3ebc",
         "0x6434c8b0",
         "0x63d3cdc6",
-        "0x63920fb0"
+        "0x63920fb0",
+        "0x63917084",
+        "0x63919434",
+        "0x63915c6e",
+        "0x6392330c",
+        "0x6392d898",
+        "0x6434c8b4",
+        "0x63d3ce02",
+        "0x6398f33c",
+        "0x63a1bc4a",
+        "0x639281de",
+        "0x63927f66",
+        "0x6398ef3a",
+        "0x6398f0f4",
+        "0x63a1a154",
+        "0x63d70b3c",
+        "0x639afa88"
       ],
       "anchor": "spica.md#spica-movie-taps",
       "active_claims": [
@@ -10145,7 +10166,35 @@
         "C3000006",
         "C3000007",
         "C3000008",
-        "C3000009"
+        "C3000009",
+        "C3000010",
+        "C3000011"
+      ],
+      "inactive_claims": []
+    },
+    "spica.movie-zoom-input": {
+      "area": "spica",
+      "name": "Movie zoom numerator and denominator",
+      "kind": "field",
+      "address": "0x64354280",
+      "aliases": [
+        "0x64354284",
+        "0x6435416c",
+        "0x639350c4",
+        "0x63904bf8",
+        "0x63904e3e",
+        "0x638f859a",
+        "0x63904e52",
+        "0x63d3b9fc",
+        "0x63d3df76",
+        "0x6434c868",
+        "0x64351f2c",
+        "0x6434c880",
+        "0x6434c898"
+      ],
+      "anchor": "spica.md#spica-movie-zoom-input",
+      "active_claims": [
+        "C3000011"
       ],
       "inactive_claims": []
     },
@@ -11560,6 +11609,7 @@
     "0x63c01ad4": "img.photometric-magnitude",
     "0x63d8e63a": "img.color-q18",
     "0x64351e44": "spica.4k-tap-record",
+    "0x64354280": "spica.movie-zoom-input",
     "0x64355f24": "spica.vd-pre-snapshot",
     "0xF1000000": "dev.gpes-bar",
     "0xF1040000": "cpmap.peri-res-link",
@@ -41112,6 +41162,20 @@
       },
       {
         "area": "spica",
+        "kind": "claim",
+        "id": "C3000010",
+        "file": "3000001-spica-movie-tap-aif.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "spica",
+        "kind": "claim",
+        "id": "C3000011",
+        "file": "3000001-spica-movie-tap-aif.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "spica",
         "kind": "frontier",
         "id": "F01",
         "file": "3000001-spica-movie-tap-aif.md"
@@ -41155,9 +41219,45 @@
       },
       {
         "area": "spica",
+        "kind": "claim",
+        "id": "C3000010",
+        "file": "3000002-spica-vd-pre-frame-selection.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "spica",
+        "kind": "claim",
+        "id": "C3000011",
+        "file": "3000002-spica-vd-pre-frame-selection.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "spica",
         "kind": "frontier",
         "id": "F01",
         "file": "3000002-spica-vd-pre-frame-selection.md"
+      }
+    ],
+    "E3000003": [
+      {
+        "area": "spica",
+        "kind": "claim",
+        "id": "C3000010",
+        "file": "3000003-spica-scheduled-movie-taps.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "spica",
+        "kind": "claim",
+        "id": "C3000011",
+        "file": "3000003-spica-scheduled-movie-taps.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "spica",
+        "kind": "frontier",
+        "id": "F01",
+        "file": "3000003-spica-scheduled-movie-taps.md"
       }
     ],
     "E3001": [
@@ -70802,6 +70902,12 @@
       "spica"
     ],
     "3000002-spica-vd-pre-frame-selection.md": [
+      "spica"
+    ],
+    "3000003-spica-scheduled-movie-taps.md": [
+      "spica"
+    ],
+    "3000003-spica-scheduled-movie-taps/captures.csv": [
       "spica"
     ],
     "3001-avcam-s1b-uipc-linked-command-contracts.md": [

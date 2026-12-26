@@ -68,10 +68,10 @@ map_area = "spica"
 backlog_area = "#spica"
 backlog_phrase = "6K→4K oversampling taps"
 verdict = "partial"
-evidence = ["E0602:sabin", "E0604", "E0846:avcam", "E0863", "E0869:spica", "E3000001", "E3000002"]
-claims = ["SPC08", "SPC23", "SPC27", "C3000001", "C3000002", "C3000003", "C3000004", "C3000005", "C3000006", "C3000007", "C3000008", "C3000009"]
+evidence = ["E0602:sabin", "E0604", "E0846:avcam", "E0863", "E0869:spica", "E3000001", "E3000002", "E3000003"]
+claims = ["SPC08", "SPC23", "SPC27", "C3000001", "C3000002", "C3000003", "C3000004", "C3000005", "C3000006", "C3000007", "C3000008", "C3000009", "C3000010", "C3000011"]
 frontiers = ["F01"]
-gap = "The saved HD task replay has DMM and RC gaps, and scheduled 4K selection, DMA reads of the programmed tap span and the resulting image remain unverified (F01)."
+gap = "Scheduled HD and 4K calls program the selected tap pair in QEMU, but a device-side read of that span and its effect on the image remain unverified (F01)."
 
 [[outcome]]
 id = "U-06"
