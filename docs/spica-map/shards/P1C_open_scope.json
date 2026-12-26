@@ -3,15 +3,15 @@
   "shard": "P1C_open_scope",
   "title": "SPICA/CCNR ingest and loader path (scope open)",
   "phase": 1,
-  "summary": "Tap-table ingest, the shared loader state and the arithmetic between a /usr/sabin file and a window. E0846 pins the 4K tap descriptor record at 0x64351e44: the loader writes it and no statically encoded instruction reads it, so the ingest-to-engine connection is an open boundary rather than an untested gap.",
+  "summary": "E3000001 follows a cached movie tap record to SPICA AIF. E3000002 separates the adjacent DCV pointer. E3000003 follows scheduled HD and 4K tasks through submission. Device-side transfer and scaling remain open.",
   "owner": "unassigned",
   "status": "UNMAPPED",
   "questions": [
-    "Does the 4K tap loader write the four /usr/sabin sizes into spica_4k_sizes before or after the engine is armed, and who reads the table afterwards?",
+    "Which settings admit the size mirror stores at 0x6435fe90, bypassed in the E3000003 runs, and who reads the mirror afterwards?",
     "Which shard owns the shared dcv_psf/spica loader global at 0x6435cc38: this one or the imaging pipeline?",
-    "Is the polynomial input on 0xF3810100..0xF3810148 fed from the tap tables at all (SPC16 shows the record is stored at 0x64351e44 and has no statically encoded reader)?"
+    "Does a scheduled 4K frame fetch the selected span on channel 0x34 or 0x37, and does any path beyond the tested HD and 4K workers read the VD_Pre tap copy at 0x64355f24?"
   ],
-  "deliverable": "A scoped ingest/loader note, or a reviewed decision that this shard has no items and should be merged into another.",
+  "deliverable": "Correlate the programmed tap address and length with a DMA read and a measured output change.",
   "scope": {
     "mmio": 0,
     "tags": 0,
@@ -35,10 +35,13 @@
           "E0880",
           "E0886",
           "E9637",
-          "E9640"
+          "E9640",
+          "E3000001",
+          "E3000002",
+          "E3000003"
         ],
         "goal": "Who reads the 16-byte 4K SPICA tap descriptor record at 0x64351e44, and how does the loaded four-file record reach an engine input?",
-        "note": "stm.w at 0x639295a0 stores the 16 bytes; E0863 captured 0x63d3d5da (ldm r3, {r0..r3}) reading 0x64351e44 every frame in QEMU, and E0869 decoded its enclosing struct-copy routine 0x63d3d2c2 copying +0x5ac from r5=0x64351898 into [r4+0x5ac]. Downstream consumer of [r4+0x5ac] stays open. Promoted on original-code replay evidence (E9631-E9643); strict-bar disposition in E9643."
+        "note": "E3000001 exercises the primary and HS paths with cached fixtures. The E3000003 scheduled calls use 0x64351e44 through the primary vector. Both units receive the first pair in 4K. In HD the current ratio can select the second pair. The read at 0x64355f20 is DCV. A reader of 0x64355f24, DMA fetch and scaling remain open."
       }
     ]
   },

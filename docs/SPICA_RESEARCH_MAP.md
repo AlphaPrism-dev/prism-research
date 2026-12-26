@@ -35,8 +35,8 @@ Only the following sources seeded items, and every item cites one of them:
 | [E1816](evidence/1816-avcam-spica-zoom-and-noise-reports.md) | the two YC report windows, formats and logger entry |
 | [E2128](evidence/2128-avcam-native-spica-zoom-and-noise-report-text.md) | native text and arguments of the same reports |
 | [E0845](evidence/0845-avcam-yc-pin-token-scan-and-callers.md) | `YC_PIN` token scan across the stock images and its indexed callers |
-| [E0846](evidence/0846-avcam-spica-4k-tap-descriptor-boundary.md) | the 4K tap descriptor store at `0x64351e44` and its missing reader |
-| `map:spica` (`docs/map/sources/spica.toml`) | claims SPC01-SPC17 and open questions F01-F04 |
+| [E0846](evidence/0846-avcam-spica-4k-tap-descriptor-boundary.md) | the original 4K descriptor store at `0x64351e44` |
+| `map:spica` (`docs/map/sources/spica.toml`) | current claims, corrections and frontiers F01-F04 |
 | [Open Gate handoff](OPEN_GATE_RESEARCH_HANDOFF.md) | dual-stripe geometry words and the YC_PIN backlog entry |
 
 `YC_PIN` is present in every distinct stock `av-cam` image in the checkout, in two
@@ -45,8 +45,47 @@ symbol clusters: encoder/stream control (`CdYCPinSender`, `STATE_YC_PIN_WAITING*
 `VphUpdateYuvCall*`, `VdfDisplayCmdSet*OutPin.cpp`). E0845 counts the occurrences and
 traces the indexed callers. What remains open is the direction of the handoff: no record
 yet shows that the token names a register, a descriptor field, or the trigger that leaves
-"state yc pin waiting". The 4K tap descriptor is separately traced to a write-only store
-at `0x64351e44` (E0846), so the token and the tap record are not established as one path.
+"state yc pin waiting". The tap submission has a separate evidence trail.
+
+### Movie tap replay
+
+[E3000001](evidence/3000001-spica-movie-tap-aif.md) follows the ILCE-6400
+movie path from a cached four-file request to AIF register writes. The reader
+at `0x6392d7b2` uses the primary record at `0x64351e44` or its HS copy at
+`0x6434dce4`.
+The selected length and address reach unit offsets `+0x1324` and `+0x1320`.
+
+[E3000002](evidence/3000002-spica-vd-pre-frame-selection.md) replays
+seven VD_Pre publications on saved preview and HD recording states.
+The YC callback reads the DCV pointer at `0x64355f20`. None of the
+tested windows reads the 16-byte tap copy at `0x64355f24`. The saved
+movie tasks use the primary vector. A counter fixture admits the
+resource requests, with DMM and RC still outside the later AIF replay.
+
+[E3000003](evidence/3000003-spica-scheduled-movie-taps.md) follows the stock
+menu and MOVIE button through scheduled HD and 4K tasks in QEMU. The split
+path submits the first pair to channels `0x34` and `0x37`. Zooming across
+the HD threshold changes the address at `0xf3811320` before the retained
+ratio reaches the second selector. That result chooses tables for a
+32-word core register block. U-05 remains partial pending a device-side
+read of the selected span and a measured image effect.
+
+#### Inputs and setup
+
+Use the repository Python environment and the local updater image pinned above.
+The [verifier](../tools/research/spica_tap_replay.py) checks the image directly.
+The test cases below use constructed inputs only.
+
+```sh
+python -m tools.research.spica_tap_replay firmware/extracted_a6400/firmware.tar_unpacked/0700_part_image/dev/nflasha3_unpacked/av-cam.bin
+python -m unittest tests.test_spica_tap_replay -q
+```
+
+The [saved-frame verifier](../tools/research/spica_frame_replay.py) additionally
+needs the extracted movie DCV table and three private E8146 RAM samples.
+See [input identities and commands](evidence/3000002-spica-vd-pre-frame-selection.md#inputs-and-setup).
+
+For fresh WBI runs, see [the QMP capture and Rust trace checks](../tools/native/spica-wbi/README.md).
 
 ## 2. How the denominators are built
 
@@ -102,7 +141,7 @@ record pins their address; the questions below remain open.
 | --- | --- | --- |
 | `P1A_spica_core` | 1 | Control, kick and IRQ layout of `0xF3810000..0xF3811FFF`, the Q11 monomial inputs, and the 3:2 Open Gate height limits. |
 | `P1B_ccnr_block` | 1 | Stripe overlap maths on `0xF3850000..0xF3851FFF`, the 2160 versus 3:2 height checks, and whether CCNR and APL are one block or two roles. |
-| `P1C_open_scope` | 1 | Tap-table ingest and the shared loader state; the 4K tap descriptor record is pinned at `0x64351e44` (`E0846`) but scope stays open until a record names an owner. |
+| `P1C_open_scope` | 1 | [Movie tap record and AIF span](evidence/3000001-spica-movie-tap-aif.md) and [saved HD frame selection](evidence/3000002-spica-vd-pre-frame-selection.md). Verify the scheduled 4K fetch and resulting image. |
 | `P2A_dual_stripe_split` | 2 | How a 4K frame splits into the `0xF3011000` / `0xF3111000` tiles and hands off to SPICA/CCNR. |
 | `P2B_yc_pin_handoff` | 2 | The located `YC_PIN` symbol cluster, the still-unlocated descriptor rings, producer ISR chain and the trigger that advances `ENC_WAIT_ENCODE` out of "state yc pin waiting". |
 | `P2C_open_scope` | 2 | The two YC report windows; scope is open until a reviewed move names their owner. |
@@ -151,11 +190,11 @@ Deliverable: Stripe geometry contract: overlap rule, height checks and the input
 
 ### `P1C_open_scope` - SPICA/CCNR ingest and loader path (scope open)
 
-Deliverable: A scoped ingest/loader note, or a reviewed decision that this shard has no items and should be merged into another.
+Deliverable: Correlate the programmed tap address and length with a DMA read and a measured output change.
 
-- Does the 4K tap loader write the four /usr/sabin sizes into spica_4k_sizes before or after the engine is armed, and who reads the table afterwards?
+- Which settings admit the size mirror stores at 0x6435fe90, bypassed in the E3000003 runs, and who reads the mirror afterwards?
 - Which shard owns the shared dcv_psf/spica loader global at 0x6435cc38: this one or the imaging pipeline?
-- Is the polynomial input on 0xF3810100..0xF3810148 fed from the tap tables at all (SPC16 shows the record is stored at 0x64351e44 and has no statically encoded reader)?
+- Does a scheduled 4K frame fetch the selected span on channel 0x34 or 0x37, and does any path beyond the tested HD and 4K workers read the VD_Pre tap copy at 0x64355f24?
 
 ### `P2A_dual_stripe_split` - Dual-stripe 4K left/right tile split
 

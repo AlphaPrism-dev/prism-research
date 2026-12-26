@@ -136,7 +136,7 @@
     "spica": {
       "title": "SPICA and CCNR blocks at 0xF3810000 and 0xF3850000",
       "doc": "docs/map/spica.md",
-      "reviewed": "2026-12-06",
+      "reviewed": "2026-12-26",
       "evidence_span": "see record index"
     },
     "storage-sd-backup": {
@@ -9912,16 +9912,21 @@
       "active_claims": [
         "SPC01",
         "SPC02",
-        "SPC16",
         "SPC18",
         "SPC25",
         "SPC35",
         "SPC28",
         "SPC36",
-        "SPC34"
+        "SPC34",
+        "C3000003",
+        "C3000004",
+        "C3000008",
+        "C3000010",
+        "C3000011"
       ],
       "inactive_claims": [
         "SPC14",
+        "SPC16",
         "SPC26",
         "SPC30",
         "SPC32"
@@ -9996,11 +10001,13 @@
         "SPC08",
         "SPC09",
         "SPC15",
-        "SPC16",
-        "SPC31"
+        "SPC31",
+        "C3000001",
+        "C3000010"
       ],
       "inactive_claims": [
-        "SPC14"
+        "SPC14",
+        "SPC16"
       ]
     },
     "spica.ram-state": {
@@ -10020,7 +10027,8 @@
         "SPC10",
         "SPC23",
         "SPC27",
-        "SPC31"
+        "SPC31",
+        "C3000010"
       ],
       "inactive_claims": []
     },
@@ -10042,7 +10050,8 @@
         "SPC12",
         "SPC13",
         "SPC31",
-        "SPC34"
+        "SPC34",
+        "C3000002"
       ],
       "inactive_claims": [
         "SPC33"
@@ -10074,18 +10083,120 @@
       "address": "0x64351e44",
       "aliases": [
         "0x64350f04+0xf40",
-        "VA 0x64351e44"
+        "VA 0x64351e44",
+        "0x6434dce4"
       ],
       "anchor": "spica.md#spica-4k-tap-record",
       "active_claims": [
-        "SPC16",
         "SPC23",
         "SPC27",
-        "SPC34"
+        "SPC34",
+        "C3000001",
+        "C3000003",
+        "C3000005",
+        "C3000008",
+        "C3000010"
       ],
       "inactive_claims": [
+        "SPC16",
         "SPC33"
       ]
+    },
+    "spica.vd-pre-snapshot": {
+      "area": "spica",
+      "name": "VD_Pre copy of the SPICA tap record",
+      "kind": "field",
+      "address": "0x64355f24",
+      "aliases": [
+        "0x6434cc3c",
+        "0x64355978",
+        "0x64355f20",
+        "0x639699f6",
+        "0x639a2af0"
+      ],
+      "anchor": "spica.md#spica-vd-pre-snapshot",
+      "active_claims": [
+        "C3000005",
+        "C3000006"
+      ],
+      "inactive_claims": []
+    },
+    "spica.movie-taps": {
+      "area": "spica",
+      "name": "Sequence_Movie tap selection and AIF submission",
+      "kind": "function",
+      "address": "0x6392d794",
+      "aliases": [
+        "SpicaApiSetTaneKeisuu",
+        "SpicaApiExpandParam",
+        "0x6392d7b2",
+        "0x6398e880",
+        "0x63a1b2d0",
+        "0x63928ae8",
+        "0x64351948",
+        "0x63913404",
+        "0x6434b9d4",
+        "0x638f3ebc",
+        "0x6434c8b0",
+        "0x63d3cdc6",
+        "0x63920fb0",
+        "0x63917084",
+        "0x63919434",
+        "0x63915c6e",
+        "0x6392330c",
+        "0x6392d898",
+        "0x6434c8b4",
+        "0x63d3ce02",
+        "0x6398f33c",
+        "0x63a1bc4a",
+        "0x639281de",
+        "0x63927f66",
+        "0x6398ef3a",
+        "0x6398f0f4",
+        "0x63a1a154",
+        "0x63d70b3c",
+        "0x639afa88"
+      ],
+      "anchor": "spica.md#spica-movie-taps",
+      "active_claims": [
+        "C3000001",
+        "C3000002",
+        "C3000003",
+        "C3000004",
+        "C3000006",
+        "C3000007",
+        "C3000008",
+        "C3000009",
+        "C3000010",
+        "C3000011"
+      ],
+      "inactive_claims": []
+    },
+    "spica.movie-zoom-input": {
+      "area": "spica",
+      "name": "Movie zoom numerator and denominator",
+      "kind": "field",
+      "address": "0x64354280",
+      "aliases": [
+        "0x64354284",
+        "0x6435416c",
+        "0x639350c4",
+        "0x63904bf8",
+        "0x63904e3e",
+        "0x638f859a",
+        "0x63904e52",
+        "0x63d3b9fc",
+        "0x63d3df76",
+        "0x6434c868",
+        "0x64351f2c",
+        "0x6434c880",
+        "0x6434c898"
+      ],
+      "anchor": "spica.md#spica-movie-zoom-input",
+      "active_claims": [
+        "C3000011"
+      ],
+      "inactive_claims": []
     },
     "proc.storage-ringbuffer": {
       "area": "storage-sd-backup",
@@ -11491,12 +11602,15 @@
     "0x602b2c68": "fn.dwc3-ep0-interrupt",
     "0x602b94a4": "fn.setup-req",
     "0x635c6000": "avcam.oril_header",
+    "0x6392d794": "spica.movie-taps",
     "0x63ab48e8": "img.photometric-square-root",
     "0x63acac20": "img.color-axis-classifier",
     "0x63acad40": "img.color-score-dispatch",
     "0x63c01ad4": "img.photometric-magnitude",
     "0x63d8e63a": "img.color-q18",
     "0x64351e44": "spica.4k-tap-record",
+    "0x64354280": "spica.movie-zoom-input",
+    "0x64355f24": "spica.vd-pre-snapshot",
     "0xF1000000": "dev.gpes-bar",
     "0xF1040000": "cpmap.peri-res-link",
     "0xF1388000": "cpmap.scu",
@@ -23772,7 +23886,7 @@
         "kind": "claim",
         "id": "SPC16",
         "file": "0846-avcam-spica-4k-tap-descriptor-boundary.md",
-        "status": "verified-offline"
+        "status": "refuted"
       },
       {
         "area": "spica",
@@ -24252,6 +24366,13 @@
       },
       {
         "area": "spica",
+        "kind": "claim",
+        "id": "C3000001",
+        "file": "0863-spica-irq74-ccnr-isr-ycpin-and-4k-tap-runtime-trace.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "spica",
         "kind": "frontier",
         "id": "F01",
         "file": "0863-spica-irq74-ccnr-isr-ycpin-and-4k-tap-runtime-trace.md"
@@ -24461,6 +24582,13 @@
         "area": "spica",
         "kind": "claim",
         "id": "SPC27",
+        "file": "0869-spica-p2a-dual-stripe-p2b-ycpin-callers-and-p1c-tap-copy-decode.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "spica",
+        "kind": "claim",
+        "id": "C3000001",
         "file": "0869-spica-p2a-dual-stripe-p2b-ycpin-callers-and-p1c-tap-copy-decode.md",
         "status": "verified-offline"
       },
@@ -25816,6 +25944,13 @@
         "area": "spica",
         "kind": "claim",
         "id": "SPC12",
+        "file": "1816-avcam-spica-zoom-and-noise-reports.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "spica",
+        "kind": "claim",
+        "id": "C3000002",
         "file": "1816-avcam-spica-zoom-and-noise-reports.md",
         "status": "verified-offline"
       }
@@ -40982,6 +41117,149 @@
         "status": "verified-offline"
       }
     ],
+    "E3000001": [
+      {
+        "area": "spica",
+        "kind": "claim",
+        "id": "C3000001",
+        "file": "3000001-spica-movie-tap-aif.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "spica",
+        "kind": "claim",
+        "id": "C3000002",
+        "file": "3000001-spica-movie-tap-aif.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "spica",
+        "kind": "claim",
+        "id": "C3000003",
+        "file": "3000001-spica-movie-tap-aif.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "spica",
+        "kind": "claim",
+        "id": "C3000004",
+        "file": "3000001-spica-movie-tap-aif.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "spica",
+        "kind": "claim",
+        "id": "C3000005",
+        "file": "3000001-spica-movie-tap-aif.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "spica",
+        "kind": "claim",
+        "id": "C3000008",
+        "file": "3000001-spica-movie-tap-aif.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "spica",
+        "kind": "claim",
+        "id": "C3000010",
+        "file": "3000001-spica-movie-tap-aif.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "spica",
+        "kind": "claim",
+        "id": "C3000011",
+        "file": "3000001-spica-movie-tap-aif.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "spica",
+        "kind": "frontier",
+        "id": "F01",
+        "file": "3000001-spica-movie-tap-aif.md"
+      }
+    ],
+    "E3000002": [
+      {
+        "area": "spica",
+        "kind": "claim",
+        "id": "C3000005",
+        "file": "3000002-spica-vd-pre-frame-selection.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "spica",
+        "kind": "claim",
+        "id": "C3000006",
+        "file": "3000002-spica-vd-pre-frame-selection.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "spica",
+        "kind": "claim",
+        "id": "C3000007",
+        "file": "3000002-spica-vd-pre-frame-selection.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "spica",
+        "kind": "claim",
+        "id": "C3000008",
+        "file": "3000002-spica-vd-pre-frame-selection.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "spica",
+        "kind": "claim",
+        "id": "C3000009",
+        "file": "3000002-spica-vd-pre-frame-selection.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "spica",
+        "kind": "claim",
+        "id": "C3000010",
+        "file": "3000002-spica-vd-pre-frame-selection.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "spica",
+        "kind": "claim",
+        "id": "C3000011",
+        "file": "3000002-spica-vd-pre-frame-selection.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "spica",
+        "kind": "frontier",
+        "id": "F01",
+        "file": "3000002-spica-vd-pre-frame-selection.md"
+      }
+    ],
+    "E3000003": [
+      {
+        "area": "spica",
+        "kind": "claim",
+        "id": "C3000010",
+        "file": "3000003-spica-scheduled-movie-taps.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "spica",
+        "kind": "claim",
+        "id": "C3000011",
+        "file": "3000003-spica-scheduled-movie-taps.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "spica",
+        "kind": "frontier",
+        "id": "F01",
+        "file": "3000003-spica-scheduled-movie-taps.md"
+      }
+    ],
     "E3001": [
       {
         "area": "qemu-a6400",
@@ -45748,6 +46026,27 @@
         "area": "imaging-pipeline",
         "kind": "claim",
         "id": "C8146",
+        "file": "8146-dfeout-resource-mask-lifetime.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "spica",
+        "kind": "claim",
+        "id": "C3000005",
+        "file": "8146-dfeout-resource-mask-lifetime.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "spica",
+        "kind": "claim",
+        "id": "C3000006",
+        "file": "8146-dfeout-resource-mask-lifetime.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "spica",
+        "kind": "claim",
+        "id": "C3000007",
         "file": "8146-dfeout-resource-mask-lifetime.md",
         "status": "verified-offline"
       }
@@ -70599,6 +70898,21 @@
     "3000-avcam-dma-coherency-abi-closure.md": [
       "qemu-a6400"
     ],
+    "3000001-spica-movie-tap-aif.md": [
+      "spica"
+    ],
+    "3000002-spica-vd-pre-frame-selection.md": [
+      "spica"
+    ],
+    "3000003-spica-scheduled-movie-taps.md": [
+      "spica"
+    ],
+    "3000003-spica-scheduled-movie-taps/captures.csv": [
+      "spica"
+    ],
+    "3000003-spica-scheduled-movie-taps/holdout.csv": [
+      "spica"
+    ],
     "3001-avcam-s1b-uipc-linked-command-contracts.md": [
       "qemu-a6400"
     ],
@@ -73031,7 +73345,8 @@
       "qemu-a6700"
     ],
     "9637-avcam-p1c-p9r-loader-reporters.md": [
-      "qemu-a6700"
+      "qemu-a6700",
+      "spica"
     ],
     "9638-a6700-the-class-3-accessor-is-rebuilt-per-mtg-tick-by-the-vdfdisplay-executor-and-devpanel-has-no-standing-counterpart.md": [
       "qemu-a6700"
@@ -73049,7 +73364,8 @@
       "qemu-a6700"
     ],
     "9640-avcam-p1c-tap-record.md": [
-      "qemu-a6700"
+      "qemu-a6700",
+      "spica"
     ],
     "9641-a6700-three-release-walk-sites-exist-and-without-the-input-15-stand-in-the-devpanel-walk-never-runs-so-the-flag-is-untested.md": [
       "qemu-a6700"

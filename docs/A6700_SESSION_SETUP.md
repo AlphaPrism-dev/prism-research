@@ -50,6 +50,12 @@ they are.
   contains the emulator directory (pre-split), then a sibling named `prism-research` or
   `bionz-x-research`. No match is an error.
 
+The [ILCE-6400 SPICA capture](../tools/native/spica-wbi/README.md) pins
+the pre-split launcher for its own invocation. Its `--updater`, `--data-dir`,
+`--qemu-dir`, `--out`, `--mode`, `--profile`, `--zoom` and optional `--plugin`
+belong to `tools.research.spica_qemu_capture` only. Keep the ILCE-6700 resolver
+settings above when returning to AP/CP work.
+
 **Keeping the boundary.** While upstream `prism-research` still tracks `emulators/`, its
 `emulators/qemu-a6700/` is a frozen pre-split copy that nothing builds or tests once the emulators
 checkout is found. To hide that copy in a full checkout, use the following command. It replaces
