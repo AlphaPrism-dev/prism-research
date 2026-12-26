@@ -211,17 +211,27 @@ and `nflasha15_unpacked/sabin/dcv_psf_table_movie.bin` (10,728 bytes,
 `1e7f6bb2842bc828143473ae4f9e39e3ceaa407bb1e003215d237014b82d2004`).
 The E3000001 index was used read-only for discovery. Replay needs no index.
 
+Set `DEV_A` and `DEV_B` to the two extracted `0700_part_image/dev` directories.
+Set `RUN60` to the directory holding the three authenticated snapshots.
+Use the same Python environment for both runs. The receipt includes the runtime version.
+
 ```sh
-python -m unittest -q tests.test_spica_frame_replay tests.test_spica_tap_replay
-out=artifacts/analysis/spica-vd-pre
-mkdir -p "$out"
-run60=artifacts/analysis/dfeout-qemu-8143/run60
-for tree in extracted_ILCE6400V200 recheck-goal20-ILCE6400V200
-do
-  dev="firmware/$tree/firmware.tar_unpacked/0700_part_image/dev"
-  python -m tools.research.spica_frame_replay "$dev" "$run60" > "$out/$tree.json" || exit 1
-done
-cmp "$out/extracted_ILCE6400V200.json" "$out/recheck-goal20-ILCE6400V200.json"
+set -eu
+python -m unittest -q tests.test_spica_tap_replay tests.test_spica_frame_replay
+out=$(mktemp -d)
+python -m tools.research.spica_frame_replay "$DEV_A" "$RUN60" > "$out/a.json"
+python -m tools.research.spica_frame_replay "$DEV_B" "$RUN60" > "$out/b.json"
+cmp "$out/a.json" "$out/b.json"
+python - "$out/a.json" <<'PY'
+from hashlib import sha256
+import json
+from pathlib import Path
+import sys
+report = json.loads(Path(sys.argv[1]).read_text())
+digest = sha256(json.dumps(report["trials"], sort_keys=True).encode()).hexdigest()
+if digest != report["trials_sha256"] or digest != "d5e3a80ef1589573aa70efa92c06731ef51d4a35cbd4529d69f04ecdffc15a3f":
+    raise SystemExit("Unexpected SPICA trials")
+PY
 ```
 
 Unicorn 2.1.4 runs the original updater code. The data overlay is

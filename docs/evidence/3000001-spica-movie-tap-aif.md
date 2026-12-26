@@ -268,16 +268,27 @@ from `spica_indexer` before executing and again after the trials. The paths
 below use two local extractions of that same build. No SQLite database,
 camera, module, network service or tap file is required for replay.
 
+Set `DEV_A` and `DEV_B` to the two extracted `0700_part_image/dev` directories.
+Use the same Python environment for both runs. The receipt includes the runtime version.
+
 ```sh
+set -eu
 python -m tools.research.knowledge_map query 0x64351e44
-python -m unittest tests.test_spica_tap_replay -q
-mkdir -p artifacts/analysis/spica-u05
-part=firmware.tar_unpacked/0700_part_image/dev/nflasha3_unpacked
-for tree in extracted_ILCE6400V200 recheck-goal20-ILCE6400V200
-do
-  python -m tools.research.spica_tap_replay "firmware/$tree/$part/av-cam.bin" > "artifacts/analysis/spica-u05/$tree.json" || exit 1
-done
-cmp artifacts/analysis/spica-u05/extracted_ILCE6400V200.json artifacts/analysis/spica-u05/recheck-goal20-ILCE6400V200.json
+python -m unittest -q tests.test_spica_tap_replay
+out=$(mktemp -d)
+python -m tools.research.spica_tap_replay "$DEV_A/nflasha3_unpacked/av-cam.bin" > "$out/a.json"
+python -m tools.research.spica_tap_replay "$DEV_B/nflasha3_unpacked/av-cam.bin" > "$out/b.json"
+cmp "$out/a.json" "$out/b.json"
+python - "$out/a.json" <<'PY'
+from hashlib import sha256
+import json
+from pathlib import Path
+import sys
+report = json.loads(Path(sys.argv[1]).read_text())
+digest = sha256(json.dumps(report["trials"], sort_keys=True).encode()).hexdigest()
+if digest != report["trials_sha256"] or digest != "705f3773704adf4afff5a4d97e969b0239f8065f1b86b9f02559fd4d70d362f4":
+    raise SystemExit("Unexpected SPICA trials")
+PY
 ```
 
 Discovery used the tracked [P1C shard](../spica-map/shards/P1C_open_scope.json),
