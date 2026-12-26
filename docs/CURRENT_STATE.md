@@ -4,6 +4,13 @@ For the full documentation index see [docs/INDEX.md](INDEX.md). For the verified
 
 ## ILCE-6400 exposure timing in QEMU (2026-12-26)
 
+[E6400004](evidence/6400004-qemu-movie-fill-predicate.md) isolates the
+thumbnail failure on one QEMU build. Restoring the old fill color
+requirement alone made the firmware wait time out. Counts remained
+at 2,2,2 at both late samples. With the current model the thumbnail
+decoded at 1280 × 720 and counts returned to 4,4,4. Both variants
+wrote an MP4 and XML, including in the controls without plugins.
+
 [E6400003](evidence/6400003-qemu-ec-grid-return.md) traces a transient
 48 × 26 grid on the return to preview-like counts. The previous EC
 job selected a multiplier of 117 while the mode word and gamma byte

@@ -10,11 +10,12 @@ The QEMU sony-a6400 board: captured four-core boot, av-cam and CamCore sequencin
 evidence_span = "see record index"
 reviewed = "2026-12-01"
 # Reviewed from each record's short-answer / result sections.
-deep_reviewed = ["E6400003", "E6400002", "E6400001", "E0521", "E0522:qemu", "E0524:reproducible", "E0525:qemu", "E0526:qemu", "E0527:real", "E0527:task43",
+deep_reviewed = ["E6400004", "E6400003", "E6400002", "E6400001", "E0521", "E0522:qemu", "E0524:reproducible", "E0525:qemu", "E0526:qemu", "E0527:real", "E0527:task43",
   "E0528", "E0529", "E0530:qemu", "E0531", "E0532:qemu", "E0533:qemu", "E0534:qemu", "E0535-E0544",
   "E0549-E0551", "E0553", "E0557", "E0561", "E0563-E0569", "E0571-E0574", "E0591",
   "E0614-E0618", "E0636", "E0637", "E0638-E0642", "E0644", "E0650", "E0651", "E0652", "E0665", "E0700", "E0705", "E0706", "E0715", "E0729", "E0757:dfe", "E0785", "E0786", "E0789:qemu-f01", "E0791", "E0812:ilce-7rm4a", "E0813:ilce-7rm4a", "E0816", "E0817:qemu-iif1", "E0819", "E0820:ilce-7rm4a", "E0820:qemu-pc-remote", "E0821", "E0822:ilce-7rm4a", "E0823:ilce-7rm4a", "E0824:ilce-7rm4a", "E0825:ilce-7rm4a", "E0827", "E0828:ilce-7rm4a", "E0830", "E0861"]
 records = [
+  "E6400004",
   "E6400003",
   "E6400002",
   "E6400001",
@@ -1233,8 +1234,8 @@ summary = "The original EC grid, coefficient writer and gamma-byte handoff in pa
 id = "qemu.movie-fill"
 kind = "process"
 name = "ILCE-6400 DGI thumbnail fill and completion wait"
-aliases = ["0x639f4370", "0x639fc9e8", "0x639fc9fe", "0x639fca02", "0x639fc81c", "0x636a2302", "0x15ef8180", "sa_jpeg_fill"]
-summary = "The video-range black fill descriptor and the firmware wait on two QEMU 11.1.3 builds."
+aliases = ["0x639f4370", "0x639fc9e8", "0x639fc9fe", "0x639fca02", "0x639fc81c", "0x636a2302", "0x15ef8180", "sa_jpeg_fill", "0x639f87d4", "0x639f884e", "0x63d67918", "0x10801080", "0x00800080"]
+summary = "The video-range black fill descriptor, SA1 completion, firmware wait and Movie return, including a one-predicate comparison on the same QEMU 11.1.3 build."
 
 [[entity]]
 id = "qemu.avcam-sequencer"
@@ -1913,6 +1914,20 @@ entities = ["qemu.ec-frames"]
 status = "verified-offline"
 text = "R16 paused after countIn and before VD_Pre. RAM already held frame 771 and field 1 while the latest selection still represented frame 770 and field 0. The later selection agrees with RAM, but falls beyond the saved cut. The v4 grid rejection masks this separate checkpoint mismatch."
 evidence = ["E6400003", "E6400002"]
+
+[[claim]]
+id = "C6400008"
+entities = ["qemu.movie-fill"]
+status = "verified-offline"
+text = "On the newer ILCE-6400 QEMU build, restoring only the 0x00800080 color requirement in sa_jpeg_fill rejected the 0x10801080 request at PA 0x15ef8180. The first descriptor and submission matched the control. The control observed the callback at 0x639fc81c and wait return 0. With the requirement restored, the wait returned -50 and the firmware reported jpegErr 0x24 and SDF_INTRA_ERR_TIMEOUT."
+evidence = ["E6400004", "E6400003"]
+
+[[claim]]
+id = "C6400009"
+entities = ["qemu.movie-fill", "qemu.ec-frames"]
+status = "verified-offline"
+text = "With and without instruction observers, both ILCE-6400 QEMU variants wrote MP4 and XML files to fresh virtual cards. Only the current variant wrote a decodable 1280 × 720 thumbnail and reacquired resource 0x37 with handle 4 and counts 4,4,4. The restored color check left resource 0x39, handle 3 and 2,2,2 at the late samples. The counts alone cannot certify recording."
+evidence = ["E6400004", "E6400003", "E6400002"]
 
 [[claim]]
 id = "C6400001"

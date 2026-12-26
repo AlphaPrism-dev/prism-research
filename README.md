@@ -121,9 +121,11 @@ python -m unittest discover -s tests -q
 
 In the ILCE-6400 full-system emulator, the original exposure task supplied six values to the next frame in all [2,922 adjacent pairs (E6400002)](docs/evidence/6400002-qemu-ec-frame-order.md). A [follow-up on the return from Movie (E6400003)](docs/evidence/6400003-qemu-ec-grid-return.md) traces a one-frame grid change to the preceding job's multiplier. The measured counts do not establish physical display frequency. The earlier [warm-boot study (E3800001)](docs/evidence/3800001-ilce-6400-8260-wbi-coverage-and-boot-loader-reload-of-av-cam.md) covers a different firmware build.
 
+[Restoring one QEMU fill color check (E6400004)](docs/evidence/6400004-qemu-movie-fill-predicate.md) reproduced the ILCE-6400 thumbnail timeout and late 2,2,2 counts. Both variants wrote an MP4. Only the current model produced the thumbnail and returned to 4,4,4.
+
 The [2026-11-30 offline suite](docs/TOOLCHAIN.md) recorded 4616 tests, including 500 skips.
 
-![Research status: demonstrated results and remaining boundaries](docs/images/research-status.svg?v=804589a484eb)
+![Research status: demonstrated results and remaining boundaries](docs/images/research-status.svg?v=68466d4b705e)
 
 [Test suite growth over time](docs/images/test-growth.svg) · [av-cam.bin deep-analysis progress](docs/images/avcam-status.svg) · [DFE output-path progress](docs/DFEOUT_RESEARCH_MAP.md) · [Current technical state](docs/CURRENT_STATE.md) · [Knowledge map](docs/map/README.md)
 

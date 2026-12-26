@@ -217,6 +217,20 @@ class StatusSnapshot:
         )
 
 
+MOVIE_FILL_PREDICATE = EvidenceRef(
+    evidence_id="E6400004",
+    path="docs/evidence/6400004-qemu-movie-fill-predicate.md",
+    date="2026-12-26",
+    title="ILCE-6400 Movie thumbnail completion in QEMU",
+    demonstrated=(
+        "Restoring one fill color check on the same QEMU build reproduced the timeout and late 2,2,2 counts. "
+        "The current model produced the thumbnail and returned to 4,4,4, including without plugins."
+    ),
+    boundary="Both variants wrote MP4 containers. Playback and physical camera behavior remain unverified.",
+    tier="OFFLINE QEMU",
+)
+
+
 EC_GRID_RETURN = EvidenceRef(
     evidence_id="E6400003",
     path="docs/evidence/6400003-qemu-ec-grid-return.md",
@@ -247,10 +261,11 @@ EC_FRAME_ORDER = EvidenceRef(
 
 STATUS_SNAPSHOT = StatusSnapshot(
     schema_version=1,
-    as_of=EC_GRID_RETURN.date,
-    latest=EC_GRID_RETURN,
+    as_of=MOVIE_FILL_PREDICATE.date,
+    latest=MOVIE_FILL_PREDICATE,
     headline="ILCE-6700 kernel boot & partitions | ILCE-6400A SD boot & 10 mods | ILCE-6100 MLCR & Film Sims",
     cards=(
+        MOVIE_FILL_PREDICATE,
         EC_GRID_RETURN,
         EC_FRAME_ORDER,
         EvidenceRef(

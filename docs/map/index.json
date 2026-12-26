@@ -6516,7 +6516,8 @@
         "C6400003",
         "C6400004",
         "C6400006",
-        "C6400007"
+        "C6400007",
+        "C6400009"
       ],
       "inactive_claims": []
     },
@@ -6564,11 +6565,18 @@
         "0x639fc81c",
         "0x636a2302",
         "0x15ef8180",
-        "sa_jpeg_fill"
+        "sa_jpeg_fill",
+        "0x639f87d4",
+        "0x639f884e",
+        "0x63d67918",
+        "0x10801080",
+        "0x00800080"
       ],
       "anchor": "qemu-a6400.md#qemu-movie-fill",
       "active_claims": [
-        "C6400006"
+        "C6400006",
+        "C6400008",
+        "C6400009"
       ],
       "inactive_claims": []
     },
@@ -43669,6 +43677,13 @@
         "id": "C6400007",
         "file": "6400002-qemu-ec-frame-order.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C6400009",
+        "file": "6400002-qemu-ec-frame-order.md",
+        "status": "verified-offline"
       }
     ],
     "E6400003": [
@@ -43698,6 +43713,36 @@
         "kind": "claim",
         "id": "C6400007",
         "file": "6400003-qemu-ec-grid-return.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C6400008",
+        "file": "6400003-qemu-ec-grid-return.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C6400009",
+        "file": "6400003-qemu-ec-grid-return.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E6400004": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C6400008",
+        "file": "6400004-qemu-movie-fill-predicate.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C6400009",
+        "file": "6400004-qemu-movie-fill-predicate.md",
         "status": "verified-offline"
       }
     ],
@@ -71284,6 +71329,9 @@
     "6400003-qemu-ec-grid-return.md": [
       "qemu-a6400"
     ],
+    "6400004-qemu-movie-fill-predicate.md": [
+      "qemu-a6400"
+    ],
     "7000-avcam-leaf-function-contracts-batch-3.md": [
       "qemu-a6400"
     ],
@@ -74089,6 +74137,9 @@
       "platform-multidevice"
     ],
     "manifests/6400003-flow.tsv": [
+      "platform-multidevice"
+    ],
+    "manifests/6400004-qemu-movie-fill.csv": [
       "platform-multidevice"
     ],
     "manifests/8129-dfeout-driver-sequences.csv": [
