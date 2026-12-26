@@ -11,7 +11,7 @@ dd8f8d0c... with cross-build translation, indirect call edges, and reverse-trans
 Open Gate findings) and ILCE-7M3 4.04 (e1b0f84e..., 322 commands, cc_buf_idx_pa and
 real-body mod validation, and S1C/S2A static decode reaching 64.50 % overall maturity)."""
 evidence_span = "see record index"
-reviewed = "2026-12-14"
+reviewed = "2026-12-26"
 records = [
   "E0759",
   "E0765",
@@ -26,6 +26,7 @@ records = [
   "E1300004",
   "E1300002",
   "E1300003",
+  "E1300017",
 ]
 deep_reviewed = [
   "E0759",
@@ -40,6 +41,7 @@ deep_reviewed = [
   "E1300004",
   "E1300002",
   "E1300003",
+  "E1300017",
 ]
 not_covered = """
 DMM kernel driver internals (dmm-idt area), per-mod FilmSimulations/SLog3Ext userland
@@ -61,6 +63,19 @@ kind = "source"
 name = "ILCE-6400 av-cam.bin (physical camera build)"
 aliases = ["dd8f8d0c", "av-cam-camera-original.bin"]
 summary = "16,803,048-byte ORIL v4 image running on the physical ILCE-6400; differs in header/descriptor layout from 90d515cf..., requiring cross-build translation before live reads."
+
+[[entity]]
+id = "avcam.a6400_ec_records"
+kind = "field"
+name = "ILCE-6400 EC exposure records before the post reader"
+address = "0x643f07bc"
+aliases = [
+  "0x643f09bc", "0x643f09c0", "0x643f09c8", "0x643f0a3c", "0x643f0a40", "0x643f0a48",
+  "0x643f0938", "0x645909cc", "0x643e8b32", "0x643e8b36", "0x643e8b38", "0x643e8b28",
+  "0x643e8a4c", "0x643e8b26", "0x63b63934", "0x63b54f4c", "0x63b5a504", "0x63b5916c",
+  "0x63b5b5ce", "0x63b59220", "avcam_ec_writers",
+]
+summary = "Two 32-byte records at +0x200 and +0x280 in the updater's 0x330-byte EC object."
 
 [[entity]]
 id = "avcam.a7m3_404"
@@ -177,6 +192,13 @@ entities = ["avcam.a6400_map_build"]
 status = "verified-offline"
 text = "A second engine v16 pass with a larger search limit promotes 272 more shard 9R functions of av-cam.bin 90d515cf... from DECOMPILED to SPEC_READY (docs/avcam-map/concolic-v16-s9r-upgrades-4.jsonl, 0 differences in three replays). Failing the OSAL send through the genuine osal_uipc.ko API was tried and is not reachable in the VM, so no OSAL failure state was supplied. The overall score rises from 97.37 % to 97.43 %."
 evidence = ["E1300003"]
+
+[[claim]]
+id = "C1300020"
+entities = ["avcam.a6400_ec_records", "avcam.a6400_map_build"]
+status = "verified-offline"
+text = "The original ILCE-6400 2.00 stores at 0x63b5b5ce and 0x63b59220 reproduce the E8146 preview and REC records. With equal tags, the first pair uses the two retained values while the second pair uses the current calculation. Raising the preview query at 0x643e8b32 to 0x3ee8 changes the first and third halfwords to 0x15e8 on a controlled update and only the third on a hold. The complete caller still reaches an unset service. Scheduling and physical exposure remain open."
+evidence = ["E1300017", "E8146"]
 
 # ---------------------------------------------------------------- frontier
 
