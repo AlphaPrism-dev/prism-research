@@ -18,7 +18,7 @@ Any shard/function map of the 5,445,340-byte image, the IMOLA decoder playback p
 side of the encoder start message beyond the shared format values, the QEMU IMOLA model
 layers, and any physical capture. No camera byte was read for this area."""
 evidence_span = "see record index"
-reviewed = "2026-12-07"
+reviewed = "2026-12-26"
 records = [
   "E0815:pre-imola-donor-audit",
   "E0850",
@@ -49,6 +49,7 @@ records = [
   "E3600014:vcdcodec",
   "E3600013:vcdcodec",
   "E3600015:vcdcodec",
+  "E3600018",
   "E3600016:vcdcodec",
 ]
 deep_reviewed = [
@@ -67,6 +68,7 @@ deep_reviewed = [
   "E3600014:vcdcodec",
   "E3600013:vcdcodec",
   "E3600015:vcdcodec",
+  "E3600018",
   "E3600016:vcdcodec",
 ]
 
@@ -83,6 +85,13 @@ kind = "source"
 name = "PXW-Z90 V2.03 vcd_firmware.bin (codec partition)"
 aliases = ["PXW-Z90 VCD FW", "SW_VER_12_22_00_0", "80b2cb8a"]
 summary = "The PXW-Z90 V2.03 (CXD90045) copy of the same 5,445,340-byte MIPS32LE image, version string SW_VER_12_22_00_0 and SHA-256 80b2cb8a..., with 0 VBB semantic diffs against the ILCE-6400 image."
+
+[[entity]]
+id = "vcdcodec.wave4b-diagnostics"
+kind = "process"
+name = "ILCE-6400 Wave 4b diagnostic strings and object fields"
+aliases = ["PairSeg", "FastSemTryWait", "m_parse_cmd_ptr", "sig_sem(m_count_sem)", "0x800f56e0", "0x8011b8a4", "0x80156dd8", "0x80158f00", "0x8052bcdc"]
+summary = "The original MIPS callers construct diagnostic arguments. E3600018 records the extra object fields needed to reproduce seven of the fifteen function-entry rows."
 
 [[entity]]
 id = "vcdcodec.mips32le"
@@ -663,6 +672,20 @@ entities = ["vcdcodec.bin", "vcdcodec.mips32le"]
 status = "verified-offline"
 text = "Unmodified MBP (IMG2) boot warmup in live Unicorn 2.1.4 (0x804e0424 mbp_heap_init, 0x804e0484 mbp_ctors, 0x8052a914 mbp_atexit_init -> 4 MBP RAM words) + Concolic V5 dual-engine replay (UCP ready-bit0 0x370 proven at 0x80514830, MBP exit/_exit abort_vas, dual-operand CMP_PAIR taint, 0x802EC800 .sbss patch floor; +63 LOCATED->DECOMPILED strictly capped: 28 CP0, 20 MMIO, 15 UCP; 0 Unicorn mismatches), strict pure-CPU REC_DAG_V4 closure (+144 SPEC_READY: 25 CFG_PURE + 119 live-verified LIVE_ASSERT permitting GCC div0 break 0,7 [0x000001CD] and cold-block-only 0x8011b528; 0 disallowed ops; 4,040 active SPEC_READY), and live Unicorn 2.1.4 function-entry assert-path string verification (+16: 15 FN_ENTRY_ASSERT + 1 LUI_ADDIU_W64 -> 1,507/1,533 active = 98.30%, curation_e9895.json untouched) lift vcdcodec to 76.00% raw / 87.07% curated active on the E3600013 base (functions 50.82% raw / 77.35% active; strings 82.73% raw / 98.30% active)."
 evidence = ["E3600015:vcdcodec"]
+
+[[claim]]
+id = "C3600008"
+entities = ["vcdcodec.wave4b-diagnostics", "vcdcodec.mips32le"]
+status = "verified-offline"
+text = "The Wave 4b ledger reproduces all sixteen string rows under the declared inputs in E3600018. Seven earlier recipes encounter unresolved low addresses in six functions. Supplying the missing object fields preserves the ledger bytes. The two PairSeg checks consume the same secondary counter. Initial values 0 and 1 produce assertion lines 0x53 and 0x54 respectively."
+evidence = ["E3600018", "E3600015:vcdcodec"]
+
+[[claim]]
+id = "C3600009"
+entities = ["vcdcodec.wave4b-diagnostics"]
+status = "verified-offline"
+text = "Three original message callers distinguish IDs 1 through 22 from 0, 23 and 0xffff in 75 controls. The parser helpers at 0x80156dd8 and 0x80158f00 return whether payload +8 has any bits set in 0x00000c00 and 0x01800000 respectively. A bounded window at 0x8011b8a4 calls the original semaphore routine and passes 0x80170144 to the diagnostic on count overflow."
+evidence = ["E3600018"]
 
 [[claim]]
 id = "VCD60"

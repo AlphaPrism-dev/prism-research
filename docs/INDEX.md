@@ -112,6 +112,7 @@ For subject lookups (an address, symbol, device, or "is E0xxx still valid?") use
 | [WIFISYNC_MOD.md](WIFISYNC_MOD.md) | Camera-side WiFiSync mod design: 5 GHz AP, read-only Sony Fsys transfer, HTTP `:8765`, Smart Single-Best, power states, Phase 0–2 gates |
 | [WIFISYNC_PORTING.md](WIFISYNC_PORTING.md) | Cross-body porting guide and verification checklist for WiFiSync |
 | [CODEC_DESIGN.md](CODEC_DESIGN.md) | High-bit-depth Cortex-A5 codec architecture and constraints (`E0758`) |
+| [ILCE-6400 codec diagnostics](evidence/3600018-vcdcodec-diagnostic-replay.md) | Reproduce the sixteen Wave 4b strings, seven missing input controls and original MIPS semaphore and parser decisions |
 | [A6400_VIDEO_QUALITY_GOALS.md](A6400_VIDEO_QUALITY_GOALS.md) | Video bitrate, noise reduction, log profile, and sensor-readout targets |
 | [MOD_OPPORTUNITIES_CXD90045.md](MOD_OPPORTUNITIES_CXD90045.md) | Ranked `CXD90045` multi-body runtime mod opportunities and feasibility boundaries |
 | [MAIN_MENU_TOUCH_PROTOTYPE.md](MAIN_MENU_TOUCH_PROTOTYPE.md) | Main-menu touch navigation prototype and `viewUnified2.so` hook design |

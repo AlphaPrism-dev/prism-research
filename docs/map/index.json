@@ -172,7 +172,7 @@
     "vcdcodec": {
       "title": "vcd_firmware.bin: IMOLA codec CPU firmware (MIPS32LE)",
       "doc": "docs/map/vcdcodec.md",
-      "reviewed": "2026-12-07",
+      "reviewed": "2026-12-26",
       "evidence_span": "see record index"
     },
     "viewunified2": {
@@ -10889,6 +10889,29 @@
       ],
       "inactive_claims": []
     },
+    "vcdcodec.wave4b-diagnostics": {
+      "area": "vcdcodec",
+      "name": "ILCE-6400 Wave 4b diagnostic strings and object fields",
+      "kind": "process",
+      "address": null,
+      "aliases": [
+        "PairSeg",
+        "FastSemTryWait",
+        "m_parse_cmd_ptr",
+        "sig_sem(m_count_sem)",
+        "0x800f56e0",
+        "0x8011b8a4",
+        "0x80156dd8",
+        "0x80158f00",
+        "0x8052bcdc"
+      ],
+      "anchor": "vcdcodec.md#vcdcodec-wave4b-diagnostics",
+      "active_claims": [
+        "C3600008",
+        "C3600009"
+      ],
+      "inactive_claims": []
+    },
     "vcdcodec.mips32le": {
       "area": "vcdcodec",
       "name": "IMOLA codec CPU (MIPS32LE)",
@@ -10916,7 +10939,8 @@
         "VCD51",
         "VCD54",
         "VCD57",
-        "VCD59"
+        "VCD59",
+        "C3600008"
       ],
       "inactive_claims": [
         "VCD35",
@@ -41899,6 +41923,13 @@
         "id": "VCD59",
         "file": "3600015-vcdcodec-mbp-boot-warmup-rec-dag-v4-and-hoisted-strings.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "C3600008",
+        "file": "3600015-vcdcodec-mbp-boot-warmup-rec-dag-v4-and-hoisted-strings.md",
+        "status": "verified-offline"
       }
     ],
     "E3600016": [
@@ -41907,6 +41938,22 @@
         "kind": "claim",
         "id": "VCD60",
         "file": "3600016-vcdcodec-zima-pe-vliw-wave5-replays.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E3600018": [
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "C3600008",
+        "file": "3600018-vcdcodec-diagnostic-replay.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "C3600009",
+        "file": "3600018-vcdcodec-diagnostic-replay.md",
         "status": "verified-offline"
       }
     ],
@@ -70753,6 +70800,9 @@
       "vcdcodec"
     ],
     "3600016-vcdcodec-zima-pe-vliw-wave5-replays.md": [
+      "vcdcodec"
+    ],
+    "3600018-vcdcodec-diagnostic-replay.md": [
       "vcdcodec"
     ],
     "3700001-viewunified2-live-snapshot-vtable-and-rec-dag-promotion.md": [

@@ -241,6 +241,11 @@ progress dashboards and JSONL ledgers. The generated SQLite databases live under
 | `viewUnified2.so` (`#viewunified2`) | `docs/VIEWUNIFIED2_RESEARCH_MAP.md` | `docs/viewunified2-map/` (10 shards, 1 JSONL) | `viewunified2_` | `test_viewunified2_` |
 | ILCE-6700 CP (`cpapp-b.bin`) | `docs/A6700_CP_RESEARCH_MAP.md` | `docs/a6700-cp/cp-map/` (13 domain shards, contracts) | `cpmap_`, `a6700_` | `test_cpmap_`, `test_a6700_` |
 
+The [Wave 4b codec audit](evidence/3600018-vcdcodec-diagnostic-replay.md)
+uses `vcdcodec_e9900_promote --replay-strings` in read-only mode.
+`_vcdcodec_string_replay.py` runs the two MIPS engines and
+`_vcdcodec_wave4b_controls.py` checks the object and semaphore inputs.
+
 Cross-track planning, strict-bar calibration, and delivery ledgers: `docs/mass_research_backlog.md`
 (12-row binary maturity & Tier 1-4 breakdown), `docs/remaining_opens.md` (open items mapped to
 `QEMU-NONE` / `QEMU-READY` / `QEMU-MODEL-GAP` / `HW-ONLY`), `docs/map/coverage.toml` &
