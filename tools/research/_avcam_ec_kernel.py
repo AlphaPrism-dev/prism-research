@@ -164,8 +164,12 @@ class Machine:
         if observed:
             for pc in WATCH:
                 self.hook(uc.UC_HOOK_CODE, self._observe, pc, pc)
+            # A write hook on the first conditional store to AUX+0x20
+            # perturbs the following Thumb block on Unicorn 2.1.4. Check
+            # both writer PCs, the later loads and both copies instead.
+            self.hook(uc.UC_HOOK_MEM_READ, self._record, AUX + 0x20, AUX + 0x23)
             for low, high in ((SOURCE + 0x200, SOURCE + 0x2A0), (0x643EBB5C, 0x643EBEF0),
-                              (AUX, AUX + 0x24), (FRAME + 0xA20, FRAME + 0xEDC),
+                              (AUX, AUX + 0x20), (FRAME + 0xA20, FRAME + 0xEDC),
                               (0x64505FA8, 0x64505FAC), (0x64506978, 0x64506AD8),
                               (TAIL - 6, TAIL + 2), (TIMER, TIMER + 28), (ADC_CACHE, ADC_CACHE + 48),
                               (0x644155B2, 0x644155D4), (0x642FDF5A, 0x642FDF5C),
@@ -233,7 +237,7 @@ class Machine:
             raise ValueError(f"Invalid ORIL window at {entry:#x}")
         self.accesses.clear()
         self.calls.clear()
-        self.ports.events.clear()
+        self.ports.begin_window()
         self.kernel.clock_reads.clear()
         opts = {} if end is None else dict(bracket=(end, "before instruction"),
                                            expected_stop="before instruction")

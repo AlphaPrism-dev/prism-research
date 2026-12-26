@@ -33,7 +33,8 @@ def services(g: Machine, expected: dict[int, list[int]]) -> None:
         check(g.kernel.hits[pc], len(values), f"return count at {pc:#x}")
         if g.observed:
             check(g.visit(pc), values, f"service result at {pc:#x}")
-    check(len(g.kernel.clock_reads), len(expected.get(0x635DD432, [])), "timer reads")
+    timer = dict(address=stock.COUNTER_ADDRESS, width=4, value=g.word(stock.COUNTER_ADDRESS), pc=0x6012571C)
+    check(g.kernel.clock_reads, [timer] * len(expected.get(0x635DD432, [])), "separate utimer reads")
 
 
 def logs(g: Machine, messages: list[tuple[int, int]]) -> dict[int, list[int]]:
@@ -114,7 +115,7 @@ def timing(column: int) -> tuple[int, int, int]:
     return total, total // 4, total // 8
 
 
-def arm(g: Machine, name: str, pins: Pins, column: int = 0) -> Schedule:
+def arm(g: Machine, name: str, pins: Pins, column: int = 0, *, captured_ec=False) -> Schedule:
     """Rebuild the callback and time from the stock handler, with the old payload poisoned."""
     check((g.frame, g.tick), COUNTERS[name], "frame and clock input")
     check(g.word(CLOCK_SPAN), 17000, "captured post span")
@@ -128,7 +129,9 @@ def arm(g: Machine, name: str, pins: Pins, column: int = 0) -> Schedule:
     check(g.word(TIMING + 12), pins.field_bits & 1, "field bit")
     check(g.kernel.hits[0x63925054], 1, "dedicated timer route")
     buffer(g, MAIN, 5, 5)
-    buffer(g, EC, 0, 0)
+    # Both REC snapshots retain a 32-byte cursor advance in the empty
+    # EC buffer. Only the captured-waiter control keeps this record.
+    buffer(g, EC, 0, int(captured_ec and name != "preview60"))
     check([g.word(RING[MAIN] + i * 32 + 12) for i in range(5)],
           [0x6392527D, 0x63927135, 0x63926105, 0x63922A51, 0x63929CC5], "main callbacks")
     check(g.word(RING[MAIN] + 32 + 24), g.frame, "published VD_Pre frame number")

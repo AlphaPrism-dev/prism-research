@@ -48,6 +48,17 @@ class PeripheralPolicy(unittest.TestCase):
             with self.assertRaises(ValueError):
                 io.Ports(pin, 0, 0)
 
+    def test_receipt_spans_both_receiver_entries(self):
+        self.ports.transfer(0x6376319E, io.CLOCK + 0xE0, 4, None)
+        self.ports.begin_window()
+        self.ports.begin_window()
+        self.ports.transfer(0x60123670, io.DISABLED, 4, None)
+        self.assertEqual(len(self.ports.events), 1)
+        self.assertEqual(self.ports.all_events(), [
+            (0x6376319E, "R", io.CLOCK + 0xE0, 4, 410),
+            (0x60123670, "R", io.DISABLED, 4, 0),
+        ])
+
 
 class EventContracts(unittest.TestCase):
     def test_slot_timestamp_wraps_but_target_does_not_change(self):
@@ -58,6 +69,13 @@ class EventContracts(unittest.TestCase):
 
     def test_callback_and_frame_are_in_separate_payload_fields(self):
         self.assertEqual(events.packet(0x1234), [0x63CFDB61, 0, 0x63921AD5, 0, 0, 0x1234, 0])
+
+    def test_timing_divisions_truncate_independently(self):
+        self.assertEqual(events.timing(0), (33367, 8341, 4170))
+        self.assertEqual(events.timing(1), (40000, 10000, 5000))
+        self.assertEqual(events.timing(2), (41708, 10427, 5213))
+        with self.assertRaises(ValueError):
+            events.timing(-1)
 
     def test_coverage_includes_each_input_and_each_ordered_pair(self):
         cases = run.cases()

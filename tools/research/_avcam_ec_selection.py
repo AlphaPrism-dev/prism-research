@@ -10,7 +10,7 @@ from tools.research._avcam_ec_events import (
 from tools.research._avcam_ec_kernel import (
     AUX, FRAME, QUEUE_MAIN, SETTINGS, SOURCE, TIMING, Machine, check, stock,
 )
-from tools.research._avcam_ec_ports import DISABLED, LATCH
+from tools.research._avcam_ec_ports import CLOCK, DISABLED, LATCH
 from tools.research.avcam_ec_counts import Thresholds
 
 RECORDS = (0x204, 0x20C, 0x284, 0x28C)
@@ -88,8 +88,14 @@ def check_producer(g: Machine, request: Request, words: tuple[int, ...], values:
     check(tuple(g.word(AUX + d) for d in AUX_FIELDS), values, "six EC output words")
     check(g.kernel.hits[0x63DB5676], 4, "conversions during post")
     check(g.kernel.hits[0x63B9F358], int(request.recording), "pending source selection")
+    check((g.kernel.hits[0x63B9DD2E], g.kernel.hits[0x63B9DD32]),
+          (int(values[5] == 1), int(values[5] > 1)), "conditional second floor writer")
+    check(g.kernel.hits[0x63B9DD42], 1, "first load after the conditional pair")
+    check(g.kernel.words(0x6416FAB0, 2), [values[2], values[5]], "two independent floor copies")
     if not g.observed:
         return
+    for pc, offset in ((0x63B9DD42, 0x14), (0x63B9DD4E, 0x20)):
+        check((pc, AUX + offset, 4, None) in g.accesses, True, "floor readback")
     for pc, offset in zip((0x63B79D6A, 0x63B79D6A, 0x63AB8214, 0x63AB8214), RECORDS, strict=True):
         check((pc, SOURCE + offset, 4, None) in g.accesses, True, f"source +{offset:#x}")
     flags = (int(request.column == 1), int(request.column == 2))
@@ -119,6 +125,8 @@ def consume(g: Machine, request: Request, values: tuple[int, ...]) -> dict:
     g.run(0x6394002C, QUEUE_MAIN, end=0x63940076, limit=8000)
     services(g, {RECEIVE: [28], SEND: [0] * 3})
     check(g.kernel.hits[0x6392527C], 1, "first frame callback")
+    check(g.ports.events, [(0x6376319E, "R", CLOCK + 0xE0, 4, g.ports.values[CLOCK + 0xE0])],
+          "first frame callback counter read")
     buffer(g, MAIN, 4, 5)
     before = g.word(FLAG26)
     g.run(0x6394002C, QUEUE_MAIN, end=0x63928D8A, limit=60000)

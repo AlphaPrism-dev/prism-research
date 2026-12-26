@@ -22,7 +22,7 @@
     "avcam": {
       "title": "av-cam.bin (ORIL RTOS) static index, cross-build translation, and shard maturity",
       "doc": "docs/map/avcam.md",
-      "reviewed": "2026-12-14",
+      "reviewed": "2026-12-26",
       "evidence_span": "see record index"
     },
     "bionz-xr": {
@@ -584,7 +584,9 @@
         "C1300001",
         "C1300002",
         "C1300003",
-        "C1300004"
+        "C1300004",
+        "C1300015",
+        "C1300016"
       ],
       "inactive_claims": []
     },
@@ -683,6 +685,79 @@
       "anchor": "avcam.md#avcam-a7m3-s1c-s2a",
       "active_claims": [
         "AVC07"
+      ],
+      "inactive_claims": []
+    },
+    "avcam.ec-counts": {
+      "area": "avcam",
+      "name": "ILCE-6400 EC halfword to count and secondary code",
+      "kind": "function",
+      "address": null,
+      "aliases": [
+        "0x63db5676",
+        "0x63b4d32c",
+        "0x63b4da24",
+        "0x63e6ac2a",
+        "0x63b4d6e0",
+        "EC count table"
+      ],
+      "anchor": "avcam.md#avcam-ec-counts",
+      "active_claims": [
+        "C1300015",
+        "C1300017",
+        "C1300018"
+      ],
+      "inactive_claims": []
+    },
+    "avcam.ec-dispatch": {
+      "area": "avcam",
+      "name": "ILCE-6400 frame handler, timer 0 and EC task delivery",
+      "kind": "process",
+      "address": null,
+      "aliases": [
+        "EC_VD_Post_ForBL",
+        "EC::VD_Pos1",
+        "EC::VD_Pos2",
+        "0x63924a38",
+        "0x637635bc",
+        "0x6392542c",
+        "0x6394002c",
+        "0x63921ad4",
+        "0x641dcdd4",
+        "0x6453964c",
+        "0xf3c30114"
+      ],
+      "anchor": "avcam.md#avcam-ec-dispatch",
+      "active_claims": [
+        "C1300016",
+        "C1300017"
+      ],
+      "inactive_claims": []
+    },
+    "avcam.ec-shutter": {
+      "area": "avcam",
+      "name": "EC input publication and next shutter count",
+      "kind": "process",
+      "address": null,
+      "aliases": [
+        "0x643f09c0",
+        "0x643f09c8",
+        "0x643f0a40",
+        "0x643f0a48",
+        "0x63b79d58",
+        "0x63b9dc38",
+        "0x64353570",
+        "0x63b9dd2e",
+        "0x63b9dd42",
+        "0x6416fab0",
+        "0x63928c62",
+        "0x64351dd4",
+        "shutter count"
+      ],
+      "anchor": "avcam.md#avcam-ec-shutter",
+      "active_claims": [
+        "C1300017",
+        "C1300018"
       ],
       "inactive_claims": []
     },
@@ -25395,6 +25470,68 @@
         "file": "1300004-avcam-concolic-v16-s9r-upgrades.md"
       }
     ],
+    "E1300013": [
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300015",
+        "file": "1300013-avcam-ec-count-table.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300017",
+        "file": "1300013-avcam-ec-count-table.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300018",
+        "file": "1300013-avcam-ec-count-table.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1300014": [
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300016",
+        "file": "1300014-avcam-ec-timer-and-queues.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300017",
+        "file": "1300014-avcam-ec-timer-and-queues.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300018",
+        "file": "1300014-avcam-ec-timer-and-queues.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1300015": [
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300017",
+        "file": "1300015-avcam-ec-shutter-selection.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300018",
+        "file": "1300015-avcam-ec-shutter-selection.md",
+        "status": "verified-offline"
+      }
+    ],
     "E1600001": [
       {
         "area": "dmm-idt",
@@ -27277,6 +27414,13 @@
     ],
     "E1906": [
       {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300016",
+        "file": "1906-avcam-liro-task-sync-and-irq-delivery-abi.md",
+        "status": "verified-offline"
+      },
+      {
         "area": "qemu-a6400",
         "kind": "claim",
         "id": "C202",
@@ -27485,6 +27629,13 @@
       }
     ],
     "E1916": [
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300016",
+        "file": "1916-avcam-task-semaphore-flag-service-contract.md",
+        "status": "verified-offline"
+      },
       {
         "area": "qemu-a6400",
         "kind": "claim",
@@ -43595,6 +43746,13 @@
     ],
     "E7002": [
       {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300016",
+        "file": "7002-avcam-9r-f3c3-f50abc-mmio-and-powerstatus-replays.md",
+        "status": "verified-offline"
+      },
+      {
         "area": "qemu-a6400",
         "kind": "claim",
         "id": "C7002",
@@ -45724,6 +45882,20 @@
       }
     ],
     "E8146": [
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300016",
+        "file": "8146-dfeout-resource-mask-lifetime.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300017",
+        "file": "8146-dfeout-resource-mask-lifetime.md",
+        "status": "verified-offline"
+      },
       {
         "area": "dfeout",
         "kind": "claim",
@@ -66733,6 +66905,15 @@
       "avcam"
     ],
     "1300004-avcam-concolic-v16-s9r-upgrades.md": [
+      "avcam"
+    ],
+    "1300013-avcam-ec-count-table.md": [
+      "avcam"
+    ],
+    "1300014-avcam-ec-timer-and-queues.md": [
+      "avcam"
+    ],
+    "1300015-avcam-ec-shutter-selection.md": [
       "avcam"
     ],
     "1600001-dmm-f03-rule0-headroom-and-dynamic-pool-resizing.md": [

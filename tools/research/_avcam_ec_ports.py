@@ -7,7 +7,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-import unicorn as uc
 from unicorn import arm_const as arm
 
 ADC, GPIO, PAIR, SYSV, EC, WINDOW, CLOCK = (
@@ -64,6 +63,7 @@ class Pins:
 class Ports:
     def __init__(self, pins: Pins, frame: int, limit: int):
         self.events = []
+        self.history = []
         self.failure = None
         self.values = {
             SYSV + 0x98: frame, SYSV + 0x94: pins.line, SYSV + 0x28: pins.field_bits,
@@ -78,6 +78,14 @@ class Ports:
     def install(self, vm):
         for page in {va & ~4095 for va in (ADC, GPIO, PAIR, SYSV, EC, WINDOW, CLOCK, DISABLED)}:
             vm.mmio_map(page, 4096, self.read, page, self.write, page)
+
+    def begin_window(self):
+        """Retain the previous window even when a single worker has multiple entries."""
+        self.history.extend(self.events)
+        self.events.clear()
+
+    def all_events(self):
+        return self.history + self.events
 
     def transfer(self, pc: int, address: int, size: int, value: int | None):
         if value is None:

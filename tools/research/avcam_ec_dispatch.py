@@ -127,13 +127,10 @@ def run_case(inputs: Inputs, table: Thresholds, trial: Trial, observed: bool) ->
         if observed:
             check((0x638F53F4, TIMING + 0x18, 4, request.column) in g.accesses, True,
                   "original timing selector store")
-        bus = list(g.ports.events)
         events.dispatch(g, schedule, trial.sample, trial.pins.pending)
-        bus.extend(g.ports.events)
         slot = tuple(g.kernel.words(TIMER, 7))
         if request.delivered:
             events.post(g, trial.pins, trial.tail, trial.registered)
-            bus.extend(g.ports.events)
             aux = selection.auxiliary(table, request.recording, trial.words, request.column)
             selection.check_producer(g, request, trial.words, aux)
         else:
@@ -149,7 +146,7 @@ def run_case(inputs: Inputs, table: Thresholds, trial: Trial, observed: bool) ->
         return dict(result, source=trial.words, column=request.column, aux=aux, alarm=slot[1], destination=hex(slot[4]),
                     worker=request.delivered, frame=g.frame, flags=g.word(events.FLAG26),
                     windows=len(g.windows), instructions=sum(n for _, n in g.windows),
-                    frame_registers_sha256=digest(bus + g.ports.events), data_sha256=state.hexdigest(),
+                    frame_registers_sha256=digest(g.ports.all_events()), data_sha256=state.hexdigest(),
                     reply=(0xFFFF if trial.registered else trial.tail) if request.delivered else None)
     finally:
         g.close()
@@ -157,20 +154,34 @@ def run_case(inputs: Inputs, table: Thresholds, trial: Trial, observed: bool) ->
 
 def boundaries(inputs: Inputs, name: str, observed: bool):
     result = {}
-    for label, packaged, fault in (
-        ("no_frame_ports", True, (0x63D66A38, 0xF3402098, 4)),
-        ("captured_waiter", False, (0x606A4B3C, 0x60B67F20, 4)),
+    for label, fault in (
+        ("no_frame_ports", (0x63D66A38, 0xF3402098, 4)),
+        ("captured_main_waiter", (0x606A4B3C, 0x60B67F20, 4)),
+        ("captured_ec_waiter", (0x606A4B3C, 0x68401F20, 4)),
     ):
-        g = Machine(inputs, name, Pins(), observed=observed, packaged=packaged,
-                    tail=TAIL_MARKER, peripherals=not packaged)
+        no_ports = label == "no_frame_ports"
+        g = Machine(inputs, name, Pins(), observed=observed, packaged=no_ports,
+                    tail=TAIL_MARKER, peripherals=not no_ports)
         try:
+            if label == "captured_ec_waiter":
+                # Restore just the MAIN startup object. Leave EC's recorded waiter intact.
+                base = 0x645050B0
+                offset = base - ORIL_BASE
+                g.vm.mem_write(base, inputs.image[offset:offset + 72])
+                check(g.word(0x64505AB0), 0x68401F0C, "saved EC task link")
+            elif label == "captured_main_waiter":
+                check(g.word(0x645050D8), 0x60B67F0C, "saved MAIN task link")
             events.register(g)
             g.run(0x63925D46, end=0x63925D94, limit=64)
             check(g.kernel.hits[0x63D3CF3C], 1, "inline route check")
             check(g.kernel.hits[0x63DBA2CC] + g.kernel.hits[0x63DBA350], 0, "inline EC skipped")
-            if not packaged:
-                check(g.word(0x645050D8), 0x60B67F0C, "saved task link")
-            result[label] = g.run(0x63924A38, g.tick, limit=30000, expected_fault=fault)
+            if label == "captured_ec_waiter":
+                before = g.kernel.read(0x64505A88, 72)
+                events.arm(g, name, Pins(), captured_ec=True)
+                check(g.kernel.read(0x64505A88, 72), before, "captured EC record before send")
+                result[label] = g.run(0x637635BC, limit=4000, expected_fault=fault)
+            else:
+                result[label] = g.run(0x63924A38, g.tick, limit=30000, expected_fault=fault)
             protected_image(g, inputs)
         finally:
             g.close()
@@ -223,7 +234,9 @@ def verify(dev: Path, run60: Path, *, reverse=False):
             try:
                 result = run_case(inputs, table, matrix[label], observed)
                 if not observed:
-                    check(result, rows[label], "execution without extra observers")
+                    check(result.keys(), rows[label].keys(), "repeat fields")
+                    for field, value in result.items():
+                        check(value, rows[label][field], f"{field} without extra observers")
                 rows[label] = result
             except (stock.ReplayBoundary, ValueError) as error:
                 raise ValueError(f"{label} observed={observed}: {error}") from error
