@@ -10,11 +10,12 @@ The QEMU sony-a6400 board: captured four-core boot, av-cam and CamCore sequencin
 evidence_span = "see record index"
 reviewed = "2026-12-01"
 # Reviewed from each record's short-answer / result sections.
-deep_reviewed = ["E0521", "E0522:qemu", "E0524:reproducible", "E0525:qemu", "E0526:qemu", "E0527:real", "E0527:task43",
+deep_reviewed = ["E6400001", "E0521", "E0522:qemu", "E0524:reproducible", "E0525:qemu", "E0526:qemu", "E0527:real", "E0527:task43",
   "E0528", "E0529", "E0530:qemu", "E0531", "E0532:qemu", "E0533:qemu", "E0534:qemu", "E0535-E0544",
   "E0549-E0551", "E0553", "E0557", "E0561", "E0563-E0569", "E0571-E0574", "E0591",
   "E0614-E0618", "E0636", "E0637", "E0638-E0642", "E0644", "E0650", "E0651", "E0652", "E0665", "E0700", "E0705", "E0706", "E0715", "E0729", "E0757:dfe", "E0785", "E0786", "E0789:qemu-f01", "E0791", "E0812:ilce-7rm4a", "E0813:ilce-7rm4a", "E0816", "E0817:qemu-iif1", "E0819", "E0820:ilce-7rm4a", "E0820:qemu-pc-remote", "E0821", "E0822:ilce-7rm4a", "E0823:ilce-7rm4a", "E0824:ilce-7rm4a", "E0825:ilce-7rm4a", "E0827", "E0828:ilce-7rm4a", "E0830", "E0861"]
 records = [
+  "E6400001",
   "E0861",
   "E0791",
   "E0789:qemu-f01",
@@ -1847,6 +1848,13 @@ entities = ["qemu.avcam-map"]
 status = "verified-offline"
 text = "The normal 120p and 240p timing epilogues identify separate labels and reach the same reporting helper. Bounded slices verify six original frame-record words on the stack and show the two callers supplying factors 2 and 4 on their zero-flag paths."
 evidence = ["E1812"]
+
+[[claim]]
+id = "C6400001"
+entities = ["qemu.board"]
+status = "verified-offline"
+text = "With mtools 4.0.50 on macOS, the C locale added long-name slots for four lowercase names in ILCE-6400 2.00 packaged FAT images. Pinning the child locale to C.UTF-8 reproduces all eight archived inputs from both extractions and removes the 203 differing directory bytes."
+evidence = ["E6400001", "E0785"]
 
 [[claim]]
 id = "C77"

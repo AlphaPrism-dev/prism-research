@@ -9,6 +9,7 @@ ones (E0792), and reading a body's image at another body's address must fail clo
 """
 from __future__ import annotations
 
+import os
 import struct
 import sys
 import unittest
@@ -20,6 +21,7 @@ sys.path.insert(0, str(ROOT))
 
 from src.a6400.execution.submicro_link import (  # noqa: E402
     decode_slot_b_frame, encode_slot_b_frame, stamp_frame_crc, verify_frame_crc)
+from tools.research import qemu_packaged_inputs as packaged  # noqa: E402
 from tools.research.qemu_packaged_inputs import (  # noqa: E402
     DEFAULT_BODY, SUBMICRO_RX, SUBMICRO_RX_BY_BODY, TLV03_HIBERNATE, TLV03_POWERED,
     USER_AREA_OFFSET, backing_size, build, encode_sdm_header, parse_mount_conf, parse_partinf,
@@ -44,6 +46,21 @@ def _frames(tlv03: bytes) -> bytes:
     slot_b = encode_slot_b_frame(0x30, [(0x00, bytes.fromhex("01020138")), (0x03, tlv03),
                                         (0x0A, bytes(8))])
     return stamp_frame_crc(slot_a) + stamp_frame_crc(slot_c) + slot_b
+
+
+class FatEnvironmentTests(unittest.TestCase):
+    def test_child_locale_and_time_zone_do_not_depend_on_the_shell(self):
+        for locale in ("C", "en_US.UTF-8"):
+            with self.subTest(locale=locale), mock.patch.dict(
+                os.environ, LC_ALL=locale, TZ="Pacific/Honolulu"
+            ), mock.patch.object(packaged.subprocess, "run") as run:
+                packaged._run("mcopy", "-m", "in", "::/kemco.txt")
+                args = run.call_args.kwargs
+                self.assertEqual(args["env"]["LC_ALL"], "C.UTF-8")
+                self.assertEqual(args["env"]["TZ"], "UTC")
+                self.assertEqual(args["env"]["MTOOLS_SKIP_CHECK"], "1")
+                self.assertTrue(args["check"])
+                self.assertEqual((os.environ["LC_ALL"], os.environ["TZ"]), (locale, "Pacific/Honolulu"))
 
 
 class PartitionTableTests(unittest.TestCase):

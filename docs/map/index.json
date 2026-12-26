@@ -6471,6 +6471,7 @@
         "C23",
         "C25",
         "C28",
+        "C6400001",
         "C77",
         "C78",
         "C216",
@@ -21979,6 +21980,13 @@
       }
     ],
     "E0785": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C6400001",
+        "file": "0785-qemu-f01-wbi-playback-capture-and-movie-flows.md",
+        "status": "verified-offline"
+      },
       {
         "area": "qemu-a6400",
         "kind": "claim",
@@ -43509,6 +43517,15 @@
         "kind": "claim",
         "id": "C6029",
         "file": "6029-avcam-9r-s4-band-v20-depko-kuser-abs32-and-tailcall-upgrades.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E6400001": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C6400001",
+        "file": "6400001-qemu-packaged-fat-locale.md",
         "status": "verified-offline"
       }
     ],
@@ -71084,6 +71101,9 @@
       "qemu-a6400"
     ],
     "6029-avcam-9r-s4-band-v20-depko-kuser-abs32-and-tailcall-upgrades.md": [
+      "qemu-a6400"
+    ],
+    "6400001-qemu-packaged-fat-locale.md": [
       "qemu-a6400"
     ],
     "7000-avcam-leaf-function-contracts-batch-3.md": [

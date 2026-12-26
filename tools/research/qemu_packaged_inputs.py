@@ -172,8 +172,10 @@ def _sha256(path: Path) -> str:
 
 
 def _run(*command: str) -> None:
+    # mcopy 4.0.50 under LC_ALL=C emits extra long-name slots even for
+    # lowercase 8.3 names. Pin the child environment alongside the FAT dates.
     subprocess.run(command, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
-                   env={**os.environ, "MTOOLS_SKIP_CHECK": "1", "TZ": "UTC"})
+                   env={**os.environ, "MTOOLS_SKIP_CHECK": "1", "TZ": "UTC", "LC_ALL": "C.UTF-8"})
 
 
 def make_fat(size: int, cluster: int, files: Path | None, work: Path, label: str,

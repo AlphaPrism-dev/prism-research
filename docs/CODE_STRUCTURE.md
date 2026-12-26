@@ -401,7 +401,7 @@ One-purpose research, analysis, probe and replay modules. Family prefixes:
 | `elf_` | Generic ELF inventory, `[TAG]` tables, entry-witness locator, ABI tables, symbols, DAG/leaf/linked specs. |
 | `render_` | Tier-1, per-track, and knowledge-map status SVG / Markdown renderers (`render_tier1_svg.py`, `render_idtdmm_status.py`, `render_spica_status.py`, `render_uxcscn_status.py`, `render_vcdcodec_status.py`, `render_research_status.py`). |
 | `wbi_` | WBI memory/pagewalk/GRM/GLES/log clients & `ILCE-7M3` WBI mapper (`wbi_map_ilce7m3.py`). |
-| `qemu_` | QEMU runners, snapshots, TCG trace, boot inputs, device checks, USB/DWC3/EP0 helpers. |
+| `qemu_` | QEMU runners, snapshots, TCG trace, [packaged FAT inputs](evidence/6400001-qemu-packaged-fat-locale.md), device checks, USB/DWC3/EP0 helpers. |
 | `probe_uvc_ptp_`, `build_uvc_`, `run_uvc_` | Track B UVC/PTP lifecycle, endpoints, queues, worker, host runs. |
 | `usb_`, `dwc3_`, `ep0_` | USB stack, debugger, descriptors, event and DMA tracing. |
 | `sd_` | SD/SDHCI/DMA/transfer profiling and bounds. |
