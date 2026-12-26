@@ -37,6 +37,12 @@ set beyond the corrected ORIL row. The replay uses the 4,085,888-byte kernel
 `0110_backup` preset. See the [linked harness](../../tools/research/avcam_linked_v2_specs.py).
 The original runs' other input identities remain unresolved.
 
+**EC exposure records.** [E1300017](../evidence/1300017-ilce6400-ec-record-writers.md)
+traces the two 32-byte records at `0x643f09bc` and `0x643f0a3c` from the
+updater's five-slot selection through the original writers. The
+[replay](../../tools/research/avcam_ec_writers.py) separates a tag change
+from an equal-tag hold using archived QEMU data. It does not change shard grades.
+
 `camera-build-xrefs.jsonl` holds the Open Gate (camera build `dd8f8d0c`) addresses translated into
 this map's build, with method, `usable` flag and citations (E1883). Regenerate it with
 `python -m tools.research.avcam_camera_xrefs`.

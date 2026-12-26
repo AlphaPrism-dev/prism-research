@@ -417,6 +417,10 @@ Cross-cutting tools worth knowing (all under `tools/research/`): `knowledge_map.
 `render_tier1_svg.py`, `artifacts_gc.py`, `ci_check.py`, `devmem_policy.py` (mandatory for
 any `/dev/mem` access).
 
+For the ILCE-6400 EC exposure records, [avcam_ec_writers.py](../tools/research/avcam_ec_writers.py)
+uses the [E8146 data adapter](../tools/research/_avcam_ec_state.py) and updater instructions.
+[E1300017](evidence/1300017-ilce6400-ec-record-writers.md) lists the inputs, controls and first faults.
+
 ### 6.2 Other tool directories
 
 | Path | Contents |

@@ -22,7 +22,7 @@
     "avcam": {
       "title": "av-cam.bin (ORIL RTOS) static index, cross-build translation, and shard maturity",
       "doc": "docs/map/avcam.md",
-      "reviewed": "2026-12-14",
+      "reviewed": "2026-12-26",
       "evidence_span": "see record index"
     },
     "bionz-xr": {
@@ -584,7 +584,8 @@
         "C1300001",
         "C1300002",
         "C1300003",
-        "C1300004"
+        "C1300004",
+        "C1300020"
       ],
       "inactive_claims": []
     },
@@ -601,6 +602,40 @@
       "active_claims": [
         "AVC03",
         "AVC04"
+      ],
+      "inactive_claims": []
+    },
+    "avcam.a6400_ec_records": {
+      "area": "avcam",
+      "name": "ILCE-6400 EC exposure records before the post reader",
+      "kind": "field",
+      "address": "0x643f07bc",
+      "aliases": [
+        "0x643f09bc",
+        "0x643f09c0",
+        "0x643f09c8",
+        "0x643f0a3c",
+        "0x643f0a40",
+        "0x643f0a48",
+        "0x643f0938",
+        "0x645909cc",
+        "0x643e8b32",
+        "0x643e8b36",
+        "0x643e8b38",
+        "0x643e8b28",
+        "0x643e8a4c",
+        "0x643e8b26",
+        "0x63b63934",
+        "0x63b54f4c",
+        "0x63b5a504",
+        "0x63b5916c",
+        "0x63b5b5ce",
+        "0x63b59220",
+        "avcam_ec_writers"
+      ],
+      "anchor": "avcam.md#avcam-a6400-ec-records",
+      "active_claims": [
+        "C1300020"
       ],
       "inactive_claims": []
     },
@@ -11497,6 +11532,7 @@
     "0x63c01ad4": "img.photometric-magnitude",
     "0x63d8e63a": "img.color-q18",
     "0x64351e44": "spica.4k-tap-record",
+    "0x643f07bc": "avcam.a6400_ec_records",
     "0xF1000000": "dev.gpes-bar",
     "0xF1040000": "cpmap.peri-res-link",
     "0xF1388000": "cpmap.scu",
@@ -25393,6 +25429,15 @@
         "kind": "frontier",
         "id": "F02",
         "file": "1300004-avcam-concolic-v16-s9r-upgrades.md"
+      }
+    ],
+    "E1300017": [
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300020",
+        "file": "1300017-ilce6400-ec-record-writers.md",
+        "status": "verified-offline"
       }
     ],
     "E1600001": [
@@ -45724,6 +45769,13 @@
       }
     ],
     "E8146": [
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300020",
+        "file": "8146-dfeout-resource-mask-lifetime.md",
+        "status": "verified-offline"
+      },
       {
         "area": "dfeout",
         "kind": "claim",
@@ -66733,6 +66785,9 @@
       "avcam"
     ],
     "1300004-avcam-concolic-v16-s9r-upgrades.md": [
+      "avcam"
+    ],
+    "1300017-ilce6400-ec-record-writers.md": [
       "avcam"
     ],
     "1600001-dmm-f03-rule0-headroom-and-dynamic-pool-resizing.md": [
