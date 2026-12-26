@@ -119,3 +119,6 @@ panel, infrared remote and accessory shoe. [E2400024](evidence/2400024-libobj-in
 
 `tools.research.libobj_dial_service_replay` replays how the camera suspends, resumes and closes its wired remote and
 its dials. [E2400025](evidence/2400025-libobj-dial-service-replay.md)
+
+`tools.research.libobj_sensor_service_replay` replays how the camera starts its compass and sensor request services,
+and how it reads and resets one settings file. [E2400026](evidence/2400026-libobj-sensor-service-replay.md)

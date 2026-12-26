@@ -3965,8 +3965,10 @@
       "vaddr": "0x007b867c",
       "size": 16,
       "cpp_class": "<C/other>",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E2400026"
+      ]
     },
     {
       "symbol": "compass_sus",
@@ -3983,8 +3985,10 @@
       "vaddr": "0x007b869c",
       "size": 16,
       "cpp_class": "<C/other>",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E2400026"
+      ]
     },
     {
       "symbol": "InfraDatabase_Init",
@@ -4217,24 +4221,30 @@
       "vaddr": "0x0083cd0c",
       "size": 116,
       "cpp_class": "<C/other>",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E2400026"
+      ]
     },
     {
       "symbol": "Read_Hasp",
       "vaddr": "0x0083cd80",
       "size": 88,
       "cpp_class": "<C/other>",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E2400026"
+      ]
     },
     {
       "symbol": "udtr_senser_init",
       "vaddr": "0x0083eba8",
       "size": 184,
       "cpp_class": "<C/other>",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E2400026"
+      ]
     },
     {
       "symbol": "udtr_senser_exit",
@@ -30285,9 +30295,9 @@
   "functions": {
     "total": 58992,
     "unmapped": 0,
-    "located": 4981,
+    "located": 4976,
     "decompiled": 1132,
-    "spec_ready": 52879,
+    "spec_ready": 52884,
     "sample_entries": [
       {
         "vaddr": "0x000fcb30",

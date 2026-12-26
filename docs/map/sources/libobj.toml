@@ -50,6 +50,7 @@ records = [
   "E2400023",
   "E2400024",
   "E2400025",
+  "E2400026",
 ]
 deep_reviewed = [
   "E0483",
@@ -91,6 +92,7 @@ deep_reviewed = [
   "E2400023",
   "E2400024",
   "E2400025",
+  "E2400026",
 ]
 
 [[entity]]
@@ -528,3 +530,10 @@ entities = ["libObj.so", "libobj.shard-map"]
 status = "verified-offline"
 text = "In the ILCE-6400 2.00 updater libObj.so, five O9R exports have replayed contracts. The wired remote and the dials of the camera each have one shared service object: suspend and resume borrow it for one call and open it if nobody uses it, the last user deletes the wired remote service under a lock, and the end of the subsystem deletes it whatever the number of users. Unicorn 2.1.4 replay on objects from original constructors, with no Sony function replaced, matched the same steps run one by one in memory, call order and arguments in 29 of 29 cases. The inner behaviour of the called routines and the paths listed in E2400025 as not run are not covered."
 evidence = ["E2400025"]
+
+[[claim]]
+id = "C2400023"
+entities = ["libObj.so", "libobj.shard-map"]
+status = "verified-offline"
+text = "In the ILCE-6400 2.00 updater libObj.so, five O9R exports have replayed contracts. The sensor request service of the camera always listens on queue 0x4B0231 and also on 0x4B0376 only outside an update and if backup item 0x4B0000 is 1 or 2; the settings file /setting/.hasp has 0x58 bytes, and Reset_Hasp overwrites it with zeros; compass_init and compass_res have the same code. Unicorn 2.1.4 replay on objects from original constructors, with no Sony function replaced, matched the same steps run one by one in memory, call order and arguments in 22 of 22 cases. The inner behaviour of the called routines and the paths listed in E2400026 as not run are not covered."
+evidence = ["E2400026"]
