@@ -4,7 +4,7 @@
 
 - **Scope:** The Sony BIONZ X (CXD90045) av-cam.bin ORIL v4 flat RTOS image across ILCE-6400 2.00 (indexed updater build 90d515cf... at 97.43 % dashboard maturity and physical camera build dd8f8d0c... with cross-build translation, indirect call edges, and reverse-translated Open Gate findings) and ILCE-7M3 4.04 (e1b0f84e..., 322 commands, cc_buf_idx_pa and real-body mod validation, and S1C/S2A static decode reaching 64.50 % overall maturity).
 - **Evidence span:** see record index; last reviewed 2026-12-26.
-- **Deep review:** 13 of 14 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 14 of 15 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Not covered here:** DMM kernel driver internals (dmm-idt area), per-mod FilmSimulations/SLog3Ext userland injection details (mods area), and live QEMU/physical-body av-cam boot loops (qemu-a6400 and hardware-live areas).
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
@@ -36,6 +36,7 @@ The evidence records are authoritative; follow the links before acting on a clai
 | --- | --- |
 | `0x0468D498` | [ILCE-7M3 4.04 cc_buf_idx_pa ping-pong byte](#avcam-a7m3-cc-buf-idx) |
 | `0x635c6000` | [ORIL v4 header, ARM stub, and service table](#avcam-oril-header) |
+| `0x639db384` | [ILCE-6400 SA audio report consumer and recording teardown](#avcam-audio-report) |
 | `0x63c3bb74` | [ILCE-6400 XAVC S audio stop request](#avcam-audio-stop) |
 
 ## Entities
@@ -59,6 +60,7 @@ Current knowledge:
 - **C1300003** `OFFLINE` Engine v16 promotes 51 shard 1C and 39 shard 2B functions of av-cam.bin 90d515cf... from DECOMPILED to SPEC_READY (docs/avcam-map/concolic-v16-s1c-upgrades-1.jsonl, concolic-v16-s2b-upgrades-1.jsonl). The open rows are the owned functions that the E4008-E4012 test lists do not grade SPEC_READY; both counts equal the shard counters. The recorded inputs replay with 0 differences and the overall score rises from 97.35 % to 97.37 %. ([E1300002](../evidence/1300002-avcam-concolic-v16-s1c-s2b-upgrades.md))
 - **C1300004** `OFFLINE` A second engine v16 pass with a larger search limit promotes 272 more shard 9R functions of av-cam.bin 90d515cf... from DECOMPILED to SPEC_READY (docs/avcam-map/concolic-v16-s9r-upgrades-4.jsonl, 0 differences in three replays). Failing the OSAL send through the genuine osal_uipc.ko API was tried and is not reachable in the VM, so no OSAL failure state was supplied. The overall score rises from 97.37 % to 97.43 %. ([E1300003](../evidence/1300003-avcam-concolic-v16-s9r-deep-pass.md))
 - **C1300028** `OFFLINE` For progressive 60000/1001 video, unmarked YC events, equal initial PTS words and 48 kHz audio, the original stop request is floor(floor(N × 90000 × 1001 / 60000) × 48000 / 90000) within the replay bounds. Five events give 4003 samples. The stock replay uses caller fixtures and a cut across OS transport. Video input counts select matching SA command residues in 14 short and seven long saved QEMU runs. Six of 18 nonempty MP4s contain exactly the requested PCM count. Three other entries have length zero. ([E1300022](../evidence/1300022-avcam-audio-stop-request.md))
+- **C1300029** `OFFLINE` In four traced ILCE-6400 updater boots the guest cleared the ready flag on the model's 0x44 STOP report slot and advanced its cursor. The model puts the ID at +4. The getter at 0x63d5e0ba read zero from +8. No 0x4005 result appeared, including in two completed clips. In isolated Unicorn controls, putting 0x44 at +8 with ready 1 produces 0x4005, a local 0x23 command and the codec STOP_DONE diagnostic. ([E1300023](../evidence/1300023-avcam-audio-stop-delivery.md))
 
 ### <a id="avcam-a6400-camera-build"></a>ILCE-6400 av-cam.bin (physical camera build)
 
@@ -149,8 +151,22 @@ Aliases: `COMMAND_STOP_ENCODE`, `EncodeStopSampleNum`, `send_yc_pin_a`, `0x6369f
 Current knowledge:
 
 - **C1300028** `OFFLINE` For progressive 60000/1001 video, unmarked YC events, equal initial PTS words and 48 kHz audio, the original stop request is floor(floor(N × 90000 × 1001 / 60000) × 48000 / 90000) within the replay bounds. Five events give 4003 samples. The stock replay uses caller fixtures and a cut across OS transport. Video input counts select matching SA command residues in 14 short and seven long saved QEMU runs. Six of 18 nonempty MP4s contain exactly the requested PCM count. Three other entries have length zero. ([E1300022](../evidence/1300022-avcam-audio-stop-request.md))
+- **C1300030** `OFFLINE` Four traced virtual boots accepted 0x305, published command 0x43 and processed the end descriptor through event 0x1d. Only the two nonempty clips showed timing finalize and 0x302 INACTIVATE delivery. Two traces also followed the normal encoder on the same baseline executable. The short clip closed after ENC_POSTPROC despite excess PCM. The longer run retained a zero-byte entry and ENC_STOPPED with no observed ENC_POSTPROC. The cause remains open. ([E1300023](../evidence/1300023-avcam-audio-stop-delivery.md))
 
-## Record index (15 files)
+### <a id="avcam-audio-report"></a>ILCE-6400 SA audio report consumer and recording teardown
+
+`avcam.audio-report` | function | address `0x639db384`
+
+The resource task consumes SA report slots and audio descriptors separately. The normal encoder's postprocess action enters timing finalize, which sends the audio inactivate message.
+
+Aliases: `AUDIO_ENC_STOP_DONE`, `AUDIO_ENC_INACTIVATE`, `ENC_POSTPROC`, `0x63d5d672`, `0x63d5e0ba`, `0x639db3d2`, `0x6367137a`, `0x63698984`, `0x6369ec90`, `0x63673198`, `0x639dc1ba`, `0x640d6b94`, `0x6419b50c`
+
+Current knowledge:
+
+- **C1300029** `OFFLINE` In four traced ILCE-6400 updater boots the guest cleared the ready flag on the model's 0x44 STOP report slot and advanced its cursor. The model puts the ID at +4. The getter at 0x63d5e0ba read zero from +8. No 0x4005 result appeared, including in two completed clips. In isolated Unicorn controls, putting 0x44 at +8 with ready 1 produces 0x4005, a local 0x23 command and the codec STOP_DONE diagnostic. ([E1300023](../evidence/1300023-avcam-audio-stop-delivery.md))
+- **C1300030** `OFFLINE` Four traced virtual boots accepted 0x305, published command 0x43 and processed the end descriptor through event 0x1d. Only the two nonempty clips showed timing finalize and 0x302 INACTIVATE delivery. Two traces also followed the normal encoder on the same baseline executable. The short clip closed after ENC_POSTPROC despite excess PCM. The longer run retained a zero-byte entry and ENC_STOPPED with no observed ENC_POSTPROC. The cause remains open. ([E1300023](../evidence/1300023-avcam-audio-stop-delivery.md))
+
+## Record index (18 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -166,8 +182,11 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E1300003](../evidence/1300003-avcam-concolic-v16-s9r-deep-pass.md) | 2026-12-14 | av-cam.bin engine v16, deeper search: 272 more shard 9R functions to SPEC_READY | yes |  |
 | [E1300004](../evidence/1300004-avcam-concolic-v16-s9r-upgrades.md) | 2026-12-14 | av-cam.bin replay inputs derived from the branches (engine v16), 3,659 shard 9R functions to SPEC_READY | yes | find fewer rows. The engine was also corrected while the search ran, so a fresh build can return a slightly different set. `verify` has no such limit and is repeatable. / Lead, not corrected here:** the existing 9R ledgers also hold 256 SPEC_READY rows whose owner is another shard. Whether the 9R counter includes them was not established, and the old counters were not changed. |
 | [E1300022](../evidence/1300022-avcam-audio-stop-request.md) | 2026-12-26 | E1300022. How the ILCE-6400 chooses the XAVC S audio stop sample | yes |  |
+| [E1300023](../evidence/1300023-avcam-audio-stop-delivery.md) | 2026-12-26 | E1300023. ILCE-6400 XAVC S audio STOP, end markers and INACTIVATE delivery | yes |  |
 | [E1880](../evidence/1880-avcam-live-service-table-irq-routing-and-build-identity.md) | 2026-11-28 | Live av-cam service table, LIRO IRQ routing and the running build | yes |  |
 | [E1881](../evidence/1881-avcam-cross-build-address-translation.md) | 2026-11-29 | Address translation from the indexed av-cam build to the camera build | yes |  |
 | [E1882](../evidence/1882-avcam-indirect-call-edges-and-missed-function-starts.md) | 2026-11-29 | Indirect call edges in av-cam and the function starts that the catalogue misses | yes |  |
 | [E1883](../evidence/1883-avcam-reverse-translation-of-camera-build-findings.md) | 2026-11-29 | Reverse translation: camera-build findings carried into the av-cam map | yes |  |
 | [1300022-audio-stop.csv](../evidence/manifests/1300022-audio-stop.csv) |  | attachment |  |  |
+| [1300023-audio-delivery.csv](../evidence/manifests/1300023-audio-delivery.csv) |  | attachment |  |  |
+| [1300023-audio-probes.tsv](../evidence/manifests/1300023-audio-probes.tsv) |  | attachment |  |  |

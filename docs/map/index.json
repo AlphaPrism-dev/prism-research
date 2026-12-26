@@ -585,7 +585,8 @@
         "C1300002",
         "C1300003",
         "C1300004",
-        "C1300028"
+        "C1300028",
+        "C1300029"
       ],
       "inactive_claims": []
     },
@@ -708,7 +709,35 @@
       ],
       "anchor": "avcam.md#avcam-audio-stop",
       "active_claims": [
-        "C1300028"
+        "C1300028",
+        "C1300030"
+      ],
+      "inactive_claims": []
+    },
+    "avcam.audio-report": {
+      "area": "avcam",
+      "name": "ILCE-6400 SA audio report consumer and recording teardown",
+      "kind": "function",
+      "address": "0x639db384",
+      "aliases": [
+        "AUDIO_ENC_STOP_DONE",
+        "AUDIO_ENC_INACTIVATE",
+        "ENC_POSTPROC",
+        "0x63d5d672",
+        "0x63d5e0ba",
+        "0x639db3d2",
+        "0x6367137a",
+        "0x63698984",
+        "0x6369ec90",
+        "0x63673198",
+        "0x639dc1ba",
+        "0x640d6b94",
+        "0x6419b50c"
+      ],
+      "anchor": "avcam.md#avcam-audio-report",
+      "active_claims": [
+        "C1300029",
+        "C1300030"
       ],
       "inactive_claims": []
     },
@@ -11517,6 +11546,7 @@
     "0x602b2c68": "fn.dwc3-ep0-interrupt",
     "0x602b94a4": "fn.setup-req",
     "0x635c6000": "avcam.oril_header",
+    "0x639db384": "avcam.audio-report",
     "0x63ab48e8": "img.photometric-square-root",
     "0x63acac20": "img.color-axis-classifier",
     "0x63acad40": "img.color-score-dispatch",
@@ -25428,6 +25458,22 @@
         "kind": "claim",
         "id": "C1300028",
         "file": "1300022-avcam-audio-stop-request.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1300023": [
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300029",
+        "file": "1300023-avcam-audio-stop-delivery.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300030",
+        "file": "1300023-avcam-audio-stop-delivery.md",
         "status": "verified-offline"
       }
     ],
@@ -66774,6 +66820,9 @@
     "1300022-avcam-audio-stop-request.md": [
       "avcam"
     ],
+    "1300023-avcam-audio-stop-delivery.md": [
+      "avcam"
+    ],
     "1600001-dmm-f03-rule0-headroom-and-dynamic-pool-resizing.md": [
       "dmm-idt"
     ],
@@ -73918,6 +73967,14 @@
       "platform-multidevice"
     ],
     "manifests/1300022-audio-stop.csv": [
+      "avcam",
+      "platform-multidevice"
+    ],
+    "manifests/1300023-audio-delivery.csv": [
+      "avcam",
+      "platform-multidevice"
+    ],
+    "manifests/1300023-audio-probes.tsv": [
       "avcam",
       "platform-multidevice"
     ],

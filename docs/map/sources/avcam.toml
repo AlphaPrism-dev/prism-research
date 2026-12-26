@@ -28,6 +28,9 @@ records = [
   "E1300003",
   "E1300022",
   "manifests/1300022-audio-stop.csv",
+  "E1300023",
+  "manifests/1300023-audio-delivery.csv",
+  "manifests/1300023-audio-probes.tsv",
 ]
 deep_reviewed = [
   "E0759",
@@ -43,6 +46,7 @@ deep_reviewed = [
   "E1300002",
   "E1300003",
   "E1300022",
+  "E1300023",
 ]
 not_covered = """
 DMM kernel driver internals (dmm-idt area), per-mod FilmSimulations/SLog3Ext userland
@@ -109,6 +113,14 @@ name = "ILCE-6400 XAVC S audio stop request"
 address = "0x63c3bb74"
 aliases = ["COMMAND_STOP_ENCODE", "EncodeStopSampleNum", "send_yc_pin_a", "0x6369ffcc", "0x63678c78", "0x63678974", "0x63672794", "0x63d5f416", "0x639d6a9a", "0x639d7194", "0x640d76cc", "0x6412d74c"]
 summary = "The audio input counts YC events, compares against the frame target and converts through a 90 kHz clock. The audio resource task packs the exclusive sample position into a 16-byte SA command."
+
+[[entity]]
+id = "avcam.audio-report"
+kind = "function"
+name = "ILCE-6400 SA audio report consumer and recording teardown"
+address = "0x639db384"
+aliases = ["AUDIO_ENC_STOP_DONE", "AUDIO_ENC_INACTIVATE", "ENC_POSTPROC", "0x63d5d672", "0x63d5e0ba", "0x639db3d2", "0x6367137a", "0x63698984", "0x6369ec90", "0x63673198", "0x639dc1ba", "0x640d6b94", "0x6419b50c"]
+summary = "The resource task consumes SA report slots and audio descriptors separately. The normal encoder's postprocess action enters timing finalize, which sends the audio inactivate message."
 
 # ---------------------------------------------------------------- claims
 
@@ -195,6 +207,20 @@ entities = ["avcam.a6400_map_build", "avcam.audio-stop"]
 status = "verified-offline"
 text = "For progressive 60000/1001 video, unmarked YC events, equal initial PTS words and 48 kHz audio, the original stop request is floor(floor(N × 90000 × 1001 / 60000) × 48000 / 90000) within the replay bounds. Five events give 4003 samples. The stock replay uses caller fixtures and a cut across OS transport. Video input counts select matching SA command residues in 14 short and seven long saved QEMU runs. Six of 18 nonempty MP4s contain exactly the requested PCM count. Three other entries have length zero."
 evidence = ["E1300022"]
+
+[[claim]]
+id = "C1300029"
+entities = ["avcam.a6400_map_build", "avcam.audio-report"]
+status = "verified-offline"
+text = "In four traced ILCE-6400 updater boots the guest cleared the ready flag on the model's 0x44 STOP report slot and advanced its cursor. The model puts the ID at +4. The getter at 0x63d5e0ba read zero from +8. No 0x4005 result appeared, including in two completed clips. In isolated Unicorn controls, putting 0x44 at +8 with ready 1 produces 0x4005, a local 0x23 command and the codec STOP_DONE diagnostic."
+evidence = ["E1300023"]
+
+[[claim]]
+id = "C1300030"
+entities = ["avcam.audio-stop", "avcam.audio-report"]
+status = "verified-offline"
+text = "Four traced virtual boots accepted 0x305, published command 0x43 and processed the end descriptor through event 0x1d. Only the two nonempty clips showed timing finalize and 0x302 INACTIVATE delivery. Two traces also followed the normal encoder on the same baseline executable. The short clip closed after ENC_POSTPROC despite excess PCM. The longer run retained a zero-byte entry and ENC_STOPPED with no observed ENC_POSTPROC. The cause remains open."
+evidence = ["E1300023"]
 
 # ---------------------------------------------------------------- frontier
 
