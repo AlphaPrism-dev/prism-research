@@ -16,7 +16,7 @@ import tempfile
 import threading
 import time
 
-from project_paths import PROJECT_ROOT
+from project_paths import emulator_dir
 from tools.research.inventory import digest
 from tools.research.qemu_headless_receipt import (
     BSS_SCAN_PA,
@@ -44,7 +44,7 @@ def _load_rear_panel():
     """Load emulators/qemu-a6400/tools/rear_panel.py without leaving sys.path mutated."""
     global _REAR_PANEL_MOD
     if _REAR_PANEL_MOD is None:
-        rp_path = PROJECT_ROOT / 'emulators/qemu-a6400/tools/rear_panel.py'
+        rp_path = emulator_dir('qemu-a6400') / 'tools/rear_panel.py'
         tools_dir = str(rp_path.parent)
         spec = importlib.util.spec_from_file_location('a6400_rear_panel', rp_path)
         if spec is None or spec.loader is None:
@@ -70,7 +70,7 @@ def _resolve_data_dir(data_dir: Path | None) -> Path:
         val = os.environ.get(var)
         if val:
             return Path(val).resolve()
-    return (PROJECT_ROOT / 'emulators/qemu-a6400/data').resolve()
+    return (emulator_dir('qemu-a6400') / 'data').resolve()
 
 
 def build_high_contrast_jpeg(width: int = 640, height: int = 480) -> bytes:
@@ -140,6 +140,7 @@ def build_wbi_env(
     submicro_sha256: str | None = None,
     icount: bool = True,
     extra_env: dict[str, str] | None = None,
+    base_env: dict[str, str] | None = None,
 ) -> dict[str, str]:
     """Build opt-in QEMU environment for F01 WBI capture/playback/movie flows."""
     qdir = qemu_dir or Path(os.environ.get('A6400_QEMU_DIR', str(Path.home() / 'sony-a6400-qemu-11.1.3')))
@@ -152,7 +153,7 @@ def build_wbi_env(
     if icount:
         extra = f'-icount shift=0,sleep=on {extra}'
     env = dict(
-        os.environ,
+        os.environ if base_env is None else base_env,
         A6400_QEMU_DIR=str(qdir),
         RUN_DIR=str(run_dir),
         TIMEOUT='0',
@@ -235,7 +236,9 @@ def export_sd_tree(sd_image: Path, dest_dir: Path) -> list[str]:
     if dest_dir.exists():
         shutil.rmtree(dest_dir)
     dest_dir.mkdir(parents=True, exist_ok=True)
-    mtools_env = {**os.environ, 'MTOOLS_SKIP_CHECK': '1'}
+    # mtools 4.0.50 on macOS can export the VFAT name DCIM as DCIM_
+    # in the C locale. Use the same child locale as qemu_packaged_inputs.
+    mtools_env = {**os.environ, 'MTOOLS_SKIP_CHECK': '1', 'LC_ALL': 'C.UTF-8'}
     spec = f'{sd_image}@@{_mbr_part1_offset(sd_image)}'
     ls_res = subprocess.run(
         ['mdir', '-b', '-/', '-i', spec, '::/'],
@@ -330,14 +333,9 @@ class WbiQemuSession:
         self._rear_panel = None
         self._table_va, _ = find_sequencer_table_va(self.data_dir / 'av-cam.bin')
 
-    def __enter__(self) -> 'WbiQemuSession':
-        rear_panel = _load_rear_panel()
-        self._rear_panel = rear_panel
-        self.sock_dir = socket_dir('a6400-f01')
-        self.qmp_sock = self.sock_dir / 'qmp.sock'
-        self.ser_sock = self.sock_dir / 'ser.sock'
-
-        env = build_wbi_env(
+    def launch_environment(self, *, base_env: dict[str, str] | None = None) -> dict[str, str]:
+        """Build the child environment once the private QMP and serial paths are known."""
+        return build_wbi_env(
             run_dir=self.out_dir / 'qemu-run',
             sd_image=self.sd_image,
             sd_sha256=self.sd_sha256,
@@ -347,8 +345,17 @@ class WbiQemuSession:
             data_dir=self.data_dir,
             idt_cam=self.idt_cam,
             extra_env=self.extra_env,
+            base_env=base_env,
         )
+
+    def __enter__(self) -> 'WbiQemuSession':
+        rear_panel = _load_rear_panel()
+        self._rear_panel = rear_panel
+        self.sock_dir = socket_dir('a6400-f01')
+        self.qmp_sock = self.sock_dir / 'qmp.sock'
+        self.ser_sock = self.sock_dir / 'ser.sock'
         try:
+            env = self.launch_environment()
             self._stdout_f = open(self.out_dir / 'stdout.log', 'wb')
             self._stderr_f = open(self.out_dir / 'stderr.log', 'wb')
             self.proc = subprocess.Popen(

@@ -62,6 +62,12 @@ Static lookups use an indexed WAL SQLite database (default `artifacts/cache/symb
     --body ILCE-6400
   ```
 
+For the ILCE-6400 exposure pipeline,
+[collect paired controls and trace sessions](../tools/native/ilce6400-ec-trace/README.md)
+with the existing plugin. Use the translated site `va` as the instruction
+address. In [E6400002](evidence/6400002-qemu-ec-frame-order.md) the
+sampled `regs.pc` can still point at an earlier instruction in the block.
+
 ## 4. 13-Camera Function & Offset Signature Scanner (`signature_scanner`)
 
 Propagate verified hooks and constants fail-closed (`UNIQUE_VERIFIED` vs `AMBIGUOUS_REFUSED` vs `ABSENT` vs `MISSING_BINARY`) across all 13 official `CXD90045` models (`docs/evidence/cross_model/platform.tsv`) and `ILCE-6400A`:

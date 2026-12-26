@@ -29,6 +29,13 @@ partition matches the reference. Changing `MTOOLS_LOWER_CASE`,
 under `LC_ALL=C` left the mismatch in place. The UTC override and
 `mkfs.fat --invariant -i 00000000` were already present.
 
+The reverse direction also depends on the locale. The seeded SDHC
+fixture exported `DCIM_/100MSDCF/DSC00001.JPG` under `LC_ALL=C` and
+`DCIM/100MSDCF/DSC00001.JPG` under both UTF-8 locales. The original
+test failed on the extra underscore. Running both `mdir` and `mcopy`
+under the pinned locale preserves the requested path and JPEG bytes
+even when the parent explicitly requests the C locale.
+
 | Output | SHA-256 |
 | --- | --- |
 | Old image, C locale | `9cb138ce9e69ee5fcb4ce58a46f1d303acbe4279802bf2d7a0119981632cc5a2` |
@@ -53,9 +60,10 @@ LC_ALL=en_US.UTF-8 python -m tools.research.qemu_packaged_inputs "$B" "$out/b"
 cmp "$out/a/manifest.json" "$out/b/manifest.json"
 for path in "$out/a/"*; do cmp "$path" "$out/b/$(basename "$path")"; done
 python -m unittest -q tests.test_qemu_packaged_inputs
+python -m unittest -v tests.test_qemu_wbi_media_flows.QemuWbiMediaFlowUnitTests.test_sdhc_empty_seeded_and_corrupt_export
 ```
 
-In the new runs, `cmp` also matched each output against the archived
+The SDHC test uses Pillow and mtools. In the new runs, `cmp` also matched each output against the archived
 reference. These are constructed files for an emulator. This experiment
 does not identify the on-camera filesystem or test other tool versions,
 platforms, user mtools configuration files or body variants.

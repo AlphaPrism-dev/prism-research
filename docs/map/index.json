@@ -6490,6 +6490,33 @@
       ],
       "inactive_claims": []
     },
+    "qemu.ec-frames": {
+      "area": "qemu-a6400",
+      "name": "ILCE-6400 EC job order and shutter countdown",
+      "kind": "process",
+      "address": null,
+      "aliases": [
+        "qemu_ec_capture",
+        "ilce6400-ec-trace",
+        "UpdateModeState",
+        "0x63924a38",
+        "0x63927134",
+        "0x6392330c",
+        "0x6392338e",
+        "0x639289ee",
+        "0x64351dc4",
+        "0x63b8c85c",
+        "0x63b8c7e4",
+        "0x63b8be42",
+        "0x63b9f3de"
+      ],
+      "anchor": "qemu-a6400.md#qemu-ec-frames",
+      "active_claims": [
+        "C6400002",
+        "C6400003"
+      ],
+      "inactive_claims": []
+    },
     "qemu.avcam-sequencer": {
       "area": "qemu-a6400",
       "name": "av-cam mode sequencer and CamCore",
@@ -6512,6 +6539,7 @@
         "C23",
         "C26",
         "C27",
+        "C6400002",
         "C929",
         "C930"
       ],
@@ -6568,6 +6596,7 @@
         "C20",
         "C22",
         "C23",
+        "C6400003",
         "C77",
         "C78",
         "C216",
@@ -21980,6 +22009,13 @@
       }
     ],
     "E0785": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C6400002",
+        "file": "0785-qemu-f01-wbi-playback-capture-and-movie-flows.md",
+        "status": "verified-offline"
+      },
       {
         "area": "qemu-a6400",
         "kind": "claim",
@@ -43524,8 +43560,31 @@
       {
         "area": "qemu-a6400",
         "kind": "claim",
+        "id": "C6400002",
+        "file": "6400001-qemu-packaged-fat-locale.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
         "id": "C6400001",
         "file": "6400001-qemu-packaged-fat-locale.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E6400002": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C6400002",
+        "file": "6400002-qemu-ec-frame-order.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C6400003",
+        "file": "6400002-qemu-ec-frame-order.md",
         "status": "verified-offline"
       }
     ],
@@ -71106,6 +71165,9 @@
     "6400001-qemu-packaged-fat-locale.md": [
       "qemu-a6400"
     ],
+    "6400002-qemu-ec-frame-order.md": [
+      "qemu-a6400"
+    ],
     "7000-avcam-leaf-function-contracts-batch-3.md": [
       "qemu-a6400"
     ],
@@ -73896,6 +73958,9 @@
       "usb-composite"
     ],
     "manifests/0110-local-evidence-inventory.json": [
+      "platform-multidevice"
+    ],
+    "manifests/6400002-qemu-ec-frame-order.csv": [
       "platform-multidevice"
     ],
     "manifests/8129-dfeout-driver-sequences.csv": [

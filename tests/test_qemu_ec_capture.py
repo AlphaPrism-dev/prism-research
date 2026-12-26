@@ -1,0 +1,134 @@
+"""E6400002. Synthetic QMP, profile and output controls. No emulator launch."""
+from contextlib import redirect_stdout
+from hashlib import sha256
+import io
+import os
+from pathlib import Path
+import struct
+import tempfile
+import unittest
+from unittest.mock import patch, Mock
+
+from project_paths import PROJECT_ROOT
+from tools.research import qemu_ec_capture as ec
+
+
+class CaptureTests(unittest.TestCase):
+    def setUp(self):
+        fixtures = PROJECT_ROOT / "artifacts/tests"
+        fixtures.mkdir(exist_ok=True, parents=True)
+        tmp = tempfile.TemporaryDirectory(dir=fixtures)
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+
+    def test_fixed_profile_and_bad_option_paths(self):
+        opts = ec.observer_args(Path("example"))
+        self.assertIn("probe=countIn:0x63924c90", opts)
+        self.assertIn("deref=shutter:r3+0x266c:36", opts)
+        self.assertIn("ring=0,max_events=220000", opts)
+        self.assertNotIn("exit_on_hit", opts)
+        for arg in ("a b", "a,b", "a*", "a\tb", "a[1]"):
+            with self.subTest(arg=arg), self.assertRaises(ValueError):
+                ec.safe_argument(Path(arg))
+        bad = self.root / "probes.tsv"
+        bad.write_bytes(ec.PROBES.read_bytes() + b"\n")
+        with patch.object(ec, "PROBES", bad), self.assertRaisesRegex(ValueError, "SHA-256"):
+            ec.probe_options()
+
+    def test_output_is_new_and_disjoint(self):
+        with patch.object(ec, "ensure_ready") as prepare:
+            with self.assertRaisesRegex(ValueError, "Overlapping"):
+                ec.capture(self.root, self.root / "bad", self.root / "qemu", None, True)
+            old = self.root / "old"
+            old.mkdir()
+            with self.assertRaises(FileExistsError):
+                ec.capture(self.root / "a", old, self.root / "qemu", None, False)
+            prepare.assert_not_called()
+
+    def test_session_discards_inherited_storage_and_qemu_switches(self):
+        with patch.object(ec.flow, "find_sequencer_table_va", return_value=(1, 0)):
+            s = ec.Session(self.root, self.root / "sd.img", "unverified", data_dir=self.root)
+        # Generate the option list without depending on the checkout's
+        # platform-specific path separators or the host's socket directory.
+        s.out_dir = Path("test")
+        s.ser_sock = Path("serial")
+        s.qmp_sock = Path("qmp")
+        overrides = dict(KERNEL="/wrong", LOADVM="stale", PERSIST_EMMC_OVERLAY="/other",
+                         AVCAM="/wrong", ENTRY_FORCE_PROBE="1", QEMU_EXTRA="-gdb wrong")
+        with patch.dict(os.environ, overrides):
+            for traced in (True, False):
+                s.traced = traced
+                env = s.launch_environment()
+                for key in overrides.keys() - {"QEMU_EXTRA"}:
+                    self.assertNotIn(key, env)
+                self.assertIn(" -net none ", env["QEMU_EXTRA"])
+                self.assertIn(" -qmp unix:", env["QEMU_EXTRA"])
+                self.assertNotIn("-gdb", env["QEMU_EXTRA"])
+                self.assertEqual(" -plugin " in env["QEMU_EXTRA"], traced)
+
+    def test_logging_source_requires_matching_descriptor(self):
+        data = b"q" * 3772
+        with patch.object(ec, "verify"), patch.object(ec.wbi, "PackageMemory") as memory:
+            (self.root / "0700_part_image/dev").mkdir(parents=True)
+            (self.root / "0700_part_image/dev/nflasha5").write_bytes(b"fixture")
+            descriptor = struct.pack("<III", 0x60001000, len(data), 0x6000B000)
+            memory.return_value.read.side_effect = [descriptor, b"/setting/ulogio.bin\0", data]
+            with patch.dict(ec.PINS, ulogio=sha256(data).hexdigest()):
+                self.assertEqual(ec.logging_input(self.root), data)
+            memory.return_value.read.side_effect = [descriptor, b"/setting/other.bin\0"]
+            with self.assertRaisesRegex(ValueError, "descriptor"):
+                ec.logging_input(self.root)
+
+    def test_short_dump_resumes_guest_and_never_uses_partial_fields(self):
+        s = Mock(out_dir=self.root, traced=False)
+        calls = []
+
+        def command(verb, **kw):
+            calls.append(verb)
+            if verb == "query-status":
+                return {"running": False}
+            if verb == "pmemsave":
+                Path(kw["filename"]).write_bytes(b"short")
+
+        s.qmp.command.side_effect = command
+        with self.assertRaisesRegex(ValueError, "Short QMP"):
+            ec.sample(s, "dry", b"")
+        self.assertEqual(calls, ["stop", "query-status", "pmemsave", "cont"])
+        s.screendump.assert_not_called()
+
+    def test_same_pause_trace_cut_and_decoded_addresses(self):
+        s = Mock(out_dir=self.root, traced=True)
+        s.screendump.return_value = (None, 42)
+        log = self.root / "tcg.jsonl"
+        log.write_bytes(b"test\n")
+        entered = []
+
+        def command(verb, **kw):
+            if verb == "query-status":
+                return {"running": False}
+            if verb == "pmemsave":
+                entered.append((kw["val"], kw["size"]))
+                with Path(kw["filename"]).open("xb") as f:
+                    f.truncate(kw["size"])
+                    if kw["val"] == 0x035C6000:
+                        f.seek(0x64351948 - ec.ORIL)
+                        f.write(struct.pack("<I", 7))
+                        f.seek(0x64353570 + 32 - ec.ORIL)
+                        f.write(struct.pack("<I", 9))
+                    elif kw["val"] == 0x02E70000:
+                        f.seek(0x610)
+                        f.write(b"\x80")
+                    else:
+                        f.seek(0x390)
+                        f.write(b"\x01\x02")
+
+        s.qmp.command.side_effect = command
+        with redirect_stdout(io.StringIO()):
+            shot = ec.sample(s, "dry", bytes(0x810000))
+        self.assertEqual(entered, [(a, n) for _, a, n in ec.SAMPLES])
+        self.assertEqual(shot["counts"], [7, 0, 0])
+        self.assertEqual(shot["auxiliary"], [0, 0, 0, 0, 0, 9])
+        self.assertEqual(shot["shared_byte"], 128)
+        self.assertEqual(shot["nonzero_grid_bytes"], 2)
+        self.assertEqual(shot["trace_bytes"], 5)
+        self.assertEqual(shot["nonblack"], 42)

@@ -10,11 +10,12 @@ The QEMU sony-a6400 board: captured four-core boot, av-cam and CamCore sequencin
 evidence_span = "see record index"
 reviewed = "2026-12-01"
 # Reviewed from each record's short-answer / result sections.
-deep_reviewed = ["E6400001", "E0521", "E0522:qemu", "E0524:reproducible", "E0525:qemu", "E0526:qemu", "E0527:real", "E0527:task43",
+deep_reviewed = ["E6400002", "E6400001", "E0521", "E0522:qemu", "E0524:reproducible", "E0525:qemu", "E0526:qemu", "E0527:real", "E0527:task43",
   "E0528", "E0529", "E0530:qemu", "E0531", "E0532:qemu", "E0533:qemu", "E0534:qemu", "E0535-E0544",
   "E0549-E0551", "E0553", "E0557", "E0561", "E0563-E0569", "E0571-E0574", "E0591",
   "E0614-E0618", "E0636", "E0637", "E0638-E0642", "E0644", "E0650", "E0651", "E0652", "E0665", "E0700", "E0705", "E0706", "E0715", "E0729", "E0757:dfe", "E0785", "E0786", "E0789:qemu-f01", "E0791", "E0812:ilce-7rm4a", "E0813:ilce-7rm4a", "E0816", "E0817:qemu-iif1", "E0819", "E0820:ilce-7rm4a", "E0820:qemu-pc-remote", "E0821", "E0822:ilce-7rm4a", "E0823:ilce-7rm4a", "E0824:ilce-7rm4a", "E0825:ilce-7rm4a", "E0827", "E0828:ilce-7rm4a", "E0830", "E0861"]
 records = [
+  "E6400002",
   "E6400001",
   "E0861",
   "E0791",
@@ -1214,6 +1215,13 @@ aliases = ["qemu-a6400", "cxd90045.unmodelled", "CXD4115"]
 summary = "QEMU machine for the a6400: four Cortex-A5 cores, CXD4115 tick timers, native eMMC from captured inputs, opt-in device models and a lowest-priority unmodelled catch-all."
 
 [[entity]]
+id = "qemu.ec-frames"
+kind = "process"
+name = "ILCE-6400 EC job order and shutter countdown"
+aliases = ["qemu_ec_capture", "ilce6400-ec-trace", "UpdateModeState", "0x63924a38", "0x63927134", "0x6392330c", "0x6392338e", "0x639289ee", "0x64351dc4", "0x63b8c85c", "0x63b8c7e4", "0x63b8be42", "0x63b9f3de"]
+summary = "Full-system QEMU observation of the original ILCE-6400 2.00 frame callbacks, record stores, timer and one-frame EC handoff."
+
+[[entity]]
 id = "qemu.avcam-sequencer"
 kind = "process"
 name = "av-cam mode sequencer and CamCore"
@@ -1848,6 +1856,20 @@ entities = ["qemu.avcam-map"]
 status = "verified-offline"
 text = "The normal 120p and 240p timing epilogues identify separate labels and reach the same reporting helper. Bounded slices verify six original frame-record words on the stack and show the two callers supplying factors 2 and 4 on their zero-flag paths."
 evidence = ["E1812"]
+
+[[claim]]
+id = "C6400002"
+entities = ["qemu.ec-frames", "qemu.avcam-sequencer"]
+status = "verified-offline"
+text = "Across four ILCE-6400 2.00 QEMU traces, VD_Pre precedes the EC job and the timer callback for its frame number. Six words at 0x63b9f3de agree with the next selection in 2,922 adjacent pairs, including 44 changes. Two boots without the plugin also show 4,4,4 in preview and 2,2,2 after Movie."
+evidence = ["E6400002", "E6400001", "E0785"]
+
+[[claim]]
+id = "C6400003"
+entities = ["qemu.ec-frames", "qemu.display"]
+status = "verified-offline"
+text = "The original selector at 0x639289ee uses the remaining countdown. A field-only prediction misses 198 of 2,271 floor paths. UpdateModeState at 0x6392330c executes a second write to 0x64351dc4, changing 3 to 1 in five observed intervals. No physical panel frequency is inferred."
+evidence = ["E6400002"]
 
 [[claim]]
 id = "C6400001"
