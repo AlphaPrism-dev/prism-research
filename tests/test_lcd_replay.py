@@ -114,3 +114,16 @@ class TestPanelContracts(unittest.TestCase):
                        pack('<HHIB', 5, 0x410D, 1, 1)):
             with self.assertRaises(ValueError):
                 av.checked_packet(packet)
+
+    def test_native_preview_sequences_keep_the_two_replay_targets_distinct(self):
+        # E3100002. The EVF and still EE values can move together under different commands.
+        for command, sequence, value, target in (
+                (0x4033, 0x80000181, 1, 0x64407CEC), (0x40E1, 0x80000184, 0, 0x64407CFC),
+                (0x40E1, 0x8000019A, 1, 0x64407CFC), (0x4033, 0x800001C0, 0, 0x64407CEC)):
+            with self.subTest(command=command, value=value):
+                code, setting = av.checked_packet(pack('<HHIB', 5, command, sequence, value))
+                self.assertEqual((code, setting.target), (command, target))
+        for other in (0x40EC, 0x40EB, 0x410D):
+            for value in (0, 1):
+                with self.subTest(other=other, value=value), self.assertRaisesRegex(ValueError, 'Undeclared'):
+                    av.checked_packet(pack('<HHIB', 5, other, 0x8000019A, value))

@@ -10119,6 +10119,7 @@
       "active_claims": [
         "C03",
         "C3100001",
+        "C3100002",
         "C05",
         "C06",
         "C08"
@@ -41384,6 +41385,15 @@
         "status": "verified-offline"
       }
     ],
+    "E3100002": [
+      {
+        "area": "storage-sd-backup",
+        "kind": "claim",
+        "id": "C3100002",
+        "file": "3100002-a6400-native-finder-and-still-preview.md",
+        "status": "verified-offline"
+      }
+    ],
     "E3101": [
       {
         "area": "qemu-a6400",
@@ -70694,6 +70704,9 @@
       "qemu-a6400"
     ],
     "3100001-a6400-panel-backup-returns-and-set-save.md": [
+      "storage-sd-backup"
+    ],
+    "3100002-a6400-native-finder-and-still-preview.md": [
       "storage-sd-backup"
     ],
     "3101-avcam-s1b-zero-unmapped-and-spec-closure.md": [
