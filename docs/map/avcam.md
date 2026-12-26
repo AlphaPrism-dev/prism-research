@@ -4,7 +4,7 @@
 
 - **Scope:** The Sony BIONZ X (CXD90045) av-cam.bin ORIL v4 flat RTOS image across ILCE-6400 2.00 (indexed updater build 90d515cf... at 97.43 % dashboard maturity and physical camera build dd8f8d0c... with cross-build translation, indirect call edges, and reverse-translated Open Gate findings), ILCE-6400 SYSV and movie start timing, and ILCE-7M3 4.04 (e1b0f84e..., 322 commands, cc_buf_idx_pa and real-body mod validation, and S1C/S2A static decode reaching 64.50 % overall maturity).
 - **Evidence span:** see record index; last reviewed 2026-12-26.
-- **Deep review:** 13 of 14 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 14 of 15 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Not covered here:** DMM kernel driver internals (dmm-idt area), per-mod FilmSimulations/SLog3Ext userland injection details (mods area), and live QEMU/physical-body av-cam boot loops (qemu-a6400 and hardware-live areas).
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
@@ -146,12 +146,14 @@ Current knowledge:
 
 IRQ 98 captures bit 1. The timecode subsystem tests the resulting field before committing a pending frame rate.
 
-Aliases: `TCUB`, `TBFieldSequencerImpl`, `FrameRateTrue24HzCommiterProxy`, `0x641b08fc`, `0x641b12cc`, `0x641b1330`, `0x641b1334`, `0x63c884cc`
+Aliases: `sysv-field-phase`, `field-trials`, `TCUB`, `TBFieldSequencerImpl`, `FrameRateTrue24HzCommiterProxy`, `0x641b08fc`, `0x641b12cc`, `0x641b1330`, `0x641b1334`, `0x63c884cc`
 
 Current knowledge:
 
 - **C1300031** `OFFLINE` In four packaged ILCE-6400 v2.00 F01 boots the guest requested 24 Hz while SYSV +0x28 bit 1 stayed clear. With creation delay 2 the TCUB field was 1 and all 1,609 true-24 proxy tests returned zero. The request stayed pending and the video-field FIFO still carried 30. In isolated stock Unicorn windows, setting bit 1 reaches the committer and clears pending. A separate mode-2 fixture updates the applied rate only when the rejector byte is clear. The live transition and physical recording waveform remain open. ([E1300024](../evidence/1300024-avcam-4k-start-timing.md))
 - **C1300032** `OFFLINE` The 30 Hz TCUB records produce ABCD value 4. With the observed even counters and field flag zero, normal 24p timing converts that value to 0xffffff then arms YC and audio for zero. In four F01 runs at 24p all 736 incoming YC pairs missed, with no 0x103 dispatch. Normal 30p used a different calculation, matched the fifth pair in d30 and issued 45 requests. Neither ENC_START nor the 0x6412d74c request count establishes file closure. ([E1300024](../evidence/1300024-avcam-4k-start-timing.md))
+- **C1300033** `OFFLINE` Both alternating SYSV bit 1 policies admitted the requested 24 Hz timecode rate on the ILCE-6400 F01 board. Five traced 24p trials observed ABCD 0 and matched the first picture at comparison 4 or 8. An uninstrumented repeat reached 24/24/0 and 48 picture requests. No physical polarity is inferred. ([E1300025](../evidence/1300025-sysv-field-and-parity.md), [E1300024](../evidence/1300024-avcam-4k-start-timing.md))
+- **C1300034** `OFFLINE` With the rate still at 30 and ABCD 4, odd current counters 0x2c5 and 0x2bf with top flag zero produced 24p targets 0x2d0 and 0x2c8, matching inputs 7 and 6. Changing only that flag or the current count by one restored a zero target in the original code. Picture requests alone do not prove a 24 Hz timecode change. ([E1300025](../evidence/1300025-sysv-field-and-parity.md), [E1300024](../evidence/1300024-avcam-4k-start-timing.md))
 
 ### <a id="avcam-movie-start"></a>ILCE-6400 XAVC S 4K first picture selection
 
@@ -164,8 +166,10 @@ Aliases: `ABCDFrameConverterImpl`, `judge_start`, `4K 24p`, `0x636f2148`, `0x636
 Current knowledge:
 
 - **C1300032** `OFFLINE` The 30 Hz TCUB records produce ABCD value 4. With the observed even counters and field flag zero, normal 24p timing converts that value to 0xffffff then arms YC and audio for zero. In four F01 runs at 24p all 736 incoming YC pairs missed, with no 0x103 dispatch. Normal 30p used a different calculation, matched the fifth pair in d30 and issued 45 requests. Neither ENC_START nor the 0x6412d74c request count establishes file closure. ([E1300024](../evidence/1300024-avcam-4k-start-timing.md))
+- **C1300033** `OFFLINE` Both alternating SYSV bit 1 policies admitted the requested 24 Hz timecode rate on the ILCE-6400 F01 board. Five traced 24p trials observed ABCD 0 and matched the first picture at comparison 4 or 8. An uninstrumented repeat reached 24/24/0 and 48 picture requests. No physical polarity is inferred. ([E1300025](../evidence/1300025-sysv-field-and-parity.md), [E1300024](../evidence/1300024-avcam-4k-start-timing.md))
+- **C1300034** `OFFLINE` With the rate still at 30 and ABCD 4, odd current counters 0x2c5 and 0x2bf with top flag zero produced 24p targets 0x2d0 and 0x2c8, matching inputs 7 and 6. Changing only that flag or the current count by one restored a zero target in the original code. Picture requests alone do not prove a 24 Hz timecode change. ([E1300025](../evidence/1300025-sysv-field-and-parity.md), [E1300024](../evidence/1300024-avcam-4k-start-timing.md))
 
-## Record index (14 files)
+## Record index (15 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -181,6 +185,7 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E1300003](../evidence/1300003-avcam-concolic-v16-s9r-deep-pass.md) | 2026-12-14 | av-cam.bin engine v16, deeper search: 272 more shard 9R functions to SPEC_READY | yes |  |
 | [E1300004](../evidence/1300004-avcam-concolic-v16-s9r-upgrades.md) | 2026-12-14 | av-cam.bin replay inputs derived from the branches (engine v16), 3,659 shard 9R functions to SPEC_READY | yes | find fewer rows. The engine was also corrected while the search ran, so a fresh build can return a slightly different set. `verify` has no such limit and is repeatable. / Lead, not corrected here:** the existing 9R ledgers also hold 256 SPEC_READY rows whose owner is another shard. Whether the 9R counter includes them was not established, and the old counters were not changed. |
 | [E1300024](../evidence/1300024-avcam-4k-start-timing.md) | 2026-12-26 | Why the ILCE-6400 misses its first 4K 24p picture in QEMU | yes |  |
+| [E1300025](../evidence/1300025-sysv-field-and-parity.md) | 2026-12-27 | Alternating the SYSV field admits 24 Hz, but parity also matters | yes |  |
 | [E1880](../evidence/1880-avcam-live-service-table-irq-routing-and-build-identity.md) | 2026-11-28 | Live av-cam service table, LIRO IRQ routing and the running build | yes |  |
 | [E1881](../evidence/1881-avcam-cross-build-address-translation.md) | 2026-11-29 | Address translation from the indexed av-cam build to the camera build | yes |  |
 | [E1882](../evidence/1882-avcam-indirect-call-edges-and-missed-function-starts.md) | 2026-11-29 | Indirect call edges in av-cam and the function starts that the catalogue misses | yes |  |

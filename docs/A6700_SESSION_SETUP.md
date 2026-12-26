@@ -1233,6 +1233,11 @@ annotation ledger (section 2.12) so the derived project gets them; the shared pr
 
 ## 3. Probe conventions
 
+For the separate ILCE-6400 [SYSV field study](evidence/1300025-sysv-field-and-parity.md#inputs-and-setup),
+`avcam_4k_capture` accepts `--sysv-field off|even|odd` together with
+`--system-sha256`. Use `avcam_4k_start --field-trials` for the
+matching isolated controls.
+
 ### 3.0 Run controller mode (default; acceptance E9399, snapshots E9396, rules in `docs/a6700-cp/FINDINGS.md` section (e))
 
 The former run-termination plan file was removed by the owner after implementation. Its phases are now documented by

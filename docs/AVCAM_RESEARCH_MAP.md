@@ -244,6 +244,10 @@ answer. Effort is quoted as the measured scope, not as an estimate.
 
 ### 2D — Still/video encoders, RAW develop and AIF DMA
 
+For the ILCE-6400 4K 24p start, [E1300024](evidence/1300024-avcam-4k-start-timing.md)
+traces the zero target. [E1300025](evidence/1300025-sysv-field-and-parity.md)
+separates the timecode change from a counter-parity fallback.
+
 - **Shard:** `S2D_codecs_raw_aif` — 95 functions, 17 tags (`[SFRS]` 209,
   `[SFRA]` 107, `[SFR]` 34, `[IMLENCSTAT]` 26, `[RATECONTROL]` 26, `[SEG]` 24),
   5 MMIO pages.

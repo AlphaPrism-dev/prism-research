@@ -287,12 +287,46 @@ def replay(image: Path):
     return dict(image=stock.IMAGE_SHA256, fields=fields, mediator=mediator, timings=timings)
 
 
+# E1300025. The final three columns are the start, the common YC/audio
+# target and the one-based matching input in the uninterrupted trace.
+FIELD_RUNS = {
+    "f2-even": (Profile(24, 0x244, 0x241, 2, 0, 0x245), 24, 0, 1, 0x24A, 0x24A, 4),
+    "f3-odd": (Profile(24, 0x254, 0x251, 2, 0, 0x255), 24, 0, 0, 0x259, 0x25A, 4),
+    "f6-even100": (Profile(24, 0x332, 0x32F, 2, 0, 0x333), 24, 0, 1, 0x338, 0x338, 4),
+    "f9b-final-even": (Profile(24, 0x2C7, 0x2C3, 2, 0, 0x2C7), 24, 0, 0, 0x2CC, 0x2CC, 4),
+    "f10-odd": (Profile(24, 0x375, 0x36D, 4, 2, 0x375), 24, 0, 1, 0x381, 0x382, 8),
+    "f11-off": (Profile(24, 0x2C5, 0x2C1, 2, 0, 0x2C5), 30, 0x40, 0, 0x2D0, 0x2D0, 7),
+    "f12-off-rep": (Profile(24, 0x2BF, 0x2BB, 2, 0, 0x2BF), 30, 0x40, 0, 0x2C8, 0x2C8, 6),
+}
+
+
+def field_trials(image: Path):
+    """Keep the original E1300024 output stable. Change one operand per control."""
+    guest = Replay(image)
+    trials = {}
+    for label, (profile, rate, tc, top, start, target, match) in FIELD_RUNS.items():
+        actual = guest.timing(profile, rate, tc, top)
+        check((actual["start"], actual["target"], actual["match"]),
+              (hex(start), hex(target), match), label)
+        flip = guest.timing(profile, rate, tc, 1 - top)
+        prior = guest.timing(profile._replace(current=profile.current - 1), rate, tc, top)
+        if rate == 30:
+            for other in (flip, prior):
+                check((other["start"], other["target"], other["match"]),
+                      ("0xffffff", "0x0", None), label + " parity control")
+        trials[label] = dict(observed=actual, flip_top=flip, prior_counter=prior)
+    return dict(image=stock.IMAGE_SHA256, trials=trials)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("image", nargs="?", type=Path, default=DEFAULT_IMAGE)
+    parser.add_argument("--field-trials", action="store_true",
+                        help="replay the seven E1300025 starts and their separate parity controls")
     args = parser.parse_args(argv)
     try:
-        print(json.dumps(replay(args.image), indent=2, sort_keys=True))
+        run = field_trials if args.field_trials else replay
+        print(json.dumps(run(args.image), indent=2, sort_keys=True))
     except (ValueError, OSError, RuntimeError, uc.UcError) as exc:
         parser.error(str(exc))
 

@@ -28,6 +28,7 @@ records = [
   "E1300002",
   "E1300003",
   "E1300024",
+  "E1300025",
 ]
 deep_reviewed = [
   "E0759",
@@ -43,6 +44,7 @@ deep_reviewed = [
   "E1300002",
   "E1300003",
   "E1300024",
+  "E1300025",
 ]
 not_covered = """
 DMM kernel driver internals (dmm-idt area), per-mod FilmSimulations/SLog3Ext userland
@@ -107,7 +109,7 @@ id = "avcam.sysv-field"
 kind = "field"
 name = "SYSV field input to the ILCE-6400 timecode rate change"
 address = "0xF3402028"
-aliases = ["TCUB", "TBFieldSequencerImpl", "FrameRateTrue24HzCommiterProxy", "0x641b08fc", "0x641b12cc", "0x641b1330", "0x641b1334", "0x63c884cc"]
+aliases = ["sysv-field-phase", "field-trials", "TCUB", "TBFieldSequencerImpl", "FrameRateTrue24HzCommiterProxy", "0x641b08fc", "0x641b12cc", "0x641b1330", "0x641b1334", "0x63c884cc"]
 summary = "IRQ 98 captures bit 1. The timecode subsystem tests the resulting field before committing a pending frame rate."
 
 [[entity]]
@@ -210,6 +212,20 @@ entities = ["avcam.a6400_map_build", "avcam.sysv-field", "avcam.movie-start"]
 status = "verified-offline"
 text = "The 30 Hz TCUB records produce ABCD value 4. With the observed even counters and field flag zero, normal 24p timing converts that value to 0xffffff then arms YC and audio for zero. In four F01 runs at 24p all 736 incoming YC pairs missed, with no 0x103 dispatch. Normal 30p used a different calculation, matched the fifth pair in d30 and issued 45 requests. Neither ENC_START nor the 0x6412d74c request count establishes file closure."
 evidence = ["E1300024"]
+
+[[claim]]
+id = "C1300033"
+entities = ["avcam.sysv-field", "avcam.movie-start"]
+status = "verified-offline"
+text = "Both alternating SYSV bit 1 policies admitted the requested 24 Hz timecode rate on the ILCE-6400 F01 board. Five traced 24p trials observed ABCD 0 and matched the first picture at comparison 4 or 8. An uninstrumented repeat reached 24/24/0 and 48 picture requests. No physical polarity is inferred."
+evidence = ["E1300025", "E1300024"]
+
+[[claim]]
+id = "C1300034"
+entities = ["avcam.sysv-field", "avcam.movie-start"]
+status = "verified-offline"
+text = "With the rate still at 30 and ABCD 4, odd current counters 0x2c5 and 0x2bf with top flag zero produced 24p targets 0x2d0 and 0x2c8, matching inputs 7 and 6. Changing only that flag or the current count by one restored a zero target in the original code. Picture requests alone do not prove a 24 Hz timecode change."
+evidence = ["E1300025", "E1300024"]
 
 # ---------------------------------------------------------------- frontier
 

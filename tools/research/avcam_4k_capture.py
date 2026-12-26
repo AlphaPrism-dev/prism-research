@@ -39,6 +39,8 @@ MODES = {
     "30-100": ("d1 c2 uuu1 c4", "9ec9527c506a17175bd79e0ebd9f85c1a6ff6f8fabd6240a3797478a0f80bd12"),
 }
 MAX_EVENTS = 135_000
+FIELD_PHASE = {"off": 0, "even": 1, "odd": 2}
+FIELD_LAUNCHER = "3a78bd9fd7be91718c0e6a0d07619f270dce27d761f49dd63e869bee85994d8e"
 
 
 def require(ok, message):
@@ -79,8 +81,12 @@ def packaged(updater, data):
 
 def ensure_ready(args, tmp):
     launcher = require_qemu_run_script()
-    require(launcher.is_relative_to(PROJECT_ROOT), "Set ALPHAPRISM_EMULATORS to this research root")
-    verify(launcher, "75bcac5470dc3344acb7b133bb75f3f25e7d74476bb2aea53bb023f0d2fc0446")
+    if args.sysv_field is not None:
+        verify(launcher, FIELD_LAUNCHER, "Use the split E1300025 emulator checkout.")
+        verify(args.qemu / "build/qemu-system-arm", args.system_sha256, "Check the E1300025 build.")
+    else:
+        require(launcher.is_relative_to(PROJECT_ROOT), "Set ALPHAPRISM_EMULATORS to this research root")
+        verify(launcher, "75bcac5470dc3344acb7b133bb75f3f25e7d74476bb2aea53bb023f0d2fc0446")
     verify(launcher.parent / "tools/rear_panel.py",
            "a78ae667bde200636d9ab270bf02ebb173aa1d01c59f84f19789acae4dab959c")
     verify(launcher.parent / "tools/tcg_trace.c",
@@ -100,7 +106,14 @@ def ensure_ready(args, tmp):
     card = tmp / "sd.img"
     flow.create_sdhc_fat32_image(card, size_gib=4)
     verify(card, SD)
-    return logger, card
+    return logger, card, launcher
+
+
+def verify_field(cmd, phase):
+    require(cmd("qom-get", path="/machine", property="movie-60p-clock") is True,
+            "Missing common movie clock")
+    actual = cmd("qom-get", path="/machine/peripheral/vph", property="sysv-field-phase")
+    require(type(actual) is int and actual == FIELD_PHASE[phase], "Wrong SYSV field phase")
 
 
 def press(qmp, key):
@@ -216,9 +229,12 @@ def capture(args):
     record = dict(mode=args.mode, profile=args.profile, manifest=MANIFEST, sd=SD, screens={}, samples={})
     with tempfile.TemporaryDirectory(dir=out) as folder:
         tmp = Path(folder)
-        logger, card = ensure_ready(args, tmp)
+        logger, card, launcher = ensure_ready(args, tmp)
         record["qemu"] = digest(binary)
         extra = " -net none -global cxd90045-campig.iif1-model=on"
+        if args.sysv_field is not None:
+            record.update(phase=args.sysv_field, launcher=digest(launcher))
+            extra += f" -global cxd90014-vph.sysv-field-phase={FIELD_PHASE[args.sysv_field]}"
         if pcs:
             plugin = tcg.build_plugin(tmp / "trace.so", args.qemu)
             record.update(sites=SITE_SHA, plugin=digest(plugin))
@@ -240,15 +256,25 @@ def capture(args):
             return directory
 
         clean = dict(PATH=os.environ["PATH"], HOME=str(Path.home()), LC_ALL="C", TMPDIR=str(tmp),
-                     ALPHAPRISM_EMULATORS=str(PROJECT_ROOT), A6400_QEMU_DIR=str(args.qemu),
+                     ALPHAPRISM_EMULATORS=str(launcher.parents[2]), A6400_QEMU_DIR=str(args.qemu),
                      PYTHONDONTWRITEBYTECODE="1", CODEC_LIMITS="1", GOP_FIDELITY="1", CODEC_REPORT=str(report))
+        if args.sysv_field is not None:
+            clean["MOVIE_60P_CLOCK"] = "1"
+            clean["PYTHONPATH"] = str(PROJECT_ROOT)
         session = flow.WbiQemuSession(tmp, card, SD, logger, data_dir=args.data)
         with patch.dict(os.environ, clean, clear=True), patch.object(flow, "build_wbi_env", profile), \
                 patch.object(flow, "socket_dir", sockets):
-            with session:
-                verify(tmp / "qemu-run/av-cam.bin", stock.IMAGE_SHA256)
-                verify(tmp / "qemu-run/Backup.bin", BACKUP)
-                observe(session, args.mode, pcs, trace, record)
+            try:
+                with session:
+                    if args.sysv_field is not None:
+                        verify_field(session.qmp.command, args.sysv_field)
+                    verify(tmp / "qemu-run/av-cam.bin", stock.IMAGE_SHA256)
+                    verify(tmp / "qemu-run/Backup.bin", BACKUP)
+                    observe(session, args.mode, pcs, trace, record)
+            except Exception:
+                if (tmp / "stderr.log").is_file():
+                    shutil.copyfile(tmp / "stderr.log", out / "failed-stderr.log")
+                raise
         require(session.proc.returncode == 0, "Unexpected QEMU exit")
         verify(tmp / "qemu-run/av-cam.bin", stock.IMAGE_SHA256)
         record["card"] = card_receipt(card)
@@ -268,9 +294,14 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=MODES)
     parser.add_argument("profile", choices=("plain", "trace"))
+    parser.add_argument("--sysv-field", choices=FIELD_PHASE,
+                        help="compare SYSV bit 1 policies with the common split-board clock")
+    parser.add_argument("--system-sha256", help="independently reviewed executable digest for --sysv-field")
     for name in ("updater", "data", "qemu", "out"):
         parser.add_argument(name, type=lambda s: Path(s).resolve())
     args = parser.parse_args(argv)
+    if (args.sysv_field is not None) != (args.system_sha256 is not None):
+        parser.error("--sysv-field and --system-sha256 must be used together")
     if os.name != "posix" or Path.cwd() != PROJECT_ROOT:
         parser.error("Use a POSIX host and run from the repository root")
     import fcntl
@@ -281,7 +312,10 @@ def main(argv=None):
     root = PROJECT_ROOT / "artifacts/analysis"
     root.mkdir(mode=0o700, parents=True, exist_ok=True)
     with (root / ".avcam-4k.lock").open("a") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            parser.error("Another capture owns this research root. Retry after it exits.")
         old = {sig: signal.signal(sig, limit) for sig in (signal.SIGALRM, signal.SIGTERM, signal.SIGINT)}
         mask = os.umask(0o077)
         try:

@@ -694,6 +694,8 @@
       "kind": "field",
       "address": "0xF3402028",
       "aliases": [
+        "sysv-field-phase",
+        "field-trials",
         "TCUB",
         "TBFieldSequencerImpl",
         "FrameRateTrue24HzCommiterProxy",
@@ -706,7 +708,9 @@
       "anchor": "avcam.md#avcam-sysv-field",
       "active_claims": [
         "C1300031",
-        "C1300032"
+        "C1300032",
+        "C1300033",
+        "C1300034"
       ],
       "inactive_claims": []
     },
@@ -726,7 +730,9 @@
       ],
       "anchor": "avcam.md#avcam-movie-start",
       "active_claims": [
-        "C1300032"
+        "C1300032",
+        "C1300033",
+        "C1300034"
       ],
       "inactive_claims": []
     },
@@ -25454,6 +25460,36 @@
         "kind": "claim",
         "id": "C1300032",
         "file": "1300024-avcam-4k-start-timing.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300033",
+        "file": "1300024-avcam-4k-start-timing.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300034",
+        "file": "1300024-avcam-4k-start-timing.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1300025": [
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300033",
+        "file": "1300025-sysv-field-and-parity.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300034",
+        "file": "1300025-sysv-field-and-parity.md",
         "status": "verified-offline"
       }
     ],
@@ -66800,6 +66836,9 @@
     "1300024-avcam-4k-start-timing.md": [
       "avcam"
     ],
+    "1300025-sysv-field-and-parity.md": [
+      "avcam"
+    ],
     "1600001-dmm-f03-rule0-headroom-and-dynamic-pool-resizing.md": [
       "dmm-idt"
     ],
@@ -73947,6 +73986,9 @@
       "platform-multidevice"
     ],
     "manifests/1300024-4k-start.probes": [
+      "platform-multidevice"
+    ],
+    "manifests/1300025-field-counter.csv": [
       "platform-multidevice"
     ],
     "manifests/8129-dfeout-driver-sequences.csv": [

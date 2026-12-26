@@ -25,6 +25,10 @@ the new rate. All 736 first-picture comparisons missed. All 13 observed
 [QMP capture](../../tools/research/avcam_4k_capture.py) ·
 [Original-code replay](../../tools/research/avcam_4k_start.py)
 
+[E1300025](1300025-sysv-field-and-parity.md) adds two positive field
+experiments and an important limit. With an odd current counter, even
+the unchanged rate and ABCD 4 can produce picture requests.
+
 ## Three matched boots
 
 The Movie1 screen and REC overlay showed the requested settings. All

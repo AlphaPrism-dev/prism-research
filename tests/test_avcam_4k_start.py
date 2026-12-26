@@ -5,7 +5,7 @@ from pathlib import Path
 import tempfile
 from types import SimpleNamespace
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from tools.research import avcam_4k_capture as capture, avcam_4k_start as start
 
@@ -29,6 +29,40 @@ class ImageChecks(unittest.TestCase):
 
 
 class ObserverChecks(unittest.TestCase):
+    def test_explicit_clock_and_field_identity(self):
+        for name, value in (("off", 0), ("even", 1), ("odd", 2)):
+            query = Mock(side_effect=(True, value))
+            capture.verify_field(query, name)
+            query.assert_called_with("qom-get", path="/machine/peripheral/vph",
+                                     property="sysv-field-phase")
+        for replies in ((False,), (True, 0), (True, True), (True, 2)):
+            with self.assertRaises(ValueError):
+                capture.verify_field(Mock(side_effect=replies), "even")
+
+    def test_field_experiments_require_an_independent_binary_pin(self):
+        base = ["24-60", "plain", "fw", "data", "qemu", "out"]
+        for extra in (["--system-sha256", "0" * 64], ["--sysv-field", "odd"]):
+            with patch.object(capture, "capture") as run, patch("sys.stderr"), self.assertRaises(SystemExit):
+                capture.main(base + extra)
+            run.assert_not_called()
+
+    def test_held_out_operands_come_from_the_trace_ledger(self):
+        path = capture.SITES.with_name("1300025-field-counter.csv")
+        with path.open(encoding="ascii") as f:
+            rows = {r["run"]: r for r in csv.DictReader(f)}
+        self.assertEqual(len(start.FIELD_RUNS), 7)
+        for name, (profile, rate, byte, flag, initial, target, number) in start.FIELD_RUNS.items():
+            row = rows[name]
+            with self.subTest(name=name):
+                fields = ("current", "raw_pin", "add1", "add2", "transport",
+                          "fifo_rate", "timecode", "top", "start", "planned", "tests")
+                self.assertEqual((*profile[1:], rate, byte, flag, initial, target, number),
+                                 tuple(int(row[key], 0) for key in fields))
+                self.assertEqual(profile.pin + number * 2, target)
+                self.assertEqual(int(row["matches"]), 1)
+                self.assertEqual(row["requests"], row["dispatches"])
+                self.assertEqual(row["pending"], "1" if rate == 30 else "0")
+
     def test_profile_covers_the_field_and_both_inputs(self):
         pcs, reads = capture.sites()
         self.assertEqual(len(set(pcs.values())), 64)
