@@ -148,7 +148,7 @@ Current knowledge:
 
 - **C21** `OFFLINE` Offline verification of ZVE10-Plugin (44d74f5b, GPL-3.0) across ZV-E10 2.03, ILCE-6400 2.00, and ILCE-6400A 1.01 confirms shared CXD90045 VPH 0xF3445300/0xF3445400 register counts (54 and 3), shared libObj.so GEN_CacheInsImg/sys_getInternalObject/onAnimate encodings, 32-byte avsystemsound .bin alignment, and EABI5 soft-float im.elf ABI, while proving body-specific VMAs, single-library viewUnified2.so menu layout on ILCE-6400/ILCE-6400A, and absence of isValidWifi5GHz on ILCE-6400/ILCE-6400A. ([E0812](../evidence/0812-zve10-plugin-cxd90045-cross-body-contract-verification.md))
 
-## Record index (51 files)
+## Record index (54 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -194,6 +194,9 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [uvc-modules.tsv](../evidence/cross_model/uvc-modules.tsv) |  | attachment |  |  |
 | [README.md](../evidence/external-ilce7c-usb-ids/README.md) | 2026-11-21 | External ILCE-7C USB identity receipt (Issue #60) |  |  |
 | [0110-local-evidence-inventory.json](../evidence/manifests/0110-local-evidence-inventory.json) |  | attachment |  |  |
+| [2300044-clocks.csv](../evidence/manifests/2300044-clocks.csv) |  | attachment |  |  |
+| [2300044-periods.csv](../evidence/manifests/2300044-periods.csv) |  | attachment |  |  |
+| [2300044-tracks.csv](../evidence/manifests/2300044-tracks.csv) |  | attachment |  |  |
 | [8129-dfeout-driver-sequences.csv](../evidence/manifests/8129-dfeout-driver-sequences.csv) |  | attachment |  |  |
 | [8135-dfeout-sensor-wire.csv](../evidence/manifests/8135-dfeout-sensor-wire.csv) |  | attachment |  |  |
 | [8155-dfeout-60p-writers.csv](../evidence/manifests/8155-dfeout-60p-writers.csv) |  | attachment |  |  |
