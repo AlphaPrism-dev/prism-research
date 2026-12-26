@@ -4,7 +4,7 @@
 
 - **Scope:** The QEMU sony-a6400 board: captured four-core boot, av-cam and CamCore sequencing, CXD90045 DFE/DrvSGC0/SyncSeq/SLVS-EC/RdcW0 sensor front-end, SIO/sub-micro, display/rear panel, Ydet/CamPig, live-view frame, contributor scores, Custom OS handover guards and DMA engines.
 - **Evidence span:** see record index; last reviewed 2026-12-01.
-- **Deep review:** 87 of 1219 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 88 of 1220 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -76,6 +76,34 @@ Current knowledge:
 
 - **C6400002** `OFFLINE` Across four ILCE-6400 2.00 QEMU traces, VD_Pre precedes the EC job and the timer callback for its frame number. Six words at 0x63b9f3de agree with the next selection in 2,922 adjacent pairs, including 44 changes. Two boots without the plugin also show 4,4,4 in preview and 2,2,2 after Movie. ([E6400002](../evidence/6400002-qemu-ec-frame-order.md), [E6400001](../evidence/6400001-qemu-packaged-fat-locale.md), [E0785](../evidence/0785-qemu-f01-wbi-playback-capture-and-movie-flows.md))
 - **C6400003** `OFFLINE` The original selector at 0x639289ee uses the remaining countdown. A field-only prediction misses 198 of 2,271 floor paths. Only two of those choices involve differing values, equal after clamping. UpdateModeState at 0x6392330c executes a second write to 0x64351dc4, changing 3 to 1 in five observed intervals. No physical panel frequency is inferred. ([E6400002](../evidence/6400002-qemu-ec-frame-order.md))
+- **C6400004** `OFFLINE` In the ILCE-6400 W2 trace the mode word at 0x643f1210 cleared in frame 464. The gamma path wrote 10 and then 0 to 0x643f1ad4 after coefficient selection in frames 464 and 465. Both selections therefore used the conditional store at 0x63bae654 and published 117. The grid in frame 465 consumed the preceding publication. ([E6400003](../evidence/6400003-qemu-ec-grid-return.md), [E2398](../evidence/2398-avcam-gamma-work-record-selection.md))
+- **C6400006** `OFFLINE` The same 0x10801080 thumbnail fill preceded the second Movie input on two ILCE-6400 QEMU builds. F3 returned -50 from the wait and logged jpegErr 0x24 and SDF_INTRA_ERR_TIMEOUT. F4 observed the callback and return 0. Both virtual cards contained an MP4 container. Only F4 had the thumbnail and returned to preview-like counts. ([E6400003](../evidence/6400003-qemu-ec-grid-return.md))
+- **C6400007** `OFFLINE` R16 paused after countIn and before VD_Pre. RAM already held frame 771 and field 1 while the latest selection still represented frame 770 and field 0. The later selection agrees with RAM, but falls beyond the saved cut. The v4 grid rejection masks this separate checkpoint mismatch. ([E6400003](../evidence/6400003-qemu-ec-grid-return.md), [E6400002](../evidence/6400002-qemu-ec-frame-order.md))
+
+### <a id="qemu-ec-grid"></a>ILCE-6400 EC grid scaling and gamma selector
+
+`qemu.ec-grid` | process
+
+The original EC grid, coefficient writer and gamma-byte handoff in packaged ILCE-6400 2.00 QEMU runs.
+
+Aliases: `0x63babd98`, `0x63babe24`, `0x63babe2c`, `0x63babe3c`, `0x63b4cfa0`, `0x63bae632`, `0x63bae654`, `0x63bae750`, `0x63b92dbe`, `0x63dbbb1a`, `0x643f1210`, `0x643f1ad4`, `0x643e9745`, `0x6449df78`, `0x643f5054`, `0x63f7ab7b`, `0x63f7b439`
+
+Current knowledge:
+
+- **C6400004** `OFFLINE` In the ILCE-6400 W2 trace the mode word at 0x643f1210 cleared in frame 464. The gamma path wrote 10 and then 0 to 0x643f1ad4 after coefficient selection in frames 464 and 465. Both selections therefore used the conditional store at 0x63bae654 and published 117. The grid in frame 465 consumed the preceding publication. ([E6400003](../evidence/6400003-qemu-ec-grid-return.md), [E2398](../evidence/2398-avcam-gamma-work-record-selection.md))
+- **C6400005** `OFFLINE` At 0x63babe2c the observed floor of 5 gives 226 with multiplier 113 and 234 with 117. The original zero-selector table yields 2001 and 2014 respectively. The 48 by 26 loops in G1, G3 and G4 each used 117 on all 1248 calls. The earlier v4 logs omit this byte and remain rejected at their changed prefixes. ([E6400003](../evidence/6400003-qemu-ec-grid-return.md), [E1893](../evidence/1893-avcam-capture-logarithm-and-exponent-tables.md), [E6400002](../evidence/6400002-qemu-ec-frame-order.md))
+
+### <a id="qemu-movie-fill"></a>ILCE-6400 DGI thumbnail fill and completion wait
+
+`qemu.movie-fill` | process
+
+The video-range black fill descriptor and the firmware wait on two QEMU 11.1.3 builds.
+
+Aliases: `0x639f4370`, `0x639fc9e8`, `0x639fc9fe`, `0x639fca02`, `0x639fc81c`, `0x636a2302`, `0x15ef8180`, `sa_jpeg_fill`
+
+Current knowledge:
+
+- **C6400006** `OFFLINE` The same 0x10801080 thumbnail fill preceded the second Movie input on two ILCE-6400 QEMU builds. F3 returned -50 from the wait and logged jpegErr 0x24 and SDF_INTRA_ERR_TIMEOUT. F4 observed the callback and return 0. Both virtual cards contained an MP4 container. Only F4 had the thumbnail and returned to preview-like counts. ([E6400003](../evidence/6400003-qemu-ec-grid-return.md))
 
 ### <a id="qemu-avcam-sequencer"></a>av-cam mode sequencer and CamCore
 
@@ -1300,7 +1328,7 @@ Current knowledge:
 
 - **C2671** `OFFLINE` ILCE-7M3 FW 4.04 EC_REC28_V1 (0x03E7F7E2) and RECORD31_EC_SLOG3 (0x03E7D90C) are u16[96] (192 B) rather than u32[96] (384 B), so a7m3_404.toml stays fail-closed (addresses_known=false) for FilmSimulations while stock_a7m3_404.rs and FilmPost (ilce_7m3_404, WriteStill 0x07E4DD3A 0x603a, EncodeStill 0x07E4DCBC, -mfpu=vfpv3-d16) are wired; cargo test was not run on host. ([E0830](../evidence/0830-ilce-7m3-404-interactive-capture-and-film-sim-target-wiring.md))
 
-## Record index (1219 files)
+## Record index (1220 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -2468,6 +2496,7 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E6029](../evidence/6029-avcam-9r-s4-band-v20-depko-kuser-abs32-and-tailcall-upgrades.md) | 2026-11-30 | Shard `9R` Slot-4 Band (`0x63aa0000..0x63c40000`) `v20` Dependency-Ordered `.ko` Linkage, `vmlinux.bin` `__kuser_helper`, Clean `R_ARM_ABS32` Kernel Data Globals, and `.text` Tail-Call CFG Upgrades (`23` `DECOMPILED -> SPEC_READY`) |  |  |
 | [E6400001](../evidence/6400001-qemu-packaged-fat-locale.md) | 2026-12-26 | E6400001. Locale changes the ILCE-6400 packaged QEMU image | yes |  |
 | [E6400002](../evidence/6400002-qemu-ec-frame-order.md) | 2026-12-26 | Exposure work crosses a frame boundary in ILCE-6400 QEMU | yes |  |
+| [E6400003](../evidence/6400003-qemu-ec-grid-return.md) | 2026-12-26 | A transient EC grid on the ILCE-6400 return from Movie | yes |  |
 | [E7000](../evidence/7000-avcam-leaf-function-contracts-batch-3.md) | 2026-11-29 | Complete local contracts of 119 more av-cam leaf functions in shard 9R (batch 3) |  |  |
 | [E7001](../evidence/7001-avcam-call-dag-function-contracts-batch-1.md) | 2026-11-29 | Bottom-up Thumb-2 call-DAG contract verifier and pilot batch of 300 shard-9R functions |  |  |
 | [E7002](../evidence/7002-avcam-9r-f3c3-f50abc-mmio-and-powerstatus-replays.md) | 2026-11-29 | Shard 9R MMIO pages `0xf3c30000` and `0xf50a0000..0xf50c0000` and `PowerStatus` (`0x410a`) Unicorn replays |  |  |

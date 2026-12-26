@@ -1,4 +1,4 @@
-"""E6400002. Synthetic QMP, profile and output controls. No emulator launch."""
+"""E6400002 / E6400003. Synthetic QMP and profile controls. No emulator launch."""
 from contextlib import redirect_stdout
 from hashlib import sha256
 import io
@@ -45,6 +45,22 @@ class CaptureTests(unittest.TestCase):
                 ec.capture(self.root / "a", old, self.root / "qemu", None, False)
             prepare.assert_not_called()
 
+    def test_grid_is_a_separately_pinned_observer(self):
+        baseline = ec.observer_args(Path("example"))
+        supplement = ec.observer_args(Path("example"), grid=True)
+        self.assertEqual((baseline.count("probe="), baseline.count("deref=")), (64, 43))
+        self.assertEqual((supplement.count("probe="), supplement.count("deref=")), (11, 26))
+        self.assertNotIn("probe=cell:", baseline)
+        for item in ("grid.so", "grid.jsonl", "probe=cell:0x63babe2c", "probe=override:0x63bae654",
+                     "deref=plane:r8+0xaf7:1", "deref=select:r2+0x156:1", "ring=0,max_events=220000"):
+            self.assertIn(item, supplement)
+        bad = self.root / "grid.tsv"
+        bad.write_bytes(ec.GRID_PROBES.read_bytes().replace(b"0x63babe2c", b"0x63babe2e"))
+        with patch.object(ec, "GRID_PROBES", bad), self.assertRaisesRegex(ValueError, "SHA-256"):
+            ec.probe_options(grid=True)
+        with self.assertRaisesRegex(ValueError, "requires the full EC trace"):
+            ec.ensure_ready(self.root, self.root, None, self.root, False, grid=True)
+
     def test_pinned_launcher_needs_its_two_research_helpers(self):
         script = self.root / "emulators/qemu-a6400/run.sh"
         for item in ("tools/toolchain.json", "tools/research/qemu_media.py"):
@@ -74,6 +90,13 @@ class CaptureTests(unittest.TestCase):
                 self.assertIn(" -qmp unix:", env["QEMU_EXTRA"])
                 self.assertNotIn("-gdb", env["QEMU_EXTRA"])
                 self.assertEqual(" -plugin " in env["QEMU_EXTRA"], traced)
+            s.traced = s.grid = True
+            opts = s.launch_environment()["QEMU_EXTRA"]
+            self.assertEqual(opts.count(" -plugin "), 2)
+            self.assertTrue(opts.endswith(" -plugin " + ec.observer_args(s.out_dir)
+                                         + " -plugin " + ec.observer_args(s.out_dir, grid=True)))
+            self.assertIn(" -net none ", opts)
+            self.assertNotIn("-gdb", opts)
 
     def test_logging_source_requires_matching_descriptor(self):
         data = b"q" * 3772
@@ -89,7 +112,7 @@ class CaptureTests(unittest.TestCase):
                 ec.logging_input(self.root)
 
     def test_short_dump_resumes_guest_and_never_uses_partial_fields(self):
-        s = Mock(out_dir=self.root, traced=False)
+        s = Mock(out_dir=self.root, traced=False, grid=False)
         calls = []
 
         def command(verb, **kw):
@@ -106,7 +129,7 @@ class CaptureTests(unittest.TestCase):
         s.screendump.assert_not_called()
 
     def test_same_pause_trace_cut_and_decoded_addresses(self):
-        s = Mock(out_dir=self.root, traced=True)
+        s = Mock(out_dir=self.root, traced=True, grid=False)
         s.screendump.return_value = (None, 42)
         log = self.root / "tcg.jsonl"
         log.write_bytes(b"test\n")
@@ -141,3 +164,20 @@ class CaptureTests(unittest.TestCase):
         self.assertEqual(shot["nonzero_grid_bytes"], 2)
         self.assertEqual(shot["trace_bytes"], 5)
         self.assertEqual(shot["nonblack"], 42)
+        self.assertNotIn("grid_bytes", shot)
+        s.grid = True
+        extra = self.root / "grid.jsonl"
+        extra.write_bytes(b"second\n")
+        with redirect_stdout(io.StringIO()):
+            shot = ec.sample(s, "both", bytes(0x810000))
+        self.assertEqual((shot["trace_bytes"], shot["grid_bytes"]), (5, 7))
+
+        def cross_cut(verb, **kw):
+            if verb == "pmemsave":
+                extra.write_bytes(b"changed\n")
+            return command(verb, **kw)
+
+        s.qmp.command.side_effect = cross_cut
+        with self.assertRaisesRegex(ValueError, "Grid trace changed"):
+            ec.sample(s, "bad", bytes(0x810000))
+        s.qmp.command.assert_called_with("cont")

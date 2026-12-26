@@ -99,6 +99,9 @@ inputs against `tools/research/a6700_inputs.toml`.
 [`qemu_ec_capture UPDATER OUT`](../tools/native/ilce6400-ec-trace/README.md).
 `--qemu-dir` selects the sony-a6400 build, `--data-dir` reuses verified
 packaged inputs and `--trace` adds EC probes to a fresh QMP session.
+Use `--trace-grid` to collect the EC probes together with a second
+observer for the grid writer and lookup arguments. Read that profile
+with `ilce6400-ec-trace --grid OUT` ([E6400003](evidence/6400003-qemu-ec-grid-return.md)).
 These options apply only to the ILCE-6400 experiment.
 
 ## 1. Checklist

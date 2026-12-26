@@ -1,7 +1,7 @@
-"""E6400002. Capture ILCE-6400 exposure events in the packaged QEMU board.
+"""E6400002 / E6400003. Capture ILCE-6400 exposure events in the packaged QEMU board.
 
 Python drives the existing QMP media session, WBI reader and TCG v7 builder.
-With no --trace argument this records a control without instruction observers.
+By default this records a control without instruction observers.
 """
 from __future__ import annotations
 
@@ -29,6 +29,7 @@ from tools.research.toolchain import toolchain_config
 PROFILE = PROJECT_ROOT / "tools/native/ilce6400-ec-trace"
 PINS = json.loads((PROFILE / "inputs.json").read_text(encoding="utf-8"))
 PROBES = PROFILE / "probes.tsv"
+GRID_PROBES = PROFILE / "grid.tsv"
 ORIL = 0x635C6000
 BASE = 0x64350F04
 SAMPLES = (("", 0x035C6000, 0x1800000), ("-ext", 0x02E70000, 0x5000), ("-stats", 0x1679A000, 4096))
@@ -72,16 +73,21 @@ def logging_input(updater: Path) -> bytes:
     return blob
 
 
-def probe_options() -> tuple[list[str], list[str]]:
-    verify(PROBES, PINS["probes"])
-    magic, *rows = PROBES.read_text(encoding="ascii").splitlines()
-    require(magic == PINS["schema"] == "A6ECF004", "Unknown EC probe profile")
+def probe_options(*, grid: bool = False) -> tuple[list[str], list[str]]:
+    profile, pins, schema, sizes = PROBES, PINS, "A6ECF004", (64, 43)
+    if grid:
+        pins = json.loads((PROFILE / "grid.json").read_text(encoding="utf-8"))
+        verify(PROFILE / "inputs.json", pins["base"])
+        profile, schema, sizes = GRID_PROBES, "A6ECF005", (11, 26)
+    verify(profile, pins["probes"])
+    magic, *rows = profile.read_text(encoding="ascii").splitlines()
+    require(magic == pins["schema"] == schema, "Unknown EC probe profile")
     probes, refs = [], []
     for line in rows:
         key, pc, *reads = line.split("\t")
         probes.append(f"{key}:{pc}")
         refs.extend(f"{key}:{read}" for read in reads)
-    require((len(probes), len(refs)) == (64, 43), "Incomplete EC probe profile")
+    require((len(probes), len(refs)) == sizes, "Incomplete EC probe profile")
     return probes, refs
 
 
@@ -92,10 +98,11 @@ def safe_argument(path: Path) -> str:
     return text
 
 
-def observer_args(out: Path) -> str:
+def observer_args(out: Path, *, grid: bool = False) -> str:
     safe_argument(out)
-    probes, refs = probe_options()
-    return qemu_tcg_trace.format_plugin_arg(out / "trace.so", out_jsonl=out / "tcg.jsonl",
+    probes, refs = probe_options(grid=grid)
+    so, log = ("grid.so", "grid.jsonl") if grid else ("trace.so", "tcg.jsonl")
+    return qemu_tcg_trace.format_plugin_arg(out / so, out_jsonl=out / log,
                                              probes=probes, derefs=refs, ring=0, max_events=MAX_EVENTS)
 
 
@@ -111,8 +118,10 @@ def check_layout(launcher: Path):
             )
 
 
-def ensure_ready(updater: Path, qemu: Path, data: Path | None, out: Path, traced: bool) -> dict:
+def ensure_ready(updater: Path, qemu: Path, data: Path | None, out: Path, traced: bool,
+                 *, grid: bool = False) -> dict:
     """Check all boot inputs and create only new files in the caller's private output."""
+    require(not grid or traced, "Grid observation requires the full EC trace")
     launcher = require_qemu_run_script()
     check_layout(launcher)
     verify(launcher, PINS["launcher"])
@@ -138,6 +147,13 @@ def ensure_ready(updater: Path, qemu: Path, data: Path | None, out: Path, traced
         so = qemu_tcg_trace.build_plugin(out / "trace.so", qemu)
         (out / "tcg.cfg").write_text(args, encoding="ascii")
         result["plugin"] = digest(so)
+        if grid:
+            # The original profile fills all 64 probe slots. A separate copy of the
+            # same observer keeps both its event bound and every original site.
+            args = observer_args(out, grid=True)
+            so = qemu_tcg_trace.build_plugin(out / "grid.so", qemu)
+            (out / "grid.cfg").write_text(args, encoding="ascii")
+            result.update(schema="A6ECF005", pins=digest(PROFILE / "grid.json"), grid_plugin=digest(so))
     return result
 
 
@@ -145,6 +161,7 @@ class Session(flow.WbiQemuSession):
     """Start the stock F01 media flow with a fresh overlay and no inherited launch switches."""
 
     traced = False
+    grid = False
 
     def launch_environment(self):
         clean = {k: os.environ[k] for k in ("PATH", "HOME", "TMPDIR") if k in os.environ}
@@ -155,6 +172,8 @@ class Session(flow.WbiQemuSession):
         env["QEMU_EXTRA"] += " -net none -global cxd90045-campig.iif1-model=on"
         if self.traced:
             env["QEMU_EXTRA"] += " -plugin " + observer_args(self.out_dir)
+            if self.grid:
+                env["QEMU_EXTRA"] += " -plugin " + observer_args(self.out_dir, grid=True)
         return env
 
 
@@ -179,6 +198,8 @@ def sample(s: Session, role: str, original: bytes) -> dict:
         # The v7 observer flushes each probe before returning to translated code.
         trace = s.out_dir / "tcg.jsonl"
         cut = trace.stat().st_size if s.traced else None
+        extra = s.out_dir / "grid.jsonl"
+        grid_cut = extra.stat().st_size if s.grid else None
         parts = []
         for suffix, address, length in SAMPLES:
             path = s.out_dir / (role + suffix + ".bin")
@@ -188,11 +209,14 @@ def sample(s: Session, role: str, original: bytes) -> dict:
             parts.append(path.read_bytes())
         require(qmp.command("query-status")["running"] is False, "Sample crossed a QEMU resume")
         require(not s.traced or trace.stat().st_size == cut, "Trace changed while sampling")
+        require(not s.grid or extra.stat().st_size == grid_cut, "Grid trace changed while sampling")
     finally:
         qmp.command("cont")
     image, shared, grid = parts
     require(image[4096:0x810000] == original[4096:0x810000], "Sample differs from the ORIL executable")
     record = fields(image)
+    if grid_cut is not None:
+        record["grid_bytes"] = grid_cut
     record.update(role=role, trace_bytes=cut, sha256=[sha256(b).hexdigest() for b in parts],
                   shared_byte=shared[0x610], nonzero_grid_bytes=sum(bool(b) for b in grid[0x390:0xDE0]))
     record["nonblack"] = s.screendump(role)[1]
@@ -220,7 +244,7 @@ def observe(session: Session, original: bytes) -> dict:
     return dict(boot=boot, repair=repair, samples=shots)
 
 
-def capture(updater: Path, out: Path, qemu: Path, data: Path | None, traced: bool):
+def capture(updater: Path, out: Path, qemu: Path, data: Path | None, traced: bool, *, grid: bool = False):
     for path in (updater, qemu, data):
         if path is not None:
             require(not out.is_relative_to(path) and not path.is_relative_to(out), "Overlapping output")
@@ -230,7 +254,7 @@ def capture(updater: Path, out: Path, qemu: Path, data: Path | None, traced: boo
         if path is not None:
             safe_argument(path)
     out.mkdir(mode=0o700, parents=True, exist_ok=False)
-    receipt = ensure_ready(updater, qemu, data, out, traced)
+    receipt = ensure_ready(updater, qemu, data, out, traced, grid=grid)
     data = data or out / "packaged"
     sd = out / "sd.img"
     flow.create_sdhc_fat32_image(sd, size_gib=4)
@@ -238,6 +262,7 @@ def capture(updater: Path, out: Path, qemu: Path, data: Path | None, traced: boo
     session = Session(out, sd, PINS["card"], out / "ulogio.bin", data_dir=data,
                       idt_cam=data / "idt_cam.bin", extra_env={"A6400_QEMU_DIR": str(qemu)})
     session.traced = traced
+    session.grid = grid
     with session:
         receipt.update(observe(session, (data / "av-cam.bin").read_bytes()))
     require(session.proc.returncode == 0, f"QEMU exited with {session.proc.returncode}")
@@ -247,6 +272,10 @@ def capture(updater: Path, out: Path, qemu: Path, data: Path | None, traced: boo
         trace = out / "tcg.jsonl"
         require(0 < trace.stat().st_size < 256 << 20, "Empty or oversized trace")
         receipt["trace"] = digest(trace)
+        if grid:
+            extra = out / "grid.jsonl"
+            require(0 < extra.stat().st_size < 256 << 20, "Empty or oversized grid trace")
+            receipt["grid_trace"] = digest(extra)
     with (out / "capture.json").open("x", encoding="utf-8") as file:
         json.dump(receipt, file, indent=2)
         file.write("\n")
@@ -258,7 +287,10 @@ def main(argv=None):
     cli.add_argument("output", type=Path, help="new directory for private QEMU data and capture.json")
     cli.add_argument("--data-dir", type=Path, help="reuse a verified qemu_packaged_inputs directory")
     cli.add_argument("--qemu-dir", type=Path, default=default_qemu_dir(), help="sony-a6400 QEMU build tree")
-    cli.add_argument("--trace", action="store_true", help="compile and enable the read-only TCG v7 EC probes")
+    mode = cli.add_mutually_exclusive_group()
+    mode.add_argument("--trace", action="store_true", help="compile and enable the read-only TCG v7 EC probes")
+    mode.add_argument("--trace-grid", action="store_true",
+                      help="record the full EC trace and a second observer for grid scaling (E6400003)")
     args = cli.parse_args(argv)
     if os.name != "posix":
         cli.error("Use a macOS or Linux QEMU build, including WSL2")
@@ -270,7 +302,8 @@ def main(argv=None):
     signal.alarm(540)
     try:
         capture(args.updater.resolve(), args.output.resolve(), args.qemu_dir.resolve(),
-                args.data_dir.resolve() if args.data_dir else None, args.trace)
+                args.data_dir.resolve() if args.data_dir else None, args.trace or args.trace_grid,
+                grid=args.trace_grid)
     except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as error:
         print(f"Capture failed: {error}", file=sys.stderr)
         return 1

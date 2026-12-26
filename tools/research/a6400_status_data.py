@@ -217,6 +217,20 @@ class StatusSnapshot:
         )
 
 
+EC_GRID_RETURN = EvidenceRef(
+    evidence_id="E6400003",
+    path="docs/evidence/6400003-qemu-ec-grid-return.md",
+    date="2026-12-26",
+    title="ILCE-6400 exposure grid on return from Movie",
+    demonstrated=(
+        "Three QEMU traces show the preceding job selecting 117 while the gamma byte still reads 10. "
+        "All 1,248 calls in each transient grid pass 234 to the original logarithm."
+    ),
+    boundary="The thumbnail wait differs between builds. EC counts alone cannot certify recording or physical display timing.",
+    tier="OFFLINE QEMU",
+)
+
+
 EC_FRAME_ORDER = EvidenceRef(
     evidence_id="E6400002",
     path="docs/evidence/6400002-qemu-ec-frame-order.md",
@@ -233,10 +247,11 @@ EC_FRAME_ORDER = EvidenceRef(
 
 STATUS_SNAPSHOT = StatusSnapshot(
     schema_version=1,
-    as_of=EC_FRAME_ORDER.date,
-    latest=EC_FRAME_ORDER,
+    as_of=EC_GRID_RETURN.date,
+    latest=EC_GRID_RETURN,
     headline="ILCE-6700 kernel boot & partitions | ILCE-6400A SD boot & 10 mods | ILCE-6100 MLCR & Film Sims",
     cards=(
+        EC_GRID_RETURN,
         EC_FRAME_ORDER,
         EvidenceRef(
             evidence_id="E3800001",

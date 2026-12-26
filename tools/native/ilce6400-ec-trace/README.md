@@ -4,7 +4,9 @@ This read-only Rust tool joins a packaged QEMU run to the original EC
 workers. It checks ordered instruction observations, the first 16 bytes
 of each 32-byte writer record, four scalar calls, six outputs and the following
 frame's inputs. The [measurement record](../../../docs/evidence/6400002-qemu-ec-frame-order.md)
-describes the scope and the remaining boundaries.
+describes the scope and the remaining boundaries. The optional
+[grid study](../../../docs/evidence/6400003-qemu-ec-grid-return.md)
+follows the previous job's coefficient through the original log lookup.
 
 ## Inputs and setup
 
@@ -75,9 +77,45 @@ v7 observer using the 64 sites and 43 RAM reads in the profile. Both
 runs use the same QMP input sequence, a disconnected network, modeled
 bars, no lens and no debugger. They do not access a physical device.
 
+## Observing the grid coefficient
+
+The original 64-site profile fills one instance of the v7 observer.
+`--trace-grid` collects it unchanged alongside a second, independently
+built instance with [11 sites and 26 reads](grid.tsv). Use the same
+inputs and setup as above. With a fresh output directory, run
+
+```sh
+python -m tools.research.qemu_ec_capture "$FW" "$out/grid" --qemu-dir "$Q" --data-dir "$out/data" --trace-grid
+tools/native/ilce6400-ec-trace/target/release/ilce6400-ec-trace --grid "$out/grid"
+```
+
+This pair uses capture `A6ECF005` and report `A6ECR006`.
+[grid.json](grid.json) binds the original input manifest and the new
+probe list. Keep both plugins, both logs and all seven RAM sets private.
+Each log has its own 220,000-event limit, digest and paused byte cuts.
+The reader joins the two streams at VD_Pre, the tag comparison, the
+plane and the grid exit. It compares all registers, the CPU and shared
+RAM bytes. It never uses the sampled PC as the instruction address.
+
+`timing.grid` reports the three runtime coefficient sources, control
+changes, conditional writes, per-cut writer frames and any alternate
+loop. The writer follows the grid in each observed job. A loop must
+match the previous frame's publication, every call argument, the image
+table and both output prefixes. `observed_loops` and `observed_cells`
+include a fully observed loop in an unclosed last interval when
+`loop_in_open_tail` is true. The main interval totals always exclude it.
+
+The supplemental profile covers the two measured control sequences.
+One retains the post-Movie resource at both late cuts. The other
+reacquires the preview resource with handle 4 and has one 48 × 26 loop
+during the transition. A new sequence, a cut inside a grid or a writer,
+or a pause with newer timing words than the latest selection needs
+separate evidence. A failed v4 run cannot be upgraded by adding a log
+from another run. Its original 2,001 prefix check still applies.
+
 ## Interpreting a result
 
-A successful run prints one `A6ECR005` JSON object. The control reports
+A successful v4 run prints one `A6ECR005` JSON object. The control reports
 only the seven RAM observations with `timing` set to null. A trace also
 reports each checkpoint's last event, the number of complete intervals,
 the adjacent comparisons, the first four exceptions to a field-only

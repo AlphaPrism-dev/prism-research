@@ -67,6 +67,9 @@ For the ILCE-6400 exposure pipeline,
 with the existing plugin. Use the translated site `va` as the instruction
 address. In [E6400002](evidence/6400002-qemu-ec-frame-order.md) the
 sampled `regs.pc` can still point at an earlier instruction in the block.
+In [E6400003](evidence/6400003-qemu-ec-grid-return.md) the second observer
+reports a conditional store site even when its predicate is false. Check
+the flags and the following RAM readback before counting writes.
 
 ## 4. 13-Camera Function & Offset Signature Scanner (`signature_scanner`)
 

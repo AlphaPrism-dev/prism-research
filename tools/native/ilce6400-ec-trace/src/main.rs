@@ -1,6 +1,7 @@
-//! E6400002. Read-only ILCE-6400 EC trace and QMP control comparison.
+//! E6400002 / E6400003. Read-only ILCE-6400 EC trace and QMP control comparison.
 mod event;
 mod frame;
+mod grid;
 
 use event::{Decoder, Event, PROFILE};
 use frame::{Frame, Totals};
@@ -56,6 +57,16 @@ fn checked(path: &Path, size: usize, expected: &str) -> Result<Vec<u8>> {
     Ok(data)
 }
 
+// Supplemental fields must be absent in v4 and present with values in v5.
+// An explicit null is neither.
+fn supplied<'de, D, T>(d: D) -> std::result::Result<Option<T>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+    T: Deserialize<'de>,
+{
+    T::deserialize(d).map(Some)
+}
+
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Capture {
@@ -63,6 +74,10 @@ struct Capture {
     pins: String,
     plugin: Option<String>,
     trace: Option<String>,
+    #[serde(default, deserialize_with = "supplied")]
+    grid_plugin: Option<String>,
+    #[serde(default, deserialize_with = "supplied")]
+    grid_trace: Option<String>,
     samples: Vec<Sample>,
     qemu: String,
     executables: BTreeMap<String, String>,
@@ -157,6 +172,8 @@ impl Capture {
 struct Sample {
     role: String,
     trace_bytes: Option<usize>,
+    #[serde(default, deserialize_with = "supplied")]
+    grid_bytes: Option<usize>,
     frame: u32,
     field: u32,
     counts: [u32; 3],
@@ -169,7 +186,15 @@ struct Sample {
     sha256: [String; 3],
 }
 
-fn ensure_ready(root: &Path) -> Result<(Capture, Vec<u8>)> {
+fn observer_binary(path: &Path, expected: &str) -> Result<()> {
+    let mut bytes = Vec::new();
+    regular(path, 16 << 20)?
+        .take((16 << 20) + 1)
+        .read_to_end(&mut bytes)?;
+    require(sha(&bytes) == expected, "observer SHA-256 mismatch")
+}
+
+fn ensure_ready(root: &Path, with_grid: bool) -> Result<(Capture, Vec<u8>)> {
     let config: Value = serde_json::from_str(PINS)?;
     require(
         config["schema"] == MAGIC && config["probes"] == sha(PROFILE.as_bytes()),
@@ -178,21 +203,22 @@ fn ensure_ready(root: &Path) -> Result<(Capture, Vec<u8>)> {
     let file = regular(&root.join("capture.json"), 65536)?;
     let receipt: Capture = serde_json::from_reader(file.take(65537))?;
     receipt.validate()?;
-    require(
-        receipt.schema == MAGIC && receipt.pins == sha(PINS.as_bytes()),
-        "unknown capture schema or inputs",
-    )?;
+    grid::profile(&receipt, with_grid)?;
+    if let Some(expected) = &receipt.grid_plugin {
+        observer_binary(&root.join("grid.so"), expected)?;
+    } else {
+        require(
+            !root.join("grid.so").try_exists()? && !root.join("grid.jsonl").try_exists()?,
+            "unexpected supplemental observer",
+        )?;
+    }
     require(
         receipt.trace.is_some() == receipt.plugin.is_some(),
         "unpaired plugin and trace",
     )?;
     let plugin = root.join("trace.so");
     if let Some(expected) = &receipt.plugin {
-        let mut bytes = Vec::new();
-        regular(&plugin, 16 << 20)?
-            .take((16 << 20) + 1)
-            .read_to_end(&mut bytes)?;
-        require(sha(&bytes) == *expected, "observer SHA-256 mismatch")?;
+        observer_binary(&plugin, expected)?;
     } else {
         require(
             !plugin.try_exists()? && receipt.samples.iter().all(|s| s.trace_bytes.is_none()),
@@ -209,7 +235,13 @@ fn ensure_ready(root: &Path) -> Result<(Capture, Vec<u8>)> {
     Ok((receipt, image))
 }
 
-fn sample(root: &Path, role: &str, s: &Sample, image: &[u8]) -> Result<Value> {
+fn sample(
+    root: &Path,
+    role: &str,
+    s: &Sample,
+    image: &[u8],
+    observer: Option<&mut grid::Observer>,
+) -> Result<Value> {
     require(role == s.role, "unexpected sample order")?;
     let ram = checked(&root.join(format!("{role}.bin")), 24 << 20, &s.sha256[0])?;
     let ext = checked(&root.join(format!("{role}-ext.bin")), 0x5000, &s.sha256[1])?;
@@ -243,6 +275,9 @@ fn sample(root: &Path, role: &str, s: &Sample, image: &[u8]) -> Result<Value> {
             && s.nonzero_grid_bytes == grid[0x390..0xde0].iter().filter(|&&b| b != 0).count(),
         "external observation differs from the capture",
     )?;
+    if let Some(observer) = observer {
+        observer.sample(&ram, image, s)?;
+    }
     Ok(
         json!({"role":role,"frame":s.frame,"resources":s.resources,"auxiliary":s.auxiliary,
         "counts":s.counts,"source":s.records,"nonzero_grid_bytes":s.nonzero_grid_bytes,"shared":s.shared_byte}),
@@ -312,51 +347,52 @@ impl Snapshot {
 }
 
 fn reduce(
-    mut input: impl BufRead,
+    input: impl BufRead,
     levels: &[u32; 63],
     expected: &str,
     samples: &[Sample],
+    mut observer: Option<grid::Observer>,
 ) -> Result<Value> {
-    let mut decoder = Decoder::new()?;
+    let mut log = event::Log::new(input, Decoder::new()?);
+    let mut prefix_code = None;
     let mut frame = Vec::<Event>::new();
     let mut prev: Option<Frame> = None;
     let mut previous_two = None;
     let mut totals = Totals::default();
     let mut first = None;
-    let mut line = Vec::new();
-    let mut hash = Sha256::new();
     let mut prefix = 0;
     let mut snap = Snapshot::default();
     let mut cuts = Vec::new();
-    let mut bytes = 0usize;
-    loop {
-        line.clear();
-        let size = input.by_ref().take(4097).read_until(b'\n', &mut line)?;
-        if size == 0 {
-            break;
-        }
-        require(
-            size <= 4096 && line.ends_with(b"\n"),
-            "truncated or oversized line",
-        )?;
-        hash.update(&line);
-        let hit = decoder
-            .decode(&line)
-            .map_err(|e| format!("event {}: {e}", decoder.events + 1))?;
+    while let Some(hit) = log.next()? {
+        let decoder = &log.decoder;
         snap.update(&hit)
             .map_err(|e| format!("event {} ({}): {e}", decoder.events, hit.id))?;
-        bytes += size;
+        if let Some(g) = &mut observer {
+            if let Some(code) = g
+                .observe(&hit)
+                .map_err(|e| format!("grid at EC event {} ({}): {e}", decoder.events, hit.id))?
+            {
+                require(
+                    prefix_code.replace(code).is_none(),
+                    "multiple grids in one interval",
+                )?;
+            }
+        }
         if let Some(sample) = samples.get(cuts.len()) {
             let end = sample.trace_bytes.ok_or("missing QMP trace byte count")?;
-            require(bytes <= end, "QMP checkpoint outside a line boundary")?;
-            if bytes == end {
+            require(log.bytes <= end, "QMP checkpoint outside a line boundary")?;
+            if log.bytes == end {
                 snap.verify(sample)
                     .map_err(|e| format!("{} at event {}: {e}", sample.role, decoder.events))?;
+                if let Some(g) = &mut observer {
+                    g.checkpoint(sample)
+                        .map_err(|e| format!("{} grid: {e}", sample.role))?;
+                }
                 cuts.push(json!({"role":sample.role,"event":decoder.events,"probe":hit.id}));
             }
         }
         if hit.id == "arm" && !frame.is_empty() {
-            let row = frame::analyze(&frame, &mut totals, levels)
+            let row = frame::analyze(&frame, &mut totals, levels, prefix_code.take())
                 .map_err(|e| format!("interval {}: {e}", totals.frames + 1))?;
             if let Some(ref a) = prev {
                 totals
@@ -381,10 +417,7 @@ fn reduce(
             frame.push(hit);
         }
     }
-    require(
-        format!("{:x}", hash.finalize()) == expected,
-        "trace SHA-256 mismatch",
-    )?;
+    let decoder = log.finish(expected)?;
     require(
         cuts.len() == samples.len(),
         "trace ended before the last QMP checkpoint",
@@ -393,18 +426,27 @@ fn reduce(
         totals.pairs > 0 && totals.changed_counts > 0 && totals.changed_inputs > 0,
         "insufficient adjacent intervals with changing values",
     )?;
-    Ok(
-        json!({"trace":expected,"events":decoder.events,"register_pc_differs":decoder.different_pc,"cuts":cuts,
+    let mut timing = json!({"trace":expected,"events":decoder.events,"register_pc_differs":decoder.different_pc,"cuts":cuts,
         "matched_store_readbacks":snap.matched_stores,"prelude":prefix,"excluded_final_events":frame.len(),
-        "first":first,"last":prev.map(|r|r.number),"counts":totals}),
-    )
+        "first":first,"last":prev.map(|r|r.number),"counts":totals});
+    if let Some(g) = observer {
+        timing["grid"] = g.finish(samples, totals.grid_calls, prefix_code.is_some())?;
+    }
+    Ok(timing)
 }
 
-fn run(root: &Path) -> Result<Value> {
-    let (receipt, image) = ensure_ready(root)?;
+fn run(root: &Path, with_grid: bool) -> Result<Value> {
+    let (receipt, image) = ensure_ready(root, with_grid)?;
+    let mut observer = receipt
+        .grid_trace
+        .map(|digest| grid::Observer::open(root, digest, &image))
+        .transpose()?;
     let mut samples = Vec::new();
     for (role, row) in ROLES.iter().zip(receipt.samples.iter()) {
-        samples.push(sample(root, role, row, &image).map_err(|e| format!("{role}: {e}"))?);
+        samples.push(
+            sample(root, role, row, &image, observer.as_mut())
+                .map_err(|e| format!("{role}: {e}"))?,
+        );
     }
     let trace_path = root.join("tcg.jsonl");
     let result = if let Some(digest) = receipt.trace {
@@ -414,21 +456,33 @@ fn run(root: &Path) -> Result<Value> {
             &frame::table(&image)?,
             &digest,
             &receipt.samples,
+            observer,
         )?
     } else {
         require(!trace_path.try_exists()?, "unexpected log in a control")?;
         Value::Null
     };
-    Ok(json!({"schema":"A6ECR005","samples":samples,"timing":result}))
+    if with_grid {
+        Ok(
+            json!({"schema":"A6ECR006","samples":samples,"timing":result,
+                  "pins":receipt.pins,"executables":receipt.executables}),
+        )
+    } else {
+        Ok(json!({"schema":"A6ECR005","samples":samples,"timing":result}))
+    }
 }
 
 fn main() -> ExitCode {
-    let mut args = std::env::args_os().skip(1);
-    let (Some(dir), None) = (args.next(), args.next()) else {
-        eprintln!("usage: ilce6400-ec-trace CAPTURE_DIRECTORY");
-        return ExitCode::from(2);
+    let args: Vec<_> = std::env::args_os().skip(1).collect();
+    let (dir, grid) = match args.as_slice() {
+        [dir] if dir != "--grid" => (dir, false),
+        [opt, dir] if opt == "--grid" => (dir, true),
+        _ => {
+            eprintln!("usage: ilce6400-ec-trace [--grid] CAPTURE_DIRECTORY");
+            return ExitCode::from(2);
+        }
     };
-    match run(Path::new(&dir)) {
+    match run(Path::new(dir), grid) {
         Ok(v) => {
             println!("{v}");
             ExitCode::SUCCESS
@@ -448,7 +502,7 @@ mod tests {
     fn refuses_partial_oversized_and_empty_logs() {
         for input in [vec![], vec![b'x'; 8], vec![b'a'; 4098]] {
             let digest = sha(&input);
-            assert!(reduce(input.as_slice(), &[0; 63], &digest, &[]).is_err());
+            assert!(reduce(input.as_slice(), &[0; 63], &digest, &[], None).is_err());
         }
     }
 
@@ -457,6 +511,7 @@ mod tests {
         let mut s = Sample {
             role: "test".into(),
             trace_bytes: Some(50),
+            grid_bytes: None,
             frame: 8,
             field: 0,
             counts: [4; 3],
@@ -553,6 +608,11 @@ mod tests {
         }
         let baseline = serde_json::from_value::<Capture>(input.clone()).unwrap();
         baseline.validate().unwrap();
+        grid::profile(&baseline, false).unwrap();
+        assert!(grid::profile(&baseline, true).is_err());
+        let mut mixed = input.clone();
+        mixed["grid_trace"] = Value::Null;
+        assert!(serde_json::from_value::<Capture>(mixed).is_err());
         for key in ["qemu", "executables", "boot", "repair"] {
             let mut m = input.clone();
             m.as_object_mut().unwrap().remove(key);

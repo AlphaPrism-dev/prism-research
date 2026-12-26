@@ -6513,7 +6513,62 @@
       "anchor": "qemu-a6400.md#qemu-ec-frames",
       "active_claims": [
         "C6400002",
-        "C6400003"
+        "C6400003",
+        "C6400004",
+        "C6400006",
+        "C6400007"
+      ],
+      "inactive_claims": []
+    },
+    "qemu.ec-grid": {
+      "area": "qemu-a6400",
+      "name": "ILCE-6400 EC grid scaling and gamma selector",
+      "kind": "process",
+      "address": null,
+      "aliases": [
+        "0x63babd98",
+        "0x63babe24",
+        "0x63babe2c",
+        "0x63babe3c",
+        "0x63b4cfa0",
+        "0x63bae632",
+        "0x63bae654",
+        "0x63bae750",
+        "0x63b92dbe",
+        "0x63dbbb1a",
+        "0x643f1210",
+        "0x643f1ad4",
+        "0x643e9745",
+        "0x6449df78",
+        "0x643f5054",
+        "0x63f7ab7b",
+        "0x63f7b439"
+      ],
+      "anchor": "qemu-a6400.md#qemu-ec-grid",
+      "active_claims": [
+        "C6400004",
+        "C6400005"
+      ],
+      "inactive_claims": []
+    },
+    "qemu.movie-fill": {
+      "area": "qemu-a6400",
+      "name": "ILCE-6400 DGI thumbnail fill and completion wait",
+      "kind": "process",
+      "address": null,
+      "aliases": [
+        "0x639f4370",
+        "0x639fc9e8",
+        "0x639fc9fe",
+        "0x639fca02",
+        "0x639fc81c",
+        "0x636a2302",
+        "0x15ef8180",
+        "sa_jpeg_fill"
+      ],
+      "anchor": "qemu-a6400.md#qemu-movie-fill",
+      "active_claims": [
+        "C6400006"
       ],
       "inactive_claims": []
     },
@@ -27087,6 +27142,13 @@
       {
         "area": "qemu-a6400",
         "kind": "claim",
+        "id": "C6400005",
+        "file": "1893-avcam-capture-logarithm-and-exponent-tables.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
         "id": "C150",
         "file": "1893-avcam-capture-logarithm-and-exponent-tables.md",
         "status": "verified-offline"
@@ -34631,6 +34693,13 @@
         "area": "imaging-pipeline",
         "kind": "claim",
         "id": "C2398",
+        "file": "2398-avcam-gamma-work-record-selection.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C6400004",
         "file": "2398-avcam-gamma-work-record-selection.md",
         "status": "verified-offline"
       },
@@ -43585,6 +43654,50 @@
         "kind": "claim",
         "id": "C6400003",
         "file": "6400002-qemu-ec-frame-order.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C6400005",
+        "file": "6400002-qemu-ec-frame-order.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C6400007",
+        "file": "6400002-qemu-ec-frame-order.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E6400003": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C6400004",
+        "file": "6400003-qemu-ec-grid-return.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C6400005",
+        "file": "6400003-qemu-ec-grid-return.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C6400006",
+        "file": "6400003-qemu-ec-grid-return.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C6400007",
+        "file": "6400003-qemu-ec-grid-return.md",
         "status": "verified-offline"
       }
     ],
@@ -71168,6 +71281,9 @@
     "6400002-qemu-ec-frame-order.md": [
       "qemu-a6400"
     ],
+    "6400003-qemu-ec-grid-return.md": [
+      "qemu-a6400"
+    ],
     "7000-avcam-leaf-function-contracts-batch-3.md": [
       "qemu-a6400"
     ],
@@ -73961,6 +74077,18 @@
       "platform-multidevice"
     ],
     "manifests/6400002-qemu-ec-frame-order.csv": [
+      "platform-multidevice"
+    ],
+    "manifests/6400003-ec-grid-return.csv": [
+      "platform-multidevice"
+    ],
+    "manifests/6400003-fields.txt": [
+      "platform-multidevice"
+    ],
+    "manifests/6400003-fill.tsv": [
+      "platform-multidevice"
+    ],
+    "manifests/6400003-flow.tsv": [
       "platform-multidevice"
     ],
     "manifests/8129-dfeout-driver-sequences.csv": [

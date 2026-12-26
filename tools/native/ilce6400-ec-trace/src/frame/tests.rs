@@ -139,7 +139,7 @@ fn interval() -> Vec<Event> {
 #[test]
 fn separated_publication_and_concurrent_completion() {
     let mut totals = Totals::default();
-    let frame = analyze(&interval(), &mut totals, &levels()).unwrap();
+    let frame = analyze(&interval(), &mut totals, &levels(), None).unwrap();
     assert_eq!(frame.displayed, [4, 4, 4]);
     assert_eq!(frame.consumed, [4, 0, 4, 4, 0, 2]);
     assert_eq!(frame.produced, [4, 0, 2, 4, 0, 2]);
@@ -166,7 +166,7 @@ fn missing_required_sites_are_not_a_complete_frame() {
         let mut f = interval();
         f.remove(index(&f, k));
         assert!(
-            analyze(&f, &mut Totals::default(), &levels()).is_err(),
+            analyze(&f, &mut Totals::default(), &levels(), None).is_err(),
             "{k}"
         );
     }
@@ -192,7 +192,7 @@ fn rejects_an_inconsistent_event_even_with_matching_final_counts() {
         let k = index(&f, id);
         f[k].r[reg] ^= 1;
         assert!(
-            analyze(&f, &mut Totals::default(), &levels()).is_err(),
+            analyze(&f, &mut Totals::default(), &levels(), None).is_err(),
             "{id}"
         );
     }
@@ -201,8 +201,8 @@ fn rejects_an_inconsistent_event_even_with_matching_final_counts() {
 #[test]
 fn comparison_aligns_next_frame_and_resists_an_off_by_one() {
     let mut totals = Totals::default();
-    let a = analyze(&interval(), &mut totals, &levels()).unwrap();
-    let mut b = analyze(&interval(), &mut totals, &levels()).unwrap();
+    let a = analyze(&interval(), &mut totals, &levels(), None).unwrap();
+    let mut b = analyze(&interval(), &mut totals, &levels(), None).unwrap();
     b.entry = a.exit;
     b.slot = 1;
     b.number = 11;
@@ -224,9 +224,9 @@ fn comparison_aligns_next_frame_and_resists_an_off_by_one() {
 #[test]
 fn common_triples_distinguish_zero_one_and_two_interval_lags() {
     let mut totals = Totals::default();
-    let a = analyze(&interval(), &mut totals, &levels()).unwrap();
-    let mut b = analyze(&interval(), &mut totals, &levels()).unwrap();
-    let c = analyze(&interval(), &mut totals, &levels()).unwrap();
+    let a = analyze(&interval(), &mut totals, &levels(), None).unwrap();
+    let mut b = analyze(&interval(), &mut totals, &levels(), None).unwrap();
+    let c = analyze(&interval(), &mut totals, &levels(), None).unwrap();
     b.consumed = a.produced;
     totals.compare_lags(&a, &b, &c);
     assert_eq!(totals.lag_comparisons, 1);
@@ -319,5 +319,30 @@ fn new_counter_value_alone_cannot_replace_the_writer() {
     let at = index(&f, "countdown");
     f[at].r[3] = 3;
     f[at].ram[0] = 3u32.to_le_bytes().to_vec();
-    assert!(analyze(&f, &mut Totals::default(), &levels()).is_err());
+    assert!(analyze(&f, &mut Totals::default(), &levels(), None).is_err());
+}
+
+#[test]
+fn legacy_prefix_still_rejects_an_unobserved_multiplier() {
+    let mut f = interval();
+    let tag = index(&f, "tag");
+    f[tag].r[2] = 2;
+    f[tag].ram[1][0] = 2;
+    f.remove(tag + 1); // The next tag is different.
+    let first = index(&f, "first");
+    f.insert(first, e("plane", &[(0, 0x7679a390)], &[&[0; 4]]));
+    f.insert(
+        first + 1,
+        e(
+            "grid",
+            &[(7, 0x643ea174)],
+            &[&[0x00050005; 4], &[0x07d107d1; 4]],
+        ),
+    );
+    let mut totals = Totals::default();
+    analyze(&f, &mut totals, &levels(), None).unwrap();
+    assert_eq!(totals.grid_calls, 1);
+    f[first + 1].ram[1] = 0x07de07deu32.to_le_bytes().repeat(4);
+    let error = analyze(&f, &mut totals, &levels(), None).err().unwrap();
+    assert_eq!(error.to_string(), "grid prefix");
 }

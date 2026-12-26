@@ -4,6 +4,13 @@ For the full documentation index see [docs/INDEX.md](INDEX.md). For the verified
 
 ## ILCE-6400 exposure timing in QEMU (2026-12-26)
 
+[E6400003](evidence/6400003-qemu-ec-grid-return.md) traces a transient
+48 × 26 grid on the return to preview-like counts. The previous EC
+job selected a multiplier of 117 while the mode word and gamma byte
+were changing. Two QEMU 11.1.3 builds differ at a thumbnail fill.
+Both produced virtual MP4 containers, including the build whose
+counts remained at 2,2,2. The counts alone cannot certify a recording.
+
 [E6400002](evidence/6400002-qemu-ec-frame-order.md) measures the original EC
 job after VD_Pre and verifies the handoff to the next selection in 2,922
 adjacent pairs. A countdown and a mode-update writer determine the selection.

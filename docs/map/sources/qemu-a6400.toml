@@ -10,11 +10,12 @@ The QEMU sony-a6400 board: captured four-core boot, av-cam and CamCore sequencin
 evidence_span = "see record index"
 reviewed = "2026-12-01"
 # Reviewed from each record's short-answer / result sections.
-deep_reviewed = ["E6400002", "E6400001", "E0521", "E0522:qemu", "E0524:reproducible", "E0525:qemu", "E0526:qemu", "E0527:real", "E0527:task43",
+deep_reviewed = ["E6400003", "E6400002", "E6400001", "E0521", "E0522:qemu", "E0524:reproducible", "E0525:qemu", "E0526:qemu", "E0527:real", "E0527:task43",
   "E0528", "E0529", "E0530:qemu", "E0531", "E0532:qemu", "E0533:qemu", "E0534:qemu", "E0535-E0544",
   "E0549-E0551", "E0553", "E0557", "E0561", "E0563-E0569", "E0571-E0574", "E0591",
   "E0614-E0618", "E0636", "E0637", "E0638-E0642", "E0644", "E0650", "E0651", "E0652", "E0665", "E0700", "E0705", "E0706", "E0715", "E0729", "E0757:dfe", "E0785", "E0786", "E0789:qemu-f01", "E0791", "E0812:ilce-7rm4a", "E0813:ilce-7rm4a", "E0816", "E0817:qemu-iif1", "E0819", "E0820:ilce-7rm4a", "E0820:qemu-pc-remote", "E0821", "E0822:ilce-7rm4a", "E0823:ilce-7rm4a", "E0824:ilce-7rm4a", "E0825:ilce-7rm4a", "E0827", "E0828:ilce-7rm4a", "E0830", "E0861"]
 records = [
+  "E6400003",
   "E6400002",
   "E6400001",
   "E0861",
@@ -1222,6 +1223,20 @@ aliases = ["qemu_ec_capture", "ilce6400-ec-trace", "UpdateModeState", "0x63924a3
 summary = "Full-system QEMU observation of the original ILCE-6400 2.00 frame callbacks, record stores, timer and one-frame EC handoff."
 
 [[entity]]
+id = "qemu.ec-grid"
+kind = "process"
+name = "ILCE-6400 EC grid scaling and gamma selector"
+aliases = ["0x63babd98", "0x63babe24", "0x63babe2c", "0x63babe3c", "0x63b4cfa0", "0x63bae632", "0x63bae654", "0x63bae750", "0x63b92dbe", "0x63dbbb1a", "0x643f1210", "0x643f1ad4", "0x643e9745", "0x6449df78", "0x643f5054", "0x63f7ab7b", "0x63f7b439"]
+summary = "The original EC grid, coefficient writer and gamma-byte handoff in packaged ILCE-6400 2.00 QEMU runs."
+
+[[entity]]
+id = "qemu.movie-fill"
+kind = "process"
+name = "ILCE-6400 DGI thumbnail fill and completion wait"
+aliases = ["0x639f4370", "0x639fc9e8", "0x639fc9fe", "0x639fca02", "0x639fc81c", "0x636a2302", "0x15ef8180", "sa_jpeg_fill"]
+summary = "The video-range black fill descriptor and the firmware wait on two QEMU 11.1.3 builds."
+
+[[entity]]
 id = "qemu.avcam-sequencer"
 kind = "process"
 name = "av-cam mode sequencer and CamCore"
@@ -1870,6 +1885,34 @@ entities = ["qemu.ec-frames", "qemu.display"]
 status = "verified-offline"
 text = "The original selector at 0x639289ee uses the remaining countdown. A field-only prediction misses 198 of 2,271 floor paths. Only two of those choices involve differing values, equal after clamping. UpdateModeState at 0x6392330c executes a second write to 0x64351dc4, changing 3 to 1 in five observed intervals. No physical panel frequency is inferred."
 evidence = ["E6400002"]
+
+[[claim]]
+id = "C6400004"
+entities = ["qemu.ec-grid", "qemu.ec-frames"]
+status = "verified-offline"
+text = "In the ILCE-6400 W2 trace the mode word at 0x643f1210 cleared in frame 464. The gamma path wrote 10 and then 0 to 0x643f1ad4 after coefficient selection in frames 464 and 465. Both selections therefore used the conditional store at 0x63bae654 and published 117. The grid in frame 465 consumed the preceding publication."
+evidence = ["E6400003", "E2398"]
+
+[[claim]]
+id = "C6400005"
+entities = ["qemu.ec-grid"]
+status = "verified-offline"
+text = "At 0x63babe2c the observed floor of 5 gives 226 with multiplier 113 and 234 with 117. The original zero-selector table yields 2001 and 2014 respectively. The 48 by 26 loops in G1, G3 and G4 each used 117 on all 1248 calls. The earlier v4 logs omit this byte and remain rejected at their changed prefixes."
+evidence = ["E6400003", "E1893", "E6400002"]
+
+[[claim]]
+id = "C6400006"
+entities = ["qemu.movie-fill", "qemu.ec-frames"]
+status = "verified-offline"
+text = "The same 0x10801080 thumbnail fill preceded the second Movie input on two ILCE-6400 QEMU builds. F3 returned -50 from the wait and logged jpegErr 0x24 and SDF_INTRA_ERR_TIMEOUT. F4 observed the callback and return 0. Both virtual cards contained an MP4 container. Only F4 had the thumbnail and returned to preview-like counts."
+evidence = ["E6400003"]
+
+[[claim]]
+id = "C6400007"
+entities = ["qemu.ec-frames"]
+status = "verified-offline"
+text = "R16 paused after countIn and before VD_Pre. RAM already held frame 771 and field 1 while the latest selection still represented frame 770 and field 0. The later selection agrees with RAM, but falls beyond the saved cut. The v4 grid rejection masks this separate checkpoint mismatch."
+evidence = ["E6400003", "E6400002"]
 
 [[claim]]
 id = "C6400001"

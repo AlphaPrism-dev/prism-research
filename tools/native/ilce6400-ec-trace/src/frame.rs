@@ -366,7 +366,11 @@ fn writer(c: &mut Cursor, first: bool) -> Result<[u32; 2]> {
     Ok([dest.half(0, 4), dest.half(0, 12)])
 }
 
-fn job(c: &mut Cursor, total: &mut Totals) -> Result<(u32, Words, Words)> {
+fn job(
+    c: &mut Cursor,
+    total: &mut Totals,
+    observed: Option<crate::grid::Prefix>,
+) -> Result<(u32, Words, Words)> {
     c.take("shadow")?;
     let shared = c.take("shared")?;
     require(
@@ -435,17 +439,21 @@ fn job(c: &mut Cursor, total: &mut Totals) -> Result<(u32, Words, Words)> {
     if c.at("plane") {
         let plane = c.take("plane")?;
         let grid = c.take("grid")?;
+        // The v4 trace has no multiplier observation. Only a fully joined
+        // supplemental loop can supply a calculated prefix for this interval.
+        let expected = observed.map_or(0x07d107d1, |code| code.pair());
         require(
             !hold
                 && plane.r[0] == 0x7679a390
                 && plane.ram[0] == [0; 16]
                 && grid.r[7] == 0x643ea174
-                && (0..4).all(|i| {
-                    grid.word(0, 4 * i) == 0x00050005 && grid.word(1, 4 * i) == 0x07d107d1
-                }),
+                && (0..4)
+                    .all(|i| grid.word(0, 4 * i) == 0x00050005 && grid.word(1, 4 * i) == expected),
             "grid prefix",
         )?;
         total.grid_calls += 1;
+    } else {
+        require(observed.is_none(), "grid outside job")?;
     }
     if c.at("query") {
         let query = c.take("query")?;
@@ -561,7 +569,12 @@ fn convert(c: &mut Cursor, total: &mut Totals, levels: &[u32; 63], codes: Words)
     Ok(actual)
 }
 
-pub fn analyze(events: &[Event], totals: &mut Totals, levels: &[u32; 63]) -> Result<Frame> {
+pub fn analyze(
+    events: &[Event],
+    totals: &mut Totals,
+    levels: &[u32; 63],
+    observed: Option<crate::grid::Prefix>,
+) -> Result<Frame> {
     // The send return can follow the start of the other task. Also allow
     // subdivision notifications from the main task between job instructions.
     let main: Vec<_> = events
@@ -646,7 +659,7 @@ pub fn analyze(events: &[Event], totals: &mut Totals, levels: &[u32; 63]) -> Res
             && field == number & 1,
         "VD_Pre frame, field or clock",
     )?;
-    let (slot, before, inputs) = job(&mut c, totals)?;
+    let (slot, before, inputs) = job(&mut c, totals, observed)?;
     let alarm = c.take("post")?;
     let down = c.take("down")?;
     require(

@@ -1,7 +1,9 @@
 //! Decode v7 probe events without trusting a guest-supplied pointer or an ID alone.
 use crate::{require, Result, MAGIC};
 use serde::Deserialize;
+use sha2::{Digest, Sha256};
 use std::collections::BTreeMap;
+use std::io::{BufRead, Read as _};
 
 pub const PROFILE: &str = include_str!("../probes.tsv");
 pub const LIMIT: u32 = 220_000;
@@ -100,8 +102,12 @@ pub struct Decoder {
 
 impl Decoder {
     pub fn new() -> Result<Self> {
-        let mut lines = PROFILE.lines();
-        require(lines.next() == Some(MAGIC), "unknown probe schema")?;
+        Self::for_profile(PROFILE, MAGIC)
+    }
+
+    pub fn for_profile(profile: &'static str, magic: &str) -> Result<Self> {
+        let mut lines = profile.lines();
+        require(lines.next() == Some(magic), "unknown probe schema")?;
         let mut probes = BTreeMap::new();
         for row in lines {
             let mut fields = row.split('\t');
@@ -190,6 +196,58 @@ impl Decoder {
             r,
             ram,
         })
+    }
+}
+
+/// Each observer has its own counters, record boundaries, digest and event cap.
+pub struct Log<R> {
+    input: R,
+    line: Vec<u8>,
+    hash: Sha256,
+    pub decoder: Decoder,
+    pub bytes: usize,
+}
+
+impl<R: BufRead> Log<R> {
+    pub fn new(input: R, decoder: Decoder) -> Self {
+        Self {
+            input,
+            line: Vec::new(),
+            hash: Sha256::new(),
+            decoder,
+            bytes: 0,
+        }
+    }
+
+    pub fn next(&mut self) -> Result<Option<Event>> {
+        self.line.clear();
+        let size = self
+            .input
+            .by_ref()
+            .take(4097)
+            .read_until(b'\n', &mut self.line)?;
+        if size == 0 {
+            return Ok(None);
+        }
+        require(
+            size <= 4096 && self.line.ends_with(b"\n"),
+            "truncated or oversized line",
+        )?;
+        self.hash.update(&self.line);
+        self.bytes += size;
+        self.decoder
+            .decode(&self.line)
+            .map(Some)
+            .map_err(|e| format!("event {}: {e}", self.decoder.events + 1).into())
+    }
+
+    pub fn finish(mut self, expected: &str) -> Result<Decoder> {
+        require(self.next()?.is_none(), "extra trace events")?;
+        require(
+            format!("{:x}", self.hash.finalize()) == expected,
+            "trace SHA-256 mismatch",
+        )?;
+        Ok(self.decoder)
     }
 }
 
