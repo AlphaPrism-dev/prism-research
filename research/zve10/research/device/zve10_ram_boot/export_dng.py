@@ -28,9 +28,11 @@ def write_dng(path: Path, pixels: np.ndarray, width: int, height: int,
     else:
         raise ValueError("bits must be 12 or 16")
 
-    # Rational helper: (num, den)
-    fps_num = round(fps * 1000)
-    fps_den = 1000
+    # Rational helper: exact NTSC 24000/1001 for ~23.976 fps, else integer/thousandths
+    if abs(fps - 24000 / 1001) < 0.005:
+        fps_num, fps_den = 24000, 1001
+    else:
+        fps_num, fps_den = round(fps * 1000), 1000
     # ColorMatrix1 (CIE XYZ D65 -> Camera RGB, calibrated so D65 ~ [0.38, 1.0, 0.47])
     cm1 = [
         (6800, 10000), (-2000, 10000), (-600, 10000),
@@ -75,7 +77,7 @@ def write_dng(path: Path, pixels: np.ndarray, width: int, height: int,
     add_inline(33422, 1, 4, bytes([0, 1, 1, 2]))                # CFAPattern = RGGB
     add_inline(50706, 1, 4, bytes([1, 4, 0, 0]))                # DNGVersion = 1.4.0.0
     add_inline(50707, 1, 4, bytes([1, 1, 0, 0]))                # DNGBackwardVersion = 1.1.0.0
-    add_data(50708, 2, 11, b"Sony ZV-E10\x00")                  # UniqueCameraModel
+    add_data(50708, 2, 12, b"Sony ZV-E10\x00")                  # UniqueCameraModel
     add_inline(50710, 1, 3, bytes([0, 1, 2]))                   # CFAPlaneColor = RGB
     add_inline(50711, 3, 1, struct.pack("<H", 1))               # CFALayout = Rectangular
     add_inline(50714, 4, 1, struct.pack("<I", black))           # BlackLevel
@@ -83,7 +85,7 @@ def write_dng(path: Path, pixels: np.ndarray, width: int, height: int,
     add_data(50721, 10, 9, b"".join(struct.pack("<ii", n, d) for n, d in cm1))      # ColorMatrix1
     add_data(50728, 5, 3, b"".join(struct.pack("<II", n, d) for n, d in neutral))   # AsShotNeutral
     add_inline(50778, 3, 1, struct.pack("<H", 21))              # CalibrationIlluminant1 = D65
-    add_data(51044, 5, 1, struct.pack("<II", fps_num, fps_den)) # FrameRate
+    add_data(51044, 10, 1, struct.pack("<ii", fps_num, fps_den)) # FrameRate (SRATIONAL)
 
     ifd_offset = 8
     ifd_size = 2 + 12 * len(entries) + 4
