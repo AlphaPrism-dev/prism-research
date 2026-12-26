@@ -12,7 +12,8 @@ For delivery verdicts, see the [claim coverage ledger](map/coverage.toml).
 [E2300043](evidence/2300043-libmpr-xavc-record-attributes.md) traces the
 updater's recording dimensions from the definition selector to the recorder,
 MP4 and clip metadata in bounded Unicorn runs. The recorder checks eight
-width/height pairs before the AVC width check. Native arbitrary-aspect recording
+width/height pairs before the AVC width check. None of the four 3:2 pairs
+passes the setter in 1,440 requests. Native arbitrary-aspect recording
 remains open under [F02](map/libmpr.md#f02).
 
 | Item | Value |

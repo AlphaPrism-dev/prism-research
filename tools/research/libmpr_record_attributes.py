@@ -27,6 +27,7 @@ IMAGE = PROJECT_ROOT / "firmware/extracted_a6400/firmware.tar_unpacked/0700_part
 SIZE = 12_740_352
 BASES = (0x02000000, 0x06000000)
 MATRIX_SHA256 = "692078ee6d74ee92692f612ff651710856cba8bed3d05142f7c554edb5dd4701"
+THREE_TWO_SHA256 = "347f52d645026806c3e45765bf614ea4c1be0cb5aafb50207ca0e8c623c2e26d"
 # ELF VAs. The two memcpy entries are the Thumb veneer and the ARM PLT slot.
 COPY, COPY_ARM, FILL = 0x19240C, 0x192410, 0x192E0C
 MP4_ERROR, IFO_ERROR = 0x7E1F74, 0x93AAA0
@@ -49,6 +50,8 @@ SIZES = ((1280, 720), (1440, 1080), (1920, 1080), (3840, 2160), (4096, 2160),
          (720, 480), (720, 576), (640, 480), (800, 480), (640, 360), (720, 512),
          (720, 608), (480, 270))
 PAIRS = tuple(SIZES[i] for i in (0, 1, 2, 3, 7, 8, 9, 12))
+XAVC_WIDTHS = frozenset((480, 640, 800, 1280, 1440, 1920, 3840))
+THREE_TWO = ((1920, 1280), (3840, 2560), (1620, 1080), (3240, 2160))
 MODES = (*range(0x10, 0x19), 0x20, *range(0x30, 0x37), 0x38, 0x3A, 0x3E, 0x3F,
          *range(0xB3, 0xC6))
 # frameRate -> (captureFrameRate, hundredths in the progressive video record)
@@ -111,7 +114,8 @@ class Replay:
         cpu.hook_add(uc.UC_HOOK_MEM_WRITE, self._store, begin=REC + 0x64, end=REC + 0x6B)
         for pc in (0x7DAD82, 0x7DA570):
             cpu.hook_add(uc.UC_HOOK_CODE, self._sps_load, begin=base + pc, end=base + pc)
-        for pc in (0x75E796, 0x75E79C, 0x3DB644, 0x3DB70A, 0x3E87C8, 0x3E866C, 0x936978,
+        for pc in (0x531E56, 0x531E5A, 0x531E70, 0x532D00, 0x532D08, 0x532D24,
+                   0x75E796, 0x75E79C, 0x3DB644, 0x3DB70A, 0x3E87C8, 0x3E866C, 0x936978,
                    0x942E38, 0x921A58, 0x928CD0, 0x7E357C, 0x7D86EC, 0x7D8D04, 0x7D8C60, 0x7D8C64,
                    0x7F47E6, 0x7EAA1C, 0x7F481C, 0x7EABC4, 0x7F52D4, 0x837F2A, 0x7CE798,
                    0x8FAFB0, 0x8FB0B0, 0x919160, 0x90D6C4, 0x912E74, 0x921468, 0x7DAD3C,
@@ -188,6 +192,7 @@ class Replay:
         for flag in (0xCEF2DD, 0xCEF360):
             check(self.read(self.base + flag, 1), b"\0", "Fea logging or bypass flag")
         self.put(FEA + 4, CORE)
+        self.put(CORE + 4, LOG)
         self.put(CORE + 0x2BC, 3)
         self.put(CORE + 0x15D8, INTERFACE)
         self.put(MEDIA_IF + 0x24, AVI)
@@ -229,7 +234,7 @@ class Replay:
         self.put(PARSER + 0x1C, VIDEO)
 
 
-def convert(m, index, aspect, enc, line, target):
+def convert(m, index, aspect, enc, position, target):
     """Observe the original Fea setters, media query, virtual converter and first import."""
     slot = CORE + 0x108 * target
     m.put(slot + 0x1728, 1)
@@ -251,26 +256,49 @@ def convert(m, index, aspect, enc, line, target):
     m.put(slot + 0x165C, quality, 3)
     m.put(slot + 0x16BC, rate, 1)
     m.write(FRAME, bytes(0x500))
+    # The FeaCore loop reads a target ID from the caller's array twice. The
+    # first load selects the source slot. The later load selects the line.
+    inputs = REQUEST + 0x20
+    offset = 4 * position
+    ids = list(range(4))
+    ids[position], ids[target] = ids[target], ids[position]
+    m.put(inputs, *ids)
+    if enc:
+        m.run(0x532B6E, 0x532B72, {6: inputs, 8: offset})
+        selected = m.reg(9)
+    else:
+        m.put(FRAME + 0x1C, offset)
+        m.run(0x531B4E, 0x531B56, {4: CORE, 7: FRAME, 10: inputs})
+        selected = m.reg(5)
+    check(selected, target, "Fea target from caller array")
     param = FRAME + (8 if enc else 0x24)
-    m.run(0x532BBC if enc else 0x531C24, COPY, {1: MEDIA_IF, 4: CORE, 5: target, 7: FRAME, 9: target},
+    m.run(0x532BBC if enc else 0x531C24, COPY, {1: MEDIA_IF, 4: CORE, 5: selected, 7: FRAME, 9: selected},
           lr=0x532CA3 if enc else 0x531CA3, hits=(0x75E796, 0x75E79C))
     if not enc:
         m.args(param + 0x45, slot + 0x1695, 0x20)
+        check(m.words(FRAME + 8), (0x108 * selected,), "RecStart target displacement")
         m.run(0x531CA2, COPY, {4: CORE, 7: FRAME}, lr=0x531D3D)
     m.args(param + 0x97, slot + 0x16CB, 10)
     check(m.words(param + 0x14, 2), (aspect, index), "MovieRecParam aspect/definition")
     check(m.words(param + 0x70, 2), (rate, 1), "frame rate/scan")
 
-    # Separate cut at the actual RecStart / EncStart BL, with that same frame.
-    m.put(FRAME + 0x198, line)
+    # The two original line arrays have different addresses in the frame.
+    line_array = FRAME + (0x17C if enc else 0x198)
+    m.write(line_array, m.poison * 16)
+    line = selected
     m.put(LINES + 0x394 + 0xFC * line, 6)
     array = OWNER + (0x4C1C if enc else 0x44EC)
     dest = array + line * 0x1CC
     m.write(OWNER + 0x44EC, m.poison * (8 * 0x1CC))
     m.write(dest + 0x20, bytes(0x1CC - 0x20))
-    m.run(0x532D16 if enc else 0x531E60, COPY,
-          {4: CORE, 6: FRAME + 0x198, 7: FRAME, 8: 0, 9: FRAME + 0x198},
-          lr=0x3DB8FF, hits=(0x3DB644, 0x3DB70A))
+    line_sites = (0x532D00, 0x532D08, 0x532D24) if enc else (0x531E56, 0x531E5A, 0x531E70)
+    m.run(0x532CF4 if enc else 0x531E30, COPY,
+          {4: CORE, 5: selected, 6: inputs, 7: FRAME, 8: offset, 10: inputs},
+          lr=0x3DB8FF, hits=(*line_sites, 0x3DB644, 0x3DB70A))
+    expected = bytearray(m.poison * 16)
+    pack_into("<I", expected, offset, target)
+    check(m.read(line_array, 16), bytes(expected), "FeaCore target-to-line projection")
+    check(m.words(inputs, 4), tuple(ids), "caller target array")
     m.args(dest + 0x45, param + 0x45, 0x20)
     for other in range(8):
         addr = OWNER + 0x44EC + other * 0x1CC
@@ -422,7 +450,11 @@ def assign(m, data, *, reset=True):
 
 
 def later_errors(width, mode, rate):
-    """First nonzero MP4 reporter line for each independent XAVC cut, or zero."""
+    """First MP4 reporter lines for a u16 width and the tested XAVC modes/rates."""
+    if not 0 <= width <= 0xFFFF or mode not in MODES or rate not in RATES:
+        raise ValueError("Outside the XAVC width, mode or rate domain")
+    if width not in XAVC_WIDTHS:
+        return 0x616, 0x1760
     if width == 480 and mode not in (0x3E, 0x3F, 0xB8, 0xB9):
         return 0x611, 0
     if width == 1280 and mode not in (0x31, 0x33, 0x34, 0x3A, 0xB4, 0xBB):
@@ -441,7 +473,8 @@ def track(m, pair, error):
     m.put(FRAME + 0x24, REC + 0x2310)
     m.put(FRAME + 0x2C, REC + 0x22E8)
     path = [0x7F47E6] + ([] if error else [0x7EAA1C, 0x7F481C, 0x837F2A])
-    m.run(0x7D92A2, MP4_ERROR if error else FILL, {4: REC, 6: XAVC, 7: FRAME}, hits=path)
+    m.run(0x7D92A2, MP4_ERROR if error else FILL, {4: REC, 6: XAVC, 7: FRAME}, hits=path,
+          lr=0x7D9725 if error == 0x616 else None)
     check(m.words(REC + 0x22E8, 2), (1, 0x61766331), "next track ID and avc1")
     check(m.read(REC + 0x2308, 4), pack("<HH", *pair), "coded pair")
     if error:
@@ -469,9 +502,11 @@ def sample(m, pair, aspect, error, *, extension=None):
     if extension is not None:
         r.update(extension)
     path = () if error else (0x7EABC4, 0x7F52D4, 0x837F2A)
-    m.run(0x7DA770 if extension is None else 0x7DA72C, MP4_ERROR if error else FILL, r, hits=path)
-    vertical = 96 if pair[0] == 1440 or (pair == (640, 480) and aspect) else 72
-    expected = pack("<II6H", 2, 1, *pair, 72, 0, vertical, 0)
+    m.run(0x7DA770 if extension is None else 0x7DA72C, MP4_ERROR if error else FILL, r, hits=path,
+          lr=0x7DA80F if error == 0x1760 else None)
+    vertical = 96 if pair[0] == 1440 or (pair[0] == 640 and pair[1] != 360 and aspect) else 72
+    resolution = m.poison * 8 if error == 0x1760 else pack("<4H", 72, 0, vertical, 0)
+    expected = pack("<IIHH", 2, 1, *pair) + resolution
     check(m.read(TEMPLATE, 20), expected, "AVC template")
     if error:
         m.args(m.base + 0xB18712, error, INVALID)
@@ -573,6 +608,37 @@ def matrix(m, reverse):
     return {"cases": len(cases), "outcomes": dict(counts), "sha256": digest}
 
 
+def compare_geometry(setter, isolated, reverse):
+    """Compare rejected 3:2 requests with independent, pre-filled recorder fixtures."""
+    if setter.cpu is isolated.cpu:
+        raise ValueError("The rejected setter and the isolated templates need separate guests")
+    counts = Counter()
+    rows = []
+    cases = list(product(THREE_TWO, MODES, RATES))
+    for pair, mode, rate in reversed(cases) if reverse else cases:
+        baseline = rec_attr((1920, 1080), mode, rate)
+        data = rec_attr(pair, mode, rate)
+        check(assign(setter, baseline), 0, "valid prior record")
+        check(assign(setter, data, reset=False), 0x1A0, "3:2 setter")
+        read_attributes(setter, baseline)
+
+        # A separate valid assignment initializes the second guest's timing
+        # fields for this rate. Only its dimension fixture differs.
+        check(assign(isolated, baseline), 0, "independent timing setup")
+        isolated.write(REC + 0x64, data[12:16])
+        tk, avc = later_errors(pair[0], mode, rate)
+        track(isolated, pair, tk)
+        sample(isolated, pair, 1, avc)
+        check(isolated.read(REC + 0x58, 0x38), data, "independent recorder input")
+        counts[f"{tk:x}/{avc:x}"] += 1
+        rows.append((pair, mode, rate, tk, avc))
+    check(dict(counts), {"0/0": 135, "527/17f3": 145, "5b3/0": 116, "5f8/0": 324,
+                         "616/1760": 720}, "isolated XAVC templates")
+    digest = sha256(json.dumps(sorted(rows), separators=(",", ":")).encode()).hexdigest()
+    check(digest, THREE_TWO_SHA256, "3:2 template rows")
+    return {"setter_pair_rejections": len(cases), "independent_outcomes": dict(counts), "sha256": digest}
+
+
 def frame_control(ffmpeg, w, h, chroma=1, depth=8):
     """Generate and decode one black host frame. Only its SPS goes to the guest."""
     pixels = w * h
@@ -655,8 +721,8 @@ def source_cases(m, reverse):
     counts = Counter()
     for i, aspect, enc in reversed(cases) if reverse else cases:
         pair = SIZES[i]
-        target, line = (i + enc) % 4, (i + 2 + enc) % 4
-        dest = convert(m, i, aspect, enc, line, target)
+        line, position = (i + enc) % 4, (i + 2 + enc) % 4
+        dest = convert(m, i, aspect, enc, position, line)
         m.write(BUFFER, m.poison * 4)
         defined = i not in (4, 10, 11)
         check(m.run(0x87F6AC, None, {0: i, 1: BUFFER, 2: BUFFER + 2}), int(defined), "GetPictureSize")
@@ -753,6 +819,9 @@ def verify(lib, ffmpeg, reverse=False):
             report = {"source": source_cases(m, reverse), "controls": perturbations(m, reverse),
                       "matrix": matrix(m, reverse)}
             sps_controls(m, frames[::-1] if reverse else frames)
+            isolated = Replay(lib, base, observe=observe)
+            isolated.initialize()
+            report["three_two"] = compare_geometry(m, isolated, reverse)
             if reports:
                 check(report, reports[0], "layout or observer changed the result")
             reports.append(report)

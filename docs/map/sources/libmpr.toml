@@ -2439,7 +2439,7 @@ evidence = ["E2300043", "E2921", "E2923", "E2932", "E9838:libmpr"]
 id = "C2300037"
 entities = ["libmpr.record-attributes", "libmpr.m2b"]
 status = "verified-offline"
-text = "Updater SetRecAttribute at 0x7d86ec checks eight packed dimension pairs before 0x7d8c60 stores the pair at recorder +0x64/+0x66. Both 1920x1280 and 3840x2560 report 0xb0810001 at line 0x1a0 without that store despite passing the later AVC width comparison in isolation. Across 2,880 XAVC mode/rate/size fixtures, 1,665 reach both track and AVC memory requests, 1,070 only the AVC request and 145 neither."
+text = "Updater SetRecAttribute at 0x7d86ec checks eight packed dimension pairs before 0x7d8c60 stores the pair at recorder +0x64/+0x66. All 1,440 3:2 requests at 1920x1280, 3840x2560, 1620x1080 and 3240x2160 report 0xb0810001 at line 0x1a0 before that store. Independent templates reject widths 1620 and 3240 at track line 0x616 and AVC line 0x1760. Both memory requests are reached for 99 cases at 1920x1280 and 36 at 3840x2560. Across 2,880 XAVC mode/rate/size fixtures, 1,665 reach both track and AVC memory requests, 1,070 only the AVC request and 145 neither."
 evidence = ["E2300043", "E2300021", "E9830:libmpr", "E9845:libmpr"]
 
 [[claim]]

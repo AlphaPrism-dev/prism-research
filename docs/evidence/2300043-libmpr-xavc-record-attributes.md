@@ -22,8 +22,9 @@ camera, USB, QEMU, sensor, hardware encoder or completed clip observation.
 ## Where the dimensions come from
 
 The two startup paths use the same conversion. In 78 cases (13 definitions,
-aspect inputs 0, 1 and 3, both paths), four target slots and four line
-indices are exercised with target and line deliberately different. The fixture
+aspect inputs 0, 1 and 3, both paths), the target selects both the input
+slot and the recorder line. The four-entry caller array places the target
+two positions away from its numeric ID, modulo four. The fixture
 uses Fea core state 3, target state 1, codec 6 and the original AviMMgr table.
 ID 3 uses quality 12 (mode `0x31`) and ID 12 quality 29 (mode `0x3e`), both
 with rate 3. Other rows use quality 14 (mode `0x34`) and rate 5.
@@ -32,6 +33,7 @@ All addresses below are offsets from the updater ELF base or from a named object
 | Original operation | Observed handoff |
 | --- | --- |
 | FeaIf setters `0x54a084`, `0x549fd8` | Definition and aspect land at core + target × `0x108` + `0x1668` and `0x1664`. Logging and bypass flags are clear. |
+| Caller array | RecStart loads the target at `0x531b52`, EncStart at `0x532b6e`. Later, `0x531e56/0x531e5a` or `0x532d00/0x532d08` reads the same element and stores it in the local array at frame +`0x198` or +`0x17c`. Both calls reload that element. Every other local element keeps its marker. |
 | FeaCore RecStart `0x531c24`, EncStart `0x532bbc` | Both call `0x537be4`. The real AviMMgr slots at `0xaf3708 + 0x18/+0x1c` return the receiver then 2, so the first query keeps the stored aspect. The local MovieRecParam starts at frame + `0x24` or +8, with aspect +`0x14` and definition +`0x18`. |
 | RecStart BL `0x531e70 → 0x412118 → 0x3dec4c`, EncStart BL `0x532d24 → 0x412898 → 0x3debd0` | Original vtable `0x9d7f08` slot +`0x10` dispatches from `0x3decb0` or `0x3dec2e` to MovieRecorder::ConvMovieRecParam `0x3db644`. Destination is MovieRecorder + `0x44ec` or `0x4c1c` respectively, plus line × `0x1cc`. All neighboring lines retain their guards. |
 | Converter `0x3db6f0..0x3db7bc` | The aspect is a separate word at +`0x18`. A 13-way switch at `0x3db70a` writes two u16 fields at +`0x1c/+0x1e`. Definition 13 and `0xffffffff` fail earlier with setter result 5. Aspect 5 passes the setter but marks the converted record invalid and leaves its aspect unwritten. |
@@ -137,6 +139,34 @@ at mode `0x34` passes the pair and AVC checks but fails track setup.
 The normalized matrix SHA-256 is
 `692078ee6d74ee92692f612ff651710856cba8bed3d05142f7c554edb5dd4701`.
 
+### Four 3:2 pairs through separate recorder fixtures
+
+The setter rejected **all 1,440 requests** at line `0x1a0` across the same
+40 modes and nine rates. Each run first assigned 1920×1080 with the same
+mode and rate. After rejection the getter returned the previous record and
+rate intact. The verifier never passes a rejected record to a later call.
+
+A second, independent guest tests the narrower question of what each
+template can represent. It starts with a valid 1920×1080 assignment to
+initialize timing, then receives the four dimension bytes as fixture data
+at recorder +`0x64`. No firmware code changes. Counts are per pair, out of
+360 independent track and sample runs.
+
+| Dimensions | Both memory requests | AVC request only | Neither |
+| --- | ---: | ---: | ---: |
+| 1920×1280 | 99 | 116 | 145 |
+| 3840×2560 | 36 | 324 | 0 |
+| 1620×1080 | 0 | 0 | 360 |
+| 3240×2160 | 0 | 0 | 360 |
+
+For the first two pairs the mode and rate restrictions reproduce the
+1920 and 3840 rows above. Widths 1620 and 3240 reach the track reporter
+from `0x7d9720` (line `0x616`) and AVC reporter from `0x7da80a` (line
+`0x1760`), both with `0xb0810001`. The latter path writes the dimensions
+into the template but leaves the next eight resolution bytes untouched.
+The normalized independent results have SHA-256
+`347f52d645026806c3e45765bf614ea4c1be0cb5aafb50207ca0e8c623c2e26d`.
+
 ## From a recorder profile to the clip XML inputs
 
 The track code writes the unscaled pair at +`0x2308/+0x230a`. For
@@ -227,7 +257,7 @@ python -m unittest discover -s tests -p 'test_libmpr_record_attributes.py' -v
 ```
 
 On macOS arm64, Python 3.15.2 and FFmpeg 9.0.2, both extractions gave
-byte-identical JSON (SHA-256 `1ab29e8e7151e71c5857ed304115023356532d7888d5c837c27a588804ac52e6`
+byte-identical JSON (SHA-256 `e22cad47d3dfdeecc04a21c4c27b51cc1642b261d4f65a11d7d0255377b2d6b4`
 with LF). Host encoder versions can change the SPS digests. Both runs
 verify the normalized matrix and all nine frame controls independently.
 Counts above are per pass. Each file runs at `0x02000000` and `0x06000000`
@@ -239,7 +269,7 @@ The loader applies `R_ARM_RELATIVE` and resolves no external calls.
 **Fixture boundaries.** A shared disabled logger is constructed at
 `0x7cb0a4`. FeaCore frame construction reaches external copies at
 `0x531c9e/0x531d38` or `0x532c9e`. The actual MovieRecorderIf calls start
-at separate cuts `0x531e60/0x532d16` and reach the converter copy at
+in separate windows starting at `0x531e30/0x532cf4` and reach the converter copy at
 `0x3db8fa` after the dimension stores. The line-zero Multi copy sites
 `0x401b0e/0x401bbe` and the BNI line transfer sites `0x3f0f48/0x3f0f78`
 request `0x1cc` bytes. The asynchronous transfer between owners is unobserved.
@@ -252,6 +282,14 @@ allocation, error reporter or I/O result is substituted. For the SPS route
 the separate `0x7da72c` cut uses a fresh marked frame after the unresolved
 16-byte fill. The track/profile and sample/profile copies are likewise
 separate cuts after the omitted container work.
+
+The first source fixture supplied different target and line IDs directly.
+That reproduced the 78 counts, but missed the caller array loads. The
+current run uses the same ID for both loads and executes the original
+line stores. An earlier prediction limited to the eight accepted pairs
+also missed the two unknown-width errors. A first independent template
+fixture had no initialized timing and stopped at the `strcmp` import
+`0x192d24`. The final independent runs start with a verified assignment.
 
 An exploratory broad Unicorn memory-read hook changed the branch after
 `0x723fd0`, yielding capture rate 0 instead of 30 for ID 12. That run

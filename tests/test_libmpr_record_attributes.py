@@ -39,10 +39,36 @@ class RecordOracles(unittest.TestCase):
         self.assertEqual(rec.later_errors(1280, 0x35, 5), (0x4BB, 0))
         self.assertEqual(rec.later_errors(480, 0x3E, 5), (0, 0))
 
+    def test_isolated_unknown_width_stops_before_mode_and_rate_filters(self):
+        for width in (0, 720, 1620, 3240, 4096, 65535):
+            for mode, rate in ((0x31, 3), (0x34, 5), (0x12, 3)):
+                self.assertEqual(rec.later_errors(width, mode, rate), (0x616, 0x1760))
+
+    def test_isolated_cuts_never_infer_unmeasured_modes_or_rates(self):
+        for values in ((1920, 0, 5), (1920, 0x34, 1), (-1, 0x34, 5), (65536, 0x31, 3)):
+            with self.assertRaises(ValueError):
+                rec.later_errors(*values)
+
+    def test_isolated_templates_cannot_share_the_rejected_recorder(self):
+        guest = Mock()
+        with self.assertRaisesRegex(ValueError, "separate guests"):
+            rec.compare_geometry(guest, Mock(cpu=guest.cpu), False)
+        guest.write.assert_not_called()
+
+    def test_three_two_controls_distinguish_width_from_pair_rejection(self):
+        self.assertEqual(len(rec.THREE_TWO), 4)
+        for w, h in rec.THREE_TWO:
+            self.assertEqual(w * 2, h * 3)
+            self.assertEqual(rec.rejection(rec.rec_attr((w, h))), 0x1A0)
+            expected = (0, 0) if w in (1920, 3840) else (0x616, 0x1760)
+            self.assertEqual(rec.later_errors(w, 0x31, 3), expected)
+
 
 class Inputs(unittest.TestCase):
     def test_missing_truncated_and_wrong_digest_stop_before_elf_parsing(self):
-        with TemporaryDirectory(dir=Path(__file__).parent) as tmp, patch.object(rec.abi, "load_lib") as load:
+        fixtures = rec.PROJECT_ROOT / "artifacts" / "tests"
+        fixtures.mkdir(parents=True, exist_ok=True)
+        with TemporaryDirectory(dir=fixtures) as tmp, patch.object(rec.abi, "load_lib") as load:
             path = Path(tmp) / "fixture"
             with self.assertRaisesRegex(ValueError, "Missing ILCE-6400"):
                 rec.ensure_ready(path)
