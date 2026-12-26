@@ -284,10 +284,19 @@ Set `IMAGE_A` and `IMAGE_B` to two independent extractions of the updater.
 The JSON contains case digests, example packet hashes and per-window counts.
 
 ```sh
+set -eu
 receipts=$(mktemp -d)
 python -m tools.research.avcam_gamma_replay "$IMAGE_A" > "$receipts/a.json"
 python -m tools.research.avcam_gamma_replay "$IMAGE_B" > "$receipts/b.json"
 cmp "$receipts/a.json" "$receipts/b.json"
+python - "$receipts/a.json" <<'PY'
+from hashlib import sha256
+from pathlib import Path
+import sys
+expected = "783f28ba60838d1fdea8c0ae263e44e63e639146bc1fe931f91b0ad4e15f484e"
+if sha256(Path(sys.argv[1]).read_bytes()).hexdigest() != expected:
+    raise SystemExit("Unexpected EC gamma receipt")
+PY
 python -m unittest tests.test_avcam_gamma_replay -q
 ```
 

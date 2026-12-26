@@ -223,10 +223,19 @@ archived E8146 directory containing `preview60.bin`, `rec60a.bin` and
 `rec60b.bin`. A new QEMU session cannot recreate those exact identities.
 
 ```sh
+set -eu
 receipts=$(mktemp -d)
 python -m tools.research.avcam_gamma_history "$IMAGE_A" "$RUN60" > "$receipts/a.json"
 python -m tools.research.avcam_gamma_history "$IMAGE_B" "$RUN60" > "$receipts/b.json"
 cmp "$receipts/a.json" "$receipts/b.json"
+python - "$receipts/a.json" <<'PY'
+from hashlib import sha256
+from pathlib import Path
+import sys
+expected = "8fdf51d0f71666756e0213383b12047f11925d73d26c122b3e1706d146bf41c5"
+if sha256(Path(sys.argv[1]).read_bytes()).hexdigest() != expected:
+    raise SystemExit("Unexpected EC gamma receipt")
+PY
 python -m unittest -q tests.test_avcam_gamma_replay tests.test_avcam_gamma_history
 ```
 
