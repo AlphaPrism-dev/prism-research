@@ -1,8 +1,10 @@
 """Tests for the E0887 MIPS32LE Unicorn replay ledger, anchor proofs, and shard agreement."""
 from __future__ import annotations
 
+import hashlib
 import importlib.util
 import json
+import os
 from pathlib import Path
 import shutil
 import sys
@@ -70,12 +72,14 @@ class MipsReplayLedgerTests(unittest.TestCase):
 
 
 @unittest.skipUnless(
-    vr.DEFAULT_VCD.exists() and importlib.util.find_spec("unicorn") is not None,
+    (os.environ.get("VCD_FIRMWARE_BIN") or vr.DEFAULT_VCD.is_file())
+    and importlib.util.find_spec("unicorn") is not None,
     "vcd_firmware.bin not staged or unicorn unavailable",
 )
 class LiveUnicornMipsTests(unittest.TestCase):
     def test_anchors_and_spot_sample_match_unicorn(self) -> None:
-        raw = vr.DEFAULT_VCD.read_bytes()
+        raw = Path(os.environ.get("VCD_FIRMWARE_BIN") or vr.DEFAULT_VCD).read_bytes()
+        self.assertEqual(hashlib.sha256(raw).hexdigest(), vr.VCD_SHA256)
         proofs = vr.prove_anchors_and_questions(raw)
         self.assertEqual(proofs["width_align"], {0: 32, 1: 32, 2: 32, 3: 64, 4: 2, 5: 2, 6: 2})
         self.assertEqual(proofs["start_param"]["3240x2160_s3240_fmt3"], "0x3008")
