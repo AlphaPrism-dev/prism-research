@@ -55,11 +55,19 @@ copies 0x948 bytes under r4 = F. The verifier compares the entire result.
 This isolates the data operation. It supplies no service response or
 concurrency guarantee.
 
-The first VD_Pre window runs from `0x639276ea` with the original saved
-values. These are the outcomes, before any unbound call.
+Two independent windows at `0x639276dc` and `0x639276e0` reach the flag
+services for ID 26, with masks 0x10 and 0xffffffef respectively. Both
+stop before the unbound BLX. The main VD_Pre interval starts at
+`0x639276e4` with the original saved registers. It calls the
+[path selector](0550-qemu-a6400-path-selector-already-accepted-0x3003.md)
+at `0x639276e6`. The byte at `0x6448f9f7` is clear in all three captures.
+The applicator returns at `0x638e83be` without reaching `0x638e82ea`.
+The experiment leaves any intervening changes from the unserved events
+and other tasks unverified.
 
-- Preview, HIGH. Both rates retain the existing key 3. No new active key
-  store occurs. The previous command lookup at `0x63928934` uses r11 =
+- Preview, HIGH. Both rates retain the existing key 3. The observed
+  interval contains no store to `0x6434cb50` or F+0xa64, including a
+  same-value store. The previous command lookup at `0x63928934` uses r11 =
   0x102 and a different destination, SP+0x400. The window ends at
   `0x635dcf40`, r0 = 26, r1 = 0x4000, LR = `0x639289c5`.
 - Preview, STD. Both rates produce and store key 1. The imager record
@@ -142,13 +150,13 @@ cmp "$out/latch-a.json" "$out/latch-b.json"
 
 The CPython 3.15.2 and optimized 3.13.18 runs used Unicorn 2.1.4 and
 the two E1300008 updater extractions. Each receipt covers 220 cases and
-1,312 execution windows per pass, once with and once without CPU observers
+1,752 execution windows per pass, once with and once without CPU observers
 at each of two scratch layouts. Of 212 preview cases, 106 retain the
 existing profile and 106 select the other one. The eight recording cases
 end at the event service. LF output SHA-256 digests are
-`1d19cac14ca7a0fc4de89dd49a800cdf9c29a1159a405d256ac06732fcb65e8f`
+`afd24f44aeabe18d88c34f1928df140960abc48a7356e75ac0a1de7826807185`
 by default and
-`e20a813b13a44ed5867f1d990c603e40e268be01ef25ee59352bb10ebcc039d7`
+`09540cae863b5e237e1df5443f594c6295eb5a75538f4043110349d0b84c4472`
 with the delay latch. Reversing the layout and case order reproduces both.
 
 All inputs use private guest RAM. The experiment neither accesses camera

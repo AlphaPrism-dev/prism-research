@@ -116,6 +116,12 @@ class CommandRows(unittest.TestCase):
 
 
 class PriorState(unittest.TestCase):
+    def test_equal_or_partial_writes_are_not_a_retained_key(self):
+        history.check_stores([(0x100, vm.ACTIVE, 4, None)], False)
+        for location, size, value in ((vm.ACTIVE, 4, 3), (vm.FRAME + 0xA65, 1, 0)):
+            with self.assertRaisesRegex(ValueError, "active key writes"):
+                history.check_stores([(0x100, location, size, value)], False)
+
     def test_existing_request_and_floor_override_the_rate_hint(self):
         for rate in range(2):
             with self.subTest(rate=rate):

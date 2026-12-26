@@ -102,7 +102,21 @@ def refresh(g: Guest, quality: int, rate: int):
     # Independent copy interval in the original routine. No lock return is provided.
     g.run(0x63BE072A, 0x63BE073C, {4: FRAME})
     check(g.read(FRAME, 0x948), g.read(SETTINGS, 0x948), "frame refresh")
+    # Each independent entry stops before BLX. Neither flag operation gets
+    # a fabricated return. The next interval cannot assume event delivery.
+    for pc, stop, mask in ((0x639276DC, ee.SET_FLAG, 0x10), (0x639276E0, ee.CLEAR_FLAG, 0xFFFFFFEF)):
+        g.run(pc, stop, budget=32)
+        check((g.args(), g.vm.reg_read(LR)), ((26, mask, 0x6914, 0), pc + 5), "frame event boundary")
     return {4: GOT, **saved}
+
+
+def check_stores(effects, update: bool):
+    """Include same-value and partial writes in the two active key cells."""
+    frame_key = FRAME + 0xA64
+    stores = [e for e in effects if e[3] is not None
+              and any(e[1] < addr + 4 and e[1] + e[2] > addr for addr in (ACTIVE, frame_key))]
+    expected = [(0x63AB80CC, ACTIVE, 4, 1), (0x639233C2, frame_key, 4, 1)] if update else []
+    check(stores, expected, "active key writes")
 
 
 def replay(g: Guest, data: bytes, recording: bool, quality: int, rate: int, inputs=None):
@@ -116,7 +130,12 @@ def replay(g: Guest, data: bytes, recording: bool, quality: int, rate: int, inpu
             g.put(address, value)
     registers = refresh(g, quality, rate)
     end = ee.CLEAR_FLAG if recording else ee.SET_FLAG if quality else ee.LOCK
-    g.run(0x639276EA, end, registers)
+    check(g.get(0x6448F9F7, 1), 0, "inactive path selector")
+    g.run(0x639276E4, end, registers)
+    ee.observe(g, 0x638E82DC)
+    ee.observe(g, 0x638E82EA, False)
+    if g.observed:
+        check_stores(g.effects, end == ee.LOCK)
     inspect_entry(g, 9 if recording else 2, previous=registers[11] if end == ee.SET_FLAG else None)
     check((g.args(), g.vm.reg_read(LR)), {
         ee.CLEAR_FLAG: ((27, 0xFFFFFFFB, 0x6914, 0), 0x639286A1),
@@ -199,7 +218,8 @@ def verify(image_path: Path, history: Path, *, latch=False, reverse=False) -> di
                 gc.collect()
     check(len(rows), len(cases), "distinct history cases")
     check(sha256(image_path.read_bytes()).hexdigest(), IMAGE_SHA256, "updater after verification")
-    check(ensure_ready(history, image), captures, "captured data after verification")
+    if ensure_ready(history, image) != captures:
+        raise ValueError("Captured data changed during verification")
     return dict(image_sha256=IMAGE_SHA256, capture_sha256=CAPTURES, cases=len(rows), passes=4,
                 delay_latch=latch, first_stops=Counter(row["first_stop"] for row in rows.values()),
                 final_stops=Counter(row["stop"] for row in rows.values()),
