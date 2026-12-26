@@ -4995,7 +4995,8 @@
         "MPR165",
         "MPR181",
         "MPR187",
-        "MPR188"
+        "MPR188",
+        "C2300050"
       ],
       "inactive_claims": [
         "MPR17"
@@ -5020,7 +5021,8 @@
         "MPR31",
         "MPR33",
         "MPR86",
-        "MPR140"
+        "MPR140",
+        "C2300051"
       ],
       "inactive_claims": [
         "MPR22",
@@ -5149,7 +5151,8 @@
         "MPR170",
         "MPR177",
         "MPR178",
-        "MPR08"
+        "MPR08",
+        "C2300051"
       ],
       "inactive_claims": []
     },
@@ -5286,6 +5289,35 @@
         "MPR10",
         "MPR110",
         "MPR113"
+      ],
+      "inactive_claims": []
+    },
+    "libmpr.xavc-audio-window": {
+      "area": "libmpr",
+      "name": "ILCE-6400 XAVC S multiplex readiness and audio reader",
+      "kind": "function",
+      "address": "0x59ae74",
+      "aliases": [
+        "XavcMultiplexFilter",
+        "audioInfoListCount",
+        "ENC_POSTPROC",
+        "PostRecStop",
+        "0x5856b0",
+        "0x59b63c",
+        "0x59b63e",
+        "0x59b640",
+        "0x59b8a6",
+        "0x59d778",
+        "0x565df0",
+        "0x56b460",
+        "0x1bac0004",
+        "0x28718e",
+        "0x63698984"
+      ],
+      "anchor": "libmpr.md#libmpr-xavc-audio-window",
+      "active_claims": [
+        "C2300050",
+        "C2300051"
       ],
       "inactive_claims": []
     },
@@ -11540,6 +11572,7 @@
     "0x0079d4b4": "uxcscn.libobj-parser",
     "0x00E8B658": "cpmap.tables",
     "0x0468D498": "avcam.a7m3_cc_buf_idx",
+    "0x59ae74": "libmpr.xavc-audio-window",
     "0x602affb8": "fn.giveback",
     "0x602b2424": "fn.start-trans",
     "0x602b253c": "fn.do-control-status",
@@ -25475,6 +25508,13 @@
         "id": "C1300030",
         "file": "1300023-avcam-audio-stop-delivery.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300051",
+        "file": "1300023-avcam-audio-stop-delivery.md",
+        "status": "verified-offline"
       }
     ],
     "E1600001": [
@@ -33251,6 +33291,22 @@
         "kind": "claim",
         "id": "C2300035",
         "file": "2300042-indexed-dispatch-status-routing.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2300047": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300050",
+        "file": "2300047-xavc-audio-window.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300051",
+        "file": "2300047-xavc-audio-window.md",
         "status": "verified-offline"
       }
     ],
@@ -68790,6 +68846,9 @@
     "2300042-indexed-dispatch-status-routing.md": [
       "libmpr"
     ],
+    "2300047-xavc-audio-window.md": [
+      "libmpr"
+    ],
     "2301-avcam-yc-shading-shape-color-lanes.md": [
       "imaging-pipeline",
       "qemu-a6400"
@@ -73976,6 +74035,12 @@
     ],
     "manifests/1300023-audio-probes.tsv": [
       "avcam",
+      "platform-multidevice"
+    ],
+    "manifests/2300047-xavc-gate.csv": [
+      "platform-multidevice"
+    ],
+    "manifests/2300047-xavc-probes.tsv": [
       "platform-multidevice"
     ],
     "manifests/8129-dfeout-driver-sequences.csv": [

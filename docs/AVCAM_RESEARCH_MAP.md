@@ -250,8 +250,10 @@ the 16-byte SA command. It distinguishes the previous codec position,
 the requested exclusive end and the PCM frames stored in the movie.
 [E1300023](evidence/1300023-avcam-audio-stop-delivery.md) follows the
 STOP command, descriptor and report loop in QEMU. The end marker reaches
-the codec in both the completed and empty cases. The postprocessing
-request and the physical audio clock remain separate questions.
+the codec in both the completed and empty cases.
+[E2300047](evidence/2300047-xavc-audio-window.md) identifies the AP
+audio reader and the 80-entry list that limits which end markers the
+multiplexer can see. The physical audio clock remains open.
 
 - **Shard:** `S2D_codecs_raw_aif` — 95 functions, 17 tags (`[SFRS]` 209,
   `[SFRA]` 107, `[SFR]` 34, `[IMLENCSTAT]` 26, `[RATECONTROL]` 26, `[SEG]` 24),

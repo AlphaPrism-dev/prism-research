@@ -29,6 +29,7 @@ records = [
   "E2300040",
   "E2300041",
   "E2300042",
+  "E2300047",
   "E2941",
   "E2942",
   "E2944",
@@ -615,6 +616,14 @@ kind = "process"
 name = "im.elf process lookup scope"
 aliases = ["im.elf", "866729eb", "dlopen 0x101"]
 summary = "The process that loads libmpr.so: im.elf (21,868 B, SHA-256 866729eb...) dlopens libObj.so at 0xb21c with mode 0x101 (RTLD_LAZY | RTLD_GLOBAL), and libmpr.so is only a DT_NEEDED entry of libObj.so. The global lookup scope has 45 objects."
+
+[[entity]]
+id = "libmpr.xavc-audio-window"
+kind = "function"
+name = "ILCE-6400 XAVC S multiplex readiness and audio reader"
+address = "0x59ae74"
+aliases = ["XavcMultiplexFilter", "audioInfoListCount", "ENC_POSTPROC", "PostRecStop", "0x5856b0", "0x59b63c", "0x59b63e", "0x59b640", "0x59b8a6", "0x59d778", "0x565df0", "0x56b460", "0x1bac0004", "0x28718e", "0x63698984"]
+summary = "The XAVC S multiplexer checks the last visible audio record after video termination. Its transfer path advances the shared reader. The recorder requests postprocessing after the observed file close acknowledgment."
 
 [[entity]]
 id = "libmpr.mp4-trak-writer"
@@ -2419,3 +2428,17 @@ entities = ["libmpr.so"]
 status = "verified-offline"
 text = "Ten adjacent M9R functions select the receiver at object +0x34 + 4 times the word at +0x30. They preserve incoming R1 and R2 for the call and load consecutive slots +0x08 through +0x2c from the table at receiver +0. The callback result returns unchanged in R0, including after the nonzero status path with mask bit 1 clear."
 evidence = ["E2300042"]
+
+[[claim]]
+id = "C2300050"
+entities = ["libmpr.xavc-audio-window", "libmpr.m2b"]
+status = "verified-offline"
+text = "The ILCE-6400 updater AP fills an 80-entry list from the 820-slot audio ring. With the video end flag set and audioCodingType equal to 1, the last visible type must be 7. A short virtual recording reached slot 64 and transferred the remaining 48 records. With reader 116 and writer 264, the longer run read slot 196, type 5, on 183 checks and skipped each transfer. A separate TCG memory watch identifies libmpr.so+0x56b460 as the store advancing guest PA 0x1bac0004."
+evidence = ["E2300047"]
+
+[[claim]]
+id = "C2300051"
+entities = ["libmpr.xavc-audio-window", "libmpr.fea-core", "libmpr.m2d"]
+status = "verified-offline"
+text = "After the short XAVC S recording's close acknowledgment, FeaCore dispatched 0x40000099. The 36-byte 0x210/0x8002 request matched the libObj.so input payload. The 12-byte ENC_POSTPROC at libObj.so+0x28718e matched the av-cam receiver at 0x63698984. The longer recording had no such close or postprocess sequence in the observed window."
+evidence = ["E2300047", "E1300023"]

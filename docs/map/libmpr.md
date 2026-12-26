@@ -4,7 +4,7 @@
 
 - **Scope:** The ILCE-6400 firmware 2.00 libmpr.so shared library as a subject: its build identity and ELF shape, the tracked ten-shard map and its maturity, the dynamic-linking tables and import providers, the OSAL/UIPC, FeaIf/FeaCore and WFS/MprFileIf contracts, the internal function-row grading, the im.elf process lookup scope, and the user-space MP4/tkhd geometry gates and writers. Covers the updater nflasha15 build (40a86215...) and, where a cited record translates it, the captured camera build (bb31351c...). Not covered: libObj.so analysis (see l3-userspace), av-cam.bin or kernel-side behaviour, physical recording outcomes, the encoder implementation itself, and any libmpr.so build other than those two.
 - **Evidence span:** see record index; last reviewed 2026-12-11.
-- **Deep review:** 115 of 234 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 115 of 235 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -51,6 +51,12 @@ The evidence records are authoritative; follow the links before acting on a clai
 | ID | Hazard | Effect | Rule | Evidence |
 | --- | --- | --- | --- | --- |
 | <a id="h01"></a>H01 | A patched live recording can power-cycle the body | In the E0813 a6400 session, applying og_hd_m10_only.spec produced a torn live-view frame (top about 35 percent black, 1-pixel green tear) and the next b_rec run failed with a COMError immediately after SDIOConnect(1,2,3); both TCP 192.168.100.17:4640 and USB WPD became unreachable, indicating the camera rebooted or powered off, so all further live tests were halted. | Wrap every RAM-spec apply in try/finally so restore always runs, and treat a failed patched recording as a possible power-off: require monotonic /proc/uptime and a PTP/WPD reply before another run, and never retry a failed patched recording blind. | [E0813](../evidence/0813-a6400-camera-lab-opengate-hd-m10-and-tkhd-writers.md) |
+
+## Address lookup
+
+| Address | Entity |
+| --- | --- |
+| `0x59ae74` | [ILCE-6400 XAVC S multiplex readiness and audio reader](#libmpr-xavc-audio-window) |
 
 ## Entities
 
@@ -467,6 +473,7 @@ Current knowledge:
 - **MPR181** `OFFLINE` E9880 verifies both original divided-clip request publishers and the native dequeue on two linked layouts. Two ready inputs preserve the exact 128-byte payload. Busy or undersized cases preserve the queue and return the native error. The two exact M2B exports and functions reach SPEC_READY for request publication and return; clip grouping remains open. ([E9880](../evidence/9880-libmpr-divided-clip-request-publication.md), [E2912](../evidence/2912-mp4-auto-divided-group-request.md), [E9864](../evidence/9864-libmpr-legacy-mp4-factories-and-loader-tls.md))
 - **MPR187** `OFFLINE` E9889 assigns five exact M9R function rows to retained original WFS path, MP4 visual-entry and MEDIAPRO memory-writer proofs. Four retained stock media sets agree on MP4 geometry, frame counts, embedded CLIP XML and the MEDIAPRO material reference. The host file comparisons carry zero additional maturity credit. ([E9889](../evidence/9889-libmpr-retained-media-evidence-accounting.md), [E9857](../evidence/9857-libmpr-wfs-accessor-boundary.md), [E9816](../evidence/9816-libmpr-mp4-buffered-writer-contracts.md), [E9842](../evidence/9842-libmpr-mediapro-output.md), [E9884](../evidence/9884-libmpr-stock-xavc-profile-read-results.md))
 - **MPR188** `OFFLINE` E9890 credits the original AVC parameter-set count accessor from retained E9826 buffered output cases. Host demuxing agrees with 21 retained stock XAVC S sample tables and their one-frame edit offset. Both exported legacy MP4s match their host-seeded input byte-for-byte. ([E9890](../evidence/9890-libmpr-retained-avc-count-and-media-timelines.md), [E9826](../evidence/9826-libmpr-avc-sample-entry-producer.md), [E9838](../evidence/9838-libmpr-stock-xavc-muxer-ownership.md), [E9852](../evidence/9852-libmpr-stock-fileif-dfs-and-wfs-guards.md), [E9864](../evidence/9864-libmpr-legacy-mp4-factories-and-loader-tls.md))
+- **C2300050** `OFFLINE` The ILCE-6400 updater AP fills an 80-entry list from the 820-slot audio ring. With the video end flag set and audioCodingType equal to 1, the last visible type must be 7. A short virtual recording reached slot 64 and transferred the remaining 48 records. With reader 116 and writer 264, the longer run read slot 196, type 5, on 183 checks and skipped each transfer. A separate TCG memory watch identifies libmpr.so+0x56b460 as the store advancing guest PA 0x1bac0004. ([E2300047](../evidence/2300047-xavc-audio-window.md))
 
 Do not rely on:
 
@@ -491,6 +498,7 @@ Current knowledge:
 - **MPR33** `OFFLINE` 5th-body ZV-E10 2.03 libmpr.so (e68436d1...) matches MprLibCore::GetPictureSize (0x008a4678, 15-entry tbb), MprLibCore::EncOpen (0x008a4930, Gates 1-6 with Gate 6 at 0x008a3f6c covering the 20 resolution/rate cases), and mxfIfo_CommonSequence::CnvRecQualityMBtoMPR (0x008dfb70). ([E0867](../evidence/0867-libmpr-zve10-5th-body-m2d-gate6-and-tkhd-caller-trace.md))
 - **MPR86** `OFFLINE` In ILCE-6400 2.00 libmpr.so (40a86215...), all six M2D VIDEO_CODEC_* tags (VIDEO_CODEC_MPEG_1 0x0096aeda, VIDEO_CODEC_MPEG_2 0x0096aeef, VIDEO_CODEC_MPEG_4 0x0096af04, VIDEO_CODEC_AVC 0x0096af19, VIDEO_CODEC_AVC_BSF 0x0096af2b, VIDEO_CODEC_UNKNOWN 0x0096af41) have their sole R_ARM_RELATIVE literal-pool references at 0x0025ba4c..0x0025ba60 inside the Thumb-2 monitor handler 0x0025b754 (table entry 0x0025b755 at 0x00c12fe8). 0x0025b754 calls 0x0026f596 -> 0x002aeae0 with a 0x54-byte stAviMovieProf stack buffer (r7+0xb8) and dispatches emVideoCodec (+0x38) values 0, 1, 2, 3, 4, 0xfe; upstream 0x001f1e02 -> 0x0020070c maps FourCCs mp4v->0, avc1->1, MP2V->3, MVC ->4, hvc1->6, else->2. ([E9632](../evidence/9632-libmpr-m2d-video-codec-tags.md))
 - **MPR140** `OFFLINE` E9834 verifies five original M2D and M9R tags across thirty exact output cases. The original dubbing list and postprocess paths, guarded field reports and cached bad-block report routes preserve the expected rings, return or declared source-slice boundary, and guest data guards. Five scoped tags advance to SPEC_READY. ([E9834](../evidence/9834-libmpr-regional-and-dubbing-diagnostics.md), [E9831](../evidence/9831-libmpr-supplied-state-media-diagnostics.md), [E9802](../evidence/9802-libmpr-m9r-diagnostic-tag-output-contracts.md))
+- **C2300051** `OFFLINE` After the short XAVC S recording's close acknowledgment, FeaCore dispatched 0x40000099. The 36-byte 0x210/0x8002 request matched the libObj.so input payload. The 12-byte ENC_POSTPROC at libObj.so+0x28718e matched the av-cam receiver at 0x63698984. The longer recording had no such close or postprocess sequence in the observed window. ([E2300047](../evidence/2300047-xavc-audio-window.md), [E1300023](../evidence/1300023-avcam-audio-stop-delivery.md))
 
 Do not rely on:
 
@@ -595,6 +603,7 @@ Current knowledge:
 - **MPR177** `OFFLINE` E9863 verifies five M1B export and function pairs and three complete M9R registration and clear routines. The original command table enters the native handler, and application calls observe original selector validation, duplicate handling, registration and clearing. The complete bodies reproduce 520 guarded cases at each linked layout. ([E9863](../evidence/9863-libmpr-original-sync-registration-and-clear.md), [E9854](../evidence/9854-libmpr-original-logger-application-contracts.md), [E9866](../evidence/9866-libmpr-stock-feacore-outward-callback.md))
 - **MPR178** `OFFLINE` E9873 verifies two original synchronous media-history queries with authentic initialized owners and locked snapshots. Native libObj.so callers immediately check status and consume both exact output words. Two M1B exports and matching functions reach SPEC_READY. ([E9873](../evidence/9873-libmpr-original-synchronous-media-queries.md), [E9812](../evidence/9812-libmpr-initialized-object-family-contracts.md), [E9824](../evidence/9824-libmpr-structured-recorder-sequences.md))
 - **MPR08** `OFFLINE` FeaCore is constructed at 0x51b698 from FeaIf's constructor and destroyed at 0x51b374, which start and release a utimer.ko 0x910040 timer whose callback is 0x51b2b9. MprIf facades post API ids 0x4000000c/0d/98/99 through FeaIf into a 32-slot ring queue built by 0x51aea8, and the core-thread step 0x51bf6c dispatches through 0x51c54c to handlers such as FeaCore::PreRecStart 0x532a30, which stops at the codec-reply wait. The replayed 220-case accept matrix accepts everything when the ready byte is set and otherwise applies a six-API whitelist. ([E2747](../evidence/2747-libmpr-osal-uipc-feacore-lifecycle-wfs-fileif-abi.md))
+- **C2300051** `OFFLINE` After the short XAVC S recording's close acknowledgment, FeaCore dispatched 0x40000099. The 36-byte 0x210/0x8002 request matched the libObj.so input payload. The 12-byte ENC_POSTPROC at libObj.so+0x28718e matched the av-cam receiver at 0x63698984. The longer recording had no such close or postprocess sequence in the observed window. ([E2300047](../evidence/2300047-xavc-audio-window.md), [E1300023](../evidence/1300023-avcam-audio-stop-delivery.md))
 
 ### <a id="libmpr-wfs-fileif"></a>WFS/MprFileIf I/O contract
 
@@ -712,6 +721,19 @@ Current knowledge:
 - **MPR110** `OFFLINE` E9803 executes the stock ARM loader's original _dl_fixup and _dl_lookup_symbol_x in the pinned E2752 im.elf lookup order. 279 admitted slots store and return their resolved address and 287 strong missing names take the original diagnostic and exit_group(127) path with the GOT untouched. Independent forward and reverse runs agree on all 566 receipts. Six mixed data/lazy rows retain their prior grades, and 560 lazy-only imports reach SPEC_READY, taking weighted maturity to 71.43 %. Provider routine execution and actual process state after other dynamic loads remain open. ([E9803](../evidence/9803-libmpr-original-lazy-binding-contracts.md), [E2752](../evidence/2752-libmpr-im-elf-process-scope-import-providers.md))
 - **MPR113** `OFFLINE` E9806 replays the original loader over all 167,961 DT_REL entries in the E2752 lookup scope, including 1,309 external writes across 19 names. The original loader requests both guest text permission transitions. The four E9803 deferred lazy slots bind and use the original dependency-list insertion, with warm duplicate avoidance. 22 additional import contracts reach SPEC_READY, giving 582 of 586 complete imports and 72.70 % weighted maturity after E9805. ([E9806](../evidence/9806-libmpr-full-data-relocation-and-late-binding.md), [E9803](../evidence/9803-libmpr-original-lazy-binding-contracts.md), [E2752](../evidence/2752-libmpr-im-elf-process-scope-import-providers.md))
 
+### <a id="libmpr-xavc-audio-window"></a>ILCE-6400 XAVC S multiplex readiness and audio reader
+
+`libmpr.xavc-audio-window` | function | address `0x59ae74`
+
+The XAVC S multiplexer checks the last visible audio record after video termination. Its transfer path advances the shared reader. The recorder requests postprocessing after the observed file close acknowledgment.
+
+Aliases: `XavcMultiplexFilter`, `audioInfoListCount`, `ENC_POSTPROC`, `PostRecStop`, `0x5856b0`, `0x59b63c`, `0x59b63e`, `0x59b640`, `0x59b8a6`, `0x59d778`, `0x565df0`, `0x56b460`, `0x1bac0004`, `0x28718e`, `0x63698984`
+
+Current knowledge:
+
+- **C2300050** `OFFLINE` The ILCE-6400 updater AP fills an 80-entry list from the 820-slot audio ring. With the video end flag set and audioCodingType equal to 1, the last visible type must be 7. A short virtual recording reached slot 64 and transferred the remaining 48 records. With reader 116 and writer 264, the longer run read slot 196, type 5, on 183 checks and skipped each transfer. A separate TCG memory watch identifies libmpr.so+0x56b460 as the store advancing guest PA 0x1bac0004. ([E2300047](../evidence/2300047-xavc-audio-window.md))
+- **C2300051** `OFFLINE` After the short XAVC S recording's close acknowledgment, FeaCore dispatched 0x40000099. The 36-byte 0x210/0x8002 request matched the libObj.so input payload. The 12-byte ENC_POSTPROC at libObj.so+0x28718e matched the av-cam receiver at 0x63698984. The longer recording had no such close or postprocess sequence in the observed window. ([E2300047](../evidence/2300047-xavc-audio-window.md), [E1300023](../evidence/1300023-avcam-audio-stop-delivery.md))
+
 ### <a id="libmpr-mp4-trak-writer"></a>mp4lib trak/tkhd/stsd node constructor and emitter
 
 `libmpr.mp4-trak-writer` | function
@@ -800,7 +822,7 @@ Do not rely on:
 
 - ~~M2D's GetPictureSize +0x87F6AC is a 13-entry tbb: enums 0..12 map to 1280x720, 1440x1080, 1920x1080, 3840x2160, error, 720x480, 720x576, 640x480, 800x480, 640x360, error, error and 480x270; success returns 1 after writing both u16 outputs, and an enum above 12 logs and returns 0 without writing either. CnvRecQualityMBtoMPR +0x8B7B38 maps modes 1..12 through a 12-byte table to 0x36, 0x38, no store, 0x34, no store, no store, 0xC2, 0xC3, 0xBD, 0xBE, 0xC5 and 0xC5, with overrides (r4,mode)=(8,8) to 0xC4, a quality source in {0xE,0xF} with mode 4 or 7 to 0x33 or 0x31, and (r4,source,mode,r8)=(7,0xF,9,7) to 0xC1; modes 3, 5 and 6 clear the flag and leave the out word unwritten. EncOpen +0x87FAB0 runs six gates in order - GetPictureSize, +0x87F5F4, +0x87F64C, +0x87F5D8, +0x87F474 and +0x35F450 - writes [param+0x28] and [param+0x38] to the .bss globals 0xCEEBF4 and 0xCEEFE8, and returns 0 on success or 5 on any gate failure.~~ **MPR22** `RETRACTED` ([E9570](../evidence/9570-libmpr-encoder-picture-size-quality-encopen.md)); see MPR186: E9886 verifies original FileIf lookup and unlink against layouts initialized by the original append path. First-match and missing comparisons, all exposed neighbor placements and native release complete in 30 guarded cases per layout. Two M1C exports and matching functions reach SPEC_READY. *Note: E2917 corrects the claim that every gate failure returns 5.*
 
-## Record index (235 files)
+## Record index (236 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -865,6 +887,7 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E2300040](../evidence/2300040-playback-dimensions-inclusive-range.md) | 2026-12-16 | Cross-check playback dimensions and inclusive range arithmetic |  |  |
 | [E2300041](../evidence/2300041-relay-media-post-stop-flags.md) | 2026-12-16 | Compare relay media state checks and post-stop flag clearing |  |  |
 | [E2300042](../evidence/2300042-indexed-dispatch-status-routing.md) | 2026-12-16 | Verify ten indexed dispatch slots and nonzero status routing |  |  |
+| [E2300047](../evidence/2300047-xavc-audio-window.md) | 2026-12-26 | E2300047. ILCE-6400 XAVC S audio list and postprocessing |  |  |
 | [E2741](../evidence/2741-libmpr-libobj-import-providers.md) | 2026-11-29 | libmpr.so and libObj.so: dynamic-link provider of every imported symbol | yes |  |
 | [E2742](../evidence/2742-libmpr-libobj-tag-string-xrefs.md) | 2026-11-29 | libmpr.so and libObj.so [TAG] string cross-references | yes |  |
 | [E2746](../evidence/2746-libmpr-libobj-init-array-and-plt-abi-tables.md) | 2026-11-30 | libmpr.so and libObj.so: init/fini tables, PLT/GOT lazy-binding tables, and the updater 2.00 dynamic loader code that handles them | yes |  |

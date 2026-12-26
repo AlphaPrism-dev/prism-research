@@ -47,6 +47,13 @@ uses the tracked grades for the same denominators.
 
 `tkhd` (7), `stsd` (7), `avc1` (16), `moov` (9), `mdat` (9), `ftyp` (9), `uuid` (21), `meta` (14).
 
+### XAVC S recording end
+
+[E2300047](evidence/2300047-xavc-audio-window.md) follows the AP
+multiplexer from the audio info list to the shared reader and the
+postprocess request after file close. Its [original-code replay](../tools/research/libmpr_xavc_audio_window.py)
+checks the 80-entry boundary, including ring wrap.
+
 ## 3. Domain Shards (`M1A`–`M9R`)
 
 | Domain | Phase | Functions | Exports | Imports | Tags | ABI |
