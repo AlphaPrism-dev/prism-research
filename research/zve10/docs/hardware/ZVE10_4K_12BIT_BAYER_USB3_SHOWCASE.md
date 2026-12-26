@@ -25,7 +25,8 @@ Every pixel arrives from `ISP0 AIF3` as `RAW_FORMAT_BAYER12_W0` (`val << 2` in l
 - **Full dynamic range (`b5-ispcrop-02`, `>> 2`):** `min = 135`, `max = 4095`, **`or_mask = 0xfff`** (all 12 bits active).
 - **Shadows (`135..300` ADU):** `161/301` unique codes; `144..300` populates **every single integer step (`Δ = 1 ADU`)**; `135..143` steps by `2` due to the stock `B5_STOCK_LUT` knee near black level.
 - **Midtones (`301..1500` ADU):** `831/1200` unique codes (`Δ = 1` up to `~780`, `Δ = 2` up to `~1400`, `Δ = 4` above `~1400`).
-- **Highlights (`1501..4095` ADU):** `391/2595` unique codes — piecewise `Δ = 4` (`1503..2047`) and `Δ = 8` (`2048..4095`). This comes from Sony's `Ofmt0`/`IifDec8` strategy-2 + `B5_STOCK_LUT` piecewise companding, and stays well below theoretical photon shot noise ($\sqrt{N - 128} \approx 37\text{–}63$ ADU) across the entire upper range.
+- **Highlights (`1501..4095` ADU):** `391/2595` unique codes — piecewise `Δ = 4` (`1503..2047`) and `Δ = 8` (`2048..4095`). This comes from Sony's `Ofmt0` (`0xfc0ad004 = 0x1000`, `0xfc0a7064 = 0x31`) compression-3 / `IifDec8` strategy-2 piecewise companding on the full-width `6080`-px DFE → IIF0 link (used by both `0xb5` 4K movie and `0x1f` still modes, unlike `0x2c` uncompressed on smaller modes), and stays well below theoretical photon shot noise ($\sqrt{N - 128} \approx 37\text{–}63$ ADU) across the entire upper range.
+- **Shadow odd/even comb (`133..300` ADU):** `frame_000000.dng` shows `2,206,636` even vs. `6,087,764` odd codes (`B5_STOCK_LUT` + `IifDec8` de-companding introduces an odd-biased rounding asymmetry near black level, with `133..143` stepping by `2` and `144..300` populating every 1-ADU code).
 - **Recorded CinemaDNG (`clip01/dng/frame_000000.dng`):** Unpacking the 12-bit big-endian stream (`2 px → 3 bytes`) matches `frames.raw >> 2` bit-for-bit (`133..1390` ADU in the indoor test clip, `4,955,953` shadow samples at `Δ = 1` above `144`).
 
 ---
