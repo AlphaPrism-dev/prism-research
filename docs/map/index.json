@@ -22,7 +22,7 @@
     "avcam": {
       "title": "av-cam.bin (ORIL RTOS) static index, cross-build translation, and shard maturity",
       "doc": "docs/map/avcam.md",
-      "reviewed": "2026-12-14",
+      "reviewed": "2026-12-26",
       "evidence_span": "see record index"
     },
     "bionz-xr": {
@@ -584,7 +584,12 @@
         "C1300001",
         "C1300002",
         "C1300003",
-        "C1300004"
+        "C1300004",
+        "C1300008",
+        "C1300009",
+        "C1300010",
+        "C1300011",
+        "C1300021"
       ],
       "inactive_claims": []
     },
@@ -683,6 +688,65 @@
       "anchor": "avcam.md#avcam-a7m3-s1c-s2a",
       "active_claims": [
         "AVC07"
+      ],
+      "inactive_claims": []
+    },
+    "avcam.still-ee": {
+      "area": "avcam",
+      "name": "ILCE-6400 display resolution and still EE shutter selection",
+      "kind": "process",
+      "address": null,
+      "aliases": [
+        "still EE",
+        "display resolution",
+        "VD_Pre",
+        "UpdateModeState",
+        "shut(next)",
+        "0x4033",
+        "0x40e1",
+        "0x40ec",
+        "0x410d",
+        "0x64407cec",
+        "0x64407cfc",
+        "0x63927bba",
+        "0x638f6216",
+        "0x639233c2",
+        "0x63928c62",
+        "0x63923f96",
+        "0x63f17d14",
+        "0xf340203c",
+        "CS_Command",
+        "0x638f54a4",
+        "0x63e1f978",
+        "0x6392776c",
+        "0x64351f1c",
+        "0x64330600",
+        "0x64353574",
+        "0x64353584",
+        "0x64353588",
+        "0x63928c32",
+        "shutter floor",
+        "finder frame rate",
+        "0x63927b70",
+        "0x63927b78",
+        "0x638e91ec",
+        "0x63b9dc38",
+        "0x63ba15ba",
+        "0x63c12eda",
+        "0x64191ef0",
+        "0x638f53bc",
+        "0x6433f4f4",
+        "0x63b98b90",
+        "0x63b98eae",
+        "0x638fb668"
+      ],
+      "anchor": "avcam.md#avcam-still-ee",
+      "active_claims": [
+        "C1300008",
+        "C1300009",
+        "C1300010",
+        "C1300011",
+        "C1300021"
       ],
       "inactive_claims": []
     },
@@ -25395,6 +25459,84 @@
         "file": "1300004-avcam-concolic-v16-s9r-upgrades.md"
       }
     ],
+    "E1300008": [
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300008",
+        "file": "1300008-avcam-still-ee-profile-and-shutter-count.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300009",
+        "file": "1300008-avcam-still-ee-profile-and-shutter-count.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300010",
+        "file": "1300008-avcam-still-ee-profile-and-shutter-count.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300011",
+        "file": "1300008-avcam-still-ee-profile-and-shutter-count.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1300009": [
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300010",
+        "file": "1300009-avcam-cs-command-rows.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300011",
+        "file": "1300009-avcam-cs-command-rows.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300021",
+        "file": "1300009-avcam-cs-command-rows.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1300010": [
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300011",
+        "file": "1300010-avcam-preview-shutter-floor.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300021",
+        "file": "1300010-avcam-preview-shutter-floor.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1300018": [
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300021",
+        "file": "1300018-avcam-finder-transition.md",
+        "status": "verified-offline"
+      }
+    ],
     "E1600001": [
       {
         "area": "dmm-idt",
@@ -45724,6 +45866,20 @@
       }
     ],
     "E8146": [
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300011",
+        "file": "8146-dfeout-resource-mask-lifetime.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300021",
+        "file": "8146-dfeout-resource-mask-lifetime.md",
+        "status": "verified-offline"
+      },
       {
         "area": "dfeout",
         "kind": "claim",
@@ -66733,6 +66889,18 @@
       "avcam"
     ],
     "1300004-avcam-concolic-v16-s9r-upgrades.md": [
+      "avcam"
+    ],
+    "1300008-avcam-still-ee-profile-and-shutter-count.md": [
+      "avcam"
+    ],
+    "1300009-avcam-cs-command-rows.md": [
+      "avcam"
+    ],
+    "1300010-avcam-preview-shutter-floor.md": [
+      "avcam"
+    ],
+    "1300018-avcam-finder-transition.md": [
       "avcam"
     ],
     "1600001-dmm-f03-rule0-headroom-and-dynamic-pool-resizing.md": [

@@ -11,7 +11,7 @@ dd8f8d0c... with cross-build translation, indirect call edges, and reverse-trans
 Open Gate findings) and ILCE-7M3 4.04 (e1b0f84e..., 322 commands, cc_buf_idx_pa and
 real-body mod validation, and S1C/S2A static decode reaching 64.50 % overall maturity)."""
 evidence_span = "see record index"
-reviewed = "2026-12-14"
+reviewed = "2026-12-26"
 records = [
   "E0759",
   "E0765",
@@ -26,6 +26,10 @@ records = [
   "E1300004",
   "E1300002",
   "E1300003",
+  "E1300008",
+  "E1300009",
+  "E1300010",
+  "E1300018",
 ]
 deep_reviewed = [
   "E0759",
@@ -40,6 +44,10 @@ deep_reviewed = [
   "E1300004",
   "E1300002",
   "E1300003",
+  "E1300008",
+  "E1300009",
+  "E1300010",
+  "E1300018",
 ]
 not_covered = """
 DMM kernel driver internals (dmm-idt area), per-mod FilmSimulations/SLog3Ext userland
@@ -98,6 +106,13 @@ kind = "module"
 name = "ILCE-7M3 4.04 Shards S1C (DMM/DMA) and S2A (Mode Sequencer)"
 aliases = ["S1C_memory_dma.json", "S2A_mode_sequencer.json"]
 summary = "Shard 1C (8 functions, 3 tags, 5 MMIO pages; 58.75 %) and Shard 2A (27 functions, 25 tags; 53.56 %) in docs/avcam-map-a7m3/."
+
+[[entity]]
+id = "avcam.still-ee"
+kind = "process"
+name = "ILCE-6400 display resolution and still EE shutter selection"
+aliases = ["still EE", "display resolution", "VD_Pre", "UpdateModeState", "shut(next)", "0x4033", "0x40e1", "0x40ec", "0x410d", "0x64407cec", "0x64407cfc", "0x63927bba", "0x638f6216", "0x639233c2", "0x63928c62", "0x63923f96", "0x63f17d14", "0xf340203c", "CS_Command", "0x638f54a4", "0x63e1f978", "0x6392776c", "0x64351f1c", "0x64330600", "0x64353574", "0x64353584", "0x64353588", "0x63928c32", "shutter floor", "finder frame rate", "0x63927b70", "0x63927b78", "0x638e91ec", "0x63b9dc38", "0x63ba15ba", "0x63c12eda", "0x64191ef0", "0x638f53bc", "0x6433f4f4", "0x63b98b90", "0x63b98eae", "0x638fb668"]
+summary = "Two independent updater command bytes reach the imager profile and the next shutter count under explicit frame-state conditions. The original finder path can skip the rate load and keep using the previous timing state for four intervals."
 
 # ---------------------------------------------------------------- claims
 
@@ -177,6 +192,41 @@ entities = ["avcam.a6400_map_build"]
 status = "verified-offline"
 text = "A second engine v16 pass with a larger search limit promotes 272 more shard 9R functions of av-cam.bin 90d515cf... from DECOMPILED to SPEC_READY (docs/avcam-map/concolic-v16-s9r-upgrades-4.jsonl, 0 differences in three replays). Failing the OSAL send through the genuine osal_uipc.ko API was tried and is not reachable in the VM, so no OSAL failure state was supplied. The overall score rises from 97.37 % to 97.43 %."
 evidence = ["E1300003"]
+
+[[claim]]
+id = "C1300008"
+entities = ["avcam.still-ee", "avcam.a6400_map_build"]
+status = "verified-offline"
+text = "The ILCE-6400 updater copies command 0x4033 to frame+0xac. In matched VD_Pre fixtures its two values select IMX284 keys 1 and 3, geometry fields 1996x570 and 1996x800, identical H/V fields 619/1940, and DFE drives 0x15 and 0x1e. Both rates preserve those fields. With policy 0 at 0x6442ec9e both resolutions select key 3. The heat branch can suppress the resolution load."
+evidence = ["E1300008"]
+
+[[claim]]
+id = "C1300009"
+entities = ["avcam.still-ee", "avcam.a6400_map_build"]
+status = "verified-offline"
+text = "In the paired stage-2 fixtures the updater reads 0x40e1 at 0x63927bba and writes hint 2 or 0. A separate post-event window carries the active clamp result 2 or 1 to frame+0xed0. Both HS descriptor paths expose it as shut(next) in the ZAF window. Flag and timing controls remove the difference. Physical cadence and event delivery remain unverified."
+evidence = ["E1300008"]
+
+[[claim]]
+id = "C1300010"
+entities = ["avcam.still-ee", "avcam.a6400_map_build"]
+status = "verified-offline"
+text = "The ILCE-6400 updater uses the low byte of mode-sequencer slot zero to select one of 96 packaged 12-byte CS records at 0x63e1f978. The replay exercises all four quality/rate pairs at every row. Thirteen rows reach all four ZAF comparisons under the supplied state. Six of those rows distinguish both settings, five only quality, one only rate and one neither. This does not establish which row the camera schedules."
+evidence = ["E1300009", "E1300008"]
+
+[[claim]]
+id = "C1300011"
+entities = ["avcam.still-ee", "avcam.a6400_map_build"]
+status = "verified-offline"
+text = "The E8146 QEMU preview capture contains command 0x102, IMX284 key 3 and shutter count 4. In independent original-code windows AUTO and MAX change the hint to 2 or 0 but both leave the next count at 4. A request at 0x64353574 and the floor at 0x64353584 independently mask the difference. Eight of 53 input triples distinguish the two rates. Recording controls stop at an event before the tested loads. No physical panel rate is established."
+evidence = ["E1300010", "E1300009", "E1300008", "E8146"]
+
+[[claim]]
+id = "C1300021"
+entities = ["avcam.still-ee", "avcam.a6400_map_build"]
+status = "verified-offline"
+text = "In the observed ILCE-6400 QEMU preview with CS ID 0x102, an active finder skips the still EE rate load. Across two builds the EC worker retained the previous mode for four intervals on all 18 exits from fast finder mode, publishing (0,1) instead of (4,0). The next selector can then produce 2/4/4. An independent phase test explains 1/1/1. Standard kept 4/4/4 for all 3416 complete intervals. The guest deadline is relative to the following task input. Physical refresh rate remains unknown."
+evidence = ["E1300018", "E1300010", "E1300009", "E8146"]
 
 # ---------------------------------------------------------------- frontier
 
