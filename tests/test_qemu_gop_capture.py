@@ -16,6 +16,44 @@ class GopCapture(unittest.TestCase):
         work.mkdir(parents=True, exist_ok=True)
         self.root = Path(self.enterContext(tempfile.TemporaryDirectory(dir=work)))
 
+    def test_wrong_profile_or_two_clocks_are_rejected_before_launch(self):
+        fixed = [
+            "--updater",
+            "fw",
+            "--data-dir",
+            "data",
+            "--qemu-dir",
+            "q",
+            "--out",
+            "private",
+            "--system-sha256",
+            "0" * 64,
+            "--mode",
+        ]
+        for args in (
+            ["hd", "--uhd-clock"],
+            ["4k24", "--uhd-clock"],
+            ["4k30", "--hd-clock"],
+            ["hd", "--hd-clock", "--uhd-clock"],
+            ["4k30", "--hold", "50"],
+        ):
+            with self.subTest(args=args), patch.object(capture, "acquire") as run:
+                with patch("sys.stderr"), self.assertRaises(SystemExit) as result:
+                    capture.main(fixed + args)
+                self.assertEqual(result.exception.code, 2)
+                run.assert_not_called()
+        with (
+            patch.object(capture, "acquire") as run,
+            patch.object(capture.signal, "alarm", create=True),
+            patch.object(capture.signal, "SIGALRM", 1, create=True),
+            patch.object(capture.signal, "signal"),
+        ):
+            capture.main(fixed + ["4k30", "--uhd-clock", "--hold", "50"])
+            args = run.call_args.args[0]
+            self.assertTrue(args.uhd_clock)
+            self.assertFalse(args.hd_clock)
+            self.assertEqual(args.hold, 50)
+
     def test_native_key_routes_share_the_highlight(self):
         hd, p24, p30 = [capture.sequence(mode) for mode in ("hd", "4k24", "4k30")]
         self.assertEqual(hd, ["m2", "urd2", "dd1", "c1", "u1", "m4"])
@@ -63,6 +101,29 @@ class GopCapture(unittest.TestCase):
         self.assertEqual(
             special["QEMU_EXTRA"],
             normal["QEMU_EXTRA"] + " -net none -global cxd90045-campig.iif1-model=on",
+        )
+
+    def test_uhd_requires_the_board_and_the_single_imola_clock(self):
+        node = {"type": "child<cxd90045-imola>", "name": "device[78]"}
+        cmd = Mock(side_effect=[True, [{"type": "child<other>"}, node], True])
+        capture.verify_clock(cmd, True)
+        cmd.assert_called_with(
+            "qom-get",
+            path="/machine/unattached/device[78]",
+            property="movie-4k30-clock",
+        )
+        for replies in (
+            [False],
+            [True, []],
+            [True, [node, node]],
+            [True, [node], False],
+        ):
+            with self.subTest(replies=replies), self.assertRaises(ValueError):
+                capture.verify_clock(Mock(side_effect=replies), True)
+        hd = Mock(return_value=True)
+        capture.verify_clock(hd, False)
+        hd.assert_called_once_with(
+            "qom-get", path="/machine", property="movie-60p-clock"
         )
 
     def test_no_export_on_wrong_partition(self):

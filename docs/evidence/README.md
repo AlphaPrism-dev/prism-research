@@ -118,6 +118,7 @@ snapshot or its recorded test count.
 
 | ID | Date | Claim |
 | --- | --- | --- |
+| [E2300048](2300048-imola-4k-clock.md) | 2026-12-26 | ILCE-6400 4K 30p clock, exact PCM ring comparison and the 4,804-frame prefix |
 | [E2300046](2300046-imola-gop-audio-origin.md) | 2026-12-26 | ILCE-6400 HD60 GOP timestamp origin, missing PCM prefix and exact encoder-ring comparisons |
 | [E2300045](2300045-imola-gop-menu.md) | 2026-12-26 | Guest-authored XAVC S 4K 30p movies in QEMU, H.264 sample accounting and composition offsets |
 | [E3800001](3800001-ilce-6400-8260-wbi-coverage-and-boot-loader-reload-of-av-cam.md) | 2026-12-14 | ILCE-6400 2.00 (8.2.6.0), static, one owner's dump: the WBI saves 78.48 MiB of Linux low memory and 60.04 MiB at `0x20021000..0x24000000` but not av-cam (`0x035C6000..0x048C6000`) or the second DRAM bank. The EXBL loader reads its file table from backup item `0x00FA0080` and, in boot modes 10 to 12, loads only the three flag-`0x05` files (av-cam, idt_cam, bonobo), the table's files the WBI does not hold. `liro.ko` saves the av-cam service table and data range only for a pm state 4 (snapshot) suspend and restores them only after DRAM loss, so a battery pull reverts av-cam patches; a power-switch OFF does not. Closes E1908's `liro_suspend` save-path item for this build; prompted by issue #1259 |

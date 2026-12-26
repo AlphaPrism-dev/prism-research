@@ -30,6 +30,7 @@ CARD = "8f3436af3c8e8b61270096f4efe4129a27ced2d44f07b3f98fab0e01bab6d0b2"
 REAR_PANEL = "a78ae667bde200636d9ab270bf02ebb173aa1d01c59f84f19789acae4dab959c"
 LAUNCHER = "75bcac5470dc3344acb7b133bb75f3f25e7d74476bb2aea53bb023f0d2fc0446"
 CLOCK_LAUNCHER = "62e5945bb1762db396c3afeb2e180eb37ad6bf09fd3cad8475a90b55303a737e"
+UHD_LAUNCHER = "3a78bd9fd7be91718c0e6a0d07619f270dce27d761f49dd63e869bee85994d8e"
 HIGHLIGHT = "310647aff3eaf543acdbf18ffed339d930913179b5ee9cdc4c12f978b7bddce6"
 SELECTION = {
     "hd": "73bab2ded8d9243b106c34550b38785be423d735893594e69c83b16e6eb044ed",
@@ -47,7 +48,9 @@ def verify(path, expected):
     )
 
 
-def ensure_ready(updater, data, tree, out, system_sha256, *, hd_clock=False):
+def ensure_ready(
+    updater, data, tree, out, system_sha256, *, hd_clock=False, uhd_clock=False
+):
     """Authenticate the launcher, source extraction, package, build and WBI descriptor."""
     for path in (updater, data, tree, out):
         require(
@@ -70,7 +73,17 @@ def ensure_ready(updater, data, tree, out, system_sha256, *, hd_clock=False):
                 f"Missing {name} on PATH. Install mtools as described in E2300045."
             )
     launcher = require_qemu_run_script()
-    verify(launcher, CLOCK_LAUNCHER if hd_clock else LAUNCHER)
+    if uhd_clock:
+        verify(launcher, UHD_LAUNCHER)
+    elif hd_clock:
+        require(
+            not launcher.is_symlink()
+            and launcher.is_file()
+            and digest(launcher) in (CLOCK_LAUNCHER, UHD_LAUNCHER),
+            "Use the reviewed split movie clock launcher from E2300046 or E2300048",
+        )
+    else:
+        verify(launcher, LAUNCHER)
     verify(launcher.parent / "tools/rear_panel.py", REAR_PANEL)
     verify(tree / "build/qemu-system-arm", system_sha256)
     require(
@@ -109,7 +122,7 @@ def sequence(mode):
 
 
 def read_audio_cut(session, out):
-    """Fixed QMP reads for the F01 HD profile, with no guest-supplied host addresses."""
+    """Fixed QMP reads for the HD60 and 4K30 captures in E2300046 and E2300048."""
     state, ring = out / "driver.bin", out / "ring.bin"
     require(not state.exists() and not ring.exists(), "Duplicate audio cut")
     cmd = session.qmp.command
@@ -209,10 +222,36 @@ def export(sd, out):
     return result
 
 
+def verify_clock(cmd, uhd):
+    require(
+        cmd("qom-get", path="/machine", property="movie-60p-clock") is True,
+        "Movie clock did not reach QEMU",
+    )
+    if uhd:
+        owner = "/machine/unattached"
+        devices = [
+            child["name"]
+            for child in cmd("qom-list", path=owner)
+            if child["type"] == "child<cxd90045-imola>"
+        ]
+        require(len(devices) == 1, "Expected one IMOLA device")
+        require(
+            cmd("qom-get", path=f"{owner}/{devices[0]}", property="movie-4k30-clock")
+            is True,
+            "Missing IMOLA 4K30 clock",
+        )
+
+
 def acquire(args):
     out, tree, data = args.out, args.qemu_dir, args.data_dir
     launcher, blob = ensure_ready(
-        args.updater, data, tree, out, args.system_sha256, hd_clock=args.hd_clock
+        args.updater,
+        data,
+        tree,
+        out,
+        args.system_sha256,
+        hd_clock=args.hd_clock,
+        uhd_clock=args.uhd_clock,
     )
     out.mkdir(mode=0o700, parents=True, exist_ok=False)
     report, sd, logger = out / "codec.jsonl", out / "sd.img", out / "ulogio.bin"
@@ -250,7 +289,10 @@ def acquire(args):
         "CODEC_REPORT": str(report),
         "F01_IIF1_MODEL": "1",
     }
-    if args.hd_clock:
+    if args.uhd_clock:
+        policy["MOVIE_4K30_CLOCK"] = "1"
+        result["uhd_clock"] = True
+    elif args.hd_clock:
         policy["MOVIE_60P_CLOCK"] = "1"
     with (
         patch.dict(os.environ, env, clear=True),
@@ -263,21 +305,15 @@ def acquire(args):
             session.out_dir / "qemu-run/Backup.bin",
             "241c8521035bc9ff1edbe66cf3d42d81879a4bef8ff9e21cbfb84530a1446154",
         )
-        if args.hd_clock:
-            require(
-                session.qmp.command(
-                    "qom-get", path="/machine", property="movie-60p-clock"
-                )
-                is True,
-                "Movie clock did not reach QEMU",
-            )
+        if args.hd_clock or args.uhd_clock:
+            verify_clock(session.qmp.command, args.uhd_clock)
         observe(
             session,
             args.mode,
             args.hold,
             args.settle,
             result,
-            audio_out=out if args.hd_clock else None,
+            audio_out=out if args.hd_clock or args.uhd_clock else None,
         )
     require(session.proc.returncode == 0, f"QEMU exit {session.proc.returncode}")
     verify(tree / "build/qemu-system-arm", args.system_sha256)
@@ -297,7 +333,7 @@ def acquire(args):
         result["codec"],
         result["files"][FILES[0]]["sha256"],
     )
-    if args.hd_clock:
+    if args.hd_clock or args.uhd_clock:
         print(
             "Driver and ring for --audio-cut",
             result["audio_cut"]["state"],
@@ -316,16 +352,26 @@ def main(argv=None):
     )
     parser.add_argument("--mode", required=True, choices=SELECTION)
     parser.add_argument("--gop-fidelity", action="store_true")
-    parser.add_argument(
+    clock = parser.add_mutually_exclusive_group()
+    clock.add_argument(
         "--hd-clock",
         action="store_true",
         help="HD only, require the split movie-clock build and sample its virtual SA ring",
     )
-    parser.add_argument("--hold", type=int, choices=(15, 23, 34), default=15)
+    clock.add_argument(
+        "--uhd-clock",
+        action="store_true",
+        help="stock 4K 30p 100M only, require the E2300048 clock and sample the virtual SA ring",
+    )
+    parser.add_argument("--hold", type=int, choices=(15, 23, 34, 50), default=15)
     parser.add_argument("--settle", type=int, choices=(28, 85), default=28)
     args = parser.parse_args(argv)
     if args.hd_clock and args.mode != "hd":
         parser.error("--hd-clock is scoped to --mode hd")
+    if args.uhd_clock and args.mode != "4k30":
+        parser.error("--uhd-clock is scoped to --mode 4k30")
+    if args.hold == 50 and not args.uhd_clock:
+        parser.error("--hold 50 is scoped to the 4K 30p clock experiment")
     if not hasattr(signal, "SIGALRM"):
         parser.error("Use a POSIX host with QEMU and mtools")
 

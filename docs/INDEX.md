@@ -24,7 +24,7 @@ For subject lookups (an address, symbol, device, or "is E0xxx still valid?") use
 | Document | Purpose |
 | --- | --- |
 | [CURRENT_STATE.md](CURRENT_STATE.md) | Dated checkpoints for L2 boot, L3 user space, physical UVC/PTP, QEMU and multi-device research |
-| [XAVC S 4K and HD composition](evidence/2300045-imola-gop-menu.md) | Native menu recordings, coded versus displayed picture order and [HD60 audio ring alignment](evidence/2300046-imola-gop-audio-origin.md) |
+| [XAVC S 4K and HD composition](evidence/2300045-imola-gop-menu.md) | Native menu recordings, coded versus displayed picture order and PCM ring alignment for [HD60](evidence/2300046-imola-gop-audio-origin.md) and [4K30](evidence/2300048-imola-4k-clock.md) |
 | [AVCAM_RESEARCH_MAP.md](AVCAM_RESEARCH_MAP.md) | `av-cam.bin` Phase 0 output: measured ORIL profile, ten domain shards, and the deep research required per area (`E0759`) |
 | [DFEOUT_RESEARCH_MAP.md](DFEOUT_RESEARCH_MAP.md) | DFE output-path (formatter → Mwrap → RdcW0) static mass research: register-site census over `av-cam.bin`, nine domain shards, 21 research contracts and the per-area next phases |
 | [A6700_CP_RESEARCH_MAP.md](A6700_CP_RESEARCH_MAP.md) | ILCE-6700 CP (`cpapp-b.bin`) static mass research: 13 domain shards over device pages, registers, accessor functions, INTIDs, tasks and 22 contracts with a fail-closed dashboard, verifier marks, simulator-priority classes and a ranked list of the next unmodelled stops (`E9510`, `E9520`) |

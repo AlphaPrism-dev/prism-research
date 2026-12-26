@@ -1236,11 +1236,13 @@ annotation ledger (section 2.12) so the derived project gets them; the shared pr
 The separate ILCE-6400 movie collector uses
 `python -m tools.research.qemu_gop_capture --mode hd|4k24|4k30` with
 explicit paths and an executable digest. The optional switches are
-`--gop-fidelity`, `--hold`, `--settle` and the HD-only `--hd-clock`.
+`--gop-fidelity`, `--hold`, `--settle` and either `--hd-clock` for HD
+or `--uhd-clock` for 4K 30p. The latter also accepts `--hold 50`.
 Use `qemu_codec_report --timeline REPORT_SHA256 MP4_SHA256` with
 `--clip` for the file checks and `--audio-cut` for a pinned ring.
-See [E2300045](evidence/2300045-imola-gop-menu.md#inputs-and-setup)
-and [E2300046](evidence/2300046-imola-gop-audio-origin.md#inputs-and-setup).
+See [E2300045](evidence/2300045-imola-gop-menu.md#inputs-and-setup),
+[E2300046](evidence/2300046-imola-gop-audio-origin.md#inputs-and-setup)
+and [E2300048](evidence/2300048-imola-4k-clock.md#inputs-and-setup).
 
 ### 3.0 Run controller mode (default; acceptance E9399, snapshots E9396, rules in `docs/a6700-cp/FINDINGS.md` section (e))
 

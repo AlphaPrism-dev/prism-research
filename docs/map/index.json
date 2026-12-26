@@ -5248,13 +5248,19 @@
         "qemu_gop_capture",
         "qemu_codec_report",
         "audio prefix",
-        "4504 ticks"
+        "4504 ticks",
+        "9009 ticks",
+        "4K30 audio",
+        "MOVIE_4K30_CLOCK",
+        "uhd-clock"
       ],
       "anchor": "libmpr.md#libmpr-movie-composition",
       "active_claims": [
         "C2300045",
         "C2300046",
-        "C2300047"
+        "C2300047",
+        "C2300048",
+        "C2300049"
       ],
       "inactive_claims": []
     },
@@ -6503,6 +6509,8 @@
         "C939",
         "C6400010",
         "C6400011",
+        "C6400012",
+        "C6400013",
         "C940",
         "C941",
         "C932",
@@ -33228,6 +33236,13 @@
         "status": "verified-offline"
       },
       {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300049",
+        "file": "2300045-imola-gop-menu.md",
+        "status": "verified-offline"
+      },
+      {
         "area": "qemu-a6400",
         "kind": "claim",
         "id": "C6400010",
@@ -33244,10 +33259,54 @@
         "status": "verified-offline"
       },
       {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300048",
+        "file": "2300046-imola-gop-audio-origin.md",
+        "status": "verified-offline"
+      },
+      {
         "area": "qemu-a6400",
         "kind": "claim",
         "id": "C6400011",
         "file": "2300046-imola-gop-audio-origin.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C6400012",
+        "file": "2300046-imola-gop-audio-origin.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2300048": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300048",
+        "file": "2300048-imola-4k-clock.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300049",
+        "file": "2300048-imola-4k-clock.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C6400012",
+        "file": "2300048-imola-4k-clock.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C6400013",
+        "file": "2300048-imola-4k-clock.md",
         "status": "verified-offline"
       }
     ],
@@ -68789,6 +68848,10 @@
       "libmpr",
       "qemu-a6400"
     ],
+    "2300048-imola-4k-clock.md": [
+      "libmpr",
+      "qemu-a6400"
+    ],
     "2301-avcam-yc-shading-shape-color-lanes.md": [
       "imaging-pipeline",
       "qemu-a6400"
@@ -73969,6 +74032,9 @@
       "platform-multidevice"
     ],
     "manifests/2300046-imola-gop-audio.csv": [
+      "platform-multidevice"
+    ],
+    "manifests/2300048-imola-4k-clock.csv": [
       "platform-multidevice"
     ],
     "manifests/8129-dfeout-driver-sequences.csv": [

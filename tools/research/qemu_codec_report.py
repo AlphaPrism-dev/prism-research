@@ -272,7 +272,7 @@ def main() -> int:
     ap.add_argument('--timeline', nargs=2, metavar=('REPORT_SHA256', 'MP4_SHA256'),
                     help='verify one complete E2300045 report, coded slices and both edit policies (JSON)')
     ap.add_argument('--audio-cut', nargs=4, metavar=('STATE', 'STATE_SHA256', 'RING', 'RING_SHA256'),
-                    help='with --timeline, compare the HD60 PCM payload to an authenticated E2300046 SA cut')
+                    help='with --timeline, compare the HD60 or 4K30 PCM payload to an authenticated SA cut')
     a = ap.parse_args()
     if a.audio_cut and not a.timeline:
         ap.error('--audio-cut requires --timeline')

@@ -207,6 +207,17 @@ class AudioCut(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "suffix"):
                 audit.compare_audio(self.state, self.ring, 60, payload)
 
+    def test_equal_duration_hd_and_uhd_use_different_picture_counts(self):
+        pcm = self.ring[: self.end]
+        # 30 at 30000/1001 has the same exclusive endpoint as 60 at 60000/1001.
+        pair = audit.compare_audio(self.state, self.ring, 30, pcm, fmt=audit.UHD)
+        self.assertEqual(pair["stop"], 48048)
+        self.assertEqual(pair["absent_prefix_frames"], 0)
+        with self.assertRaisesRegex(ValueError, "STOP"):
+            audit.compare_audio(self.state, self.ring, 30, pcm, fmt=audit.HD)
+        with self.assertRaisesRegex(ValueError, "shape"):
+            audit.compare_audio(self.state, self.ring, 31, pcm, fmt=audit.UHD)
+
     def test_reject_unmatched_state_and_wrong_end(self):
         pcm = self.ring[9608 : self.end]
         for offset in (0x1C, 0x20, 0x30, 0x34, 0x38, 0x3C, 0x1A0, 0x1A4, 0x1A8):

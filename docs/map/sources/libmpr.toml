@@ -31,6 +31,7 @@ records = [
   "E2300042",
   "E2300045",
   "E2300046",
+  "E2300048",
   "E2941",
   "E2942",
   "E2944",
@@ -322,6 +323,7 @@ records = [
 deep_reviewed = [
   "E2300045",
   "E2300046",
+  "E2300048",
   "E0795:a6400-libmpr",
   "E0803",
   "E0813:a6400",
@@ -624,7 +626,7 @@ summary = "The process that loads libmpr.so: im.elf (21,868 B, SHA-256 866729eb.
 id = "libmpr.movie-composition"
 kind = "process"
 name = "ILCE-6400 XAVC S coded and displayed samples"
-aliases = ["ctts", "composition offset", "GOP_FIDELITY", "qemu_gop_capture", "qemu_codec_report", "audio prefix", "4504 ticks"]
+aliases = ["ctts", "composition offset", "GOP_FIDELITY", "qemu_gop_capture", "qemu_codec_report", "audio prefix", "4504 ticks", "9009 ticks", "4K30 audio", "MOVIE_4K30_CLOCK", "uhd-clock"]
 summary = "The IMOLA model produces AVC slices. The guest stores them in MP4 samples with edit and composition times. Compare both host presentation policies, then compare the occupied audio ring with the PCM bytes in the file."
 
 [[entity]]
@@ -2451,3 +2453,17 @@ entities = ["libmpr.movie-composition"]
 status = "verified-offline"
 text = "At 60 HD60 pictures the guest requests and the encoder ring contains 48,048 stereo frames. With the original GOP lead, all stored PCM matches the suffix starting at frame 2,402. An extra 4,504 ticks moves the beginning to 4,804. Aligned PTS and DTS retain the entire input span with identical coded video bytes in the matched 60-picture cases."
 evidence = ["E2300046"]
+
+[[claim]]
+id = "C2300048"
+entities = ["libmpr.movie-composition"]
+status = "verified-offline"
+text = "At 45 pictures in a stock-menu 4K 30p 100M recording, the 9,009-tick initial coded PTS lead omits the first 4,804 of 72,072 stereo frames. Shifting both timestamps restores all PCM with the same stored AVC bytes and composition offsets. Each file independently matches its own encoder ring suffix."
+evidence = ["E2300048", "E2300046"]
+
+[[claim]]
+id = "C2300049"
+entities = ["libmpr.movie-composition"]
+status = "verified-offline"
+text = "In ten additional complete 4K30 QEMU files the decoder checks 930 coded pictures, 929 edited pictures and 7,125 VCL slices. The only omitted display picture comes from the I/P control. All ten have XML and none has a thumbnail on the closed card."
+evidence = ["E2300048", "E2300045"]

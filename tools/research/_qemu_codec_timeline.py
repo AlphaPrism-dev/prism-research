@@ -320,7 +320,7 @@ def _chunks(data, table, count):
     return extents
 
 
-def compare_audio(state, ring, count, pcm):
+def compare_audio(state, ring, count, pcm, *, fmt=HD):
     """Compare the complete PCM payload with one bounded, unwrapped SA3 ring."""
     require(
         len(state) == 0x220 and len(ring) == 0x480000,
@@ -333,8 +333,13 @@ def compare_audio(state, ring, count, pcm):
         "Unknown audio ES ring",
     )
     cmd, size, requested = struct.unpack_from("<IIQ", state, 0x30)
-    # E1300022, progressive, unmarked YC events, 48 kHz, shared initial origin.
-    expected = ((count * 90000 * 1001) // 60000) * 48000 // 90000
+    # E1300022 bounds the HD60 conversion. E2300048 separately compares
+    # the 4K30 prediction with actual STOP residues at whole GOPs.
+    require(
+        fmt in (HD, UHD) and 0 < count <= 300 and count % fmt.n == 0,
+        "Audio cut requires an observed progressive movie shape",
+    )
+    expected = ((count * 90000 * 1001) // fmt.rate) * 48000 // 90000
     require(
         (cmd, size, requested) == (0x43, 16, expected),
         "No matching exclusive STOP residue",
@@ -490,8 +495,7 @@ def tables(data, fmt, count, reordered, *, audio_cut=None):
         "ctts_rows": count * 2 // 3 if reordered else 0,
     }
     if audio_cut is not None:
-        require(fmt == HD, "Audio ES comparison is limited to the HD60 acquisition")
-        summary["audio_cut"] = compare_audio(*audio_cut, count, payload)
+        summary["audio_cut"] = compare_audio(*audio_cut, count, payload, fmt=fmt)
     return pictures, summary
 
 
