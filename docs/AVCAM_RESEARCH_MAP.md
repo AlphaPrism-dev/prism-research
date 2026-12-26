@@ -212,6 +212,9 @@ answer. Effort is quoted as the measured scope, not as an estimate.
 
 ### 2B — IMX284 sensor, readout timing and P2S
 
+[E1300009](evidence/1300009-avcam-cs-command-rows.md) traces the 12-byte frame controls
+to a 96-row table indexed by the low byte of mode-sequencer slot zero.
+
 [E1300008](evidence/1300008-avcam-still-ee-profile-and-shutter-count.md) follows two display
 settings into the IMX284 and DFE records. The tested quality choices preserve H and V
 while selecting different geometry fields. The still EE setting feeds a separate

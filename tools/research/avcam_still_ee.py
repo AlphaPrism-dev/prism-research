@@ -16,15 +16,12 @@ import json
 from pathlib import Path
 from struct import pack
 
-from project_paths import PROJECT_ROOT
 from tools.research._avcam_still_ee_vm import (
-    ACTIVE, CANDIDATE, COMMANDS, COPY, CTRL, DELAY, FLAGS, FRAME, GOT, Guest,
+    ACTIVE, CANDIDATE, COMMANDS, COPY, CTRL, DEFAULT_IMAGE, DELAY, FLAGS, FRAME, GOT, Guest,
     IMAGE_SHA256, IMAGER, LOGGER, LR, MANAGER, PRIMARY, RETURN, SECONDARY, SENSOR,
-    SETTINGS, SP, check, load_image,
+    SETTINGS, SP, check, ensure_ready,
 )
 
-DEFAULT_IMAGE = (PROJECT_ROOT / "firmware/extracted_Update_ILCE6400V200/firmware.tar_unpacked"
-                 / "0700_part_image/dev/nflasha3_unpacked/av-cam.bin")
 LAYOUTS = (0x18000000, 0x21000000)
 IMAGER_KEYS = (11, 55, 104, 78, 1, 18, 8, 102, 10, 3, 68, 5, 7, 70, 15, 19, 31, 137, 47)
 SUB, AUX, TIMING = FRAME + 0x994, FRAME + 0x266C, FRAME + 0x948
@@ -277,9 +274,11 @@ def profile(g: Guest, key: int) -> dict:
     return dict(index=index, drive=drive, geometry=values[:2], timing=values[2:])
 
 
-def finish(g: Guest, c: Case, p: Prediction, row: dict):
+def finish(g: Guest, c: Case, p: Prediction, row: dict, *, command=None):
     """Independent post-event window in the same RAM, with the original selector."""
-    target = 0x63928D8A if g.latch else DELAY_STORE
+    target = 0x6376319E if command == 3 else 0x63928D8A
+    if not g.latch:
+        target = DELAY_STORE
     check(g.get(GOT + 0xA628), 0x6434C3C8, "timing manager")
     g.run(0x639289C4, target, {4: GOT, 5: g.get(GOT + 0xA628), 10: FLAGS},
           stack={0x430: row["selector"]})
@@ -294,6 +293,10 @@ def finish(g: Guest, c: Case, p: Prediction, row: dict):
         return
     check(g.latch.events, [p.delay, p.delay], "delay write and readback")
     check(g.get(0x6438D644), p.delay, "delay mirror")
+    if target == 0x6376319E:
+        check((g.reg(3), g.vm.reg_read(LR)), (0xF3C30000, 0x6379D653), "unserved read")
+        row.update(stop=hex(target), delay=g.latch.events[0])
+        return
     check(g.get(FRAME + 0xEA8, 1), int(bool(c.delay_control & 0x4000)), "delay minimum flag")
     check(g.get(g.sp + 0x2B8), row["key"], "pending profile")
     check(g.get(FRAME + 0xA64), row["key"], "active profile")
@@ -308,14 +311,21 @@ def finish(g: Guest, c: Case, p: Prediction, row: dict):
         check([args[2] for args in g.visits[0x638FB4E0]], [ACTIVE, g.sp + 0x2B8], "selector sources")
         check(len(g.visits[0x63D3C1FE]), 2, "clamp count")
     row.update(delay=g.latch.events[0], active=first, pending=other, shutter=shutter)
-    handoff(g, c, row)
+    handoff(g, c, row, command=command)
 
 
-def handoff(g: Guest, c: Case, row: dict):
+def handoff(g: Guest, c: Case, row: dict, *, command=None):
     """Use both native HS descriptor paths and check the ZAF arithmetic and diagnostic."""
     check(g.get(FRAME + 0x3270, 1), 1, "HS request")
-    g.run(0x63926ADA, 0x63926C90, {4: c.index, 5: GOT, 6: 0x6442EC68})
-    check(g.args()[:2], (0x6434CD7C, g.sp + 0x4C), "notification boundary")
+    notification = 0x63926C90 if command is None else 0x635DD4BC
+    g.run(0x63926ADA, notification, {4: c.index, 5: GOT, 6: 0x6442EC68})
+    if command is None:
+        check(g.args()[:2], (0x6434CD7C, g.sp + 0x4C), "notification boundary")
+    else:
+        check(g.args(), (0x8F013A, g.sp - 0x14, 0x40, 0), "unserved HS report")
+        check((g.reg(4), g.vm.reg_read(LR)), (0, 0x638E8C53), "report slot and caller")
+        check(g.get(0x6433064E, 2) >> 8, command, "HS report command")
+        row["hs_stop"] = hex(notification)
     # New window after the notification, no dispatch or completion supplied.
     copied = c.index == 2
     g.run(0x63926C94, 0x63926CB2 if copied else 0x63926F16, {4: c.index}, budget=16000)
@@ -379,7 +389,7 @@ def replay(image: bytes, scratch: int, observed: bool, latch: bool, c: Case, rev
 
 
 def verify(path: Path, *, latch: bool = False, reverse: bool = False) -> dict:
-    image = load_image(path)
+    image = ensure_ready(path)
     cases = list(scenarios())
     rows = {}
     for i, (name, case) in enumerate(reversed(cases) if reverse else cases):

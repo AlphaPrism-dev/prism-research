@@ -7,6 +7,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
+from tools.research import avcam_ee_commands as commands
 from tools.research import avcam_still_ee as ee
 from tools.research import _avcam_still_ee_vm as vm
 
@@ -60,12 +61,12 @@ class Expectations(unittest.TestCase):
         cases = list(ee.scenarios())
         self.assertEqual(len(cases), 208)
         self.assertEqual(len({c for _, c in cases}), len(cases))
-        self.assertEqual(Counter(name for name, _ in cases).most_common()[-1][1], 4)
+        self.assertEqual(set(Counter(name for name, _ in cases).values()), {4})
         self.assertEqual(Counter(ee.predict(c).stop for _, c in cases),
                          {ee.LOCK: 188, ee.CLEAR_FLAG: 4, ee.SET_FLAG: 16})
 
     def test_wrong_input_never_starts_a_vm(self):
-        directory = ee.PROJECT_ROOT / "artifacts" / "tests"
+        directory = vm.PROJECT_ROOT / "artifacts" / "tests"
         directory.mkdir(parents=True, exist_ok=True)
         with TemporaryDirectory(dir=directory) as tmp, patch.object(ee, "Guest") as create:
             image = Path(tmp) / "fixture"
@@ -77,6 +78,40 @@ class Expectations(unittest.TestCase):
             with patch.object(vm, "IMAGE_SIZE", 7), self.assertRaisesRegex(ValueError, "SHA-256"):
                 ee.verify(image)
             create.assert_not_called()
+
+
+class CommandRows(unittest.TestCase):
+    def test_mode_three_has_two_distinct_boundaries(self):
+        self.assertEqual(commands.first_boundary(3, 0), ee.LOCK)
+        self.assertEqual(commands.first_boundary(3, 1), commands.PERIPHERAL)
+        for index, rate in ((-1, 0), (96, 0), (3, 2)):
+            with self.assertRaises(ValueError):
+                commands.first_boundary(index, rate)
+
+    def test_all_stops_are_counted(self):
+        counts = Counter(commands.first_boundary(i, r) for i in range(96) for r in (0, 1))
+        self.assertEqual(counts, {ee.CLEAR_FLAG: 126, ee.LOCK: 29, ee.LOGGER: 28,
+                                  commands.NO_OBJECT: 6, commands.PERIPHERAL: 3})
+
+    def test_missing_comparison_or_stale_second_selector_is_detected(self):
+        rows = {f"{i:02x}/{q}/{r}": {} for i in range(96) for q in (0, 1) for r in (0, 1)}
+        for index in commands.BOTH + commands.QUALITY + (5, 0x3C):
+            for q in (0, 1):
+                for r in (0, 1):
+                    count = 2 if not r and index not in commands.QUALITY + (5,) else 1
+                    key = {5: 1, 0x3C: 3}.get(index, 1 + q * 2)
+                    rows[f"{index:02x}/{q}/{r}"].update(key=key, shutter=count, pending=1, zaf=count-1)
+        commands.check_contrasts(rows)
+        rows["02/0/0"]["pending"] = 2
+        with self.assertRaisesRegex(ValueError, "pending control"):
+            commands.check_contrasts(rows)
+        rows["02/0/0"].clear()
+        with self.assertRaisesRegex(ValueError, "Incomplete ZAF"):
+            commands.check_contrasts(rows)
+
+    def test_wrong_boundary_is_never_an_empty_reply(self):
+        with self.assertRaisesRegex(ValueError, "Unqualified stop"):
+            commands.qualify_stop(None, 0, 0)
 
 
 class SyntheticWindows(unittest.TestCase):

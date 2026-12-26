@@ -586,7 +586,8 @@
         "C1300003",
         "C1300004",
         "C1300008",
-        "C1300009"
+        "C1300009",
+        "C1300010"
       ],
       "inactive_claims": []
     },
@@ -711,12 +712,19 @@
         "0x63928c62",
         "0x63923f96",
         "0x63f17d14",
-        "0xf340203c"
+        "0xf340203c",
+        "CS_Command",
+        "0x638f54a4",
+        "0x63e1f978",
+        "0x6392776c",
+        "0x64351f1c",
+        "0x64330600"
       ],
       "anchor": "avcam.md#avcam-still-ee",
       "active_claims": [
         "C1300008",
-        "C1300009"
+        "C1300009",
+        "C1300010"
       ],
       "inactive_claims": []
     },
@@ -25442,6 +25450,22 @@
         "kind": "claim",
         "id": "C1300009",
         "file": "1300008-avcam-still-ee-profile-and-shutter-count.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300010",
+        "file": "1300008-avcam-still-ee-profile-and-shutter-count.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1300009": [
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300010",
+        "file": "1300009-avcam-cs-command-rows.md",
         "status": "verified-offline"
       }
     ],
@@ -66786,6 +66810,9 @@
       "avcam"
     ],
     "1300008-avcam-still-ee-profile-and-shutter-count.md": [
+      "avcam"
+    ],
+    "1300009-avcam-cs-command-rows.md": [
       "avcam"
     ],
     "1600001-dmm-f03-rule0-headroom-and-dynamic-pool-resizing.md": [

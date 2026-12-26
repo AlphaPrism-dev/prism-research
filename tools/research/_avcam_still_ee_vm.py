@@ -1,4 +1,4 @@
-"""Private Python Unicorn harness for E1300008, with a single optional delay latch."""
+"""Private Python Unicorn harness for E1300008 and E1300009 with a single optional delay latch."""
 from __future__ import annotations
 
 from collections import defaultdict
@@ -9,9 +9,12 @@ from struct import pack, unpack_from
 import unicorn as uc
 from unicorn import arm_const as arm
 
+from project_paths import PROJECT_ROOT
 from tools.research.avcam_image import ORIL_BASE, parse_header
 from tools.research.spica_indexer import IMAGE_SHA256, IMAGE_SIZE
 
+DEFAULT_IMAGE = (PROJECT_ROOT / "firmware/extracted_Update_ILCE6400V200/firmware.tar_unpacked"
+                 / "0700_part_image/dev/nflasha3_unpacked/av-cam.bin")
 CODE_END, TABLE = 0x63DD6000, 0x645773C8
 GOT, FLAGS, MANAGER = 0x645A21E4, 0x643334E8, 0x64330A94
 CTRL, SENSOR, IMAGER = 0x641E42A4, 0x641E4664, 0x641E46D4
@@ -30,6 +33,7 @@ WRITABLE = (
     0x6438D000, 0x64407000, 0x64412000, 0x64413000, 0x64487000,
     0x6448F000, 0x64493000, 0x644D1000, 0x6453D000, 0x64542000, 0x64591000,
 )
+COMMAND_RAM = (0x641F5000, 0x6440A000, 0x64439000, 0x64582000)
 # Table index, command, entry, flag, checker and destination offset in g_set.
 COMMANDS = (
     (33, 0x4033, 0x63BDE580, 1, 0x63BD70A4, 0xAC),
@@ -46,6 +50,7 @@ WATCH = (
     0x63D3C1FE, 0x63928C62, 0x63D3D7BE, 0x63923F36, 0x63923F82, 0x63923F96,
     0x63923FA4, 0x63923FEC, LOGGER,
 )
+COMMAND_WATCH = (0x638E8410, 0x63D380E2, 0x638F54A4, 0x63AC49CC, 0x63D89D4E)
 
 
 def check(got, expected, label: str):
@@ -56,7 +61,7 @@ def check(got, expected, label: str):
         raise ValueError(f"{label} got {got!r}, expected {expected!r}")
 
 
-def load_image(path: Path) -> bytes:
+def ensure_ready(path: Path = DEFAULT_IMAGE) -> bytes:
     if not path.is_file():
         raise ValueError(f"Missing ILCE-6400 v2.00 av-cam.bin at {path}. Run "
                          "python -m tools.research.unpack_firmware firmware/Update_ILCE6400V200.exe "
@@ -106,7 +111,7 @@ class DelayLatch:
 class Guest:
     """Single case, pinned image, new stack for every independent window."""
 
-    def __init__(self, image: bytes, scratch: int, observed: bool, latch: bool):
+    def __init__(self, image: bytes, scratch: int, observed: bool, latch: bool, *, commands=False):
         self.base = scratch
         self.sp = scratch + 0x10000
         self.poison = 0xA7 if scratch == 0x18000000 else 0x5C
@@ -123,13 +128,13 @@ class Guest:
         vm.mem_map(ORIL_BASE, (len(image) + 4095) & ~4095, r)
         vm.mem_write(ORIL_BASE, image)
         vm.mem_protect(ORIL_BASE, CODE_END - ORIL_BASE, r | x)
-        for page in WRITABLE:
+        for page in WRITABLE + (COMMAND_RAM if commands else ()):
             vm.mem_protect(page, 4096, r | w)
         vm.mem_map(scratch, 0x5000, r | w)
         vm.mem_map(self.sp - 0x2000, 0x3000, r | w)
         self.latch = DelayLatch(vm) if latch else None
         if observed:
-            for pc in WATCH:
+            for pc in WATCH + (COMMAND_WATCH if commands else ()):
                 self.hooks.append(vm.hook_add(uc.UC_HOOK_CODE, self._visit, begin=pc, end=pc))
             for lo, hi in ((SETTINGS + 0xAC, SETTINGS + 0xCC), (FRAME + 0xAC, FRAME + 0xCC),
                            (FRAME + 0xA44, FRAME + 0xA68), (FRAME + 0xEB8, FRAME + 0xED4),
@@ -137,6 +142,9 @@ class Guest:
                            (CANDIDATE, CANDIDATE + 4), (COPY + 0xED0, COPY + 0xED4)):
                 self.hooks.append(vm.hook_add(uc.UC_HOOK_MEM_WRITE | uc.UC_HOOK_MEM_READ,
                                                self._effect, begin=lo, end=hi - 1))
+            if commands:
+                self.hooks.append(vm.hook_add(uc.UC_HOOK_MEM_WRITE, self._effect,
+                                               begin=FRAME + 0x1018, end=FRAME + 0x1023))
 
     def close(self):
         for hook in self.hooks:

@@ -4,7 +4,7 @@
 
 - **Scope:** The Sony BIONZ X (CXD90045) av-cam.bin ORIL v4 flat RTOS image across ILCE-6400 2.00 (indexed updater build 90d515cf... at 97.43 % dashboard maturity and physical camera build dd8f8d0c... with cross-build translation, indirect call edges, and reverse-translated Open Gate findings) and ILCE-7M3 4.04 (e1b0f84e..., 322 commands, cc_buf_idx_pa and real-body mod validation, and S1C/S2A static decode reaching 64.50 % overall maturity).
 - **Evidence span:** see record index; last reviewed 2026-12-26.
-- **Deep review:** 13 of 14 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 14 of 15 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Not covered here:** DMM kernel driver internals (dmm-idt area), per-mod FilmSimulations/SLog3Ext userland injection details (mods area), and live QEMU/physical-body av-cam boot loops (qemu-a6400 and hardware-live areas).
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
@@ -59,6 +59,7 @@ Current knowledge:
 - **C1300004** `OFFLINE` A second engine v16 pass with a larger search limit promotes 272 more shard 9R functions of av-cam.bin 90d515cf... from DECOMPILED to SPEC_READY (docs/avcam-map/concolic-v16-s9r-upgrades-4.jsonl, 0 differences in three replays). Failing the OSAL send through the genuine osal_uipc.ko API was tried and is not reachable in the VM, so no OSAL failure state was supplied. The overall score rises from 97.37 % to 97.43 %. ([E1300003](../evidence/1300003-avcam-concolic-v16-s9r-deep-pass.md))
 - **C1300008** `OFFLINE` The ILCE-6400 updater copies command 0x4033 to frame+0xac. In matched VD_Pre fixtures its two values select IMX284 keys 1 and 3, geometry fields 1996x570 and 1996x800, identical H/V fields 619/1940, and DFE drives 0x15 and 0x1e. Both rates preserve those fields. With policy 0 at 0x6442ec9e both resolutions select key 3. The heat branch can suppress the resolution load. ([E1300008](../evidence/1300008-avcam-still-ee-profile-and-shutter-count.md))
 - **C1300009** `OFFLINE` In the paired stage-2 fixtures the updater reads 0x40e1 at 0x63927bba and writes hint 2 or 0. A separate post-event window carries the active clamp result 2 or 1 to frame+0xed0. Both HS descriptor paths expose it as shut(next) in the ZAF window. Flag and timing controls remove the difference. Physical cadence and event delivery remain unverified. ([E1300008](../evidence/1300008-avcam-still-ee-profile-and-shutter-count.md))
+- **C1300010** `OFFLINE` The ILCE-6400 updater uses the low byte of mode-sequencer slot zero to select one of 96 packaged 12-byte CS records at 0x63e1f978. The replay exercises all four quality/rate pairs at every row. Thirteen rows reach all four ZAF comparisons under the supplied state. Six of those rows distinguish both settings, five only quality, one only rate and one neither. This does not establish which row the camera schedules. ([E1300009](../evidence/1300009-avcam-cs-command-rows.md), [E1300008](../evidence/1300008-avcam-still-ee-profile-and-shutter-count.md))
 
 ### <a id="avcam-a6400-camera-build"></a>ILCE-6400 av-cam.bin (physical camera build)
 
@@ -144,14 +145,15 @@ Current knowledge:
 
 Two independent updater command bytes reach the imager profile and the next shutter count under explicit frame-state conditions.
 
-Aliases: `still EE`, `display resolution`, `VD_Pre`, `UpdateModeState`, `shut(next)`, `0x4033`, `0x40e1`, `0x40ec`, `0x410d`, `0x64407cec`, `0x64407cfc`, `0x63927bba`, `0x638f6216`, `0x639233c2`, `0x63928c62`, `0x63923f96`, `0x63f17d14`, `0xf340203c`
+Aliases: `still EE`, `display resolution`, `VD_Pre`, `UpdateModeState`, `shut(next)`, `0x4033`, `0x40e1`, `0x40ec`, `0x410d`, `0x64407cec`, `0x64407cfc`, `0x63927bba`, `0x638f6216`, `0x639233c2`, `0x63928c62`, `0x63923f96`, `0x63f17d14`, `0xf340203c`, `CS_Command`, `0x638f54a4`, `0x63e1f978`, `0x6392776c`, `0x64351f1c`, `0x64330600`
 
 Current knowledge:
 
 - **C1300008** `OFFLINE` The ILCE-6400 updater copies command 0x4033 to frame+0xac. In matched VD_Pre fixtures its two values select IMX284 keys 1 and 3, geometry fields 1996x570 and 1996x800, identical H/V fields 619/1940, and DFE drives 0x15 and 0x1e. Both rates preserve those fields. With policy 0 at 0x6442ec9e both resolutions select key 3. The heat branch can suppress the resolution load. ([E1300008](../evidence/1300008-avcam-still-ee-profile-and-shutter-count.md))
 - **C1300009** `OFFLINE` In the paired stage-2 fixtures the updater reads 0x40e1 at 0x63927bba and writes hint 2 or 0. A separate post-event window carries the active clamp result 2 or 1 to frame+0xed0. Both HS descriptor paths expose it as shut(next) in the ZAF window. Flag and timing controls remove the difference. Physical cadence and event delivery remain unverified. ([E1300008](../evidence/1300008-avcam-still-ee-profile-and-shutter-count.md))
+- **C1300010** `OFFLINE` The ILCE-6400 updater uses the low byte of mode-sequencer slot zero to select one of 96 packaged 12-byte CS records at 0x63e1f978. The replay exercises all four quality/rate pairs at every row. Thirteen rows reach all four ZAF comparisons under the supplied state. Six of those rows distinguish both settings, five only quality, one only rate and one neither. This does not establish which row the camera schedules. ([E1300009](../evidence/1300009-avcam-cs-command-rows.md), [E1300008](../evidence/1300008-avcam-still-ee-profile-and-shutter-count.md))
 
-## Record index (14 files)
+## Record index (15 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -167,6 +169,7 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E1300003](../evidence/1300003-avcam-concolic-v16-s9r-deep-pass.md) | 2026-12-14 | av-cam.bin engine v16, deeper search: 272 more shard 9R functions to SPEC_READY | yes |  |
 | [E1300004](../evidence/1300004-avcam-concolic-v16-s9r-upgrades.md) | 2026-12-14 | av-cam.bin replay inputs derived from the branches (engine v16), 3,659 shard 9R functions to SPEC_READY | yes | find fewer rows. The engine was also corrected while the search ran, so a fresh build can return a slightly different set. `verify` has no such limit and is repeatable. / Lead, not corrected here:** the existing 9R ledgers also hold 256 SPEC_READY rows whose owner is another shard. Whether the 9R counter includes them was not established, and the old counters were not changed. |
 | [E1300008](../evidence/1300008-avcam-still-ee-profile-and-shutter-count.md) | 2026-12-26 | E1300008. Display quality selects an imager profile and still EE rate feeds a shutter count | yes |  |
+| [E1300009](../evidence/1300009-avcam-cs-command-rows.md) | 2026-12-26 | E1300009. Which packaged CS command rows consume the two still EE controls? | yes |  |
 | [E1880](../evidence/1880-avcam-live-service-table-irq-routing-and-build-identity.md) | 2026-11-28 | Live av-cam service table, LIRO IRQ routing and the running build | yes |  |
 | [E1881](../evidence/1881-avcam-cross-build-address-translation.md) | 2026-11-29 | Address translation from the indexed av-cam build to the camera build | yes |  |
 | [E1882](../evidence/1882-avcam-indirect-call-edges-and-missed-function-starts.md) | 2026-11-29 | Indirect call edges in av-cam and the function starts that the catalogue misses | yes |  |
