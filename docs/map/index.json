@@ -22,7 +22,7 @@
     "avcam": {
       "title": "av-cam.bin (ORIL RTOS) static index, cross-build translation, and shard maturity",
       "doc": "docs/map/avcam.md",
-      "reviewed": "2026-12-14",
+      "reviewed": "2026-12-26",
       "evidence_span": "see record index"
     },
     "bionz-xr": {
@@ -584,7 +584,8 @@
         "C1300001",
         "C1300002",
         "C1300003",
-        "C1300004"
+        "C1300004",
+        "C1300022"
       ],
       "inactive_claims": []
     },
@@ -636,6 +637,29 @@
         "AVC01",
         "AVC02",
         "AVC03"
+      ],
+      "inactive_claims": []
+    },
+    "avcam.ec_adc": {
+      "area": "avcam",
+      "name": "ILCE-6400 2.00 EC client and synchronous ADC service",
+      "kind": "module",
+      "address": "0x63a59708",
+      "aliases": [
+        "ADC_GET_DATA",
+        "TSK_ADC",
+        "avcam_ec_adc",
+        "0x00720018",
+        "0x63864184",
+        "0x63864188",
+        "0x638641b2",
+        "0x63a59a1a",
+        "0x63a596a8",
+        "0x64438964"
+      ],
+      "anchor": "avcam.md#avcam-ec-adc",
+      "active_claims": [
+        "C1300022"
       ],
       "inactive_claims": []
     },
@@ -11491,6 +11515,7 @@
     "0x602b2c68": "fn.dwc3-ep0-interrupt",
     "0x602b94a4": "fn.setup-req",
     "0x635c6000": "avcam.oril_header",
+    "0x63a59708": "avcam.ec_adc",
     "0x63ab48e8": "img.photometric-square-root",
     "0x63acac20": "img.color-axis-classifier",
     "0x63acad40": "img.color-score-dispatch",
@@ -25393,6 +25418,15 @@
         "kind": "frontier",
         "id": "F02",
         "file": "1300004-avcam-concolic-v16-s9r-upgrades.md"
+      }
+    ],
+    "E1300019": [
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300022",
+        "file": "1300019-avcam-ec-adc-sync.md",
+        "status": "verified-offline"
       }
     ],
     "E1600001": [
@@ -45724,6 +45758,13 @@
       }
     ],
     "E8146": [
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300022",
+        "file": "8146-dfeout-resource-mask-lifetime.md",
+        "status": "verified-offline"
+      },
       {
         "area": "dfeout",
         "kind": "claim",
@@ -66733,6 +66774,9 @@
       "avcam"
     ],
     "1300004-avcam-concolic-v16-s9r-upgrades.md": [
+      "avcam"
+    ],
+    "1300019-avcam-ec-adc-sync.md": [
       "avcam"
     ],
     "1600001-dmm-f03-rule0-headroom-and-dynamic-pool-resizing.md": [
