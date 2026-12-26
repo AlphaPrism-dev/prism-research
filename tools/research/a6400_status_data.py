@@ -217,28 +217,44 @@ class StatusSnapshot:
         )
 
 
+MOVIE_SERIES = EvidenceRef(
+    evidence_id="E6400007",
+    path="docs/evidence/6400007-movie-channel-sequence.md",
+    date="2026-12-27",
+    title="ILCE-6400 in QEMU records five successive movies",
+    demonstrated=(
+        "The original guest wrote five MP4, XML and JPEG sets per card in two 4K30 series and one HD60 series. "
+        "All 1,335 pictures and 1,585,584 stereo frames were checked."
+    ),
+    boundary="Synthetic sensor and microphone. Repeated 24p capture and physical camera timing remain unverified.",
+    tier="OFFLINE QEMU",
+)
+
+
 STATUS_SNAPSHOT = StatusSnapshot(
     schema_version=1,
-    as_of="2026-12-14",
-    latest=EvidenceRef(
-        evidence_id="E3800001",
-        path="docs/evidence/3800001-ilce-6400-8260-wbi-coverage-and-boot-loader-reload-of-av-cam.md",
-        date="2026-12-14",
-        title="Warm-boot image coverage and the boot loader's av-cam reload",
-        demonstrated=(
-            "On one owner's ILCE-6400 2.00 (8.2.6.0) dump the nflasha5 warm-boot image saves 78.48 MiB of Linux low memory and 60.04 MiB at 0x20021000..0x24000000, and no section covers the av-cam image at 0x035C6000..0x048C6000 or the 0x80000000 bank. "
-            "The EXBL loader reads its file table from backup item 0x00FA0080; boot modes 10 to 12 load only av-cam.bin, idt_cam.bin and bonobo.bin, the table's files the image does not hold. "
-            "liro.ko saves the av-cam service table and data range only for a pm state 4 suspend and restores them only after DRAM loss."
-        ),
-        boundary=(
-            "Static analysis of one body's flash dump (REA/Ghidra decompiles of liro.ko and the EXBL loader, WBI and BK4 parsing); no camera, USB, SD or /dev/mem access and no QEMU run. "
-            "That a battery pull reverts av-cam patches while a power-switch OFF keeps them is inferred; which boot mode each power event produces was not traced."
-        ),
-        tier="OFFLINE STATIC ANALYSIS",
-    ),
-    headline="ILCE-6700 kernel boot & partitions | ILCE-6400A SD boot & 10 mods | ILCE-6100 MLCR & Film Sims",
+    as_of=MOVIE_SERIES.date,
+    latest=MOVIE_SERIES,
+    headline="ILCE-6400 movie sequences | ILCE-6700 kernel boot | ILCE-6400A SD boot | ILCE-6100 MLCR",
     cards=(
-            EvidenceRef(
+        MOVIE_SERIES,
+        EvidenceRef(
+            evidence_id="E3800001",
+            path="docs/evidence/3800001-ilce-6400-8260-wbi-coverage-and-boot-loader-reload-of-av-cam.md",
+            date="2026-12-14",
+            title="Warm-boot image coverage and the boot loader's av-cam reload",
+            demonstrated=(
+                "On one owner's ILCE-6400 2.00 (8.2.6.0) dump the nflasha5 warm-boot image saves 78.48 MiB of Linux low memory and 60.04 MiB at 0x20021000..0x24000000, and no section covers the av-cam image at 0x035C6000..0x048C6000 or the 0x80000000 bank. "
+                "The EXBL loader reads its file table from backup item 0x00FA0080; boot modes 10 to 12 load only av-cam.bin, idt_cam.bin and bonobo.bin, the table's files the image does not hold. "
+                "liro.ko saves the av-cam service table and data range only for a pm state 4 suspend and restores them only after DRAM loss."
+            ),
+            boundary=(
+                "Static analysis of one body's flash dump (REA/Ghidra decompiles of liro.ko and the EXBL loader, WBI and BK4 parsing); no camera, USB, SD or /dev/mem access and no QEMU run. "
+                "That a battery pull reverts av-cam patches while a power-switch OFF keeps them is inferred; which boot mode each power event produces was not traced."
+            ),
+            tier="OFFLINE STATIC ANALYSIS",
+        ),
+        EvidenceRef(
             evidence_id="E9625",
             path="docs/evidence/9625-a6700-sys-event-3-feeds-empty-row-3-and-devpanel-row-0-is-fed-by-sys-event-0.md",
             date="2026-12-09",

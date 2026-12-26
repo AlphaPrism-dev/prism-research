@@ -337,8 +337,8 @@ def compare_audio(state, ring, count, pcm, *, fmt=HD):
         "Unknown audio ES ring",
     )
     cmd, size, requested = struct.unpack_from("<IIQ", state, 0x30)
-    # E1300022 bounds the HD60 conversion. E2300048 separately compares
-    # the 4K30 prediction with actual STOP residues at whole GOPs.
+    # E1300022 bounds the HD60 conversion. E2300048 and E2300049 compare
+    # both UHD predictions with actual STOP residues at whole GOPs.
     require(
         fmt in (HD, UHD, UHD24, UHD24_HIGH) and 0 < count <= 300 and count % fmt.n == 0,
         "Audio cut requires an observed progressive movie shape",

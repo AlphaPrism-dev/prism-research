@@ -119,9 +119,11 @@ pip install -r requirements.txt
 python -m unittest discover -s tests -q
 ```
 
-The last recorded full offline suite had 4616 tests (2026-11-30, [`docs/TOOLCHAIN.md`](docs/TOOLCHAIN.md)); skips are never counted as passes. Latest Tier 1 RE record: [`E3800001`](docs/evidence/3800001-ilce-6400-8260-wbi-coverage-and-boot-loader-reload-of-av-cam.md).
+The ILCE-6400 firmware [recorded five movies in a row in QEMU (E6400007)](docs/evidence/6400007-movie-channel-sequence.md). Two 4K 30p series and one HD 60p series produced 15 MP4 files, each with XML and a JPEG thumbnail. Every picture was decoded and every stereo frame matched its encoder buffer. [Single 4K 24p recordings](docs/evidence/2300049-imola-24p.md) also passed the file checks. The sensor and microphone are models. Repeated 24p starts and physical timing remain open.
 
-![Research status: demonstrated results and remaining boundaries](docs/images/research-status.svg?v=efb43b35a7b8)
+The [2026-11-30 offline suite](docs/TOOLCHAIN.md) recorded 4616 tests, including 500 skips.
+
+![Research status: demonstrated results and remaining boundaries](docs/images/research-status.svg?v=07fc4eb64327)
 
 [Test suite growth over time](docs/images/test-growth.svg) · [av-cam.bin deep-analysis progress](docs/images/avcam-status.svg) · [DFE output-path progress](docs/DFEOUT_RESEARCH_MAP.md) · [Current technical state](docs/CURRENT_STATE.md) · [Knowledge map](docs/map/README.md)
 

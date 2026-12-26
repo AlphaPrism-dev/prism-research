@@ -104,8 +104,12 @@ HD and 4K30 two-file checks on both extractions.
 - C14 acquired a second 24p channel but had no second start. C16,
   an initial public series using 0.42-second key presses, still had
   the movie resource and no final picture at the first late cut.
-  It retained the receipt without starting a second clip. The public
-  collector now uses the Q7 key timings for series longer than two.
+  It retained the receipt without starting a second clip. C17 saved
+  three HD files and reached channel 1 again on its fourth attempt.
+  No fourth encoder start was observed. The resource check prevented
+  a fifth attempt. The public collector now uses the Q7 key timings
+  for series longer than two. The wrap policy removes the specific
+  channel 4 outcome. It does not guarantee that each open succeeds.
 - The first Q5-HD and Q6-HD attempts missed the pinned 4K highlight
   before cancellation back to HD. The original gate refused both.
   Q7 uses longer key holds with the same screen identities.
