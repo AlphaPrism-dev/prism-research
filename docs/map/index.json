@@ -10847,7 +10847,6 @@
         "VCD40",
         "VCD41",
         "VCD42",
-        "VCD43",
         "VCD44",
         "VCD45",
         "VCD46",
@@ -10864,12 +10863,14 @@
         "VCD58",
         "VCD57",
         "VCD59",
-        "VCD60"
+        "VCD60",
+        "C3600001"
       ],
       "inactive_claims": [
         "VCD35",
         "VCD36",
-        "VCD39"
+        "VCD39",
+        "VCD43"
       ]
     },
     "vcdcodec.z90-bin": {
@@ -10903,24 +10904,26 @@
       "active_claims": [
         "VCD01",
         "VCD29",
-        "VCD30",
         "VCD33",
         "VCD34",
         "VCD40",
         "VCD41",
         "VCD42",
-        "VCD43",
         "VCD46",
         "VCD47",
         "VCD49",
         "VCD51",
         "VCD54",
         "VCD57",
-        "VCD59"
+        "VCD59",
+        "C3600002",
+        "C3600005"
       ],
       "inactive_claims": [
+        "VCD30",
         "VCD35",
-        "VCD39"
+        "VCD39",
+        "VCD43"
       ]
     },
     "vcdcodec.vbb-rx": {
@@ -10934,13 +10937,15 @@
       ],
       "anchor": "vcdcodec.md#vcdcodec-vbb-rx",
       "active_claims": [
-        "VCD03",
         "VCD19",
-        "VCD27",
         "VCD40",
-        "VCD41"
+        "VCD41",
+        "C3600004",
+        "C3600006"
       ],
       "inactive_claims": [
+        "VCD03",
+        "VCD27",
         "VCD36"
       ]
     },
@@ -10955,14 +10960,16 @@
       ],
       "anchor": "vcdcodec.md#vcdcodec-reg-input-format",
       "active_claims": [
-        "VCD03",
         "VCD05",
         "VCD07",
-        "VCD27",
         "VCD40",
-        "VCD41"
+        "VCD41",
+        "C3600003",
+        "C3600004"
       ],
       "inactive_claims": [
+        "VCD03",
+        "VCD27",
         "VCD36"
       ]
     },
@@ -10977,12 +10984,14 @@
       ],
       "anchor": "vcdcodec.md#vcdcodec-reg-output-format",
       "active_claims": [
-        "VCD03",
-        "VCD27",
         "VCD40",
-        "VCD41"
+        "VCD41",
+        "C3600004",
+        "C3600005"
       ],
       "inactive_claims": [
+        "VCD03",
+        "VCD27",
         "VCD36"
       ]
     },
@@ -10997,11 +11006,12 @@
       ],
       "anchor": "vcdcodec.md#vcdcodec-reg-downcon",
       "active_claims": [
-        "VCD03",
         "VCD40",
-        "VCD41"
+        "VCD41",
+        "C3600004"
       ],
       "inactive_claims": [
+        "VCD03",
         "VCD36"
       ]
     },
@@ -11020,7 +11030,9 @@
         "VCD23",
         "VCD26",
         "VCD40",
-        "VCD41"
+        "VCD41",
+        "C3600004",
+        "C3600007"
       ],
       "inactive_claims": [
         "VCD36"
@@ -11052,21 +11064,27 @@
       "aliases": [
         "create_imola_enc_start_param",
         "0x80118c98",
-        "0x80118ca4"
+        "0x80118ca4",
+        "0x639c7f3c",
+        "0x63673f74"
       ],
       "anchor": "vcdcodec.md#vcdcodec-start-param",
       "active_claims": [
         "VCD08",
         "VCD23",
-        "VCD25",
         "VCD26",
         "VCD28",
-        "VCD30",
         "VCD32",
         "VCD40",
-        "VCD41"
+        "VCD41",
+        "C3600001",
+        "C3600002",
+        "C3600003",
+        "C3600007"
       ],
       "inactive_claims": [
+        "VCD25",
+        "VCD30",
         "VCD36"
       ]
     },
@@ -11077,7 +11095,12 @@
       "address": null,
       "aliases": [
         "InputFormat 0..6",
-        "BasebandConf"
+        "BasebandConf",
+        "PIN_YC_IMAGE_SIZE_INFO",
+        "0x6392a6c0",
+        "0x636a0d28",
+        "0x638ee430",
+        "0x63d3b4b4"
       ],
       "anchor": "vcdcodec.md#vcdcodec-inputformat-contract",
       "active_claims": [
@@ -11085,9 +11108,16 @@
         "VCD06",
         "VCD10",
         "VCD18",
-        "VCD25"
+        "C3600001",
+        "C3600002",
+        "C3600003",
+        "C3600005",
+        "C3600006",
+        "C3600007"
       ],
-      "inactive_claims": []
+      "inactive_claims": [
+        "VCD25"
+      ]
     },
     "vcdcodec.if5-packing": {
       "area": "vcdcodec",
@@ -23044,7 +23074,7 @@
         "kind": "claim",
         "id": "VCD03",
         "file": "0815-a6400-cxd90045-10bit-pre-imola-donor-audit.md",
-        "status": "verified-offline"
+        "status": "retracted"
       },
       {
         "area": "vcdcodec",
@@ -24419,7 +24449,7 @@
         "kind": "claim",
         "id": "VCD25",
         "file": "0868-vcdcodec-c1c-mailbox-c2a-limits-and-c2b-vbb-decode.md",
-        "status": "verified-offline"
+        "status": "retracted"
       },
       {
         "area": "vcdcodec",
@@ -24433,7 +24463,7 @@
         "kind": "claim",
         "id": "VCD27",
         "file": "0868-vcdcodec-c1c-mailbox-c2a-limits-and-c2b-vbb-decode.md",
-        "status": "verified-offline"
+        "status": "refuted"
       },
       {
         "area": "vcdcodec",
@@ -24584,7 +24614,7 @@
         "kind": "claim",
         "id": "VCD30",
         "file": "0873-vcdcodec-boot-mailbox-vui-and-sabin-container-decode.md",
-        "status": "verified-offline"
+        "status": "retracted"
       },
       {
         "area": "vcdcodec",
@@ -41758,7 +41788,7 @@
         "kind": "claim",
         "id": "VCD43",
         "file": "3600001-vcdcodec-f01-vcd10-f03-f04-contracts.md",
-        "status": "verified-offline"
+        "status": "refuted"
       },
       {
         "area": "vcdcodec",
@@ -41908,6 +41938,63 @@
         "id": "VCD60",
         "file": "3600016-vcdcodec-zima-pe-vliw-wave5-replays.md",
         "status": "verified-offline"
+      }
+    ],
+    "E3600017": [
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "C3600001",
+        "file": "3600017-vcdcodec-input-format.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "C3600002",
+        "file": "3600017-vcdcodec-input-format.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "C3600003",
+        "file": "3600017-vcdcodec-input-format.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "C3600004",
+        "file": "3600017-vcdcodec-input-format.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "C3600005",
+        "file": "3600017-vcdcodec-input-format.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "C3600006",
+        "file": "3600017-vcdcodec-input-format.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "C3600007",
+        "file": "3600017-vcdcodec-input-format.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "vcdcodec",
+        "kind": "frontier",
+        "id": "F02",
+        "file": "3600017-vcdcodec-input-format.md"
       }
     ],
     "E3700001": [
@@ -70753,6 +70840,9 @@
       "vcdcodec"
     ],
     "3600016-vcdcodec-zima-pe-vliw-wave5-replays.md": [
+      "vcdcodec"
+    ],
+    "3600017-vcdcodec-input-format.md": [
       "vcdcodec"
     ],
     "3700001-viewunified2-live-snapshot-vtable-and-rec-dag-promotion.md": [

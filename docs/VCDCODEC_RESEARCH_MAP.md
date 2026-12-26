@@ -185,13 +185,15 @@ Curated active denominator (E9668 + E9895):
 
 - **C2A:** whether `sa_avce_*` accepts a 3:2 Open Gate frame (HD 1996x1332 or
   6000x4000 into a 3840x2160 canvas) or clamps/rejects it.
-- **C2B:** the full `InputFormat` 0..6 dispatch beyond VBB_RX, including the
-  `InputFormat = 5` 40-bit packing question that E0815 leaves to VBB DMA.
+- **C2B:** [E3600017](evidence/3600017-vcdcodec-input-format.md) connects
+  two original YC profiles to IDs 3 and 6. All seven staged input IDs reach
+  channel-dependent address checks, the VBB driver and an AVC queue consumer.
+  Stock profile selection, physical ID 5 packing and sample precision remain open.
 - **C2C:** whether the 3:2 aspect is signalled in SPS/VUI or only in the
   container, and what `frame_cropping` describes.
-- **C1C:** the encoder open-parameter struct shared by ARM
-  `create_imola_enc_start_param` and VCD `0x80118c98` (field order, offsets,
-  units).
+- **C1C:** [E3600017](evidence/3600017-vcdcodec-input-format.md) separates
+  the two command checks and the ARM and VCD parameter blocks. Live
+  transport, ownership and cache coherence remain outside that replay.
 - **C2E / F01:** the rate vtable slots `+0x24`/`+0x30`/`+0x38` of `0x80047a70`
   and the producer of parameter `+0x2f`; the HRD timebase/units and the
   `$s4+0x6cc`/`$s4+0xa98` caller tables; the shipped range of the parameter `+5`

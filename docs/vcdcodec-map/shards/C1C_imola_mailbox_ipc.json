@@ -20,7 +20,7 @@
         "file_offset": 1150104,
         "state": "SPEC_READY",
         "goal": "Recover the encoder open-parameter struct shared with the ARM create_imola_enc_start_param (fields, offsets, width/height/chroma/bit depth).",
-        "note": "E0868 decodes 0x80118c98 (3 JAL callers 0x8011656c/7268/7c78, D-cache invalidation 0x80B at 0x8011651c): validates +0x00..+0x1b, +0x0c width [32..4096], +0x10 height [16..4096], +0x14 stride >= align_up(width+xoff, align) (64 for InputFormat==3, 32 for <3, 2 else), +0x48 InputFormat (<7 -> 0x301e), +0x49 OutputFormat ([3..6] -> 0x301f). E0886 strict-bar recalibration: static MIPS32 decode complete; replayable VCD execution contract still open. E0887 Unicorn 2.1.4 MIPS32LE replay verified (width-align 0x8000e7f8, dead-bitdepth 0x8000e074, VBB_RX 0x8000e6c0 + 0xbf075100/5110/51b0, start-param 0x80118c98).",
+        "note": "E3600017 runs the full 0x1e command check through 0x8011656c. Baseband +0x48 must be below 7. The 16-aligned +0x14 buffer width must cover the rounded extent including any enabled x offset. Helper errors 0x301e and 0x3008 reach the first response as 0x371e and 0x3708. The +0x49 range check in E0868 belongs to the 0x28 caller.",
         "source": [
           "E0815",
           "E0868",
@@ -33,7 +33,8 @@
         },
         "evidence": [
           "E0886",
-          "E0887"
+          "E0887",
+          "E3600017"
         ]
       }
     ],
@@ -45,7 +46,7 @@
         "address": "0x800dc78c",
         "state": "SPEC_READY",
         "goal": "Map the ARM IMOLA<->VCD command mailbox: ring/queue framing, request/response headers, ownership and acknowledgement.",
-        "note": "E0873 decodes mailbox framing (0x800dc78c/0x800dc8d8/0x800db7b0): CmdPacketAlign=0x40 (cache 0x19), mailbox_grp_num=4 at 0x8019da48 (stride 0x18), doorbell 0x80000000|(sub<<16)|code written to *(grp+8), timer 0xbe0000ac logged to 0x80666aa0..0x80666c20. E0886 strict-bar recalibration: static answer verified; full runtime replay proof open. E0887 Unicorn 2.1.4 MIPS32LE + structural proof verified (crt0 0x80004368, assert_pkt 0x8011c8b4, CmdNum 0x8019d490 75/75, start-param 3240x2160 stride=3240->0x3008 vs 3264->0x0).",
+        "note": "E3600017 corrects E0873. The four response groups use 0x8018da48 with stride 0x18. Group 0 loads the +8 pointer and stores to 0xbf044020 at 0x800dc834. A zero status there can precede a dependent per-picture rejection. Live mailbox transport is open.",
         "source": [
           "recipe/vcdcodec-phase0",
           "E0873",
@@ -56,7 +57,8 @@
         },
         "evidence": [
           "E0886",
-          "E0887"
+          "E0887",
+          "E3600017"
         ]
       },
       {
@@ -65,7 +67,7 @@
         "address": "0x80118c98",
         "state": "SPEC_READY",
         "goal": "Recover the encoder open-parameter struct shared by ARM create_imola_enc_start_param and VCD 0x80118c98: field order, offsets and units.",
-        "note": "Decoded in E0868: +0x00/+0x01 flags, +0x04/+0x08 x/y_off, +0x0c width [0x20..0x1000], +0x10 height [0x10..0x1000], +0x14 stride, +0x18..+0x1b rate/mode flags, +0x48 InputFormat, +0x49 OutputFormat. E0886 strict-bar recalibration: static answer verified; full runtime replay proof open. E0887 Unicorn 2.1.4 MIPS32LE + structural proof verified (crt0 0x80004368, assert_pkt 0x8011c8b4, CmdNum 0x8019d490 75/75, start-param 3240x2160 stride=3240->0x3008 vs 3264->0x0).",
+        "note": "E3600017 connects the ILCE-6400 updater ARM start output at +8 (0x80-byte baseband block) and +0x88 (0x1c0-byte stream block) to separately staged VCD commands. For AVC, InputFormat is baseband +0x48. Stream +0x19/+0x1a select the internal format. Decode command 0x28 checks baseband +0x49.",
         "source": [
           "recipe/vcdcodec-phase0",
           "E0815",
@@ -77,7 +79,8 @@
         },
         "evidence": [
           "E0886",
-          "E0887"
+          "E0887",
+          "E3600017"
         ]
       },
       {

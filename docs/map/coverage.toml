@@ -24,10 +24,10 @@ map_area = "vcdcodec"
 backlog_area = "#vcdcodec"
 backlog_phrase = "10-bit/4:2:2/bitrate/VBV/GOP limits"
 verdict = "partial"
-evidence = ["E0815:pre-imola-donor-audit", "E9566:f01-bitrate-vbv-gop", "E0862", "E0868:vcdcodec", "E0873:vcdcodec", "E0877", "E0879", "E0881", "E0886", "E0887"]
-claims = ["VCD03", "VCD06", "VCD07", "VCD10", "VCD11", "VCD12", "VCD13", "VCD14", "VCD15", "VCD16", "VCD17", "VCD22", "VCD25", "VCD27", "VCD28", "VCD30", "VCD32", "VCD33", "VCD34", "VCD40", "VCD37", "VCD38", "VCD41"]
-frontiers = ["F01"]
-gap = "E9566, E0862, E0868, E0873, E0877, E0879, E0881, E0886, and E0887 prove 7/7 anchors + 12/12 questions + 2,614 pure-DAG fns in Unicorn 2.1.4 MIPS32LE, 660 DECOMPILED fns, 711 DECOMPILED string consumers, and 58/58 SABIN sub-image headers (vcdcodec 60.21% strict-bar), leaving the +5 selector range (F01) and 10-bit InputFormat producer (VCD10) open."
+evidence = ["E0815:pre-imola-donor-audit", "E9566:f01-bitrate-vbv-gop", "E0862", "E0868:vcdcodec", "E0873:vcdcodec", "E0877", "E0879", "E0881", "E0886", "E0887", "E3600017"]
+claims = ["VCD06", "VCD07", "VCD10", "VCD11", "VCD12", "VCD13", "VCD14", "VCD15", "VCD16", "VCD17", "VCD22", "VCD28", "VCD32", "VCD33", "VCD34", "VCD40", "VCD37", "VCD38", "VCD41", "C3600001", "C3600002", "C3600003", "C3600004", "C3600005", "C3600006", "C3600007"]
+frontiers = ["F01", "F02"]
+gap = "E3600017 traces staged YC profile selection, alignment and receive programming, leaving the active stock keys and buffers, physical packing and precision, and the shipped rate-selector range open."
 
 [[outcome]]
 id = "U-02"
@@ -46,10 +46,10 @@ map_area = "vcdcodec"
 backlog_area = "#vcdcodec"
 backlog_phrase = "non-stub video encoding"
 verdict = "partial"
-evidence = ["E0853", "E0862", "E0868:vcdcodec", "E0873:vcdcodec", "E0877", "E0879", "E0881", "E0886", "E0887"]
-claims = ["VCD20", "VCD21", "VCD24", "VCD25", "VCD27", "VCD28", "VCD29", "VCD30", "VCD31", "VCD32", "VCD33", "VCD34", "VCD40", "VCD37", "VCD38", "VCD41"]
-frontiers = ["F04"]
-gap = "E0853, E0862, E0868, E0873, E0877, E0879, E0881, E0886, and E0887 prove 7/7 anchors, 12/12 questions, 2,614 SPEC_READY + 660 DECOMPILED fns in Unicorn 2.1.4 MIPS32LE, 711 DECOMPILED strings, and 58/58 SABIN sub-image headers (vcdcodec 60.21% strict-bar), while live QEMU MIPS32 execution and ZIMA DSP microcode remain unmodelled (F04)."
+evidence = ["E0853", "E0862", "E0868:vcdcodec", "E0873:vcdcodec", "E0877", "E0879", "E0881", "E0886", "E0887", "E3600017"]
+claims = ["VCD20", "VCD21", "VCD24", "VCD28", "VCD29", "VCD31", "VCD32", "VCD33", "VCD34", "VCD40", "VCD37", "VCD38", "VCD41", "C3600002", "C3600003", "C3600004", "C3600005", "C3600006", "C3600007"]
+frontiers = ["F02", "F04"]
+gap = "E3600017 follows staged commands through VCD queues and an AVC configuration consumer, leaving real pixel DMA, slice and macroblock processing, completion and non-stub encoded output open."
 
 [[outcome]]
 id = "U-04"
