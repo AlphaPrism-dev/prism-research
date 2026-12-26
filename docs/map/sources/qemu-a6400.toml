@@ -1868,7 +1868,7 @@ evidence = ["E6400002", "E6400001", "E0785"]
 id = "C6400003"
 entities = ["qemu.ec-frames", "qemu.display"]
 status = "verified-offline"
-text = "The original selector at 0x639289ee uses the remaining countdown. A field-only prediction misses 198 of 2,271 floor paths. UpdateModeState at 0x6392330c executes a second write to 0x64351dc4, changing 3 to 1 in five observed intervals. No physical panel frequency is inferred."
+text = "The original selector at 0x639289ee uses the remaining countdown. A field-only prediction misses 198 of 2,271 floor paths. Only two of those choices involve differing values, equal after clamping. UpdateModeState at 0x6392330c executes a second write to 0x64351dc4, changing 3 to 1 in five observed intervals. No physical panel frequency is inferred."
 evidence = ["E6400002"]
 
 [[claim]]

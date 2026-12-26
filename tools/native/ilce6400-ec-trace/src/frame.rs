@@ -37,6 +37,11 @@ pub struct Totals {
     pub mode_writes: usize,
     pub adjustments: Vec<[u32; 4]>,
     pub field_counterexamples: Vec<[u32; 4]>,
+    pub distinct_source_exceptions: usize,
+    pub distinct_clamp_exceptions: usize,
+    pub early_starts_on_sender_cpu: usize,
+    pub lag_comparisons: usize,
+    pub lag_mismatches: [usize; 3],
 }
 
 #[derive(Debug, Copy, Clone, PartialEq, Eq)]
@@ -69,6 +74,13 @@ pub struct Transition {
 }
 
 impl Totals {
+    pub fn compare_lags(&mut self, a: &Frame, b: &Frame, c: &Frame) {
+        self.lag_comparisons += 1;
+        for (lag, window) in [a, b, c].into_iter().enumerate() {
+            self.lag_mismatches[lag] += usize::from(a.produced != window.consumed);
+        }
+    }
+
     pub fn adjacent(&mut self, a: &Frame, b: &Frame) -> Result<()> {
         require(
             b.number == a.number.wrapping_add(1),
@@ -136,6 +148,35 @@ impl<'a> Cursor<'a> {
 
 pub fn words(e: &Event, i: usize) -> Counts {
     WORDS.map(|offset| e.word(i, offset))
+}
+
+/// Check the absolute object, in addition to the register-relative address
+/// verified by the decoder. This applies even to the last open interval.
+pub fn observation_base(e: &Event) -> Result<()> {
+    let (register, address) = match e.id {
+        "shutter" | "putC" | "modeA" | "modeB" | "previous" | "countIn" | "loaded" | "reload" => {
+            (3, F)
+        }
+        "putA" | "countdown" | "gate" => (6, F),
+        "dispatch" => (3, S),
+        "doneA" | "doneB" => (4, S),
+        "auxActive" | "auxFloor" | "converted" => (5, AUX),
+        "tag" => (7, 0x643f0f38),
+        "inputTag" => (4, 0x6449d481),
+        "query" => (4, 0x643e89f4),
+        "shared" => (0, 0x62e70600),
+        "adcWords" => (3, 0x6441506c),
+        "plane" => (0, 0x7679a390),
+        "grid" => (7, 0x643ea174),
+        "release" => (0, STAGE + 0xbc),
+        "issue" => (0, 0x6434cc3c),
+        "submit" => (0, 0x643e89d8),
+        _ => return Ok(()),
+    };
+    require(
+        e.r[register] == address,
+        "unexpected absolute observation base",
+    )
 }
 
 impl State {
@@ -300,7 +341,12 @@ fn display(c: &mut Cursor, total: &mut Totals) -> Result<([u32; 3], u32, Counts,
         if let Some(p) = parity {
             require(p.r[2] == s.word(6, 0) && p.r[3] == field, "phase operands")?;
         }
-        total.selection_exceptions += usize::from(current != (field == 0));
+        if current != (field == 0) {
+            total.selection_exceptions += 1;
+            let old = s.word(4, 0);
+            total.distinct_source_exceptions += usize::from(old != a.r[0]);
+            total.distinct_clamp_exceptions += usize::from(old.min(2) != a.r[0].min(2));
+        }
     }
     Ok((out, field, consumed, s.word(4, 0)))
 }
@@ -561,7 +607,11 @@ pub fn analyze(events: &[Event], totals: &mut Totals, levels: &[u32; 63]) -> Res
             && returned < index("post")?,
         "job submission return",
     )?;
-    totals.concurrent_starts += usize::from(index("job")? < returned);
+    if index("job")? < returned {
+        totals.concurrent_starts += 1;
+        totals.early_starts_on_sender_cpu +=
+            usize::from(events[index("job")?].cpu == events[index("submit")?].cpu);
+    }
     let sequence: Vec<_> = events
         .iter()
         .filter(|e| !matches!(e.id, "main" | "submitted" | "start"))

@@ -45,6 +45,15 @@ class CaptureTests(unittest.TestCase):
                 ec.capture(self.root / "a", old, self.root / "qemu", None, False)
             prepare.assert_not_called()
 
+    def test_pinned_launcher_needs_its_two_research_helpers(self):
+        script = self.root / "emulators/qemu-a6400/run.sh"
+        for item in ("tools/toolchain.json", "tools/research/qemu_media.py"):
+            with self.assertRaisesRegex(FileNotFoundError, "ALPHAPRISM_EMULATORS"):
+                ec.check_layout(script)
+            (self.root / item).parent.mkdir(parents=True, exist_ok=True)
+            (self.root / item).touch()
+        ec.check_layout(script)
+
     def test_session_discards_inherited_storage_and_qemu_switches(self):
         with patch.object(ec.flow, "find_sequencer_table_va", return_value=(1, 0)):
             s = ec.Session(self.root, self.root / "sd.img", "unverified", data_dir=self.root)

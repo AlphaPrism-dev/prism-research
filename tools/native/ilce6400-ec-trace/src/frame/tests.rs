@@ -222,6 +222,18 @@ fn comparison_aligns_next_frame_and_resists_an_off_by_one() {
 }
 
 #[test]
+fn common_triples_distinguish_zero_one_and_two_interval_lags() {
+    let mut totals = Totals::default();
+    let a = analyze(&interval(), &mut totals, &levels()).unwrap();
+    let mut b = analyze(&interval(), &mut totals, &levels()).unwrap();
+    let c = analyze(&interval(), &mut totals, &levels()).unwrap();
+    b.consumed = a.produced;
+    totals.compare_lags(&a, &b, &c);
+    assert_eq!(totals.lag_comparisons, 1);
+    assert_eq!(totals.lag_mismatches, [1, 0, 1]);
+}
+
+#[test]
 fn four_interval_reload_keeps_history_even_when_active_changes() {
     let mut s = State {
         armed: 1,

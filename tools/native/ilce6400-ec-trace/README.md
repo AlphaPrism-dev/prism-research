@@ -1,8 +1,8 @@
 # ILCE-6400 exposure trace verifier
 
 This read-only Rust tool joins a packaged QEMU run to the original EC
-workers. It checks ordered instruction observations, the two 32-byte
-record prefixes, four scalar calls, six outputs and the following
+workers. It checks ordered instruction observations, the first 16 bytes
+of each 32-byte writer record, four scalar calls, six outputs and the following
 frame's inputs. The [measurement record](../../../docs/evidence/6400002-qemu-ec-frame-order.md)
 describes the scope and the remaining boundaries.
 
@@ -40,14 +40,23 @@ Use a macOS or Linux shell, including WSL2. Follow the
 [QEMU setup](../../../docs/TCG_TRACE_WORKFLOW.md) with the matching
 `sony-a6400` QEMU 11.1.3 build and its source tree, the repository
 Python environment, dosfstools, mtools, a C compiler and GLib development
-headers visible through `pkg-config`. Use the 2019 ILCE-6400 2.00 updater.
-The extraction must include the unpacked `nflasha3` tree. Only new output
+headers visible through `pkg-config`. Use an existing extraction of the
+2019 ILCE-6400 2.00 updater including the unpacked `nflasha3` tree. The
+repository's optional extraction command requires a separate Git-ignored
+`fwtool.py/fwtool.py` installation. The local checkout for this study
+was [ma1co/fwtool.py at cdba742](https://github.com/ma1co/fwtool.py/tree/cdba742b73eed5981480c326aeb30033aabf0223).
+
+The pinned launcher reads `tools/toolchain.json` and runs
+`tools.research.qemu_media` from its own repository root. The following
+commands select the in-tree launcher and observer in this revision, even
+when the normal project resolver would prefer a sibling checkout. The
+QEMU build in `Q` is separate from those source files. Only new output
 directories are accepted. Use simple absolute paths with letters, digits,
 slashes, dots, hyphens, plus signs and underscores.
 
 ```sh
-python -m tools.research.unpack_firmware firmware/Update_ILCE6400V200.exe
-# Set FW to the resulting firmware.tar_unpacked and Q to the QEMU source directory.
+# Set FW to firmware.tar_unpacked and Q to the QEMU source directory with build/.
+export ALPHAPRISM_EMULATORS="$PWD"
 out=$(mktemp -d)
 python -m tools.research.qemu_packaged_inputs "$FW" "$out/data"
 python -m tools.research.qemu_ec_capture "$FW" "$out/control" --qemu-dir "$Q" --data-dir "$out/data"
@@ -68,7 +77,7 @@ bars, no lens and no debugger. They do not access a physical device.
 
 ## Interpreting a result
 
-A successful run prints one `A6ECR004` JSON object. The control reports
+A successful run prints one `A6ECR005` JSON object. The control reports
 only the seven RAM observations with `timing` set to null. A trace also
 reports each checkpoint's last event, the number of complete intervals,
 the adjacent comparisons, the first four exceptions to a field-only
@@ -76,8 +85,9 @@ selector and up to 32 changes in the six EC outputs. Each adjustment
 gives the frame number, firmware line argument, old value and new value.
 The elapsed guest tick count, initial state and event counts may vary.
 
-The reader accepts only the observed paths, including the two orderings
-of the cross-core send return and job entry. It requires a following
+The reader checks the launch metadata, chronological samples and resource
+transition. It accepts both observed orders of the send return and job
+entry, including preemption on the same core. It requires a following
 frame-handler entry to close an interval. A partial final interval is
 listed separately. Wrong inputs, incomplete lines, inconsistent counts,
 unobserved branches or a log reaching 220,000 events fail the check. A

@@ -19,7 +19,7 @@ The [input list](../../tools/native/ilce6400-ec-trace/inputs.json) pins
 the eight boot files, logging input, launcher, rear-panel helper, TCG
 source and the [64 instruction sites and 43 RAM reads](../../tools/native/ilce6400-ec-trace/probes.tsv).
 [Run identities](manifests/6400002-qemu-ec-frame-order.csv) give the
-SHA-256 of each private capture receipt, verifier stdout including its
+SHA-256 of each private capture receipt, `A6ECR005` verifier stdout including its
 final newline, observer and trace. The sample columns follow acquisition
 order. Trace cuts are byte counts. A and B are the two extractions in
 [E6400001](6400001-qemu-packaged-fat-locale.md).
@@ -79,6 +79,11 @@ stops at events 3,925, 16,132, 17,404, 22,066, 23,515, 30,810 and
 43,167. The final cut is inside the last, still open interval. Comparing
 RAM there adds no completed interval.
 
+The reader checks the absolute object addresses even in this final
+interval. It also compares all 16 timing bytes and 36 auxiliary bytes
+sampled at the third store against the later selection readback. The
+2,275 pairs agree, including one pair in each open tail.
+
 The shared byte at VA `0x62e70610` is zero throughout these samples.
 The descriptor at `0x643f5054` gives PA `0x1679a390` and 44 × 30
 halfwords. The entire 2,640-byte rectangle is zero at all 42 pauses.
@@ -134,12 +139,20 @@ checks the following order in each of 2,926 complete intervals.
    at the next dispatch. This compares only adjacent intervals
    within a run. It never joins two boots.
 
+As a timing control, compare the six outputs of each interval with
+selection in the same interval, one interval later, and two intervals
+later. Use only starts with both successors inside that run. On the
+same **2,918** starts the three offsets give **44, 0 and 40**
+mismatches respectively. This breaks the ambiguity caused by long
+stretches of equal values.
+
 The isolated test can choose a worker order. Here the original
 selection comes **before** the job and timer work with its own frame
 number. The timer setup site occurs after entry to MAIN VD_Pre in five
-intervals. Three jobs start before the submitter's return probe. The
-reader checks the order within each dependency and allows overlap
-between cores. It uses the translated instruction's `va` and records
+intervals. Three jobs start before the submitter's return probe.
+Two of those starts occurred on the submitter's own CPU. The reader
+checks the order within each dependency and allows interleaving.
+It uses the translated instruction's `va` and records
 how often the sampled PC register differs. Treating the block PC as
 the instruction site would misidentify 98,524 of 172,919 events.
 
@@ -166,7 +179,10 @@ at `0x6392337c` remains outside the admitted profile.
 On 655 direct copies the third count equals the active count. On
 2,271 floor paths the new byte selects F +`0xa44` when set and
 F +`0xa24` otherwise. Predicting that choice only from a clear
-field bit fails 198 times. The chosen value is capped at two before
+field bit fails 198 times. Only two of those choices involve different
+numeric values. Both pairs agree after the cap. The 198 observations
+distinguish branch selection without showing 198 different outputs.
+The chosen value is capped at two before
 applying A +`0x14` as a floor. A value above one rounds up to even.
 If F +`0xed8` plus the field is odd, the final count becomes one.
 That last change occurred once in each trace.
@@ -204,6 +220,13 @@ gives 2,2,2. The length of the intermediate state varies.
   checkpoint into a line or removing the last newline. Each changed
   log had its own explicitly recomputed test digest. These failures test
   the checks beyond file identity.
+- Review exposed five accepted but inconsistent copies. The earlier
+  reader missed a shifted base in the open tail, two contradictory
+  RAM observations at the third store, missing launch provenance
+  and seven copies of the same boot sample in the control. All five
+  now fail. The `A6ECF004` inputs are unchanged. Only the derived report
+  format and its result digests changed when adding the extra checks
+  and lag comparison. All previously reported fields match.
 
 No image, queue, ioctl result or memory value was supplied to the
 guest by the observer. The QEMU peripheral and media models remain

@@ -99,9 +99,22 @@ def observer_args(out: Path) -> str:
                                              probes=probes, derefs=refs, ring=0, max_events=MAX_EVENTS)
 
 
+def check_layout(launcher: Path):
+    # This pinned run.sh reads toolchain.json and invokes qemu_media from
+    # its own checkout. A separate emulator checkout can lack both.
+    root = launcher.parents[2]
+    for relative in ("tools/toolchain.json", "tools/research/qemu_media.py"):
+        if not (root / relative).is_file():
+            raise FileNotFoundError(
+                f"Missing {root / relative}. From the research root with the pinned in-tree launcher, "
+                'use export ALPHAPRISM_EMULATORS="$PWD" and repeat the capture.'
+            )
+
+
 def ensure_ready(updater: Path, qemu: Path, data: Path | None, out: Path, traced: bool) -> dict:
     """Check all boot inputs and create only new files in the caller's private output."""
     launcher = require_qemu_run_script()
+    check_layout(launcher)
     verify(launcher, PINS["launcher"])
     verify(launcher.parent / "tools/rear_panel.py", PINS["front_end"])
     version = toolchain_config()["qemu"]["version"]
