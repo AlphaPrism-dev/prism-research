@@ -178,7 +178,7 @@
     "viewunified2": {
       "title": "viewUnified2.so: the ILCE-6400 2.00 unified view and UI library",
       "doc": "docs/map/viewunified2.md",
-      "reviewed": "2026-12-07",
+      "reviewed": "2026-12-26",
       "evidence_span": "see record index"
     },
     "wifi-and-remote": {
@@ -11313,6 +11313,36 @@
       "active_claims": [
         "VWU02",
         "VWU08"
+      ],
+      "inactive_claims": []
+    },
+    "viewunified2.lcd-quality": {
+      "area": "viewunified2",
+      "name": "Setup2 Display Quality on ILCE-6400 2.00",
+      "kind": "problem",
+      "address": null,
+      "aliases": [
+        "CmnViewProcessDataElementCustomLCDQuality",
+        "cmnViewSettingNodeRootLCDQuality",
+        "PARAMID_BATTERY_SUPPLY_STATE",
+        "PS_BATT_SUPPLY_UNUSED",
+        "isCameraNotBatteryPowered",
+        "@M007",
+        "PS_TYPE_ACV",
+        "0x01070c8a",
+        "0x454a70",
+        "0x492aec",
+        "0x492b00",
+        "0x6716a6",
+        "0x16040001",
+        "0x00924126",
+        "0x00280261",
+        "0x63a64b7c",
+        "0x63a63018"
+      ],
+      "anchor": "viewunified2.md#viewunified2-lcd-quality",
+      "active_claims": [
+        "C3700001"
       ],
       "inactive_claims": []
     },
@@ -41967,6 +41997,15 @@
         "status": "verified-offline"
       }
     ],
+    "E3700002": [
+      {
+        "area": "viewunified2",
+        "kind": "claim",
+        "id": "C3700001",
+        "file": "3700002-a6400-display-quality-power-predicate.md",
+        "status": "verified-offline"
+      }
+    ],
     "E3800001": [
       {
         "area": "wifi-and-remote",
@@ -70821,6 +70860,9 @@
       "vcdcodec"
     ],
     "3700001-viewunified2-live-snapshot-vtable-and-rec-dag-promotion.md": [
+      "viewunified2"
+    ],
+    "3700002-a6400-display-quality-power-predicate.md": [
       "viewunified2"
     ],
     "3800001-ilce-6400-8260-wbi-coverage-and-boot-loader-reload-of-av-cam.md": [
