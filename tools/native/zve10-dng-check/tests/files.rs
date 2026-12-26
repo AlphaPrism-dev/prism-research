@@ -259,6 +259,38 @@ fn declared_model_length_and_rate_type_are_independent_of_sample_equality() {
 }
 
 #[test]
+fn nominal_movie_header_diff_is_independent_of_strip_depth() {
+    let c = Case::new("nominal");
+    c.put("meta.json", META);
+    c.put("frames.raw", words(2));
+    for bits in [12, 16] {
+        let nominal = image(bits, 2);
+        let mut predicted = nominal.clone();
+        as_declared(&mut predicted, true, true);
+        let diff: Vec<_> = predicted
+            .iter()
+            .zip(&nominal)
+            .enumerate()
+            .filter_map(|(i, (&a, &b))| (a != b).then_some((i, a, b)))
+            .collect();
+        assert_eq!(
+            diff,
+            [
+                (230, 11, 12),
+                (324, 5, 10),
+                (460, 0xa8, 0xc0),
+                (464, 0xe8, 0xe9)
+            ]
+        );
+        assert_eq!(predicted[363], 0);
+        c.put(DNG, &predicted);
+        assert!(c.run("compare", false).contains("all samples match"));
+        c.put(DNG, &nominal);
+        assert!(c.run("compare", true).contains("24000/1001 (nominal)"));
+    }
+}
+
+#[test]
 fn reject_tiff_and_payload_mutants() {
     let c = Case::new("mutations");
     c.put("meta.json", META);

@@ -102,11 +102,28 @@ defines the entry structure, word alignment and ASCII count.
   that one-part-per-million difference separately from the type error.
   Neither a nominal rate nor a drop counter gives per-frame timing.
 
+For an exporter targeting both movie depths, count the encoded model bytes
+including the NUL, declare tag 51044 as type 10 and preserve the nominal
+integer pair 24000/1001. Independent synthetic files with these declarations
+differ from the predicted movie files at exactly four zero-based byte positions.
+The first two changes fix the field declarations. The last two preserve the
+nominal rate. They have no effect on the strip offset, file length or samples.
+
+| Offset | Field | Predicted byte | Nominal fixture byte |
+| ---: | --- | --- | --- |
+| 230 | Model count | `0b` | `0c` |
+| 324 | Rate type | `05` | `0a` |
+| 460 | Numerator | `a8` | `c0` |
+| 464 | Denominator | `e8` | `e9` |
+
+These are comparisons of this particular little-endian layout. They do
+not identify offsets in an arbitrary DNG file. The tool opens inputs read-only.
+
 ## Reproduction and limits
 
 Run the [Rust checker and tests](../../tools/native/zve10-dng-check/README.md)
 from the repository root. The test data are constructed locally. The first
-command runs the ten hermetic tests. The optional second command replays the
+command runs the eleven hermetic tests. The optional second command replays the
 independent reader check with libtiff 4.7.2 tools already on the path.
 
 ```sh
