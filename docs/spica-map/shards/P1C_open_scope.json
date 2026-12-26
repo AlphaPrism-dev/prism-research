@@ -3,13 +3,13 @@
   "shard": "P1C_open_scope",
   "title": "SPICA/CCNR ingest and loader path (scope open)",
   "phase": 1,
-  "summary": "E3000001 follows a cached movie tap record to the SPICA AIF registers. The scheduled transfer and the effect of the coefficients remain open.",
+  "summary": "E3000001 follows a cached movie tap record to the SPICA AIF registers. E3000002 separates the adjacent DCV pointer and replays saved HD tasks. Scheduled 4K transfer and scaling remain open.",
   "owner": "unassigned",
   "status": "UNMAPPED",
   "questions": [
     "Does the 4K tap loader write the four /usr/sabin sizes into spica_4k_sizes before or after the engine is armed, and who reads the table afterwards?",
     "Which shard owns the shared dcv_psf/spica loader global at 0x6435cc38: this one or the imaging pipeline?",
-    "Does a scheduled 4K frame fetch the selected span on channel 0x34 or 0x37, and which worker, if any, reads the separate VD_Pre snapshot at 0x64355f24?"
+    "Does a scheduled 4K frame fetch the selected span on channel 0x34 or 0x37, and does any path beyond the tested HD workers read the VD_Pre tap copy at 0x64355f24?"
   ],
   "deliverable": "Correlate the programmed tap address and length with a DMA read and a measured output change.",
   "scope": {
@@ -36,10 +36,11 @@
           "E0886",
           "E9637",
           "E9640",
-          "E3000001"
+          "E3000001",
+          "E3000002"
         ],
         "goal": "Who reads the 16-byte 4K SPICA tap descriptor record at 0x64351e44, and how does the loaded four-file record reach an engine input?",
-        "note": "The movie reader at 0x6392d7b2 uses 0x64351e44 or the HS copy at 0x6434dce4. The VD_Pre snapshot at 0x64355f24 is distinct. E3000001 verifies the selected pair at AIF +0x20/+0x24 on both units with a warm-cache fixture. Actual DMA and scaling remain open."
+        "note": "The movie reader at 0x6392d7b2 uses 0x64351e44 or the HS copy at 0x6434dce4. E3000001 verifies AIF programming on both units with cached fixtures. In E3000002 the YC worker reads 0x64355f20 for DCV. No tested publisher or worker reads 0x64355f24. Scheduled 4K selection, DMA and scaling remain open."
       }
     ]
   },

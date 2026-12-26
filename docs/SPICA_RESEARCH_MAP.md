@@ -52,8 +52,15 @@ yet shows that the token names a register, a descriptor field, or the trigger th
 [E3000001](evidence/3000001-spica-movie-tap-aif.md) follows the ILCE-6400
 movie path from a cached four-file request to AIF register writes. The reader
 at `0x6392d7b2` uses the primary record at `0x64351e44` or its HS copy at
-`0x6434dce4`. The separate VD_Pre snapshot at `0x64355f24` remains open.
+`0x6434dce4`.
 The selected length and address reach unit offsets `+0x1324` and `+0x1320`.
+
+[E3000002](evidence/3000002-spica-vd-pre-frame-selection.md) replays
+seven VD_Pre publications on saved preview and HD recording states.
+The YC callback reads the DCV pointer at `0x64355f20`. None of the
+tested windows reads the 16-byte tap copy at `0x64355f24`. The saved
+movie tasks use the primary vector. A counter fixture admits the
+resource requests, with DMM and RC still outside the later AIF replay.
 U-05 remains partial pending a scheduled transfer and a measured image effect.
 
 #### Inputs and setup
@@ -66,6 +73,10 @@ The test cases below use constructed inputs only.
 python -m tools.research.spica_tap_replay firmware/extracted_a6400/firmware.tar_unpacked/0700_part_image/dev/nflasha3_unpacked/av-cam.bin
 python -m unittest tests.test_spica_tap_replay -q
 ```
+
+The [saved-frame verifier](../tools/research/spica_frame_replay.py) additionally
+needs the extracted movie DCV table and three private E8146 RAM samples.
+See [input identities and commands](evidence/3000002-spica-vd-pre-frame-selection.md#inputs-and-setup).
 
 ## 2. How the denominators are built
 
@@ -121,7 +132,7 @@ record pins their address; the questions below remain open.
 | --- | --- | --- |
 | `P1A_spica_core` | 1 | Control, kick and IRQ layout of `0xF3810000..0xF3811FFF`, the Q11 monomial inputs, and the 3:2 Open Gate height limits. |
 | `P1B_ccnr_block` | 1 | Stripe overlap maths on `0xF3850000..0xF3851FFF`, the 2160 versus 3:2 height checks, and whether CCNR and APL are one block or two roles. |
-| `P1C_open_scope` | 1 | The movie tap record and programmed AIF span ([E3000001](evidence/3000001-spica-movie-tap-aif.md)). Verify the scheduled fetch and resulting image. |
+| `P1C_open_scope` | 1 | [Movie tap record and AIF span](evidence/3000001-spica-movie-tap-aif.md) and [saved HD frame selection](evidence/3000002-spica-vd-pre-frame-selection.md). Verify the scheduled 4K fetch and resulting image. |
 | `P2A_dual_stripe_split` | 2 | How a 4K frame splits into the `0xF3011000` / `0xF3111000` tiles and hands off to SPICA/CCNR. |
 | `P2B_yc_pin_handoff` | 2 | The located `YC_PIN` symbol cluster, the still-unlocated descriptor rings, producer ISR chain and the trigger that advances `ENC_WAIT_ENCODE` out of "state yc pin waiting". |
 | `P2C_open_scope` | 2 | The two YC report windows; scope is open until a reviewed move names their owner. |
@@ -174,7 +185,7 @@ Deliverable: Correlate the programmed tap address and length with a DMA read and
 
 - Does the 4K tap loader write the four /usr/sabin sizes into spica_4k_sizes before or after the engine is armed, and who reads the table afterwards?
 - Which shard owns the shared dcv_psf/spica loader global at 0x6435cc38: this one or the imaging pipeline?
-- Does a scheduled 4K frame fetch the selected span on channel 0x34 or 0x37, and which worker, if any, reads the separate VD_Pre snapshot at 0x64355f24?
+- Does a scheduled 4K frame fetch the selected span on channel 0x34 or 0x37, and does any path beyond the tested HD workers read the VD_Pre tap copy at 0x64355f24?
 
 ### `P2A_dual_stripe_split` - Dual-stripe 4K left/right tile split
 

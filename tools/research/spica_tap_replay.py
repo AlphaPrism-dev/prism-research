@@ -323,6 +323,8 @@ WATCH = {
 class Machine:
     """One bounded run. Only the observed profile installs read-only hooks."""
 
+    watched_pcs = WATCH
+
     def __init__(self, image: bytes, case: Case, observed: bool, starts=None):
         self.observed = observed
         self.windows = []
@@ -364,7 +366,7 @@ class Machine:
         if pc not in self.starts:
             thumb = vm.reg_read(cpu.UC_ARM_REG_CPSR) & 0x20
             self.starts[pc] = ("thumb" if thumb else "arm", size)
-        if pc in WATCH:
+        if pc in self.watched_pcs:
             self.visits[pc].append(tuple(self.reg(i) for i in (*range(7), 14)))
 
     def _access(self, vm, op, address, size, value, data):
@@ -387,14 +389,16 @@ class Machine:
     def word(self, address):
         return self.words(address)[0]
 
-    def run(self, start: int, stop: int = RETURN, regs=None):
+    def run(self, start: int, stop: int = RETURN, regs=None, *, limit=40000):
         # Treat every window as a fresh entry. Poison unspecified GPRs,
         # including volatile registers at each gap in the sequence.
         initial = {13: SP, 14: RETURN | 1, **(regs or {})}
         for i in range(15):
             self.vm.reg_write(REGISTERS[i], initial.get(i, 0xD0000000 + (i << 16)))
+        if limit <= 0:
+            raise Mismatch("instruction limit must be positive")
         try:
-            self.vm.emu_start(start | 1, stop, count=40000)
+            self.vm.emu_start(start | 1, stop, count=limit)
         except uc.UcError as exc:
             raise Mismatch(f"window {start:#x} faulted at {self.reg(15):#x}: {exc}") from exc
         check(hex(self.reg(15)), hex(stop), f"window {start:#x} stop")

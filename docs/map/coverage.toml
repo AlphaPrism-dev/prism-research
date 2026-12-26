@@ -68,10 +68,10 @@ map_area = "spica"
 backlog_area = "#spica"
 backlog_phrase = "6K→4K oversampling taps"
 verdict = "partial"
-evidence = ["E0602:sabin", "E0604", "E0846:avcam", "E0863", "E0869:spica", "E3000001"]
-claims = ["SPC08", "SPC23", "SPC27", "C3000001", "C3000002", "C3000003", "C3000004"]
+evidence = ["E0602:sabin", "E0604", "E0846:avcam", "E0863", "E0869:spica", "E3000001", "E3000002"]
+claims = ["SPC08", "SPC23", "SPC27", "C3000001", "C3000002", "C3000003", "C3000004", "C3000005", "C3000006", "C3000007", "C3000008", "C3000009"]
 frontiers = ["F01"]
-gap = "E3000001 verifies AIF tap programming on cached fixtures, while scheduled 4K selection, DMA reads of the programmed span and the resulting image remain unverified (F01)."
+gap = "The saved HD task replay has DMM and RC gaps, and scheduled 4K selection, DMA reads of the programmed tap span and the resulting image remain unverified (F01)."
 
 [[outcome]]
 id = "U-06"
