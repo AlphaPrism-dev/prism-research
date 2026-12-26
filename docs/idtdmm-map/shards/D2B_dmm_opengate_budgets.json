@@ -1766,7 +1766,7 @@
     },
     {
       "id": "dmm-unit-0x50b5f",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x50b5f",
       "extents": [
@@ -1777,10 +1777,11 @@
         "E0870",
         "E0884",
         "E9654",
-        "E1600011"
+        "E1600011",
+        "E1600014"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x50b5f (extent id(s) 0xf1).",
-      "note": "owner unattributed statically; 4-body dmm.ko Unicorn budget/rules decoded (46088192B, mask=0xffffffffffffffff, 4/4 bodies). E9654: literal ref in firmware/extracted_Update_ILCE6400V200/firmware.tar_unpacked/0700_part_image/dev/nflasha15_unpacked/lib/libObj.so@0x10a338; dmm.ko Alloc(rule=0) -> PA 0x1a000000, size=46088192B, handle=0x403. E1600011 audit: E9654's literal match is not an owner (no code path from a load of the value to a DMM request is shown); the dmm.ko grant stands; restored to its pre-E9654 state DECOMPILED."
+      "note": "owner unattributed statically; 4-body dmm.ko Unicorn budget/rules decoded (46088192B, mask=0xffffffffffffffff, 4/4 bodies). E9654: literal ref in firmware/extracted_Update_ILCE6400V200/firmware.tar_unpacked/0700_part_image/dev/nflasha15_unpacked/lib/libObj.so@0x10a338; dmm.ko Alloc(rule=0) -> PA 0x1a000000, size=46088192B, handle=0x403. E1600011 audit: E9654's literal match is not an owner (no code path from a load of the value to a DMM request is shown); the dmm.ko grant stands; restored to its pre-E9654 state DECOMPILED. E1600014: owner libObj.so 0x168ae4 through command selector 2 (Exec 0x1950ac), mode 1; replayed AllocUnitNew -> PA 0x1a000000, 0x2bf4000 B."
     },
     {
       "id": "dmm-unit-0x50b0b",
@@ -2170,7 +2171,7 @@
     },
     {
       "id": "dmm-unit-0x50d73",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x50d73",
       "extents": [
@@ -2181,10 +2182,11 @@
         "E0870",
         "E0884",
         "E9654",
-        "E1600011"
+        "E1600011",
+        "E1600014"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x50d73 (extent id(s) 0x12e).",
-      "note": "owner unattributed statically; 4-body dmm.ko Unicorn budget/rules decoded (524288B, mask=0x0000000000000001, 4/4 bodies). E9654: literal ref in firmware/extracted_Update_ILCE6400V200/firmware.tar_unpacked/0700_part_image/dev/nflasha15_unpacked/lib/libObj.so@0x1403e8; dmm.ko Alloc(rule=0) -> PA 0x17b80000, size=524288B, handle=0x403. E1600011 audit: E9654's literal match is not an owner (no code path from a load of the value to a DMM request is shown); the dmm.ko grant stands; restored to its pre-E9654 state DECOMPILED."
+      "note": "owner unattributed statically; 4-body dmm.ko Unicorn budget/rules decoded (524288B, mask=0x0000000000000001, 4/4 bodies). E9654: literal ref in firmware/extracted_Update_ILCE6400V200/firmware.tar_unpacked/0700_part_image/dev/nflasha15_unpacked/lib/libObj.so@0x1403e8; dmm.ko Alloc(rule=0) -> PA 0x17b80000, size=524288B, handle=0x403. E1600011 audit: E9654's literal match is not an owner (no code path from a load of the value to a DMM request is shown); the dmm.ko grant stands; restored to its pre-E9654 state DECOMPILED. E1600014: owner libObj.so 0x17b7c6 and 0x140298 through command selector 2 (Exec 0x1950ac), mode 1; replayed AllocUnitNew -> PA 0x17b80000, 0x80000 B."
     },
     {
       "id": "dmm-unit-0x174f60",
@@ -2223,7 +2225,7 @@
     },
     {
       "id": "dmm-unit-0x210b78",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x210b78",
       "extents": [
@@ -2235,10 +2237,11 @@
         "E0884",
         "E0886",
         "E9654",
-        "E1600011"
+        "E1600011",
+        "E1600014"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x210b78 (extent id(s) 0x136).",
-      "note": "owner unattributed statically; 4-body dmm.ko Unicorn budget/rules decoded (614400B, mask=0xffffffffffffffff, 4/4 bodies). E0886 strict-bar recalibration: unattributed 0B-budget leaf; dynamic size/owner open. E9654: literal ref in firmware/extracted_Update_ILCE6400V200/firmware.tar_unpacked/0700_part_image/dev/nflasha15_unpacked/lib/libObj.so@0x222454; dmm.ko Alloc(rule=0) -> PA 0x16244f00, size=614400B, handle=0x403. E1600011 audit: E9654's literal match is not an owner (no code path from a load of the value to a DMM request is shown); the dmm.ko grant stands; restored to its pre-E9654 state LOCATED."
+      "note": "owner unattributed statically; 4-body dmm.ko Unicorn budget/rules decoded (614400B, mask=0xffffffffffffffff, 4/4 bodies). E0886 strict-bar recalibration: unattributed 0B-budget leaf; dynamic size/owner open. E9654: literal ref in firmware/extracted_Update_ILCE6400V200/firmware.tar_unpacked/0700_part_image/dev/nflasha15_unpacked/lib/libObj.so@0x222454; dmm.ko Alloc(rule=0) -> PA 0x16244f00, size=614400B, handle=0x403. E1600011 audit: E9654's literal match is not an owner (no code path from a load of the value to a DMM request is shown); the dmm.ko grant stands; restored to its pre-E9654 state LOCATED. E1600014: owner libObj.so 0x2223ae through command selector 0x2d (Exec 0x2543c0), mode 1; replayed AllocUnitNew -> PA 0x16244f00, 0x96000 B."
     },
     {
       "id": "dmm-unit-0x155316",
@@ -11072,9 +11075,9 @@
   ],
   "summary": {
     "unmapped": 0,
-    "located": 77,
-    "decompiled": 116,
-    "spec_ready": 399,
+    "located": 76,
+    "decompiled": 114,
+    "spec_ready": 402,
     "total": 592
   }
 }

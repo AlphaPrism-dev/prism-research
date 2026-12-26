@@ -105,6 +105,7 @@ records = [
   "E1600011",
   "E1600012",
   "E1600013",
+  "E1600014",
   "E9006",
   "external-a6000-emulator/*",
   "E1600001:dmm",
@@ -850,6 +851,13 @@ entities = ["dmm.ko", "dmm.pool", "dmm.unit"]
 status = "verified-offline"
 text = "Six ILCE-6400 2.00 DMM units have owners that earlier call-site scans missed. av-cam requests 0x273 (0x63a84fac, 0x63a8525a), 0x2c5 or 0x3de (0x63723ac2) and 0x206 (0x63618d6c); libObj.so requests 0x1dc through builder 0x2ac198; libmpr.so requests 0x3a2 through builder 0x719174. Sent from av-cam with the owners' field values, the original dmm.ko grants 0x273 0x1a9000 B, 0x2c5 and 0x3de 0x96000, 0x206 0x240, 0x3a2 0x1000 and, at Open, 0x1dc 0xe220. libmpr.so 0x712eec also requests 0x1e7-0x201 in a loop, but it is a console memory test and names no owner."
 evidence = ["E1600013"]
+
+[[claim]]
+id = "DMM2813"
+entities = ["dmm.ko", "dmm.pool", "dmm.unit"]
+status = "verified-offline"
+text = "ILCE-6400 2.00 libObj.so requests three DMM units through command objects. For 0x50b5f (0x168ae4) and 0x50d73 (0x17b7c6, 0x140298) it sends ObjMsg(0x3900, 1) to command selector 2, whose Exec 0x1950ac copies the parameters into an opcode 1 message for queue 0x0061003c. For 0x210b78 (0x2223ae) it sends a 0x18-byte block to selector 0x2d, whose Exec 0x2543c0 sets opcode 1 with ConvertCmdMid(4, 0x401). Sent from av-cam with the same field values, the original dmm.ko grants 0x50b5f 0x2bf4000 B, 0x50d73 0x80000 and 0x210b78 0x96000. That each sequence uses the registered factory is inferred. No request for 0x1dd was found in libObj.so."
+evidence = ["E1600014"]
 
 # --------------------------------------------------------------- frontier
 
