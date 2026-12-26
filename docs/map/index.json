@@ -70910,6 +70910,9 @@
     "3000003-spica-scheduled-movie-taps/captures.csv": [
       "spica"
     ],
+    "3000003-spica-scheduled-movie-taps/holdout.csv": [
+      "spica"
+    ],
     "3001-avcam-s1b-uipc-linked-command-contracts.md": [
       "qemu-a6400"
     ],

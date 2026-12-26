@@ -943,6 +943,51 @@ PPM identity can also be checked by hashing the ASCII header
 `P6\n640 480\n255\n` followed by its decoded RGB bytes in row order.
 The images, traces, firmware and guest storage stay outside Git.
 
+### Replication on a second board build
+
+The [four later controls](3000003-spica-scheduled-movie-taps/holdout.csv)
+are independent of the 36-run matrix. A clean release build of the reader
+at `8a7e42ec2` first reproduced all 36 reports in reverse capture order.
+The local wrapper's case names and capture hashes matched the ledger.
+Decoded RGB data for all 705 original screenshots matched the PPM digests.
+
+The four new boots used the same packaged inputs, the second extraction
+of the updater, the auto-built observer and QEMU 11.1.3 at the same
+upstream commit, rebuilt with overlay tree
+`65835897baaf27ed94adb1128432a8f8de601acd` from research revision
+`c9acb6dba70f9a00f52b0cf6ec4bd41a276883f4`. Its executable SHA-256 was
+`98a74194ebfdb928f302a7c32de08e9becb768c4758e97638780c8807258ed50`.
+Use the reproduction loop above with `flow:sweep` at each setting, then
+`ram:off` at 4K 24p. The reader JSON hash includes its final LF.
+The four runs contain 261,976 additional events and 97 checked screens.
+
+| Mode / profile | Frame keys | Channel 0x34 / 0x37 | First pair / second pair |
+| --- | ---: | ---: | ---: |
+| HD, sweep | 267 | 267 / 0 | 239 / 28 |
+| 4K 24p, sweep | 124 | 124 / 124 | 248 / 0 |
+| 4K 30p, sweep | 141 | 141 / 141 | 282 / 0 |
+| 4K 24p, RAM | 94 | 94 / 94 | 188 / 0 |
+
+At HD keys 1,077 and 1,105 the selector pairs were again 1/0 and 0/1
+at the 24/16 to 25/16 crossing and its reverse. Both stripes gave 0/0
+at 4K keys 1,270 and 1,302 (24p), and 1,038 and 1,074 (30p). The RAM
+control saw 659 reads of the neighboring DCV field and 815 first-word
+stores to the snapshot, including 205 nonzero stores per word. It found
+no overlapping CPU read of the snapshot in the observed interval.
+
+The RAM observer slows execution. The initial recorder could exhaust a
+key pacing wait without recording how many frames elapsed. The current
+recorder stops on expiry or a reversed frame counter. A first strict
+24p attempt reached only four of five requested intervals in five seconds
+on the first MENU key-down. Its excluded 14,832-line trace has SHA-256
+`71488f4e770a1b7277205218034c13a1bd380dc8833bd37811f0736ba7ac5d8b`.
+Using the same 15-second ceiling as key-up preserved the five-interval
+requirement and the overall run limit. The new RAM control passed it.
+Earlier observations establish the recorded guest state at the checked
+boundaries. They cannot establish that every host pacing wait reached
+its intended number of frames. A concurrent launch refused by the
+per-checkout lock supplied no guest observation.
+
 ### Excluded attempts
 
 In addition to the limited [constructor](#where-the-parameter-words-come-from)

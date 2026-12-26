@@ -45,6 +45,7 @@ records = [
   "E3000002",
   "E3000003",
   "3000003-spica-scheduled-movie-taps/captures.csv",
+  "3000003-spica-scheduled-movie-taps/holdout.csv",
 ]
 deep_reviewed = [
   "E0602:sabin",

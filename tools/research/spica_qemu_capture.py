@@ -304,6 +304,21 @@ def finish_dispatch(qmp, trace, profile="tasks", mode="hd"):
     raise TimeoutError("No complete return in the shutdown window")
 
 
+def pace(read, ticks, timeout):
+    """Require the requested frame progress before sending the next key."""
+    at = words(read(0x0435184C, 4))[0]
+    until = time.monotonic() + timeout
+    seen = 0
+    while time.monotonic() < until:
+        time.sleep(0.10)
+        current = words(read(0x0435184C, 4))[0]
+        seen = (current - at) & 0xFFFFFFFF
+        require(seen < 0x80000000, f"Frame counter reversed from {at} to {current}")
+        if seen >= ticks:
+            return
+    raise TimeoutError(f"Only {seen} of {ticks} requested frame intervals within {timeout}s")
+
+
 def observe(session, args, probes, receipt):
     from PIL import Image
 
@@ -317,15 +332,6 @@ def observe(session, args, probes, receipt):
 
     def mark():
         return trace.stat().st_size if trace.exists() else 0
-
-    def pace(ticks, timeout):
-        # The memory observer slows the VM. Wait on the guest's own frame count.
-        at = words(read(0x0435184C, 4))[0]
-        until = time.monotonic() + timeout
-        while time.monotonic() < until:
-            time.sleep(0.10)
-            if (words(read(0x0435184C, 4))[0] - at) & 0xFFFFFFFF >= ticks:
-                break
 
     def edge(i, key, down):
         receipt["edges"].append([i, KEYS[key], down, mark(), round(time.monotonic()-start, 4)])
@@ -393,7 +399,7 @@ def observe(session, args, probes, receipt):
     receipt["repair"] = session.wait_model_repair(timeout_s=220, step_s=2.5 if memory else 1.5)
     time.sleep(8)
     if memory:
-        pace(46, 45)
+        pace(read, 46, 45)
     sample(0, "ready")
     groups = sequence(args.mode, args.profile, args.zoom)
     movie_start = groups.index("v11" if args.zoom == "sweep" else "v12")
@@ -411,13 +417,13 @@ def observe(session, args, probes, receipt):
             for down in (True, False):
                 edge(i, key, down)
                 if memory:
-                    pace(5 if down else (7 if navigating else 13), 5 if down else 15)
+                    pace(read, 5 if down else (7 if navigating else 13), 15)
                 else:
                     time.sleep(0.42 if down else (0.65 if navigating else 1.10))
         # Bound pre-REC traffic from the longer Custom Key menu traversal.
         delay = int(extra) * (0.35 if navigating else 1)
         if memory:
-            pace(min(110, delay * 9), 75)
+            pace(read, min(110, delay * 9), 75)
         else:
             time.sleep(delay)
         sample(i, group)
@@ -506,19 +512,25 @@ def main(argv=None):
     if not hasattr(signal, "SIGALRM"):
         parser.error("Use a POSIX host with QEMU plugin support")
     import fcntl
-    os.umask(0o077)
     work = PROJECT_ROOT / "artifacts/analysis"
-    work.mkdir(parents=True, exist_ok=True)
+    work.mkdir(mode=0o700, parents=True, exist_ok=True)
     with (work / ".spica-wbi.lock").open("a") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        signal.signal(signal.SIGALRM, limit)
-        signal.signal(signal.SIGTERM, limit)
-        signal.signal(signal.SIGINT, limit)
-        signal.alarm(960 if args.profile in WINDOWS else 370)
         try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            parser.error("Another SPICA capture is running in this checkout. Finish it before starting a new run.")
+        previous = {}
+        mask = os.umask(0o077)
+        try:
+            for sig in (signal.SIGALRM, signal.SIGTERM, signal.SIGINT):
+                previous[sig] = signal.signal(sig, limit)
+            signal.alarm(960 if args.profile in WINDOWS else 370)
             capture(args)
         finally:
             signal.alarm(0)
+            for sig, handler in previous.items():
+                signal.signal(sig, handler)
+            os.umask(mask)
 
 
 if __name__ == "__main__":

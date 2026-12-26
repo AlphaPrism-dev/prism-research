@@ -275,7 +275,7 @@ Current knowledge:
 
 - **C3000011** `OFFLINE` During a stock HD recording in QEMU, zooming from 24/16 to 25/16 gives selector results 1 then 0 and programs 0x11e3e400. Zooming back gives 0 then 1 and programs 0x11e28c00. The first call uses the current row. In 4K 24p a parameter copy at 0x63d3b9fc can propagate 65535/65535 before 0x63904e52 updates the original from 0x64354280. The second selector uses the previous admitted row after submission, even when an intervening rejected task stages a different ratio. The branch at 0x6392d898 bypasses it while the initial tag repeats. With subobject +0x74 equal to 4, both observed 4K selectors choose 0 even at 32/16. The later result selects parameter tables at 0x6398f33c. The 32-word loop at 0x63a1bc4a writes core +0x200 through +0x27c. In 4K the words at +0x208 and +0x248 can change with index 0. ([E3000003](../evidence/3000003-spica-scheduled-movie-taps.md), [E3000002](../evidence/3000002-spica-vd-pre-frame-selection.md), [E3000001](../evidence/3000001-spica-movie-tap-aif.md))
 
-## Record index (27 files)
+## Record index (28 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -303,6 +303,7 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E3000002](../evidence/3000002-spica-vd-pre-frame-selection.md) | 2026-12-26 | VD_Pre snapshot consumers and the movie frame selector | yes |  |
 | [E3000003](../evidence/3000003-spica-scheduled-movie-taps.md) | 2026-12-26 | Scheduled SPICA movie taps in stock HD and 4K | yes |  |
 | [captures.csv](../evidence/3000003-spica-scheduled-movie-taps/captures.csv) |  | attachment |  |  |
+| [holdout.csv](../evidence/3000003-spica-scheduled-movie-taps/holdout.csv) |  | attachment |  |  |
 | [E6004](../evidence/6004-avcam-2f-all-22-mmio-pages-original-replay.md) | 2026-11-29 | Shard 2F — Original-Code Unicorn Replays Closing All 22 MMIO Pages (`0xF2405000`, `0xF3800000..0xF3980000`) and 13 `2F` Functions to `SPEC_READY` |  | `knowledge_map query` checked `0xf2405000` (`C17`/`E0526:qemu`), `0xf3850000` (shard notes cite `E0775`, `E0728`), `0xf3880000` (`C11`/`E0618`), and `0xf3810000` (shard notes cite `E1843`). A whole-image Thumb-2 `MOVT` s… |
 | [E9636](../evidence/9636-avcam-p1b-ccnr-completion.md) | 2026-12-12 | P1B CCNR/APL completion: setters, wrapper, block writer, dispatcher, geometry leaves replayed |  |  |
 | [E9637](../evidence/9637-avcam-p1c-p9r-loader-reporters.md) | 2026-12-12 | P1C tap record + P9R loader/reporters: loader and frame-copy replayed |  |  |

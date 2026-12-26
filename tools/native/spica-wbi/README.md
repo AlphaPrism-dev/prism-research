@@ -36,6 +36,11 @@ mismatch, keep the failed directory and use a new `--out` for another
 boot. The checker rejects capped traces, changes to the recorded JSONL
 and an incomplete final dispatch.
 
+Run one recorder per checkout. A second process exits before opening
+an output directory. With memory probes, each ordinary key edge must
+reach its requested frame count within 15 seconds. A timeout or reversed
+counter stops the capture.
+
 | Capture flag | Effect |
 | --- | --- |
 | `--updater` | Extracted package root containing `0700_part_image` |

@@ -1,5 +1,7 @@
 """Hermetic checks for the E3000003 QMP recorder. No guest or real input files."""
 from hashlib import sha256
+import io
+import signal
 import struct
 import tempfile
 import unittest
@@ -22,6 +24,44 @@ class Qmp:
 
 
 class MovieCapture(unittest.TestCase):
+    def test_frame_pacing_rejects_timeout_or_reverse_and_accepts_wrap(self):
+        def counter(*values):
+            seq = iter(values)
+
+            def read(address, size):
+                self.assertEqual((address, size), (0x0435184C, 4))
+                return struct.pack("<I", next(seq))
+
+            return read
+
+        with patch.object(capture.time, "sleep") as delay:
+            capture.pace(counter(0xFFFFFFFE, 1, 3), 5, 5)
+            self.assertEqual(delay.call_count, 2)
+            with self.assertRaisesRegex(ValueError, "reversed"):
+                capture.pace(counter(100, 99), 5, 5)
+            with patch.object(capture.time, "monotonic", side_effect=[100, 104, 105]):
+                with self.assertRaisesRegex(TimeoutError, "Only 4 of 5"):
+                    capture.pace(counter(98, 102), 5, 5)
+
+    @unittest.skipUnless(hasattr(signal, "SIGALRM"), "POSIX capture lock")
+    def test_refuse_a_second_capture_before_allocating_an_output(self):
+        import fcntl
+        folder = capture.PROJECT_ROOT / "artifacts/tests"
+        folder.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=folder) as temp, patch.object(capture, "PROJECT_ROOT", Path(temp)):
+            work = Path(temp) / "artifacts/analysis"
+            work.mkdir(parents=True)
+            args = ["--updater", temp, "--qemu-dir", temp, "--data-dir", temp, "--out", str(work / "run"),
+                    "--mode", "4k24", "--profile", "flow"]
+            with (work / ".spica-wbi.lock").open("a") as busy, patch.object(capture, "capture") as start:
+                fcntl.flock(busy, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                with patch("sys.stderr", new_callable=io.StringIO) as stderr, self.assertRaises(SystemExit) as exc:
+                    capture.main(args)
+                self.assertEqual(exc.exception.code, 2)
+                self.assertIn("Another SPICA capture", stderr.getvalue())
+                start.assert_not_called()
+                self.assertFalse((work / "run").exists())
+
     def test_select_and_cancel_have_one_key_difference(self):
         for profile in capture.PROFILES:
             cancel = capture.sequence("hd", profile)
