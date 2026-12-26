@@ -19,6 +19,34 @@ from tests.doc_pins import doc_pin  # doc/source-text pins run with PRISM_DOC_TE
 ROOT = Path(__file__).resolve().parents[1]
 
 
+class IndexRenderingTest(unittest.TestCase):
+    def test_round_trip_preserves_order_duplicates_and_escaped_data(self):
+        ref = {"area": "clock", "kind": "claim", "id": "C7",
+               "file": 'a "quoted" path\\with\nlines \u2192 end', "status": None}
+        index = {"schema": 1, "areas": {}, "entities": {"A": {"aliases": ["Q", "B"]}},
+                 "addresses": {}, "evidence": {"E7": [ref, ref], 'E"1': [ref], "E0": []},
+                 "records": {"dir/test.md": ["z", "a"], "empty": []}}
+        text = km.render_index(index)
+        self.assertEqual(json.dumps(json.loads(text)), json.dumps(index))
+        self.assertEqual(km.render_index(json.loads(text)), text)
+        self.assertTrue(text.endswith("}\n"))
+        self.assertEqual(text.count(json.dumps(ref)), 3)
+        self.assertEqual(sum('"id": "C7"' in line for line in text.splitlines()), 3)
+
+    def test_empty_sections_and_an_index_without_record_owners(self):
+        for index in ({"schema": 1, "evidence": {}}, {"records": {}, "addresses": {}}):
+            self.assertEqual(km.render_index(index), json.dumps(index, indent=2) + "\n")
+
+    def test_large_evidence_list_keeps_each_reference_on_a_separate_line(self):
+        refs = [{"area": "clock", "kind": "claim", "id": f"C{i}", "file": "clock.md",
+                 "status": "verified-offline"} for i in range(500)]
+        index = {"evidence": {"E7": refs}}
+        text = km.render_index(index)
+        self.assertEqual(json.loads(text), index)
+        self.assertLess(max(map(len, text.splitlines())), 150)
+        self.assertLess(len(text), len(json.dumps(index, indent=2)))
+
+
 class EvidenceResolutionTest(unittest.TestCase):
     CATALOG = {
         "E0386": ["0386-retraction-probe.md", "0386-runb16-depcmd.md"],
