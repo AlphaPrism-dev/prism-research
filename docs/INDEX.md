@@ -23,6 +23,7 @@ For subject lookups (an address, symbol, device, or "is E0xxx still valid?") use
 
 | Document | Purpose |
 | --- | --- |
+| [Mode transitions](evidence/1300011-avcam-mode-directory-and-replies.md) | ILCE-6400 mode scripts, response gates and [checks against the E8146 QEMU frames](evidence/1300012-avcam-mode-history.md). |
 | [CURRENT_STATE.md](CURRENT_STATE.md) | Dated checkpoints for L2 boot, L3 user space, physical UVC/PTP, QEMU and multi-device research |
 | [AVCAM_RESEARCH_MAP.md](AVCAM_RESEARCH_MAP.md) | `av-cam.bin` Phase 0 output: measured ORIL profile, ten domain shards, and the deep research required per area (`E0759`) |
 | [DFEOUT_RESEARCH_MAP.md](DFEOUT_RESEARCH_MAP.md) | DFE output-path (formatter → Mwrap → RdcW0) static mass research: register-site census over `av-cam.bin`, nine domain shards, 21 research contracts and the per-area next phases |

@@ -196,6 +196,11 @@ answer. Effort is quoted as the measured scope, not as an estimate.
 
 ### 2A — Mode sequencer, camera state machine and diagnostics
 
+[E1300011](evidence/1300011-avcam-mode-directory-and-replies.md) verifies all 341
+transition rows with the original reply predicate. [E1300012](evidence/1300012-avcam-mode-history.md)
+checks the active preview and recording state against three saved QEMU frames.
+The full timing and individual producer schedules remain open.
+
 - **Shard:** `S2A_mode_sequencer` — 25 tags (`[DBGCMD]` 89, `[CDIAG]` 37,
   `[STATECACHE]` 31, `[RE]` 30, `[PMV]` 16), 20 attributed functions, no MMIO
   page of its own.

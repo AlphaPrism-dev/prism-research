@@ -11,7 +11,7 @@ dd8f8d0c... with cross-build translation, indirect call edges, and reverse-trans
 Open Gate findings) and ILCE-7M3 4.04 (e1b0f84e..., 322 commands, cc_buf_idx_pa and
 real-body mod validation, and S1C/S2A static decode reaching 64.50 % overall maturity)."""
 evidence_span = "see record index"
-reviewed = "2026-12-14"
+reviewed = "2026-12-26"
 records = [
   "E0759",
   "E0765",
@@ -24,6 +24,8 @@ records = [
   "E1883",
   "E1300001",
   "E1300004",
+  "E1300011",
+  "E1300012",
   "E1300002",
   "E1300003",
 ]
@@ -38,6 +40,8 @@ deep_reviewed = [
   "E1882",
   "E1883",
   "E1300004",
+  "E1300011",
+  "E1300012",
   "E1300002",
   "E1300003",
 ]
@@ -54,6 +58,13 @@ kind = "source"
 name = "ILCE-6400 2.00 av-cam.bin (updater / map build)"
 aliases = ["90d515cf", "90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e"]
 summary = "16,674,456-byte ORIL v4 image at VA 0x635c6000 (58,144 candidate functions, 285 commands, 748 tags); indexed in docs/avcam-map/ at 96.07 % overall maturity."
+
+[[entity]]
+id = "avcam.mode-sequencer"
+kind = "process"
+name = "ILCE-6400 mode directory, path selection and module replies"
+aliases = ["mode sequencer", "mode directory", "path selector", "0x638e7eec", "0x63be269c", "0x644086cc", "0x6457b5f0", "0x643305e4", "0x64330600", "0x63d39796", "0x638e81f0", "0x638e82dc", "0x63d3813e", "0x638e85a0", "0x638e8444", "0x638e8518", "0x64353597", "0x64330680"]
+summary = "The original initializer links mode-transition scripts to the path selector. Unmodified polling code tests the per-step mask against thirteen reported values."
 
 [[entity]]
 id = "avcam.a6400_camera_build"
@@ -149,6 +160,27 @@ entities = ["avcam.a7m3_404", "avcam.a7m3_s1c_s2a"]
 status = "verified-offline"
 text = "Offline Capstone Thumb-2 audit on ILCE-7M3 4.04 av-cam.bin (e1b0f84e...) promotes 6 real S1C functions (0x635e2c28, 0x63a82f3c..0x63a83284; keeping 0x63853244 UNMAPPED as a literal-pool false-positive prologue) and all 3 MemAreaMSDebug_* tags to DECOMPILED (S1C 34.38 % -> 58.75 %), and promotes all 25 remaining S2A functions (22 STATECACHE cluster, Release, seq_brcEncode, seqSRotateCallBack) plus 5 tags (RESTART, rev_af_mode, seqClippingDecCallback, seqStitchCallBack, seq_panoramaClippingDecode) to DECOMPILED (S2A 30.48 % -> 53.56 %; overall avcam-map-a7m3 maturity 64.40 % -> 64.50 %)."
 evidence = ["E0859"]
+
+[[claim]]
+id = "C1300012"
+entities = ["avcam.mode-sequencer", "avcam.a6400_map_build"]
+status = "verified-offline"
+text = "The ILCE-6400 updater runs the mode initializer at 0x638e7eec through six original four-byte Backup reads and builds the same 341-entry transition directory on eleven packaged presets. The 235 distinct scripts produce 854 waits in the per-row sweep. Of 11,102 single-slot mismatch controls, 2,490 block and 8,612 pass the original predicate."
+evidence = ["E1300011"]
+
+[[claim]]
+id = "C1300013"
+entities = ["avcam.mode-sequencer"]
+status = "verified-offline"
+text = "From supplied prior states 0 and 0x77 the original caller accepts 0x3003 but selects different first commands, 0x0105 and 0x0102. State 8 with 0x3001 selects 0x0109. The original setter and poll advance on explicit matching responses and the completion reader clears after one read. No full worker schedule is inferred."
+evidence = ["E1300011", "E0550", "E0557"]
+
+[[claim]]
+id = "C1300014"
+entities = ["avcam.mode-sequencer"]
+status = "verified-offline"
+text = "The preview and recording fixtures independently reproduce 124 state bytes and three flags in the E8146 QEMU captures. A separate HS replay reads twelve reported words from individual inputs. A stale first module holds both transitions. A changed final module holds only recording. Ten of 392 path decisions change between the contexts, isolated to two fields by 480 controls."
+evidence = ["E1300012", "E1300011", "E8146"]
 
 [[claim]]
 id = "C1300001"

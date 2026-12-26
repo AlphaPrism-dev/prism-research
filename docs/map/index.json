@@ -22,7 +22,7 @@
     "avcam": {
       "title": "av-cam.bin (ORIL RTOS) static index, cross-build translation, and shard maturity",
       "doc": "docs/map/avcam.md",
-      "reviewed": "2026-12-14",
+      "reviewed": "2026-12-26",
       "evidence_span": "see record index"
     },
     "bionz-xr": {
@@ -581,10 +581,44 @@
         "AVC03",
         "AVC04",
         "AVC05",
+        "C1300012",
         "C1300001",
         "C1300002",
         "C1300003",
         "C1300004"
+      ],
+      "inactive_claims": []
+    },
+    "avcam.mode-sequencer": {
+      "area": "avcam",
+      "name": "ILCE-6400 mode directory, path selection and module replies",
+      "kind": "process",
+      "address": null,
+      "aliases": [
+        "mode sequencer",
+        "mode directory",
+        "path selector",
+        "0x638e7eec",
+        "0x63be269c",
+        "0x644086cc",
+        "0x6457b5f0",
+        "0x643305e4",
+        "0x64330600",
+        "0x63d39796",
+        "0x638e81f0",
+        "0x638e82dc",
+        "0x63d3813e",
+        "0x638e85a0",
+        "0x638e8444",
+        "0x638e8518",
+        "0x64353597",
+        "0x64330680"
+      ],
+      "anchor": "avcam.md#avcam-mode-sequencer",
+      "active_claims": [
+        "C1300012",
+        "C1300013",
+        "C1300014"
       ],
       "inactive_claims": []
     },
@@ -19305,6 +19339,13 @@
     ],
     "E0550": [
       {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300013",
+        "file": "0550-qemu-a6400-path-selector-already-accepted-0x3003.md",
+        "status": "verified-offline"
+      },
+      {
         "area": "qemu-a6400",
         "kind": "claim",
         "id": "C07",
@@ -19387,6 +19428,13 @@
       }
     ],
     "E0557": [
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300013",
+        "file": "0557-qemu-a6400-hs-root-order-passes-step-12.md",
+        "status": "verified-offline"
+      },
       {
         "area": "qemu-a6400",
         "kind": "claim",
@@ -25393,6 +25441,38 @@
         "kind": "frontier",
         "id": "F02",
         "file": "1300004-avcam-concolic-v16-s9r-upgrades.md"
+      }
+    ],
+    "E1300011": [
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300012",
+        "file": "1300011-avcam-mode-directory-and-replies.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300013",
+        "file": "1300011-avcam-mode-directory-and-replies.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300014",
+        "file": "1300011-avcam-mode-directory-and-replies.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1300012": [
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300014",
+        "file": "1300012-avcam-mode-history.md",
+        "status": "verified-offline"
       }
     ],
     "E1600001": [
@@ -45724,6 +45804,13 @@
       }
     ],
     "E8146": [
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300014",
+        "file": "8146-dfeout-resource-mask-lifetime.md",
+        "status": "verified-offline"
+      },
       {
         "area": "dfeout",
         "kind": "claim",
@@ -66733,6 +66820,12 @@
       "avcam"
     ],
     "1300004-avcam-concolic-v16-s9r-upgrades.md": [
+      "avcam"
+    ],
+    "1300011-avcam-mode-directory-and-replies.md": [
+      "avcam"
+    ],
+    "1300012-avcam-mode-history.md": [
       "avcam"
     ],
     "1600001-dmm-f03-rule0-headroom-and-dynamic-pool-resizing.md": [

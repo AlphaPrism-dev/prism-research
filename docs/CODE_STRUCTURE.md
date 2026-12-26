@@ -390,6 +390,7 @@ One-purpose research, analysis, probe and replay modules. Family prefixes:
 
 | Prefix | Domain |
 | --- | --- |
+| [`avcam_mode_sequencer`](../tools/research/avcam_mode_sequencer.py) | Original ORIL and kernel calls for the mode directory and module replies. [E1300011](evidence/1300011-avcam-mode-directory-and-replies.md) gives inputs and [E1300012](evidence/1300012-avcam-mode-history.md) covers the optional history comparison. |
 | `a6400a_` | ILCE-6400A acquisition, Jiritsu/Senser, MSC/read-only transports. |
 | `a6700_` | ILCE-6700 AP/CP: env, run, snapshots, state compare, disassembly, link harness, address map, strmap, verdict, preflight. |
 | `cp_`, `cpmap_` | CP image/volume parsing and static census (indexer, domains, shards, dashboard, query, fieldscan, reach). |
