@@ -563,6 +563,7 @@ records = [
   "E2407",
   "E2000003",
   "E2000005",
+  "E2000007",
   "E2408",
   "E2409",
   "E2411",
@@ -5053,6 +5054,13 @@ entities = ["img.ec-gamma-routing", "img.cc-lut"]
 status = "verified-offline"
 text = "The ILCE-6400 2.00 updater reproduces both EC banks and the CamE packet in E8146 QEMU preview (row 0) and both REC samples (row 10). Each packet identifies one source slot but also matches two neutral lookups. Starting with the first REC inputs, 69 was the only count in 1–138 updates to match the second filter state. A retained gate rules out one of three tested orders. The PQD setters ran against private RAM. Frame timing, actual callback execution in QEMU and physical output remain open."
 evidence = ["E2000005", "E8146", "E2000003"]
+
+[[claim]]
+id = "C2000008"
+entities = ["img.ec-gamma-routing", "img.cc-lut"]
+status = "verified-offline"
+text = "In two ILCE-6400 2.00 QEMU traces the first movie marker still produced row 0. The next EC job published row 10. The filter ran every fourth settled preview job and every second settled REC job. The traces contain 1,109 publications and 303 CamE calls with matching PQD stores. A single-switch fit to E8146 matched 81 preview and 49 movie updates. The archived job order and physical output remain open."
+evidence = ["E2000007", "E2000005", "E2000003", "E8146"]
 
 [[claim]]
 id = "C2408"

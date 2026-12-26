@@ -1059,6 +1059,7 @@ snapshot or its recorded test count.
 | [E2407](2407-avcam-photometric-table-arithmetic.md) | 2026-11-30 | Packaged EC gamma curves and signed threshold interpolation |
 | [E2000003](2000003-ilce6400-ec-gamma-routing.md) | 2026-12-26 | ILCE-6400 2.00 EC gamma from settings and bank selection to the CamE and capture packets, with independent spacing and interpolation checks. |
 | [E2000005](2000005-ilce6400-ec-gamma-history.md) | 2026-12-26 | ILCE-6400 EC gamma in saved QEMU preview and REC state, temporal filter controls and private RAM replay of the two PQD setters. |
+| [E2000007](2000007-ilce6400-ec-gamma-publication.md) | 2026-12-26 | ILCE-6400 EC gamma timing in QEMU, bank publication, CamE execution, PQD stores and a two-stage fit to the archived filter history. |
 | [E2408](2408-avcam-panorama-composition-initialization.md) | 2026-11-30 | Panorama composition initialization and scratch partition |
 | [E2409](2409-avcam-makernote-ordering-and-metering-history.md) | 2026-11-30 | MakerNote ordering, typed exchange and metering history assignment |
 | [E2410](2410-avcam-pending-photographic-credit-reconciliation.md) | 2026-11-30 | Six prior photographic credits in the pending S9R ledgers |

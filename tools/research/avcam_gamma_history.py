@@ -1,12 +1,14 @@
 """Reconstruct EC gamma from the three archived E8146 QEMU observations.
 
 Python extends the existing Unicorn gamma harness with opt-in history windows.
-Run as python -m tools.research.avcam_gamma_history IMAGE RUN60.
+Run as python -m tools.research.avcam_gamma_history IMAGE RUN60 [--transition [--tcg LOG]].
 """
 
 from __future__ import annotations
 
 import argparse
+from bisect import bisect_right
+from collections import defaultdict
 from dataclasses import dataclass
 from hashlib import sha256
 import json
@@ -20,7 +22,8 @@ from tools.research import avcam_gamma_replay as ec
 from tools.research._avcam_gamma_oracle import Case, Tables, Words
 from tools.research._avcam_gamma_qemu import (
     ANCHORS, COPY_JOBS, DIAG, EC_FIELDS, ENABLE, FILTER_FIELDS, FILTER_OUTPUTS, GATE_FIELDS,
-    JOBS, LAST, MIDDLE, PINS, RETAINED, SETTINGS, SLOT, TAG, Capture, HistoryMachine, ensure_ready,
+    JOBS, LAST, MIDDLE, PINS, PREVIEW_CONFIG, RETAINED, SETTINGS, SLOT, TAG,
+    Capture, HistoryMachine, TransitionMachine, ensure_ready, observed_bytes, read_trace,
 )
 from tools.research._avcam_gamma_vm import CALLBACK, FRAME, REQUEST, RETURN, SP, check
 
@@ -28,6 +31,7 @@ from tools.research._avcam_gamma_vm import CALLBACK, FRAME, REQUEST, RETURN, SP,
 TONE = ec.TONE
 BANK = (ec.BANKS, ec.BANKS + 0xB80)
 CURRENT = ec.CONTROL + 0xB9C
+INTERIORS = tuple(i for i in range(20) if i % 10 not in (0, 9))
 # EC report destinations, apart from the two accumulating clip counts.
 REPORT_FIELDS = (
     (0x710, 2), (0x718, 2), (0x720, 4), (0x1BC6, 1), (0x1C4C, 4), (0x20A6, 1),
@@ -85,17 +89,26 @@ class Job:
     tone_stack: dict[int, int]
 
 
-def dispatch(vm: HistoryMachine, *, warm: bool) -> Job | None:
-    """Compare direct REC selection with REC following the observed preview mode."""
+def select_tone(vm: HistoryMachine, mode: int, slot: int, entry: int):
+    vm.put(ec.CONTROL, mode, 2)
+    vm.run("tone route", 0x63B8CF08, 0x63B8CF0E, {5: ec.CONTROL},
+           ((ec.CONTROL + 8, ec.CONTROL + 10), (CALLBACK, CALLBACK + 4)))
+    check("selected object", vm.get(CALLBACK), slot)
+    check("original callback", vm.get(slot + 12), entry)
+    check("selected number", vm.get(ec.CONTROL + 8, 1), vm.get(slot))
+
+
+def dispatch(vm: HistoryMachine, *, warm: bool, preview: bool = False) -> Job | None:
+    """Run the selector for preview, direct REC or REC following preview."""
     check("starting callback", vm.get(CALLBACK), 0x64565150)
-    check("REC mode", vm.get(ec.CONTROL, 2), 0x308)
-    for mode in ((0x302, 0x308) if warm else (0x308,)):
-        vm.put(ec.CONTROL, mode, 2)
-        vm.run("tone route", 0x63B8CF08, 0x63B8CF0E, {5: ec.CONTROL},
-               ((ec.CONTROL + 8, ec.CONTROL + 10), (CALLBACK, CALLBACK + 4)))
-        slot, entry = (0x64565138, 0x63BB3B81) if warm else (0x64565150, 0x63DBDCED)
-        check("selected object", vm.get(CALLBACK), slot)
-        check("original callback", vm.get(slot + 12), entry)
+    check("initial mode", vm.get(ec.CONTROL, 2), 0x302 if preview else 0x308)
+    if preview and not warm:
+        raise ValueError("Cold dispatch is a REC control")
+    slot, entry = (0x64565138, 0x63BB3B81) if warm else (0x64565150, 0x63DBDCED)
+    if warm:
+        select_tone(vm, 0x302, slot, entry)
+    if not preview:
+        select_tone(vm, 0x308, slot, entry)
     # The job reload prologue moves SP by 0xd0. Stop before its history copy.
     regs = vm.run("job arguments", 0x63B8CE7A, 0x63B91502,
                   {4: ec.GOT}, stack={0x3C: ec.OBJECT, 0x5C: BANK[0]}, depth=0xD0)
@@ -115,14 +128,18 @@ def dispatch(vm: HistoryMachine, *, warm: bool) -> Job | None:
     return Job(tag, {i: result[i] for i in range(4, 12)}, child)
 
 
-def changed(vm: HistoryMachine, job: Job, tag: int) -> bool:
-    """Check both the writer and the distinct branch before the tone jobs."""
-    different = tag != vm.get(LAST, 1)
+def compare_tag(vm: HistoryMachine, job: Job, tag: int):
     vm.put(TAG, tag, 1)
     vm.run("compare tag", 0x63B95ABA, 0x63B95AC4, {4: ec.CONTROL},
            ((LAST, LAST + 1), (ENABLE, ENABLE + 1), (ec.CONTROL + 0x239, ec.CONTROL + 0x23A)),
            stack=job.tag_stack)
     check("retained tag", vm.get(LAST, 1), tag)
+
+
+def changed(vm: HistoryMachine, job: Job, tag: int) -> bool:
+    """Check both the writer and the distinct branch before the tone jobs."""
+    different = tag != vm.get(LAST, 1)
+    compare_tag(vm, job, tag)
     enabled = vm.get(ENABLE, 1)
     check("tone gate", enabled, int(different))
     if vm.observe:
@@ -145,7 +162,7 @@ def update_word(previous: int, target: int) -> int:
     return previous + target - (previous + bias) // 32
 
 
-def check_filter(vm: HistoryMachine, previous: Words):
+def check_filter(vm: HistoryMachine, previous: Words) -> Words:
     """Recover the unsmoothed targets from original stores *before* retention."""
     check("filter and expansion calls", (vm.blocks[0x63DBEEAC], vm.blocks[0x63DBF090]), (16, 1))
     first = next((i for i, (a, _, _) in enumerate(vm.writes) if a == RETAINED), None)
@@ -162,9 +179,10 @@ def check_filter(vm: HistoryMachine, previous: Words):
             expected.append((4 * j, 4, word))
             check(f"projected anchor {j}", vm.get(address, 2), word >> 5)
     check("retained state stores", vm.stores(RETAINED, 80), expected)
+    return tuple(targets[ANCHORS + 2 * j] for j in INTERIORS)
 
 
-def update_filter(vm: HistoryMachine, job: Job):
+def update_filter(vm: HistoryMachine, job: Job) -> Words | None:
     """Carry the callback's registers across the boundary before the active path."""
     previous = vm.words(RETAINED, 20)
     vm.seed(ANCHORS, b"\xA5" * (MIDDLE + 112 - ANCHORS))
@@ -183,7 +201,8 @@ def update_filter(vm: HistoryMachine, job: Job):
     if vm.observe:
         written = {a + i for a, n, _ in prefix + vm.writes for i in range(n)}
         check("tone bytes written", len(written), 1379)
-        check_filter(vm, previous)
+        return check_filter(vm, previous)
+    return None
 
 
 def normalize(vm: HistoryMachine):
@@ -515,6 +534,267 @@ def tag_order(order: str, updates: int) -> tuple[int, ...]:
     raise ValueError(f"Unknown order {order}")
 
 
+def matching_counts(initial: Words, final: Words, preview: Words, movie: Words,
+                    jobs: int) -> list[tuple[int, int]]:
+    """Search one switch and at most one filter update per job, including zero."""
+    if not 0 <= jobs <= 434 or any(len(v) != 16 for v in (initial, final, preview, movie)):
+        raise ValueError("Expected 16 interiors and at most 434 jobs")
+    matches = []
+    for p in range(jobs + 1):
+        state = initial
+        for r in range(jobs - p + 1):
+            if state == final:
+                matches.append((p, r))
+            if p + r < jobs:
+                state = tuple(map(update_word, state, movie))
+        if p < jobs:
+            initial = tuple(map(update_word, initial, preview))
+    return matches
+
+
+def suppressed_jump(vm: TransitionMachine, job: Job):
+    """Reproduce the two high input bytes seen at the four-tag gap."""
+    tag = (vm.get(LAST, 1) + 4) & 255
+    inhibit = ec.CONTROL + 0x239
+    flags = (TAG - 0x1F, TAG - 0xA)
+    for address in flags:
+        check("initial input flag", vm.get(address, 1), 0)
+        vm.put(address, 1, 1)
+    compare_tag(vm, job, tag)
+    check("overridden gate", (vm.get(ENABLE, 1), vm.get(inhibit, 1)), (0, 1))
+    if vm.observe:
+        check("ordered override", vm.writes, [(LAST, 1, tag), (ENABLE, 1, 1), (inhibit, 1, 0),
+                                              (ENABLE, 1, 0), (inhibit, 1, 1)])
+    vm.run("early tone exit", 0x63BB3B80, 0x63BB3E7C, {1: ec.CONTROL}, depth=0x70)
+    if vm.observe:
+        check("early tests", vm.reads[-2:], [(inhibit - 1, 1), (inhibit, 1)])
+    for address in flags:
+        vm.put(address, 0, 1)
+
+
+def from_preview(vm: TransitionMachine, tables: Tables, preview: Capture):
+    """Run a fitted sequence from preview alone. Omit holds and unrelated jobs."""
+    check("transition source", preview.name, "preview60")
+    start(vm, tables, preview)
+    for off, size in PREVIEW_CONFIG:
+        vm.seed(ec.CONFIG + off, preview.read(ec.CONFIG + off, size))
+    job = dispatch(vm, warm=True, preview=True)
+    if job is None:
+        raise ValueError("Missing preview callback")
+    targets = {}
+    trace = []
+
+    def advance(mode: int, count: int) -> tuple[FilterState, int]:
+        for _ in range(count):
+            check("ordinary update", changed(vm, job, (vm.get(LAST, 1) + 1) & 255), True)
+            values = update_filter(vm, job)
+            if vm.observe:
+                check("stationary targets", values, targets.setdefault(mode, values))
+            trace.append(FilterState.read(vm).digest())
+        return FilterState.read(vm), vm.get(LAST, 1)
+
+    advance(0, 81)
+    packets = []
+    # The first new marker and the first new packet belong to successive jobs.
+    # Keep the preview numeric fields and reuse the saved tone arguments.
+    for bank, context, slot, entry in ((1, 0x324, 0x64565088, 0x63DBD9D9),
+                                       (0, 0x307, 0x64565138, 0x63BB3B81)):
+        ec.refresh(vm, bank)
+        ec.copy_descriptor(vm)
+        vm.put(ec.SECOND + 0x140, 1)
+        select_tone(vm, context, slot, entry)
+        normalize(vm)
+        packet = compute(vm, tables, bank)
+        ec.refresh(vm, bank ^ 1)
+        check("refresh and publish", publish(vm, bank ^ 1), packet)
+        packets.append(ec.table_hash(packet))
+    select_tone(vm, 0x308, 0x64565138, 0x63BB3B81)
+    suppressed_jump(vm, job)
+    first = advance(1, 49)
+    second = advance(1, 69)
+    return (first, second, packets, ec.digest(trace)), targets
+
+
+def check_cadence(tags: list[int], updates: list[int], start: int) -> dict:
+    """Compare equal-phase windows, keeping the unaligned first job explicit."""
+    if not 0 <= start < len(tags) - 138 or len(tags) != len(updates):
+        raise ValueError("Incomplete REC interval")
+    phase = int(tags[start + 1] == tags[start])
+    if phase:
+        check("leading hold", updates[start + 1], 0)
+    first = start + 1 + phase
+    labels = tuple((tag - tags[first - 1]) & 255 for tag in tags[first:first + 138])
+    check("measured REC tags", labels, tag_order("paired", 69))
+    flags = updates[first:first + 138]
+    check("measured REC filters", flags, [1, 0] * 69)
+    late = tag_order("late", 69)
+    late_flags = [int(a != b) for a, b in zip((0,) + late, late)]
+    return {"first_change": first, "leading_holds": phase, "updates": sum(flags),
+            "late_tag_mismatches": sum(a != b for a, b in zip(labels, late)),
+            "late_filter_mismatches": sum(a != b for a, b in zip(flags, late_flags))}
+
+
+def trace_filters(probes, starts, markers, targets, first: int) -> list[int]:
+    """Carry one measured initial state across all subsequent calls without reseeding."""
+    updates = [0] * len(markers)
+    state = None
+    for call, done in zip(probes[0x63BC3FE0], probes[0x63BC3FE4], strict=True):
+        j = bisect_right(starts, call["index"])
+        if not j or done["index"] <= call["index"]:
+            raise ValueError("Unpaired filter call")
+        check("filter return job", bisect_right(starts, done["index"]), j)
+        updates[j] += 1
+        if j < first:
+            continue
+        before = struct.unpack("<20I", observed_bytes(call, RETAINED, 80))
+        if state is None:
+            state = list(before)
+        check("prior filter words", tuple(state), before)
+        values = struct.unpack("<20H", observed_bytes(call, ANCHORS, 40))
+        check("measured targets", tuple(values[i] for i in INTERIORS), targets[markers[j]])
+        for i in INTERIORS:
+            state[i] = update_word(state[i], values[i])
+        check("filtered words", observed_bytes(done, RETAINED, 80), ec.packed(tuple(state)))
+    return updates
+
+
+def trace_report(path: Path, tables: Tables, targets: dict[int, Words]) -> dict:
+    """Cross-check gamma publications and setter writes in a pinned full-system trace."""
+    run, probes, writes = read_trace(path)
+    expected = defaultdict(list)
+    packets = {row: tables.packet(row, Case()) for row in (0, 10)}
+
+    def store_packet(address, words):
+        for i, word in enumerate(words):
+            expected[address + 4 * i].append((4, word))
+
+    def reg(event, n):
+        return int(event["regs"][f"r{n}"], 16)
+
+    # One direct build initializes CamE before the first EC job.
+    store_packet(ec.BUFFER, packets[0])
+    check("initial and per-job builds", len(probes[ec.BUILDER]), run.jobs + 1)
+    check("adjusted path", len(probes[ec.RESAMPLE]), 0)
+    sites = (0x63929600, 0x63B8C6AA, 0x63B8BE42, 0x63B8CF78, 0x63BB2CF6, 0x63BA1FE6,
+             0x63BA830A, 0x63BA830E, 0x63BA8EC2, 0x63BA921C, 0x63B8C814, 0x63921B94, 0x63B9F840, 0x63B9F844)
+    groups = [probes[pc][1:] if pc in (0x63BA8EC2, 0x63BA921C) else probes[pc] for pc in sites]
+    check("one hit per job", [len(g) for g in groups], [run.jobs] * len(sites))
+    tags, settings, markers, rows, published = [0], [0], [0], [0], [-1]
+    jumps = []
+    for j, events in enumerate(zip(*groups), 1):
+        issue, count, tag, dispatch_event, invoke, mark, read, old, slot, direct, toggle, refresh, copy, done = events
+        order = [published[-1]] + [e["index"] for e in events]
+        check("EC publication order", order, sorted(order))
+        bank = j & 1
+        dst = BANK[bank]
+        check("job and prior tag", (reg(count, 2), reg(tag, 2)), (j, tags[-1]))
+        tags.append(reg(tag, 3))
+        check("read previous marker", (reg(read, 3), reg(old, 3)), (BANK[bank ^ 1], markers[-1]))
+        marker = reg(mark, 3)
+        markers.append(marker)
+        check("mark and toggle", (reg(mark, 5), reg(toggle, 3)), (dst, bank))
+        scene, setting = struct.unpack("<II", observed_bytes(issue, ec.SECOND + 0x13C, 8))
+        settings.append(setting)
+        if j > run.preview_end - 48:
+            mode = int.from_bytes(observed_bytes(issue, ec.SECOND + 2, 2), "little")
+            if mode not in (0x302, 0x324, 0x307, 0x308):
+                raise ValueError(f"Unexpected EC context {mode:#x}")
+            check("normalized marker", marker, int(mode != 0x302))
+            entry = 0x63DBD9D9 if mode == 0x324 else 0x63BB3B81
+            check("tone callback", reg(invoke, 4), entry)
+            if ((tags[j] - tags[j - 1]) & 255) == 4:
+                check("jump flags", [observed_bytes(tag, a, 1) for a in (TAG - 0x1F, TAG - 0xA)],
+                      [b"\x01", b"\x01"])
+                check("jump gate", observed_bytes(dispatch_event, ec.CONTROL, 12)[11], 0)
+                check("early inhibit", observed_bytes(dispatch_event, ec.CONTROL + 0x238, 2), b"\0\1")
+                jumps.append(j)
+        row, _ = tables.pair(Case(primary=scene, marker=reg(old, 3)))
+        rows.append(row)
+        number = 2 * row + 1
+        check("direct source", (reg(slot, 3), reg(direct, 6)), (number, tables.records[number].address))
+        check("refresh and copy", (reg(refresh, 0), reg(copy, 0), reg(copy, 1), reg(copy, 2)),
+              (dst, ec.BUFFER, dst + 0x9C0, ec.PACKET))
+        check("CamE packet", observed_bytes(done, ec.BUFFER, ec.PACKET), ec.packed(packets[row]))
+        published.append(done["index"])
+        expected[dst + 0x726].append((1, marker))
+        expected[ec.INDEX].append((1, bank))
+        store_packet(dst + 0x9C0, packets[row])
+        store_packet(ec.BUFFER, packets[row])
+
+    starts = [e["index"] for e in probes[0x63B8C6AA]]
+    updates = trace_filters(probes, starts, markers, targets, run.preview_end - 47)
+    check("one suppressed jump", [updates[j] for j in jumps], [0])
+    preview = updates[run.preview_end - 47:run.preview_end + 1]
+    check("preview cadence", [sum(preview[i:i + 4]) for i in range(45)], [1] * 45)
+    rec = check_cadence(tags, updates, run.rec_a)
+    switch = markers.index(1)
+    check("one-job lag", rows.index(10), switch + 1)
+
+    callbacks = [probes[pc] for pc in (0x639219B4, ec.PQD, 0x63CC543A, 0x63CC5478, 0x639219FA)]
+    served = []
+    for events in zip(*callbacks, strict=True):
+        order = [e["index"] for e in events]
+        check("CamE and setter order", order, sorted(order))
+        entry, call = events[:2]
+        j = bisect_right(published, entry["index"]) - 1
+        check("last publication at PQD", bisect_right(published, call["index"]) - 1, j)
+        words = packets[rows[j]]
+        check("PQD source", observed_bytes(call, ec.BUFFER, ec.PACKET), ec.packed(words))
+        served.append(j)
+        for address, size, value in pqd_stores(words):
+            if address != SLOT + 0x314:
+                address = 0xF3015000 + address - FRAME
+            expected[address].append((size, value))
+    # The slot flag also has an initializer and a separate clear per job.
+    flag = SLOT + 0x314
+    check("slot clears", writes[flag].count((1, 0)), run.jobs + 1)
+    writes[flag] = [item for item in writes[flag] if item != (1, 0)]
+    for address, sequence in expected.items():
+        check(f"stores at {address:#x}", writes[address], sequence)
+    first_movie_call = next((j for j in served if rows[j] == 10), None)
+    if first_movie_call is None:
+        raise ValueError("Missing movie PQD call")
+    return {"sha256": run.sha256, "publications": run.jobs, "first_setting": settings.index(1),
+            "first_marker": switch, "filters_checked": sum(updates[run.preview_end - 47:]),
+            "first_movie_packet": rows.index(10), "preview_updates_in_48": sum(preview),
+            "suppressed_jump_job": jumps[0], "recording": rec, "callbacks": len(served),
+            "pqd_word_stores": 109 * len(served),
+            "first_movie_callback_after_publication": first_movie_call}
+
+
+def transition_replay(image_path: Path, directory: Path, tcg: Path | None = None) -> dict:
+    image, captures = ensure_ready(image_path, directory, transition=True)
+    preview, first, second = captures
+    tables = Tables(image)
+    observed, targets = from_preview(TransitionMachine(image, True), tables, preview)
+    clean, _ = from_preview(TransitionMachine(image, False), tables, preview)
+    check("transition without observation hooks", clean, observed)
+    a, b, packets, trace = observed
+    for sample, (state, tag) in zip((first, second), (a, b)):
+        check(sample.name + " filter", state.differences(FilterState.read(sample)), (0, 0, 0))
+        check(sample.name + " tag", tag, sample.get(TAG))
+    check("two publications", packets, [sha256(c.read(ec.BUFFER, ec.PACKET)).hexdigest()
+                                        for c in (preview, first)])
+
+    def interiors(sample):
+        return tuple(sample.get(RETAINED + 4 * j, 4) for j in INTERIORS)
+
+    jobs = (first.get(JOBS, 2) - preview.get(JOBS, 2)) & 0xFFFF
+    check("transition jobs", jobs, 434)
+    matches = matching_counts(interiors(preview), interiors(first), targets[0], targets[1], jobs)
+    check("single-switch fits", matches, [(81, 49)])
+    report = {"image_sha256": sha256(image).hexdigest(), "qemu_sha256": PINS,
+            "unicorn": uc.__version__, "no_observation_hooks_match": True,
+            "jobs": jobs, "matching_preview_and_movie_updates": matches,
+            "suppressed_tag_distance": 4, "subsequent_movie_updates": 69,
+            "target_sha256": [ec.table_hash(targets[i]) for i in (0, 1)],
+            "filter_sha256": [a[0].digest(), b[0].digest()], "filter_trace_sha256": trace,
+            "publication_sha256": packets}
+    if tcg is not None:
+        report["tcg"] = trace_report(tcg, tables, targets)
+    return report
+
+
 def reload_control(vm: HistoryMachine, bank: int):
     vm.run("reload gamma history", 0x63B8CE7A, 0x63B91506, {4: ec.GOT},
            ((ec.CONTROL, ec.CONTROL + 0xFB8),), stack={0x3C: ec.OBJECT, 0x5C: BANK[bank ^ 1]},
@@ -725,9 +1005,17 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("image", type=Path)
     parser.add_argument("run60", type=Path)
+    parser.add_argument("--transition", action="store_true",
+                        help="Test the E2000007 preview-only fit instead of the E2000005 replay")
+    parser.add_argument("--tcg", type=Path, help="Also verify a pinned E2000007 tcg.jsonl")
     args = parser.parse_args(argv)
+    if args.tcg and not args.transition:
+        parser.error("--tcg requires --transition")
     try:
-        result = replay(args.image, args.run60)
+        if args.transition:
+            result = transition_replay(args.image, args.run60, args.tcg)
+        else:
+            result = replay(args.image, args.run60)
     except (OSError, ValueError, uc.UcError) as error:
         print(f"Gamma history replay failed: {error}", file=sys.stderr)
         return 1

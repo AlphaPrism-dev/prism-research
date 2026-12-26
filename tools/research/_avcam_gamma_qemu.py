@@ -1,4 +1,4 @@
-"""Authenticated E8146 observations for the optional ILCE-6400 gamma experiment.
+"""Authenticated E8146 observations and E2000007 TCG traces for ILCE-6400 gamma.
 
 Python supplies data-only inputs to the existing Unicorn harness. Only the updater
 supplies code, tables, literal pools and callback pointers.
@@ -6,8 +6,11 @@ supplies code, tables, literal pools and callback pointers.
 
 from __future__ import annotations
 
+from collections import defaultdict
 from dataclasses import dataclass, field
 from hashlib import sha256
+import io
+import json
 from pathlib import Path
 
 import unicorn as uc
@@ -23,6 +26,64 @@ PINS = {
     "rec60a": "98bf264b6a48e8031f6b972f5128dfe5c0592ab75acec42a149d664beeb4aad1",
     "rec60b": "ce177351b45b61325c622578900af45454139788ffa0aba36d85fb84cf079c3d",
 }
+
+
+@dataclass(frozen=True)
+class TraceRun:
+    size: int
+    sha256: str
+    jobs: int
+    preview_end: int  # last completed publication before the movie key
+    rec_a: int  # paused counter, possibly inside a job
+
+
+TRACE_RUNS = (
+    TraceRun(49961604, "e4cc8cda7427cc1a16e14a58213785898cb18fc2693610a8e68537d21693f3f4", 532, 330, 370),
+    TraceRun(56966153, "23680681f0b098bbc5dbf56bd1adc70eece540eff7dbec70593f62ddaf027a7b", 577, 354, 402),
+)
+
+
+def read_trace(path: Path):
+    """Only the two complete, memory-observed v7 runs. Never execute trace bytes."""
+    if not path.is_file() or path.stat().st_size not in {r.size for r in TRACE_RUNS}:
+        raise ValueError(f"Expected a complete E2000007 tcg.jsonl at {path}")
+    raw = path.read_bytes()
+    digest = sha256(raw).hexdigest()
+    run = next((r for r in TRACE_RUNS if (r.size, r.sha256) == (len(raw), digest)), None)
+    if run is None:
+        raise ValueError("Unknown E2000007 TCG SHA-256")
+    probes = defaultdict(list)
+    writes = defaultdict(list)
+    for index, line in enumerate(io.BytesIO(raw)):
+        e = json.loads(line)
+        if e["type"] == "mem":
+            # The plugin defers its last access per vCPU. Preserve occurrence
+            # order at each address, never infer a global order from these lines.
+            if e["rw"] == "W":
+                writes[int(e["va"], 16)].extend([(e["size"], int(e["val"], 16))] * e["repeat"])
+        else:
+            check("trace record", e["type"], "probe_hit")
+            group = probes[int(e["va"], 16)]
+            check("probe sequence", e["hit"], len(group) + 1)
+            e["index"] = index
+            group.append(e)
+    return run, probes, writes
+
+
+def observed_bytes(probe: dict, address: int, size: int) -> bytes:
+    """Join only the requested adjacent RAM observations, preserving their order."""
+    result = bytearray()
+    for span in probe.get("deref", ()):
+        if int(span["addr"], 16) != address + len(result):
+            if result:
+                break
+            continue
+        result.extend(bytes.fromhex(span["hex"]))
+        if len(result) >= size:
+            break
+    check(f"observed bytes at {address:#x}", len(result), size)
+    return bytes(result)
+
 
 # The sequence tag and EC job counter change at different rates in E8146.
 TAG, LAST, ENABLE, JOBS = 0x6449DF12, ec.CONTROL + 0x7F8, ec.CONTROL + 11, 0x6443E48A
@@ -64,6 +125,18 @@ class HistoryMachine(Machine):
         if self.name == "active tone filter" and kind == uc.UC_MEM_READ and SP <= addr < SP + 4096:
             raise ValueError(f"Unexpected caller stack input at {addr:#x}")
         super()._memory(cpu, kind, addr, size, value, user)
+
+
+class TransitionMachine(HistoryMachine):
+    """Preview division and the executed blocks of the 0x324 object's selector."""
+
+    text = HistoryMachine.text + ((0x63DB832E, 0x63DB833E), (0x63DBD948, 0x63DBD960),
+                                  (0x63DBD988, 0x63DBD98C))
+
+
+# Additional numeric reads from the preview side of the parameter selector.
+PREVIEW_CONFIG = ((0x35D, 1), (0x37A, 10), (0x389, 5), (0x392, 2),
+                  (0x397, 3), (0x39C, 2), (0x401, 1))
 
 
 # Sizes, not end addresses. Fields are numeric inputs to the admitted instructions.
@@ -145,10 +218,11 @@ class Capture:
         check(f"{self.name} at {address:#x}", vm.read(address, size), self.read(address, size))
 
 
-def ensure_ready(image_path: Path, directory: Path) -> tuple[bytes, tuple[Capture, ...]]:
+def ensure_ready(image_path: Path, directory: Path, *, transition: bool = False) -> tuple[bytes, tuple[Capture, ...]]:
     """Use only the original, archived QMP dumps. A fresh run has different identities."""
     image = ec.ensure_ready(image_path)
     captures = []
+    regions = TransitionMachine.text + ((0x64565088, 0x645650A0),) if transition else HistoryMachine.text
     for name in PINS:
         path = directory / (name + ".bin")
         if not path.is_file():
@@ -158,7 +232,7 @@ def ensure_ready(image_path: Path, directory: Path) -> tuple[bytes, tuple[Captur
         check(name + " file size", path.stat().st_size, SIZE)
         capture = Capture(name, path.read_bytes())
         # Compare these bytes in place. None is ever imported into the guest.
-        for start, end in HistoryMachine.text + (
+        for start, end in regions + (
             (0x64564E70, 0x64564FE8), (0x63E3C990, 0x63E40728),
             (0x63E75A7C, 0x63E75C24), (0x63F7B3EF, 0x63F7B453),
             (0x63F7B579, 0x63F7B57E), (0x64565138, 0x64565168),

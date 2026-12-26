@@ -2212,6 +2212,7 @@
         "C2407",
         "C2000003",
         "C2000005",
+        "C2000008",
         "C2436",
         "C2438",
         "C2440",
@@ -2305,7 +2306,8 @@
       "anchor": "imaging-pipeline.md#img-ec-gamma-routing",
       "active_claims": [
         "C2000003",
-        "C2000005"
+        "C2000005",
+        "C2000008"
       ],
       "inactive_claims": []
     },
@@ -28742,6 +28744,13 @@
         "id": "C2000005",
         "file": "2000003-ilce6400-ec-gamma-routing.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C2000008",
+        "file": "2000003-ilce6400-ec-gamma-routing.md",
+        "status": "verified-offline"
       }
     ],
     "E2000005": [
@@ -28750,6 +28759,22 @@
         "kind": "claim",
         "id": "C2000005",
         "file": "2000005-ilce6400-ec-gamma-history.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C2000008",
+        "file": "2000005-ilce6400-ec-gamma-history.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2000007": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C2000008",
+        "file": "2000007-ilce6400-ec-gamma-publication.md",
         "status": "verified-offline"
       }
     ],
@@ -45829,6 +45854,13 @@
         "area": "imaging-pipeline",
         "kind": "claim",
         "id": "C2000005",
+        "file": "8146-dfeout-resource-mask-lifetime.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C2000008",
         "file": "8146-dfeout-resource-mask-lifetime.md",
         "status": "verified-offline"
       }
@@ -67583,6 +67615,9 @@
       "imaging-pipeline"
     ],
     "2000005-ilce6400-ec-gamma-history.md": [
+      "imaging-pipeline"
+    ],
+    "2000007-ilce6400-ec-gamma-publication.md": [
       "imaging-pipeline"
     ],
     "2001-avcam-panorama-callback-registration-and-consumers.md": [

@@ -1,10 +1,11 @@
-"""Hermetic E8146 history checks with synthetic data and short Thumb fixtures."""
+"""Hermetic EC history and publication checks with synthetic data and short Thumb fixtures."""
 
 from __future__ import annotations
 
 import contextlib
 from hashlib import sha256
 import io
+import json
 from pathlib import Path
 import struct
 import tempfile
@@ -122,6 +123,100 @@ class SavedInputs(unittest.TestCase):
             with self.subTest(address=hex(addr)):
                 self.assertTrue(any(lo <= addr < addr + size <= hi for lo, hi in saved.HistoryMachine.bss))
                 self.assertFalse(any(addr < other + n and other < addr + size for other, n in forbidden))
+
+
+class Transition(unittest.TestCase):
+    def test_preview_only_inputs_and_division_wrapper(self):
+        for role in ("rec60a", "rec60b"):
+            with self.assertRaisesRegex(ValueError, "transition source"):
+                history.from_preview(None, None, SimpleNamespace(name=role))
+        spans = {off + i for off, n in saved.PREVIEW_CONFIG for i in range(n)}
+        self.assertEqual(len(spans), 24)
+        self.assertTrue(all(0x35D <= off <= 0x401 for off in spans))
+        self.assertEqual(set(saved.TransitionMachine.text) - set(saved.HistoryMachine.text),
+                         {(0x63DB832E, 0x63DB833E), (0x63DBD948, 0x63DBD960), (0x63DBD988, 0x63DBD98C)})
+
+    def test_single_switch_count_search_preserves_all_fits(self):
+        before, after = (3200,) * 16, (3278,) * 16
+        p, r = (64,) * 16, (148,) * 16
+        self.assertEqual(history.matching_counts(before, after, p, r, 8), [(2, 3)])
+        self.assertEqual(history.matching_counts(before, after, p, r, 4), [])
+        self.assertEqual(history.matching_counts(before, after[:-1] + (3277,), p, r, 8), [])
+        fixed, target = (3216,) * 16, (100,) * 16
+        self.assertEqual(history.matching_counts(fixed, fixed, target, target, 2),
+                         [(0, 0), (0, 1), (0, 2), (1, 0), (1, 1), (2, 0)])
+        for jobs, v in ((435, p), (-1, p), (8, p[:-1])):
+            with self.assertRaisesRegex(ValueError, "16 interiors"):
+                history.matching_counts(before, after, v, r, jobs)
+
+    def test_tag_wrap_leading_hold_and_independent_update_observation(self):
+        tags = [250, 250] + [(250 + k) & 255 for k in range(1, 70) for _ in range(2)]
+        updates = [1, 0] + [1, 0] * 69
+        result = history.check_cadence(tags, updates, 0)
+        self.assertEqual(result, {"first_change": 2, "leading_holds": 1, "updates": 69,
+                                  "late_tag_mismatches": 133, "late_filter_mismatches": 68})
+        self.assertEqual(history.check_cadence(tags, updates, 1)["leading_holds"], 0)
+        for values, flags in ((tags[:-1], updates[:-1]), (tags, updates[1:]),
+                              (tags, [1, 1] + updates[2:]), (tags, updates[:2] + [0, 1] * 69),
+                              (tags[:3] + [252] + tags[4:], updates)):
+            with self.assertRaises(ValueError):
+                history.check_cadence(values, flags, 0)
+
+    def test_trace_pins_sequence_and_repeated_writes(self):
+        record = PROJECT_ROOT / "docs/evidence/2000007-ilce6400-ec-gamma-publication.md"
+        text = record.read_text(encoding="utf-8")
+        for run in saved.TRACE_RUNS:
+            self.assertIn(run.sha256, text)
+        events = [{"type": "probe_hit", "va": "0x10", "hit": 1},
+                  {"type": "mem", "rw": "W", "va": "0x80", "size": 1, "val": "0x4", "repeat": 2},
+                  {"type": "probe_hit", "va": "0x10", "hit": 2}]
+        root = PROJECT_ROOT / "artifacts/tests"
+        root.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=root) as tmp:
+            path = Path(tmp) / "tcg.jsonl"
+            for hit in (2, 3):
+                events[-1]["hit"] = hit
+                raw = b"".join(json.dumps(e).encode() + b"\n" for e in events)
+                run = saved.TraceRun(len(raw), sha256(raw).hexdigest(), 0, 0, 0)
+                with patch.object(saved, "TRACE_RUNS", (run,)):
+                    path.write_bytes(raw)
+                    if hit == 3:
+                        with self.assertRaisesRegex(ValueError, "sequence"):
+                            saved.read_trace(path)
+                        continue
+                    _, probes, writes = saved.read_trace(path)
+                    self.assertEqual([e["index"] for e in probes[16]], [0, 2])
+                    self.assertEqual(writes[128], [(1, 4)] * 2)
+                    for bad in (raw[:-1], raw[:-1] + b"!"):
+                        path.write_bytes(bad)
+                        with self.assertRaisesRegex(ValueError, "complete|SHA-256"):
+                            saved.read_trace(path)
+
+    def test_trace_requires_contiguous_packet_bytes(self):
+        a = {"addr": "0x40", "hex": "aabb"}
+        b = {"addr": "0x42", "hex": "ccdd"}
+        self.assertEqual(saved.observed_bytes({"deref": [a, b]}, 64, 4), bytes.fromhex("aabbccdd"))
+        for parts in ([b, a], [a, a], [a, a, b], [a], [a, dict(b, addr="0x43")]):
+            with self.assertRaisesRegex(ValueError, "observed bytes"):
+                saved.observed_bytes({"deref": parts}, 64, 4)
+
+    def test_trace_filter_does_not_reseed_the_second_job(self):
+        def event(index, word):
+            axis = (0,) + (word,) * 8 + (13312,)
+            return {"index": index, "deref": [
+                {"addr": hex(saved.ANCHORS), "hex": struct.pack("<20H", *([100] * 20)).hex()},
+                {"addr": hex(saved.RETAINED), "hex": ec.packed(axis * 2).hex()},
+            ]}
+
+        calls = {0x63BC3FE0: [event(1, 3217), event(3, 3216)],
+                 0x63BC3FE4: [event(2, 3216), event(4, 3216)]}
+        args = (calls, [0, 3], [0, 0, 1], {0: (100,) * 16, 1: (100,) * 16}, 1)
+        self.assertEqual(history.trace_filters(*args), [0, 1, 1])
+        with self.assertRaisesRegex(ValueError, "return job"):
+            history.trace_filters(calls, [0, 2], *args[2:])
+        calls[0x63BC3FE0][1]["deref"] = calls[0x63BC3FE0][0]["deref"]
+        with self.assertRaisesRegex(ValueError, "prior filter words"):
+            history.trace_filters(*args)
 
 
 class FilterAndHandoff(unittest.TestCase):

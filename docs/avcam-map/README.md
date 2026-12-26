@@ -46,6 +46,8 @@ The separate [gamma history replay](../../tools/research/avcam_gamma_history.py)
 also requires the three archived E8146 QEMU observations.
 [E2000005](../evidence/2000005-ilce6400-ec-gamma-history.md) checks both
 banks, the CamE buffer and the change in tone history between REC samples.
+[E2000007](../evidence/2000007-ilce6400-ec-gamma-publication.md) compares
+the observed QEMU job order and PQD writes with a replay from preview alone.
 
 `camera-build-xrefs.jsonl` holds the Open Gate (camera build `dd8f8d0c`) addresses translated into
 this map's build, with method, `usable` flag and citations (E1883). Regenerate it with
