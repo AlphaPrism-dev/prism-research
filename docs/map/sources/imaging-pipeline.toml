@@ -782,8 +782,30 @@ records = [
   "E2667",
   "E2668",
   "E2669",
+  "E2000001",
+  "E2000002",
+  "E2000004",
+  "E2000008",
 ]
-deep_reviewed = ["E0902:zve10"]
+deep_reviewed = ["E0902:zve10", "E2000001", "E2000002", "E2000004", "E2000008"]
+
+[[entity]]
+id = "img.dynamic-chroma"
+kind = "function"
+name = "ILCE-6400 eight-term chroma publication"
+address = "0x63ad2178"
+aliases = ["dynamic chroma", "coef24", "0x63ad217a", "0x63d8fec6", "0x63ae8fd8", "0x63d93020", "0x63cc778e", "0x63ace524", "0x63acd294", "stl_mov_select", "0x64407d80", "0x6442e068", "0x644997d9", "0x63af2044"]
+summary = "The CC consumer publishes eight halfwords into the shared mode record. Compact assembly and stage copies supply the signed word writer."
+related = ["img.cc-lut", "img.color-coefficient-q8-blends"]
+
+[[entity]]
+id = "img.cc-grid-submission"
+kind = "function"
+name = "ILCE-6400 color grid conversion and bank transfer"
+address = "0x63ad0930"
+aliases = ["ConvSD", "0x63ad08c8", "0x63ad0fc8", "0x63d91ed0", "0x63d9307c", "0x63bea654", "0x63cc5cd4", "0x6440a22a", "0x63ad04dc", "0x643b5320", "0x76c8ab20", "0x16c8ab20", "0xf3017000"]
+summary = "The callback and develop paths select a three-plane reference, pack 405 words and issue CPU stores to eight windows."
+related = ["img.cc-lut", "img.dynamic-chroma"]
 
 [[entity]]
 id = "img.color-q18"
@@ -6495,6 +6517,34 @@ entities = ["img.color-strategy-record", "img.grid-score-coordinate-strategy"]
 status = "verified-offline"
 text = "Selectors 3 and 4 share one grid-score strategy. All three original dispatcher calls return the predicted coordinates. Two caller windows also reproduce the separate color correction handoff and a bounded coefficient calculation."
 evidence = ["E2658"]
+
+[[claim]]
+id = "C2000001"
+entities = ["img.dynamic-chroma", "img.cc-lut"]
+status = "verified-offline"
+text = "On the ILCE-6400 2.00 updater, both the callback and SetDevelopParam route each of 24 staged input terms to one of eight CPU stores. The constructors make output +0x36 and mode record +0x4a point to the same eight halfwords. Scene 26 can change the target before the rounded output changes. Snapshot value 0x040d retains the previous vector on the tested callback path."
+evidence = ["E2000001"]
+
+[[claim]]
+id = "C2000002"
+entities = ["img.cc-grid-submission", "img.cc-lut"]
+status = "verified-offline"
+text = "With LutMode 0x12, only the tested ILCE-6400 updater callback applies ConvSD. SetDevelopParam packs the plain reference. The integer model matches all 405 words, including the zero-displacement shortcut. In repeated callbacks the write request can precede enablement and the same bank can be sent again without rebuilding."
+evidence = ["E2000002"]
+
+[[claim]]
+id = "C2000004"
+entities = ["img.dynamic-chroma", "img.cc-grid-submission", "img.cc-lut"]
+status = "verified-offline"
+text = "With the E8146 ILCE-6400 QEMU calibration, changing stl_mov_select alone switches chroma and matrix row 0 to 4 and grid reference 2 to 0. Original updater replay from empty slots reproduces 829 selected bytes in preview and both REC samples. The packed banks lie outside the captures and remain CPU predictions."
+evidence = ["E2000004"]
+
+[[claim]]
+id = "C2000009"
+entities = ["img.dynamic-chroma", "img.cc-grid-submission", "img.cc-lut"]
+status = "verified-offline"
+text = "On five ILCE-6400 2.00 QEMU boots, bank 0 matches all 1,620 predicted bytes in each of 20 preview and REC samples. Only the Y field changes in the 276 differing grid words. A TCG trace verifies both builds and all 810 CPU writes to the eight CamPig windows. ISP use remains open."
+evidence = ["E2000008"]
 
 [[claim]]
 id = "C2660"
