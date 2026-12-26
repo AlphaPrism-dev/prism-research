@@ -29,6 +29,7 @@ records = [
   "E2300040",
   "E2300041",
   "E2300042",
+  "E2300043",
   "E2941",
   "E2942",
   "E2944",
@@ -638,6 +639,13 @@ aliases = ["+0x272570", "gate B", "size_id table", "0x32000002"]
 summary = "The closed 18-row, 12-byte (u16 width, u16 height, u8 flag) -> size_id table copied from +0x97A0AC: 1920x1080 gives 11/12, 3840x2160 gives 13/14 and a miss returns 0x32000002. Its only callers are the three AviSeqRec record-start routines."
 
 [[entity]]
+id = "libmpr.record-attributes"
+kind = "field"
+name = "XAVC recorder geometry and mp4FileLib_Rec::SetRecAttribute"
+aliases = ["MovieRecorder::ConvMovieRecParam", "RecAttr", "0x3db644", "0x7d86ec", "0x7d8c60", "0x7d8d04", "0x7da608", "0x8fafb0", "0x8fb0b0", "libmpr:F02", "U-13"]
+summary = "The updater recorder copies a validated width/height pair to +0x64/+0x66 and the independent aspect to +0x68. Track, AVC and clip metadata decisions follow separately."
+
+[[entity]]
 id = "libmpr.get-picture-size"
 kind = "function"
 name = "MprLibCore::GetPictureSize (gate A)"
@@ -945,10 +953,10 @@ read_in_result = "Per-item state moves in docs/libmpr-map/shards with the eviden
 id = "F02"
 title = "Native coded geometry through the runtime stsd and encoder path"
 state = "open"
-entities = ["libmpr.tkhd-serializer", "libmpr.mp4-trak-writer", "libmpr.m2b"]
-evidence = ["E0803", "E0893:a6400-opengate", "E0894:a6400-opengate", "E0895:a6400-opengate", "E0896:a6400-opengate", "E9816:libmpr", "E9826", "E9830:libmpr", "E9838:libmpr", "E9840:libmpr", "E9845:libmpr"]
-next = "The captured-build tkhd path has been observed at clip close, and the 3:2 display-height rewrite has recorded on camera. E9830 identifies the updater AVC description width guard. E9838 observes the original standard muxer in a stock 1920x1080 recording. E9840 verifies that its separate clip XML writer receives supplied dimensions and aspect selector independently. E9845 joins the stock recorder object to both video-track and AVC sample-entry creation and identifies the original SPS caller. Establish the recorded captured-build stbl path and the initial producer of the recorder geometry before the gate. Compare avc1, SPS and clip XML against the encoder start and a completed non-16:9 clip."
-read_in_result = "The original writer and geometry producer PCs, with matching coded dimensions in the encoder, avc1 and SPS of a closed non-16:9 clip."
+entities = ["libmpr.tkhd-serializer", "libmpr.mp4-trak-writer", "libmpr.m2b", "libmpr.record-attributes"]
+evidence = ["E0803", "E0893:a6400-opengate", "E0894:a6400-opengate", "E0895:a6400-opengate", "E0896:a6400-opengate", "E9816:libmpr", "E9826", "E9830:libmpr", "E9838:libmpr", "E9840:libmpr", "E9845:libmpr", "E9848:libmpr", "E2300021", "E2300043"]
+next = "E2300043 finds the updater's 13-way conversion, eight-pair setter and separate XAVC metadata checks. Verify the asynchronous MovieRecorder to writer transfer and the actual encoder input on the selected runtime path. Identify the captured-build stbl route and compare SPS macroblock extent and crop, avc1, tkhd and clip XML on one closed non-16:9 recording."
+read_in_result = "One trace tying the selected recorder fields and original encoder input to a closed non-16:9 clip, with coded size, visible crop and display geometry checked independently."
 
 [[frontier]]
 id = "F03"
@@ -2419,3 +2427,31 @@ entities = ["libmpr.so"]
 status = "verified-offline"
 text = "Ten adjacent M9R functions select the receiver at object +0x34 + 4 times the word at +0x30. They preserve incoming R1 and R2 for the call and load consecutive slots +0x08 through +0x2c from the table at receiver +0. The callback result returns unchanged in R0, including after the nonzero status path with mask bit 1 clear."
 evidence = ["E2300042"]
+
+[[claim]]
+id = "C2300036"
+entities = ["libmpr.record-attributes", "libmpr.fea-core", "libmpr.get-picture-size"]
+status = "verified-offline"
+text = "Updater RecStart and EncStart dispatch to MovieRecorder::ConvMovieRecParam at 0x3db644. All 13 definition IDs produce u16 pairs at +0x1c/+0x1e, including IDs 4, 10 and 11 that GetPictureSize leaves unwritten. In separate line fixtures, manager 0x3e87c8 widens those fields and the XAVC writer calls at 0x61eca8 and 0x61ed82 pack the same pair into RecAttr +0xc/+0xe and aspect into +0x10. The asynchronous transfer remains open."
+evidence = ["E2300043", "E2921", "E2923", "E2932", "E9838:libmpr"]
+
+[[claim]]
+id = "C2300037"
+entities = ["libmpr.record-attributes", "libmpr.m2b"]
+status = "verified-offline"
+text = "Updater SetRecAttribute at 0x7d86ec checks eight packed dimension pairs before 0x7d8c60 stores the pair at recorder +0x64/+0x66. All 1,440 3:2 requests at 1920x1280, 3840x2560, 1620x1080 and 3240x2160 report 0xb0810001 at line 0x1a0 before that store. Independent templates reject widths 1620 and 3240 at track line 0x616 and AVC line 0x1760. Both memory requests are reached for 99 cases at 1920x1280 and 36 at 3840x2560. Across 2,880 XAVC mode/rate/size fixtures, 1,665 reach both track and AVC memory requests, 1,070 only the AVC request and 145 neither."
+evidence = ["E2300043", "E2300021", "E9830:libmpr", "E9845:libmpr"]
+
+[[claim]]
+id = "C2300038"
+entities = ["libmpr.record-attributes", "libmpr.m2b"]
+status = "verified-offline"
+text = "Updater GetProfileInfoForRec 0x7da440 derives a profile aspect separately from the request. CloseRecFile 0x921e4c uses that profile to build the 32-byte NRT video record. M4MainRec 0x8fafb0 tests 1280x720, 1920x1080 and 3840x2160 before profile selection. M4SubRec 0x8fb0b0 has different checks. The main copy request reaches 0x912ea4 in 189 matrix cases. The XML input cuts preserve the prepared dimensions and select 16:9."
+evidence = ["E2300043", "E9840:libmpr"]
+
+[[claim]]
+id = "C2300039"
+entities = ["libmpr.record-attributes", "libmpr.m2b"]
+status = "verified-offline"
+text = "With the updater recorder fixed at 1920x1080, the first SPS path 0x7dad3c calls 0x7da608 and passes chroma and depth extensions to 0x7da708. Nine host-generated SPS controls change crop, dimensions, chroma and bit depth. The AVC template keeps the recorder dimensions, including with a 1920x1280 SPS. No camera encoding or acceptance of mismatched streams is established."
+evidence = ["E2300043", "E9830:libmpr", "E9845:libmpr"]

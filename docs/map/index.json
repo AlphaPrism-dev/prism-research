@@ -4940,7 +4940,10 @@
         "MPR165",
         "MPR181",
         "MPR187",
-        "MPR188"
+        "MPR188",
+        "C2300037",
+        "C2300038",
+        "C2300039"
       ],
       "inactive_claims": [
         "MPR17"
@@ -5094,7 +5097,8 @@
         "MPR170",
         "MPR177",
         "MPR178",
-        "MPR08"
+        "MPR08",
+        "C2300036"
       ],
       "inactive_claims": []
     },
@@ -5311,6 +5315,33 @@
       ],
       "inactive_claims": []
     },
+    "libmpr.record-attributes": {
+      "area": "libmpr",
+      "name": "XAVC recorder geometry and mp4FileLib_Rec::SetRecAttribute",
+      "kind": "field",
+      "address": null,
+      "aliases": [
+        "MovieRecorder::ConvMovieRecParam",
+        "RecAttr",
+        "0x3db644",
+        "0x7d86ec",
+        "0x7d8c60",
+        "0x7d8d04",
+        "0x7da608",
+        "0x8fafb0",
+        "0x8fb0b0",
+        "libmpr:F02",
+        "U-13"
+      ],
+      "anchor": "libmpr.md#libmpr-record-attributes",
+      "active_claims": [
+        "C2300036",
+        "C2300037",
+        "C2300038",
+        "C2300039"
+      ],
+      "inactive_claims": []
+    },
     "libmpr.get-picture-size": {
       "area": "libmpr",
       "name": "MprLibCore::GetPictureSize (gate A)",
@@ -5328,7 +5359,8 @@
         "MPR23",
         "MPR25",
         "MPR31",
-        "MPR33"
+        "MPR33",
+        "C2300036"
       ],
       "inactive_claims": [
         "MPR22"
@@ -32981,6 +33013,19 @@
         "id": "MPR212",
         "file": "2300021-three-by-two-container-roundtrip.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300037",
+        "file": "2300021-three-by-two-container-roundtrip.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "frontier",
+        "id": "F02",
+        "file": "2300021-three-by-two-container-roundtrip.md"
       }
     ],
     "E2300022": [
@@ -33170,6 +33215,42 @@
         "id": "C2300035",
         "file": "2300042-indexed-dispatch-status-routing.md",
         "status": "verified-offline"
+      }
+    ],
+    "E2300043": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300036",
+        "file": "2300043-libmpr-xavc-record-attributes.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300037",
+        "file": "2300043-libmpr-xavc-record-attributes.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300038",
+        "file": "2300043-libmpr-xavc-record-attributes.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300039",
+        "file": "2300043-libmpr-xavc-record-attributes.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "frontier",
+        "id": "F02",
+        "file": "2300043-libmpr-xavc-record-attributes.md"
       }
     ],
     "E2301": [
@@ -40635,6 +40716,13 @@
         "id": "MPR84",
         "file": "2921-monitor-encoder-aspect-crosscheck.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300036",
+        "file": "2921-monitor-encoder-aspect-crosscheck.md",
+        "status": "verified-offline"
       }
     ],
     "E2922": [
@@ -40651,6 +40739,13 @@
         "area": "libmpr",
         "kind": "claim",
         "id": "MPR87",
+        "file": "2923-encstart-media-aspect-override.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300036",
         "file": "2923-encstart-media-aspect-override.md",
         "status": "verified-offline"
       }
@@ -40732,6 +40827,13 @@
         "area": "libmpr",
         "kind": "claim",
         "id": "MPR96",
+        "file": "2932-mixed-target-recording-setters.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300036",
         "file": "2932-mixed-target-recording-setters.md",
         "status": "verified-offline"
       }
@@ -61503,6 +61605,20 @@
       },
       {
         "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300037",
+        "file": "9830-libmpr-record-side-avc-stbl.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300039",
+        "file": "9830-libmpr-record-side-avc-stbl.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
         "kind": "frontier",
         "id": "F02",
         "file": "9830-libmpr-record-side-avc-stbl.md"
@@ -61735,6 +61851,13 @@
       },
       {
         "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300036",
+        "file": "9838-libmpr-stock-xavc-muxer-ownership.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
         "kind": "frontier",
         "id": "F02",
         "file": "9838-libmpr-stock-xavc-muxer-ownership.md"
@@ -61796,6 +61919,13 @@
         "area": "libmpr",
         "kind": "claim",
         "id": "MPR153",
+        "file": "9840-libmpr-original-clip-xml-video-layout.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300038",
         "file": "9840-libmpr-original-clip-xml-video-layout.md",
         "status": "verified-offline"
       },
@@ -61921,6 +62051,20 @@
       },
       {
         "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300037",
+        "file": "9845-libmpr-stock-recorder-geometry-handoff.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300039",
+        "file": "9845-libmpr-stock-recorder-geometry-handoff.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
         "kind": "frontier",
         "id": "F02",
         "file": "9845-libmpr-stock-recorder-geometry-handoff.md"
@@ -62014,6 +62158,12 @@
         "id": "MPR158",
         "file": "9848-libmpr-xavc-filter-handoff.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "frontier",
+        "id": "F02",
+        "file": "9848-libmpr-xavc-filter-handoff.md"
       },
       {
         "area": "qemu-a6700",
@@ -68700,6 +68850,9 @@
       "libmpr"
     ],
     "2300042-indexed-dispatch-status-routing.md": [
+      "libmpr"
+    ],
+    "2300043-libmpr-xavc-record-attributes.md": [
       "libmpr"
     ],
     "2301-avcam-yc-shading-shape-color-lanes.md": [
