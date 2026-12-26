@@ -232,7 +232,7 @@ progress dashboards and JSONL ledgers. The generated SQLite databases live under
 | `av-cam.bin` (ILCE-6400) | `docs/AVCAM_RESEARCH_MAP.md` | `docs/avcam-map/` (10 shards, 208 JSONL) | `avcam_` | `test_avcam_` |
 | `av-cam.bin` (ILCE-7M3 4.04) | - (progress files in dir) | `docs/avcam-map-a7m3/` (10 shards, 3 JSONL) | `avcam_a7m3_` | `test_avcam_a7m3_` |
 | DFE output path | `docs/DFEOUT_RESEARCH_MAP.md` | `docs/dfeout-map/` (9 shards, 1 JSONL) | `dfeout_` | `test_dfeout_` |
-| `vcd_firmware.bin` (`#vcdcodec`) | `docs/VCDCODEC_RESEARCH_MAP.md` | `docs/vcdcodec-map/` (9 shards, 1 JSONL) | `vcdcodec_` | `test_vcdcodec_` |
+| `vcd_firmware.bin` (`#vcdcodec`) | [Research map](VCDCODEC_RESEARCH_MAP.md) and [ARM/VCD input replay](evidence/3600017-vcdcodec-input-format.md) | `docs/vcdcodec-map/` (9 shards and replay ledgers) | `vcdcodec_` | `test_vcdcodec_` |
 | `SPICA` / `CCNR` (`#spica`) | `docs/SPICA_RESEARCH_MAP.md` | `docs/spica-map/` (7 shards) | `spica_` | `test_spica_` |
 | `IDT_CAM` & `DMM` (`#dmm-ko`/`#idtdmm`) | `docs/IDTDMM_RESEARCH_MAP.md` | `docs/idtdmm-map/` (7 shards) | `idtdmm_`, `dmm_`, `idt_` | `test_idtdmm_`, `test_dmm_`, `test_idt_` |
 | `.uxc`/`.uxd` scenes (`#uxcscn`) | `docs/UXCSCN_RESEARCH_MAP.md` | `docs/uxcscn-map/` (7 shards) | `uxcscn_` | `test_uxcscn_` |

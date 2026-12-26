@@ -20,7 +20,7 @@
         "file_offset": 59072,
         "state": "SPEC_READY",
         "goal": "Prove the VBB receive path beyond the recorded 0xbf075110/0xbf075100 writes and the 0xbf0751b0 gate: callers, branch tree and per-format hand-off.",
-        "note": "E0815: VBB_RX writes independent input format and output/internal format; E0850 decodes its single caller (0x8000cbe0), register writes (0xbf075110/14/00/04/20), and chroma down-conversion dispatch. E0886 strict-bar recalibration: static MIPS32 decode complete; replayable VCD execution contract still open. E0887 Unicorn 2.1.4 MIPS32LE replay verified (width-align 0x8000e7f8, dead-bitdepth 0x8000e074, VBB_RX 0x8000e6c0 + 0xbf075100/5110/51b0, start-param 0x80118c98).",
+        "note": "E3600017 executes the E0850 call at 0x8000cbe0 from guest-produced 0x8320 messages. 0x8000dd5c rounds input geometry. 0x8000e6c0 writes both address and width pairs and 0x8000e7dc triggers 0xbf075010 under explicit RAM register fixtures. No pixel DMA was observed.",
         "source": [
           "E0815",
           "E0850",
@@ -33,7 +33,8 @@
         },
         "evidence": [
           "E0886",
-          "E0887"
+          "E0887",
+          "E3600017"
         ]
       },
       {
@@ -112,7 +113,7 @@
         "file_offset": null,
         "state": "SPEC_READY",
         "goal": "Enumerate every writer, reader and accepted value of the output/internal-format register.",
-        "note": "E0815: value 3 selects 10-bit 4:2:2 output; E0868 full lui 0xbf07 scan confirms 0xbf075100 is accessed exclusively inside VBB_RX (0x8000e6c0..0x8000e7e0) and validated [3..6] at 0x80118e44. E0886 strict-bar recalibration: static MIPS32 decode complete; replayable VCD execution contract still open. E0887 Unicorn 2.1.4 MIPS32LE replay verified (width-align 0x8000e7f8, dead-bitdepth 0x8000e074, VBB_RX 0x8000e6c0 + 0xbf075100/5110/51b0, start-param 0x80118c98).",
+        "note": "E3600017 follows AVC stream ChromaFormat and BitDepth through 0x800ec284 to internal ID 2*(chroma-1)+depth, independently of baseband +0x48. The +0x49 range 3..6 belongs to the decode command.",
         "source": [
           "E0815",
           "E0868",
@@ -125,7 +126,8 @@
         },
         "evidence": [
           "E0886",
-          "E0887"
+          "E0887",
+          "E3600017"
         ]
       },
       {
@@ -135,7 +137,7 @@
         "file_offset": null,
         "state": "SPEC_READY",
         "goal": "Map the chroma down-conversion control and the exact conditions that enable it.",
-        "note": "E0815: activates when InputFormat != 6 and 0xbf075100 < 2. E0868 full lui 0xbf07 scan confirms 0xbf0751b0 is accessed exclusively inside VBB_RX (0x8000e7bc..0x8000e7cc). E0886 strict-bar recalibration: static MIPS32 decode complete; replayable VCD execution contract still open. E0887 Unicorn 2.1.4 MIPS32LE replay verified (width-align 0x8000e7f8, dead-bitdepth 0x8000e074, VBB_RX 0x8000e6c0 + 0xbf075100/5110/51b0, start-param 0x80118c98).",
+        "note": "E3600017 refutes E0868's exclusive-writer claim. Channel setup can write ChromaDownConSetting at 0x8000e290. For input != 6 and internal < 2, the per-request field selector at +0x38 chooses 1->2, 2->6 or 3->4. A skipped overwrite preserves the prior RAM value.",
         "source": [
           "E0815",
           "E0868",
@@ -148,7 +150,8 @@
         },
         "evidence": [
           "E0886",
-          "E0887"
+          "E0887",
+          "E3600017"
         ]
       }
     ],
@@ -160,7 +163,7 @@
         "address": "0x8000e6c0",
         "state": "SPEC_READY",
         "goal": "Beyond VBB_RX, map the BasebandConf.InputFormat dispatch 0..6, output/internal format selection and the 0xbf0751b0 gate across the image.",
-        "note": "E0868 proves all 0xbf075100/5110/51b0 MMIO writes are confined to VBB_RX (0x8000e6c0..0x8000e7e0) and start-param (0x80118c98) enforces InputFormat < 7 and OutputFormat in [3..6]. E0886 strict-bar recalibration: static answer verified; full runtime replay proof open. E0887 Unicorn 2.1.4 MIPS32LE + structural proof verified (crt0 0x80004368, assert_pkt 0x8011c8b4, CmdNum 0x8019d490 75/75, start-param 3240x2160 stride=3240->0x3008 vs 3264->0x0).",
+        "note": "E3600017 connects a YC profile flag to IDs 3/6 and tests staged IDs 0..6 through per-channel state, 0x800e62a0 address checks, queues 6/7 and VBB_RX. The separate AVC configuration message 0x8342 reaches a scan/coding check on queue 9. Hardware packing, precision and stock reachability remain open.",
         "source": [
           "recipe/vcdcodec-phase0",
           "E0815",
@@ -172,7 +175,8 @@
         },
         "evidence": [
           "E0886",
-          "E0887"
+          "E0887",
+          "E3600017"
         ]
       }
     ]
