@@ -29,17 +29,27 @@ Both files are read and checked before creating either emulator.
 | `nflasha15_unpacked/codec/vcd_firmware.bin` | 5,445,340 | `18b06ba859d7849c702b3d77c9e86c9141f29b70c0989aa036758dc8f1c09cb2` |
 
 ```sh
+set -e
 dev=firmware/extracted_ILCE6400V200/firmware.tar_unpacked/0700_part_image/dev
-mkdir -p artifacts/tests/vcdcodec-input-path
+out=$(mktemp -d)
 python -m tools.research.vcdcodec_input_path \
   --avcam "$dev/nflasha3_unpacked/av-cam.bin" \
   --vcd "$dev/nflasha15_unpacked/codec/vcd_firmware.bin" \
-  > artifacts/tests/vcdcodec-input-path/receipt.json
+  > "$out/receipt.json"
+python - "$out/receipt.json" <<'PY'
+from hashlib import sha256
+from pathlib import Path
+import sys
+if sha256(Path(sys.argv[1]).read_bytes()).hexdigest() != "bb1e839c49e09ba283834f989646271139f064e6f30de1ab32d838dc58307de0":
+    raise SystemExit("VCD receipt differs")
+PY
 python -m unittest tests.test_vcdcodec_input_path -q
 ```
 
-The reproducibility boundary is the pair of extracted images. The default paths
-match the extraction directory for `python -m tools.research.unpack_firmware firmware/ILCE6400V200.exe`.
+The reproducibility boundary is the pair of extracted images. The unpacker
+names the directory after the input file. For example, after
+`python -m tools.research.unpack_firmware firmware/Update_ILCE6400V200.exe`
+use `extracted_Update_ILCE6400V200` in the path above.
 This run used existing local inputs. Both images matched across two
 extractions. The [hermetic tests](../../tests/test_vcdcodec_input_path.py) use
 constructed bytes only.
