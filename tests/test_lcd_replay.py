@@ -2,8 +2,9 @@
 from hashlib import sha256
 from pathlib import Path
 from struct import pack
+from types import SimpleNamespace
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from tools.research import lcd_avcam as av
 from tools.research import lcd_models as models
@@ -46,6 +47,38 @@ class TestPanelInputs(unittest.TestCase):
 
 
 class TestPanelContracts(unittest.TestCase):
+    def test_backup_reply_includes_the_echoed_key_and_destination(self):
+        key, address = 0x1071489, 0x54000100
+        reply = [3, 1, 2, runtime.backup.QUEUE, 0, 0, key, address]
+        runtime.check_read_reply(reply, key, address, 1)
+        for index in range(len(reply)):
+            altered = reply.copy()
+            altered[index] = 0x107147D if index == 6 else altered[index] ^ 1
+            with self.subTest(word=index), self.assertRaisesRegex(ValueError, 'response words'):
+                runtime.check_read_reply(altered, key, address, 1)
+
+    def test_delayed_neighbor_damage_is_visible_at_manager_return(self):
+        buf = b'\xD3' * 8 + b'\x02' + b'\xD3' * 8
+        machine = SimpleNamespace(user=Mock(), key=0x1071489, output=0x54000100, guarded_read=buf,
+                                  raw_status=1, reads=[], overrides={})
+        machine.user.mem_read.return_value = buf[:9] + b'\x22' + buf[10:]
+        with self.assertRaisesRegex(ValueError, 'output guard'):
+            runtime.PanelRuntime._manager_result(machine, 0)
+        self.assertEqual(machine.reads, [])
+        machine.user.mem_write.assert_not_called()
+
+    def test_send_requires_the_fifth_argument_on_the_guest_stack(self):
+        stack = runtime.orig.USER_STACK + 0x100
+        frame = SimpleNamespace(user=Mock(), words=Mock(return_value=[0]),
+                                _registers=lambda: (models.OPAQUE_ENDPOINT, stack + 12, 9, 0))
+        frame.user.reg_read.return_value = stack
+        frame.user.mem_read.return_value = pack('<HHIB', 5, 0x4033, 0x80000001, 1)
+        self.assertEqual(models.check_send_frame(frame), frame.user.mem_read.return_value)
+        frame.words.assert_called_once_with(stack, 1)
+        frame.words.return_value = [4]
+        with self.assertRaisesRegex(ValueError, 'send ABI'):
+            models.check_send_frame(frame)
+
     def test_reapply_reads_two_units_but_issues_only_resolution(self):
         case = panel.Case('fixture', models.REAPPLY, 1, 0)
         reads = [(0x1070C8A, 1, 0, 1, 0), (0x1071489, 1, 0, 2, 2), (0x107147D, 1, 0, 1, 1)]

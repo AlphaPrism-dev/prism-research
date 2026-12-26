@@ -102,23 +102,25 @@ def check_posts(case, reads, events):
     require(len({event[0] for event in events}) == len(events), 'reused live Event pointer')
 
 
-def verify_states(m, route, model):
-    """Sweep the local state discriminator without issuing the resulting action."""
-    event = models.INPUT
-    m.execute(OBJ + 0x840FEC, event, route.event, 0, 0, services=0)
-    m.put(model + 0x14, event)
-    require(m.execute(OBJ + 0x3FE042, model, services=0) == route.action, 'event normalization')
-    require(m.execute(OBJ + 0x3FDD40, model, services=0) == 1, 'event filter match')
+def verify_states(m, route, record, model):
+    """Route the actual queued request through the decision in each staged state."""
+    restore = m.snapshot()
     accepted = []
     last = 6 if route == DISPLAY else 14
     for state in (-10, *range(last + 2)):
+        restore()
+        m.user.ctl_flush_tb()
+        m.put(record + 8, 0x30000)
         m.put(model + 4, state & 0xFFFFFFFF)
-        m.put(model + 12, 0xFFFFFFF6, 0xFFFFFFFF)
-        m.execute(OBJ + route.native_path[0], model, model + 12, model + 16, services=0)
-        next_state, action = m.words(model + 12, 2)
+        m.execute(OBJ + 0x84409A, seed={4: models.APP, 6: 0}, until=OBJ + 0x3FE7AE, services=3)
+        next_state, action, event = m.words(model + 12, 3)
+        require(m.trace[OBJ + route.native_path[0]] == 1 and m.words(event + 4, 1) == [route.event],
+                'queue delivered a different model event')
         require(next_state == 0xFFFFFFF6 and action in (0xFFFFFFFF, route.selector), 'unexpected transition')
         if action == route.selector:
             accepted.append(state)
+    restore()
+    m.user.ctl_flush_tb()
     require(accepted == ([2, 5] if route == DISPLAY else list(range(4, 14))), 'state domain drift')
     return accepted
 
@@ -139,7 +141,7 @@ def verify_refusal(m, queue, event, route):
     require(models.read_param(m, params, 8) == route.event, 'failure lost the request id')
 
 
-def scenario(m, receiver, queue, actors, case):
+def scenario(m, receiver, queue, actors, case, states):
     changes = dict(case.changes)
     if case.quality != 1:
         changes[QUALITY] = case.quality
@@ -162,7 +164,17 @@ def scenario(m, receiver, queue, actors, case):
         record, model = actors[route.model_id]
         if case.label == f'{PANEL:x}-lcd-q0-mask0':
             select(i)
-            verify_refusal(m, queue, event[0], route)
+            states[route.name] = verify_states(m, route, record, model)
+            for kind in (0x10000, 0x10001, 0x6FFFF, 0x70000):
+                select(i)
+                m.user.ctl_flush_tb()
+                m.put(record + 8, kind)
+                m.put(model + 4, route.ready_state)
+                if kind in (0x10000, 0x70000):
+                    verify_refusal(m, queue, event[0], route)
+                else:
+                    models.deliver(m, event[0], route, model)
+            m.user.ctl_flush_tb()
             summary.setdefault('refusals', []).append(route.event)
         select(i)
         m.put(record + 8, 0x30000)
@@ -184,14 +196,11 @@ def replay_layout(tree, base, tls, receiver, reverse):
     sizes = models.init_save_table(m)
     restore = m.snapshot()
     states = {}
-    for route in (DISPLAY, STILL):
-        restore()
-        states[route.name] = verify_states(m, route, actors[route.model_id][1])
     runs = []
     for case in sorted(cases(), key=lambda c: c.label, reverse=reverse):
         restore()
         try:
-            runs.append(scenario(m, receiver, queue, actors, case))
+            runs.append(scenario(m, receiver, queue, actors, case, states))
         except (ValueError, KeyError) as error:
             raise ValueError(f'{case.label}, provider layout {base:#x}: {error}') from error
     require(m.kernel.read(COPY, len(m.preset.raw)) == bytes(m.preset.raw), 'guest preset changed')

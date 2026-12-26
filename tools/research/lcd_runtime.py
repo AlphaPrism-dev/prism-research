@@ -35,6 +35,11 @@ def require(ok, message):
         raise ValueError(message)
 
 
+def check_read_reply(reply, key, output, status):
+    require(reply == [3, status, 2, backup.QUEUE, 0, 0, key, output],
+            f'Backup read response words for {key:#x}')
+
+
 def check_size_table(rows, widths, total):
     """Check all slot identities, including repeated keys and empty slots."""
     require(len(rows) == 760 and len(widths) == 760, 'SetSave table length')
@@ -106,7 +111,7 @@ class PanelRuntime(backup.BackupBridge):
                 and self.words(self.libc + thread.PTHREAD_ACTIVE, 1) == [1], 'original NPTL table')
         self.probes.update({self.backup + 0x1174: self._size, self.backup + 0x1204: self._read,
                             self.backup + 0x13B8: self._attr, OBJ + 0x41832A: self._read_result,
-                            OBJ + 0x41832E: self._manager_result, OBJ + 0x418158: self._attr_result,
+                            OBJ + 0x41838A: self._manager_result, OBJ + 0x418158: self._attr_result,
                             VIEW + 0x2E5488: self._size_result})
 
     def _map_original_elf(self):
@@ -174,6 +179,10 @@ class PanelRuntime(backup.BackupBridge):
                 f'unexpected Backup read {key:#x}')
         require(orig.in_range(output - 8, 17, orig.USER_STACK, orig.USER_STACK_SIZE)
                 or output == backup.OUTPUT, 'unexpected Backup output')
+        before = bytes(self.user.mem_read(output - 8, 17))
+        value = before[8:9] if key == ABSENT else self.preset.read_unit(key)
+        require(len(value) == 1, 'unexpected Backup property width')
+        self.guarded_read = before[:8] + value + before[9:]
         self._begin(3, key, output)
 
     def _attr(self, index, subsystem, key, source):
@@ -205,11 +214,13 @@ class PanelRuntime(backup.BackupBridge):
 
     def _read_result(self, raw, *_):
         self._finish_transport(3, raw, MISSING if self.key == ABSENT else 1, 'Backup_read')
+        check_read_reply(self.syscalls[1]['reply_words'], self.key, self.output, raw)
         self.raw_status = raw
 
     def _manager_result(self, status, *_):
         require(status == int(self.key == ABSENT), 'BackupManager status')
-        observed = self.user.mem_read(self.output, 1)[0]
+        require(self.user.mem_read(self.output - 8, 17) == self.guarded_read, 'BackupManager output guard')
+        observed = self.guarded_read[8]
         if self.key in self.overrides:
             self.user.mem_write(self.output, bytes([self.overrides[self.key]]))
         self.reads.append((self.key, self.raw_status, status, observed,
@@ -229,10 +240,8 @@ class PanelRuntime(backup.BackupBridge):
         if cmd != backup.SYNC_MSG:
             return super()._service_ioctl(event)
         if self.operation == 3:
-            before = bytes(self.user.mem_read(self.output - 8, 17))
-            value = before[8:9] if self.key == ABSENT else self.preset.read_unit(self.key)
             result = super()._service_ioctl(event)
-            require(self.user.mem_read(self.output - 8, 17) == before[:8] + value + before[9:],
+            require(self.user.mem_read(self.output - 8, 17) == self.guarded_read,
                     'Backup user copy or neighboring bytes')
             return result
         require(len(self.syscalls) == 1 and self.message is not None

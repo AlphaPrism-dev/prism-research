@@ -64,6 +64,9 @@ a 59.94 fps live view.
    both properties. Only the byte at frame offset 6 reaches the constructor
    at `+0x402a2c`. It sends one resolution event. There is no paired still EE
    event on this path. This holds even with the rate byte changed.
+   The key range given in [E0860](0860-viewunified2-v2f-external-ui-and-v2a-panel-contracts.md)
+   for that helper misses six keys. In this build the no-adapter pairs
+   cover `0x01071479..7e` and `0x01071485..8a`, in addition to the selector.
 
 E0740 used captured libraries with prefixes `fa534aa2` and `e88b7e0f`.
 This record does not assign updater addresses to those libraries or to
@@ -113,14 +116,18 @@ and [the model calls](../../tools/research/lcd_models.py).
   pointers, per-model filters, active record kind `0x30000` and states 2
   and 4 respectively. Two fragments `+0x4d4940..+0x4d495a` and
   `+0x4d9e70..+0x4d9e88` construct and link the Camera display setting.
-  With the initial kind `0x10000`, each request instead posts
-  `0x11004004` to destination 4 and never reaches the model handler.
+  At record kinds `0x10001` and `0x6ffff` both requests reach ObjMsg
+  construction. With the initial kind `0x10000` or with `0x70000` each
+  request instead posts `0x11004004` to destination 4 and never reaches the
+  model handler.
   The original logger uses real UIPC allocation, a fixture counter and an
   explicitly scheduled original listener iteration for each diagnostic send.
 - **State controls.** For these event IDs the Camera decision at `+0x4a52ec`
   returns action selector `0x19` in states 2 and 5. The StillRec decision
   at `+0x6ee770` selects `0x2a` in states 4 through 13. The sweep includes
   every index in both jump tables, the initial −10 and one beyond each table.
+  Each trial starts from the actual queued request and runs to the original
+  state decision return at `+0x3fe7ae`.
   No other tested state selects an action. This does not prove which states
   a live camera reaches.
 - **Message formation.** Camera `+0x4e56fc → +0x4bdea4 → +0x48d3b8 → +0x46af40`
@@ -139,7 +146,11 @@ and [the model calls](../../tools/research/lcd_models.py).
   sequence via `+0xab4900` and calls `+0xab6ed0` or `+0xa61604`.
   Its converter `+0xa9be80` reaches `+0xa83ae8` or `+0xa7e9ac`.
   At `+0xae096c` the send arguments include a nine-byte packet and the
-  original counter result `0x80000001`. The endpoint is opaque.
+  original counter result `0x80000001`. The endpoint is opaque. The fifth
+  argument at `[sp]` is zero. It contributes to allocation size and copy
+  offset in the sender (load at `+0xae097a`). Changing it to 4 left both
+  packet bytes and register arguments unchanged. The earlier packet-only
+  check missed this. The verifier now rejects it on both routes.
 - **Second handoff.** The local [av-cam replay](../../tools/research/lcd_avcam.py)
   receives those exact nine bytes. No OSAL transfer to another CPU is claimed.
   The dispatcher at `0x63be0cd4` finds original table rows 33 and 198,

@@ -31,8 +31,9 @@ python -m tools.research.lcd_replay "$DEV"
 
 For the static cross-check, the four depth-one seeds in `dependency_plan` were
 `Backup_read`, `Backup_get_datasize`, `Backup_read_setting_attr` and
-`Backup_write_setting_attr`. The two direct calls to unnamed module offsets
-`0x92c` and `0x224` were unresolved in that graph. The original guest executions
+`Backup_write_setting_attr`. The 14-node graph left three direct calls unresolved.
+The calls at module offsets `0xf04` and `0x101c` target `0x92c`, and the one
+at `0xd4c` targets `0x224`. The original guest executions
 below establish the returns independently of symbol resolution.
 
 ## Two return conventions
@@ -41,7 +42,11 @@ The caller is `libObj.so+0x418318` (`BackupManager::Bkup_Read`). Its call at
 `+0x418326` reaches `libbackup.so+0x1204`. The harness checks the allocation,
 synchronous request and release on queue `0x003e014d` against the E9858 ABI.
 The original kernel dispatch, callback, `Backup_read` and pool free must all run.
-The reply size must agree with the BK4 descriptor and the guarded user buffer.
+The full eight-word reply must match, including its key and destination.
+The user buffer and its eight-byte guards on each side must match both after
+the synchronous ioctl and on return from the application wrapper. Earlier
+checks missed a changed key in the reply and a late change to a neighboring
+byte. Both fault controls now fail before the caller can use the result.
 
 | Request | Original library return at `+0x41832a` | After `+0x417cc8` at `+0x41832e` | Output |
 | --- | ---: | ---: | --- |

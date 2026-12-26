@@ -86,7 +86,8 @@ def check_inputs(m: PanelRuntime):
         m.user.mem_write(backup.OUTPUT - 8, b'\xD3' * 17)
         result = m.execute(OBJ + 0x418318, key, backup.OUTPUT, services=3)
         old = 0xD3 if key == ABSENT else m.preset.read_unit(key)[0]
-        require(result == int(key == ABSENT) and m.reads[-1] ==
+        require(m.user.mem_read(backup.OUTPUT - 8, 17) == b'\xD3' * 8 + bytes([old]) + b'\xD3' * 8
+                and result == int(key == ABSENT) and m.reads[-1] ==
                 (key, MISSING if key == ABSENT else 1, result, old, old), 'read and wrapper result')
     return m.reads.copy()
 
@@ -259,6 +260,17 @@ def deliver(m, event, route, model):
     return messages[0][0]
 
 
+def check_send_frame(m):
+    """The fifth argument is the extra prefix length used at +0xae097a."""
+    endpoint, pointer, size, mode = m._registers()
+    sp = m.user.reg_read(arm.UC_ARM_REG_SP)
+    require((endpoint, size, mode) == (OPAQUE_ENDPOINT, 9, 0)
+            and orig.in_range(pointer, size, orig.USER_STACK, orig.USER_STACK_SIZE)
+            and sp % 8 == 0 and orig.in_range(sp, 4, orig.USER_STACK, orig.USER_STACK_SIZE)
+            and m.words(sp, 1) == [0], 'send ABI')
+    return bytes(m.user.mem_read(pointer, size))
+
+
 def send(m, frame, route, value):
     """Stage the unmodified ObjMsg at CamMgr, which chooses and runs the sequence itself."""
     m.put(CAMERA + 0x20, OPAQUE_ENDPOINT)
@@ -279,15 +291,12 @@ def send(m, frame, route, value):
             require(m.execute(mutex & ~1, lock, 0, services=0) == 0
                     and m.trace[m.pthread + 0x665C] == 1, 'mutex initialization')
         m.execute(OBJ + 0xA2B9C0, CAMERA, frame, until=SEND, services=0)
-        endpoint, pointer, size, mode = m._registers()
-        require((endpoint, size, mode) == (OPAQUE_ENDPOINT, 9, 0)
-                and orig.in_range(pointer, size, orig.USER_STACK, orig.USER_STACK_SIZE), 'send ABI')
+        packet = check_send_frame(m)
         require(all(m.trace[OBJ + pc] for pc in (0xD60C10, route.constructor, 0xAB4900,
                                                   0xAB18D2, route.sequence, 0xA9BE80, route.converter)),
                 'sequence dispatch path')
         require(len(values) == 1 and keys == [route.parameter] and m.user.mem_read(frame, 8) == before,
                 'message lookup or sender frame drift')
-        packet = bytes(m.user.mem_read(pointer, size))
         check_command(route, value, values[0], packet)
         return packet
     finally:

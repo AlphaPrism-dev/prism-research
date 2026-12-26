@@ -24,6 +24,7 @@ See also the [USB timing and dispatcher notes](../UVC_PTP_STATUS.md#earlier-runs
 | [E0723](0723-a6400-open-gate-camout-v-plus24-root-cause.md) | The Thumb ADD at `0x63907e06` reads PC as `0x63907e0a`. Adding `0x00a5fb9e` gives `0x643679a8`. |
 | [E0740](0740-rear-lcd-60fps-high-quality-mod.md) | [E2600013](2600013-a6400-display-quality-and-still-ee.md) separates the resolution and still EE mode keys on the ILCE-6400 updater. [E3100001](3100001-a6400-panel-backup-returns-and-set-save.md) distinguishes the read byte count from the wrapper status. |
 | [E0852](0852-dmm-rule0-rule5-static-pool-capacity-budgets.md) | The 60 MiB child `0x21` starts at `0x20200000` ([E0866](0866-dmm-live-proc-udm-extents-margins-and-d1c-d2c-decode.md)). |
+| [E0860](0860-viewunified2-v2f-external-ui-and-v2a-panel-contracts.md) | The no-adapter caller reads pairs in `0x01071479..7e` and `0x01071485..8a`. [E2600013](2600013-a6400-display-quality-and-still-ee.md) replays both quality settings on each device selector. |
 
 ## External contributor receipts
 
