@@ -35,6 +35,29 @@ class CommittedLedgerTests(unittest.TestCase):
             self.assertEqual(first.check(batch), len(batch.exports))
 
 
+class FileTests(unittest.TestCase):
+    def test_only_a_whole_file_counts(self) -> None:
+        for count, wanted in ((sensors.FILE_BYTES, 1), (0x20, 0), (0xFFFFFFFF, 0)):
+            log = Log(**{hex(sensors.READ): count})
+            self.assertEqual(sensors.read_steps(0x5000)(log, 0), wanted)
+            self.assertEqual(hex(sensors.REPORT) in log.steps, not wanted)
+
+    def test_a_refused_write_is_reported_and_not_flushed(self) -> None:
+        for count, wanted in ((sensors.FILE_BYTES, 1), (0xFFFFFFFF, 0)):
+            log = Log(**{hex(sensors.WRITE): count})
+            self.assertEqual(sensors.reset_steps()(log, 0), wanted)
+            self.assertEqual([hex(step) in log.steps for step in (sensors.FLUSH, sensors.REPORT)], [bool(wanted), not wanted])
+            self.assertEqual(log.steps[-1], hex(sensors.CLOSE))
+
+    def test_the_file_in_memory(self) -> None:
+        machine = SimpleNamespace(offsets={})
+        self.assertEqual(sensors.SensorMachine.open_file(machine, sensors.READ_FLAGS), sensors.inputs.MISSING)
+        self.assertEqual(sensors.SensorMachine.open_file(machine, sensors.WRITE_FLAGS), sensors.HANDLE)
+        self.assertEqual(machine.offsets["file"], b"")
+        machine.offsets["read_only"] = True
+        self.assertEqual(sensors.SensorMachine.open_file(machine, sensors.WRITE_FLAGS), sensors.READ_ONLY)
+
+
 class SensorTests(unittest.TestCase):
     def listens(self, setting: int, **answers: int) -> bool:
         log = Log(setting, **answers)
