@@ -8,6 +8,7 @@ import unittest
 from unittest.mock import patch
 
 from tools.research import avcam_ee_commands as commands
+from tools.research import avcam_ee_history as history
 from tools.research import avcam_still_ee as ee
 from tools.research import _avcam_still_ee_vm as vm
 
@@ -112,6 +113,53 @@ class CommandRows(unittest.TestCase):
     def test_wrong_boundary_is_never_an_empty_reply(self):
         with self.assertRaisesRegex(ValueError, "Unqualified stop"):
             commands.qualify_stop(None, 0, 0)
+
+
+class PriorState(unittest.TestCase):
+    def test_existing_request_and_floor_override_the_rate_hint(self):
+        for rate in range(2):
+            with self.subTest(rate=rate):
+                hint = 0 if rate else 2
+                self.assertEqual(history.predict(rate, (4, 4, 4)), (hint, 4, 4, 4, 4))
+                self.assertEqual(history.predict(rate, (4, 1, 4)), (hint, 4, 4, 4, 2))
+                self.assertEqual(history.predict(rate, (1, 4, 4))[-1], 4)
+                self.assertEqual(history.predict(rate, (1, 1, 4))[-1], 1 if rate else 2)
+
+    def test_pending_is_independent_and_large_selectors_round_then_clamp(self):
+        self.assertEqual(history.predict(0, (5, 3, 1)), (2, 5, 6, 1, 4))
+        self.assertEqual(history.predict(1, (5, 3, 129)), (0, 5, 6, 128, 4))
+        for count, result in ((0, 1), (1, 1), (2, 2), (3, 4), (5, 6), (127, 128), (128, 128), (129, 128)):
+            self.assertEqual(history.counted(count), result)
+        for count in (-1, 130):
+            with self.assertRaises(ValueError):
+                history.counted(count)
+
+    def test_state_cross_product_includes_the_saved_input_once(self):
+        values = history.controls()
+        self.assertEqual(len(values), len(set(values)))
+        self.assertIn(history.HISTORICAL, values)
+        self.assertEqual(len(values), 53)
+        for v in values:
+            differs = history.predict(0, v)[-1] != history.predict(1, v)[-1]
+            self.assertEqual(differs, v[0] <= 1 and v[1] <= 1)
+
+    def test_missing_or_changed_capture_is_rejected_before_use(self):
+        fixtures = vm.PROJECT_ROOT / "artifacts" / "tests"
+        fixtures.mkdir(parents=True, exist_ok=True)
+        with TemporaryDirectory(dir=fixtures) as temp:
+            root = Path(temp)
+            with self.assertRaisesRegex(ValueError, "E8146"):
+                history.ensure_ready(root, b"")
+            directory = root / "run60"
+            directory.mkdir()
+            capture = directory / "preview60.bin"
+            capture.write_bytes(b"fixture")
+            with self.assertRaisesRegex(ValueError, "size"):
+                history.ensure_ready(root, b"")
+            with capture.open("ab") as stream:
+                stream.truncate(24 << 20)
+            with self.assertRaisesRegex(ValueError, "SHA-256"):
+                history.ensure_ready(root, b"")
 
 
 class SyntheticWindows(unittest.TestCase):

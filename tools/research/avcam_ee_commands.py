@@ -73,14 +73,17 @@ def setup(g: Guest, index: int):
     g.put(0x6431D644, 1)
 
 
-def inspect_entry(g: Guest, index: int):
+def inspect_entry(g: Guest, index: int, *, previous=None):
     control = g.read(COMMANDS + STRIDE * index, STRIDE)
     check(g.read(DIRECTORY, STRIDE), control, "packaged row reached VD_Pre")
     check(g.get(FRAME, 2), 0x100 | index, "image ID")
     if g.observed:
         check([v[0] for v in g.visits[0x638E8410]], list(ORDER), "sequencer slot order")
         check([v[:2] for v in g.visits[0x63D380E2]], [(SEQUENCE, k) for k in ORDER], "sequencer getter")
-        check([v[:2] for v in g.visits[0x638F54A4]], [(0x100 | index, DIRECTORY)], "row selection")
+        lookups = [(0x100 | index, DIRECTORY)]
+        if previous is not None:
+            lookups.append((previous, g.sp + 0x400))
+        check([v[:2] for v in g.visits[0x638F54A4]], lookups, "row selection")
         stores = [e for e in g.effects if DIRECTORY <= e[1] < DIRECTORY + STRIDE and e[3] is not None]
         check(stores, [(0x638F54CA, DIRECTORY + j, 4, int.from_bytes(control[j:j+4], "little"))
                        for j in (0, 4, 8)], "three CS stores")

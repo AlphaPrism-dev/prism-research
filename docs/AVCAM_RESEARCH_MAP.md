@@ -212,6 +212,10 @@ answer. Effort is quoted as the measured scope, not as an estimate.
 
 ### 2B — IMX284 sensor, readout timing and P2S
 
+[E1300010](evidence/1300010-avcam-preview-shutter-floor.md) finds command 0x102 in a
+saved QEMU preview. The existing request and a second lower bound hold its next shutter
+count at 4 under both AUTO and MAX. Physical timing remains unmeasured.
+
 [E1300009](evidence/1300009-avcam-cs-command-rows.md) traces the 12-byte frame controls
 to a 96-row table indexed by the low byte of mode-sequencer slot zero.
 

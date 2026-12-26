@@ -28,6 +28,7 @@ records = [
   "E1300003",
   "E1300008",
   "E1300009",
+  "E1300010",
 ]
 deep_reviewed = [
   "E0759",
@@ -44,6 +45,7 @@ deep_reviewed = [
   "E1300003",
   "E1300008",
   "E1300009",
+  "E1300010",
 ]
 not_covered = """
 DMM kernel driver internals (dmm-idt area), per-mod FilmSimulations/SLog3Ext userland
@@ -107,7 +109,7 @@ summary = "Shard 1C (8 functions, 3 tags, 5 MMIO pages; 58.75 %) and Shard 2A (2
 id = "avcam.still-ee"
 kind = "process"
 name = "ILCE-6400 display resolution and still EE shutter selection"
-aliases = ["still EE", "display resolution", "VD_Pre", "UpdateModeState", "shut(next)", "0x4033", "0x40e1", "0x40ec", "0x410d", "0x64407cec", "0x64407cfc", "0x63927bba", "0x638f6216", "0x639233c2", "0x63928c62", "0x63923f96", "0x63f17d14", "0xf340203c", "CS_Command", "0x638f54a4", "0x63e1f978", "0x6392776c", "0x64351f1c", "0x64330600"]
+aliases = ["still EE", "display resolution", "VD_Pre", "UpdateModeState", "shut(next)", "0x4033", "0x40e1", "0x40ec", "0x410d", "0x64407cec", "0x64407cfc", "0x63927bba", "0x638f6216", "0x639233c2", "0x63928c62", "0x63923f96", "0x63f17d14", "0xf340203c", "CS_Command", "0x638f54a4", "0x63e1f978", "0x6392776c", "0x64351f1c", "0x64330600", "0x64353574", "0x64353584", "0x64353588", "0x63928c32", "shutter floor"]
 summary = "Two independent updater command bytes reach the imager profile and the next shutter count under explicit frame-state conditions."
 
 # ---------------------------------------------------------------- claims
@@ -209,6 +211,13 @@ entities = ["avcam.still-ee", "avcam.a6400_map_build"]
 status = "verified-offline"
 text = "The ILCE-6400 updater uses the low byte of mode-sequencer slot zero to select one of 96 packaged 12-byte CS records at 0x63e1f978. The replay exercises all four quality/rate pairs at every row. Thirteen rows reach all four ZAF comparisons under the supplied state. Six of those rows distinguish both settings, five only quality, one only rate and one neither. This does not establish which row the camera schedules."
 evidence = ["E1300009", "E1300008"]
+
+[[claim]]
+id = "C1300011"
+entities = ["avcam.still-ee", "avcam.a6400_map_build"]
+status = "verified-offline"
+text = "The E8146 QEMU preview capture contains command 0x102, IMX284 key 3 and shutter count 4. In independent original-code windows AUTO and MAX change the hint to 2 or 0 but both leave the next count at 4. A request at 0x64353574 and the floor at 0x64353584 independently mask the difference. Eight of 53 input triples distinguish the two rates. Recording controls stop at an event before the tested loads. No physical panel rate is established."
+evidence = ["E1300010", "E1300009", "E1300008", "E8146"]
 
 # ---------------------------------------------------------------- frontier
 

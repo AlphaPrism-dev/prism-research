@@ -469,6 +469,8 @@ use `-processor AARCH64:LE:64:v8A -loader BinaryLoader`; never import these file
 - **Not used for A6700:** REA and `tools.research.rea_wsl_batch` (dropped), and the
   `symbol_index` Tier-2 daemon (Linux/WSL paths, a6400 bodies). Use the Ghidra servers, the
   strmaps and `a6700_disasm` (section 2.10) instead.
+- **ILCE-6400 history.** [The saved-state comparison](evidence/1300010-avcam-preview-shutter-floor.md#inputs-and-setup)
+  requires `--history` for the E8146 capture directory and accepts the same two replay options below.
 - **ILCE-6400 only.** [The two still EE verifiers](evidence/1300009-avcam-cs-command-rows.md#inputs-and-setup)
   accept an updater image. `--reverse` changes the replay order. `--delay-latch` permits exactly one
   guest delay store and readback. Neither tool uses the ILCE-6700 setup.

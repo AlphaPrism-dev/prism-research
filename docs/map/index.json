@@ -587,7 +587,8 @@
         "C1300004",
         "C1300008",
         "C1300009",
-        "C1300010"
+        "C1300010",
+        "C1300011"
       ],
       "inactive_claims": []
     },
@@ -718,13 +719,19 @@
         "0x63e1f978",
         "0x6392776c",
         "0x64351f1c",
-        "0x64330600"
+        "0x64330600",
+        "0x64353574",
+        "0x64353584",
+        "0x64353588",
+        "0x63928c32",
+        "shutter floor"
       ],
       "anchor": "avcam.md#avcam-still-ee",
       "active_claims": [
         "C1300008",
         "C1300009",
-        "C1300010"
+        "C1300010",
+        "C1300011"
       ],
       "inactive_claims": []
     },
@@ -25458,6 +25465,13 @@
         "id": "C1300010",
         "file": "1300008-avcam-still-ee-profile-and-shutter-count.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300011",
+        "file": "1300008-avcam-still-ee-profile-and-shutter-count.md",
+        "status": "verified-offline"
       }
     ],
     "E1300009": [
@@ -25466,6 +25480,22 @@
         "kind": "claim",
         "id": "C1300010",
         "file": "1300009-avcam-cs-command-rows.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300011",
+        "file": "1300009-avcam-cs-command-rows.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1300010": [
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300011",
+        "file": "1300010-avcam-preview-shutter-floor.md",
         "status": "verified-offline"
       }
     ],
@@ -45798,6 +45828,13 @@
       }
     ],
     "E8146": [
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300011",
+        "file": "8146-dfeout-resource-mask-lifetime.md",
+        "status": "verified-offline"
+      },
       {
         "area": "dfeout",
         "kind": "claim",
@@ -66813,6 +66850,9 @@
       "avcam"
     ],
     "1300009-avcam-cs-command-rows.md": [
+      "avcam"
+    ],
+    "1300010-avcam-preview-shutter-floor.md": [
       "avcam"
     ],
     "1600001-dmm-f03-rule0-headroom-and-dynamic-pool-resizing.md": [

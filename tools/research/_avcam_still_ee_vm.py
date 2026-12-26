@@ -1,4 +1,4 @@
-"""Private Python Unicorn harness for E1300008 and E1300009 with a single optional delay latch."""
+"""Private Python Unicorn harness for the still EE experiments with a single optional delay latch."""
 from __future__ import annotations
 
 from collections import defaultdict
@@ -50,7 +50,8 @@ WATCH = (
     0x63D3C1FE, 0x63928C62, 0x63D3D7BE, 0x63923F36, 0x63923F82, 0x63923F96,
     0x63923FA4, 0x63923FEC, LOGGER,
 )
-COMMAND_WATCH = (0x638E8410, 0x63D380E2, 0x638F54A4, 0x63AC49CC, 0x63D89D4E)
+COMMAND_WATCH = (0x638E8410, 0x63D380E2, 0x638F54A4, 0x63AC49CC, 0x63D89D4E,
+                 0x638FADD2, 0x63928BD8, 0x63928C30, 0x63928C32, 0x63928C3E)
 
 
 def check(got, expected, label: str):
@@ -145,6 +146,8 @@ class Guest:
             if commands:
                 self.hooks.append(vm.hook_add(uc.UC_HOOK_MEM_WRITE, self._effect,
                                                begin=FRAME + 0x1018, end=FRAME + 0x1023))
+                self.hooks.append(vm.hook_add(uc.UC_HOOK_MEM_READ, self._effect,
+                                               begin=FRAME + 0x2670, end=FRAME + 0x2687))
 
     def close(self):
         for hook in self.hooks:
