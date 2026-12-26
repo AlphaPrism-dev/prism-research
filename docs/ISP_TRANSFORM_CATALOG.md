@@ -38,6 +38,12 @@ The host emulator in [BIONZ Look Lab](BIONZ_LOOK_LAB.md) names each row below. T
 | LUT publication and refresh | CC descriptor +0x14 carries the bank pointer and +0x18 the request. CamCore 0x63cd76a0 splits 0x654 bytes across eight windows and brackets the copies with stores of 1 and 0 at window+0x15d40. CC can rebuild on mode, level, ConvSD, six-axis and sync changes or MOV/MON transitions. | Establish the commit/fence, bank ownership and PP rollback. Trace ISO, WB, Playback exit, changes during recording and the +0x15d44 accessor separately. |
 | Encoder range and chroma subsampling | The converter models 8-bit quantization and 4:2:0 for Log and Rec.709 preview. Its scale, range, clipping, sample positions and chroma filtering are model parameters. | Compare stock and modified captures, including measured code ranges and chroma siting. Chart Delta E describes model fidelity until measured against camera output. |
 
+**ILCE-6400 2.00 updater (8.2.5.7), offline.** The [dynamic chroma replay](evidence/2000001-ilce6400-dynamic-chroma-publication.md)
+follows 24 signed calibration terms through mode selection and Q16 history to
+eight CPU stores. The [grid replay](evidence/2000002-ilce6400-grid-conversion-and-submission.md)
+shows why the route matters even at the same LutMode and level. These results
+use constructed calibration and do not establish pixel response on a camera.
+
 Keep future discoveries linked to an image identity and original instruction span. Record the input and output domains, numeric format, control dependencies, refresh behavior and verification level where known. Keep modeled ARRI targets, including the calibrated-linear alternative, traceable to their own fixtures.
 
 ## Arrivederci and ALEXA 35 follow-up

@@ -2052,6 +2052,48 @@
       ],
       "inactive_claims": []
     },
+    "img.dynamic-chroma": {
+      "area": "imaging-pipeline",
+      "name": "ILCE-6400 eight-term chroma publication",
+      "kind": "function",
+      "address": "0x63ad2178",
+      "aliases": [
+        "dynamic chroma",
+        "coef24",
+        "0x63ad217a",
+        "0x63d8fec6",
+        "0x63ae8fd8",
+        "0x63d93020",
+        "0x63cc778e",
+        "0x63ace524",
+        "0x63acd294"
+      ],
+      "anchor": "imaging-pipeline.md#img-dynamic-chroma",
+      "active_claims": [
+        "C2000001"
+      ],
+      "inactive_claims": []
+    },
+    "img.cc-grid-submission": {
+      "area": "imaging-pipeline",
+      "name": "ILCE-6400 color grid conversion and bank transfer",
+      "kind": "function",
+      "address": "0x63ad0930",
+      "aliases": [
+        "ConvSD",
+        "0x63ad08c8",
+        "0x63ad0fc8",
+        "0x63d91ed0",
+        "0x63d9307c",
+        "0x63bea654",
+        "0x63cc5cd4"
+      ],
+      "anchor": "imaging-pipeline.md#img-cc-grid-submission",
+      "active_claims": [
+        "C2000002"
+      ],
+      "inactive_claims": []
+    },
     "img.color-q18": {
       "area": "imaging-pipeline",
       "name": "Unsigned Q18 color conversion",
@@ -2249,6 +2291,8 @@
         "C2613",
         "C2629",
         "C2633",
+        "C2000001",
+        "C2000002",
         "C2660",
         "C2662",
         "C2665",
@@ -11494,6 +11538,8 @@
     "0x63ab48e8": "img.photometric-square-root",
     "0x63acac20": "img.color-axis-classifier",
     "0x63acad40": "img.color-score-dispatch",
+    "0x63ad0930": "img.cc-grid-submission",
+    "0x63ad2178": "img.dynamic-chroma",
     "0x63c01ad4": "img.photometric-magnitude",
     "0x63d8e63a": "img.color-q18",
     "0x64351e44": "spica.4k-tap-record",
@@ -28676,6 +28722,24 @@
         "kind": "claim",
         "id": "C231",
         "file": "2000-avcam-capture-exposure-reference-predicate.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2000001": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C2000001",
+        "file": "2000001-ilce6400-dynamic-chroma-publication.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2000002": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C2000002",
+        "file": "2000002-ilce6400-grid-conversion-and-submission.md",
         "status": "verified-offline"
       }
     ],
@@ -67497,6 +67561,12 @@
     "2000-avcam-capture-exposure-reference-predicate.md": [
       "imaging-pipeline",
       "qemu-a6400"
+    ],
+    "2000001-ilce6400-dynamic-chroma-publication.md": [
+      "imaging-pipeline"
+    ],
+    "2000002-ilce6400-grid-conversion-and-submission.md": [
+      "imaging-pipeline"
     ],
     "2001-avcam-panorama-callback-registration-and-consumers.md": [
       "imaging-pipeline",

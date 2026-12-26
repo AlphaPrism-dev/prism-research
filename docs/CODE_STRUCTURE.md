@@ -394,6 +394,7 @@ One-purpose research, analysis, probe and replay modules. Family prefixes:
 | `a6700_` | ILCE-6700 AP/CP: env, run, snapshots, state compare, disassembly, link harness, address map, strmap, verdict, preflight. |
 | `cp_`, `cpmap_` | CP image/volume parsing and static census (indexer, domains, shards, dashboard, query, fieldscan, reach). |
 | `avcam_` | av-cam.bin indexing, shards, domains, xrefs, spec engines (`linked_v12..v15`, `concolic_v16`), dashboard, Ghidra import, cross-build translation. |
+| [`avcam_cc_replay`](../tools/research/avcam_cc_replay.py) | ILCE-6400 2.00 updater color replay in Unicorn. The [integer oracle](../tools/research/_avcam_cc_oracle.py) checks [eight chroma outputs](evidence/2000001-ilce6400-dynamic-chroma-publication.md) and [405 grid words](evidence/2000002-ilce6400-grid-conversion-and-submission.md) through CPU submission. |
 | `dfeout_` | DFE output-path indexing, shards, domains, scans, dashboard. |
 | `dmm_`, `idt_`, `idtdmm_` | `idt_cam.bin` container decode, `DmmConfig` multi-body budgets (`dmm_bodies`), DMM unit consumer scans, dashboard. |
 | `spica_`, `uxcscn_`, `vcdcodec_` | SPICA/CCNR, `.uxc`/`.uxd` scene containers, and MIPS32LE VCD codec indexers, Unicorn replays (`vcdcodec_mips_replay`), dashboards. |
