@@ -76,3 +76,14 @@ IMX284 (mode 0xb5, 6048+32 px @ 23.976 fps)
    .\.venv\Scripts\python.exe research\device\zve10_ram_boot\export_dng.py .local\rec\clip01
    ```
    *(Pass `--bits 16` for 16-bit container DNGs instead of 12-bit packed.)*
+
+---
+
+## 4. Credits & Upstream Foundations
+
+This work builds directly on foundational Sony BIONZ X / ZV-E10 reverse-engineering from the open-source community:
+
+- **[AlphaPrism-dev/prism-research](https://github.com/AlphaPrism-dev/prism-research)** (lead developer **ivica00** and contributors): Core `CXD90057` / `IMX284` hardware reverse-engineering (`DFE`, `IIF0`, `ISP0`, `AIF3`, `DMM` `0x347`), `Senser` harness, and `raw_usb3` / `DWC3` USB 3.0 transport foundations.
+- **[ma1co/Sony-PMCA-RE](https://github.com/ma1co/Sony-PMCA-RE)**: The `pmca-re` framework, USB/updater shell tooling, and Sony camera reverse-engineering ecosystem.
+- **[qn06142/zv-e10-re](https://github.com/qn06142/zv-e10-re)**: ZV-E10 RAM-boot, Stage 1–3 `ISP0`/`IIF0` pipeline verification, `0xf3000450` seam fix, `B5_ISP_CROP` two-slot ping-pong, live USB 3.0 preview/recording, and CinemaDNG export.
+- **[nolan2628/ZVE10-Plugin](https://github.com/nolan2628/ZVE10-Plugin) & [ZVE10-Astra-Public](https://github.com/nolan2628/ZVE10-Astra-Public)**: Parallel ZV-E10 `av-cam` modding, UI/Open Gate, and `ZVP-Tool` RAW research.
