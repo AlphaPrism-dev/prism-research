@@ -92,6 +92,10 @@ Each row starts afresh. An update uses a constructed previous tag one
 below the saved tag. A hold uses the observed equal tags. The first
 four rows alter a single earlier numeric input to the bounded query
 window. They do not establish which values an earlier job can request.
+In particular, M +0x134 is itself an **output** of the earlier store
+at `0x63db8316`. An edit made before that store can be overwritten.
+The [frame-selection study](https://github.com/AlphaPrism-dev/prism-research/pull/1653)
+tests the resulting halfwords at the next stage in a separate guest.
 
 | Preview change | `09c0` | `09c8` | `0a40` | `0a48` |
 | --- | --- | --- | --- | --- |
@@ -142,8 +146,8 @@ tables. The discovery index was opened read-only and immutable with the
   reload copy. Scene normalization at `0x63b92d88` and the tag check at
   `0x63b95aba` run separately. The latter compares `0x6449df12` to
   `0x643f1730` and writes C +0x0b, zero in all three snapshots.
-  These entry points follow the EC gamma
-  investigation at commit `917785476737144044bc4628a3ca330d6e717d69`.
+  These entry points follow the
+  [EC gamma investigation](https://github.com/AlphaPrism-dev/prism-research/blob/917785476737144044bc4628a3ca330d6e717d69/docs/evidence/2000005-ilce6400-ec-gamma-history.md).
 - For REC the original selector runs first with preview context `0302`,
   then with `0308`. Direct REC from the updater default on a hold calls
   `0x63dbdcec` and leaves both records untouched. The warm route selects
