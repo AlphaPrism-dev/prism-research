@@ -95,6 +95,18 @@ evidence never go to the emulators repository.
 `ensure_ready()` in dependency order. `python -m tools.research.a6700_inputs [--verify]` checks the
 inputs against `tools/research/a6700_inputs.toml`.
 
+**Separate ILCE-6400 experiment.** The shared QEMU tools also support
+[`qemu_ec_capture UPDATER OUT`](../tools/native/ilce6400-ec-trace/README.md).
+`--qemu-dir` selects the sony-a6400 build, `--data-dir` reuses verified
+packaged inputs and `--trace` adds EC probes to a fresh QMP session.
+Use `--trace-grid` to collect the EC probes together with a second
+observer for the grid writer and lookup arguments. Read that profile
+with `ilce6400-ec-trace --grid OUT` ([E6400003](evidence/6400003-qemu-ec-grid-return.md)).
+Use `--trace-startup` separately to collect 52 private QMP samples in
+frames 90–115, without inserting a card or pressing Movie. This is a
+different acquisition schema for the original-code replay.
+These options apply only to the ILCE-6400 experiment.
+
 ## 1. Checklist
 
 Commands below use the macOS/Linux interpreter path `venv/bin/python`. On the Windows host use
