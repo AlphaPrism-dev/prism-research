@@ -642,6 +642,28 @@ def execute_cxd_on_regs(
     return False
 
 
+@dataclass(frozen=True)
+class MipsWindow:
+    """Explicit stop-before points and caller state for a bounded instruction window.
+
+    A hit is an observation, never a successful ABI return. Only saved GPRs
+    and the stack may supplement the usual function arguments.
+    """
+
+    stops: frozenset[int]
+    sp: int = SP_INIT
+    saved: tuple[tuple[int, int], ...] = ()
+
+    def __post_init__(self) -> None:
+        if not self.stops or any(p & 3 or not IMAGE_BASE <= p < 0x80600000 for p in self.stops):
+            raise ValueError("Expected aligned stop points in the image range")
+        if self.sp & 7 or not IMAGE_BASE <= self.sp < 0x84000000:
+            raise ValueError("Expected an aligned stack in guest RAM")
+        if (len(dict(self.saved)) != len(self.saved) or
+                any((r not in range(16, 24) and r != 30) or not 0 <= v <= MASK for r, v in self.saved)):
+            raise ValueError("Expected unique saved GPRs with word values")
+
+
 def run_cxd_mips_py(
     words: tuple[int, ...],
     raw_len: int,
@@ -659,15 +681,20 @@ def run_cxd_mips_py(
     mem_writes: tuple[tuple[int, bytes], ...] = (),
     ucp_fifo_ready_regs: frozenset[int] = frozenset(),
     cp0_unicorn_parity: bool = False,
+    *,
+    window: MipsWindow | None = None,
 ) -> dict[str, Any]:
     """Pure-Python CXD-MIPS32LE reference executor supporting all 10 custom instructions."""
     regs = [0] * 32
-    regs[29] = SP_INIT
+    regs[29] = window.sp if window else SP_INIT
     regs[31] = SENTINEL
     regs[28] = REAL_GP2 if va >= IMG2_SPLIT else REAL_GP1
     regs[4], regs[5], regs[6], regs[7] = a0 & MASK, a1 & MASK, a2 & MASK, a3 & MASK
     for idx, r in enumerate((16, 17, 18, 19, 20, 21, 22, 23, 30)):
         regs[r] = 0x11110000 + idx
+    if window:
+        for r, v in window.saved:
+            regs[r] = v
     hi_lo = [0, 0]
     state = CxdCpuState(
         ic=1,
@@ -748,6 +775,7 @@ def run_cxd_mips_py(
 
     def _result(status: str, step: int) -> dict[str, Any]:
         return {
+            **({"pc": pc, "registers": tuple(regs)} if window else {}),
             "status": status,
             "v0": regs[2],
             "steps": step,
@@ -764,6 +792,8 @@ def run_cxd_mips_py(
     next_pc: int | None = None
     for step in range(max_steps):
         if pc == SENTINEL:
+            if window:
+                return _result("RETURN_BEFORE_STOP", step)
             sp_ok = regs[29] == SP_INIT
             s_ok = all(
                 regs[r] == 0x11110000 + idx
@@ -773,6 +803,8 @@ def run_cxd_mips_py(
         pa = pc & 0x1FFFFFFF
         if not (0x80000000 <= pc < 0x80600000) or (pc & 3) or pa + 4 > raw_len:
             return _result("FETCH_FAIL", step)
+        if window and pc in window.stops:
+            return _result("STOP_BEFORE", step)
         w = words[pa >> 2]
         cur_next = next_pc
         next_pc = None

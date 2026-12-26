@@ -40,11 +40,13 @@ import bisect
 from collections import Counter, defaultdict
 import hashlib
 import json
+import os
 from pathlib import Path
 import sqlite3
 import struct
 from typing import Any
 
+from tools.research import _vcdcodec_string_replay as strings
 from tools.research import cxd_mips32_isa as cxd
 from tools.research import vcdcodec_dashboard as dashboard
 from tools.research import vcdcodec_e9668_promote as e9668
@@ -59,6 +61,7 @@ FN_INDEX_NAME = "mips-cxd-e9900-index.json"
 FN_PART_NAME = "mips-cxd-e9900-01.jsonl"
 STR_INDEX_NAME = "strings-e9900-index.json"
 STR_PART_NAME = "strings-e9900-01.jsonl"
+SEARCH_INDEX_SHA = "3ee5e42a330f1a788144f255f8c9abc6f93964f021ef206d46a200fde70ebcb0"
 
 # [O]-proven MBP (IMG2) boot-init sequence executed live in Unicorn 2.1.4:
 #   0x804e0424: mbp_heap_init -> initializes [0x80532518]=0x80541d80, [0x80541d80]=0x00020001
@@ -117,7 +120,7 @@ def build_wave4b_mem_writes(
 ) -> tuple[tuple[tuple[int, bytes], ...], dict[str, Any]]:
     """Run unmodified MBP boot warmup in live Unicorn 2.1.4 on top of Wave 4 SPU warmup."""
     from unicorn import UC_ARCH_MIPS, UC_MODE_LITTLE_ENDIAN, UC_MODE_MIPS32, Uc
-    from unicorn.mips_const import UC_MIPS_REG_A0, UC_MIPS_REG_GP, UC_MIPS_REG_RA, UC_MIPS_REG_SP
+    from unicorn.mips_const import UC_MIPS_REG_A0, UC_MIPS_REG_GP, UC_MIPS_REG_PC, UC_MIPS_REG_RA, UC_MIPS_REG_SP
 
     base_w4, meta_w4 = e9895.build_wave4_mem_writes(raw, words, raw_len)
 
@@ -128,12 +131,15 @@ def build_wave4b_mem_writes(
     for addr, blob in base_w4:
         uc.mem_write(addr & 0x1FFFFFFF, blob)
 
-    for _label, start_va, stop_va, a0 in MBP_BOOT_WARMUP_SEQUENCE:
+    for label, start_va, stop_va, a0 in MBP_BOOT_WARMUP_SEQUENCE:
         uc.reg_write(UC_MIPS_REG_GP, cxd.REAL_GP2)
         uc.reg_write(UC_MIPS_REG_SP, 0x8055F008)
         uc.reg_write(UC_MIPS_REG_RA, cxd.SENTINEL)
         uc.reg_write(UC_MIPS_REG_A0, a0)
         uc.emu_start(start_va, stop_va, count=200000)
+        reached = uc.reg_read(UC_MIPS_REG_PC)
+        if reached != stop_va:
+            raise RuntimeError(f"{label}({a0:#x}) stopped at {reached:#x}, expected {stop_va:#x}")
 
     base_map: dict[int, int] = {}
     for addr, blob in base_w4:
@@ -1133,6 +1139,12 @@ def compute_strict_rec_dag_v4(
     return newly_closed, meta_out
 
 
+def check_strings(raw: bytes, index: dict[int, str], addresses: list[int]) -> None:
+    for address in addresses:
+        if strings.string_at(raw, address)[:-1].decode("latin1") != index[address]:
+            raise ValueError(f"VCD string index mismatch at {address:#x}")
+
+
 def verify_wave4b_strings_unicorn(
     raw: bytes,
     words: tuple[int, ...],
@@ -1144,37 +1156,13 @@ def verify_wave4b_strings_unicorn(
     base_writes: tuple[tuple[int, bytes], ...],
     ucp_regs: dict[int, int],
 ) -> list[list[Any]]:
-    """Verify remaining .text-referenced active strings live in Unicorn 2.1.4.
+    """Discover candidates in the Python executor, then require a fresh live observation.
 
-    1. ``FN_ENTRY_ASSERT``: execute unmodified containing active function from its real entry
-       ``fn_va`` in Unicorn 2.1.4 (with full CXD custom-ISA hook) and capture exact string
-       arguments passed into ``0x80006cec`` / ``0x804e11ec`` / ``0x8011b528`` / ``0x80119868``.
-    2. ``LUI_ADDIU_W64``: execute unmodified ``lui_va..add_va+4`` directly in Unicorn 2.1.4
-       for any remaining window-64 site not triggered from function entry.
+    E3600018 keeps the original address search and row encoding. Unverified
+    windows and faults cannot qualify by leaving a target in a stale register.
     """
-    from unicorn import UC_ARCH_MIPS, UC_HOOK_CODE, UC_MODE_LITTLE_ENDIAN, UC_MODE_MIPS32, Uc
-    from unicorn.mips_const import (
-        UC_MIPS_REG_A0, UC_MIPS_REG_A1, UC_MIPS_REG_A2, UC_MIPS_REG_A3,
-        UC_MIPS_REG_AT, UC_MIPS_REG_FP, UC_MIPS_REG_GP, UC_MIPS_REG_HI,
-        UC_MIPS_REG_LO, UC_MIPS_REG_PC, UC_MIPS_REG_RA, UC_MIPS_REG_S0,
-        UC_MIPS_REG_S1, UC_MIPS_REG_S2, UC_MIPS_REG_S3, UC_MIPS_REG_S4,
-        UC_MIPS_REG_S5, UC_MIPS_REG_S6, UC_MIPS_REG_S7, UC_MIPS_REG_SP,
-        UC_MIPS_REG_T0, UC_MIPS_REG_T1, UC_MIPS_REG_T2, UC_MIPS_REG_T3,
-        UC_MIPS_REG_T4, UC_MIPS_REG_T5, UC_MIPS_REG_T6, UC_MIPS_REG_T7,
-        UC_MIPS_REG_T8, UC_MIPS_REG_T9, UC_MIPS_REG_V0, UC_MIPS_REG_V1,
-    )
-
-    uc_gprs = {
-        1: UC_MIPS_REG_AT, 2: UC_MIPS_REG_V0, 3: UC_MIPS_REG_V1,
-        4: UC_MIPS_REG_A0, 5: UC_MIPS_REG_A1, 6: UC_MIPS_REG_A2, 7: UC_MIPS_REG_A3,
-        8: UC_MIPS_REG_T0, 9: UC_MIPS_REG_T1, 10: UC_MIPS_REG_T2, 11: UC_MIPS_REG_T3,
-        12: UC_MIPS_REG_T4, 13: UC_MIPS_REG_T5, 14: UC_MIPS_REG_T6, 15: UC_MIPS_REG_T7,
-        16: UC_MIPS_REG_S0, 17: UC_MIPS_REG_S1, 18: UC_MIPS_REG_S2, 19: UC_MIPS_REG_S3,
-        20: UC_MIPS_REG_S4, 21: UC_MIPS_REG_S5, 22: UC_MIPS_REG_S6, 23: UC_MIPS_REG_S7,
-        24: UC_MIPS_REG_T8, 25: UC_MIPS_REG_T9, 28: UC_MIPS_REG_GP, 29: UC_MIPS_REG_SP,
-        30: UC_MIPS_REG_FP, 31: UC_MIPS_REG_RA,
-    }
-
+    if len(raw) != raw_len or len(words) * 4 != raw_len or struct.pack(f"<{len(words)}I", *words) != raw:
+        raise ValueError("String index and firmware bytes differ")
     str_by_va = dict(all_strings)
     rem_active = {
         va for va, _ in all_strings if va not in prior_verified_vas and va not in excluded_str_vas
@@ -1208,75 +1196,14 @@ def verify_wave4b_strings_unicorn(
                         pos = bisect.bisect_right(active_vas, lva) - 1
                         if pos >= 0:
                             fn_to_strs[active_vas[pos]].add(va)
-                        if j - idx <= 64 and dst in uc_gprs:
+                        if j - idx <= 64 and dst not in (0, 26, 27):
                             w64_sites[va].append((lva, ava, dst))
                         break
                     if op2 == 0x0F and ((w2 >> 16) & 0x1F) == rt:
                         break
 
-    uc = Uc(UC_ARCH_MIPS, UC_MODE_MIPS32 | UC_MODE_LITTLE_ENDIAN)
-    uc.mem_map(0x00000000, 0x04000000)
-    uc.mem_write(0x00000000, raw)
-    uc.mem_map(0x1E000000, 0x02000000)
-    uc.mem_map(0x11000000, 0x01000000)
-    for addr, blob in base_writes:
-        uc.mem_write(addr & 0x1FFFFFFF, blob)
-
-    def read_cstr_uc(va: int) -> str:
-        if not (cxd.IMAGE_BASE <= va < cxd.IMAGE_BASE + raw_len):
-            return ""
-        pa = va & 0x1FFFFFFF
-        b = bytes(uc.mem_read(pa, min(256, raw_len - pa)))
-        nul = b.find(0)
-        return b[:nul].decode("latin1") if nul >= 0 else ""
-
-    captured_rows: dict[int, list[Any]] = {}
-    cur_box: list[Any] = [0, (0, 0, 0, 0), 0]
-    cxd_state_box = [
-        cxd.CxdCpuState(
-            ic=1, ucp_regs=dict(ucp_regs), ucp_strict=True, ucp_fifo_ready_regs=READY_BIT0_UCP_REGS_V5
-        )
-    ]
-
-    def on_code(u: Any, addr: int, _size: int, _ud: Any) -> None:
-        if addr in FN_ENTRY_ASSERT_HOOKS:
-            for reg_id in (UC_MIPS_REG_A0, UC_MIPS_REG_A1, UC_MIPS_REG_A2, UC_MIPS_REG_A3):
-                rv = u.reg_read(reg_id) & cxd.MASK
-                if rv in rem_active and rv not in captured_rows:
-                    if read_cstr_uc(rv) == str_by_va[rv]:
-                        fva, args_t, bfill = cur_box[0], cur_box[1], cur_box[2]
-                        arg_s = ",".join(f"0x{x:x}" for x in args_t)
-                        captured_rows[rv] = [
-                            f"0x{rv:08x}",
-                            "FN_ENTRY_ASSERT",
-                            f"0x{fva:08x}",
-                            f"hook=0x{addr:08x};fill=0x{bfill:x};args={arg_s}",
-                        ]
-            if addr in (0x80006CEC, 0x804E11EC):
-                u.emu_stop()
-                return
-        off = addr - cxd.IMAGE_BASE
-        if 0 <= off <= raw_len - 4 and (off & 3) == 0:
-            w = words[off >> 2]
-            cxd_i = cxd.decode_cxd_insn(w, addr)
-            if cxd_i is not None:
-                ok_c = cxd.execute_cxd_on_regs(
-                    cxd_i,
-                    lambda r: 0 if r == 0 else (u.reg_read(uc_gprs[r]) & cxd.MASK),
-                    lambda r, v: u.reg_write(uc_gprs[r], v & cxd.MASK) if r in uc_gprs else None,
-                    lambda: u.reg_read(UC_MIPS_REG_HI) & cxd.MASK,
-                    lambda v: u.reg_write(UC_MIPS_REG_HI, v & cxd.MASK),
-                    lambda: u.reg_read(UC_MIPS_REG_LO) & cxd.MASK,
-                    lambda v: u.reg_write(UC_MIPS_REG_LO, v & cxd.MASK),
-                    cxd_state_box[0],
-                )
-                if ok_c:
-                    u.reg_write(UC_MIPS_REG_PC, addr + 4)
-                else:
-                    u.emu_stop()
-
-    hh = uc.hook_add(UC_HOOK_CODE, on_code)
-
+    reader = strings.Reader(raw, ucp_regs, READY_BIT0_UCP_REGS_V5)
+    captured_rows: dict[int, list[str]] = {}
     arg_grid: tuple[tuple[int, int, int, int], ...] = (
         (0, 0, 0, 0),
         (1, 0, 0, 0),
@@ -1297,79 +1224,33 @@ def verify_wave4b_strings_unicorn(
         (0x82000000, 0, 0x82010000, 0),
         (0x82000000, 1, 0x82010000, 0),
     )
-    buf_fills = (0, 1, 0xFF, 0x82008000)
-
-    for fn_va in sorted(fn_to_strs):
-        targets = fn_to_strs[fn_va]
-        for bfill in buf_fills:
-            if targets <= set(captured_rows):
-                break
-            bpat = struct.pack("<I", bfill) * 0x1000
-            for args_t in arg_grid:
-                if targets <= set(captured_rows):
+    for fn_va, targets in sorted(fn_to_strs.items()):
+        for fill in (0, 1, 0xFF, 0x82008000):
+            for args in arg_grid:
+                if targets <= captured_rows.keys():
                     break
-                cur_box[0], cur_box[1], cur_box[2] = fn_va, args_t, bfill
-                cxd_state_box[0] = cxd.CxdCpuState(
-                    ic=1,
-                    ucp_regs=dict(ucp_regs),
-                    ucp_strict=True,
-                    ucp_fifo_ready_regs=READY_BIT0_UCP_REGS_V5,
-                )
-                uc.mem_write(0x02000000, bpat)
-                uc.mem_write(0x02010000, bpat)
-                uc.mem_write(0x02020000, bpat)
-                uc.mem_write(0x03FEF000, b"\x00" * 0x2000)
-                for addr, blob in base_writes:
-                    uc.mem_write(addr & 0x1FFFFFFF, blob)
-                uc.reg_write(UC_MIPS_REG_GP, cxd.REAL_GP2 if fn_va >= cxd.IMG2_SPLIT else cxd.REAL_GP1)
-                uc.reg_write(UC_MIPS_REG_SP, 0x83FF0000)
-                uc.reg_write(UC_MIPS_REG_RA, cxd.SENTINEL)
-                uc.reg_write(UC_MIPS_REG_A0, args_t[0])
-                uc.reg_write(UC_MIPS_REG_A1, args_t[1])
-                uc.reg_write(UC_MIPS_REG_A2, args_t[2])
-                uc.reg_write(UC_MIPS_REG_A3, args_t[3])
-                try:
-                    uc.emu_start(fn_va, cxd.SENTINEL, count=6000)
-                except Exception:
-                    pass
-
-    uc.hook_del(hh)
-
-    # 2. Direct LUI_ADDIU_W64 live Unicorn verification for any remaining window-64 site
-    for str_va in sorted(w64_sites):
-        if str_va in captured_rows:
+                case = strings.frame(fn_va, args, fill, base_writes, complete=True)
+                for observed, result in strings.diagnostics(reader, case, FN_ENTRY_ASSERT_HOOKS):
+                    found = sorted((rem_active & set(result["registers"][4:8])) - captured_rows.keys())
+                    if not found:
+                        continue
+                    check_strings(raw, str_by_va, found)
+                    hook = result["pc"]
+                    reader.verify(observed, result, strings=tuple(found))
+                    for target in found:
+                        captured_rows[target] = [
+                            hex(target), "FN_ENTRY_ASSERT", hex(fn_va),
+                            f"hook={hook:#x};fill={fill:#x};args={','.join(map(hex, args))}",
+                        ]
+    for target, sites in sorted(w64_sites.items()):
+        if target in captured_rows:
             continue
-        ok_v = False
-        for lui_va, add_va, dst in w64_sites[str_va]:
-            stop_va = add_va + 4
-            for reg_fill in (0, 1, 0xFFFFFFFF, 0x82000000):
-                uc.ctl_remove_cache(lui_va, max(lui_va + 256, stop_va + 8))
-                for r_idx, r_id in uc_gprs.items():
-                    if r_idx == 28:
-                        uc.reg_write(r_id, cxd.REAL_GP2 if lui_va >= cxd.IMG2_SPLIT else cxd.REAL_GP1)
-                    elif r_idx == 29:
-                        uc.reg_write(r_id, 0x83FF0000)
-                    elif r_idx == 31:
-                        uc.reg_write(r_id, cxd.SENTINEL)
-                    else:
-                        uc.reg_write(r_id, reg_fill)
-                try:
-                    uc.emu_start(lui_va, stop_va, count=128)
-                except Exception:
-                    continue
-                val_dst = uc.reg_read(uc_gprs[dst]) & cxd.MASK
-                if val_dst == str_va and read_cstr_uc(str_va) == str_by_va[str_va]:
-                    captured_rows[str_va] = [
-                        f"0x{str_va:08x}",
-                        "LUI_ADDIU_W64",
-                        f"0x{lui_va:08x}",
-                        f"0x{add_va:08x}",
-                    ]
-                    ok_v = True
-                    break
-            if ok_v:
+        for start, add, dst in sites:
+            cases = strings.slices(start, add, base_writes)
+            if any(strings.materialized(reader, case, add, dst, target) for case in cases):
+                check_strings(raw, str_by_va, [target])
+                captured_rows[target] = [hex(target), "LUI_ADDIU_W64", hex(start), hex(add)]
                 break
-
     return [captured_rows[va] for va in sorted(captured_rows)]
 
 
@@ -1390,6 +1271,8 @@ def read_e9900_fn_ledger(map_dir: Path) -> tuple[dict[str, Any], list[list[Any]]
 
 def read_e9900_str_ledger(map_dir: Path) -> tuple[dict[str, Any], list[list[Any]]]:
     idx = json.loads((map_dir / STR_INDEX_NAME).read_text(encoding="utf-8"))
+    if idx.get("vcd_sha256") != cxd.VCD_SHA256 or [part["file"] for part in idx["parts"]] != [STR_PART_NAME]:
+        raise RuntimeError("Unexpected Wave 4b string ledger identity or part name")
     rows: list[list[Any]] = []
     for part in idx["parts"]:
         p = map_dir / part["file"]
@@ -1769,12 +1652,89 @@ def run_promote(map_dir: Path = MAP_DIR_DEFAULT, receipt_path: Path = RECEIPT_DE
     return receipt
 
 
+def ensure_ready() -> bytes:
+    """Resolve the pinned image for the read-only Wave 4b audit."""
+    override = os.environ.get("VCD_FIRMWARE_BIN")
+    try:
+        path = Path(override) if override else e9668.resolve_vcd_path()
+        raw = path.read_bytes()
+    except OSError as error:
+        raise FileNotFoundError(
+            "Missing VCD_FIRMWARE_BIN. Run python -m tools.research.unpack_firmware "
+            "firmware/Update_ILCE6400V200.exe and set VCD_FIRMWARE_BIN to the extracted "
+            "firmware.tar_unpacked/0700_part_image/dev/nflasha15_unpacked/codec/vcd_firmware.bin"
+        ) from error
+    if _sha256_bytes(raw) != cxd.VCD_SHA256:
+        raise ValueError(f"{path}: expected ILCE-6400 v2.00 vcd_firmware.bin SHA-256 {cxd.VCD_SHA256}")
+    return raw
+
+
+def _read_search_index(path: Path) -> tuple[list[int], list[tuple[int, str]]]:
+    if not path.is_file():
+        raise FileNotFoundError(
+            f"Missing VCD_MAP_SQLITE at {path}. Run python -m tools.research.vcdcodec_indexer build "
+            '--vcd "$VCD_FIRMWARE_BIN" --sabin-dir "$SABIN" --out "$OUT" --map-out "$OUT/shards" '
+            'and set VCD_MAP_SQLITE to "$OUT/vcdcodec_map.sqlite"'
+        )
+    db = sqlite3.connect(path.resolve().as_uri() + "?mode=ro&immutable=1", uri=True)
+    try:
+        meta = dict(db.execute("SELECT * FROM meta"))
+        if meta.get("image_sha256") != cxd.VCD_SHA256:
+            raise ValueError("VCD index image identity mismatch")
+        functions = [int(row[0]) for row in db.execute("SELECT va FROM function ORDER BY va")]
+        texts = [(int(va), text) for va, text in db.execute("SELECT va, text FROM string ORDER BY va")]
+        if (len(functions), len(texts)) != (11764, 1937):
+            raise ValueError("Unexpected VCD function or string count")
+        serialized = json.dumps([functions, texts], separators=(",", ":")).encode("ascii")
+        if _sha256_bytes(serialized) != SEARCH_INDEX_SHA:
+            raise ValueError("VCD candidate addresses or string contents differ from the audited index")
+        return functions, texts
+    finally:
+        db.close()
+
+
+def replay_strings(map_dir: Path, mode: str) -> dict:
+    """Read-only alternative to the promoter. Never rewrite a ledger or a coverage grade."""
+    from tools.research import _vcdcodec_wave4b_controls as controls
+
+    raw = ensure_ready()
+    words = struct.unpack(f"<{len(raw) // 4}I", raw)
+    _, rows = read_e9900_str_ledger(map_dir)
+    controls.check_part(rows)
+    base, meta = build_wave4b_mem_writes(raw, words, len(raw))
+    if meta["mbp_boot_warmup_words"] != 4:
+        raise ValueError("Unexpected MBP warmup output")
+    bank = dict(e9668.build_ucp_hardware_banks(words)[0])
+    bank[0x370] = 1
+    if mode == "rediscover":
+        default = REPO_ROOT / "artifacts/analysis/vcdcodec-map/vcdcodec_map.sqlite"
+        path = Path(os.environ.get("VCD_MAP_SQLITE") or default)
+        functions, texts = _read_search_index(path)
+        _, _, excluded, prior, skipped = _load_prior_including_e9895(map_dir)
+        active = [va for va in functions if va not in excluded]
+        discovered = verify_wave4b_strings_unicorn(raw, words, len(raw), active, texts, prior, skipped, base, bank)
+        if discovered != rows:
+            raise ValueError("Independent Wave 4b string search differs from the original ledger")
+    reader = strings.Reader(raw, bank, READY_BIT0_UCP_REGS_V5)
+    return controls.audit(reader, base, rows, reverse=mode == "reverse")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="E9900 Wave 4b MBP warmup, REC_DAG_V4, and live strings promoter")
     parser.add_argument("--map-dir", type=Path, default=MAP_DIR_DEFAULT)
     parser.add_argument("--receipt", type=Path, default=RECEIPT_DEFAULT)
-    parser.add_argument("--check", action="store_true", help="verify committed E9900 artifacts offline")
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--check", action="store_true", help="verify committed E9900 artifacts offline")
+    group.add_argument("--replay-strings", choices=("forward", "reverse", "rediscover"),
+                       help="read-only E3600018 replay on VCD_FIRMWARE_BIN, rediscover also needs VCD_MAP_SQLITE")
     args = parser.parse_args(argv)
+    if args.replay_strings:
+        try:
+            receipt = replay_strings(args.map_dir, args.replay_strings)
+        except (OSError, sqlite3.Error, ValueError, RuntimeError) as error:
+            parser.error(str(error))
+        print(json.dumps(receipt, sort_keys=True, indent=2))
+        return 0
     if args.check:
         summary = check_e9900_artifacts(args.map_dir)
         print(json.dumps(summary, indent=2))
