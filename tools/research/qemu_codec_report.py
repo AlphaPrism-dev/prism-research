@@ -269,7 +269,26 @@ def main() -> int:
     ap.add_argument('--recording', type=int, default=-1,
                     help='index of the recording with pictures to check --clip against (default: last)')
     ap.add_argument('--json', action='store_true')
+    ap.add_argument('--timeline', nargs=2, metavar=('REPORT_SHA256', 'MP4_SHA256'),
+                    help='verify one complete E2300045 report, coded slices and both edit policies (JSON)')
+    ap.add_argument('--audio-cut', nargs=4, metavar=('STATE', 'STATE_SHA256', 'RING', 'RING_SHA256'),
+                    help='with --timeline, compare the HD60 PCM payload to an authenticated E2300046 SA cut')
     a = ap.parse_args()
+    if a.audio_cut and not a.timeline:
+        ap.error('--audio-cut requires --timeline')
+    if a.timeline is not None:
+        if not a.clip or a.recording != -1:
+            ap.error('--timeline requires --clip and a single recording')
+        import subprocess
+
+        from tools.research import _qemu_codec_timeline
+
+        try:
+            checked = _qemu_codec_timeline.inspect(a.report, a.clip, *a.timeline, audio_cut=a.audio_cut)
+        except (ValueError, KeyError, TypeError, OSError, struct.error, subprocess.SubprocessError) as error:
+            ap.error(str(error))
+        print(json.dumps(checked, sort_keys=True, indent=2))
+        return 0
     events = load_report(a.report)
     rows = summarize(events)
     out: dict = {'recordings': rows}

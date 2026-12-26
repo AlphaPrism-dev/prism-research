@@ -8,13 +8,15 @@ title = "QEMU sony-a6400 machine"
 scope = """
 The QEMU sony-a6400 board: captured four-core boot, av-cam and CamCore sequencing, CXD90045 DFE/DrvSGC0/SyncSeq/SLVS-EC/RdcW0 sensor front-end, SIO/sub-micro, display/rear panel, Ydet/CamPig, live-view frame, contributor scores, Custom OS handover guards and DMA engines."""
 evidence_span = "see record index"
-reviewed = "2026-12-01"
+reviewed = "2026-12-26"
 # Reviewed from each record's short-answer / result sections.
-deep_reviewed = ["E0521", "E0522:qemu", "E0524:reproducible", "E0525:qemu", "E0526:qemu", "E0527:real", "E0527:task43",
+deep_reviewed = ["E2300045", "E2300046", "E0521", "E0522:qemu", "E0524:reproducible", "E0525:qemu", "E0526:qemu", "E0527:real", "E0527:task43",
   "E0528", "E0529", "E0530:qemu", "E0531", "E0532:qemu", "E0533:qemu", "E0534:qemu", "E0535-E0544",
   "E0549-E0551", "E0553", "E0557", "E0561", "E0563-E0569", "E0571-E0574", "E0591",
   "E0614-E0618", "E0636", "E0637", "E0638-E0642", "E0644", "E0650", "E0651", "E0652", "E0665", "E0700", "E0705", "E0706", "E0715", "E0729", "E0757:dfe", "E0785", "E0786", "E0789:qemu-f01", "E0791", "E0812:ilce-7rm4a", "E0813:ilce-7rm4a", "E0816", "E0817:qemu-iif1", "E0819", "E0820:ilce-7rm4a", "E0820:qemu-pc-remote", "E0821", "E0822:ilce-7rm4a", "E0823:ilce-7rm4a", "E0824:ilce-7rm4a", "E0825:ilce-7rm4a", "E0827", "E0828:ilce-7rm4a", "E0830", "E0861"]
 records = [
+  "E2300045",
+  "E2300046",
   "E0861",
   "E0791",
   "E0789:qemu-f01",
@@ -6584,6 +6586,20 @@ entities = ["qemu.board"]
 status = "verified-offline"
 text = "The opt-in cxd90045-imola gop-fidelity=on layer (needs codec-limits=on) writes the model stream with the structure of the av-cam AVC start message: I/P/B types with M, N and Nd (IDR every Nd), POC type 0 with 2 refs / 1 reorder / DPB 4, SliceNum slices, flat-12 scaling lists with the 8x8 transform, the tuning block's deblocking offsets (-6) and the message's VUI/HRD; av-cam's muxer then writes ctts. A 4K 29.97p start matches a real ILCE-6400 XAVC S 4K clip field for field (type string, POC, 8 slices, matrices, HRD 99,999,744 / 104,000,000). The stock HD 59.94p message asks for N 30, Nd 60, 4 slices, level 4.2, PictureQualityMode 3 and tuning table 0; a recording with the layer closes with 60 pictures (40 B) and 0 decode errors. CABAC, PPS 1-3 and rate-control QP are not modelled."
 evidence = ["E0815:imola-gop"]
+
+[[claim]]
+id = "C6400010"
+entities = ["qemu.board"]
+status = "verified-offline"
+text = "On the ILCE-6400 F01 board built as 98a74194, eight 4K 30p menu boots produced final_picture reports. Five had exported movies. Three of the five used GOP fidelity with eight slices per picture. Seven 24p boots reached a valid start without a stop report or a movie on the closed card. This is a finite comparison on a different build from E0817."
+evidence = ["E2300045", "E0815:imola-gop", "E0817:qemu-iif1"]
+
+[[claim]]
+id = "C6400011"
+entities = ["qemu.board"]
+status = "verified-offline"
+text = "On the opt-in split ILCE-6400 HD60 movie-clock model, subtracting 4,504 ticks from both GOP presentation and decode timestamps retains the composition offsets and prevents the 2,402-frame PCM prefix loss in the measured clips. The 210-picture runs stored 168,168 frames and the 270-picture run stored 216,216. This change is scoped to the stock HD60 timing block."
+evidence = ["E2300046"]
 
 [[claim]]
 id = "C940"

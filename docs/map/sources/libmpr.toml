@@ -8,7 +8,7 @@ title = "libmpr.so: the ILCE-6400 2.00 media-processing library"
 scope = """
 The ILCE-6400 firmware 2.00 libmpr.so shared library as a subject: its build identity and ELF shape, the tracked ten-shard map and its maturity, the dynamic-linking tables and import providers, the OSAL/UIPC, FeaIf/FeaCore and WFS/MprFileIf contracts, the internal function-row grading, the im.elf process lookup scope, and the user-space MP4/tkhd geometry gates and writers. Covers the updater nflasha15 build (40a86215...) and, where a cited record translates it, the captured camera build (bb31351c...). Not covered: libObj.so analysis (see l3-userspace), av-cam.bin or kernel-side behaviour, physical recording outcomes, the encoder implementation itself, and any libmpr.so build other than those two."""
 evidence_span = "see record index"
-reviewed = "2026-12-11"
+reviewed = "2026-12-26"
 records = [
   "E2300022",
   "E2300023",
@@ -29,6 +29,8 @@ records = [
   "E2300040",
   "E2300041",
   "E2300042",
+  "E2300045",
+  "E2300046",
   "E2941",
   "E2942",
   "E2944",
@@ -318,6 +320,8 @@ records = [
   "external-a6400-8260-libmpr-replay-map/*",
 ]
 deep_reviewed = [
+  "E2300045",
+  "E2300046",
   "E0795:a6400-libmpr",
   "E0803",
   "E0813:a6400",
@@ -615,6 +619,13 @@ kind = "process"
 name = "im.elf process lookup scope"
 aliases = ["im.elf", "866729eb", "dlopen 0x101"]
 summary = "The process that loads libmpr.so: im.elf (21,868 B, SHA-256 866729eb...) dlopens libObj.so at 0xb21c with mode 0x101 (RTLD_LAZY | RTLD_GLOBAL), and libmpr.so is only a DT_NEEDED entry of libObj.so. The global lookup scope has 45 objects."
+
+[[entity]]
+id = "libmpr.movie-composition"
+kind = "process"
+name = "ILCE-6400 XAVC S coded and displayed samples"
+aliases = ["ctts", "composition offset", "GOP_FIDELITY", "qemu_gop_capture", "qemu_codec_report", "audio prefix", "4504 ticks"]
+summary = "The IMOLA model produces AVC slices. The guest stores them in MP4 samples with edit and composition times. Compare both host presentation policies, then compare the occupied audio ring with the PCM bytes in the file."
 
 [[entity]]
 id = "libmpr.mp4-trak-writer"
@@ -2419,3 +2430,24 @@ entities = ["libmpr.so"]
 status = "verified-offline"
 text = "Ten adjacent M9R functions select the receiver at object +0x34 + 4 times the word at +0x30. They preserve incoming R1 and R2 for the call and load consecutive slots +0x08 through +0x2c from the table at receiver +0. The callback result returns unchanged in R0, including after the nonzero status path with mask bit 1 clear."
 evidence = ["E2300042"]
+
+[[claim]]
+id = "C2300045"
+entities = ["libmpr.movie-composition", "libmpr.m2b"]
+status = "verified-offline"
+text = "Three stock-menu QEMU 4K 30p files with modeled GOP fidelity have 45 coded and 45 displayed pictures, 30 ctts rows and sync samples 1 and 31. Two I/P controls have 45 coded and 44 displayed pictures with the same one-picture edit. The reordered display sequence starts B B I while the coded sequence starts I B B."
+evidence = ["E2300045"]
+
+[[claim]]
+id = "C2300046"
+entities = ["libmpr.movie-composition", "libmpr.m2b"]
+status = "verified-offline"
+text = "The 4K30 encoder model reports 18,205,695 bytes for 45 pictures in both policies. Each reordered IDR is 77 bytes smaller in the MP4, accounting for the two length-prefixed parameter sets. Each non-IDR differs by six bytes. The entire 412-byte difference is accounted for. No image content or throughput claim follows."
+evidence = ["E2300045"]
+
+[[claim]]
+id = "C2300047"
+entities = ["libmpr.movie-composition"]
+status = "verified-offline"
+text = "At 60 HD60 pictures the guest requests and the encoder ring contains 48,048 stereo frames. With the original GOP lead, all stored PCM matches the suffix starting at frame 2,402. An extra 4,504 ticks moves the beginning to 4,804. Aligned PTS and DTS retain the entire input span with identical coded video bytes in the matched 60-picture cases."
+evidence = ["E2300046"]

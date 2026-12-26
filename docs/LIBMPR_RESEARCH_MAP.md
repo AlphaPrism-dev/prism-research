@@ -45,6 +45,12 @@ uses the tracked grades for the same denominators.
 
 ### MP4 / XAVC S FourCC literal-pool hits in `.text` (Open Gate priority `M2B`)
 
+[E2300045](evidence/2300045-imola-gop-menu.md) checks the original
+movie's composition offsets against H.264 slices and both host edit
+policies. [E2300046](evidence/2300046-imola-gop-audio-origin.md)
+compares the HD60 audio payload to the occupied SA ring. Neither
+experiment assigns a new library function grade.
+
 `tkhd` (7), `stsd` (7), `avc1` (16), `moov` (9), `mdat` (9), `ftyp` (9), `uuid` (21), `meta` (14).
 
 ## 3. Domain Shards (`M1A`–`M9R`)

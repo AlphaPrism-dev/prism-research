@@ -204,6 +204,10 @@ def build_wbi_env(
         env.pop('IDT_CAM', None)
     if extra_env:
         env.update(extra_env)
+        if extra_env.get('F01_IIF1_MODEL') == '1':
+            # E0817. Only a caller opting in through extra_env gets this
+            # additional model. Keep the existing QMP socket and icount.
+            env['QEMU_EXTRA'] += ' -net none -global cxd90045-campig.iif1-model=on'
     # Last, so neither the caller's environment nor extra_env can reopen the force probes.
     for forbidden in ('GATE_FORCE_PROBE', 'ENTRY_FORCE_PROBE'):
         env.pop(forbidden, None)

@@ -82,7 +82,7 @@
     "libmpr": {
       "title": "libmpr.so: the ILCE-6400 2.00 media-processing library",
       "doc": "docs/map/libmpr.md",
-      "reviewed": "2026-12-11",
+      "reviewed": "2026-12-26",
       "evidence_span": "see record index"
     },
     "libobj": {
@@ -118,7 +118,7 @@
     "qemu-a6400": {
       "title": "QEMU sony-a6400 machine",
       "doc": "docs/map/qemu-a6400.md",
-      "reviewed": "2026-12-01",
+      "reviewed": "2026-12-26",
       "evidence_span": "see record index"
     },
     "qemu-a6700": {
@@ -4940,7 +4940,9 @@
         "MPR165",
         "MPR181",
         "MPR187",
-        "MPR188"
+        "MPR188",
+        "C2300045",
+        "C2300046"
       ],
       "inactive_claims": [
         "MPR17"
@@ -5231,6 +5233,28 @@
         "MPR10",
         "MPR110",
         "MPR113"
+      ],
+      "inactive_claims": []
+    },
+    "libmpr.movie-composition": {
+      "area": "libmpr",
+      "name": "ILCE-6400 XAVC S coded and displayed samples",
+      "kind": "process",
+      "address": null,
+      "aliases": [
+        "ctts",
+        "composition offset",
+        "GOP_FIDELITY",
+        "qemu_gop_capture",
+        "qemu_codec_report",
+        "audio prefix",
+        "4504 ticks"
+      ],
+      "anchor": "libmpr.md#libmpr-movie-composition",
+      "active_claims": [
+        "C2300045",
+        "C2300046",
+        "C2300047"
       ],
       "inactive_claims": []
     },
@@ -6477,6 +6501,8 @@
         "C974",
         "C938",
         "C939",
+        "C6400010",
+        "C6400011",
         "C940",
         "C941",
         "C932",
@@ -23026,6 +23052,13 @@
         "status": "verified-offline"
       },
       {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C6400010",
+        "file": "0815-qemu-imola-gop-fidelity-matches-a-real-xavc-s-stream.md",
+        "status": "verified-offline"
+      },
+      {
         "area": "vcdcodec",
         "kind": "claim",
         "id": "VCD01",
@@ -23150,6 +23183,13 @@
         "area": "qemu-a6400",
         "kind": "claim",
         "id": "C938",
+        "file": "0817-qemu-iif1-sgc-run-bit-unblocks-4k-movie-start.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C6400010",
         "file": "0817-qemu-iif1-sgc-run-bit-unblocks-4k-movie-start.md",
         "status": "verified-offline"
       }
@@ -33169,6 +33209,45 @@
         "kind": "claim",
         "id": "C2300035",
         "file": "2300042-indexed-dispatch-status-routing.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2300045": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300045",
+        "file": "2300045-imola-gop-menu.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300046",
+        "file": "2300045-imola-gop-menu.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C6400010",
+        "file": "2300045-imola-gop-menu.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2300046": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300047",
+        "file": "2300046-imola-gop-audio-origin.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C6400011",
+        "file": "2300046-imola-gop-audio-origin.md",
         "status": "verified-offline"
       }
     ],
@@ -68702,6 +68781,14 @@
     "2300042-indexed-dispatch-status-routing.md": [
       "libmpr"
     ],
+    "2300045-imola-gop-menu.md": [
+      "libmpr",
+      "qemu-a6400"
+    ],
+    "2300046-imola-gop-audio-origin.md": [
+      "libmpr",
+      "qemu-a6400"
+    ],
     "2301-avcam-yc-shading-shape-color-lanes.md": [
       "imaging-pipeline",
       "qemu-a6400"
@@ -73876,6 +73963,12 @@
       "usb-composite"
     ],
     "manifests/0110-local-evidence-inventory.json": [
+      "platform-multidevice"
+    ],
+    "manifests/2300045-imola-gop-menu.csv": [
+      "platform-multidevice"
+    ],
+    "manifests/2300046-imola-gop-audio.csv": [
       "platform-multidevice"
     ],
     "manifests/8129-dfeout-driver-sequences.csv": [
