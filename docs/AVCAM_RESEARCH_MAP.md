@@ -368,6 +368,11 @@ registrations add further roots. The live camera runs exactly those 137 task ids
 `docs/avcam-map/service-roots.tsv` lists every thunk and root at map-build addresses, with the live
 wait channel per task ([E1895](evidence/1895-avcam-service-thunks-config-roots-live-tasks-and-avlog-state.md)).
 
+The [EC to ADC replay](evidence/1300019-avcam-ec-adc-sync.md) follows one of those
+roots through original queue registration, synchronous dispatch and removal on the
+ILCE-6400 2.00 updater. Queue `0x00720018` supplies cached ADC samples. A failed
+send can leave exactly the same halfword as a successful read.
+
 ### 5.1d Activity by camera mode
 
 `docs/avcam-map/mode-activity.tsv` records the CPU rate of every task and the rate of every LIRO

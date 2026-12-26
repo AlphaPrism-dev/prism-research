@@ -25,6 +25,7 @@ For subject lookups (an address, symbol, device, or "is E0xxx still valid?") use
 | --- | --- |
 | [CURRENT_STATE.md](CURRENT_STATE.md) | Dated checkpoints for L2 boot, L3 user space, physical UVC/PTP, QEMU and multi-device research |
 | [AVCAM_RESEARCH_MAP.md](AVCAM_RESEARCH_MAP.md) | `av-cam.bin` Phase 0 output: measured ORIL profile, ten domain shards, and the deep research required per area (`E0759`) |
+| [ILCE-6400 EC and ADC queue (E1300019)](evidence/1300019-avcam-ec-adc-sync.md) | Offline replay of the original synchronous ADC cache read and the stale buffer returned when the service is absent |
 | [DFEOUT_RESEARCH_MAP.md](DFEOUT_RESEARCH_MAP.md) | DFE output-path (formatter → Mwrap → RdcW0) static mass research: register-site census over `av-cam.bin`, nine domain shards, 21 research contracts and the per-area next phases |
 | [A6700_CP_RESEARCH_MAP.md](A6700_CP_RESEARCH_MAP.md) | ILCE-6700 CP (`cpapp-b.bin`) static mass research: 13 domain shards over device pages, registers, accessor functions, INTIDs, tasks and 22 contracts with a fail-closed dashboard, verifier marks, simulator-priority classes and a ranked list of the next unmodelled stops (`E9510`, `E9520`) |
 | [VCDCODEC_RESEARCH_MAP.md](VCDCODEC_RESEARCH_MAP.md) | VCD codec CPU (IMOLA, MIPS32LE) static mass research: shards over boot/runtime, exception and ISR tasks, the Imola mailbox IPC, AVCE encoder limits, VBB input format, SPS/PPS/VUI framing and codec containers, with a fail-closed dashboard |
