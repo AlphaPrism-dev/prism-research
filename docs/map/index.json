@@ -34,7 +34,7 @@
     "dfeout": {
       "title": "DFE output path (ILCE-6400 2.00 av-cam.bin)",
       "doc": "docs/map/dfeout.md",
-      "reviewed": "2026-12-06",
+      "reviewed": "2026-12-26",
       "evidence_span": "see record index"
     },
     "dmm-idt": {
@@ -789,7 +789,8 @@
       "active_claims": [
         "DFE05",
         "DFE06",
-        "DFE07"
+        "DFE07",
+        "C1500002"
       ],
       "inactive_claims": []
     },
@@ -821,11 +822,18 @@
         "0xFC0A5000",
         "0xFC0AD000",
         "0xFC0AF000",
-        "0x6378a3e0"
+        "0x6378a3e0",
+        "0xFC0AF614",
+        "0xFC0AF618",
+        "0xFC0AF620",
+        "0x6377df9c",
+        "0x6377e1a8"
       ],
       "anchor": "dfeout.md#dfeout-o2a",
       "active_claims": [
-        "DFE09"
+        "DFE09",
+        "C1500001",
+        "C1500002"
       ],
       "inactive_claims": []
     },
@@ -840,13 +848,18 @@
         "0xFC00A000",
         "0xFC0A1500",
         "0xFC0A2500",
-        "0xFC0AB500"
+        "0xFC0AB500",
+        "0xFC0A7C1C",
+        "0xFC0A7D1C",
+        "0xFC0AD61C"
       ],
       "anchor": "dfeout.md#dfeout-o2b",
       "active_claims": [
         "DFE03",
         "DFE10",
-        "DFE15"
+        "DFE15",
+        "C1500001",
+        "C1500003"
       ],
       "inactive_claims": []
     },
@@ -901,7 +914,9 @@
       ],
       "anchor": "dfeout.md#dfeout-o2e",
       "active_claims": [
-        "DFE14"
+        "DFE14",
+        "C1500002",
+        "C1500003"
       ],
       "inactive_claims": []
     },
@@ -929,12 +944,15 @@
       "aliases": [
         "dfeout_indexer",
         "dfeout_objbase",
-        "bofwatch_readonly.c"
+        "bofwatch_readonly.c",
+        "dfeout_ofsgc",
+        "dfeout_replay"
       ],
       "anchor": "dfeout.md#dfeout-tooling",
       "active_claims": [
         "DFE03",
-        "DFE15"
+        "DFE15",
+        "C1500001"
       ],
       "inactive_claims": []
     },
@@ -25395,6 +25413,35 @@
         "file": "1300004-avcam-concolic-v16-s9r-upgrades.md"
       }
     ],
+    "E1500001": [
+      {
+        "area": "dfeout",
+        "kind": "claim",
+        "id": "C1500001",
+        "file": "1500001-dfeout-ofsgc-diagnostics.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "dfeout",
+        "kind": "claim",
+        "id": "C1500002",
+        "file": "1500001-dfeout-ofsgc-diagnostics.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "dfeout",
+        "kind": "claim",
+        "id": "C1500003",
+        "file": "1500001-dfeout-ofsgc-diagnostics.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "dfeout",
+        "kind": "frontier",
+        "id": "DFE-F1",
+        "file": "1500001-dfeout-ofsgc-diagnostics.md"
+      }
+    ],
     "E1600001": [
       {
         "area": "dmm-idt",
@@ -45325,6 +45372,13 @@
       },
       {
         "area": "dfeout",
+        "kind": "claim",
+        "id": "C1500003",
+        "file": "8126-dfeout-output-unit-linked-accessors.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "dfeout",
         "kind": "hazard",
         "id": "DFE-H1",
         "file": "8126-dfeout-output-unit-linked-accessors.md"
@@ -45439,6 +45493,13 @@
         "area": "dfeout",
         "kind": "claim",
         "id": "DFE09",
+        "file": "8131-dfeout-receiver-mode-descriptors-and-formatter-banks.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "dfeout",
+        "kind": "claim",
+        "id": "C1500001",
         "file": "8131-dfeout-receiver-mode-descriptors-and-formatter-banks.md",
         "status": "verified-offline"
       },
@@ -45659,6 +45720,13 @@
         "status": "verified-offline"
       },
       {
+        "area": "dfeout",
+        "kind": "claim",
+        "id": "C1500002",
+        "file": "8143-dfeout-mode-timing-and-preview-callers.md",
+        "status": "verified-offline"
+      },
+      {
         "area": "imaging-pipeline",
         "kind": "claim",
         "id": "C8143",
@@ -45735,6 +45803,27 @@
         "area": "dfeout",
         "kind": "claim",
         "id": "DFE10",
+        "file": "8146-dfeout-resource-mask-lifetime.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "dfeout",
+        "kind": "claim",
+        "id": "C1500001",
+        "file": "8146-dfeout-resource-mask-lifetime.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "dfeout",
+        "kind": "claim",
+        "id": "C1500002",
+        "file": "8146-dfeout-resource-mask-lifetime.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "dfeout",
+        "kind": "claim",
+        "id": "C1500003",
         "file": "8146-dfeout-resource-mask-lifetime.md",
         "status": "verified-offline"
       },
@@ -45978,6 +46067,13 @@
         "area": "dfeout",
         "kind": "claim",
         "id": "DFE14",
+        "file": "8155-dfeout-stock-writer-roots.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "dfeout",
+        "kind": "claim",
+        "id": "C1500002",
         "file": "8155-dfeout-stock-writer-roots.md",
         "status": "verified-offline"
       },
@@ -66734,6 +66830,9 @@
     ],
     "1300004-avcam-concolic-v16-s9r-upgrades.md": [
       "avcam"
+    ],
+    "1500001-dfeout-ofsgc-diagnostics.md": [
+      "dfeout"
     ],
     "1600001-dmm-f03-rule0-headroom-and-dynamic-pool-resizing.md": [
       "dmm-idt"
