@@ -45,6 +45,11 @@ uses the tracked grades for the same denominators.
 
 ### MP4 / XAVC S FourCC literal-pool hits in `.text` (Open Gate priority `M2B`)
 
+[E2300044](evidence/2300044-ilce6400-movie-track-clocks.md) checks the
+three track durations through the sample tables, then decodes the video
+with and without its edit list. The measurements concern QEMU media
+and add no function or ABI credit.
+
 `tkhd` (7), `stsd` (7), `avc1` (16), `moov` (9), `mdat` (9), `ftyp` (9), `uuid` (21), `meta` (14).
 
 ## 3. Domain Shards (`M1A`–`M9R`)

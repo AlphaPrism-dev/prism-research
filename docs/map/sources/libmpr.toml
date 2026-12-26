@@ -8,7 +8,7 @@ title = "libmpr.so: the ILCE-6400 2.00 media-processing library"
 scope = """
 The ILCE-6400 firmware 2.00 libmpr.so shared library as a subject: its build identity and ELF shape, the tracked ten-shard map and its maturity, the dynamic-linking tables and import providers, the OSAL/UIPC, FeaIf/FeaCore and WFS/MprFileIf contracts, the internal function-row grading, the im.elf process lookup scope, and the user-space MP4/tkhd geometry gates and writers. Covers the updater nflasha15 build (40a86215...) and, where a cited record translates it, the captured camera build (bb31351c...). Not covered: libObj.so analysis (see l3-userspace), av-cam.bin or kernel-side behaviour, physical recording outcomes, the encoder implementation itself, and any libmpr.so build other than those two."""
 evidence_span = "see record index"
-reviewed = "2026-12-11"
+reviewed = "2026-12-26"
 records = [
   "E2300022",
   "E2300023",
@@ -29,6 +29,7 @@ records = [
   "E2300040",
   "E2300041",
   "E2300042",
+  "E2300044",
   "E2941",
   "E2942",
   "E2944",
@@ -318,6 +319,7 @@ records = [
   "external-a6400-8260-libmpr-replay-map/*",
 ]
 deep_reviewed = [
+  "E2300044",
   "E0795:a6400-libmpr",
   "E0803",
   "E0813:a6400",
@@ -615,6 +617,13 @@ kind = "process"
 name = "im.elf process lookup scope"
 aliases = ["im.elf", "866729eb", "dlopen 0x101"]
 summary = "The process that loads libmpr.so: im.elf (21,868 B, SHA-256 866729eb...) dlopens libObj.so at 0xb21c with mode 0x101 (RTLD_LAZY | RTLD_GLOBAL), and libmpr.so is only a DT_NEEDED entry of libObj.so. The global lookup scope has 45 objects."
+
+[[entity]]
+id = "libmpr.movie-clocks"
+kind = "process"
+name = "ILCE-6400 XAVC S video, stereo PCM and real-time metadata durations"
+aliases = ["movie_clock", "aud_stop_sample", "cxd90045_movie_pcm_rate", "COMMAND_STOP_ENCODE", "rtmd", "24016", "libmpr_stock_media_timeline"]
+summary = "Compare media and track timescales, chunk boundaries and edit lists before attributing an MP4 duration to the video. The offline clock experiment varies the QEMU audio period and the existing stop-sample mechanism."
 
 [[entity]]
 id = "libmpr.mp4-trak-writer"
@@ -2419,3 +2428,31 @@ entities = ["libmpr.so"]
 status = "verified-offline"
 text = "Ten adjacent M9R functions select the receiver at object +0x34 + 4 times the word at +0x30. They preserve incoming R1 and R2 for the call and load consecutive slots +0x08 through +0x2c from the table at receiver +0. The callback result returns unchanged in R0, including after the nonzero status path with mask bit 1 clear."
 evidence = ["E2300042"]
+
+[[claim]]
+id = "C2300040"
+entities = ["libmpr.movie-clocks", "libmpr.m2b"]
+status = "verified-offline"
+text = "On 30 earlier ILCE-6400 QEMU exports, sound is longer than video and real-time metadata. Across 63 complete HD 60p files, all 1,113 nonfinal PCM chunks contain 24,016 stereo frames each. Honoring the first-picture edit displays 35,217 of 35,280 coded pictures. Every decoded YUV420P byte is 128 under this encoder model."
+evidence = ["E2300044", "E9890"]
+
+[[claim]]
+id = "C2300041"
+entities = ["libmpr.movie-clocks", "libmpr.m2b"]
+status = "verified-offline"
+text = "A linked 24,000-frame supply plus exclusive STOP handling aligns the short ILCE-6400 HD 60p clips in a1 through a4. In a5 the same build overshoots by 388.5 ms at 1,890 coded pictures. The rate change alone can leave a clip short or long. This experiment varies the QEMU model and leaves the muxer unchanged."
+evidence = ["E2300044"]
+
+[[claim]]
+id = "C2300043"
+entities = ["libmpr.movie-clocks"]
+status = "verified-offline"
+text = "The four a7 builds keep the IMOLA link fixed. Rearming both timers relative to callback time gives a 380.5 ms audio excess. Preserving only the audio phase gives 750 ms. Preserving the SYSV phase with either audio schedule reaches the requested 1,489,488 stereo frames. The aligned builds drain 25,008 or 4,848 frames respectively. This is a bounded model comparison."
+evidence = ["E2300044"]
+
+[[claim]]
+id = "C2300044"
+entities = ["libmpr.movie-clocks", "libmpr.m2b"]
+status = "verified-offline"
+text = "On the split emulator build 03bf06a1, the three stock WBI recordings with the ILCE-6400 movie clock enabled match the video, metadata and PCM track durations at 90, 1710 and 2850 coded pictures. The 90-picture off control contains 138,240 stereo frames against the matched 72,072. In this synthetic source, only the 45 unmatched files have a final all-zero 1,440-frame unit."
+evidence = ["E2300044"]

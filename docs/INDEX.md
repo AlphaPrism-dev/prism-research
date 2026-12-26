@@ -113,6 +113,7 @@ For subject lookups (an address, symbol, device, or "is E0xxx still valid?") use
 | [WIFISYNC_PORTING.md](WIFISYNC_PORTING.md) | Cross-body porting guide and verification checklist for WiFiSync |
 | [CODEC_DESIGN.md](CODEC_DESIGN.md) | High-bit-depth Cortex-A5 codec architecture and constraints (`E0758`) |
 | [A6400_VIDEO_QUALITY_GOALS.md](A6400_VIDEO_QUALITY_GOALS.md) | Video bitrate, noise reduction, log profile, and sensor-readout targets |
+| [ILCE-6400 XAVC S track clocks](evidence/2300044-ilce6400-movie-track-clocks.md) | Video, sound and metadata timing, edit-list controls and a paired QEMU clock experiment |
 | [MOD_OPPORTUNITIES_CXD90045.md](MOD_OPPORTUNITIES_CXD90045.md) | Ranked `CXD90045` multi-body runtime mod opportunities and feasibility boundaries |
 | [MAIN_MENU_TOUCH_PROTOTYPE.md](MAIN_MENU_TOUCH_PROTOTYPE.md) | Main-menu touch navigation prototype and `viewUnified2.so` hook design |
 | [ILCE-6100 FW 1.00 Mod Pack](../mods/ilce_6100/README.md) | Full 11-mod `SMOD v2` parity pack (`Arrivederci`, `Cine422`, `PhotonBin6MP`, [`PictureProfileUnlock`](../mods/pp_unlock/README.md)), `EXC1` mutual exclusion, and REA firmware-path Unicorn suites (`E9101`–`E9104`) |

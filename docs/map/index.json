@@ -82,7 +82,7 @@
     "libmpr": {
       "title": "libmpr.so: the ILCE-6400 2.00 media-processing library",
       "doc": "docs/map/libmpr.md",
-      "reviewed": "2026-12-11",
+      "reviewed": "2026-12-26",
       "evidence_span": "see record index"
     },
     "libobj": {
@@ -4940,7 +4940,10 @@
         "MPR165",
         "MPR181",
         "MPR187",
-        "MPR188"
+        "MPR188",
+        "C2300040",
+        "C2300041",
+        "C2300044"
       ],
       "inactive_claims": [
         "MPR17"
@@ -5231,6 +5234,29 @@
         "MPR10",
         "MPR110",
         "MPR113"
+      ],
+      "inactive_claims": []
+    },
+    "libmpr.movie-clocks": {
+      "area": "libmpr",
+      "name": "ILCE-6400 XAVC S video, stereo PCM and real-time metadata durations",
+      "kind": "process",
+      "address": null,
+      "aliases": [
+        "movie_clock",
+        "aud_stop_sample",
+        "cxd90045_movie_pcm_rate",
+        "COMMAND_STOP_ENCODE",
+        "rtmd",
+        "24016",
+        "libmpr_stock_media_timeline"
+      ],
+      "anchor": "libmpr.md#libmpr-movie-clocks",
+      "active_claims": [
+        "C2300040",
+        "C2300041",
+        "C2300043",
+        "C2300044"
       ],
       "inactive_claims": []
     },
@@ -33169,6 +33195,36 @@
         "kind": "claim",
         "id": "C2300035",
         "file": "2300042-indexed-dispatch-status-routing.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2300044": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300040",
+        "file": "2300044-ilce6400-movie-track-clocks.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300041",
+        "file": "2300044-ilce6400-movie-track-clocks.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300043",
+        "file": "2300044-ilce6400-movie-track-clocks.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300044",
+        "file": "2300044-ilce6400-movie-track-clocks.md",
         "status": "verified-offline"
       }
     ],
@@ -63106,6 +63162,13 @@
         "id": "MPR188",
         "file": "9890-libmpr-retained-avc-count-and-media-timelines.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300040",
+        "file": "9890-libmpr-retained-avc-count-and-media-timelines.md",
+        "status": "verified-offline"
       }
     ],
     "README": [
@@ -68702,6 +68765,9 @@
     "2300042-indexed-dispatch-status-routing.md": [
       "libmpr"
     ],
+    "2300044-ilce6400-movie-track-clocks.md": [
+      "libmpr"
+    ],
     "2301-avcam-yc-shading-shape-color-lanes.md": [
       "imaging-pipeline",
       "qemu-a6400"
@@ -73876,6 +73942,15 @@
       "usb-composite"
     ],
     "manifests/0110-local-evidence-inventory.json": [
+      "platform-multidevice"
+    ],
+    "manifests/2300044-clocks.csv": [
+      "platform-multidevice"
+    ],
+    "manifests/2300044-periods.csv": [
+      "platform-multidevice"
+    ],
+    "manifests/2300044-tracks.csv": [
       "platform-multidevice"
     ],
     "manifests/8129-dfeout-driver-sequences.csv": [
