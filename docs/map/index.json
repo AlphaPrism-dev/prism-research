@@ -3076,6 +3076,25 @@
         "C0895"
       ]
     },
+    "img.zve10-bayer-files": {
+      "area": "imaging-pipeline",
+      "name": "ZV-E10 Bayer files and CinemaDNG strips",
+      "kind": "tool",
+      "address": null,
+      "aliases": [
+        "zve10-dng-check",
+        "frames.raw",
+        "uhd_rggb.raw",
+        "UniqueCameraModel",
+        "FrameRate"
+      ],
+      "anchor": "imaging-pipeline.md#img-zve10-bayer-files",
+      "active_claims": [
+        "C2000006",
+        "C2000007"
+      ],
+      "inactive_claims": []
+    },
     "img.rcraw": {
       "area": "imaging-pipeline",
       "name": "RCRAW block (0xF3031xxx) and its probes",
@@ -28676,6 +28695,22 @@
         "kind": "claim",
         "id": "C231",
         "file": "2000-avcam-capture-exposure-reference-predicate.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2000006": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C2000006",
+        "file": "2000006-zve10-bayer-files-and-cinemadng.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C2000007",
+        "file": "2000006-zve10-bayer-files-and-cinemadng.md",
         "status": "verified-offline"
       }
     ],
@@ -67497,6 +67532,9 @@
     "2000-avcam-capture-exposure-reference-predicate.md": [
       "imaging-pipeline",
       "qemu-a6400"
+    ],
+    "2000006-zve10-bayer-files-and-cinemadng.md": [
+      "imaging-pipeline"
     ],
     "2001-avcam-panorama-callback-registration-and-consumers.md": [
       "imaging-pipeline",

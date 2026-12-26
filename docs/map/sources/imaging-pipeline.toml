@@ -109,6 +109,7 @@ records = [
   "E0757:opengate",
   "E0795:a6400-libmpr",
   "E0758",
+  "E2000006",
   "E0739",
   "E0741",
   "E0757:dfe",
@@ -975,6 +976,14 @@ inventory = ["firmware.elf:nflasha15_unpacked/scenario/CAMERA_SCN_EXTERNAL_RAW_R
 summary = "Feasibility of 3:2 Open Gate, 4K/6K low-fps, 10-bit and RAW/YCC paths, the AIF DMA channel map, the unwired 0x40BD 3G-SDI FS-RAW stub, DDR-B SHS RAW buffering, QFHD HDMI UYVY transport, and the 8-bit ZIMA_AVC ceiling."
 
 [[entity]]
+id = "img.zve10-bayer-files"
+kind = "tool"
+name = "ZV-E10 Bayer files and CinemaDNG strips"
+aliases = ["zve10-dng-check", "frames.raw", "uhd_rggb.raw", "UniqueCameraModel", "FrameRate"]
+related = ["img.recording-paths"]
+summary = "Offline comparison of saved little-endian Bayer words, extracted still rows and single-strip DNG exports. The inputs are local files or synthetic fixtures."
+
+[[entity]]
 id = "img.rcraw"
 kind = "process"
 name = "RCRAW block (0xF3031xxx) and its probes"
@@ -1487,6 +1496,20 @@ entities = ["img.recording-paths"]
 status = "verified-physical"
 text = "Codec10 (mods/codec10, tools/codec10) implements a >8-bit Bayer/gray codec (14->10/12-bit minifloat curve, pack/Rice/BFL modes, crash-safe .c10 container) and verifies Cortex-A5 (no NEON, AT_HWCAP 0x1E0D7, ~520 MHz) performance on live ILCE-6400: 3-thread 1080p pack-mf runs in 25.2 ms wall (62.22 MB/s @ 24p, verify PASS), while fused BFL runs in 58.0 ms wall (38.29 MB/s, 1.625x smaller, verify PASS); 13/13 WSL tests match the Python reference bit-exactly, and the >8-bit frame tap remains open."
 evidence = ["E0758"]
+
+[[claim]]
+id = "C2000006"
+entities = ["img.zve10-bayer-files"]
+status = "verified-offline"
+text = "The host extractor in PR #1651 at f1d49e1e assembles each still row from two adjacent source rows. The clip exporter takes only complete frames. Its 12-bit packing preserves a shifted word exactly when every bit outside the declared field is zero. Synthetic tests cover both shifts, all 16,777,216 code pairs and the final UHD sample."
+evidence = ["E2000006"]
+
+[[claim]]
+id = "C2000007"
+entities = ["img.zve10-bayer-files"]
+status = "verified-offline"
+text = "The ZV-E10 exporter at f1d49e1e declares 11 bytes for a 12-byte NUL-terminated UniqueCameraModel and uses RATIONAL for the SRATIONAL FrameRate field. Both defects are detectable independently of a matching strip. The nominal 23976/1000 rate is one part per million below 24000/1001. Capture timing remains unverified."
+evidence = ["E2000006"]
 
 [[claim]]
 id = "C23"

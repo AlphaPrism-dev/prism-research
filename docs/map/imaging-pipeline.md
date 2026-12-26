@@ -4,7 +4,7 @@
 
 - **Scope:** av-cam CC 3D LUT and gamma, the Arrivederci/ARRI color work, debayer/PSF/detail stages, RAW develop, IMX284, CXD90045 DFE sensor front-end (DrvSGC0, SyncSeq, DfeTop, SLVS-EC, RdcW0), Open Gate and high-bit-depth paths, AIF DMA, the RCRAW probes, and the candidate mobile GPU 36-exposure ARW roll pipelines (SpektraFilm and fotufilm-engine).
 - **Evidence span:** see record index; last reviewed 2026-12-01.
-- **Deep review:** 1 of 800 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 1 of 801 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -1006,6 +1006,21 @@ Do not rely on:
 
 - ~~Physical ILCE-6400 2.00 (8.2.6.0, dd8f8d0c.../bb31351c...) testing passed HD Mode 10 Full-FOV (C0295.MP4 1920x1280 DAR 3:2, C0298.MP4 4,198,024 B, hd_ab_1 tear-free 3:2 LiveView, 21/21 apply/restore, monotonic uptime) and achieved a 4K Patch B v2 silicon milestone (C0302.MP4 8,392,328 B 3840x2160, 176/176 restore, zero reboot) whose 1969-px VBLANK wrap (3392-312=3080 lines -> 1970.8 px) was root-caused offline (125-row IMX284 REGLIST_1 diff with zero missing vertical regs, zero runtime 3396 clamps) to live /dev/mem apply without mode re-entry (RTOS Cortex-A5 L1 D/I-cache coherency) plus missing SyncRCCalc (site #177: PA 0x0392F93E/0x03920BEE 0xD01E->0xBF00, Unicorn + QEMU 4K 24p Patch B v3 177/177 -> in_h=4016, v_step_q12=6888, Lost CAMOUT_V=0). Independently, 5.1K-Safe v2 (28-site horizontal 3:2 crop 6000x3376->5064x3376->3840x2160, in_w=2624, h_step_q12=5301, h_phase_q12=0/10200, stock FE<=3445, QEMU 28/28 Lost CAMOUT_V=0) enables dar_4k_active=1 (tkhd 3840x2560). Rebuilt OpenGate.mod (265 sites including PAL 25p OG_GRP_HD_M10_25P_TIME 8 sites, 8,216 B, fb468c31... / edc9f7ee..., reloc_words=1) passes 67/67 unit/Unicorn tests, kit selftest, QEMU MLv2 SMNU live tier switching (dar4k=1 on 5.1K-Safe, x=0 all steps, STOCK on OFF), and QEMU MLv2 closed C0001_v3.MP4 (4,197,521 B, tkhd 1920x1280, ffprobe display_aspect_ratio=3:2, Lost CAMOUT_V=0).~~ **C0895** `RETRACTED` ([E0895](../evidence/0895-a6400-opengate-v3-4k-wrap-and-5k1-fixes.md), [E0894](../evidence/0894-a6400-opengate-v3-unified-smod-qemu-e2e.md)); see C8170: E0895 records ILCE-6400 2.00 build 8.2.6.0 HD Mode 10 with 1920x1080 coded video and a 1920x1280 track header (C0295.MP4) and 4K Patch B v2 at 3840x2160 (C0302.MP4). The 4K comparison with stock C0301.MP4 found 1969 matching rows, 30 black rows and 161 wrapped rows. The final check found all 176 sites back at stock values. *Note: The clip counts stand. The estimate rounds to 1970.6 rows. C8171 separates the calculation and QEMU checks from the physical test.*
 
+### <a id="img-zve10-bayer-files"></a>ZV-E10 Bayer files and CinemaDNG strips
+
+`img.zve10-bayer-files` | tool
+
+Offline comparison of saved little-endian Bayer words, extracted still rows and single-strip DNG exports. The inputs are local files or synthetic fixtures.
+
+Aliases: `zve10-dng-check`, `frames.raw`, `uhd_rggb.raw`, `UniqueCameraModel`, `FrameRate`
+
+Current knowledge:
+
+- **C2000006** `OFFLINE` The host extractor in PR #1651 at f1d49e1e assembles each still row from two adjacent source rows. The clip exporter takes only complete frames. Its 12-bit packing preserves a shifted word exactly when every bit outside the declared field is zero. Synthetic tests cover both shifts, all 16,777,216 code pairs and the final UHD sample. ([E2000006](../evidence/2000006-zve10-bayer-files-and-cinemadng.md))
+- **C2000007** `OFFLINE` The ZV-E10 exporter at f1d49e1e declares 11 bytes for a 12-byte NUL-terminated UniqueCameraModel and uses RATIONAL for the SRATIONAL FrameRate field. Both defects are detectable independently of a matching strip. The nominal 23976/1000 rate is one part per million below 24000/1001. Capture timing remains unverified. ([E2000006](../evidence/2000006-zve10-bayer-files-and-cinemadng.md))
+
+Related: [Open Gate, high-bit-depth and RAW video paths](#img-recording-paths)
+
 ### <a id="img-rcraw"></a>RCRAW block (0xF3031xxx) and its probes
 
 `img.rcraw` | process
@@ -1821,7 +1836,7 @@ Current knowledge:
 
 Related: [Open Gate user-space recording gates and XAVC S muxer](#img-opengate-user-space-gates)
 
-## Record index (800 files)
+## Record index (801 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -2006,6 +2021,7 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E1997](../evidence/1997-avcam-capture-exposure-split-and-residual.md) |  | Capture exposure components and signed residual |  | Use Python, Unicorn 2.1.4, Capstone 5.0.7 and the corrected project SQLite index. Set PACKET to the directory holding both scripts. Run from the checkout root with independently extracted inputs. |
 | [E1998](../evidence/1998-avcam-astra-output-size-and-geometry-transfer.md) |  | Astra output size and geometry transfer |  | Stock ILCE-6400 v2.00 ORIL is 16,674,456 bytes at `0x635c6000`, SHA-256 `90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e`. The corrected 58,144-row index assigns the unique 504-byte prologue `0x63b1e5f4`… / Run from the repository root with pinned main `e888e0ba`. Use Python, Unicorn 2.1.4, Capstone 5.0.7 and the corrected first-party index with xrefs. Set `PACKET` to the directory containing both scripts. E9105 concerns a… |
 | [E2000](../evidence/2000-avcam-capture-exposure-reference-predicate.md) |  | Capture exposure reference predicate |  | The corrected index gives the predicate one 56-byte S9R row. Its index span extends beyond the last reachable return at `0x63db5774`; / Use Python, Unicorn 2.1.4, Capstone 5.0.7 and the corrected stock project index. Set PACKET to the directory containing both scripts, then run from the repository root. |
+| [E2000006](../evidence/2000006-zve10-bayer-files-and-cinemadng.md) | 2026-12-26 | ZV-E10 Bayer files and uncompressed CinemaDNG strips |  |  |
 | [E2001](../evidence/2001-avcam-panorama-callback-registration-and-consumers.md) |  | Panorama callback arguments and saved-result consumers |  |  |
 | [E2002](../evidence/2002-avcam-photo-geometry-selection-scaling-and-clipping.md) |  | Photo geometry selection, scaling and clipping |  | The stock ILCE-6400 v2.00 ORIL image contains 16,674,456 bytes at `0x635c6000` with SHA-256 `90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e`. The corrected SQLite index places these three exact Thumb en… / Place the accompanying scripts together under `PACKET`. Run from the repository root with Python, Unicorn 2.1.4 and Capstone 5.0.7. Supply two local original extractions and the corrected SQLite index. Membership default… |
 | [E2003](../evidence/2003-avcam-panorama-row-overlap-and-allowance.md) |  | Panorama row overlap and allowance |  | The corrected index assigns both exact prologues to S9R. The membership audit checked merged main `dbc5b7e5`, #412, #419 and #421, including the merged exact leaf ledger. E1996 references `0x63d2a1a2` only as the exclusi… / Place the two scripts together under `PACKET`. Run from the repository root with Unicorn 2.1.4, Capstone 5.0.7 and the image-matched corrected index. Optional revisions after the index add local overlap checks. |
