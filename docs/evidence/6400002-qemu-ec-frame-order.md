@@ -228,6 +228,40 @@ gives 2,2,2. The length of the intermediate state varies.
   format and its result digests changed when adding the extra checks
   and lag comparison. All previously reported fields match.
 
+## Additional run after review
+
+R15 is a separate holdout from extraction A, using the same profile
+and a rebuilt observer. Its 44,710 events and seven cuts are outside
+the six-run totals above. The updated reader accepted 755 complete
+intervals and 754 adjacent comparisons. The common set of 753 triples
+gave 10, 0 and 9 mismatches at offsets zero, one and two.
+
+- Frame 125 includes the previously observed 3 to 1 replacement.
+  In frame 384 the pre-decrement value was 3, the word at
+  `0x6392338e` before the store was 2, and the original store register
+  was 0. The mode entry took arguments 0, 0, `0xac1` with LR
+  `0x63928999`. The selector read 0 and published 1. This demonstrates
+  a way to produce the unexpected countdown in discovery interval
+  105. The earlier capture still lacks a witness at that store.
+- In frame 384 the control word at `0x643f1210` first showed 1 during
+  this transition. The four inputs still had the preview values.
+  All four changed to `14e8` or retained that value at frame 385.
+  The selected triple changed straight from 4,4,4 to 2,2,2 in
+  frame 386. The intermediate 4,4,2 state is therefore optional
+  across these trials.
+- SHA-256 values for the private capture, observer, trace and verifier
+  output are respectively
+  `97e067d021012b90c2402f2b40d0be0211cc8d149bd204b33beea5bd650d9d02`,
+  `25ca3e8742f48db75fbb145c021171e562bba5fb69b5db48358452b6d02edfc5`,
+  `6b5efc548b845e026252c3495b991418e126c4ef111fa0f339e75ac579b3f13b`
+  and `bd7cda1cd1ca2ba233bb4f3a5f93cf367636cdd55486854a08ab51f701eb178d`.
+
+The local offline Python suite at `5cc77ac4b` ran 6,927 tests with
+1,126 skips and no failures (`PRISM_DOC_TESTS=1 python -m unittest discover -s tests -q`).
+With the native compiler, QEMU, Pillow and mtools available, all 47
+focused Python checks ran. All 18 Rust tests passed offline in debug
+and release. The generated knowledge map and status checks passed.
+
 No image, queue, ioctl result or memory value was supplied to the
 guest by the observer. The QEMU peripheral and media models remain
 assumptions. In particular these results establish neither physical
