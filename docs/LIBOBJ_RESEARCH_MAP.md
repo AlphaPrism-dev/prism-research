@@ -116,3 +116,6 @@ screen. [E2400023](evidence/2400023-libobj-overlay-replay.md)
 
 `tools.research.libobj_input_service_replay` replays how the camera suspends, resumes and closes its buttons, touch
 panel, infrared remote and accessory shoe. [E2400024](evidence/2400024-libobj-input-service-replay.md)
+
+`tools.research.libobj_dial_service_replay` replays how the camera suspends, resumes and closes its wired remote and
+its dials. [E2400025](evidence/2400025-libobj-dial-service-replay.md)

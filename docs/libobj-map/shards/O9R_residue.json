@@ -4852,8 +4852,10 @@
       "vaddr": "0x00853cb4",
       "size": 92,
       "cpp_class": "<C/other>",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E2400025"
+      ]
     },
     {
       "symbol": "infra_dial_sus",
@@ -5414,9 +5416,10 @@
       "vaddr": "0x00868bb4",
       "size": 48,
       "cpp_class": "<C/other>",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E2400025"
       ]
     },
     {
@@ -5424,9 +5427,10 @@
       "vaddr": "0x00868be4",
       "size": 68,
       "cpp_class": "InfraLanc",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E2749"
+        "E2749",
+        "E2400025"
       ]
     },
     {
@@ -5444,16 +5448,20 @@
       "vaddr": "0x00868f30",
       "size": 22,
       "cpp_class": "<C/other>",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E2400025"
+      ]
     },
     {
       "symbol": "infra_lanc_sus",
       "vaddr": "0x00868f46",
       "size": 22,
       "cpp_class": "<C/other>",
-      "state": "LOCATED",
-      "evidence": []
+      "state": "SPEC_READY",
+      "evidence": [
+        "E2400025"
+      ]
     },
     {
       "symbol": "infra_lanc_init",
@@ -30277,9 +30285,9 @@
   "functions": {
     "total": 58992,
     "unmapped": 0,
-    "located": 4984,
-    "decompiled": 1134,
-    "spec_ready": 52874,
+    "located": 4981,
+    "decompiled": 1132,
+    "spec_ready": 52879,
     "sample_entries": [
       {
         "vaddr": "0x000fcb30",
