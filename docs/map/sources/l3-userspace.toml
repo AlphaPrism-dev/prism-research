@@ -54,6 +54,7 @@ records = [
   "E8507",
   "E8508",
   "E8509",
+  "E2600013",
   "E8511",
   "E8512",
   "E8515",
@@ -1020,6 +1021,13 @@ entities = ["lib.libobj"]
 status = "verified-offline"
 text = "Shard O2A `model-camera-state` stays LOCATED after three upheld reads of the updater 2.00 image (E8506, E8507, E8508; aggregated in E8509): the ModelManager readiness/status module 0x0084826c..0x00848a1c is read in full (counters [this+0x14] indexed by status id, -1-terminated member lists [this+0x1c], 0x7fffffff acquire clamp and positive-only release, Event 0x11004009/0x11004018, the 0x008484c8 mode/sub-state dispatch), the View request path is read (0x00840d64 view-vs-manager compare, Event 0x11004002 and 0x11004003 with parameter ids 7/8, the ModelTree/ModelIdSoTable getInstance singletons), and the CAMERA_MODE enum is read (tbb 0x008b1aec: 0 STILL, 1 PANORAMA, 2 BIGIMAGE, 3 MOVIE, 4 GOLFSHOT, 5 PBCAP; ObjMsg 0x1000 dump consumers 0x0099d280 and 0x00df0614 print StillSizeInfo.cameraMode from struct param 0x1005). The item is not promoted because the ModelCameraToInstance 0x004d32e0 state-machine bodies and the [M_MEDIA] testmode_debugPrint bodies 0x005d2778/0x005d2a14/0x005d2c70 are still unread; the 15 export items and 5 tags are graded in E8506-E8508."
 evidence = ["E8509"]
+
+[[claim]]
+id = "C2200001"
+entities = ["lib.libobj", "lib.viewunified2"]
+status = "verified-offline"
+text = "ILCE-6400 2.00 updater. Two panel callers issue 0x11004003 events for Camera 0x1200b01e and StillRec 0x1200f05a through the original queue. An unready model record posts 0x11004004. With declared model state and two explicit message handoffs, the stock senders and local av-cam dispatcher distinguish display resolution (0x64407cec) from still EE mode (0x64407cfc). No asynchronous delivery or frame timing claim."
+evidence = ["E2600013", "E8509"]
 
 [[claim]]
 id = "C8514"

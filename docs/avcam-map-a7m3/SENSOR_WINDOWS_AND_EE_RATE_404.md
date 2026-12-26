@@ -1780,6 +1780,11 @@ question; this cannot be answered without hardware.
 
 ## 7. Rear LCD refresh: `Display Quality` backup properties (static, 4.04)
 
+> Correction (2026-12-26). [E2600013](../evidence/2600013-a6400-display-quality-and-still-ee.md)
+> supersedes the ILCE-6400 key interpretation used in the inference below.
+> The ILCE-7M3 preset bytes remain observations. Their roles and the proposed
+> rate change need an independent 4.04 consumer trace.
+
 Question: does the ILCE-6400 `RearLcd60fps` finding
 ([E0740](../evidence/0740-rear-lcd-60fps-high-quality-mod.md)) carry over to
 the ILCE-7M3 4.04? Inputs: the 4.04 updater's extracted `nflasha15`

@@ -178,7 +178,7 @@
     "viewunified2": {
       "title": "viewUnified2.so: the ILCE-6400 2.00 unified view and UI library",
       "doc": "docs/map/viewunified2.md",
-      "reviewed": "2026-12-07",
+      "reviewed": "2026-12-26",
       "evidence_span": "see record index"
     },
     "wifi-and-remote": {
@@ -1869,6 +1869,7 @@
         "C8507",
         "C8508",
         "C8509",
+        "C2200001",
         "C8514",
         "C8516",
         "C8518",
@@ -4288,6 +4289,7 @@
       "anchor": "l3-userspace.md#lib-viewunified2",
       "active_claims": [
         "C1255",
+        "C2200001",
         "C8588"
       ],
       "inactive_claims": []
@@ -5799,7 +5801,7 @@
         "C08",
         "C09",
         "C10",
-        "C17",
+        "C2600013",
         "C19",
         "C20",
         "C22",
@@ -5839,6 +5841,7 @@
         "C_MODS_A7C_AUTO_EVAL"
       ],
       "inactive_claims": [
+        "C17",
         "C18",
         "C9133",
         "C9136"
@@ -5934,11 +5937,13 @@
       ],
       "anchor": "mods.md#mod-rear-lcd-60fps",
       "active_claims": [
-        "C17",
+        "C2600013",
         "C35",
         "C9119"
       ],
-      "inactive_claims": []
+      "inactive_claims": [
+        "C17"
+      ]
     },
     "mod.open-gate-32": {
       "area": "mods",
@@ -10113,6 +10118,8 @@
       "anchor": "storage-sd-backup.md#proc-backup",
       "active_claims": [
         "C03",
+        "C3100001",
+        "C3100002",
         "C05",
         "C06",
         "C08"
@@ -11306,6 +11313,51 @@
       "active_claims": [
         "VWU02",
         "VWU08"
+      ],
+      "inactive_claims": []
+    },
+    "viewunified2.lcd-quality": {
+      "area": "viewunified2",
+      "name": "Setup2 Display Quality on ILCE-6400 2.00",
+      "kind": "problem",
+      "address": null,
+      "aliases": [
+        "CmnViewProcessDataElementCustomLCDQuality",
+        "cmnViewSettingNodeRootLCDQuality",
+        "PARAMID_BATTERY_SUPPLY_STATE",
+        "PS_BATT_SUPPLY_UNUSED",
+        "isCameraNotBatteryPowered",
+        "@M007",
+        "PS_TYPE_ACV",
+        "0x01070c8a",
+        "0x454a70",
+        "0x492aec",
+        "0x492b00",
+        "0x6716a6",
+        "0x16040001",
+        "0x00924126",
+        "0x00280261",
+        "0x63a64b7c",
+        "0x63a63018",
+        "@M096",
+        "ModelInhWrapper",
+        "0x64b",
+        "0x1ca",
+        "0x0107146d",
+        "0x00880000",
+        "0x211260",
+        "0x207930",
+        "0x2bfe4c",
+        "0x2bfbb0",
+        "0x3f42d8",
+        "0x492eb4",
+        "0x1200600b",
+        "MID_NOTIFY_CAP_END"
+      ],
+      "anchor": "viewunified2.md#viewunified2-lcd-quality",
+      "active_claims": [
+        "C3700001",
+        "C3700002"
       ],
       "inactive_claims": []
     },
@@ -21482,6 +21534,13 @@
         "area": "mods",
         "kind": "claim",
         "id": "C17",
+        "file": "0740-rear-lcd-60fps-high-quality-mod.md",
+        "status": "retracted"
+      },
+      {
+        "area": "mods",
+        "kind": "claim",
+        "id": "C2600013",
         "file": "0740-rear-lcd-60fps-high-quality-mod.md",
         "status": "verified-offline"
       },
@@ -37487,6 +37546,22 @@
         "status": "verified-offline"
       }
     ],
+    "E2600013": [
+      {
+        "area": "l3-userspace",
+        "kind": "claim",
+        "id": "C2200001",
+        "file": "2600013-a6400-display-quality-and-still-ee.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "mods",
+        "kind": "claim",
+        "id": "C2600013",
+        "file": "2600013-a6400-display-quality-and-still-ee.md",
+        "status": "verified-offline"
+      }
+    ],
     "E2601": [
       {
         "area": "imaging-pipeline",
@@ -41346,6 +41421,24 @@
         "status": "verified-offline"
       }
     ],
+    "E3100001": [
+      {
+        "area": "storage-sd-backup",
+        "kind": "claim",
+        "id": "C3100001",
+        "file": "3100001-a6400-panel-backup-returns-and-set-save.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E3100002": [
+      {
+        "area": "storage-sd-backup",
+        "kind": "claim",
+        "id": "C3100002",
+        "file": "3100002-a6400-native-finder-and-still-preview.md",
+        "status": "verified-offline"
+      }
+    ],
     "E3101": [
       {
         "area": "qemu-a6400",
@@ -41916,6 +42009,24 @@
         "kind": "claim",
         "id": "VWU08",
         "file": "3700001-viewunified2-live-snapshot-vtable-and-rec-dag-promotion.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E3700002": [
+      {
+        "area": "viewunified2",
+        "kind": "claim",
+        "id": "C3700001",
+        "file": "3700002-a6400-display-quality-power-predicate.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E3700003": [
+      {
+        "area": "viewunified2",
+        "kind": "claim",
+        "id": "C3700002",
+        "file": "3700003-a6400-display-quality-battery-and-inhibit.md",
         "status": "verified-offline"
       }
     ],
@@ -46139,6 +46250,13 @@
         "area": "l3-userspace",
         "kind": "claim",
         "id": "C8509",
+        "file": "8509-libobj-o2a-model-camera.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "l3-userspace",
+        "kind": "claim",
+        "id": "C2200001",
         "file": "8509-libobj-o2a-model-camera.md",
         "status": "verified-offline"
       }
@@ -69792,6 +69910,10 @@
       "imaging-pipeline",
       "qemu-a6400"
     ],
+    "2600013-a6400-display-quality-and-still-ee.md": [
+      "l3-userspace",
+      "mods"
+    ],
     "2601-avcam-photometric-correction-selection-and-publication.md": [
       "imaging-pipeline",
       "qemu-a6400"
@@ -70644,6 +70766,12 @@
     "3100-avcam-s1a-tags-and-functions-closure.md": [
       "qemu-a6400"
     ],
+    "3100001-a6400-panel-backup-returns-and-set-save.md": [
+      "storage-sd-backup"
+    ],
+    "3100002-a6400-native-finder-and-still-preview.md": [
+      "storage-sd-backup"
+    ],
     "3101-avcam-s1b-zero-unmapped-and-spec-closure.md": [
       "qemu-a6400"
     ],
@@ -70756,6 +70884,12 @@
       "vcdcodec"
     ],
     "3700001-viewunified2-live-snapshot-vtable-and-rec-dag-promotion.md": [
+      "viewunified2"
+    ],
+    "3700002-a6400-display-quality-power-predicate.md": [
+      "viewunified2"
+    ],
+    "3700003-a6400-display-quality-battery-and-inhibit.md": [
       "viewunified2"
     ],
     "3800001-ilce-6400-8260-wbi-coverage-and-boot-loader-reload-of-av-cam.md": [

@@ -18,6 +18,8 @@ records = [
   "E0138",
   "E0689",
   "E0742",
+  "E3100001",
+  "E3100002",
 ]
 
 [[entity]]
@@ -70,6 +72,20 @@ entities = ["proc.backup"]
 status = "verified-offline"
 text = "The backup service is guarded with a bounded LIRO entry; original backup dispatch, packaged preset lookups, boot parameters, kernel address conversion and the write pipeline run, and preset-backed RAM mutations are verified."
 evidence = ["E0029", "E0030", "E0031", "E0032"]
+
+[[claim]]
+id = "C3100001"
+entities = ["proc.backup"]
+status = "verified-offline"
+text = "In the ILCE-6400 2.00 updater the original one-byte Backup_read returns 1 for 13 tested keys. BackupManager::Bkup_Read normalizes it to 0. The missing control returns -1 then 1. CmnViewMgrSetSave makes 760 original Backup_get_datasize requests at first initialization and none in a warm constructor. Its width sum is 508 and the final total is 1268. A single idempotent byte store is confined to a private RAM copy."
+evidence = ["E3100001"]
+
+[[claim]]
+id = "C3100002"
+entities = ["proc.backup"]
+status = "verified-offline"
+text = "On the ILCE-6400 2.00 updater in QEMU, FINDER/MONITOR switches 0x40e1 and 0x40ec with eye contact held. The firmware reads 0x01071483 and 0x01071477 for the monitor, 0x01071481 and 0x01071475 for the finder. Viewfinder(Manual) without contact changes resolution (0x4033) as head 0 goes black. Finder Frame Rate selects 0x410d. Display Quality shows High and refuses input while 0x01070c8a stays 1 at the checkpoints. No physical timing or persistence claim."
+evidence = ["E3100002"]
 
 [[claim]]
 id = "C04"

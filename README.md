@@ -42,7 +42,7 @@ Status labels ([definitions](docs/STATUS_LABELS.md)): **Verified on camera** · 
 | **[ILCE-6000 Look & Mods Menu](mods/a6000/mods_menu/README.md)** | RAM-only rows on Sony's Setup menu (`Look` Off/LogC3/S-Log2/B&W/Classic Chrome + PhotonBin) | **Verified on camera:** `ILCE-6000` 3.21 ([receipt](docs/evidence/external-a6000-mods/README.md)) |
 | **[WiFiSync](mods/wifisync/README.md)** | Background `.JPG`/`.ARW` transfer over 5 GHz Wi-Fi HTTP `:8765` (Smart Single-Best, CRC-32, Range resume) | **Proof of concept on camera:** earlier test builds ran on `ILCE-6400` `8.2.5.7` (5 GHz AP up) and `8.2.6.0` ([E0893](docs/evidence/0893-busybox-shell-and-wifi-tools-on-ilce-6400-8260.md)–[E0895](docs/evidence/0895-ilce-6400-8260-power-switch-off-is-suspend-to-ram-with-ddr-self-refresh.md)); tracked package & 5 GHz throughput still need camera verification |
 | **[Picture Profile Unlock](mods/pp_unlock/README.md)** | Unlocks the built-in Picture Profile UI and ISP pipeline on `ILCE-6100` | **Not run on a camera yet:** Unicorn/QEMU verified for `ILCE-6100` FW 1.00 |
-| **[Rear LCD 60 fps](mods/rear_lcd_60fps/README.md)** | 59.94 fps live view on the rear LCD with Display Quality High | **Emulator only** ([E0740](docs/evidence/0740-rear-lcd-60fps-high-quality-mod.md)); tried once on physical `ILCE-6400` `8.2.5.7` (no log collected) |
+| **[Rear LCD 60 fps](mods/rear_lcd_60fps/README.md)** | Experimental display override. The ILCE-6400 2.00 updater maps the targeted key to resolution. | [Offline correction](docs/evidence/2600013-a6400-display-quality-and-still-ee.md). The 8.2.5.7 camera trial had no log. A frame-rate change remains unverified. |
 | **[BitrateBoost](mods/bitrate_boost/README.md) & [MovieNR](mods/movie_nr/README.md)** | Raises XAVC S bitrate (`config_start_param_avc`) and toggles `CAMNRMOV`/`CAMNRSTL` noise reduction | **Emulator only** (`ILCE-6400` `8.2.5.7` & `ILCE-7RM4A` 1.13; Unicorn/QEMU) |
 | **[DcvSoft](mods/dcv_soft/README.md) & [SLog3Ext](mods/slog3_ext/README.md)** | Halves movie deconvolution sharpening tables (`DCV Soft 50%`) and extends S-Log3 highlights above 4096 | **Emulator only** (`ILCE-6400` `8.2.5.7` & `ILCE-7RM4A` 1.13; Unicorn/QEMU) |
 | **[Remote Keypad v3](mods/remote_keypad/README.md) & [LVQ+](mods/liveview_quality/README.md)** | PC Remote PTP controls (`MENU`, `Fn`, `C1`/`C2`, arrows, wheel, dial) and higher 1024×680 live-view JPEG quality | **Emulator only** (QEMU, [E0825](docs/evidence/0825-qemu-pc-remote-keypad-v3-wheel-dial-disp-c2-and-advertised-codes.md), [E0826](docs/evidence/0826-qemu-pc-remote-live-view-jpeg-producer-and-lvq-plus.md)); never run on a camera |
@@ -121,7 +121,7 @@ python -m unittest discover -s tests -q
 
 The last recorded full offline suite had 4616 tests (2026-11-30, [`docs/TOOLCHAIN.md`](docs/TOOLCHAIN.md)); skips are never counted as passes. Latest Tier 1 RE record: [`E3800001`](docs/evidence/3800001-ilce-6400-8260-wbi-coverage-and-boot-loader-reload-of-av-cam.md).
 
-![Research status: demonstrated results and remaining boundaries](docs/images/research-status.svg?v=52e6e12d90a2)
+![Research status: demonstrated results and remaining boundaries](docs/images/research-status.svg?v=d42225a0ed7f)
 
 [Test suite growth over time](docs/images/test-growth.svg) · [av-cam.bin deep-analysis progress](docs/images/avcam-status.svg) · [DFE output-path progress](docs/DFEOUT_RESEARCH_MAP.md) · [Current technical state](docs/CURRENT_STATE.md) · [Knowledge map](docs/map/README.md)
 

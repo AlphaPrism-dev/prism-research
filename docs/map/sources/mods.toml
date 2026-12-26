@@ -48,6 +48,7 @@ records = [
   "E0689",
   "E0698",
   "E0740",
+  "E2600013",
   "E0741",
   "mods/*",
   "external-zve10-menu/*",
@@ -133,7 +134,7 @@ kind = "module"
 name = "RearLcd60fps"
 aliases = ["RearLcd60fps.mod", "Rear LCD 60fps", "rear_lcd_60fps"]
 related = ["mod.loader-v2"]
-summary = "RAM-only SMOD v2 mod unlocking 59.94 fps Live-View on the rear LCD while keeping Display Quality = High active for EVF on ILCE-6400 and ILCE-6400A."
+summary = "Historical SMOD v2 display override. The ILCE-6400 2.00 updater routes its target key to resolution. A 59.94 fps effect remains unverified."
 
 [[entity]]
 id = "mod.open-gate-32"
@@ -378,9 +379,17 @@ evidence = ["E0698"]
 [[claim]]
 id = "C17"
 entities = ["mod.rear-lcd-60fps", "mod.loader-v2"]
-status = "verified-offline"
+status = "retracted"
+superseded_by = "C2600013"
 text = "Rear LCD hardware scan-out on ILCE-6400 / ILCE-6400A (JDI and Innolux 3.0-type 640x480 DotLcd panels, VPH mode 0x06 at 27.0 MHz /20) is fixed at 59.94 Hz NTSC / 50.00 Hz PAL, while Display Quality = High (0x01070C8A = 0) throttles Rear LCD Live-View to 29.97 fps via BK4 0x01071489 = 0x02 despite unchanged 0x0107147D = 0x01 resolution; RearLcd60fps.mod (768 B SMOD v2 RLC1 for ILCE-6400 and ILCE-6400A) overrides 0x01071489 -> 0x01 in RAM via Backup_read (+0x1204) and applies live on ON/OFF, verified in Cortex-A5 Thumb-2 Unicorn at reference and relocated bases."
 evidence = ["E0740"]
+
+[[claim]]
+id = "C2600013"
+entities = ["mod.rear-lcd-60fps", "mod.loader-v2"]
+status = "verified-offline"
+text = "ILCE-6400 2.00 updater only. High rear LCD key 0x01071489 selects resolution (0x172, 0x4033), while 0x0107147d selects still EE frame-rate mode (0x28e, 0x40e1). The no-adapter reapply helper posts resolution alone. The E0740 consumer leaves byte 2 intact with the measured Backup_read result 1. Its zero-return fixture changes the byte to 1. Physical cadence, captured builds and other bodies remain open."
+evidence = ["E2600013", "E0740"]
 
 [[claim]]
 id = "C18"
