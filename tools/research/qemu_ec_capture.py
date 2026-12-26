@@ -30,6 +30,8 @@ PROFILE = PROJECT_ROOT / "tools/native/ilce6400-ec-trace"
 PINS = json.loads((PROFILE / "inputs.json").read_text(encoding="utf-8"))
 PROBES = PROFILE / "probes.tsv"
 GRID_PROBES = PROFILE / "grid.tsv"
+STARTUP_PROBES = PROFILE / "startup.tsv"
+STARTUP_DIGEST = "357b84547fc620c59f1ecf14eefc71fc3d229896701268895d7b3048df7acbf8"
 ORIL = 0x635C6000
 BASE = 0x64350F04
 SAMPLES = (("", 0x035C6000, 0x1800000), ("-ext", 0x02E70000, 0x5000), ("-stats", 0x1679A000, 4096))
@@ -73,8 +75,13 @@ def logging_input(updater: Path) -> bytes:
     return blob
 
 
-def probe_options(*, grid: bool = False) -> tuple[list[str], list[str]]:
+def probe_options(*, grid: bool = False, startup: bool = False) -> tuple[list[str], list[str]]:
+    require(not (grid and startup), "Startup and Movie grid probes have different schedules")
     profile, pins, schema, sizes = PROBES, PINS, "A6ECF004", (64, 43)
+    if startup:
+        verify(PROFILE / "inputs.json", "8ca01dc27e0e9dcec1990ab0fc326e18c9e724f74f6aaeab748847c8cf0a3797")
+        profile, schema, sizes = STARTUP_PROBES, "A6ECU001", (64, 46)
+        pins = {"schema": schema, "probes": STARTUP_DIGEST}
     if grid:
         pins = json.loads((PROFILE / "grid.json").read_text(encoding="utf-8"))
         verify(PROFILE / "inputs.json", pins["base"])
@@ -98,9 +105,9 @@ def safe_argument(path: Path) -> str:
     return text
 
 
-def observer_args(out: Path, *, grid: bool = False) -> str:
+def observer_args(out: Path, *, grid: bool = False, startup: bool = False) -> str:
     safe_argument(out)
-    probes, refs = probe_options(grid=grid)
+    probes, refs = probe_options(grid=grid, startup=startup)
     so, log = ("grid.so", "grid.jsonl") if grid else ("trace.so", "tcg.jsonl")
     return qemu_tcg_trace.format_plugin_arg(out / so, out_jsonl=out / log,
                                              probes=probes, derefs=refs, ring=0, max_events=MAX_EVENTS)
@@ -119,9 +126,10 @@ def check_layout(launcher: Path):
 
 
 def ensure_ready(updater: Path, qemu: Path, data: Path | None, out: Path, traced: bool,
-                 *, grid: bool = False) -> dict:
+                 *, grid: bool = False, startup: bool = False) -> dict:
     """Check all boot inputs and create only new files in the caller's private output."""
     require(not grid or traced, "Grid observation requires the full EC trace")
+    require(not startup or (traced and not grid), "Startup requires its own traced session")
     launcher = require_qemu_run_script()
     check_layout(launcher)
     verify(launcher, PINS["launcher"])
@@ -143,10 +151,12 @@ def ensure_ready(updater: Path, qemu: Path, data: Path | None, out: Path, traced
                   executables=binaries, plugin=None, trace=None)
     if traced:
         verify(launcher.parent / "tools/tcg_trace.c", PINS["observer"])
-        args = observer_args(out)
+        args = observer_args(out, startup=startup)
         so = qemu_tcg_trace.build_plugin(out / "trace.so", qemu)
         (out / "tcg.cfg").write_text(args, encoding="ascii")
         result["plugin"] = digest(so)
+        if startup:
+            result.update(schema="A6ECU001", boot_profile=STARTUP_DIGEST)
         if grid:
             # The original profile fills all 64 probe slots. A separate copy of the
             # same observer keeps both its event bound and every original site.
@@ -162,6 +172,7 @@ class Session(flow.WbiQemuSession):
 
     traced = False
     grid = False
+    startup = False
 
     def launch_environment(self):
         clean = {k: os.environ[k] for k in ("PATH", "HOME", "TMPDIR") if k in os.environ}
@@ -171,7 +182,7 @@ class Session(flow.WbiQemuSession):
         env = super().launch_environment(base_env=clean)
         env["QEMU_EXTRA"] += " -net none -global cxd90045-campig.iif1-model=on"
         if self.traced:
-            env["QEMU_EXTRA"] += " -plugin " + observer_args(self.out_dir)
+            env["QEMU_EXTRA"] += " -plugin " + observer_args(self.out_dir, startup=self.startup)
             if self.grid:
                 env["QEMU_EXTRA"] += " -plugin " + observer_args(self.out_dir, grid=True)
         return env
@@ -244,7 +255,48 @@ def observe(session: Session, original: bytes) -> dict:
     return dict(boot=boot, repair=repair, samples=shots)
 
 
-def capture(updater: Path, out: Path, qemu: Path, data: Path | None, traced: bool, *, grid: bool = False):
+def observe_startup(session: Session, original: bytes) -> dict:
+    """Pair a release and late MAIN pause before the Movie experiment would start."""
+    deadline = time.monotonic() + 260
+    shots = []
+    stamp = None
+    wanted = [(frame, phase) for frame in range(90, 116) for phase in ("b", "l")]
+    with (session.out_dir / "tcg.jsonl").open("rb") as stream:
+        while time.monotonic() < deadline:
+            start = stream.tell()
+            line = stream.readline(8193)
+            require(len(line) <= 8192, "Oversized EC probe event")
+            if not line.endswith(b"\n"):
+                require(session.proc.poll() is None, "QEMU exited during startup sampling")
+                stream.seek(start)
+                time.sleep(0.0005)
+                continue
+            row = json.loads(line)
+            require(isinstance(row, dict) and row.get("type") == "probe_hit", "Unexpected startup trace record")
+            key = row.get("id")
+            if key == "vdpre":
+                stamp = int(row["regs"]["r0"], 16)
+                if len(shots) == len(wanted) and stamp >= 117:
+                    return dict(samples=shots)
+                if len(shots) < len(wanted):
+                    require(stamp <= wanted[len(shots)][0], f"Missing startup cut before frame {stamp}")
+                continue
+            if len(shots) == len(wanted):
+                continue
+            target, phase = wanted[len(shots)]
+            if stamp != target:
+                continue
+            if (phase == "b" and key == "callback") or (
+                    phase == "l" and key == "main" and int(row["regs"]["r0"], 16) == 3):
+                role = f"{phase}{target:03}"
+                record = sample(session, role, original)
+                require(record["frame"] == target, f"Late QMP stop for {role}")
+                shots.append(record)
+    raise TimeoutError(f"Startup observation ended after {len(shots)} of {len(wanted)} pauses")
+
+
+def capture(updater: Path, out: Path, qemu: Path, data: Path | None, traced: bool, *,
+            grid: bool = False, startup: bool = False):
     for path in (updater, qemu, data):
         if path is not None:
             require(not out.is_relative_to(path) and not path.is_relative_to(out), "Overlapping output")
@@ -254,7 +306,7 @@ def capture(updater: Path, out: Path, qemu: Path, data: Path | None, traced: boo
         if path is not None:
             safe_argument(path)
     out.mkdir(mode=0o700, parents=True, exist_ok=False)
-    receipt = ensure_ready(updater, qemu, data, out, traced, grid=grid)
+    receipt = ensure_ready(updater, qemu, data, out, traced, grid=grid, startup=startup)
     data = data or out / "packaged"
     sd = out / "sd.img"
     flow.create_sdhc_fat32_image(sd, size_gib=4)
@@ -263,8 +315,10 @@ def capture(updater: Path, out: Path, qemu: Path, data: Path | None, traced: boo
                       idt_cam=data / "idt_cam.bin", extra_env={"A6400_QEMU_DIR": str(qemu)})
     session.traced = traced
     session.grid = grid
+    session.startup = startup
     with session:
-        receipt.update(observe(session, (data / "av-cam.bin").read_bytes()))
+        observation = observe_startup if startup else observe
+        receipt.update(observation(session, (data / "av-cam.bin").read_bytes()))
     require(session.proc.returncode == 0, f"QEMU exited with {session.proc.returncode}")
     boot_inputs(data)
     verify(out / "qemu-run/av-cam.bin", PINS["boot"]["av-cam.bin"])
@@ -291,6 +345,8 @@ def main(argv=None):
     mode.add_argument("--trace", action="store_true", help="compile and enable the read-only TCG v7 EC probes")
     mode.add_argument("--trace-grid", action="store_true",
                       help="record the full EC trace and a second observer for grid scaling (E6400003)")
+    mode.add_argument("--trace-startup", action="store_true",
+                      help="record 52 startup pauses at frames 90 to 115 without pressing Movie")
     args = cli.parse_args(argv)
     if os.name != "posix":
         cli.error("Use a macOS or Linux QEMU build, including WSL2")
@@ -302,9 +358,9 @@ def main(argv=None):
     signal.alarm(540)
     try:
         capture(args.updater.resolve(), args.output.resolve(), args.qemu_dir.resolve(),
-                args.data_dir.resolve() if args.data_dir else None, args.trace or args.trace_grid,
-                grid=args.trace_grid)
-    except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as error:
+                args.data_dir.resolve() if args.data_dir else None, args.trace or args.trace_grid or args.trace_startup,
+                grid=args.trace_grid, startup=args.trace_startup)
+    except (OSError, ValueError, KeyError, TypeError, RuntimeError, subprocess.SubprocessError) as error:
         print(f"Capture failed: {error}", file=sys.stderr)
         return 1
     finally:

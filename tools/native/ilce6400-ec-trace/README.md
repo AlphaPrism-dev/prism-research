@@ -8,6 +8,29 @@ describes the scope and the remaining boundaries. The optional
 [grid study](../../../docs/evidence/6400003-qemu-ec-grid-return.md)
 follows the previous job's coefficient through the original log lookup.
 
+## Paired startup samples
+
+The Python acquisition driver also accepts `--trace-startup` as a
+separate mode. Use the same verified inputs as below, a fresh output
+directory, and about 1.5 GiB of free space plus any space required to
+build the packaged inputs. Keep the directory private.
+
+```sh
+python -m tools.research.qemu_ec_capture "$UPDATER" "$NEW_DIRECTORY" \
+  --qemu-dir "$A6400_QEMU_DIR" --data-dir "$DATA" --trace-startup
+```
+
+The [startup profile](startup.tsv) uses one v7 observer. Each of frames
+90 through 115 triggers two pauses. The first follows the EC release
+callback. The second follows MAIN phase 3. Check each trace cutoff in
+the receipt for the actual last event. The request to pause and the
+virtual CPU stop are separate events. The driver requires the requested
+frame number at each stop and waits until at least frame 117 to delimit
+the final comparison. It has a 260 s observation limit inside the normal
+540 s session limit. It does not insert a card or issue a button press.
+The `A6ECU001` receipt is for paired firmware replays. The Rust
+verifier here accepts the two seven-pause Movie profiles only.
+
 ## Inputs and setup
 
 Run from the research repository root with stable Rust 1.88 or later.

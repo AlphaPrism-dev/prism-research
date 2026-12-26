@@ -2,6 +2,7 @@
 from contextlib import redirect_stdout
 from hashlib import sha256
 import io
+import json
 import os
 from pathlib import Path
 import struct
@@ -60,6 +61,54 @@ class CaptureTests(unittest.TestCase):
             ec.probe_options(grid=True)
         with self.assertRaisesRegex(ValueError, "requires the full EC trace"):
             ec.ensure_ready(self.root, self.root, None, self.root, False, grid=True)
+
+    def test_startup_has_its_own_pinned_profile(self):
+        opts = ec.observer_args(Path("example"), startup=True)
+        self.assertIn("probe=reply3:0x63926b68", opts)
+        self.assertIn("deref=recordEnd:r7+0x200:32", opts)
+        self.assertEqual((opts.count(",probe="), opts.count(",deref=")), (64, 46))
+        with self.assertRaises(ValueError):
+            ec.observer_args(self.root, startup=True, grid=True)
+        with self.assertRaises(ValueError):
+            ec.ensure_ready(self.root, self.root, None, self.root, False, startup=True)
+        bad = self.root / "startup.tsv"
+        bad.write_bytes(ec.STARTUP_PROBES.read_bytes().replace(b"0x63926b68", b"0x63926b6a"))
+        with patch.object(ec, "STARTUP_PROBES", bad), self.assertRaisesRegex(ValueError, "SHA-256"):
+            ec.probe_options(startup=True)
+
+    def test_two_startup_pauses_per_frame_without_media_actions(self):
+        session = Mock(out_dir=self.root)
+        events = []
+        for frame in range(89, 118):
+            for name, argument in (("vdpre", frame), ("main", 0), ("callback", 4), ("main", 2), ("main", 3)):
+                events.append(json.dumps(dict(type="probe_hit", id=name, regs={"r0": hex(argument)})))
+        path = self.root / "tcg.jsonl"
+        path.write_text("\n".join(events) + "\n")
+        with patch.object(ec, "sample", side_effect=lambda _, role, __: dict(role=role, frame=int(role[1:]))):
+            result = ec.observe_startup(session, b"")
+            self.assertEqual([r["role"] for r in result["samples"]],
+                             [f"{letter}{frame:03}" for frame in range(90, 116) for letter in "bl"])
+            path.write_text("\n".join(events[:9] + events[10:]) + "\n")
+            with self.assertRaisesRegex(ValueError, "Missing startup cut"):
+                ec.observe_startup(session, b"")
+        session.wait_liveview.assert_not_called()
+        session.insert_sd.assert_not_called()
+        session.press.assert_not_called()
+
+    def test_late_stop_and_incomplete_startup_stream_fail(self):
+        session = Mock(out_dir=self.root)
+        path = self.root / "tcg.jsonl"
+        path.write_text('{"type":"probe_hit","id":"vdpre","regs":{"r0":"0x5a"}}\n'
+                        '{"type":"probe_hit","id":"callback"}\n')
+        with patch.object(ec, "sample", return_value={"frame": 91}), self.assertRaisesRegex(ValueError, "Late QMP"):
+            ec.observe_startup(session, b"")
+        session.proc.poll.return_value = 1
+        path.write_bytes(b'{"type":')
+        with self.assertRaisesRegex(ValueError, "exited"):
+            ec.observe_startup(session, b"")
+        path.write_bytes(b"x" * 8193)
+        with self.assertRaisesRegex(ValueError, "Oversized"):
+            ec.observe_startup(session, b"")
 
     def test_pinned_launcher_needs_its_two_research_helpers(self):
         script = self.root / "emulators/qemu-a6400/run.sh"

@@ -102,6 +102,9 @@ packaged inputs and `--trace` adds EC probes to a fresh QMP session.
 Use `--trace-grid` to collect the EC probes together with a second
 observer for the grid writer and lookup arguments. Read that profile
 with `ilce6400-ec-trace --grid OUT` ([E6400003](evidence/6400003-qemu-ec-grid-return.md)).
+Use `--trace-startup` separately to collect 52 private QMP samples in
+frames 90–115, without inserting a card or pressing Movie. This is a
+different acquisition schema for the original-code replay.
 These options apply only to the ILCE-6400 experiment.
 
 ## 1. Checklist
