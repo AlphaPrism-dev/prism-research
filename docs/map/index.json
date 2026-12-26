@@ -998,6 +998,11 @@
         "DMM2806",
         "DMM2807",
         "DMM2808",
+        "DMM2809",
+        "DMM2810",
+        "DMM2811",
+        "DMM2812",
+        "DMM2813",
         "DMM2782"
       ],
       "inactive_claims": [
@@ -1104,6 +1109,10 @@
         "DMM2806",
         "DMM2807",
         "DMM2808",
+        "DMM2809",
+        "DMM2811",
+        "DMM2812",
+        "DMM2813",
         "DMM2782"
       ],
       "inactive_claims": []
@@ -1215,7 +1224,12 @@
         "DMM2805",
         "DMM2806",
         "DMM2807",
-        "DMM2808"
+        "DMM2808",
+        "DMM2809",
+        "DMM2810",
+        "DMM2811",
+        "DMM2812",
+        "DMM2813"
       ],
       "inactive_claims": [
         "DMM40",
@@ -25401,6 +25415,51 @@
         "kind": "claim",
         "id": "DMM2782",
         "file": "1600001-dmm-f03-rule0-headroom-and-dynamic-pool-resizing.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1600010": [
+      {
+        "area": "dmm-idt",
+        "kind": "claim",
+        "id": "DMM2809",
+        "file": "1600010-idtdmm-d2b-ondemandloader-unit-table-grants.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1600011": [
+      {
+        "area": "dmm-idt",
+        "kind": "claim",
+        "id": "DMM2810",
+        "file": "1600011-idtdmm-d2b-e9654-literal-owner-audit.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1600012": [
+      {
+        "area": "dmm-idt",
+        "kind": "claim",
+        "id": "DMM2811",
+        "file": "1600012-idtdmm-d2b-ondemandloader-designated-unit-grants.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1600013": [
+      {
+        "area": "dmm-idt",
+        "kind": "claim",
+        "id": "DMM2812",
+        "file": "1600013-idtdmm-d2b-register-and-struct-unit-owner-grants.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1600014": [
+      {
+        "area": "dmm-idt",
+        "kind": "claim",
+        "id": "DMM2813",
+        "file": "1600014-idtdmm-d2b-libobj-command-object-grants.md",
         "status": "verified-offline"
       }
     ],
@@ -66739,6 +66798,21 @@
       "dmm-idt"
     ],
     "1600002-idtdmm-d2b-mass-dmm-ko-grant-verification.md": [
+      "dmm-idt"
+    ],
+    "1600010-idtdmm-d2b-ondemandloader-unit-table-grants.md": [
+      "dmm-idt"
+    ],
+    "1600011-idtdmm-d2b-e9654-literal-owner-audit.md": [
+      "dmm-idt"
+    ],
+    "1600012-idtdmm-d2b-ondemandloader-designated-unit-grants.md": [
+      "dmm-idt"
+    ],
+    "1600013-idtdmm-d2b-register-and-struct-unit-owner-grants.md": [
+      "dmm-idt"
+    ],
+    "1600014-idtdmm-d2b-libobj-command-object-grants.md": [
       "dmm-idt"
     ],
     "1777-avcam-compound-imaging-and-lens-correction.md": [
