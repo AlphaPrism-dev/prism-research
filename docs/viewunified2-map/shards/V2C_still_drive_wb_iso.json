@@ -74,9 +74,10 @@
       "vaddr": "0x002c6b14",
       "size": 56,
       "cpp_class": "CmnViewIsoDataMgr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700014"
       ]
     },
     {
@@ -402,9 +403,10 @@
       "vaddr": "0x004ea180",
       "size": 32,
       "cpp_class": "ACT_IsoSensitivityPlay",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700014"
       ]
     },
     {
@@ -599,9 +601,10 @@
       "vaddr": "0x005592e2",
       "size": 20,
       "cpp_class": "ACT_ISOSensitivity",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700014"
       ]
     }
   ],
@@ -684,8 +687,8 @@
     "total": 57,
     "unmapped": 0,
     "located": 0,
-    "decompiled": 3,
-    "spec_ready": 54,
+    "decompiled": 0,
+    "spec_ready": 57,
     "sample_entries": [
       {
         "vaddr": "0x0019e1cc",
