@@ -15,13 +15,30 @@ root with [the pinned dependencies](../../requirements.txt). The stock
 case requires only the extracted updater. The optional second argument
 requires all three E8146 images. The verifier checks each 24 MiB image
 against its published SHA-256 before use. The captures and updater stay local.
+For a fresh extraction use
+`python -m tools.research.unpack_firmware firmware/Update_ILCE6400V200.exe`.
+Set `DEV` to the extracted `0700_part_image/dev` directory. The optional
+`RUN60` variable points to the archived directory containing the three
+QEMU images.
 
 ```sh
-# For a fresh extraction with the local fwtool.py checkout
-python -m tools.research.unpack_firmware firmware/Update_ILCE6400V200.exe
-dev=firmware/extracted_Update_ILCE6400V200/firmware.tar_unpacked/0700_part_image/dev
-python -m tools.research.avcam_ec_adc "$dev"
-python -m tools.research.avcam_ec_adc "$dev" artifacts/analysis/dfeout-qemu-8143/run60
+set -eu
+out=$(mktemp -d)
+python -m tools.research.avcam_ec_adc "$DEV" > "$out/updater.json"
+if [ -n "${RUN60:-}" ]; then
+    python -m tools.research.avcam_ec_adc "$DEV" "$RUN60" > "$out/history.json"
+fi
+python - "$out" <<'PY'
+from hashlib import sha256
+from pathlib import Path
+import sys
+directory = Path(sys.argv[1])
+expected = {"updater": "97c168f3b797522c29522a8b61bf992f0b1e7194aaa43266c5a5e85a397f06f6",
+            "history": "ef547be961b46e79cb508bc5040f8dad5d03d45681d54a9dc34dc8e774c82a99"}
+for report in directory.glob("*.json"):
+    if sha256(report.read_bytes()).hexdigest() != expected[report.stem]:
+        raise SystemExit(f"Unexpected ADC receipt in {report}")
+PY
 python -m unittest -v tests.test_avcam_ec_adc
 ```
 
