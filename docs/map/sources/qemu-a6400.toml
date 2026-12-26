@@ -2265,8 +2265,8 @@ evidence = ["E1864"]
 id = "C204"
 entities = ["qemu.avcam-map"]
 status = "verified-offline"
-text = "For LIRO rows 0x4000, 0x400f, 0x401b, 0x4035 and 0x4036, policy byte +5 is 1, so the original dispatcher stages a forwarded message copy through 0x63d38394 before any checker runs. The checker fields and the setter boundaries of these rows were replayed separately. The direct AF Mode row 0x402a completes in original code except mode word 1 and the 0x638ea4cc event-sender branch. 4,037 assertions pass and no row is promoted."
-evidence = ["E1901"]
+text = "For LIRO rows 0x4000, 0x400f, 0x401b, 0x4035 and 0x4036, policy byte +5 is 1, so the original dispatcher stages a forwarded message copy through 0x63d38394 before any checker runs. The checker fields and setter boundaries were replayed separately. E1901 records 4,037 assertions without promotion. E1300021 additionally completes the direct 0x402a AF Mode row for mode word 1 on the captured 4 to 0 request. The 0x638ea4cc event sender remains outside that path."
+evidence = ["E1901", "E1300021"]
 
 [[claim]]
 id = "C205"

@@ -465,6 +465,14 @@ use `-processor AARCH64:LE:64:v8A -loader BinaryLoader`; never import these file
   `--overwrite` is given, and returns 1 on `Import failed` even though analyzeHeadless exits 0.
 - **LLVM:** `llvm-objdump`, `llvm-nm` and `llvm-readelf` are in `/opt/homebrew/opt/llvm/bin`
   (not on `PATH`).
+- **ILCE-6400 only.** The [EC conversion](evidence/1300013-avcam-ec-count-table.md#inputs-and-setup)
+  and [dispatch](evidence/1300014-avcam-ec-timer-and-queues.md#inputs-and-setup) replays accept
+  `--reverse` to check order independence. Dispatch uses the archived E8146 `run60` directory
+  by default. [The next-frame comparison](evidence/1300016-avcam-next-ec-frame.md#inputs-and-setup)
+  uses `--next-frame` with a v4 QMP capture directory. For a new, independently checked local
+  capture, also pass `--capture-sha256` with its manifest digest. Use
+  [`--startup`](evidence/1300021-avcam-ec-startup.md#inputs-and-setup) separately with a
+  paired `A6ECU001` capture from `qemu_ec_capture --trace-startup`.
 - **gdb:** not installed. Use `tools/research/gdb_rsp.py` for the QEMU gdbstub.
 - **Not used for A6700:** REA and `tools.research.rea_wsl_batch` (dropped), and the
   `symbol_index` Tier-2 daemon (Linux/WSL paths, a6400 bodies). Use the Ghidra servers, the
