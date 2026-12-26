@@ -1,14 +1,14 @@
 """Replay the ILCE-6400 v2.00 CC paths from color records to CPU stores, offline.
 
 Python orchestrates the project's Unicorn ARM/Thumb harness and its observation hooks.
-Run from the repository root with python -m tools.research.avcam_cc_replay [av-cam.bin].
+Run from the repository root with python -m tools.research.avcam_cc_replay [av-cam.bin [E8146_RUN60]].
 No code patches, service implementations, device reads or live transports are provided.
 """
 from __future__ import annotations
 
 import argparse
 from collections import Counter
-from dataclasses import asdict, replace
+from dataclasses import asdict, dataclass, replace
 import gc
 from hashlib import sha256
 import json
@@ -21,7 +21,7 @@ from unicorn import arm_const as arm
 
 from project_paths import PROJECT_ROOT
 from tools.research._avcam_cc_oracle import (
-    CORRECTION, GAINS, PRESETS, PREVIOUS, SPECIAL, Case, Tables, planes, predict, record,
+    CORRECTION, GAINS, PRESETS, PREVIOUS, SPECIAL, Case, Tables, blend, calibrated_chroma, planes, predict, record,
 )
 from tools.research.avcam_image import ORIL_BASE, parse_header
 
@@ -64,7 +64,7 @@ STATE_RANGES = (
 
 
 def ensure_ready(path: Path = DEFAULT_IMAGE) -> bytes:
-    """Authenticate the only external input. The replay needs no local index or cache."""
+    """Authenticate the updater image. The replay needs no local index or cache."""
     if not path.is_file():
         raise FileNotFoundError(
             f"Missing ILCE-6400 2.00 av-cam.bin at {path}. Run "
@@ -325,24 +325,34 @@ class Replay:
         elif pc in (0x63AD6A94, 0x6393FF0C, 0x63C01DEE):
             raise ValueError(f"Unexpected diagnostic at {pc:#x}, LR={vm.reg_read(LR):#x}")
 
-    def inputs(self) -> None:
-        """Run registered handlers and copy the saved settings into the first snapshot."""
+    def inputs(self, *, fresh: bool = False) -> None:
+        """Set up the input records, optionally leaving both slots and coordinates empty."""
         c = self.case
-        self.put(SAVED + 6, "H", c.frame)
-        self.put(SAVED + 0x10C, "I", 1)
-        self.put(POINTS, "12H", *c.xy, 12123, 12789, 15234, 16543, 21234, 19876, 16001, 16002, 16587, 16172)
+        if not fresh:
+            self.put(SAVED + 0x10C, "I", 1)
+            self.put(POINTS, "12H", *c.xy, 12123, 12789, 15234, 16543, 21234, 19876, 16001, 16002, 16587, 16172)
+            prior = SLOTS + STRIDE * c.start_slot + 0x234 + 0xC8
+            self.put(prior, "B", 4)
+            self.put(prior + 0x4A, "8h", *PREVIOUS)
         self.put(INDEX, "B", c.start_slot)
         self.put(SAMPLE + 0xE62, "B", c.counter)
         self.put(FIRST + 0x2D44, "B", c.tag)
         self.put(FIRST + 0x3EF4, "8I", *(RAM + 0x10000 * i for i in range(8)))
-        prior = SLOTS + STRIDE * c.start_slot + 0x234 + 0xC8
-        self.put(prior, "B", 4)
-        self.put(prior + 0x4A, "8h", *PREVIOUS)
         self.put(WORKER + 0x5A4, "3I", WORKER + 0x800, OBJECT, OBJECT + 0x1000)
         self.put(WORKER + 0x820, "I", 1)
         self.objects(OBJECT)
+        self.settings()
+        self.run(0x63D3D11E, RETURN, {0: FIRST, 1: FIRST_DESC})
+        self.run(0x63BEAA94, RETURN, {})
+        check("chroma stage pointer", self.at(STAGE_TABLE + 12), CHROMA_STAGE)
+        check("LUT stage pointer", self.at(STAGE_TABLE + 20), LUT_STAGE)
+
+    def settings(self, stl_mov_select: int = 0) -> None:
+        """Run registered handlers and copy the saved settings into the first snapshot."""
+        c = self.case
+        self.put(SAVED + 6, "H", c.frame)
         commands = (
-            (0x401D, 0x64577518, {8: c.scene}),
+            (0x401D, 0x64577518, {8: c.scene, 9: stl_mov_select}),
             (0x4039, 0x64577718, {8: c.color}),
             (0x403A, 0x64577728, {8: c.contrast}),
             (0x403B, 0x64577738, {8: c.saturation}),
@@ -361,17 +371,13 @@ class Replay:
             check("setter return", self.reg(0), 1)
         self.run(0x639220A0, 0x639220C8, {})
         check("first snapshot", self.read(FIRST, 0x948), self.read(SAVED, 0x948))
-        self.run(0x63D3D11E, RETURN, {0: FIRST, 1: FIRST_DESC})
-        self.run(0x63BEAA94, RETURN, {})
-        check("chroma stage pointer", self.at(STAGE_TABLE + 12), CHROMA_STAGE)
-        check("LUT stage pointer", self.at(STAGE_TABLE + 20), LUT_STAGE)
 
     def bind_slot(self, slot: int) -> None:
         self.run(0x63925B5C, 0x63925B84, {})
         check("current slot", self.at(FIRST + 0x3F00), slot)
         check("descriptor compact record", self.at(FIRST_DESC + 0x98), slot + 0x234)
 
-    def callback(self, iteration: int) -> None:
+    def callback(self, iteration: int, *, before_report: bool = False) -> None:
         """One callback and the separate VD and SetDevPrm consumer windows in the same VM."""
         current = self.case.start_slot ^ (iteration & 1)
         self.bind_slot(SLOTS + STRIDE * current)
@@ -386,6 +392,9 @@ class Replay:
         self.compact = slot + 0x234
         self.history = self.compact + 0xC8
         self.chroma, self.lut = CHROMA_STAGE, LUT_STAGE
+        if before_report:
+            self.run(entry & ~1, 0x63AEA094, {}, 250000)
+            return
         if self.case.mirror_flag is not None:
             self.run(entry & ~1, 0x63D8FED8, {}, 250000)
             return
@@ -603,7 +612,7 @@ class Replay:
                    for i, n in enumerate(lanes)] if copied else [])
         self.frames.append(dict(endpoint=hex(self.vm.reg_read(PC)), copied=copied, mirror=mirror))
 
-    def snapshot(self) -> None:
+    def snapshot(self, *, port_writes: int | None = None) -> None:
         for lo, hi in STATE_RANGES:
             self.digest.update(self.read(lo, hi - lo))
         base = BASES[bool(self.case.alternate)]
@@ -615,7 +624,8 @@ class Replay:
             for address, value in sink.writes:
                 self.digest.update(pack("2I", address, value))
         if not self.case.develop:
-            check("port writes", self.sinks[PORT & ~4095].writes, [(PORT, 0x643B2C18)] * len(self.frames))
+            count = len(self.frames) if port_writes is None else port_writes
+            check("port writes", self.sinks[PORT & ~4095].writes, [(PORT, 0x643B2C18)] * count)
 
     def execute(self, tables: Tables) -> tuple[list[dict], str]:
         try:
@@ -755,14 +765,394 @@ def verify(path: Path) -> dict:
                 converted=sum(f["converted"] for f in frames), term_deltas=contrasts(results), results=results)
 
 
+# Optional E8146 experiment. Only these data fields and scalar settings enter a
+# fresh updater VM. Neither the VM nor the numerical model receives a RAM image.
+CAPTURES = {
+    "preview60": "5b3c6a95a666b90777d38906b4fc075f76c168cc2be6ace9bf13474cfc948ae6",
+    "rec60a": "98bf264b6a48e8031f6b972f5128dfe5c0592ab75acec42a149d664beeb4aad1",
+    "rec60b": "ce177351b45b61325c622578900af45454139788ffa0aba36d85fb84cf079c3d",
+}
+FRAME_CACHE, COORD_HISTORY = 0x643B45A0, 0x643B61F4
+CALIBRATION_FIELDS = (
+    *((PARAM + off, size) for off, size in (
+        (0, 1), (5, 4), (0xA, 5), (0xF, 1), (0x10, 4), (0x290, 4), (0x30A, 2), (0x400, 20), (0x420, 1),
+        (0x428, 2), (0x431, 1), (0x448, 4), (0x604, 4), (0x630, 4), (0x690, 1), (0x694, 4),
+        (0x6A1, 3), (0x6A7, 1), (0x6B0, 24), (0x6D0, 8), (0x6EF, 1), (0x6F8, 8), (0x700, 4),
+        (0x740, 16), (0x76F, 1), (0x900, 11), (0x910, 9), (0x920, 2), (0x980, 12), (0xC54, 8))),
+    *((TUNING + off, size) for off, size in (
+        (0x8C, 2), (0x100, 4), (0x108, 1), (0x10D, 1), (0x115, 1), (0x11A, 1),
+        (0x140, 2), (0x150, 18), (0x1E0, 1), (0x1E2, 1), (0x1E4, 2), (0x200, 15 * 18),
+        (0x481, 1), (0x560, 6), (0x578, 6), (0x660, 2), (0x668, 2), (0x700, 16),
+        (0x720, 16), (0x7C0, 16), (0x7E0, 16), (0x900, 30 * 48))),
+    (ADJUST + 0x30, 8), *((a, 1215) for a in REFS),
+)
+# Both slots, independent of the sampled index and the three descriptor pointers.
+MEASUREMENTS = (
+    (STATE, 52), (COORD_HISTORY, 64), (VALID, 4), (LUT_STAGE, 18), (LUT_STAGE + 0x14, 5),
+    (CHROMA_STAGE, 16),
+    *((c + off, n) for c in (SLOTS + 0x234, SLOTS + STRIDE + 0x234) for off, n in (
+        (0x2E, 16), (0x99, 18), (0xAC, 5), (0xC8, 0x84), (0xC8 + 0x244, 12),
+        (0xC8 + 0x29C, 0x44), (0xC8 + 0x510 + 0x23C, 84))),
+)
+# A separate follow-up after the 829-byte comparison. Keep the original ranges fixed.
+COUNTDOWN_FIELDS = ((COORD_HISTORY + 0xE6, 3),
+                    *((slot + 0x2FC + 0x2E0, 3) for slot in (SLOTS, SLOTS + STRIDE)))
+
+
+def read_capture(directory: Path, name: str) -> bytes:
+    path = directory / f"{name}.bin"
+    if not path.is_file():
+        raise FileNotFoundError(f"Missing E8146 capture at {path}. Supply the archived run60 directory "
+                                "as the second argument. These historical snapshots cannot be regenerated.")
+    check(f"{name} capture size", path.stat().st_size, 24 << 20)
+    data = path.read_bytes()
+    check(f"{name} SHA-256", sha256(data).hexdigest(), CAPTURES[name])
+    return data
+
+
+def field(data: bytes, address: int, size: int) -> bytes:
+    start = address - ORIL_BASE
+    if start < 0 or size < 0 or start + size > len(data):
+        raise ValueError(f"Out-of-range capture field at {address:#x}")
+    return data[start:start + size]
+
+
+def capture_settings(data: bytes) -> tuple[Case, int]:
+    """Cross-check the saved commands against both snapshots, before any emulation."""
+    def setting(offset, fmt="I"):
+        source = field(data, SAVED + offset, struct.calcsize("<" + fmt))
+        for base in (FIRST, SECOND):
+            check(f"setting +{offset:#x}", field(data, base + offset, len(source)), source)
+        return struct.unpack("<" + fmt, source)[0]
+
+    frame, = struct.unpack("<H", field(data, SECOND + 6, 2))
+    check("snapshot frame code", field(data, FIRST + 6, 2), pack("H", frame))
+    check("steady frame cache", field(data, FRAME_CACHE, 2), pack("H", frame))
+    case = Case(frame=frame, color=setting(0x634), scene=setting(0x13C), pp=setting(0x19C),
+                level=setting(0x1A0, "B"), contrast=setting(0x638, "b"), saturation=setting(0x639, "b"),
+                pp_saturation=setting(0x1B2, "b"), hue=setting(0x1B3, "b"),
+                still_space=setting(0x644), movie_space=setting(0x640))
+    check("E8146 ordinary path", (case.color, case.scene, case.pp, case.level, case.contrast,
+          case.saturation, case.pp_saturation, case.hue, case.still_space, setting(0x10C), setting(0x24)),
+          (0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0))
+    return case, setting(0x140)
+
+
+@dataclass(frozen=True)
+class Prediction:
+    records: bytes
+    terms: bytes
+    bank: bytes
+    row: int
+    reference: int
+    countdown: bytes
+
+    def changes(self, other: Prediction) -> tuple[int, int, int]:
+        def count(a, b, size):
+            check("comparison size", len(a), len(b))
+            return sum(a[i:i + size] != b[i:i + size] for i in range(0, len(a), size))
+
+        return (count(self.records, other.records, 1), count(self.terms, other.terms, 2),
+                count(self.bank, other.bank, 4))
+
+
+class CaptureReplay(Replay):
+    """Cold preview startup, then a separate steady input with the same generated history."""
+
+    def __init__(self, image: bytes, fields: dict[int, bytes], preview: Case,
+                 recording: tuple[Case, int], observed: bool):
+        self.fields, self.recording = fields, recording
+        self.instructions: set[tuple[int, int]] = set()
+        self.select = 0
+        super().__init__(image, preview, observed)
+
+    def calibration(self) -> None:
+        for address, size in MEASUREMENTS + COUNTDOWN_FIELDS:
+            check(f"empty target {address:#x}", self.read(address, size), bytes(size))
+        for address, size in CALIBRATION_FIELDS:
+            data = self.fields[address]
+            check("calibration size", len(data), size)
+            self.vm.mem_write(address, data)
+        self.put(STATE + 0x6B8, "I", BANK)
+
+    def instruction(self, vm, pc, width, data) -> None:
+        super().instruction(vm, pc, width, data)
+        self.instructions.add((pc, width))
+        if pc == 0x63D8FEC6:
+            check("stl_mov_select", self.read(self.at(self.reg(0)) + 0x18, 1), bytes([self.select]))
+            check("callback mode", self.read(self.history + 3, 1), bytes([1 - self.select]))
+            check("input tag", self.read(self.at(self.reg(0)) + 0x218, 1), self.read(FIRST + 0x2D44, 1))
+        elif pc == 0x63AF209C:
+            check("initializer calibration", self.reg(6), PARAM)
+        elif pc == 0x63AF2AB2:
+            check("fallback base", self.at(self.reg(6) + 12), self.history + 0x29C)
+        elif pc == 0x63AD22EA:
+            check("coordinate base", self.reg(7), self.history)
+        elif pc == 0x63AD55D0:
+            check("matrix source", self.reg(9), TUNING + 0x200 + 18 * self.expected.header[0])
+        elif pc in (0x63AD3992, 0x63AD39A4):
+            check("LutMode source", self.reg(3), TUNING)
+        elif pc == 0x63AE97D8:
+            raise ValueError("Unexpected frame-change report")
+
+    def predictions(self, tables: Tables) -> tuple[bytes, int]:
+        fields = self.fields
+        lut = fields[TUNING + 0x150][8 * self.select]
+        self.case = replace(self.case, lut=lut)
+        self.expected = calibrated_chroma(self.select, lut, fields[PARAM + 0x604], fields[PARAM + 0x400],
+                                          fields[TUNING + 0x900], fields[ADJUST + 0x30])
+        # Test uniqueness after selecting the row independently from the command.
+        adj = struct.unpack("<4B4b", fields[ADJUST + 0x30])
+        candidates = struct.iter_unpack("<24h", fields[TUNING + 0x900])
+        check("unique calculated vector", [i for i, row in enumerate(candidates)
+              if blend(row, adj[4:] + adj[:4], self.expected.factors) == self.expected.calculated],
+              [self.expected.header[1]])
+        matrices = list(struct.iter_unpack("<9h", fields[TUNING + 0x200]))
+        check("unique input matrix", matrices.count(matrices[self.expected.header[0]]), 1)
+        return tables.bank(self.case, struct.unpack("<1215b", fields[REFS[lut & 15]]))
+
+    def verify_pass(self, number: int, phase: int, bank: bytes, converted: int,
+                    tables: Tables, prefix: bool) -> None:
+        h, o, pred = self.history, self.history + 0x14, self.expected
+        compact = number > 2 or (number == 2 and bool(self.fields[PARAM + 0xF][0] & 0x20))
+        point = pack("2H", *pred.xy)
+        check("coordinate histories", self.read(COORD_HISTORY, 64), pack("2I", *(x << 16 for x in pred.xy)) * 8)
+        check("fallback point", self.read(h + 0x2C4, 4), point)
+        check("snapshot selector", self.at(SECOND + 0x140), self.select)
+        if self.observed:
+            check("initializer", self.visits[0x63AF209C], int(number == 1))
+            check("color dispatch", self.visits[0x63D8FEC6], int(number > 1))
+            check("compact copy", self.visits[0x63AE900A], 8 * compact)
+            if number == 2:
+                check("startup copy gate", self.visits[0x63AE9F76], 1)
+                check("startup compact BL", self.visits[0x63AE9FA4], int(compact))
+        if number > 1:
+            match = number >= 3 and self.read(FIRST + 0x2D44, 1)[0] == number - 3
+            check("tag counter and match", self.get(SAMPLE + 0xE62, "2B"), (number - 2, int(match)))
+            check("fresh coordinate contributions", self.read(h + 0x510 + 0x23C, 12 * 4), bytes(48))
+            for offset in (0x2C8, 0x2D4):
+                check("fallback and total weight", self.at(h + offset), self.fields[PARAM + 0x6A1][0] << 4)
+            for offset in (0x29C, 0x2A0, 0x2B0):
+                check("effective coordinate", self.read(h + offset, 4), point)
+            check("header", self.get(o, "5B"), pred.header)
+            check("weights", self.get(o + 0x46, "5H"), pred.factors)
+            check("published", self.get(o + 0x36, "8h"), pred.published)
+            check("Q16", self.get(STATE + 4, "8i"), pred.history)
+            offset = 18 * pred.header[0]
+            check("matrix", self.read(o + 0x50, 18), self.fields[TUNING + 0x200][offset:offset + 18])
+            check("reference", self.at(o + 0x64), REFS[self.case.lut & 15])
+            check("type and ConvSD", self.get(o + 0x68, "2B"), (1, int(self.case.convert)))
+            check("grid route", self.read(o + 0xF, 1), bytes([self.select]))
+            if self.observed:
+                check("ordered Q16 stores", [s for s in self.stores if STATE + 4 <= s[1] < STATE + 36],
+                      [(0x63AD2696 + i * 4, STATE + 4 + i * 4, 4, v & 0xFFFFFFFF)
+                       for i, v in enumerate(pred.history)])
+                for pc in (0x63AE7748, 0x63ACFE46, 0x63AD007E, 0x63AF2AB2, 0x63AF2B50,
+                           0x63AD22EA, 0x63AD3AE0, 0x63AD55D0,
+                           0x63AD3992 if self.select else 0x63AD39A4):
+                    check(f"source witness {pc:#x}", self.visits[pc], 1)
+        terms = pack("8h", *pred.published) if compact else bytes(16)
+        check("compact chroma", self.read(self.compact + 0x2E, 16), terms)
+        route = bytes([1 - self.select if compact else 0])
+        check("inverted compact grid route", self.read(self.compact + 0xA7, 1), route)
+        if prefix:
+            check("prior grid stage at report", self.read(LUT_STAGE + 0xE, 1), b"\x01")
+            check("new frame at report", self.get(self.reg(8) + 0x14, "H"), (0x404,))
+            check("prior frame cache", self.get(FRAME_CACHE, "H"), (0x405,))
+            check("unflipped slot", self.get(INDEX, "B"), (1,))
+            return
+        built = number == 3 or (number == 9 and self.select == 1)
+        requested = phase == 2
+        check("chroma stage", self.read(CHROMA_STAGE, 16), terms)
+        check("grid stage route", self.read(LUT_STAGE + 0xE, 1), route)
+        check("grid phase", self.get(STATE + 0x27, "B"), (phase,))
+        check("valid banks", self.get(VALID, "4B"), (int(number >= 5), 0, 0, 0))
+        check("enable", self.get(o + 12, "B"), (int(number >= 5),))
+        for address in (o + 0x14, self.compact + 0xAC, LUT_STAGE + 0x14):
+            check("grid staging", self.get(address, "IB"), (BANK if requested else 0, int(requested)))
+        if built:
+            check("packed bank", self.read(BANK, SIZE), bank)
+        if self.observed and compact:
+            self.check_stores(built, requested, bank, converted, tables)
+
+    def verify_countdown(self, number: int) -> None:
+        # The first comparison sees the initialized pair versus an empty filtered
+        # pair on call 2 and reloads its counter. The other two start decrementing.
+        xy_limits = self.fields[PARAM + 0x740]
+        delays = (xy_limits[12], xy_limits[14], self.fields[PARAM + 0x76F][0])
+        ages = (max(0, number - 2), number - 1, number - 1)
+        remaining = bytes(max(0, d - a) for d, a in zip(delays, ages, strict=True))
+        flags = bytes(a > d for d, a in zip(delays, ages, strict=True))
+        check("coordinate countdown", self.read(COORD_HISTORY + 0xE6, 3), remaining)
+        check("coordinate flags", self.read(self.history + 0x2E0, 3), flags)
+        if number == 1:
+            check("empty filtered pair", self.at(self.history + 0x2A0), 0)
+        if self.observed and number > 1:
+            check("first counter reload", self.visits[0x63AF3518], int(number == 2))
+            for pc in (0x63AF351E, 0x63AF35AC, 0x63AF3612):
+                check(f"coordinate flag store {pc:#x}", self.visits[pc], 1)
+
+    def experiment(self, tables: Tables, control: str) -> tuple[list[Prediction], str]:
+        self.inputs(fresh=True)
+        bank, converted = self.predictions(tables)
+        # Constructed tag schedule. The first match enables the bank, the next
+        # one reopens the comparator. A steady input then keeps phase zero.
+        phases = [0, 1, 2, 2, 3, 0, 0]
+        if control == "fixed_tag":
+            phases[5:] = [3, 3]
+        else:
+            phases.extend([0] * 5 if control in ("frame_only", "neither") else [1, 2, 3, 0, 0])
+        if control == "paired":
+            phases.extend([0] * (53 - len(phases)))  # Let both slots receive the final flag.
+        predictions = []
+        written = set()
+        for number, phase in enumerate(phases, 1):
+            prefix = number == 8 and control == "frame_change"
+            if number == 8:
+                self.case, self.select = self.recording
+                if control in ("frame_only", "neither"):
+                    self.select = 0
+                if control in ("selector_only", "neither"):
+                    self.case = replace(self.case, frame=0x405)
+                self.settings(self.select)
+                if not prefix:
+                    # The steady recording case starts with the measured frame cache.
+                    self.put(FRAME_CACHE, "H", self.case.frame)
+                bank, converted = self.predictions(tables)
+            if number in (6, 10, 11) and control != "fixed_tag":
+                self.put(FIRST + 0x2D44, "B", number - 3)
+            self.visits.clear()
+            self.stores.clear()
+            self.callback(number - 1, before_report=prefix)
+            self.verify_pass(number, phase, bank, converted, tables, prefix)
+            if control == "paired":
+                self.verify_countdown(number)
+                if self.observed:
+                    for _, address, size, _ in self.stores:
+                        written.update(range(address, address + size))
+            self.snapshot(port_writes=number + 1)
+            if number == 8:
+                check("prior bank before rebuild", self.read(BANK, SIZE), predictions[0].bank)
+            if prefix:
+                check("unchanged stage before report", self.read(CHROMA_STAGE, 16), predictions[0].terms)
+                break
+            if number in (7, 12, 53):
+                if control == "paired" and self.observed:
+                    untouched = {a + i for a, n in MEASUREMENTS for i in range(n)} - written
+                    check("unchanged zero bytes", untouched, {STATE + 2, STATE + 3, VALID + 1, VALID + 2, VALID + 3})
+                predictions.append(Prediction(b"".join(self.read(a, n) for a, n in MEASUREMENTS),
+                                              self.read(CHROMA_STAGE, 16), self.read(BANK, SIZE),
+                                              self.expected.header[1], self.case.lut & 15,
+                                              b"".join(self.read(a, n) for a, n in COUNTDOWN_FIELDS)))
+        return predictions, self.digest.hexdigest()
+
+
+def capture_trial(image, tables, calibration, preview, recording, control):
+    fields = calibration.copy()
+    if control in ("initializer", "contributor"):
+        address = PARAM + (0x604 if control == "initializer" else 0x700)
+        x, y = struct.unpack("<2H", fields[address])
+        fields[address] = pack("2H", x - 1024, y)
+    elif control == "delayed_copy":
+        fields[PARAM + 0xF] = bytes([fields[PARAM + 0xF][0] & ~0x20])
+    elif control == "convert":
+        modes = fields[TUNING + 0x150]
+        fields[TUNING + 0x150] = bytes([modes[0] | 16]) + modes[1:]
+
+    def run(observed):
+        trial = CaptureReplay(image, fields, preview, recording, observed)
+        try:
+            result = trial.experiment(tables, control)
+            return result, trial.windows, trial.longest, trial.instructions
+        finally:
+            for hook in trial.hooks:
+                trial.vm.hook_del(hook)
+
+    (predictions, digest), windows, longest, instructions = run(True)
+    (plain, plain_digest), plain_windows, _, _ = run(False)
+    check("hook-free windows", (plain_windows, plain_digest), (windows, digest))
+    if plain != predictions:
+        raise ValueError(f"{control} differs without observation hooks")
+    return predictions, dict(state_sha256=digest, windows=windows, longest_window=longest), instructions
+
+
+def verify_captures(path: Path, directory: Path) -> dict:
+    image = ensure_ready(path)
+    check_sources(image)
+    tables = Tables.from_image(image)
+    captured = {name: read_capture(directory, name) for name in CAPTURES}
+    preview, recording, held = map(capture_settings, captured.values())
+    check("recording inputs", recording, held)
+    check("mode pair", (preview[0].frame, preview[1], recording[0].frame, recording[1]), (0x405, 0, 0x404, 1))
+    check("other settings", replace(preview[0], frame=recording[0].frame), recording[0])
+    calibration = {a: field(captured["preview60"], a, n) for a, n in CALIBRATION_FIELDS}
+    for data in captured.values():
+        for address, size in CALIBRATION_FIELDS:
+            check(f"shared calibration at {address:#x}", field(data, address, size), calibration[address])
+    check("two coordinate candidates", calibration[PARAM + 0x604], calibration[PARAM + 0x700])
+    nonzero = [len(calibration[a]) - calibration[a].count(0) for a in (TUNING + 0x900, *REFS)]
+    check("nonzero calibration and planes", nonzero, [870, 507, 520, 679])
+
+    predictions, receipts = {}, {}
+    instructions = set()
+    for control in ("paired", "neither", "selector_only", "frame_only", "frame_change", "fixed_tag",
+                    "initializer", "contributor", "delayed_copy", "convert"):
+        predictions[control], receipts[control], spans = capture_trial(
+            image, tables, calibration, preview[0], recording, control)
+        instructions.update(spans)
+        gc.collect()
+    before, after, settled = predictions["paired"]
+    # Each triplet counts differing record bytes, chroma halfwords and packed grid words.
+    check("color after coordinate countdown", settled.changes(after), (0, 0, 0))
+    check("preview to recording", after.changes(before), (100, 8, 276))
+    check("no input change", predictions["neither"][1].changes(before), (0, 0, 0))
+    check("selector alone vs recording", predictions["selector_only"][1].changes(after), (4, 0, 0))
+    check("frame alone vs recording", predictions["frame_only"][1].changes(after), (96, 8, 276))
+    check("phase without second match", predictions["fixed_tag"][0].changes(before), (1, 0, 0))
+    check("conversion control", predictions["convert"][0].changes(before), (4, 0, 400))
+    for i, reference in enumerate((before, after)):
+        check("shift P+0x604", predictions["initializer"][i].changes(reference), (72, 6, 0))
+        for control in ("contributor", "delayed_copy"):
+            check(control, predictions[control][i].changes(reference), (0, 0, 0))
+
+    samples = {}
+    for name, data in captured.items():
+        # Host-only comparison after execution. Never map or run captured code.
+        for pc, width in instructions:
+            check(f"{name} instruction {pc:#x}", field(data, pc, width), field(image, pc, width))
+        pred = before if name == "preview60" else after
+        measured = b"".join(field(data, a, n) for a, n in MEASUREMENTS)
+        check(f"{name} held-out fields", pred.records, measured)
+        check(f"{name} settled flags", settled.countdown, b"".join(field(data, a, n) for a, n in COUNTDOWN_FIELDS))
+        check("bank pointer outside capture", word(data, STATE + 0x6B8), 0x76C8AB20)
+        if pred.bank in data:
+            raise ValueError("Unexpected complete bank in capture")
+        slots = [SLOTS + 0x234, SLOTS + STRIDE + 0x234]
+        samples[name] = dict(capture_sha256=CAPTURES[name], matched_bytes=len(measured),
+                             chroma_and_matrix_row=pred.row, grid_reference=pred.reference,
+                             records_sha256=sha256(measured).hexdigest(),
+                             chroma_sha256=sha256(pred.terms).hexdigest(),
+                             replay_bank_sha256=sha256(pred.bank).hexdigest(),
+                             index=field(data, INDEX, 1)[0], descriptor_slots=[
+                                 slots.index(word(data, a + 0x98)) for a in (FIRST_DESC, SECOND_DESC, QUEUED)])
+        check(f"{name} after replay", read_capture(directory, name), data)
+    check("updater after replay", ensure_ready(path), image)
+    compared = len({pc + i for pc, width in instructions for i in range(width)})
+    return dict(image_sha256=sha256(image).hexdigest(), nonzero_bytes=nonzero,
+                instruction_bytes_compared=compared, samples=samples, trials=receipts)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("image", nargs="?", type=Path, default=DEFAULT_IMAGE)
+    parser.add_argument("e8146_run60", nargs="?", type=Path,
+                        help="Use the three pinned run60 QEMU captures for the E2000004 comparison")
     args = parser.parse_args(argv)
     try:
-        result = verify(args.image)
+        result = verify(args.image) if args.e8146_run60 is None else verify_captures(args.image, args.e8146_run60)
     except (OSError, ValueError) as error:
-        print(error, file=sys.stderr)
+        # A failed comparison must not print captured vectors or tables.
+        print(error if args.e8146_run60 is None else str(error).partition(" got ")[0], file=sys.stderr)
         return 1
     print(json.dumps(result, sort_keys=True, separators=(",", ":")))
     return 0

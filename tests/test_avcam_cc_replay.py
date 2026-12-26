@@ -1,21 +1,23 @@
 """Constructed numerical, image-identity and Thumb boundary controls. No Sony image is needed."""
 from __future__ import annotations
 
+from contextlib import redirect_stderr
 from dataclasses import replace
 from hashlib import sha256
+from io import StringIO
 import json
 from math import isqrt
 from pathlib import Path
 import struct
 import unittest
-from unittest.mock import Mock, patch
+from unittest.mock import MagicMock, Mock, patch
 
 import unicorn as uc
 from unicorn import arm_const as arm
 
 from tools.research import avcam_cc_replay as replay
 from tools.research._avcam_cc_oracle import (
-    Case, CORRECTION, FIXED, PREVIOUS, Tables, lookup, planes, predict, weights,
+    Case, CORRECTION, FIXED, PREVIOUS, Tables, calibrated_chroma, lookup, planes, predict, weights,
 )
 
 
@@ -128,6 +130,113 @@ class GridTests(unittest.TestCase):
         self.assertEqual(count, 0)
         self.assertEqual(planes(2)[0::405], (13, -14, -41))
         self.assertEqual(unconverted[-4:], bytes([87, 114, 13, 0]))
+
+    def test_explicit_planes_replace_the_fixture_and_must_be_complete(self):
+        source = [0] * 1215
+        source[0::405] = [-1, 2, -3]
+        bank, count = self.tables.bank(Case(lut=2), tuple(source))
+        self.assertEqual((count, bank), (0, bytes(1616) + bytes([125, 2, 127, 0])))
+        with self.assertRaisesRegex(ValueError, "complete"):
+            self.tables.bank(Case(lut=2), tuple(source[:-1]))
+
+
+class CaptureTests(unittest.TestCase):
+    def test_calibrated_rows_signed_adjustments_and_distance(self):
+        limits = struct.pack("<10H", 14000, 16000, 25500, 18000, 24080, 20000, 22080, 2400, 1280, 256)
+        records = bytearray(30 * 48)
+        for i in (0, 4):
+            struct.pack_into("<24h", records, 48 * i, *([1 + i] * 8 + [5] * 8 + [-4] * 8))
+        adjustment = struct.pack("<4B4b", 200, 201, 202, 203, -9, -8, -7, -6)
+
+        def result(select, x):
+            point = struct.pack("<2H", x, 23080)
+            return calibrated_chroma(select, 2, point, limits, bytes(records), adjustment)
+
+        base = result(0, 12548)
+        self.assertEqual(base.header[:2], (0, 0))
+        self.assertEqual(base.factors, (256, 0, 128, 128, 0))
+        self.assertEqual(base.published, (-3, -2, -1, 0, 206, 207, 208, 209))
+        self.assertEqual(result(1, 12548).published, tuple(v + 4 for v in base.published))
+        shifted = result(0, 11780)
+        self.assertEqual(shifted.factors[-1], 128)
+        self.assertEqual(shifted.history, tuple((v - 3) << 16 for v in base.published))
+        for select, x in ((2, 12548), (0, 12549)):
+            with self.assertRaisesRegex(ValueError, "domain"):
+                result(select, x)
+
+    def test_captures_are_required_and_pinned_by_role(self):
+        directory = MagicMock(spec=Path)
+        path = directory.__truediv__.return_value
+        path.is_file.return_value = False
+        with self.assertRaisesRegex(FileNotFoundError, "archived run60"):
+            replay.read_capture(directory, "preview60")
+        path.is_file.return_value = True
+        path.stat.return_value.st_size = 100
+        with self.assertRaisesRegex(ValueError, "capture size"):
+            replay.read_capture(directory, "preview60")
+        path.read_bytes.assert_not_called()
+        path.stat.return_value.st_size = 24 << 20
+        data = bytes(24 << 20)
+        path.read_bytes.return_value = data
+        with patch.dict(replay.CAPTURES, preview60=sha256(data).hexdigest()):
+            self.assertIs(replay.read_capture(directory, "preview60"), data)
+            with self.assertRaisesRegex(ValueError, "SHA-256"):
+                replay.read_capture(directory, "rec60a")
+
+    def test_only_calibration_fields_enter_guest_memory(self):
+        def addresses(ranges):
+            return {a + i for a, n in ranges for i in range(n)}
+
+        targets = addresses(replay.MEASUREMENTS)
+        self.assertEqual(len(targets), 829)
+        targets.update(addresses(replay.COUNTDOWN_FIELDS))
+        self.assertEqual(len(targets), 838)
+        inputs = addresses(replay.CALIBRATION_FIELDS)
+        self.assertTrue(targets.isdisjoint(inputs))
+        self.assertEqual(len(inputs), 5648)
+        self.assertFalse({replay.ORIL_BASE, replay.INDEX, replay.STATE + 0x6B8} & inputs)
+        guest = Mock()
+        guest.read.side_effect = lambda a, n: bytes(n)
+        guest.fields = {a: bytes(n) for a, n in replay.CALIBRATION_FIELDS}
+        for a in (replay.ORIL_BASE, replay.INDEX, replay.STATE + 0x6B8, replay.CHROMA_STAGE):
+            guest.fields[a] = b"excluded"
+        replay.CaptureReplay.calibration(guest)
+        self.assertEqual([(a, len(data)) for (a, data), _ in guest.vm.mem_write.call_args_list],
+                         list(replay.CALIBRATION_FIELDS))
+        guest.put.assert_called_once_with(replay.STATE + 0x6B8, "I", replay.BANK)
+        guest.read.side_effect = lambda a, n: b"x" * n
+        with self.assertRaisesRegex(ValueError, "empty target"):
+            replay.CaptureReplay.calibration(guest)
+
+    def test_coordinate_flags_wait_one_call_after_the_counter_reaches_zero(self):
+        trial = Mock(observed=False, history=0x10000)
+        trial.fields = {replay.PARAM + 0x740: bytes(12) + bytes([1, 0, 2, 0]),
+                        replay.PARAM + 0x76F: bytes([1])}
+        trial.read.side_effect = [bytes([1, 1, 0]), bytes([0, 0, 0]),
+                                  bytes([0, 0, 0]), bytes([0, 0, 1]),
+                                  bytes([0, 0, 0]), bytes([1, 1, 1])]
+        for number in (2, 3, 4):
+            replay.CaptureReplay.verify_countdown(trial, number)
+        trial.read.side_effect = [bytes(3), bytes([1, 1, 1])]
+        with self.assertRaisesRegex(ValueError, "coordinate flags"):
+            replay.CaptureReplay.verify_countdown(trial, 3)
+
+    def test_input_selector_must_agree_across_records(self):
+        data = bytearray(replay.SAVED + 0x700 - replay.ORIL_BASE)
+        for base in (replay.SAVED, replay.FIRST, replay.SECOND):
+            data[base + 0x1A0 - replay.ORIL_BASE] = 8
+            data[base + 0x140 - replay.ORIL_BASE] = 1
+        self.assertEqual(replay.capture_settings(data)[1], 1)
+        data[replay.SECOND + 0x140 - replay.ORIL_BASE] = 0
+        with self.assertRaisesRegex(ValueError, "setting .*140"):
+            replay.capture_settings(data)
+
+    def test_capture_cli_redacts_failed_vector_comparisons(self):
+        output = StringIO()
+        with patch.object(replay, "verify_captures", side_effect=ValueError("weights got private data")), \
+                redirect_stderr(output):
+            self.assertEqual(replay.main(["image", "captures"]), 1)
+        self.assertEqual(output.getvalue(), "weights\n")
 
 
 class ReplayBoundaryTests(unittest.TestCase):

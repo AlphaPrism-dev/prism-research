@@ -41,8 +41,12 @@ The host emulator in [BIONZ Look Lab](BIONZ_LOOK_LAB.md) names each row below. T
 **ILCE-6400 2.00 updater (8.2.5.7), offline.** The [dynamic chroma replay](evidence/2000001-ilce6400-dynamic-chroma-publication.md)
 follows 24 signed calibration terms through mode selection and Q16 history to
 eight CPU stores. The [grid replay](evidence/2000002-ilce6400-grid-conversion-and-submission.md)
-shows why the route matters even at the same LutMode and level. These results
-use constructed calibration and do not establish pixel response on a camera.
+shows why the route matters even at the same LutMode and level. Both use
+constructed calibration. With [E8146 QEMU inputs](evidence/2000004-ilce6400-qemu-color-selection.md),
+changing `stl_mov_select` alone switches the chroma and matrix rows from 0 to 4
+and the grid reference from 2 to 0. The captured records verify the selected
+terms and staging fields. Packed banks and physical pixel response remain
+unmeasured in those snapshots.
 
 Keep future discoveries linked to an image identity and original instruction span. Record the input and output domains, numeric format, control dependencies, refresh behavior and verification level where known. Keep modeled ARRI targets, including the calibrated-linear alternative, traceable to their own fixtures.
 

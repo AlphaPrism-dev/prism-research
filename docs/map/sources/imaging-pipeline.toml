@@ -784,15 +784,16 @@ records = [
   "E2669",
   "E2000001",
   "E2000002",
+  "E2000004",
 ]
-deep_reviewed = ["E0902:zve10", "E2000001", "E2000002"]
+deep_reviewed = ["E0902:zve10", "E2000001", "E2000002", "E2000004"]
 
 [[entity]]
 id = "img.dynamic-chroma"
 kind = "function"
 name = "ILCE-6400 eight-term chroma publication"
 address = "0x63ad2178"
-aliases = ["dynamic chroma", "coef24", "0x63ad217a", "0x63d8fec6", "0x63ae8fd8", "0x63d93020", "0x63cc778e", "0x63ace524", "0x63acd294"]
+aliases = ["dynamic chroma", "coef24", "0x63ad217a", "0x63d8fec6", "0x63ae8fd8", "0x63d93020", "0x63cc778e", "0x63ace524", "0x63acd294", "stl_mov_select", "0x64407d80", "0x6442e068", "0x644997d9", "0x63af2044"]
 summary = "The CC consumer publishes eight halfwords into the shared mode record. Compact assembly and stage copies supply the signed word writer."
 related = ["img.cc-lut", "img.color-coefficient-q8-blends"]
 
@@ -801,7 +802,7 @@ id = "img.cc-grid-submission"
 kind = "function"
 name = "ILCE-6400 color grid conversion and bank transfer"
 address = "0x63ad0930"
-aliases = ["ConvSD", "0x63ad08c8", "0x63ad0fc8", "0x63d91ed0", "0x63d9307c", "0x63bea654", "0x63cc5cd4"]
+aliases = ["ConvSD", "0x63ad08c8", "0x63ad0fc8", "0x63d91ed0", "0x63d9307c", "0x63bea654", "0x63cc5cd4", "0x6440a22a"]
 summary = "The callback and develop paths select a three-plane reference, pack 405 words and issue CPU stores to eight windows."
 related = ["img.cc-lut", "img.dynamic-chroma"]
 
@@ -6529,6 +6530,13 @@ entities = ["img.cc-grid-submission", "img.cc-lut"]
 status = "verified-offline"
 text = "With LutMode 0x12, only the tested ILCE-6400 updater callback applies ConvSD. SetDevelopParam packs the plain reference. The integer model matches all 405 words, including the zero-displacement shortcut. In repeated callbacks the write request can precede enablement and the same bank can be sent again without rebuilding."
 evidence = ["E2000002"]
+
+[[claim]]
+id = "C2000004"
+entities = ["img.dynamic-chroma", "img.cc-grid-submission", "img.cc-lut"]
+status = "verified-offline"
+text = "With the E8146 ILCE-6400 QEMU calibration, changing stl_mov_select alone switches chroma and matrix row 0 to 4 and grid reference 2 to 0. Original updater replay from empty slots reproduces 829 selected bytes in preview and both REC samples. The packed banks lie outside the captures and remain CPU predictions."
+evidence = ["E2000004"]
 
 [[claim]]
 id = "C2660"

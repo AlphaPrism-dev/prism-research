@@ -1,7 +1,7 @@
 """Numerical expectations for the ILCE-6400 color-correction replay.
 
 Python keeps the independent scalar predictions and fixtures in the Unicorn harness.
-These are constructed records. No pixel transform or physical device is modelled.
+The optional E8146 case uses QEMU calibration. No physical device is modelled.
 """
 from __future__ import annotations
 
@@ -165,6 +165,41 @@ def adjust(case: Case, row: tuple[int, ...], calculated: tuple[int, ...],
                  for value, delta in zip(calculated, PRESETS.get(mode, (0,) * 8), strict=True))
 
 
+def blend(row: tuple[int, ...], corrections: tuple[int, ...], factors: tuple[int, ...]) -> tuple[int, ...]:
+    """Keep the separate signed floors of the nominal, regional and cross blends."""
+    n, wa, wc, wb, cross = factors
+    calculated = []
+    for i, correction in enumerate(corrections):
+        a = row[i] + correction
+        b, c = a + row[i + 8], a + row[i + 16]
+        nominal = ((256 - n) * a + n * b) // 256
+        region = (wa * a + wc * c + wb * b) // 256
+        calculated.append(((256 - cross) * nominal + cross * region) // 256)
+    return tuple(calculated)
+
+
+def calibrated_chroma(select: int, lut_mode: int, point: bytes, thresholds: bytes,
+                      records: bytes, adjustment: bytes) -> Chroma:
+    """E8146 only. Empty fresh contributions leave the initializer's P+0x604 pair."""
+    x, y = struct.unpack("<2H", point)
+    low, _, high, start, end, rise, fall, _, left, dead = struct.unpack("<10H", thresholds)
+    # y is also the nominal peak P+0x606. Only the falling C-to-B ramp and
+    # the left side of this segment of the reference curve occur here.
+    center = 13568 - ((y - 20520) * 102 + 128) // 256
+    if not (select in (0, 1) and low < y < high and start < rise < fall < y < end
+            and 20520 < y <= 25640 and x <= center and dead < left):
+        raise ValueError("Outside the E8146 color calibration domain")
+    wb = (y - fall) * 256 // (end - fall)
+    cross = clamp(center - x - dead, 0, left - dead) * 256 // (left - dead)
+    factors = (256, 0, 256 - wb, wb, cross)
+    correction = struct.unpack("<4B4b", adjustment)
+    row = 4 * select
+    values = blend(struct.unpack_from("<24h", records, 48 * row), correction[4:] + correction[:4], factors)
+    published = tuple(clamp(v, -256 if i < 4 else 0, 255) for i, v in enumerate(values))
+    return Chroma((x, y), (row, row, 255, 255, lut_mode), factors, values, values,
+                  False, tuple(v << 16 for v in values), published)
+
+
 def predict(case: Case, iteration: int = 0) -> Chroma:
     code = case.color_code
     ordinary = (MATRIX[code], VECTOR[code], {15: 4, 16: 5}.get(code, 255))
@@ -173,17 +208,10 @@ def predict(case: Case, iteration: int = 0) -> Chroma:
     # Mode byte H+4 = 18 or 19 takes H+0x2e8 instead of the usual pair.
     xy = (0, 16000) if case.scene == 23 else (0, 0) if code == 9 else case.xy
     factors = weights(*xy)
-    n, wa, wc, wb, cross = factors
     row = record(vector, case.bump)
-    calculated = []
-    for i, correction in enumerate(CORRECTION):
-        a = row[i] + correction
-        b, c = a + row[i + 8], a + row[i + 16]
-        nominal = ((256 - n) * a + n * b) // 256
-        region = (wa * a + wc * c + wb * b) // 256
-        calculated.append(((256 - cross) * nominal + cross * region) // 256)
+    calculated = blend(row, CORRECTION, factors)
     expanded = mode == 3 and not case.develop and iteration >= case.delay
-    adjusted = adjust(case, row, tuple(calculated), mode, expanded)
+    adjusted = adjust(case, row, calculated, mode, expanded)
     history = tuple(v << 16 for v in adjusted)
     if expanded and case.delay:
         # Constant inputs across calls. Before the transition, history equals calculated.
@@ -199,7 +227,7 @@ def predict(case: Case, iteration: int = 0) -> Chroma:
                   for v, sign in zip(stabilized[:4], (1, -1, 1, -1), strict=True))
     last = tuple(clamp((v * gain * fine + 32768) // 65536, 0, 255) for v in stabilized[4:])
     published = FIXED if 12 <= case.pp <= 20 else first + last
-    return Chroma(xy, header, factors, tuple(calculated), adjusted, expanded,
+    return Chroma(xy, header, factors, calculated, adjusted, expanded,
                   (0,) * 8 if case.held else history, PREVIOUS if case.held else published)
 
 
@@ -254,10 +282,13 @@ class Tables:
             dr = clamp((cr_out - cr) * 0x1555 // 4096, -64, 63)
         return ((dy & 127) << 16) | ((db & 127) << 8) | (dr & 127), converted
 
-    def bank(self, case: Case) -> tuple[bytes, int]:
+    def bank(self, case: Case, data: tuple[int, ...] | None = None) -> tuple[bytes, int]:
         words = [0] * 405
         count = 0
-        data = planes(case.lut_mode & 15)
+        if data is None:
+            data = planes(case.lut_mode & 15)
+        if len(data) != 1215:
+            raise ValueError("Expected three complete 405-byte planes")
         for logical, physical in enumerate(self.permutation):
             words[physical], converted = self.node(logical, data[logical::405], case.strength, case.convert)
             count += converted
