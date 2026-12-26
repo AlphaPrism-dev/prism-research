@@ -29,6 +29,7 @@ records = [
   "E1300013",
   "E1300014",
   "E1300015",
+  "E1300016",
 ]
 deep_reviewed = [
   "E0759",
@@ -46,6 +47,7 @@ deep_reviewed = [
   "E1300013",
   "E1300014",
   "E1300015",
+  "E1300016",
 ]
 not_covered = """
 DMM kernel driver internals (dmm-idt area), per-mod FilmSimulations/SLog3Ext userland
@@ -116,7 +118,7 @@ summary = "The converter selects one of three six-byte-stride halfword columns o
 id = "avcam.ec-dispatch"
 kind = "process"
 name = "ILCE-6400 frame handler, timer 0 and EC task delivery"
-aliases = ["EC_VD_Post_ForBL", "EC::VD_Pos1", "EC::VD_Pos2", "0x63924a38", "0x637635bc", "0x6392542c", "0x6394002c", "0x63921ad4", "0x641dcdd4", "0x6453964c", "0xf3c30114"]
+aliases = ["EC_VD_Post_ForBL", "EC::VD_Pos1", "EC::VD_Pos2", "0x63924a38", "0x637635bc", "0x6392542c", "0x6394002c", "0x63921ad4", "0x641dcdd4", "0x6453964c", "0xf3c30114", "0x63b8c7e4", "0x63b8be42", "0x63b2eba4", "0x63b2ed74", "0x643d0128", "0x6449df12", "0x643ec410", "0x643e9abc", "0x63ba7c04", "0x63dbba26", "0x63b8c744", "0x63db67a6", "0x63b5ceac"]
 summary = "The original frame handler programs an alarm. The guest dispatcher replaces its callback and posts to the EC task in a separate, explicitly scheduled worker replay."
 
 [[entity]]
@@ -232,6 +234,13 @@ entities = ["avcam.ec-counts", "avcam.ec-shutter"]
 status = "verified-offline"
 text = "The timing selector supplies both the EC table column and the original frame timing operands. Column 0 thresholds 0x10eb and 0x11eb change the measured next count by two. At column 2 threshold 0x12cb, rounding leaves the next count at eight on either side. An earlier memory-observer perturbation at 0x63b9dd2e is excluded by checking the next load, both shadow words and agreement across observation profiles."
 evidence = ["E1300015", "E1300013", "E1300014"]
+
+[[claim]]
+id = "C1300019"
+entities = ["avcam.ec-dispatch", "avcam.ec-counts", "avcam.ec-shutter"]
+status = "verified-offline"
+text = "From 48 ILCE-6400 QMP pauses, the original VD_Pre submits to MBF 0x26, the real job alternates slots and calls its release, and the original timer and EC receiver convert the new records. Both 32-byte records match the next QEMU interval in all 48 cases. Skipping a prior HS callback changes the table and two halfwords. Skipping the IDT publication loses a tag transition. Skipping a partial job loses the slot. All four omissions preserve the final counts. This is a declared partial schedule, including negative UIPC results and 44 HS jump diagnostics."
+evidence = ["E1300016", "E1300015", "E1300014", "E1300013"]
 
 # ---------------------------------------------------------------- frontier
 

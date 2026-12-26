@@ -251,11 +251,20 @@ def verify(dev: Path, run60: Path, *, reverse=False):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("dev", type=Path, help="ILCE-6400 updater's extracted 0700_part_image/dev directory")
-    parser.add_argument("run60", type=Path, help="original E8146 run60 inputs, enables the private register fixtures")
+    parser.add_argument("run60", type=Path, help="E8146 run60 directory, or one v4 capture with --next-frame")
     parser.add_argument("--reverse", action="store_true", help="reverse trial order")
+    parser.add_argument("--next-frame", action="store_true", help="compare six subsequent frames in a v4 QMP run")
+    parser.add_argument("--capture-sha256", help="independently verified capture.json SHA-256 for a new v4 run")
     args = parser.parse_args(argv)
+    if args.capture_sha256 is not None and not args.next_frame:
+        parser.error("--capture-sha256 requires --next-frame")
     try:
-        receipt = verify(args.dev, args.run60, reverse=args.reverse)
+        if args.next_frame:
+            from tools.research import _avcam_ec_next_frame
+            receipt = _avcam_ec_next_frame.verify(args.dev, args.run60, explicit_pin=args.capture_sha256,
+                                                   reverse=args.reverse)
+        else:
+            receipt = verify(args.dev, args.run60, reverse=args.reverse)
     except (OSError, ValueError, stock.ReplayBoundary) as error:
         parser.error(str(error))
     print(json.dumps(receipt, indent=2, sort_keys=True))

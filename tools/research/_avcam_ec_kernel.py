@@ -46,6 +46,10 @@ SYMBOLS = {
     0x1D0: "osal_free_msg", 0x2C4: "tmonitor_write",
     0x2D0: "Vcur_cpu",
 }
+NEXT_SERVICES = {
+    0x1A8: "osal_stat_msgq", 0x1DC: "osal_dynamic_id",
+    0x2E0: "arch_phys_to_noncache", 0x2E8: "arch_va_to_phys",
+}
 # Page numbers in the ORIL data interval. The final page also contains the GOT.
 WRITABLE = (
     0x6416E, 0x6416F, 0x64170, 0x64171, 0x64177, 0x641DC, 0x641E4, 0x642E5, 0x642FC,
@@ -80,20 +84,21 @@ class Inputs:
     frames: dict[str, bytes]
 
 
-def check_services(liro: bytes) -> None:
+def check_services(liro: bytes, *, next_frame=False) -> None:
     elf = ELFFile(BytesIO(liro))
     table = elf.get_section_by_name(".init.data")
     rels = elf.get_section_by_name(".rel.init.data")
     check(table["sh_size"], 209 * 4, "LIRO service table")
     check(rels["sh_info"], elf.get_section_index(".init.data"), "LIRO relocation target")
     symbols = elf.get_section(rels["sh_link"])
+    required = SYMBOLS | NEXT_SERVICES if next_frame else SYMBOLS
     found = [(rel["r_offset"], rel["r_info_type"], symbols.get_symbol(rel["r_info_sym"]).name,
               unpack_from("<I", table.data(), rel["r_offset"])[0])
-             for rel in rels.iter_relocations() if rel["r_offset"] in SYMBOLS]
-    check(sorted(found), [(slot, 2, name, 0) for slot, name in sorted(SYMBOLS.items())], "service bindings")
+             for rel in rels.iter_relocations() if rel["r_offset"] in required]
+    check(sorted(found), [(slot, 2, name, 0) for slot, name in sorted(required.items())], "service bindings")
 
 
-def ensure_ready(dev: Path, run60: Path) -> Inputs:
+def kernel_inputs(dev: Path, *, next_frame=False) -> bytes:
     image = counts.ensure_ready(dev)
     for path in (stock.KERNEL_RVA, *(stock.KMOD_RVA / name for name in
                   ("osal_uipc.ko", "osal_ulogio.ko", "liro.ko", "utimer.ko"))):
@@ -102,9 +107,14 @@ def ensure_ready(dev: Path, run60: Path) -> Inputs:
             raise FileNotFoundError(f"Missing {full}. Run python -m tools.research.unpack_firmware "
                                     "firmware/Update_ILCE6400V200.exe and pass its 0700_part_image/dev")
         if path.name == "liro.ko":
-            check_services(stock.checked_input(full, LIRO_KO_SHA256))
+            check_services(stock.checked_input(full, LIRO_KO_SHA256), next_frame=next_frame)
         else:
             stock.checked_input(full)
+    return image
+
+
+def ensure_ready(dev: Path, run60: Path) -> Inputs:
+    image = kernel_inputs(dev)
     frames = {}
     for name, digest in CAPTURES.items():
         path = run60 / (name + ".bin")
@@ -231,9 +241,13 @@ class Machine:
     def visit(self, pc: int) -> list:
         return [args[0] for args in self.calls.get(pc, ())]
 
+    def max_instructions(self, entry: int, args: tuple, end: int | None):
+        return 200000
+
     def run(self, entry: int, *args, end: int | None = None, limit: int = 100000,
             expected_fault: tuple[int, int, int] | None = None) -> dict:
-        if entry & 1 or not ORIL_BASE + 4096 <= entry < CODE_END or not 1 <= limit <= 200000:
+        if (entry & 1 or not ORIL_BASE + 4096 <= entry < CODE_END or
+                not 1 <= limit <= self.max_instructions(entry, args, end)):
             raise ValueError(f"Invalid ORIL window at {entry:#x}")
         self.accesses.clear()
         self.calls.clear()

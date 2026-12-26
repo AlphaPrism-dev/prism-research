@@ -705,7 +705,8 @@
       "active_claims": [
         "C1300015",
         "C1300017",
-        "C1300018"
+        "C1300018",
+        "C1300019"
       ],
       "inactive_claims": []
     },
@@ -725,12 +726,26 @@
         "0x63921ad4",
         "0x641dcdd4",
         "0x6453964c",
-        "0xf3c30114"
+        "0xf3c30114",
+        "0x63b8c7e4",
+        "0x63b8be42",
+        "0x63b2eba4",
+        "0x63b2ed74",
+        "0x643d0128",
+        "0x6449df12",
+        "0x643ec410",
+        "0x643e9abc",
+        "0x63ba7c04",
+        "0x63dbba26",
+        "0x63b8c744",
+        "0x63db67a6",
+        "0x63b5ceac"
       ],
       "anchor": "avcam.md#avcam-ec-dispatch",
       "active_claims": [
         "C1300016",
-        "C1300017"
+        "C1300017",
+        "C1300019"
       ],
       "inactive_claims": []
     },
@@ -757,7 +772,8 @@
       "anchor": "avcam.md#avcam-ec-shutter",
       "active_claims": [
         "C1300017",
-        "C1300018"
+        "C1300018",
+        "C1300019"
       ],
       "inactive_claims": []
     },
@@ -25491,6 +25507,13 @@
         "id": "C1300018",
         "file": "1300013-avcam-ec-count-table.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300019",
+        "file": "1300013-avcam-ec-count-table.md",
+        "status": "verified-offline"
       }
     ],
     "E1300014": [
@@ -25514,6 +25537,13 @@
         "id": "C1300018",
         "file": "1300014-avcam-ec-timer-and-queues.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300019",
+        "file": "1300014-avcam-ec-timer-and-queues.md",
+        "status": "verified-offline"
       }
     ],
     "E1300015": [
@@ -25529,6 +25559,22 @@
         "kind": "claim",
         "id": "C1300018",
         "file": "1300015-avcam-ec-shutter-selection.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300019",
+        "file": "1300015-avcam-ec-shutter-selection.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1300016": [
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300019",
+        "file": "1300016-avcam-next-ec-frame.md",
         "status": "verified-offline"
       }
     ],
@@ -66916,6 +66962,9 @@
     "1300015-avcam-ec-shutter-selection.md": [
       "avcam"
     ],
+    "1300016-avcam-next-ec-frame.md": [
+      "avcam"
+    ],
     "1600001-dmm-f03-rule0-headroom-and-dynamic-pool-resizing.md": [
       "dmm-idt"
     ],
@@ -74057,6 +74106,12 @@
       "usb-composite"
     ],
     "manifests/0110-local-evidence-inventory.json": [
+      "platform-multidevice"
+    ],
+    "manifests/1300016-ec-next-frame.csv": [
+      "platform-multidevice"
+    ],
+    "manifests/1300016-ec-observers.toml": [
       "platform-multidevice"
     ],
     "manifests/8129-dfeout-driver-sequences.csv": [

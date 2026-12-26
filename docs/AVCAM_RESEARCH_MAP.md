@@ -231,8 +231,11 @@ answer. Effort is quoted as the measured scope, not as an estimate.
   [timer and message delivery](evidence/1300014-avcam-ec-timer-and-queues.md)
   and [shutter selection](evidence/1300015-avcam-ec-shutter-selection.md)
   connect original ILCE-6400 inputs to the frame stores. The three
-  archived QEMU observations constrain the replay. Physical delivery and
-  the order between runnable tasks remain open.
+  archived QEMU observations constrain the replay. The
+  [next-frame comparison](evidence/1300016-avcam-next-ec-frame.md)
+  also checks the submitted exposure job, its two output records and the
+  earlier HS and IDT inputs against eight newer QEMU boots. The complete
+  scheduler and physical timing remain open.
 - **Shard:** `S2C_isp_imaging` — 156 functions, 30 tags (`[TRK]` 339,
   `[FACE]` 72, `[GOLFSHOT]` 64, `[Staple]` 49, `[Astra]` 43, `[ADJ]` 27),
   24 MMIO pages.
