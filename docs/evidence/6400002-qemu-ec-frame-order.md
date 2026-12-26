@@ -1,4 +1,4 @@
-# E6400002. Exposure work crosses a frame boundary in ILCE-6400 QEMU
+# E6400002 — Exposure work crosses a frame boundary in ILCE-6400 QEMU
 
 2026-12-26. ILCE-6400 2.00, 2019 package, 8.2.5.7. Full-system
 emulator observation with a modeled scene.
