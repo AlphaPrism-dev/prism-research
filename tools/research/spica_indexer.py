@@ -118,19 +118,18 @@ SHARDS = (
     {
         "id": "P1C_open_scope", "title": "SPICA/CCNR ingest and loader path (scope open)",
         "phase": 1,
-        "summary": "Tap-table ingest, the shared loader state and the arithmetic between a "
-                   "/usr/sabin file and a window. Scope is explicitly open: no item is "
-                   "assigned here until a record pins an address and a owner is named.",
+        "summary": "E3000001 follows a cached movie tap record to the SPICA AIF registers. "
+                   "The scheduled transfer and the effect of the coefficients remain open.",
         "questions": [
             "Does the 4K tap loader write the four /usr/sabin sizes into spica_4k_sizes "
             "before or after the engine is armed, and who reads the table afterwards?",
             "Which shard owns the shared dcv_psf/spica loader global at 0x6435cc38: this one "
             "or the imaging pipeline?",
-            "Is the polynomial input on 0xF3810100..0xF3810148 fed from the tap tables at "
-            "all (SPC14 says the connection is unproven)?",
+            "Does a scheduled 4K frame fetch the selected span on channel 0x34 or 0x37, "
+            "and which worker, if any, reads the separate VD_Pre snapshot at 0x64355f24?",
         ],
-        "deliverable": "A scoped ingest/loader note, or a reviewed decision that this shard "
-                       "has no items and should be merged into another.",
+        "deliverable": "Correlate the programmed tap address and length with a DMA read "
+                       "and a measured output change.",
     },
     {
         "id": "P2A_dual_stripe_split", "title": "Dual-stripe 4K left/right tile split",
@@ -344,6 +343,17 @@ ANCHOR_SEEDS = (
              "ENC_WAIT_ENCODE out of \"state yc pin waiting\"?",
      "note": "No evidence record names YC_PIN, a direction, or a carrying register "
              "(map:spica#F03). The QEMU-only stall is a model boundary, not a located site."},
+    # P1C - retain the reviewed record when rebuilding the Phase 0 skeleton.
+    {"id": "tap.4k.record", "shard": "P1C_open_scope", "address": 0x64351E44,
+     "kind": "field", "title": "16-byte 4K SPICA tap descriptor record (0x64350f04 + 0xf40)",
+     "state": "SPEC_READY",
+     "evidence": ["E0846", "E0863", "E0869", "E0880", "E0886", "E9637", "E9640", "E3000001"],
+     "goal": "Who reads the 16-byte 4K SPICA tap descriptor record at 0x64351e44, and how "
+             "does the loaded four-file record reach an engine input?",
+     "note": "The movie reader at 0x6392d7b2 uses 0x64351e44 or the HS copy at 0x6434dce4. "
+             "The VD_Pre snapshot at 0x64355f24 is distinct. E3000001 verifies the selected "
+             "pair at AIF +0x20/+0x24 on both units with a warm-cache fixture. Actual DMA "
+             "and scaling remain open."},
     # P9R - shared loader state, tap loader and the two report windows
     {"id": "loader.global", "shard": "P9R_residue", "address": 0x6435CC38,
      "kind": "field", "title": "shared dcv_psf/spica loader global",

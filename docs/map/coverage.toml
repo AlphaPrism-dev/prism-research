@@ -68,10 +68,10 @@ map_area = "spica"
 backlog_area = "#spica"
 backlog_phrase = "6K→4K oversampling taps"
 verdict = "partial"
-evidence = ["E0602:sabin", "E0604", "E0846:avcam", "E0863", "E0869:spica", "E0880", "E0886"]
-claims = ["SPC08", "SPC16", "SPC23", "SPC27", "SPC34"]
+evidence = ["E0602:sabin", "E0604", "E0846:avcam", "E0863", "E0869:spica", "E3000001"]
+claims = ["SPC08", "SPC23", "SPC27", "C3000001", "C3000002", "C3000003", "C3000004"]
 frontiers = ["F01"]
-gap = "E0863, E0869, E0880, and E0886 decode P1C/P9R 4K tap paths (0x64351e44 -> [r4+0x5ac]; spica 60.75% strict-bar), while the downstream DSP/DMA 4K consumer of [r4+0x5ac] remains open (F01)."
+gap = "E3000001 verifies AIF tap programming on cached fixtures, while scheduled 4K selection, DMA reads of the programmed span and the resulting image remain unverified (F01)."
 
 [[outcome]]
 id = "U-06"

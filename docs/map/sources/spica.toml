@@ -9,13 +9,13 @@ scope = """
 The SPICA 2D bivariate polynomial engine windows at 0xF3810000 and 0xF3910000 (units
 0 and 1), the 0xF3850000/0xF3950000/0xF3A50000 windows the av-cam driver calls APL,
 and the engine the QEMU models call CCNR at 0xF3850000. Covers the
-/usr/sabin/spica_musashi_mov_4k tap tables, the loader state at 0x6435cc38, and the
-two YC SPICA diagnostic reporters. Not covered: the dcv_psf deconvolution tables and
-the PP_Detail sharpening maths (imaging-pipeline), AIF or DFE windows outside the
+/usr/sabin/spica_musashi_mov_4k tap tables, the loader state at 0x6435cc38, the
+movie tap submission and the two YC SPICA diagnostic reporters. Excludes the dcv_psf
+deconvolution tables and PP_Detail sharpening maths (imaging-pipeline), AIF or DFE windows outside the
 SPICA/APL blocks, the VPH display layer, and any optical or ISP meaning that a record
 does not state."""
 evidence_span = "see record index"
-reviewed = "2026-12-06"
+reviewed = "2026-12-26"
 records = [
   "E0602:sabin",
   "E0603",
@@ -37,7 +37,10 @@ records = [
   "E2128",
   "E6004",
   "E9636:avcam",
+  "E9637:avcam",
+  "E9640:avcam",
   "E9642:avcam",
+  "E3000001",
 ]
 deep_reviewed = [
   "E0602:sabin",
@@ -54,6 +57,7 @@ deep_reviewed = [
   "E0901:yc-clamp",
   "E1816",
   "E2128",
+  "E3000001",
 ]
 
 [[entity]]
@@ -130,11 +134,20 @@ id = "spica.4k-tap-record"
 kind = "field"
 name = "16-byte 4K SPICA tap descriptor record"
 address = "0x64351e44"
-aliases = ["0x64350f04+0xf40", "VA 0x64351e44"]
-summary = """sixteen-byte field at 0x64351e44 (object 0x64350f04 + 0xf40) that VD_Pre
-fills from the four /usr/sabin/spica_musashi_mov_4k tap files through LoadMgr and stores
-with stm.w at 0x639295a0. E0846 finds no statically encoded reader of the field in the
-av-cam code range."""
+aliases = ["0x64350f04+0xf40", "VA 0x64351e44", "0x64355f24", "0x6434dce4"]
+summary = """VD_Pre stores two address/length pairs from LoadMgr at 0x64351e44.
+The movie path reads this record or the HS copy at 0x6434dce4. The separate
+VD_Pre snapshot at 0x64355f24 has its own pointer vector."""
+
+[[entity]]
+id = "spica.movie-taps"
+kind = "function"
+name = "Sequence_Movie tap selection and AIF submission"
+address = "0x6392d794"
+aliases = ["SpicaApiSetTaneKeisuu", "SpicaApiExpandParam", "0x6392d7b2", "0x6398e880", "0x63a1b2d0"]
+summary = """Six direct calls supply a frame vector to the movie routine.
+It registers two pairs, selects one during expansion and programs the selected
+SPICA unit's AIF tap channel on the accepted path."""
 
 [[claim]]
 id = "SPC01"
@@ -292,8 +305,8 @@ spica_4k_sizes loader state to the 0xF3810000/0xF3910000 register windows or to 
 named engine input. The 4K loader is shown only to build four file descriptors and
 their sizes, while E6004 identifies the engine's polynomial work."""
 evidence = ["E0602:sabin", "E0604", "E6004"]
-superseded_by = "SPC16"
-note = "E0846 follows the descriptor past the loader: VD_Pre 0x63927134 stores the 16-byte LoadMgr result at 0x64351e44 and no statically encoded instruction in 0x635c6000..0x63d66000 reads it. The missing connection is therefore a proven static boundary, not an untested gap."
+superseded_by = "C3000003"
+note = "E0846 reached the store. E3000001 identifies the original movie reader and the AIF writes on cached fixtures."
 
 [[claim]]
 id = "SPC15"
@@ -308,7 +321,7 @@ evidence = ["E0603"]
 [[claim]]
 id = "SPC16"
 entities = ["spica.4k-tap-record", "spica.tap-tables", "spica.unit"]
-status = "verified-offline"
+status = "refuted"
 text = """The 4K tap descriptor ends at a write-only store. VD_Pre 0x63927134 gates on
 [0x64350eb4] == 4 or 5 and calls 0x63d46830 (b.w 0x6398e8a8), which copies four 96-byte
 tap paths to +0/+0x60/+0xc8/+0x128 and fixes sizes 0xbb80/0x9c40 at +0xc0/+0xc4 and
@@ -320,6 +333,8 @@ readers of +0xf40..+0xf4f: 20 direct displacements elsewhere, one immediate add 
 store itself, zero absolute or PC-relative pointers, and zero movw/movt targets in the
 window. SPICA init 0x63a1b9f4/0x63a1a104 consumes unit id and x/y coordinates only."""
 evidence = ["E0846:avcam"]
+superseded_by = "C3000001"
+note = "The displacement census missed the subobject-relative readers. The original loader and writer observations remain useful. E3000001 also follows the address and size past 0x63a1a104."
 
 [[claim]]
 id = "SPC17"
@@ -476,14 +491,65 @@ status = "verified-offline"
 text = """Strict-bar recalibration (E0886) preserves all E0863/E0874/E0880 Thumb-2 disassembly and QEMU IRQ 74/75 notes while restoring the e12aa221 strict states (3 SPEC_READY, 62 DECOMPILED, 2 LOCATED, 0 UNMAPPED; 60.75% overall) because 21 open hardware questions remain across P1A-P9R."""
 evidence = ["E0880", "E0886"]
 
+[[claim]]
+id = "C3000001"
+entities = ["spica.4k-tap-record", "spica.movie-taps", "spica.tap-tables"]
+status = "verified-offline"
+text = """On matching ILCE-6400 v2.00 cache fixtures, VD_Pre builds two
+88,000-byte pairs at 0x64351e44. Its copy at 0x639295ce goes to 0x64355f24.
+HS_Main at 0x63926ca4 uses the same copier for 0x6434dce4. The six movie
+call sites supply a vector through 0x63921ccc. At 0x6392d7b2 the reader uses
+the primary slot or the HS copy through [vector+8]+0x5ac. A second native
+store changes the primary and aliased paths while the HS copy retains the
+previous addresses. None of these windows reads the VD_Pre snapshot slot."""
+evidence = ["E3000001", "E0863", "E0869:spica"]
+
+[[claim]]
+id = "C3000002"
+entities = ["spica.movie-taps", "spica.report"]
+status = "verified-offline"
+text = """0x6398e880 selects pair 0 if subobject +0x74 equals 4 or the
+16-bit integer zoom from 0x6398e818 is at most byte[0x6441f928]. Otherwise
+it selects pair 1. The loader uses a separate word at +0x28. With both
+threshold bytes set to 96, ratios 96/64 and 193/128 give movie index 0
+while the separate floating-point diagnostic at 0x63992540 emits step 2."""
+evidence = ["E3000001", "E1816"]
+
+[[claim]]
+id = "C3000003"
+entities = ["spica.movie-taps", "spica.unit", "spica.4k-tap-record"]
+status = "verified-offline"
+text = """0x63a19e50 stores the two nonzero pairs at control +0x98..+0xa4.
+0x63a1a154 and 0x63a1a158 select the address and length passed through
+0x63d709c4 to 0x63a1b2d0. In Unicorn, 0x639af9dc programs length, address
+and control 2 on channel 0x34 (0xf3811324, 0xf3811320, 0xf3811300) or
+0x37 (0xf3911324, 0xf3911320, 0xf3911300). AIF errors -3 and -8 leave
+the tap address and length untouched even though expansion returns zero. DMA fetch
+and scaling remain unverified."""
+evidence = ["E3000001"]
+
+[[claim]]
+id = "C3000004"
+entities = ["spica.movie-taps", "spica.unit"]
+status = "verified-offline"
+text = """A kick is insufficient evidence of an accepted tap pair. With both
+image channels already enabled, their submissions returned -3. Even when the
+tap submission also returned -8 and left its address and length unchanged,
+0x639afc3c set the tap enable bit, 0x63d70b84 wrote 1 at core +0x20 and
+0x6392d794 returned zero. These are negative controls on passive registers."""
+evidence = ["E3000001"]
+
 [[frontier]]
 id = "F01"
 title = "Consumption of the 4K tap tables by the SPICA engine"
 state = "in-progress"
-entities = ["spica.tap-tables", "spica.unit", "spica.ram-state", "spica.4k-tap-record"]
-evidence = ["E0602:sabin", "E0604", "E6004", "E0846:avcam", "E0863", "E0869:spica"]
-next = """E0863 and E0869 capture and decode 0x63d3d2c2/0x63d3d5da copying +0x5ac (0x64351e44 from r5=0x64351898) every frame into [r4+0x5ac]. Next: follow the [r4+0x5ac] consumer in 4K mode when non-zero tap descriptors are populated."""
-read_in_result = "Downstream reader of [r4+0x5ac] populated by 0x63d3d5da in 4K mode."
+entities = ["spica.tap-tables", "spica.unit", "spica.ram-state", "spica.4k-tap-record", "spica.movie-taps"]
+evidence = ["E0602:sabin", "E0604", "E6004", "E0846:avcam", "E0863", "E0869:spica", "E3000001"]
+next = """Correlate a scheduled 4K frame's vector at 0x6392d7b0 with the
+pair loaded at 0x63a1a154 and a transfer reading that span after enable.
+E3000001 reaches the AIF stores on cached fixtures. The separate VD_Pre
+snapshot at 0x64355f24 still has no demonstrated tap reader."""
+read_in_result = "A transfer on tap channel 0x34 or 0x37, distinguished from image-channel traffic on 0x35 or 0x38, and a measured effect on the output."
 
 [[frontier]]
 id = "F02"
