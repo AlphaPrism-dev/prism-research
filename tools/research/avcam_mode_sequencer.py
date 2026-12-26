@@ -503,9 +503,16 @@ def main(argv=None):
     parser.add_argument("--history", type=Path, help="optional E8146 dfeout-qemu-8143 directory")
     parser.add_argument("--timer-counter", action="store_true", help="register utimer and supply a fixed guest count")
     parser.add_argument("--reverse", action="store_true", help="reverse preset, transition and path order")
+    parser.add_argument("--s1", action="store_true", help="run only the S1 experiment (includes the timer counter)")
     args = parser.parse_args(argv)
     try:
-        report = verify(ensure_ready(args.dev), history=args.history, timer=args.timer_counter, reverse=args.reverse)
+        inputs = ensure_ready(args.dev)
+        if args.s1:
+            from tools.research import _avcam_mode_s1
+
+            report = _avcam_mode_s1.verify(inputs, args.history, args.reverse)
+        else:
+            report = verify(inputs, history=args.history, timer=args.timer_counter, reverse=args.reverse)
     except (OSError, ValueError, stock.ReplayBoundary) as error:
         parser.error(str(error))
     print(json.dumps(report, indent=2, sort_keys=True))

@@ -472,6 +472,10 @@ use `-processor AARCH64:LE:64:v8A -loader BinaryLoader`; never import these file
 - **ILCE-6400 mode verifier.** [The updater replay](evidence/1300011-avcam-mode-directory-and-replies.md#inputs-and-setup)
   uses `--dev` for the unpacked inputs, `--reverse` for order controls and `--timer-counter` for a
   fixed guest timer. Optional `--history` adds [the E8146 QEMU comparison](evidence/1300012-avcam-mode-history.md#inputs-and-setup).
+  Use `--s1` for the separate [ILCE-6400 half-press experiment](evidence/1300020-avcam-s1-half-press.md#inputs-and-setup).
+  Its [QMP driver](../tools/native/ilce6400-s1/README.md) uses `--tree`, `--data`,
+  `--updater`, `--out` and `--role press|idle`. Choose the default S1 contact profile or one of
+  `--response`, `--records`, `--compare` and `--plain`. The separate Rust reader takes a capture directory.
 - **Ghidra jar output:** no `buildGhidraJar` target exists in the working tree (searched
   2026-12-01). An uncommitted `.gitignore` entry describes `/ghidra.jar` as build output copied
   to the repository root; no tool in the tree writes it. The MCP jar builds to

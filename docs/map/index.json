@@ -582,6 +582,8 @@
         "AVC04",
         "AVC05",
         "C1300012",
+        "C1300023",
+        "C1300024",
         "C1300001",
         "C1300002",
         "C1300003",
@@ -618,7 +620,47 @@
       "active_claims": [
         "C1300012",
         "C1300013",
-        "C1300014"
+        "C1300014",
+        "C1300023"
+      ],
+      "inactive_claims": []
+    },
+    "avcam.s1-half": {
+      "area": "avcam",
+      "name": "ILCE-6400 S1 half press, CS row and EC frame counts",
+      "kind": "process",
+      "address": null,
+      "aliases": [
+        "S1 HALF",
+        "half press",
+        "S1 half-press",
+        "CS 0x111",
+        "0x111",
+        "0x103",
+        "0x3012",
+        "0x3015",
+        "0x3026",
+        "0x638a4a20",
+        "0x638ed820",
+        "0x63be3bd8",
+        "0x63e80c84",
+        "0x638ec800",
+        "0x638fada4",
+        "0x63928c32",
+        "0x63928c62",
+        "0x63bb2c56",
+        "0x63b7910a",
+        "0x63db8e18",
+        "0x63b9c640",
+        "0x63bb33b6",
+        "0x63923fd6",
+        "SVD",
+        "ZAF"
+      ],
+      "anchor": "avcam.md#avcam-s1-half",
+      "active_claims": [
+        "C1300023",
+        "C1300024"
       ],
       "inactive_claims": []
     },
@@ -25464,6 +25506,13 @@
         "id": "C1300014",
         "file": "1300011-avcam-mode-directory-and-replies.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300023",
+        "file": "1300011-avcam-mode-directory-and-replies.md",
+        "status": "verified-offline"
       }
     ],
     "E1300012": [
@@ -25472,6 +25521,29 @@
         "kind": "claim",
         "id": "C1300014",
         "file": "1300012-avcam-mode-history.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300023",
+        "file": "1300012-avcam-mode-history.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1300020": [
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300023",
+        "file": "1300020-avcam-s1-half-press.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300024",
+        "file": "1300020-avcam-s1-half-press.md",
         "status": "verified-offline"
       }
     ],
@@ -66828,6 +66900,9 @@
     "1300012-avcam-mode-history.md": [
       "avcam"
     ],
+    "1300020-avcam-s1-half-press.md": [
+      "avcam"
+    ],
     "1600001-dmm-f03-rule0-headroom-and-dynamic-pool-resizing.md": [
       "dmm-idt"
     ],
@@ -73815,6 +73890,9 @@
     ],
     "9890-libmpr-retained-avc-count-and-media-timelines.md": [
       "libmpr"
+    ],
+    "avcam/1300020-s1-runs.csv": [
+      "avcam"
     ],
     "cross_model/a6400-scalarwebapi-2026-11-20-transcript.jsonl": [
       "wifi-and-remote"

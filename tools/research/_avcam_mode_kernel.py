@@ -60,8 +60,11 @@ def pinned(path: Path, size: int, digest: str) -> bytes:
     return stock.checked_input(path, digest)
 
 
-def check_imports(data: bytes):
+def check_imports(data: bytes, *, additional: dict[int, str] | None = None):
     """The ORIL header uses a base 36 bytes before LIRO's relocatable service array."""
+    if additional and SERVICES.keys() & additional.keys():
+        raise ValueError("An optional service cannot replace a required provider")
+    expected = SERVICES | (additional or {})
     elf = ELFFile(BytesIO(data))
     table = elf.get_section_by_name(".init.data")
     relocs = elf.get_section_by_name(".rel.init.data")
@@ -71,10 +74,10 @@ def check_imports(data: bytes):
     found = []
     for rel in relocs.iter_relocations():
         pos = rel["r_offset"]
-        if pos in SERVICES:
+        if pos in expected:
             found.append((pos, rel["r_info_type"], symbols.get_symbol(rel["r_info_sym"]).name,
                           unpack_from("<I", table.data(), pos)[0]))
-    check(sorted(found), [(p, 2, name, 0) for p, name in sorted(SERVICES.items())], "LIRO ABS32 entries")
+    check(sorted(found), [(p, 2, name, 0) for p, name in sorted(expected.items())], "LIRO ABS32 entries")
 
 
 @dataclass(frozen=True)

@@ -26,6 +26,8 @@ records = [
   "E1300004",
   "E1300011",
   "E1300012",
+  "E1300020",
+  "avcam/1300020-s1-runs.csv",
   "E1300002",
   "E1300003",
 ]
@@ -42,6 +44,7 @@ deep_reviewed = [
   "E1300004",
   "E1300011",
   "E1300012",
+  "E1300020",
   "E1300002",
   "E1300003",
 ]
@@ -65,6 +68,13 @@ kind = "process"
 name = "ILCE-6400 mode directory, path selection and module replies"
 aliases = ["mode sequencer", "mode directory", "path selector", "0x638e7eec", "0x63be269c", "0x644086cc", "0x6457b5f0", "0x643305e4", "0x64330600", "0x63d39796", "0x638e81f0", "0x638e82dc", "0x63d3813e", "0x638e85a0", "0x638e8444", "0x638e8518", "0x64353597", "0x64330680"]
 summary = "The original initializer links mode-transition scripts to the path selector. Unmodified polling code tests the per-step mask against thirteen reported values."
+
+[[entity]]
+id = "avcam.s1-half"
+kind = "process"
+name = "ILCE-6400 S1 half press, CS row and EC frame counts"
+aliases = ["S1 HALF", "half press", "S1 half-press", "CS 0x111", "0x111", "0x103", "0x3012", "0x3015", "0x3026", "0x638a4a20", "0x638ed820", "0x63be3bd8", "0x63e80c84", "0x638ec800", "0x638fada4", "0x63928c32", "0x63928c62", "0x63bb2c56", "0x63b7910a", "0x63db8e18", "0x63b9c640", "0x63bb33b6", "0x63923fd6", "SVD", "ZAF"]
+summary = "The original S1 request and its completion select different mode scripts. The EC index selects an eight-byte record. The CS row selects which previously published lower bound feeds the next shutter count."
 
 [[entity]]
 id = "avcam.a6400_camera_build"
@@ -181,6 +191,20 @@ entities = ["avcam.mode-sequencer"]
 status = "verified-offline"
 text = "The preview and recording fixtures independently reproduce 124 state bytes and three flags in the E8146 QEMU captures. A separate HS replay reads twelve reported words from individual inputs. A stale first module holds both transitions. A changed final module holds only recording. Ten of 392 path decisions change between the contexts, isolated to two fields by 480 controls."
 evidence = ["E1300012", "E1300011", "E8146"]
+
+[[claim]]
+id = "C1300023"
+entities = ["avcam.s1-half", "avcam.mode-sequencer", "avcam.a6400_map_build"]
+status = "verified-offline"
+text = "On the tested ILCE-6400 2.00 QEMU route S1 alone produces request 0x3012 from state 2. Row 25 selects CS 0x111 and EC 0x303. Its completion produces an internal 0x3015 while S1 is still down. Row 34 selects 0x103 and 0x304. The first CS row lasts one or two complete MAIN intervals in these traces. Release requests 0x3026. Slot 2 can retain 0x304 while CS is already 0x102."
+evidence = ["E1300020", "E1300011", "E1300012"]
+
+[[claim]]
+id = "C1300024"
+entities = ["avcam.s1-half", "avcam.a6400_map_build"]
+status = "verified-offline"
+text = "CS byte 2 bit 7 selects the active EC pair and the lower bound. On 0x111 the bound at +0x20 is 2. EC index 4 selects the second record for +0x14, so the first 0x103 still gives 4/4/2. Index 5 restores +0x14 to 4 for the following interval. When the observed HS comparison runs it uses the next field and unit factors. These are firmware counts on a model. Panel and exposure rates remain unverified."
+evidence = ["E1300020"]
 
 [[claim]]
 id = "C1300001"
