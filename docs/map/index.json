@@ -22,7 +22,7 @@
     "avcam": {
       "title": "av-cam.bin (ORIL RTOS) static index, cross-build translation, and shard maturity",
       "doc": "docs/map/avcam.md",
-      "reviewed": "2026-12-14",
+      "reviewed": "2026-12-26",
       "evidence_span": "see record index"
     },
     "bionz-xr": {
@@ -584,7 +584,9 @@
         "C1300001",
         "C1300002",
         "C1300003",
-        "C1300004"
+        "C1300004",
+        "C1300031",
+        "C1300032"
       ],
       "inactive_claims": []
     },
@@ -683,6 +685,48 @@
       "anchor": "avcam.md#avcam-a7m3-s1c-s2a",
       "active_claims": [
         "AVC07"
+      ],
+      "inactive_claims": []
+    },
+    "avcam.sysv-field": {
+      "area": "avcam",
+      "name": "SYSV field input to the ILCE-6400 timecode rate change",
+      "kind": "field",
+      "address": "0xF3402028",
+      "aliases": [
+        "TCUB",
+        "TBFieldSequencerImpl",
+        "FrameRateTrue24HzCommiterProxy",
+        "0x641b08fc",
+        "0x641b12cc",
+        "0x641b1330",
+        "0x641b1334",
+        "0x63c884cc"
+      ],
+      "anchor": "avcam.md#avcam-sysv-field",
+      "active_claims": [
+        "C1300031",
+        "C1300032"
+      ],
+      "inactive_claims": []
+    },
+    "avcam.movie-start": {
+      "area": "avcam",
+      "name": "ILCE-6400 XAVC S 4K first picture selection",
+      "kind": "function",
+      "address": "0x6369bfa0",
+      "aliases": [
+        "ABCDFrameConverterImpl",
+        "judge_start",
+        "4K 24p",
+        "0x636f2148",
+        "0x6369c554",
+        "0x63c3d2d0",
+        "0x6412d74c"
+      ],
+      "anchor": "avcam.md#avcam-movie-start",
+      "active_claims": [
+        "C1300032"
       ],
       "inactive_claims": []
     },
@@ -11491,6 +11535,7 @@
     "0x602b2c68": "fn.dwc3-ep0-interrupt",
     "0x602b94a4": "fn.setup-req",
     "0x635c6000": "avcam.oril_header",
+    "0x6369bfa0": "avcam.movie-start",
     "0x63ab48e8": "img.photometric-square-root",
     "0x63acac20": "img.color-axis-classifier",
     "0x63acad40": "img.color-score-dispatch",
@@ -11502,6 +11547,7 @@
     "0xF1388000": "cpmap.scu",
     "0xF2915000": "soc.miscreg-efuse",
     "0xF3120000": "dfeout.o2d",
+    "0xF3402028": "avcam.sysv-field",
     "0xF3590000": "cpmap.aif-isp",
     "0xF42A0000": "cpmap.vph",
     "0xF4800000": "cpmap.stor",
@@ -25393,6 +25439,22 @@
         "kind": "frontier",
         "id": "F02",
         "file": "1300004-avcam-concolic-v16-s9r-upgrades.md"
+      }
+    ],
+    "E1300024": [
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300031",
+        "file": "1300024-avcam-4k-start-timing.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300032",
+        "file": "1300024-avcam-4k-start-timing.md",
+        "status": "verified-offline"
       }
     ],
     "E1600001": [
@@ -66735,6 +66797,9 @@
     "1300004-avcam-concolic-v16-s9r-upgrades.md": [
       "avcam"
     ],
+    "1300024-avcam-4k-start-timing.md": [
+      "avcam"
+    ],
     "1600001-dmm-f03-rule0-headroom-and-dynamic-pool-resizing.md": [
       "dmm-idt"
     ],
@@ -73876,6 +73941,12 @@
       "usb-composite"
     ],
     "manifests/0110-local-evidence-inventory.json": [
+      "platform-multidevice"
+    ],
+    "manifests/1300024-4k-start.csv": [
+      "platform-multidevice"
+    ],
+    "manifests/1300024-4k-start.probes": [
       "platform-multidevice"
     ],
     "manifests/8129-dfeout-driver-sequences.csv": [

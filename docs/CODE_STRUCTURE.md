@@ -394,6 +394,7 @@ One-purpose research, analysis, probe and replay modules. Family prefixes:
 | `a6700_` | ILCE-6700 AP/CP: env, run, snapshots, state compare, disassembly, link harness, address map, strmap, verdict, preflight. |
 | `cp_`, `cpmap_` | CP image/volume parsing and static census (indexer, domains, shards, dashboard, query, fieldscan, reach). |
 | `avcam_` | av-cam.bin indexing, shards, domains, xrefs, spec engines (`linked_v12..v15`, `concolic_v16`), dashboard, Ghidra import, cross-build translation. |
+| [`avcam_4k_capture`](../tools/research/avcam_4k_capture.py), [`avcam_4k_start`](../tools/research/avcam_4k_start.py) | [E1300024](evidence/1300024-avcam-4k-start-timing.md) follows SYSV, the timecode rate and the first YC input in stock ILCE-6400 QEMU boots and isolated Unicorn replays. |
 | `dfeout_` | DFE output-path indexing, shards, domains, scans, dashboard. |
 | `dmm_`, `idt_`, `idtdmm_` | `idt_cam.bin` container decode, `DmmConfig` multi-body budgets (`dmm_bodies`), DMM unit consumer scans, dashboard. |
 | `spica_`, `uxcscn_`, `vcdcodec_` | SPICA/CCNR, `.uxc`/`.uxd` scene containers, and MIPS32LE VCD codec indexers, Unicorn replays (`vcdcodec_mips_replay`), dashboards. |
