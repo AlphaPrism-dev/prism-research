@@ -562,6 +562,7 @@ records = [
   "E2406",
   "E2407",
   "E2000003",
+  "E2000005",
   "E2408",
   "E2409",
   "E2411",
@@ -833,7 +834,10 @@ id = "img.ec-gamma-routing"
 kind = "function"
 name = "ILCE-6400 EC gamma row selection and capture copies"
 address = "0x63ba8e88"
-aliases = ["EC::PQD_CamE", "stl_mov_select", "PP_GammaType", "PQD_Gamma", "0x64564ec8", "0x63ba82fc", "0x63ba95b4", "0x63ba9334", "0x63dbbb88", "0x63b87ea8", "0x63b8cca0", "0x6440af64", "0x63bea3f4", "0x63bc2758", "0x63bc3808", "0x643f1ad4"]
+aliases = ["EC::PQD_CamE", "stl_mov_select", "PP_GammaType", "PQD_Gamma", "0x64564ec8", "0x63ba82fc", "0x63ba95b4", "0x63ba9334", "0x63dbbb88", "0x63b87ea8", "0x63b8cca0", "0x6440af64", "0x63bea3f4", "0x63bc2758", "0x63bc3808", "0x643f1ad4",
+           "0x6449df12", "0x643f1730", "0x63b8be0c", "0x63bb3e08", "0x63bc2164",
+           "0x63dbeeac", "0x63cc543a", "0x63cc5478", "0x6443e48a", "0x6449d480",
+           "0x6443e48e", "0x643ed9a7", "0x63bc3eae", "0x63dbdc3c", "0x63e79db8", "0x63e78db4"]
 summary = "The updater builds 96 curve words and nine exponent words. The EC and capture callers can select different rows and columns."
 related = ["img.cc-lut"]
 
@@ -5042,6 +5046,13 @@ entities = ["img.ec-gamma-routing", "img.cc-lut"]
 status = "verified-offline"
 text = "On the ILCE-6400 2.00 updater the optional EC correction indexes 1,025 halfwords with record values. Changing only CapMode from 0 to 17 switched capture from row 10 to row 0 in a matched pair, changing 86 codes and 62 positions while the CamE packet stayed fixed. Columns can also change spacing within row 0. A retained prior row changed the tone result from 499 to 551 with the same current packet. CPU windows verify packet copies and PQD arguments. Physical output and frame scheduling remain open."
 evidence = ["E2000003"]
+
+[[claim]]
+id = "C2000005"
+entities = ["img.ec-gamma-routing", "img.cc-lut"]
+status = "verified-offline"
+text = "The ILCE-6400 2.00 updater reproduces both EC banks and the CamE packet in E8146 QEMU preview (row 0) and both REC samples (row 10). Each packet identifies one source slot but also matches two neutral lookups. Starting with the first REC inputs, 69 was the only count in 1–138 updates to match the second filter state. A retained gate rules out one of three tested orders. The PQD setters ran against private RAM. Frame timing, actual callback execution in QEMU and physical output remain open."
+evidence = ["E2000005", "E8146", "E2000003"]
 
 [[claim]]
 id = "C2408"

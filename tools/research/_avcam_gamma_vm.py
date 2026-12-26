@@ -130,6 +130,10 @@ def pages(regions: Regions) -> set[int]:
 class Machine:
     """An isolated guest with no provision for handling services, faults or MMIO."""
 
+    # A separate replay can declare additional windows without changing these defaults.
+    text = TEXT
+    bss = BSS
+
     def __init__(self, image: bytes, observe: bool):
         self.observe = observe
         self.cpu = cpu = uc.Uc(uc.UC_ARCH_ARM, uc.UC_MODE_THUMB)
@@ -140,9 +144,9 @@ class Machine:
         self.outputs = ()
         self.name = ""
         self.code = {}
-        for page in pages(TEXT):
-            self.code[page] = [(a, b) for a, b in TEXT if a < page + 4096 and b > page]
-        for page in pages(TEXT + READ_ONLY):
+        for page in pages(self.text):
+            self.code[page] = [(a, b) for a, b in self.text if a < page + 4096 and b > page]
+        for page in pages(self.text + READ_ONLY):
             perm = uc.UC_PROT_READ | (uc.UC_PROT_EXEC if page in self.code else 0)
             cpu.mem_map(page, 4096, perm)
             cpu.mem_write(page, image[page - ORIL_BASE:page - ORIL_BASE + 4096])
@@ -150,10 +154,10 @@ class Machine:
         self.slot_page = image[slot_page - ORIL_BASE:slot_page - ORIL_BASE + 4096]
         cpu.mem_map(slot_page, 4096, uc.UC_PROT_READ)
         cpu.mem_write(slot_page, self.slot_page)
-        self.ram = pages(BSS + PRIVATE)
+        self.ram = pages(self.bss + PRIVATE)
         self.readable = {}
         for page in self.ram:
-            self.readable[page] = [(a, b) for a, b in BSS + PRIVATE if a < page + 4096 and b > page]
+            self.readable[page] = [(a, b) for a, b in self.bss + PRIVATE if a < page + 4096 and b > page]
         for page in self.ram:
             cpu.mem_map(page, 4096, uc.UC_PROT_READ | uc.UC_PROT_WRITE)
             if page >= ORIL_BASE and any(image[page - ORIL_BASE:page - ORIL_BASE + 4096]):
@@ -193,7 +197,7 @@ class Machine:
         self.seed(address, value.to_bytes(size, "little"))
 
     def seed(self, address: int, data: bytes):
-        if not any(a <= address < address + len(data) <= b for a, b in PRIVATE + BSS):
+        if not any(a <= address < address + len(data) <= b for a, b in PRIVATE + self.bss):
             raise ValueError(f"Invalid fixture address {address:#x}")
         self.cpu.mem_write(address, data)
 

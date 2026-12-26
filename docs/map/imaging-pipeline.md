@@ -4,7 +4,7 @@
 
 - **Scope:** av-cam CC 3D LUT and gamma, the Arrivederci/ARRI color work, debayer/PSF/detail stages, RAW develop, IMX284, CXD90045 DFE sensor front-end (DrvSGC0, SyncSeq, DfeTop, SLVS-EC, RdcW0), Open Gate and high-bit-depth paths, AIF DMA, the RCRAW probes, and the candidate mobile GPU 36-exposure ARW roll pipelines (SpektraFilm and fotufilm-engine).
 - **Evidence span:** see record index; last reviewed 2026-12-01.
-- **Deep review:** 1 of 801 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 1 of 802 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -201,6 +201,7 @@ Current knowledge:
 - **C2403** `OFFLINE` The stock inverse gamma scalar applies unsigned endpoint precedence and rounded interior interpolation using a low-halfword span and a signed divider. Replay checks 77,568 complete returns per extraction and both outcomes of all three conditional branches. ([E2403](../evidence/2403-avcam-gamma-inverse-interpolation-scalar.md))
 - **C2407** `OFFLINE` The original EC inverse gamma caller publishes the interpolated result from a prepared work record. Replay verifies 12,572 stock queries across all 36 nonnull packaged rows and separately tests the signed threshold operator. ([E2407](../evidence/2407-avcam-photometric-table-arithmetic.md))
 - **C2000003** `OFFLINE` On the ILCE-6400 2.00 updater the optional EC correction indexes 1,025 halfwords with record values. Changing only CapMode from 0 to 17 switched capture from row 10 to row 0 in a matched pair, changing 86 codes and 62 positions while the CamE packet stayed fixed. Columns can also change spacing within row 0. A retained prior row changed the tone result from 499 to 551 with the same current packet. CPU windows verify packet copies and PQD arguments. Physical output and frame scheduling remain open. ([E2000003](../evidence/2000003-ilce6400-ec-gamma-routing.md))
+- **C2000005** `OFFLINE` The ILCE-6400 2.00 updater reproduces both EC banks and the CamE packet in E8146 QEMU preview (row 0) and both REC samples (row 10). Each packet identifies one source slot but also matches two neutral lookups. Starting with the first REC inputs, 69 was the only count in 1–138 updates to match the second filter state. A retained gate rules out one of three tested orders. The PQD setters ran against private RAM. Frame timing, actual callback execution in QEMU and physical output remain open. ([E2000005](../evidence/2000005-ilce6400-ec-gamma-history.md), [E8146](../evidence/8146-dfeout-resource-mask-lifetime.md), [E2000003](../evidence/2000003-ilce6400-ec-gamma-routing.md))
 - **C2436** `OFFLINE` Two original callers reach the white-balance dispatcher. A separate suffix tests calibration bit 5, conditionally runs the native history reduction, and hands the working object to the next stage. Both extracts reproduced 48 enabled and 48 disabled cases. ([E2436](../evidence/2436-avcam-white-balance-history-enable.md))
 - **C2438** `OFFLINE` The first ordinary white-balance child maps a sensor halfword to Q8 and applies ordered mode and calibration overrides. Two original caller windows produced 690 complete child returns per extract, covering 71 local instructions and both edges of all nine branches. ([E2438](../evidence/2438-avcam-white-balance-q8-ramp-and-overrides.md))
 - **C2440** `OFFLINE` The original white-balance child sums the absolute four-neighbor differences over a seven-by-nine interior and converts the sum into two Q8 weights. Both stock extracts reproduce 40 returns and all 12,600 ordered sample reads. ([E2440](../evidence/2440-avcam-white-balance-grid-contrast.md))
@@ -258,11 +259,12 @@ Do not rely on:
 
 The updater builds 96 curve words and nine exponent words. The EC and capture callers can select different rows and columns.
 
-Aliases: `EC::PQD_CamE`, `stl_mov_select`, `PP_GammaType`, `PQD_Gamma`, `0x64564ec8`, `0x63ba82fc`, `0x63ba95b4`, `0x63ba9334`, `0x63dbbb88`, `0x63b87ea8`, `0x63b8cca0`, `0x6440af64`, `0x63bea3f4`, `0x63bc2758`, `0x63bc3808`, `0x643f1ad4`
+Aliases: `EC::PQD_CamE`, `stl_mov_select`, `PP_GammaType`, `PQD_Gamma`, `0x64564ec8`, `0x63ba82fc`, `0x63ba95b4`, `0x63ba9334`, `0x63dbbb88`, `0x63b87ea8`, `0x63b8cca0`, `0x6440af64`, `0x63bea3f4`, `0x63bc2758`, `0x63bc3808`, `0x643f1ad4`, `0x6449df12`, `0x643f1730`, `0x63b8be0c`, `0x63bb3e08`, `0x63bc2164`, `0x63dbeeac`, `0x63cc543a`, `0x63cc5478`, `0x6443e48a`, `0x6449d480`, `0x6443e48e`, `0x643ed9a7`, `0x63bc3eae`, `0x63dbdc3c`, `0x63e79db8`, `0x63e78db4`
 
 Current knowledge:
 
 - **C2000003** `OFFLINE` On the ILCE-6400 2.00 updater the optional EC correction indexes 1,025 halfwords with record values. Changing only CapMode from 0 to 17 switched capture from row 10 to row 0 in a matched pair, changing 86 codes and 62 positions while the CamE packet stayed fixed. Columns can also change spacing within row 0. A retained prior row changed the tone result from 499 to 551 with the same current packet. CPU windows verify packet copies and PQD arguments. Physical output and frame scheduling remain open. ([E2000003](../evidence/2000003-ilce6400-ec-gamma-routing.md))
+- **C2000005** `OFFLINE` The ILCE-6400 2.00 updater reproduces both EC banks and the CamE packet in E8146 QEMU preview (row 0) and both REC samples (row 10). Each packet identifies one source slot but also matches two neutral lookups. Starting with the first REC inputs, 69 was the only count in 1–138 updates to match the second filter state. A retained gate rules out one of three tested orders. The PQD setters ran against private RAM. Frame timing, actual callback execution in QEMU and physical output remain open. ([E2000005](../evidence/2000005-ilce6400-ec-gamma-history.md), [E8146](../evidence/8146-dfeout-resource-mask-lifetime.md), [E2000003](../evidence/2000003-ilce6400-ec-gamma-routing.md))
 
 Related: [av-cam CC 3D LUT, color matrix and EC gamma](#img-cc-lut)
 
@@ -1837,7 +1839,7 @@ Current knowledge:
 
 Related: [Open Gate user-space recording gates and XAVC S muxer](#img-opengate-user-space-gates)
 
-## Record index (801 files)
+## Record index (802 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -2023,6 +2025,7 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E1998](../evidence/1998-avcam-astra-output-size-and-geometry-transfer.md) |  | Astra output size and geometry transfer |  | Stock ILCE-6400 v2.00 ORIL is 16,674,456 bytes at `0x635c6000`, SHA-256 `90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e`. The corrected 58,144-row index assigns the unique 504-byte prologue `0x63b1e5f4`… / Run from the repository root with pinned main `e888e0ba`. Use Python, Unicorn 2.1.4, Capstone 5.0.7 and the corrected first-party index with xrefs. Set `PACKET` to the directory containing both scripts. E9105 concerns a… |
 | [E2000](../evidence/2000-avcam-capture-exposure-reference-predicate.md) |  | Capture exposure reference predicate |  | The corrected index gives the predicate one 56-byte S9R row. Its index span extends beyond the last reachable return at `0x63db5774`; / Use Python, Unicorn 2.1.4, Capstone 5.0.7 and the corrected stock project index. Set PACKET to the directory containing both scripts, then run from the repository root. |
 | [E2000003](../evidence/2000003-ilce6400-ec-gamma-routing.md) | 2026-12-26 | ILCE-6400 EC gamma selection, knot spacing and capture copies |  |  |
+| [E2000005](../evidence/2000005-ilce6400-ec-gamma-history.md) | 2026-12-26 | ILCE-6400 EC gamma in saved preview and recording state |  |  |
 | [E2001](../evidence/2001-avcam-panorama-callback-registration-and-consumers.md) |  | Panorama callback arguments and saved-result consumers |  |  |
 | [E2002](../evidence/2002-avcam-photo-geometry-selection-scaling-and-clipping.md) |  | Photo geometry selection, scaling and clipping |  | The stock ILCE-6400 v2.00 ORIL image contains 16,674,456 bytes at `0x635c6000` with SHA-256 `90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e`. The corrected SQLite index places these three exact Thumb en… / Place the accompanying scripts together under `PACKET`. Run from the repository root with Python, Unicorn 2.1.4 and Capstone 5.0.7. Supply two local original extractions and the corrected SQLite index. Membership default… |
 | [E2003](../evidence/2003-avcam-panorama-row-overlap-and-allowance.md) |  | Panorama row overlap and allowance |  | The corrected index assigns both exact prologues to S9R. The membership audit checked merged main `dbc5b7e5`, #412, #419 and #421, including the merged exact leaf ledger. E1996 references `0x63d2a1a2` only as the exclusi… / Place the two scripts together under `PACKET`. Run from the repository root with Unicorn 2.1.4, Capstone 5.0.7 and the image-matched corrected index. Optional revisions after the index add local overlap checks. |

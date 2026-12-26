@@ -42,6 +42,11 @@ updater's 96-word curves and compares the CamE and capture inputs to PQD.
 The [replay](../../tools/research/avcam_gamma_replay.py) requires only the
 manifest-matched updater image. The results leave the shard grades unchanged.
 
+The separate [gamma history replay](../../tools/research/avcam_gamma_history.py)
+also requires the three archived E8146 QEMU observations.
+[E2000005](../evidence/2000005-ilce6400-ec-gamma-history.md) checks both
+banks, the CamE buffer and the change in tone history between REC samples.
+
 `camera-build-xrefs.jsonl` holds the Open Gate (camera build `dd8f8d0c`) addresses translated into
 this map's build, with method, `usable` flag and citations (E1883). Regenerate it with
 `python -m tools.research.avcam_camera_xrefs`.
