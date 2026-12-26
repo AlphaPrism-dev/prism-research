@@ -2210,6 +2210,7 @@
         "C2398",
         "C2403",
         "C2407",
+        "C2000003",
         "C2436",
         "C2438",
         "C2440",
@@ -2260,6 +2261,35 @@
       "inactive_claims": [
         "C7940"
       ]
+    },
+    "img.ec-gamma-routing": {
+      "area": "imaging-pipeline",
+      "name": "ILCE-6400 EC gamma row selection and capture copies",
+      "kind": "function",
+      "address": "0x63ba8e88",
+      "aliases": [
+        "EC::PQD_CamE",
+        "stl_mov_select",
+        "PP_GammaType",
+        "PQD_Gamma",
+        "0x64564ec8",
+        "0x63ba82fc",
+        "0x63ba95b4",
+        "0x63ba9334",
+        "0x63dbbb88",
+        "0x63b87ea8",
+        "0x63b8cca0",
+        "0x6440af64",
+        "0x63bea3f4",
+        "0x63bc2758",
+        "0x63bc3808",
+        "0x643f1ad4"
+      ],
+      "anchor": "imaging-pipeline.md#img-ec-gamma-routing",
+      "active_claims": [
+        "C2000003"
+      ],
+      "inactive_claims": []
     },
     "mod.arrivederci": {
       "area": "imaging-pipeline",
@@ -11494,6 +11524,7 @@
     "0x63ab48e8": "img.photometric-square-root",
     "0x63acac20": "img.color-axis-classifier",
     "0x63acad40": "img.color-score-dispatch",
+    "0x63ba8e88": "img.ec-gamma-routing",
     "0x63c01ad4": "img.photometric-magnitude",
     "0x63d8e63a": "img.color-q18",
     "0x64351e44": "spica.4k-tap-record",
@@ -28676,6 +28707,15 @@
         "kind": "claim",
         "id": "C231",
         "file": "2000-avcam-capture-exposure-reference-predicate.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2000003": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C2000003",
+        "file": "2000003-ilce6400-ec-gamma-routing.md",
         "status": "verified-offline"
       }
     ],
@@ -67497,6 +67537,9 @@
     "2000-avcam-capture-exposure-reference-predicate.md": [
       "imaging-pipeline",
       "qemu-a6400"
+    ],
+    "2000003-ilce6400-ec-gamma-routing.md": [
+      "imaging-pipeline"
     ],
     "2001-avcam-panorama-callback-registration-and-consumers.md": [
       "imaging-pipeline",

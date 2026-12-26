@@ -561,6 +561,7 @@ records = [
   "E2405",
   "E2406",
   "E2407",
+  "E2000003",
   "E2408",
   "E2409",
   "E2411",
@@ -826,6 +827,15 @@ kind = "process"
 name = "av-cam CC 3D LUT, color matrix and EC gamma"
 aliases = ["CC:", "EC_Gamma", "5x9x9 YCbCr", "CC+8"]
 summary = "av-cam's CC: 3D LUT (5x9x9 YCbCr), 3x3 Q10 color matrix and EC_Gamma (96 x uint16) applied before 8-bit output."
+
+[[entity]]
+id = "img.ec-gamma-routing"
+kind = "function"
+name = "ILCE-6400 EC gamma row selection and capture copies"
+address = "0x63ba8e88"
+aliases = ["EC::PQD_CamE", "stl_mov_select", "PP_GammaType", "PQD_Gamma", "0x64564ec8", "0x63ba82fc", "0x63ba95b4", "0x63ba9334", "0x63dbbb88", "0x63b87ea8", "0x63b8cca0", "0x6440af64", "0x63bea3f4", "0x63bc2758", "0x63bc3808", "0x643f1ad4"]
+summary = "The updater builds 96 curve words and nine exponent words. The EC and capture callers can select different rows and columns."
+related = ["img.cc-lut"]
 
 [[entity]]
 id = "mod.arrivederci"
@@ -5025,6 +5035,13 @@ entities = ["img.cc-lut"]
 status = "verified-offline"
 text = "The original EC inverse gamma caller publishes the interpolated result from a prepared work record. Replay verifies 12,572 stock queries across all 36 nonnull packaged rows and separately tests the signed threshold operator."
 evidence = ["E2407"]
+
+[[claim]]
+id = "C2000003"
+entities = ["img.ec-gamma-routing", "img.cc-lut"]
+status = "verified-offline"
+text = "On the ILCE-6400 2.00 updater the optional EC correction indexes 1,025 halfwords with record values. Changing only CapMode from 0 to 17 switched capture from row 10 to row 0 in a matched pair, changing 86 codes and 62 positions while the CamE packet stayed fixed. Columns can also change spacing within row 0. A retained prior row changed the tone result from 499 to 551 with the same current packet. CPU windows verify packet copies and PQD arguments. Physical output and frame scheduling remain open."
+evidence = ["E2000003"]
 
 [[claim]]
 id = "C2408"

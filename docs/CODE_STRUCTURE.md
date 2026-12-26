@@ -334,6 +334,7 @@ Feature & domain synthesis handoffs (read before implementing in these areas):
 | --- | --- |
 | Open Gate & sensor / DFE | `docs/OPEN_GATE_RESEARCH_HANDOFF.md`, `docs/QEMU_OPENGATE_WORKFLOW.md`, `docs/DFEOUT_CALL_CONTEXT.md`, `docs/plans/open-gate/README.md` |
 | ISP color, Look Lab & codecs | `docs/ISP_TRANSFORM_CATALOG.md`, `docs/BIONZ_LOOK_LAB.md`, `docs/fuji_official_luts.md`, `docs/CODEC_DESIGN.md`, `docs/A6400_VIDEO_QUALITY_GOALS.md` |
+| ILCE-6400 EC gamma | [E2000003](evidence/2000003-ilce6400-ec-gamma-routing.md) and the [Unicorn replay](../tools/research/avcam_gamma_replay.py), [integer reference](../tools/research/_avcam_gamma_oracle.py), [VM bounds](../tools/research/_avcam_gamma_vm.py) and [fixture tests](../tests/test_avcam_gamma_replay.py). |
 | Mod Loader v2, GUI & porting | `docs/MOD_LOADER_V2_DESIGN.md`, `docs/MOD_MANAGER_GUI.md`, `docs/MOD_OPPORTUNITIES_CXD90045.md`, `docs/FIRMWARE_BATCH_MAP.md`, `docs/ILCE7C_FAST_DEV.md`, `docs/MAIN_MENU_TOUCH_PROTOTYPE.md` |
 | WiFiSync & remote transfer | `docs/WIFISYNC_MOD.md`, `docs/WIFISYNC_PORTING.md`, `docs/CINEMAHUD_STOCK_PTP.md` |
 | Emulator, UVC/PTP & container RE | `docs/EMULATOR_ENHANCEMENT_GUIDE.md`, `docs/UVC_A5KU_DEV_GUIDE.md`, `docs/UVC_HANDOVER_PLAN.md`, `docs/F8_REPEAT_PROBE_RUNBOOK.md`, `docs/CONTAINER_WORKFLOW.md` |

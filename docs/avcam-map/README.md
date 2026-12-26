@@ -37,6 +37,11 @@ set beyond the corrected ORIL row. The replay uses the 4,085,888-byte kernel
 `0110_backup` preset. See the [linked harness](../../tools/research/avcam_linked_v2_specs.py).
 The original runs' other input identities remain unresolved.
 
+[EC gamma routing](../evidence/2000003-ilce6400-ec-gamma-routing.md) follows command fields into the
+updater's 96-word curves and compares the CamE and capture inputs to PQD.
+The [replay](../../tools/research/avcam_gamma_replay.py) requires only the
+manifest-matched updater image. The results leave the shard grades unchanged.
+
 `camera-build-xrefs.jsonl` holds the Open Gate (camera build `dd8f8d0c`) addresses translated into
 this map's build, with method, `usable` flag and citations (E1883). Regenerate it with
 `python -m tools.research.avcam_camera_xrefs`.
