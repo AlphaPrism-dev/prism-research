@@ -2076,7 +2076,8 @@
       "anchor": "imaging-pipeline.md#img-dynamic-chroma",
       "active_claims": [
         "C2000001",
-        "C2000004"
+        "C2000004",
+        "C2000009"
       ],
       "inactive_claims": []
     },
@@ -2093,12 +2094,18 @@
         "0x63d9307c",
         "0x63bea654",
         "0x63cc5cd4",
-        "0x6440a22a"
+        "0x6440a22a",
+        "0x63ad04dc",
+        "0x643b5320",
+        "0x76c8ab20",
+        "0x16c8ab20",
+        "0xf3017000"
       ],
       "anchor": "imaging-pipeline.md#img-cc-grid-submission",
       "active_claims": [
         "C2000002",
-        "C2000004"
+        "C2000004",
+        "C2000009"
       ],
       "inactive_claims": []
     },
@@ -2302,6 +2309,7 @@
         "C2000001",
         "C2000002",
         "C2000004",
+        "C2000009",
         "C2660",
         "C2662",
         "C2665",
@@ -28758,6 +28766,15 @@
         "kind": "claim",
         "id": "C2000004",
         "file": "2000004-ilce6400-qemu-color-selection.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2000008": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C2000009",
+        "file": "2000008-ilce6400-qemu-grid-stores.md",
         "status": "verified-offline"
       }
     ],
@@ -67587,6 +67604,9 @@
       "imaging-pipeline"
     ],
     "2000004-ilce6400-qemu-color-selection.md": [
+      "imaging-pipeline"
+    ],
+    "2000008-ilce6400-qemu-grid-stores.md": [
       "imaging-pipeline"
     ],
     "2001-avcam-panorama-callback-registration-and-consumers.md": [

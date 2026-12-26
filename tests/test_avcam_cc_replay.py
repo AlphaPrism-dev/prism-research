@@ -139,6 +139,21 @@ class GridTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "complete"):
             self.tables.bank(Case(lut=2), tuple(source[:-1]))
 
+    def test_packed_layer_contrast_uses_logical_columns_and_signed_floor(self):
+        preview, recording = bytearray(1620), bytearray(1620)
+        for layer in range(1, 5):
+            offset = 4 * self.tables.permutation[81 * layer + 7] + 2
+            recording[offset] = (-60 if layer == 3 else 0) & 127
+            preview[offset] = (-64 if layer == 3 else -5) & 127
+        self.assertEqual(replay.compare_grid_layers(self.tables, preview, recording),
+                         dict(changed_columns=1, delta_range=[0, 5], clipped=1))
+        preview[offset] ^= 1
+        with self.assertRaisesRegex(ValueError, "upper three layers"):
+            replay.compare_grid_layers(self.tables, preview, recording)
+        recording[1] = 1
+        with self.assertRaisesRegex(ValueError, "non-Y"):
+            replay.compare_grid_layers(self.tables, preview, recording)
+
 
 class CaptureTests(unittest.TestCase):
     def test_calibrated_rows_signed_adjustments_and_distance(self):
@@ -182,6 +197,58 @@ class CaptureTests(unittest.TestCase):
             self.assertIs(replay.read_capture(directory, "preview60"), data)
             with self.assertRaisesRegex(ValueError, "SHA-256"):
                 replay.read_capture(directory, "rec60a")
+
+    def test_grid_packet_binds_both_slots_stage_and_all_four_banks(self):
+        capture = bytes(replay.LUT_STAGE - replay.ORIL_BASE + 25)
+        bank = bytes([0x42]) * replay.SIZE
+        pred = Mock(bank=bank)
+        packet = replay.GRID_SAMPLE.pack(bytes(300), bytes(132), bytes(132), bytes(25),
+                                         replay.GRID_VA, bank + bytes(3 * replay.SIZE))
+        self.assertEqual(len(packet), 7073)
+        replay.check_grid_sample(packet, capture, pred)
+        for offset, label in ((0, "acquisition"), (0x120, "acquisition"), (300, "color slot 0"),
+                              (432, "color slot 1"), (564, "grid stage"), (589, "allocation pointer"),
+                              (593, "packed grid"), (2212, "packed grid"), (-1, "other three banks")):
+            altered = bytearray(packet)
+            altered[offset] ^= 1
+            with self.subTest(offset=offset), self.assertRaisesRegex(ValueError, label):
+                replay.check_grid_sample(altered, capture, pred)
+        with self.assertRaisesRegex(ValueError, "sample size"):
+            replay.check_grid_sample(packet[:-1], capture, pred)
+
+    def test_grid_archive_rejects_unpinned_data_before_comparison(self):
+        directory = MagicMock(spec=Path)
+        packet = directory.__truediv__.return_value.__truediv__.return_value
+        packet.is_file.return_value = True
+        packet.stat.return_value.st_size = replay.GRID_SAMPLE.size
+        packet.read_bytes.return_value = bytes(replay.GRID_SAMPLE.size)
+        with patch.object(replay, "check_grid_sample") as compare:
+            with self.assertRaisesRegex(ValueError, "QMP samples SHA-256"):
+                replay.verify_grids(directory, {}, None, {}, None, None)
+            compare.assert_not_called()
+        packet.is_file.return_value = False
+        with self.assertRaisesRegex(FileNotFoundError, "archived E2000008"):
+            replay.verify_grids(directory, {}, None, {}, None, None)
+
+    def test_grid_store_order_and_trace_guards(self):
+        bank = struct.pack("<405I", *([0x123456] * 405))
+        base = replay.GRID_VA
+        stores = list(replay.grid_stores(GridTests.tables, bank, base))
+        self.assertEqual(len(stores), 1215)
+        self.assertEqual(stores[:3], [(0x63AD04FA, base + 1616, 4, 0x56),
+                                     (0x63AD0508, base + 1616, 4, 0x3456),
+                                     (0x63AD0516, base + 1616, 4, 0x123456)])
+        self.assertEqual(stores[3][1], base + 4 * (404 - 81))
+        row = dict(type="mem", pc="0x63ad04fa", va=hex(base), pa=hex(replay.GRID_PA),
+                   size=4, val="0", rw="W", repeat=1, dev="RAM")
+        for change, label in ((dict(va=hex(base + 4)), "DMM mapping"), (dict(repeat=2), "DMM word"),
+                              (dict(size=2), "DMM word"), (dict(dev="other"), "DMM word"),
+                              (dict(va="0x64490026", pa="0x04490026", size=1), "reference copy"),
+                              (dict(va="0x64490cf9", pa="0x04490cf9", rw="R"), "reference load width"),
+                              (dict(va="0xf3017000", pa="0xf3017000", rw="R"), "CamPig access"),
+                              ({}, "builder callers")):
+            with self.subTest(change=change), self.assertRaisesRegex(ValueError, label):
+                replay.check_grid_traffic([row | change], GridTests.tables, {}, Mock(reference=2), Mock(reference=0))
 
     def test_only_calibration_fields_enter_guest_memory(self):
         def addresses(ranges):

@@ -44,9 +44,11 @@ eight CPU stores. The [grid replay](evidence/2000002-ilce6400-grid-conversion-an
 shows why the route matters even at the same LutMode and level. Both use
 constructed calibration. With [E8146 QEMU inputs](evidence/2000004-ilce6400-qemu-color-selection.md),
 changing `stl_mov_select` alone switches the chroma and matrix rows from 0 to 4
-and the grid reference from 2 to 0. The captured records verify the selected
-terms and staging fields. Packed banks and physical pixel response remain
-unmeasured in those snapshots.
+and the grid reference from 2 to 0. [Five more QEMU boots](evidence/2000008-ilce6400-qemu-grid-stores.md)
+confirm both packed grids in RAM. All 276 changed words differ only in the
+seven-bit Y field, even though all eight separate chroma terms change.
+The CPU sends the grids to the same eight windows. Which copy the ISP samples
+and how it affects pixels remain open.
 
 Keep future discoveries linked to an image identity and original instruction span. Record the input and output domains, numeric format, control dependencies, refresh behavior and verification level where known. Keep modeled ARRI targets, including the calibrated-linear alternative, traceable to their own fixtures.
 

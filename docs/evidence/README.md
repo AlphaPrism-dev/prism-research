@@ -118,6 +118,7 @@ snapshot or its recorded test count.
 
 | ID | Date | Claim |
 | --- | --- | --- |
+| [E2000008](2000008-ilce6400-qemu-grid-stores.md) | 2026-12-26 | ILCE-6400 packed preview and REC grids in QEMU RAM, with the original CPU writers and eight-window transfers. |
 | [E2000004](2000004-ilce6400-qemu-color-selection.md) | 2026-12-26 | ILCE-6400 preview and REC color selection from QEMU calibration, with both slots and shared stages checked against E8146. |
 | [E2000002](2000002-ilce6400-grid-conversion-and-submission.md) | 2026-12-26 | ILCE-6400 updater grid conversion, delayed enablement and eight-window CPU transfer in Unicorn. |
 | [E2000001](2000001-ilce6400-dynamic-chroma-publication.md) | 2026-12-26 | ILCE-6400 updater chroma from input records through mode selection and Q16 history to eight signed word stores in Unicorn. |

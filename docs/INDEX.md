@@ -110,6 +110,7 @@ For subject lookups (an address, symbol, device, or "is E0xxx still valid?") use
 | [ISP_TRANSFORM_CATALOG.md](ISP_TRANSFORM_CATALOG.md) | Transform formats, control dependencies, evidence, and open verification for ARRI tuning |
 | [ILCE-6400 dynamic chroma](evidence/2000001-ilce6400-dynamic-chroma-publication.md) and [grid conversion](evidence/2000002-ilce6400-grid-conversion-and-submission.md) | Offline updater replay from color records to eight signed CPU stores, with mode selection, Q16 history, ConvSD and bank transfer controls |
 | [ILCE-6400 QEMU color selection](evidence/2000004-ilce6400-qemu-color-selection.md) | Preview and REC calibration replay, the scene command's still/movie selector, and checks against both color slots and shared stages |
+| [ILCE-6400 QEMU packed grids](evidence/2000008-ilce6400-qemu-grid-stores.md) | Preview and REC grid contents, callback timing, CPU stores to RAM and the eight CamPig windows |
 | [ROADMAP.md](ROADMAP.md) | Long-term project roadmap |
 | [WIFISYNC_MOD.md](WIFISYNC_MOD.md) | Camera-side WiFiSync mod design: 5 GHz AP, read-only Sony Fsys transfer, HTTP `:8765`, Smart Single-Best, power states, Phase 0–2 gates |
 | [WIFISYNC_PORTING.md](WIFISYNC_PORTING.md) | Cross-body porting guide and verification checklist for WiFiSync |

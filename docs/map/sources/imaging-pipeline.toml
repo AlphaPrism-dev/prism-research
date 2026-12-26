@@ -785,8 +785,9 @@ records = [
   "E2000001",
   "E2000002",
   "E2000004",
+  "E2000008",
 ]
-deep_reviewed = ["E0902:zve10", "E2000001", "E2000002", "E2000004"]
+deep_reviewed = ["E0902:zve10", "E2000001", "E2000002", "E2000004", "E2000008"]
 
 [[entity]]
 id = "img.dynamic-chroma"
@@ -802,7 +803,7 @@ id = "img.cc-grid-submission"
 kind = "function"
 name = "ILCE-6400 color grid conversion and bank transfer"
 address = "0x63ad0930"
-aliases = ["ConvSD", "0x63ad08c8", "0x63ad0fc8", "0x63d91ed0", "0x63d9307c", "0x63bea654", "0x63cc5cd4", "0x6440a22a"]
+aliases = ["ConvSD", "0x63ad08c8", "0x63ad0fc8", "0x63d91ed0", "0x63d9307c", "0x63bea654", "0x63cc5cd4", "0x6440a22a", "0x63ad04dc", "0x643b5320", "0x76c8ab20", "0x16c8ab20", "0xf3017000"]
 summary = "The callback and develop paths select a three-plane reference, pack 405 words and issue CPU stores to eight windows."
 related = ["img.cc-lut", "img.dynamic-chroma"]
 
@@ -6537,6 +6538,13 @@ entities = ["img.dynamic-chroma", "img.cc-grid-submission", "img.cc-lut"]
 status = "verified-offline"
 text = "With the E8146 ILCE-6400 QEMU calibration, changing stl_mov_select alone switches chroma and matrix row 0 to 4 and grid reference 2 to 0. Original updater replay from empty slots reproduces 829 selected bytes in preview and both REC samples. The packed banks lie outside the captures and remain CPU predictions."
 evidence = ["E2000004"]
+
+[[claim]]
+id = "C2000009"
+entities = ["img.dynamic-chroma", "img.cc-grid-submission", "img.cc-lut"]
+status = "verified-offline"
+text = "On five ILCE-6400 2.00 QEMU boots, bank 0 matches all 1,620 predicted bytes in each of 20 preview and REC samples. Only the Y field changes in the 276 differing grid words. A TCG trace verifies both builds and all 810 CPU writes to the eight CamPig windows. ISP use remains open."
+evidence = ["E2000008"]
 
 [[claim]]
 id = "C2660"

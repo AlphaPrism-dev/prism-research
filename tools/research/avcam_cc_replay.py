@@ -1,7 +1,7 @@
 """Replay the ILCE-6400 v2.00 CC paths from color records to CPU stores, offline.
 
 Python orchestrates the project's Unicorn ARM/Thumb harness and its observation hooks.
-Run from the repository root with python -m tools.research.avcam_cc_replay [av-cam.bin [E8146_RUN60]].
+Run with python -m tools.research.avcam_cc_replay [av-cam.bin [E8146_RUN60 [E2000008_DIR]]].
 No code patches, service implementations, device reads or live transports are provided.
 """
 from __future__ import annotations
@@ -96,6 +96,16 @@ def pack(fmt: str, *values: int) -> bytes:
 
 def word(image: bytes, address: int) -> int:
     return struct.unpack_from("<I", image, address - ORIL_BASE)[0]
+
+
+def grid_stores(tables: Tables, bank: bytes, start: int):
+    """Expected Thumb stores in loop order, including both partial words."""
+    for column in range(81):
+        for y in range(5):
+            offset = 4 * tables.permutation[81 * y + column]
+            value = struct.unpack_from("<I", bank, offset)[0]
+            for pc, mask in ((0x63AD04FA, 255), (0x63AD0508, 65535), (0x63AD0516, 0xFFFFFF)):
+                yield pc, start + offset, 4, value & mask
 
 
 def check_sources(image: bytes) -> None:
@@ -507,14 +517,7 @@ class Replay:
               [(pc, base + off, 4, n & 0xFFFFFFFF)
                for pc, off, n in zip(LANE_PCS, LANES, lanes, strict=True)] if c.chroma_object else [])
         start = BANK + c.bank * SIZE
-        expected = []
-        if built:
-            for column in range(81):
-                for y in range(5):
-                    offset = 4 * tables.permutation[81 * y + column]
-                    value = struct.unpack_from("<I", bank, offset)[0]
-                    for pc, mask in ((0x63AD04FA, 255), (0x63AD0508, 65535), (0x63AD0516, 0xFFFFFF)):
-                        expected.append((pc, start + offset, 4, value & mask))
+        expected = list(grid_stores(tables, bank, start)) if built else []
         check("ordered grid assembly", writes(BANK, BANK + 0x2000), expected)
         expected = []
         if c.grid_object:
@@ -1076,7 +1079,144 @@ def capture_trial(image, tables, calibration, preview, recording, control):
     return predictions, dict(state_sha256=digest, windows=windows, longest_window=longest), instructions
 
 
-def verify_captures(path: Path, directory: Path) -> dict:
+# E2000008. Six fixed QMP extents in capture order. No guest address is followed.
+GRID_SAMPLE = struct.Struct(f"<300s132s132s25sI{4 * SIZE}s")
+GRID_PA, GRID_VA, CAMPIG = 0x16C8AB20, 0x76C8AB20, 0xF3000000
+GRID_RUNS = ("control1", "control2", "pc1", "watch1", "flow1")
+GRID_ROLES = {"preview": "preview60", "previewB": "preview60", "recA": "rec60a", "recB": "rec60b"}
+GRID_SAMPLE_SHA = "3cddf728685f9fb0744266ac17fa9bbd7222fbbb78c620a4da038f6862f9ceed"
+GRID_TRACE_SHA = "8f63c91043680b2a9429e2e531c1a37eab2340911d144d91d3bc160eb9acd1b0"
+
+
+def check_grid_sample(packet: bytes, capture: bytes, prediction: Prediction) -> None:
+    """Compare both producers and the shared stage against the already verified E8146 state."""
+    check("QMP sample size", len(packet), GRID_SAMPLE.size)
+    resources, first, second, stage, pointer, banks = GRID_SAMPLE.unpack(packet)
+    for offset in (0, 0x120):
+        check("acquisition state", resources[offset:offset + 12], field(capture, 0x641E395C + offset, 12))
+    for slot, data in enumerate((first, second)):
+        check(f"color slot {slot}", data, field(capture, SLOTS + slot * STRIDE + 0x2FC, 132))
+    check("grid stage", stage, field(capture, LUT_STAGE, 25))
+    check("allocation pointer", pointer, GRID_VA)
+    check("packed grid", banks[:SIZE], prediction.bank)
+    check("other three banks", banks[SIZE:], bytes(3 * SIZE))
+
+
+def compare_grid_layers(tables: Tables, preview: bytes, recording: bytes) -> dict:
+    """Post hoc relation between the two packed grids, independent of any pixel model."""
+    check("grid lengths", (len(preview), len(recording)), (SIZE, SIZE))
+    for offset in (0, 1, 3):
+        check("non-Y byte", preview[offset::4], recording[offset::4])
+
+    def luma(bank):
+        return [((bank[4 * p + 2] & 127) ^ 64) - 64 for p in tables.permutation]
+
+    a, b = luma(preview), luma(recording)
+    check("lowest layer", a[:81], b[:81])
+    delta = [y - x for x, y in zip(a[81:162], b[81:162], strict=True)]
+    raw = [v - delta[i % 81] for i, v in enumerate(b[162:])]
+    check("upper three layers", a[162:], [max(-64, v) for v in raw])
+    return dict(changed_columns=81 - delta.count(0), delta_range=[min(delta), max(delta)],
+                clipped=sum(v < -64 for v in raw))
+
+
+def check_grid_traffic(events, tables: Tables, calibration: dict[int, bytes],
+                       before: Prediction, after: Prediction) -> dict:
+    """Compare the pinned v7 trace by stream. Poll coalescing can delay a CPU's last event."""
+    sources, stores, copies, ports = [], [], [], []
+    loaded = {REFS[p.reference]: bytearray() for p in (before, after)}
+    path, builders = [], []
+    for event in events:
+        if event["type"] == "probe_hit":
+            # Use the configured instruction VA. regs.pc can be the translation block start.
+            site = int(event["va"], 16)
+            if site == 0x63ACFAE8:
+                path = [int(event["regs"][reg], 16) for reg in ("r6", "r3")]
+            elif site in (0x63D8FEC6, 0x63AD0FC8, 0x63AD0930):
+                path.append(int(event["regs"]["lr"], 16))
+                if site == 0x63AD0930:
+                    builders.append(tuple(path))
+            continue
+        check("trace record type", event["type"], "mem")
+        pc, va, pa, value = (int(event[k], 16) for k in ("pc", "va", "pa", "val"))
+        access = (event["rw"], event["size"], event["repeat"], event["dev"])
+        if GRID_PA <= pa < GRID_PA + 4 * SIZE:
+            check("DMM mapping", va - pa, GRID_VA - GRID_PA)
+            check("DMM word", access[1:], (4, 1, "RAM"))
+            if access[0] == "W":
+                stores.append((pc, va, 4, value))
+            else:
+                check("DMM copy direction", access[0], "R")
+                copies.append((va, value))
+        elif (ref := next((a for a in loaded if a <= va < a + 1215), None)) is not None:
+            check("reference mapping", (va - pa, *access[2:]), (0x60000000, 1, "RAM"))
+            if access[0] == "R":
+                check("reference load width", access[1], 1)
+                sources.append((pc, va, value))
+            else:
+                i = len(loaded[ref])
+                writer = (0x60258C70, 0x60258C74, 0x60258C7C)[i] if i < 3 else 0x60258E74
+                check("reference copy", (access[0], va, pc, access[1]), ("W", ref + i, writer, 1 if i < 3 else 4))
+                loaded[ref].extend(value.to_bytes(access[1], "little"))
+        elif va >= CAMPIG:
+            check("CamPig access", (va, *access), (pa, "W", 4, 1, "cxd90045.campig"))
+            ports.append((va - CAMPIG, value))
+
+    check("grid builder callers", builders, [(2, 0x63D8F5A3, 0x63D8F5E9, 0x63D8FEE9, 0x63AD10AF),
+                                            (5, 0x63D8F4E7, 0x63D8F539, 0x63D8FEE9, 0x63AD10AF)])
+    loads, assembly, reads, writes = [], [], [], []
+    # Counts in watch1, including startup. Only the first issue of each vector uploads a grid.
+    for pred, count in ((before, 84), (after, 173)):
+        ref = REFS[pred.reference]
+        check("reference written during boot", bytes(loaded[ref]), calibration[ref])
+        for column in range(81):
+            for y in range(5):
+                for plane, pc in enumerate((0x63AD0E66, 0x63AD0E76, 0x63AD0E7E)):
+                    i = 405 * plane + 81 * y + column
+                    loads.append((pc, ref + i, calibration[ref][i]))
+        assembly.extend(grid_stores(tables, pred.bank, GRID_VA))
+        words = struct.unpack("<405I", pred.bank)
+        reads.extend((GRID_VA + 4 * i, word) for i, word in enumerate(words))
+        setup = [(a, v & 0xFFFFFFFF) for a, v in zip(LANES, struct.unpack("<8h", pred.terms), strict=True)]
+        setup.append((0x15D40, 0))
+        writes.extend(setup)
+        writes.append((0x15D40, 1))
+        source = iter(words)
+        for start, size in WINDOWS:
+            writes.extend((start + i, next(source)) for i in range(0, size, 4))
+        writes.append((0x15D40, 0))
+        writes.extend(setup * (count - 1))
+    check("reference loads", sources, loads)
+    check("ordered DMM stores", stores, assembly)
+    check("DMM copy reads", copies, reads)
+    check("chroma and grid writes", ports, writes)
+    return dict(reference_loads=len(sources), bank_stores=len(stores), copy_reads=len(copies),
+                campig_writes=len(ports))
+
+
+def verify_grids(directory: Path, captured, tables, calibration, before, after) -> dict:
+    """Keep the new samples on the comparison side of the original replay."""
+    def read(path, size):
+        if not path.is_file():
+            raise FileNotFoundError(f"Missing {path}. Supply the archived E2000008 directory as argument three.")
+        check(f"{path.name} size", path.stat().st_size, size)
+        return path.read_bytes()
+
+    packets = {(run, role): read(directory / run / f"{role}.bin", GRID_SAMPLE.size)
+               for run in GRID_RUNS for role in GRID_ROLES}
+    check("QMP samples SHA-256", sha256(b"".join(packets.values())).hexdigest(), GRID_SAMPLE_SHA)
+    trace = read(directory / "watch1/tcg.jsonl", 10_354_094)
+    check("TCG trace SHA-256", sha256(trace).hexdigest(), GRID_TRACE_SHA)
+    for (_, role), packet in packets.items():
+        name = GRID_ROLES[role]
+        check_grid_sample(packet, captured[name], before if name == "preview60" else after)
+    traffic = check_grid_traffic(map(json.loads, trace.splitlines()), tables, calibration, before, after)
+    return dict(samples=len(packets), samples_sha256=GRID_SAMPLE_SHA, trace_sha256=GRID_TRACE_SHA,
+                matched_bank_bytes=len(packets) * SIZE, **traffic,
+                layers=compare_grid_layers(tables, before.bank, after.bank))
+
+
+def verify_captures(path: Path, directory: Path, grids: Path | None = None) -> dict:
     image = ensure_ready(path)
     check_sources(image)
     tables = Tables.from_image(image)
@@ -1124,7 +1264,7 @@ def verify_captures(path: Path, directory: Path) -> dict:
         measured = b"".join(field(data, a, n) for a, n in MEASUREMENTS)
         check(f"{name} held-out fields", pred.records, measured)
         check(f"{name} settled flags", settled.countdown, b"".join(field(data, a, n) for a, n in COUNTDOWN_FIELDS))
-        check("bank pointer outside capture", word(data, STATE + 0x6B8), 0x76C8AB20)
+        check("bank pointer outside capture", word(data, STATE + 0x6B8), GRID_VA)
         if pred.bank in data:
             raise ValueError("Unexpected complete bank in capture")
         slots = [SLOTS + 0x234, SLOTS + STRIDE + 0x234]
@@ -1138,8 +1278,11 @@ def verify_captures(path: Path, directory: Path) -> dict:
         check(f"{name} after replay", read_capture(directory, name), data)
     check("updater after replay", ensure_ready(path), image)
     compared = len({pc + i for pc, width in instructions for i in range(width)})
-    return dict(image_sha256=sha256(image).hexdigest(), nonzero_bytes=nonzero,
-                instruction_bytes_compared=compared, samples=samples, trials=receipts)
+    result = dict(image_sha256=sha256(image).hexdigest(), nonzero_bytes=nonzero,
+                  instruction_bytes_compared=compared, samples=samples, trials=receipts)
+    if grids is not None:
+        result["qemu_grids"] = verify_grids(grids, captured, tables, calibration, before, after)
+    return result
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -1147,9 +1290,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("image", nargs="?", type=Path, default=DEFAULT_IMAGE)
     parser.add_argument("e8146_run60", nargs="?", type=Path,
                         help="Use the three pinned run60 QEMU captures for the E2000004 comparison")
+    parser.add_argument("e2000008_dir", nargs="?", type=Path,
+                        help="Also compare the pinned E2000008 RAM samples and CPU trace")
     args = parser.parse_args(argv)
     try:
-        result = verify(args.image) if args.e8146_run60 is None else verify_captures(args.image, args.e8146_run60)
+        result = (verify(args.image) if args.e8146_run60 is None else
+                  verify_captures(args.image, args.e8146_run60, args.e2000008_dir))
     except (OSError, ValueError) as error:
         # A failed comparison must not print captured vectors or tables.
         print(error if args.e8146_run60 is None else str(error).partition(" got ")[0], file=sys.stderr)
