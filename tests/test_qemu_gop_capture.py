@@ -36,6 +36,32 @@ class GopCapture(unittest.TestCase):
             ["4k30", "--hd-clock"],
             ["hd", "--hd-clock", "--uhd-clock"],
             ["4k30", "--hold", "50"],
+            ["hd", "--field-clock", "odd"],
+            ["4k24", "--thumbnail", "point"],
+            ["4k24", "--second", "on", "--field-clock", "even"],
+            ["4k30", "--thumbnail", "box8", "--second", "off"],
+            ["hd", "--recordings", "5"],
+            [
+                "hd",
+                "--hd-clock",
+                "--thumbnail",
+                "box8",
+                "--second",
+                "off",
+                "--recordings",
+                "3",
+            ],
+            [
+                "4k24",
+                "--field-clock",
+                "even",
+                "--thumbnail",
+                "box8",
+                "--second",
+                "on",
+                "--recordings",
+                "5",
+            ],
         ):
             with self.subTest(args=args), patch.object(capture, "acquire") as run:
                 with patch("sys.stderr"), self.assertRaises(SystemExit) as result:
@@ -59,6 +85,9 @@ class GopCapture(unittest.TestCase):
         self.assertEqual(hd, ["m2", "urd2", "dd1", "c1", "u1", "m4"])
         self.assertEqual(p24, hd[:5] + ["c4"])
         self.assertEqual(p30, p24 + ["d1", "c2", "uuu1", "c4"])
+        self.assertEqual(
+            capture.sequence("4k24-100"), p24 + ["d1", "c2", "u1", "c4", "u2"]
+        )
         with self.assertRaises(ValueError):
             capture.sequence("custom")
 
@@ -96,6 +125,13 @@ class GopCapture(unittest.TestCase):
             special = capture.flow.build_wbi_env(
                 **params, extra_env={"F01_IIF1_MODEL": "1"}
             )
+            area = capture.flow.build_wbi_env(
+                **params, extra_env={"F01_IIF1_MODEL": "1", "F01_VFX_BOX8": "1"}
+            )
+        self.assertEqual(
+            area["QEMU_EXTRA"],
+            special["QEMU_EXTRA"] + " -global cxd90045-aif.vfx-box8=on",
+        )
         self.assertNotIn("iif1-model", normal["QEMU_EXTRA"])
         self.assertIn(f"-qmp unix:{params['qmp_sock']}", normal["QEMU_EXTRA"])
         self.assertEqual(
@@ -125,6 +161,80 @@ class GopCapture(unittest.TestCase):
         hd.assert_called_once_with(
             "qom-get", path="/machine", property="movie-60p-clock"
         )
+
+    def test_field_and_restart_properties_are_independent(self):
+        nodes = [{"type": "child<cxd90045-imola>", "name": "device[39]"}]
+        cmd = Mock(side_effect=[True, nodes, True, False, 2])
+        capture.verify_clock(cmd, False, "odd", "off")
+        cmd.assert_called_with(
+            "qom-get", path="/machine/peripheral/vph", property="sysv-field-phase"
+        )
+        for result in (
+            [True, nodes, True, True, 2],
+            [True, nodes, True, False, True],
+            [True, nodes, True, False, 1],
+            [True, nodes, False],
+        ):
+            with self.assertRaises(ValueError):
+                capture.verify_clock(Mock(side_effect=result), False, "odd", "off")
+
+    def test_second_report_split_checks_channel_and_complete_format_before_writing(
+        self,
+    ):
+        from tests.test_qemu_codec_timeline import lines, report
+        from tools.research import _qemu_codec_timeline as audit
+
+        full = self.root / "all.jsonl"
+        a = report(audit.UHD24, 24, True)
+        a[0]["ch"] = 1
+        b = report(audit.UHD24, 36, True)
+        b[0]["ch"] = 2
+        other = report(audit.UHD24_HIGH, 36, True)
+        other[0]["ch"] = 2
+        unknown = report(audit.UHD24, 36, True)
+        unknown[0]["ch"] = 4
+        for rows in (a, a + b[:2], a + unknown, a + other, b + a):
+            full.write_bytes(lines(rows))
+            with self.assertRaises(ValueError):
+                capture.split_sessions(full, self.root)
+            self.assertFalse((self.root / "C0001.jsonl").exists())
+        raw = lines(a + b)
+        full.write_bytes(raw)
+        pins = capture.split_sessions(full, self.root)
+        files = [self.root / name for name in ("C0001.jsonl", "C0002.jsonl")]
+        self.assertEqual(pins, [capture.digest(f) for f in files])
+        self.assertEqual(b"".join(f.read_bytes() for f in files), raw)
+        self.assertEqual(full.read_bytes(), raw)
+        reused = self.root / "cold"
+        reused.mkdir()
+        b[0]["ch"] = 1
+        full.write_bytes(lines(a + b))
+        capture.split_sessions(full, reused)
+        self.assertEqual((reused / "C0002.jsonl").read_bytes(), lines(b))
+
+    def test_five_recordings_wrap_after_the_three_data_slots(self):
+        from tests.test_qemu_codec_timeline import lines, report
+        from tools.research import _qemu_codec_timeline as audit
+
+        source = self.root / "all.jsonl"
+        rows = []
+        for ch in (1, 2, 3, 1, 2):
+            part = report(audit.UHD, 45, True)
+            part[0]["ch"] = ch
+            rows.extend(part)
+        for invalid in (4, 0, True):
+            rows[9]["ch"] = invalid
+            source.write_bytes(lines(rows))
+            with self.assertRaisesRegex(ValueError, "channel"):
+                capture.split_sessions(source, self.root, 5)
+        rows[9]["ch"] = 1
+        source.write_bytes(lines(rows))
+        capture.split_sessions(source, self.root, 5)
+        self.assertEqual(
+            b"".join((self.root / f"C{i:04d}.jsonl").read_bytes() for i in range(1, 6)),
+            source.read_bytes(),
+        )
+        self.assertEqual(capture.media_files(5)[2], "THMBNL/C0005T01.JPG")
 
     def test_no_export_on_wrong_partition(self):
         with (

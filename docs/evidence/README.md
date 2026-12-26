@@ -118,6 +118,10 @@ snapshot or its recorded test count.
 
 | ID | Date | Claim |
 | --- | --- | --- |
+| [E6400007](6400007-movie-channel-sequence.md) | 2026-12-27 | Five consecutive original-guest 4K30 and HD60 movies on one virtual card |
+| [E6400006](6400006-imola-restart.md) | 2026-12-27 | IMOLA reset, the second open and the drained shutdown experiment |
+| [E6400005](6400005-vfx-thumbnail.md) | 2026-12-27 | VFX reduction, the 94-byte JPEG overflow and the Exif thumbnail |
+| [E2300049](2300049-imola-24p.md) | 2026-12-27 | ILCE-6400 4K 24p 60M and 100M media, time bases and PCM origin |
 | [E2300048](2300048-imola-4k-clock.md) | 2026-12-26 | ILCE-6400 4K 30p clock, exact PCM ring comparison and the 4,804-frame prefix |
 | [E2300046](2300046-imola-gop-audio-origin.md) | 2026-12-26 | ILCE-6400 HD60 GOP timestamp origin, missing PCM prefix and exact encoder-ring comparisons |
 | [E2300045](2300045-imola-gop-menu.md) | 2026-12-26 | Guest-authored XAVC S 4K 30p movies in QEMU, H.264 sample accounting and composition offsets |

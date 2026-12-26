@@ -4,7 +4,7 @@
 
 - **Scope:** The ILCE-6400 firmware 2.00 libmpr.so shared library as a subject: its build identity and ELF shape, the tracked ten-shard map and its maturity, the dynamic-linking tables and import providers, the OSAL/UIPC, FeaIf/FeaCore and WFS/MprFileIf contracts, the internal function-row grading, the im.elf process lookup scope, and the user-space MP4/tkhd geometry gates and writers. Covers the updater nflasha15 build (40a86215...) and, where a cited record translates it, the captured camera build (bb31351c...). Not covered: libObj.so analysis (see l3-userspace), av-cam.bin or kernel-side behaviour, physical recording outcomes, the encoder implementation itself, and any libmpr.so build other than those two.
 - **Evidence span:** see record index; last reviewed 2026-12-26.
-- **Deep review:** 118 of 237 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 119 of 238 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -469,6 +469,7 @@ Current knowledge:
 - **MPR188** `OFFLINE` E9890 credits the original AVC parameter-set count accessor from retained E9826 buffered output cases. Host demuxing agrees with 21 retained stock XAVC S sample tables and their one-frame edit offset. Both exported legacy MP4s match their host-seeded input byte-for-byte. ([E9890](../evidence/9890-libmpr-retained-avc-count-and-media-timelines.md), [E9826](../evidence/9826-libmpr-avc-sample-entry-producer.md), [E9838](../evidence/9838-libmpr-stock-xavc-muxer-ownership.md), [E9852](../evidence/9852-libmpr-stock-fileif-dfs-and-wfs-guards.md), [E9864](../evidence/9864-libmpr-legacy-mp4-factories-and-loader-tls.md))
 - **C2300045** `OFFLINE` Three stock-menu QEMU 4K 30p files with modeled GOP fidelity have 45 coded and 45 displayed pictures, 30 ctts rows and sync samples 1 and 31. Two I/P controls have 45 coded and 44 displayed pictures with the same one-picture edit. The reordered display sequence starts B B I while the coded sequence starts I B B. ([E2300045](../evidence/2300045-imola-gop-menu.md))
 - **C2300046** `OFFLINE` The 4K30 encoder model reports 18,205,695 bytes for 45 pictures in both policies. Each reordered IDR is 77 bytes smaller in the MP4, accounting for the two length-prefixed parameter sets. Each non-IDR differs by six bytes. The entire 412-byte difference is accounted for. No image content or throughput claim follows. ([E2300045](../evidence/2300045-imola-gop-menu.md))
+- **C2300053** `OFFLINE` On the combined ILCE-6400 model, 4K 24p 60M and 100M produced 36 coded and displayed pictures and exactly 72,072 stereo frames each. Four held-out boots produced six MP4, XML and JPEG sets including two successive files in HD60 and 4K30. The 447 pictures and six PCM spans passed the byte checks. ([E2300049](../evidence/2300049-imola-24p.md))
 
 Do not rely on:
 
@@ -720,7 +721,7 @@ Current knowledge:
 
 The IMOLA model produces AVC slices. The guest stores them in MP4 samples with edit and composition times. Compare both host presentation policies, then compare the occupied audio ring with the PCM bytes in the file.
 
-Aliases: `ctts`, `composition offset`, `GOP_FIDELITY`, `qemu_gop_capture`, `qemu_codec_report`, `audio prefix`, `4504 ticks`, `9009 ticks`, `4K30 audio`, `MOVIE_4K30_CLOCK`, `uhd-clock`
+Aliases: `ctts`, `composition offset`, `GOP_FIDELITY`, `qemu_gop_capture`, `qemu_codec_report`, `audio prefix`, `4504 ticks`, `9009 ticks`, `4K30 audio`, `MOVIE_4K30_CLOCK`, `uhd-clock`, `field-clock`, `4K24 audio`, `11261 ticks`
 
 Current knowledge:
 
@@ -729,6 +730,8 @@ Current knowledge:
 - **C2300047** `OFFLINE` At 60 HD60 pictures the guest requests and the encoder ring contains 48,048 stereo frames. With the original GOP lead, all stored PCM matches the suffix starting at frame 2,402. An extra 4,504 ticks moves the beginning to 4,804. Aligned PTS and DTS retain the entire input span with identical coded video bytes in the matched 60-picture cases. ([E2300046](../evidence/2300046-imola-gop-audio-origin.md))
 - **C2300048** `OFFLINE` At 45 pictures in a stock-menu 4K 30p 100M recording, the 9,009-tick initial coded PTS lead omits the first 4,804 of 72,072 stereo frames. Shifting both timestamps restores all PCM with the same stored AVC bytes and composition offsets. Each file independently matches its own encoder ring suffix. ([E2300048](../evidence/2300048-imola-4k-clock.md), [E2300046](../evidence/2300046-imola-gop-audio-origin.md))
 - **C2300049** `OFFLINE` In ten additional complete 4K30 QEMU files the decoder checks 930 coded pictures, 929 edited pictures and 7,125 VCL slices. The only omitted display picture comes from the I/P control. All ten have XML and none has a thumbnail on the closed card. ([E2300048](../evidence/2300048-imola-4k-clock.md), [E2300045](../evidence/2300045-imola-gop-menu.md))
+- **C2300052** `OFFLINE` With the modeled 4K24 supply aligned at 30,000 stereo frames per virtual second, a 36-picture clip missed 6,005 of 72,072 frames at the front. Removing the 11,261-tick coded PTS and DTS lead retained the complete PCM with identical stored video. The 24p movie time scale was 48,000. ([E2300049](../evidence/2300049-imola-24p.md), [E2300048](../evidence/2300048-imola-4k-clock.md))
+- **C2300053** `OFFLINE` On the combined ILCE-6400 model, 4K 24p 60M and 100M produced 36 coded and displayed pictures and exactly 72,072 stereo frames each. Four held-out boots produced six MP4, XML and JPEG sets including two successive files in HD60 and 4K30. The 447 pictures and six PCM spans passed the byte checks. ([E2300049](../evidence/2300049-imola-24p.md))
 
 ### <a id="libmpr-mp4-trak-writer"></a>mp4lib trak/tkhd/stsd node constructor and emitter
 
@@ -818,7 +821,7 @@ Do not rely on:
 
 - ~~M2D's GetPictureSize +0x87F6AC is a 13-entry tbb: enums 0..12 map to 1280x720, 1440x1080, 1920x1080, 3840x2160, error, 720x480, 720x576, 640x480, 800x480, 640x360, error, error and 480x270; success returns 1 after writing both u16 outputs, and an enum above 12 logs and returns 0 without writing either. CnvRecQualityMBtoMPR +0x8B7B38 maps modes 1..12 through a 12-byte table to 0x36, 0x38, no store, 0x34, no store, no store, 0xC2, 0xC3, 0xBD, 0xBE, 0xC5 and 0xC5, with overrides (r4,mode)=(8,8) to 0xC4, a quality source in {0xE,0xF} with mode 4 or 7 to 0x33 or 0x31, and (r4,source,mode,r8)=(7,0xF,9,7) to 0xC1; modes 3, 5 and 6 clear the flag and leave the out word unwritten. EncOpen +0x87FAB0 runs six gates in order - GetPictureSize, +0x87F5F4, +0x87F64C, +0x87F5D8, +0x87F474 and +0x35F450 - writes [param+0x28] and [param+0x38] to the .bss globals 0xCEEBF4 and 0xCEEFE8, and returns 0 on success or 5 on any gate failure.~~ **MPR22** `RETRACTED` ([E9570](../evidence/9570-libmpr-encoder-picture-size-quality-encopen.md)); see MPR186: E9886 verifies original FileIf lookup and unlink against layouts initialized by the original append path. First-match and missing comparisons, all exposed neighbor placements and native release complete in 30 guarded cases per layout. Two M1C exports and matching functions reach SPEC_READY. *Note: E2917 corrects the claim that every gate failure returns 5.*
 
-## Record index (238 files)
+## Record index (239 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -886,6 +889,7 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E2300045](../evidence/2300045-imola-gop-menu.md) | 2026-12-26 | From the ILCE-6400 menu to a reordered 4K movie | yes |  |
 | [E2300046](../evidence/2300046-imola-gop-audio-origin.md) | 2026-12-26 | Where 2,402 stereo frames disappear in a reordered HD60 movie | yes | pictures are neutral. The corrected file does not establish physical lip sync or the trigger instant on a camera. |
 | [E2300048](../evidence/2300048-imola-4k-clock.md) | 2026-12-26 | Recovering the first 4,804 stereo frames of 4K 30p movies | yes |  |
+| [E2300049](../evidence/2300049-imola-24p.md) | 2026-12-27 | Guest-authored XAVC S 4K 24p at 60M and 100M | yes | correction. V1, V3 and V4 included it. Their private rate selector was gated by the earlier 4K flag. The published device has a distinct 24p option. No guest code or timecode table was replaced. |
 | [E2741](../evidence/2741-libmpr-libobj-import-providers.md) | 2026-11-29 | libmpr.so and libObj.so: dynamic-link provider of every imported symbol | yes |  |
 | [E2742](../evidence/2742-libmpr-libobj-tag-string-xrefs.md) | 2026-11-29 | libmpr.so and libObj.so [TAG] string cross-references | yes |  |
 | [E2746](../evidence/2746-libmpr-libobj-init-array-and-plt-abi-tables.md) | 2026-11-30 | libmpr.so and libObj.so: init/fini tables, PLT/GOT lazy-binding tables, and the updater 2.00 dynamic loader code that handles them | yes |  |

@@ -10,7 +10,7 @@ The QEMU sony-a6400 board: captured four-core boot, av-cam and CamCore sequencin
 evidence_span = "see record index"
 reviewed = "2026-12-26"
 # Reviewed from each record's short-answer / result sections.
-deep_reviewed = ["E2300045", "E2300046", "E2300048", "E0521", "E0522:qemu", "E0524:reproducible", "E0525:qemu", "E0526:qemu", "E0527:real", "E0527:task43",
+deep_reviewed = ["E6400005", "E6400006", "E6400007", "E2300049", "E2300045", "E2300046", "E2300048", "E0521", "E0522:qemu", "E0524:reproducible", "E0525:qemu", "E0526:qemu", "E0527:real", "E0527:task43",
   "E0528", "E0529", "E0530:qemu", "E0531", "E0532:qemu", "E0533:qemu", "E0534:qemu", "E0535-E0544",
   "E0549-E0551", "E0553", "E0557", "E0561", "E0563-E0569", "E0571-E0574", "E0591",
   "E0614-E0618", "E0636", "E0637", "E0638-E0642", "E0644", "E0650", "E0651", "E0652", "E0665", "E0700", "E0705", "E0706", "E0715", "E0729", "E0757:dfe", "E0785", "E0786", "E0789:qemu-f01", "E0791", "E0812:ilce-7rm4a", "E0813:ilce-7rm4a", "E0816", "E0817:qemu-iif1", "E0819", "E0820:ilce-7rm4a", "E0820:qemu-pc-remote", "E0821", "E0822:ilce-7rm4a", "E0823:ilce-7rm4a", "E0824:ilce-7rm4a", "E0825:ilce-7rm4a", "E0827", "E0828:ilce-7rm4a", "E0830", "E0861"]
@@ -18,6 +18,10 @@ records = [
   "E2300045",
   "E2300046",
   "E2300048",
+  "E2300049",
+  "E6400005",
+  "E6400006",
+  "E6400007",
   "E0861",
   "E0791",
   "E0789:qemu-f01",
@@ -1214,6 +1218,20 @@ kind = "tool"
 name = "QEMU sony-a6400 board"
 aliases = ["qemu-a6400", "cxd90045.unmodelled", "CXD4115"]
 summary = "QEMU machine for the a6400: four Cortex-A5 cores, CXD4115 tick timers, native eMMC from captured inputs, opt-in device models and a lowest-priority unmodelled catch-all."
+
+[[entity]]
+id = "qemu.vfx-thumbnail"
+kind = "process"
+name = "VFX area reduction and the movie JPEG"
+aliases = ["vfx-box8", "C0001T01.JPG", "0x639fb228", "0x639faac8", "0x11e54ec0", "0x15ef8000", "jpeg_encode", "0x1bcbf200"]
+summary = "The second movie JPEG receives a 160 by 90 active region between two filled bands. Compare the sampled guest plane, output span and Exif bytes."
+
+[[entity]]
+id = "qemu.imola-open"
+kind = "process"
+name = "IMOLA channel allocation after guest shutdown"
+aliases = ["movie-restart", "0xf4000080", "0xf4001004", "0x639d36ae", "0x639d28b0", "0x10002000", "second recording", "five clips"]
+summary = "The original reset check precedes the guest's boot release, common INIT, channel creation and encoder start."
 
 [[entity]]
 id = "qemu.avcam-sequencer"
@@ -6615,6 +6633,41 @@ entities = ["qemu.board"]
 status = "verified-offline"
 text = "The 120-picture clock-off 4K30 control has a 192,192-frame STOP residue, a 375,840-frame cursor and no MP4 entry. The 120-picture clock-on runs retain all 192,192 stereo frames. A separate supply-only attempt kept advancing after the requested press and has no final picture."
 evidence = ["E2300048"]
+
+[[claim]]
+id = "C6400014"
+entities = ["qemu.vfx-thumbnail", "qemu.board"]
+status = "verified-offline"
+text = "The ILCE-6400 guest's 1280x720 JPEG completed before the 160x120 encode overflowed its remaining 10,159 bytes by 94. The bounded prefix was present without callback. Four traces measured 300 VD intervals up to the mask-4 wait result -50, with jpegErr 0x24. An independent build measured 292."
+evidence = ["E6400005", "E2300048"]
+
+[[claim]]
+id = "C6400015"
+entities = ["qemu.vfx-thumbnail"]
+status = "verified-offline"
+text = "The point and 8x8 area policies both reproduced their respective observed 28,800 active bytes. They differ in 15,003 bytes at 4K30 and 5,775 at HD60. Area sampling predicted the 5,928-byte small scan in the 452,974-byte 4K thumbnail. Both JPEGs decode. The physical coefficients are unknown."
+evidence = ["E6400005"]
+
+[[claim]]
+id = "C6400016"
+entities = ["qemu.imola-open", "qemu.board"]
+status = "verified-offline"
+text = "On the second guest IMOLA open in R4, the original accessor at 0x639d36ae read zero from 0xf4000080. The branch at 0x639d28b0 returned 0x10002000 before another reset release. The opt-in drained END model admitted the next open while preserving guest ownership of reset release and INIT."
+evidence = ["E6400006", "E7016"]
+
+[[claim]]
+id = "C6400017"
+entities = ["qemu.imola-open", "qemu.vfx-thumbnail"]
+status = "verified-offline"
+text = "Eight of sixteen two-movie experiments retained only the first file. All eight changed trials had two complete movies. The 24 files held 1,710 coded and displayed pictures and each movie's audio matched its own occupied encoder ring."
+evidence = ["E6400006", "E6400005"]
+
+[[claim]]
+id = "C6400018"
+entities = ["qemu.imola-open"]
+status = "verified-offline"
+text = "The fourth Q1 open reached CREATE_CH reporting 4 with no fourth ENC_START. After wrapping the retired data channel sequence to 1,2,3,1,2, two 4K30 runs and one HD60 run saved five files each on fresh virtual cards. All 1,335 pictures and 1,585,584 stereo frames were checked. No repeatable 24p restart is established."
+evidence = ["E6400007", "E6400006", "E2300049"]
 
 [[claim]]
 id = "C940"

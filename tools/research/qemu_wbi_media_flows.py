@@ -208,6 +208,17 @@ def build_wbi_env(
             # E0817. Only a caller opting in through extra_env gets this
             # additional model. Keep the existing QMP socket and icount.
             env['QEMU_EXTRA'] += ' -net none -global cxd90045-campig.iif1-model=on'
+            if extra_env.get('F01_VFX_BOX8') == '1':
+                env['QEMU_EXTRA'] += ' -global cxd90045-aif.vfx-box8=on'
+            field = extra_env.get('F01_SYSV_FIELD')
+            if field is not None:
+                if field not in ('even', 'odd'):
+                    raise ValueError('Expected even or odd SYSV field phase')
+                phase = 1 if field == 'even' else 2
+                env['QEMU_EXTRA'] += f' -global cxd90014-vph.sysv-field-phase={phase}'
+                env['QEMU_EXTRA'] += ' -global cxd90045-imola.movie-4k24-clock=on'
+            if extra_env.get('F01_MOVIE_RESTART') == '1':
+                env['QEMU_EXTRA'] += ' -global cxd90045-imola.movie-restart=on'
     # Last, so neither the caller's environment nor extra_env can reopen the force probes.
     for forbidden in ('GATE_FORCE_PROBE', 'ENTRY_FORCE_PROBE'):
         env.pop(forbidden, None)

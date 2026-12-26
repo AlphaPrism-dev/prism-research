@@ -4942,7 +4942,8 @@
         "MPR187",
         "MPR188",
         "C2300045",
-        "C2300046"
+        "C2300046",
+        "C2300053"
       ],
       "inactive_claims": [
         "MPR17"
@@ -5252,7 +5253,10 @@
         "9009 ticks",
         "4K30 audio",
         "MOVIE_4K30_CLOCK",
-        "uhd-clock"
+        "uhd-clock",
+        "field-clock",
+        "4K24 audio",
+        "11261 ticks"
       ],
       "anchor": "libmpr.md#libmpr-movie-composition",
       "active_claims": [
@@ -5260,7 +5264,9 @@
         "C2300046",
         "C2300047",
         "C2300048",
-        "C2300049"
+        "C2300049",
+        "C2300052",
+        "C2300053"
       ],
       "inactive_claims": []
     },
@@ -6511,6 +6517,8 @@
         "C6400011",
         "C6400012",
         "C6400013",
+        "C6400014",
+        "C6400016",
         "C940",
         "C941",
         "C932",
@@ -6520,6 +6528,52 @@
         "C8862",
         "C2670",
         "Q6401"
+      ],
+      "inactive_claims": []
+    },
+    "qemu.vfx-thumbnail": {
+      "area": "qemu-a6400",
+      "name": "VFX area reduction and the movie JPEG",
+      "kind": "process",
+      "address": null,
+      "aliases": [
+        "vfx-box8",
+        "C0001T01.JPG",
+        "0x639fb228",
+        "0x639faac8",
+        "0x11e54ec0",
+        "0x15ef8000",
+        "jpeg_encode",
+        "0x1bcbf200"
+      ],
+      "anchor": "qemu-a6400.md#qemu-vfx-thumbnail",
+      "active_claims": [
+        "C6400014",
+        "C6400015",
+        "C6400017"
+      ],
+      "inactive_claims": []
+    },
+    "qemu.imola-open": {
+      "area": "qemu-a6400",
+      "name": "IMOLA channel allocation after guest shutdown",
+      "kind": "process",
+      "address": null,
+      "aliases": [
+        "movie-restart",
+        "0xf4000080",
+        "0xf4001004",
+        "0x639d36ae",
+        "0x639d28b0",
+        "0x10002000",
+        "second recording",
+        "five clips"
+      ],
+      "anchor": "qemu-a6400.md#qemu-imola-open",
+      "active_claims": [
+        "C6400016",
+        "C6400017",
+        "C6400018"
       ],
       "inactive_claims": []
     },
@@ -33296,6 +33350,13 @@
         "status": "verified-offline"
       },
       {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300052",
+        "file": "2300048-imola-4k-clock.md",
+        "status": "verified-offline"
+      },
+      {
         "area": "qemu-a6400",
         "kind": "claim",
         "id": "C6400012",
@@ -33307,6 +33368,36 @@
         "kind": "claim",
         "id": "C6400013",
         "file": "2300048-imola-4k-clock.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C6400014",
+        "file": "2300048-imola-4k-clock.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2300049": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300052",
+        "file": "2300049-imola-24p.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300053",
+        "file": "2300049-imola-24p.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C6400018",
+        "file": "2300049-imola-24p.md",
         "status": "verified-offline"
       }
     ],
@@ -43650,6 +43741,61 @@
         "status": "verified-offline"
       }
     ],
+    "E6400005": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C6400014",
+        "file": "6400005-vfx-thumbnail.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C6400015",
+        "file": "6400005-vfx-thumbnail.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C6400017",
+        "file": "6400005-vfx-thumbnail.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E6400006": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C6400016",
+        "file": "6400006-imola-restart.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C6400017",
+        "file": "6400006-imola-restart.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C6400018",
+        "file": "6400006-imola-restart.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E6400007": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C6400018",
+        "file": "6400007-movie-channel-sequence.md",
+        "status": "verified-offline"
+      }
+    ],
     "E7000": [
       {
         "area": "qemu-a6400",
@@ -43981,6 +44127,13 @@
         "area": "qemu-a6400",
         "kind": "claim",
         "id": "C7017",
+        "file": "7016-avcam-9r-mmio-closure-and-linked-tags.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C6400016",
         "file": "7016-avcam-9r-mmio-closure-and-linked-tags.md",
         "status": "verified-offline"
       }
@@ -68852,6 +69005,10 @@
       "libmpr",
       "qemu-a6400"
     ],
+    "2300049-imola-24p.md": [
+      "libmpr",
+      "qemu-a6400"
+    ],
     "2301-avcam-yc-shading-shape-color-lanes.md": [
       "imaging-pipeline",
       "qemu-a6400"
@@ -71234,6 +71391,15 @@
       "qemu-a6400"
     ],
     "6029-avcam-9r-s4-band-v20-depko-kuser-abs32-and-tailcall-upgrades.md": [
+      "qemu-a6400"
+    ],
+    "6400005-vfx-thumbnail.md": [
+      "qemu-a6400"
+    ],
+    "6400006-imola-restart.md": [
+      "qemu-a6400"
+    ],
+    "6400007-movie-channel-sequence.md": [
       "qemu-a6400"
     ],
     "7000-avcam-leaf-function-contracts-batch-3.md": [
@@ -74035,6 +74201,42 @@
       "platform-multidevice"
     ],
     "manifests/2300048-imola-4k-clock.csv": [
+      "platform-multidevice"
+    ],
+    "manifests/2300049-imola-24p.csv": [
+      "platform-multidevice"
+    ],
+    "manifests/2300049-release-formats.csv": [
+      "platform-multidevice"
+    ],
+    "manifests/6400005-jpeg-encode.tsv": [
+      "platform-multidevice"
+    ],
+    "manifests/6400005-movie-observers.csv": [
+      "platform-multidevice"
+    ],
+    "manifests/6400005-vfx-thumbnail.csv": [
+      "platform-multidevice"
+    ],
+    "manifests/6400006-imola-allocation.csv": [
+      "platform-multidevice"
+    ],
+    "manifests/6400006-imola-held-out.csv": [
+      "platform-multidevice"
+    ],
+    "manifests/6400006-imola-restart.csv": [
+      "platform-multidevice"
+    ],
+    "manifests/6400006-imola-reuse.csv": [
+      "platform-multidevice"
+    ],
+    "manifests/6400006-lifecycle.probes": [
+      "platform-multidevice"
+    ],
+    "manifests/6400006-restart.probes": [
+      "platform-multidevice"
+    ],
+    "manifests/6400007-five-clips.csv": [
       "platform-multidevice"
     ],
     "manifests/8129-dfeout-driver-sequences.csv": [

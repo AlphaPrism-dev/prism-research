@@ -402,6 +402,7 @@ One-purpose research, analysis, probe and replay modules. Family prefixes:
 | `render_` | Tier-1, per-track, and knowledge-map status SVG / Markdown renderers (`render_tier1_svg.py`, `render_idtdmm_status.py`, `render_spica_status.py`, `render_uxcscn_status.py`, `render_vcdcodec_status.py`, `render_research_status.py`). |
 | `wbi_` | WBI memory/pagewalk/GRM/GLES/log clients & `ILCE-7M3` WBI mapper (`wbi_map_ilce7m3.py`). |
 | `qemu_` | QEMU runners, snapshots, TCG trace, boot inputs, device checks, USB/DWC3/EP0 helpers. |
+| `qemu_gop_capture --thumbnail`, `--second`, `--recordings` | [UYVY and Exif byte checks](evidence/6400005-vfx-thumbnail.md), [IMOLA reopen](evidence/6400006-imola-restart.md) and [multi-clip validation](evidence/6400007-movie-channel-sequence.md). [4K24](evidence/2300049-imola-24p.md) has its own field and audio timing. |
 | `qemu_gop_capture`, `qemu_codec_report --timeline` | [Stock XAVC S acquisition and packet checks](evidence/2300045-imola-gop-menu.md). For [HD60](evidence/2300046-imola-gop-audio-origin.md) and [4K30](evidence/2300048-imola-4k-clock.md), compare the paused guest's PCM ring and the file. |
 | `probe_uvc_ptp_`, `build_uvc_`, `run_uvc_` | Track B UVC/PTP lifecycle, endpoints, queues, worker, host runs. |
 | `usb_`, `dwc3_`, `ep0_` | USB stack, debugger, descriptors, event and DMA tracing. |

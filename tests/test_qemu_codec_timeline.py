@@ -76,7 +76,12 @@ def table(data):
 
 class Coverage(unittest.TestCase):
     def test_require_exact_profile_and_frame_totals(self):
-        for fmt, n, au in ((audit.HD, 90, 104271), (audit.UHD, 45, 404571)):
+        for fmt, n, au in (
+            (audit.HD, 90, 104271),
+            (audit.UHD, 45, 404571),
+            (audit.UHD24, 36, 297172),
+            (audit.UHD24_HIGH, 36, 505714),
+        ):
             self.assertEqual(fmt.au_bytes, au)
             for enabled in (False, True):
                 rows = report(fmt, n, enabled)
@@ -211,6 +216,9 @@ class AudioCut(unittest.TestCase):
         pcm = self.ring[: self.end]
         # 30 at 30000/1001 has the same exclusive endpoint as 60 at 60000/1001.
         pair = audit.compare_audio(self.state, self.ring, 30, pcm, fmt=audit.UHD)
+        self.assertEqual(
+            pair, audit.compare_audio(self.state, self.ring, 24, pcm, fmt=audit.UHD24)
+        )
         self.assertEqual(pair["stop"], 48048)
         self.assertEqual(pair["absent_prefix_frames"], 0)
         with self.assertRaisesRegex(ValueError, "STOP"):

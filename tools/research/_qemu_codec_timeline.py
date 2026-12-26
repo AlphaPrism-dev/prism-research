@@ -53,6 +53,8 @@ class Format:
 
 HD = Format(1920, 1080, 60000, 30, 4, 42, 50000000)
 UHD = Format(3840, 2160, 30000, 15, 8, 51, 97000000)
+UHD24 = Format(3840, 2160, 24000, 12, 8, 51, 57000000)
+UHD24_HIGH = Format(3840, 2160, 24000, 12, 8, 51, 97000000)
 
 
 def _pinned(path, digest, cap):
@@ -87,6 +89,8 @@ def recording(raw):
     )
     create, start, stop = events
     fmt = {2002: HD, 4004: UHD}.get(start["num_units_in_tick"])
+    if start["num_units_in_tick"] == 5005:
+        fmt = {57000000: UHD24, 97000000: UHD24_HIGH}.get(start["target_bps"])
     require(
         fmt is not None and start["time_scale"] == 240000 and start["valid"] is True,
         "Unsupported or invalid encoder timing",
@@ -121,7 +125,7 @@ def recording(raw):
     )
     require(
         tuple(start[key] for key in fields) == expected,
-        "Unexpected stock HD60 or 4K30 configuration",
+        "Unexpected stock HD60, 4K30 or 4K24 configuration",
     )
     require(
         create["es_base"] == start["es_base"]
@@ -336,7 +340,7 @@ def compare_audio(state, ring, count, pcm, *, fmt=HD):
     # E1300022 bounds the HD60 conversion. E2300048 separately compares
     # the 4K30 prediction with actual STOP residues at whole GOPs.
     require(
-        fmt in (HD, UHD) and 0 < count <= 300 and count % fmt.n == 0,
+        fmt in (HD, UHD, UHD24, UHD24_HIGH) and 0 < count <= 300 and count % fmt.n == 0,
         "Audio cut requires an observed progressive movie shape",
     )
     expected = ((count * 90000 * 1001) // fmt.rate) * 48000 // 90000
@@ -365,7 +369,8 @@ def tables(data, fmt, count, reordered, *, audio_cut=None):
     movie, mdat = child(data, root, b"moov"), child(data, root, b"mdat")
     flags, _, _, scale, length = unpack(data, child(data, movie, b"mvhd"), ">5I", 0)
     require(
-        flags == 0 and scale == (90000 if fmt == UHD else 60000),
+        flags == 0
+        and scale == {HD: 60000, UHD: 90000, UHD24: 48000, UHD24_HIGH: 48000}[fmt],
         "Unsupported movie clock",
     )
     contracts = {

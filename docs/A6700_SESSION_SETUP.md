@@ -1234,10 +1234,16 @@ annotation ledger (section 2.12) so the derived project gets them; the shared pr
 ## 3. Probe conventions
 
 The separate ILCE-6400 movie collector uses
-`python -m tools.research.qemu_gop_capture --mode hd|4k24|4k30` with
+`python -m tools.research.qemu_gop_capture --mode hd|4k24|4k24-100|4k30` with
 explicit paths and an executable digest. The optional switches are
 `--gop-fidelity`, `--hold`, `--settle` and either `--hd-clock` for HD
 or `--uhd-clock` for 4K 30p. The latter also accepts `--hold 50`.
+For [4K24](evidence/2300049-imola-24p.md#inputs-and-setup) use
+`--field-clock even|odd`. The [VFX check](evidence/6400005-vfx-thumbnail.md#inputs-and-setup)
+uses `--thumbnail point|box8`. For [two starts](evidence/6400006-imola-restart.md#inputs-and-setup)
+add `--second off|on`. The [series option](evidence/6400007-movie-channel-sequence.md#inputs-and-setup)
+accepts `--recordings 2..5` with the clock and thumbnail checks.
+Three or more require HD60 or 4K30 with the restart option on.
 Use `qemu_codec_report --timeline REPORT_SHA256 MP4_SHA256` with
 `--clip` for the file checks and `--audio-cut` for a pinned ring.
 See [E2300045](evidence/2300045-imola-gop-menu.md#inputs-and-setup),

@@ -19,6 +19,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from project_paths import PROJECT_ROOT
+from tools.research import _qemu_vfx_thumbnail as thumb
 from tools.research import qemu_wbi_media_flows as flow
 from tools.research import wbi_logging_trace as wbi
 from tools.research.inventory import digest
@@ -31,14 +32,22 @@ REAR_PANEL = "a78ae667bde200636d9ab270bf02ebb173aa1d01c59f84f19789acae4dab959c"
 LAUNCHER = "75bcac5470dc3344acb7b133bb75f3f25e7d74476bb2aea53bb023f0d2fc0446"
 CLOCK_LAUNCHER = "62e5945bb1762db396c3afeb2e180eb37ad6bf09fd3cad8475a90b55303a737e"
 UHD_LAUNCHER = "3a78bd9fd7be91718c0e6a0d07619f270dce27d761f49dd63e869bee85994d8e"
+VFX_LAUNCHER = "44a044bfeb7526006641a43f03595fe32a3b30b11c43305dc34225309bd43341"
 HIGHLIGHT = "310647aff3eaf543acdbf18ffed339d930913179b5ee9cdc4c12f978b7bddce6"
 SELECTION = {
     "hd": "73bab2ded8d9243b106c34550b38785be423d735893594e69c83b16e6eb044ed",
     "4k24": "9024ffbb8775aea84a42fe3a5ba88503dbc8c13052357a577d9ce93eb3a16f9b",
+    "4k24-100": "ad37ac17fe887df46e01a0c6af171898eec2b6b39b138b5570628727e4047239",
     "4k30": "9ec9527c506a17175bd79e0ebd9f85c1a6ff6f8fabd6240a3797478a0f80bd12",
 }
 KEYS = {"m": "m", "u": "up", "d": "down", "r": "right", "c": "ret", "v": "r"}
 FILES = ("CLIP/C0001.MP4", "CLIP/C0001M01.XML", "THMBNL/C0001T01.JPG", "MEDIAPRO.XML")
+LATER = ("second", "third", "fourth", "fifth")
+
+
+def media_files(number):
+    require(1 <= number <= 5, "Out of range clip number")
+    return tuple(name.replace("C0001", f"C{number:04d}") for name in FILES[:3])
 
 
 def verify(path, expected):
@@ -49,7 +58,15 @@ def verify(path, expected):
 
 
 def ensure_ready(
-    updater, data, tree, out, system_sha256, *, hd_clock=False, uhd_clock=False
+    updater,
+    data,
+    tree,
+    out,
+    system_sha256,
+    *,
+    hd_clock=False,
+    uhd_clock=False,
+    thumbnail=None,
 ):
     """Authenticate the launcher, source extraction, package, build and WBI descriptor."""
     for path in (updater, data, tree, out):
@@ -73,7 +90,9 @@ def ensure_ready(
                 f"Missing {name} on PATH. Install mtools as described in E2300045."
             )
     launcher = require_qemu_run_script()
-    if uhd_clock:
+    if thumbnail:
+        verify(launcher, UHD_LAUNCHER if hd_clock or uhd_clock else VFX_LAUNCHER)
+    elif uhd_clock:
         verify(launcher, UHD_LAUNCHER)
     elif hd_clock:
         require(
@@ -118,6 +137,8 @@ def sequence(mode):
     actions = "m2 urd2 dd1 c1 u1 " + ("m4" if mode == "hd" else "c4")
     if mode == "4k30":
         actions += " d1 c2 uuu1 c4"
+    elif mode == "4k24-100":
+        actions += " d1 c2 u1 c4 u2"
     return actions.split()
 
 
@@ -145,7 +166,15 @@ def read_audio_cut(session, out):
     return {"state": digest(state), "ring": digest(ring), "es_offset": position - base}
 
 
-def observe(session, mode, hold, settle, result, *, audio_out=None):
+def observe(
+    session, mode, hold, settle, result, *, audio_out=None, thumb_out=None, recordings=1
+):
+    def thumbnail_cut(stage):
+        if thumb_out is not None:
+            result["thumbnail"][stage] = thumb.sample(
+                session.qmp.command, thumb_out, stage
+            )
+
     def press(key):
         for down in (True, False):
             event = {
@@ -153,7 +182,11 @@ def observe(session, mode, hold, settle, result, *, audio_out=None):
                 "data": {"key": {"type": "qcode", "data": KEYS[key]}, "down": down},
             }
             session.qmp.command("input-send-event", events=[event])
-            time.sleep(0.42 if down else 1.10)
+            if recordings > 2:
+                # The longer series uses the measured Q7 key timings.
+                time.sleep(0.64 if down else 1.50)
+            else:
+                time.sleep(0.42 if down else 1.10)
 
     def screen(name, expected=None):
         for _ in range(10):
@@ -182,21 +215,53 @@ def observe(session, mode, hold, settle, result, *, audio_out=None):
     press("m")
     time.sleep(3)
     screen("before")
+    thumbnail_cut("before")
     press("v")
     time.sleep(hold)
     screen("record")
+    thumbnail_cut("record")
     press("v")
     time.sleep(28)
     screen("after")
     if settle > 28:
         time.sleep(settle - 28)
         screen("final")
+    thumbnail_cut("end")
     if audio_out is not None:
         result["audio_cut"] = read_audio_cut(session, audio_out)
+    for i, label in enumerate(LATER[: recordings - 1], 2):
+        # A visible REC or a JPEG alone is insufficient to start another clip.
+        if i == 2:
+            ready = thumb.reacquired(
+                mode, thumb.resources(thumb_out, result["thumbnail"])
+            )
+        else:
+            prev = LATER[i - 3]
+            pair = (audio_out / prev / "thumb-end-resource.bin").read_bytes()
+            ready = (
+                sha256(pair) == result[prev + "_end"]["resource"]
+                and struct.unpack_from("<III", pair) == (2 * i, 0x37, 0x1E)
+                and struct.unpack_from("<III", pair, 0x120) == (0xFFFFFF, 0x39, 0xAF)
+            )
+        if not ready:
+            result["missing_preview_before"] = i
+            break
+        folder = audio_out / label
+        folder.mkdir(mode=0o700)
+        time.sleep(4)
+        screen(label + "-before")
+        press("v")
+        time.sleep(19)
+        screen(label + "-record")
+        press("v")
+        time.sleep(28)
+        screen(label + "-after")
+        result[label + "_audio_cut"] = read_audio_cut(session, folder)
+        result[label + "_end"] = thumb.sample(session.qmp.command, folder, "end")
     session.eject_sd()
 
 
-def export(sd, out):
+def export(sd, out, *, recordings=1):
     """Only inspect the newly created image after clean QEMU exit."""
     require(flow._mbr_part1_offset(sd) == 4194304, "Unexpected virtual card partition")
     opts = ["-i", f"{sd}@@4194304"]
@@ -207,7 +272,9 @@ def export(sd, out):
     (out / "directory.txt").write_bytes(listing)
     entries = listing.decode("ascii").splitlines()
     result = {}
-    for item in FILES:
+    for item in FILES + tuple(
+        item for i in range(2, recordings + 1) for item in media_files(i)
+    ):
         path = directory + item
         if path not in entries:
             result[item] = None
@@ -222,24 +289,69 @@ def export(sd, out):
     return result
 
 
-def verify_clock(cmd, uhd):
+def verify_clock(cmd, uhd, field=None, second=None):
     require(
         cmd("qom-get", path="/machine", property="movie-60p-clock") is True,
         "Movie clock did not reach QEMU",
     )
-    if uhd:
+    if uhd or field or second is not None:
         owner = "/machine/unattached"
+        inventory = cmd("qom-list", path=owner)
         devices = [
             child["name"]
-            for child in cmd("qom-list", path=owner)
+            for child in inventory
             if child["type"] == "child<cxd90045-imola>"
         ]
         require(len(devices) == 1, "Expected one IMOLA device")
-        require(
-            cmd("qom-get", path=f"{owner}/{devices[0]}", property="movie-4k30-clock")
-            is True,
-            "Missing IMOLA 4K30 clock",
-        )
+        imola = f"{owner}/{devices[0]}"
+        if uhd or field:
+            prop = "movie-4k30-clock" if uhd else "movie-4k24-clock"
+            require(
+                cmd("qom-get", path=imola, property=prop) is True, "Missing " + prop
+            )
+        if second is not None:
+            require(
+                cmd("qom-get", path=imola, property="movie-restart")
+                is (second == "on"),
+                "Wrong restart policy",
+            )
+        if field:
+            phase = cmd(
+                "qom-get", path="/machine/peripheral/vph", property="sysv-field-phase"
+            )
+            require(
+                type(phase) is int and phase == {"even": 1, "odd": 2}[field],
+                "Incorrect SYSV field option",
+            )
+
+
+def split_sessions(report, out, recordings=2):
+    """Retain the complete original and split only verified channel lifecycles."""
+    from tools.research import _qemu_codec_timeline as timeline
+
+    require(
+        2 <= recordings <= 5 and report.stat().st_size <= 2 << 20,
+        "Unsupported IMOLA report size or count",
+    )
+    lines = report.read_bytes().splitlines(keepends=True)
+    require(len(lines) == 3 * recordings, "Incomplete encoder sequence")
+    chunks = [b"".join(lines[i : i + 3]) for i in range(0, len(lines), 3)]
+    sessions = [timeline.recording(part) for part in chunks]
+    require(
+        len({(fmt, reordered) for fmt, _, reordered in sessions}) == 1,
+        "Recording format changed",
+    )
+    # C7 used a diagnostic build that reset the allocator after every END.
+    channels = [json.loads(row).get("ch") for row in lines[::3]]
+    require(
+        all(type(ch) is int for ch in channels)
+        and (channels == [1, 2, 3, 1, 2][:recordings] or channels == [1, 1]),
+        "Unknown channel sequence",
+    )
+    for number, part in enumerate(chunks, 1):
+        with (out / f"C{number:04d}.jsonl").open("xb") as target:
+            target.write(part)
+    return [sha256(part) for part in chunks]
 
 
 def acquire(args):
@@ -251,7 +363,8 @@ def acquire(args):
         out,
         args.system_sha256,
         hd_clock=args.hd_clock,
-        uhd_clock=args.uhd_clock,
+        uhd_clock=args.uhd_clock or bool(args.field_clock),
+        thumbnail=args.thumbnail,
     )
     out.mkdir(mode=0o700, parents=True, exist_ok=False)
     report, sd, logger = out / "codec.jsonl", out / "sd.img", out / "ulogio.bin"
@@ -289,11 +402,23 @@ def acquire(args):
         "CODEC_REPORT": str(report),
         "F01_IIF1_MODEL": "1",
     }
-    if args.uhd_clock:
+    if args.field_clock:
+        policy["MOVIE_60P_CLOCK"] = "1"
+        policy["F01_SYSV_FIELD"] = args.field_clock
+        result["field_clock"] = args.field_clock
+    elif args.uhd_clock:
         policy["MOVIE_4K30_CLOCK"] = "1"
         result["uhd_clock"] = True
     elif args.hd_clock:
         policy["MOVIE_60P_CLOCK"] = "1"
+    if args.thumbnail:
+        result["thumbnail"] = {"policy": args.thumbnail}
+        policy["F01_VFX_BOX8"] = str(int(args.thumbnail == "box8"))
+    if args.second is not None:
+        result["restart"] = args.second
+        result["recordings"] = args.recordings
+        policy["F01_MOVIE_RESTART"] = str(int(args.second == "on"))
+    has_clock = args.hd_clock or args.uhd_clock or args.field_clock
     with (
         patch.dict(os.environ, env, clear=True),
         flow.WbiQemuSession(
@@ -305,23 +430,36 @@ def acquire(args):
             session.out_dir / "qemu-run/Backup.bin",
             "241c8521035bc9ff1edbe66cf3d42d81879a4bef8ff9e21cbfb84530a1446154",
         )
-        if args.hd_clock or args.uhd_clock:
-            verify_clock(session.qmp.command, args.uhd_clock)
+        if has_clock:
+            verify_clock(
+                session.qmp.command, args.uhd_clock, args.field_clock, args.second
+            )
+        if args.thumbnail:
+            thumb.verify_policy(session.qmp.command, args.thumbnail)
         observe(
             session,
             args.mode,
             args.hold,
             args.settle,
             result,
-            audio_out=out if args.hd_clock or args.uhd_clock else None,
+            audio_out=out if has_clock else None,
+            thumb_out=out if args.thumbnail else None,
+            recordings=args.recordings,
         )
     require(session.proc.returncode == 0, f"QEMU exit {session.proc.returncode}")
     verify(tree / "build/qemu-system-arm", args.system_sha256)
-    result["files"] = export(sd, out)
+    result["files"] = export(sd, out, recordings=args.recordings)
     result["codec"] = digest(report) if report.is_file() else None
     with (out / "capture.json").open("x", encoding="ascii", newline="\n") as f:
         print(json.dumps(result, indent=2, sort_keys=True), file=f)
     print("Capture SHA-256", digest(out / "capture.json"))
+    if args.thumbnail:
+        print(
+            json.dumps(
+                thumb.report(out, result["thumbnail"], result["files"][FILES[2]]),
+                sort_keys=True,
+            )
+        )
     require(
         report.is_file()
         and result["files"][FILES[0]]
@@ -333,12 +471,36 @@ def acquire(args):
         result["codec"],
         result["files"][FILES[0]]["sha256"],
     )
-    if args.hd_clock or args.uhd_clock:
+    if has_clock:
         print(
             "Driver and ring for --audio-cut",
             result["audio_cut"]["state"],
             result["audio_cut"]["ring"],
         )
+    if args.second is not None:
+        require(
+            "missing_preview_before" not in result,
+            "No preview reacquisition. Retained the card.",
+        )
+        require(
+            all(
+                result["files"][name] and result["files"][name]["size"]
+                for n in range(1, args.recordings + 1)
+                for name in media_files(n)
+            ),
+            "Incomplete MP4, XML and thumbnail set. Retained the observation.",
+        )
+        parts = split_sessions(report, out, args.recordings)
+        print("Individual report SHA-256 values in recording order", *parts)
+        for i, label in enumerate(LATER[: args.recordings - 1], 2):
+            cut = result[label + "_audio_cut"]
+            print(
+                label,
+                "MP4, driver and ring SHA-256",
+                result["files"][media_files(i)[0]]["sha256"],
+                cut["state"],
+                cut["ring"],
+            )
 
 
 def main(argv=None):
@@ -352,7 +514,22 @@ def main(argv=None):
     )
     parser.add_argument("--mode", required=True, choices=SELECTION)
     parser.add_argument("--gop-fidelity", action="store_true")
+    parser.add_argument(
+        "--thumbnail",
+        choices=("point", "box8"),
+        help="use the split VFX build, record fixed QMP windows and check the exported JPEG",
+    )
     clock = parser.add_mutually_exclusive_group()
+    clock.add_argument(
+        "--field-clock",
+        choices=("even", "odd"),
+        help="select the 4K24 SYSV field phase and media clock",
+    )
+    parser.add_argument(
+        "--second",
+        choices=("off", "on"),
+        help="try a second movie with the restart policy disabled or enabled",
+    )
     clock.add_argument(
         "--hd-clock",
         action="store_true",
@@ -365,7 +542,26 @@ def main(argv=None):
     )
     parser.add_argument("--hold", type=int, choices=(15, 23, 34, 50), default=15)
     parser.add_argument("--settle", type=int, choices=(28, 85), default=28)
+    parser.add_argument(
+        "--recordings",
+        type=int,
+        choices=range(2, 6),
+        help="number of clips with --second, default two, up to five at HD60 and 4K30",
+    )
     args = parser.parse_args(argv)
+    if args.recordings is not None and args.second is None:
+        parser.error("--recordings requires --second")
+    args.recordings = args.recordings or (2 if args.second is not None else 1)
+    if args.recordings > 2 and (args.second != "on" or args.mode.startswith("4k24")):
+        parser.error("More than two clips requires --second on and HD60 or 4K30")
+    if args.field_clock and args.mode not in ("4k24", "4k24-100"):
+        parser.error("--field-clock requires a 4K24 mode")
+    if args.thumbnail and args.mode.startswith("4k24") and not args.field_clock:
+        parser.error("Use --field-clock for the 4K24 thumbnail test")
+    if args.second is not None and not (
+        args.thumbnail and (args.hd_clock or args.uhd_clock or args.field_clock)
+    ):
+        parser.error("--second requires --thumbnail and an audio clock for both cuts")
     if args.hd_clock and args.mode != "hd":
         parser.error("--hd-clock is scoped to --mode hd")
     if args.uhd_clock and args.mode != "4k30":
@@ -376,11 +572,12 @@ def main(argv=None):
         parser.error("Use a POSIX host with QEMU and mtools")
 
     def limit(*_):
-        raise TimeoutError("Capture exceeded 480 host seconds")
+        raise TimeoutError(f"Capture exceeded {budget} host seconds")
 
     mask = os.umask(0o077)
     previous = signal.signal(signal.SIGALRM, limit)
-    signal.alarm(480)
+    budget = 480 + 60 * max(0, args.recordings - 2)
+    signal.alarm(budget)
     try:
         acquire(args)
     except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as error:

@@ -148,7 +148,7 @@ Current knowledge:
 
 - **C21** `OFFLINE` Offline verification of ZVE10-Plugin (44d74f5b, GPL-3.0) across ZV-E10 2.03, ILCE-6400 2.00, and ILCE-6400A 1.01 confirms shared CXD90045 VPH 0xF3445300/0xF3445400 register counts (54 and 3), shared libObj.so GEN_CacheInsImg/sys_getInternalObject/onAnimate encodings, 32-byte avsystemsound .bin alignment, and EABI5 soft-float im.elf ABI, while proving body-specific VMAs, single-library viewUnified2.so menu layout on ILCE-6400/ILCE-6400A, and absence of isValidWifi5GHz on ILCE-6400/ILCE-6400A. ([E0812](../evidence/0812-zve10-plugin-cxd90045-cross-body-contract-verification.md))
 
-## Record index (54 files)
+## Record index (66 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -197,6 +197,18 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [2300045-imola-gop-menu.csv](../evidence/manifests/2300045-imola-gop-menu.csv) |  | attachment |  |  |
 | [2300046-imola-gop-audio.csv](../evidence/manifests/2300046-imola-gop-audio.csv) |  | attachment |  |  |
 | [2300048-imola-4k-clock.csv](../evidence/manifests/2300048-imola-4k-clock.csv) |  | attachment |  |  |
+| [2300049-imola-24p.csv](../evidence/manifests/2300049-imola-24p.csv) |  | attachment |  |  |
+| [2300049-release-formats.csv](../evidence/manifests/2300049-release-formats.csv) |  | attachment |  |  |
+| [6400005-jpeg-encode.tsv](../evidence/manifests/6400005-jpeg-encode.tsv) |  | attachment |  |  |
+| [6400005-movie-observers.csv](../evidence/manifests/6400005-movie-observers.csv) |  | attachment |  |  |
+| [6400005-vfx-thumbnail.csv](../evidence/manifests/6400005-vfx-thumbnail.csv) |  | attachment |  |  |
+| [6400006-imola-allocation.csv](../evidence/manifests/6400006-imola-allocation.csv) |  | attachment |  |  |
+| [6400006-imola-held-out.csv](../evidence/manifests/6400006-imola-held-out.csv) |  | attachment |  |  |
+| [6400006-imola-restart.csv](../evidence/manifests/6400006-imola-restart.csv) |  | attachment |  |  |
+| [6400006-imola-reuse.csv](../evidence/manifests/6400006-imola-reuse.csv) |  | attachment |  |  |
+| [6400006-lifecycle.probes](../evidence/manifests/6400006-lifecycle.probes) |  | attachment |  |  |
+| [6400006-restart.probes](../evidence/manifests/6400006-restart.probes) |  | attachment |  |  |
+| [6400007-five-clips.csv](../evidence/manifests/6400007-five-clips.csv) |  | attachment |  |  |
 | [8129-dfeout-driver-sequences.csv](../evidence/manifests/8129-dfeout-driver-sequences.csv) |  | attachment |  |  |
 | [8135-dfeout-sensor-wire.csv](../evidence/manifests/8135-dfeout-sensor-wire.csv) |  | attachment |  |  |
 | [8155-dfeout-60p-writers.csv](../evidence/manifests/8155-dfeout-60p-writers.csv) |  | attachment |  |  |

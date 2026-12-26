@@ -32,6 +32,7 @@ records = [
   "E2300045",
   "E2300046",
   "E2300048",
+  "E2300049",
   "E2941",
   "E2942",
   "E2944",
@@ -324,6 +325,7 @@ deep_reviewed = [
   "E2300045",
   "E2300046",
   "E2300048",
+  "E2300049",
   "E0795:a6400-libmpr",
   "E0803",
   "E0813:a6400",
@@ -626,7 +628,7 @@ summary = "The process that loads libmpr.so: im.elf (21,868 B, SHA-256 866729eb.
 id = "libmpr.movie-composition"
 kind = "process"
 name = "ILCE-6400 XAVC S coded and displayed samples"
-aliases = ["ctts", "composition offset", "GOP_FIDELITY", "qemu_gop_capture", "qemu_codec_report", "audio prefix", "4504 ticks", "9009 ticks", "4K30 audio", "MOVIE_4K30_CLOCK", "uhd-clock"]
+aliases = ["ctts", "composition offset", "GOP_FIDELITY", "qemu_gop_capture", "qemu_codec_report", "audio prefix", "4504 ticks", "9009 ticks", "4K30 audio", "MOVIE_4K30_CLOCK", "uhd-clock", "field-clock", "4K24 audio", "11261 ticks"]
 summary = "The IMOLA model produces AVC slices. The guest stores them in MP4 samples with edit and composition times. Compare both host presentation policies, then compare the occupied audio ring with the PCM bytes in the file."
 
 [[entity]]
@@ -2467,3 +2469,17 @@ entities = ["libmpr.movie-composition"]
 status = "verified-offline"
 text = "In ten additional complete 4K30 QEMU files the decoder checks 930 coded pictures, 929 edited pictures and 7,125 VCL slices. The only omitted display picture comes from the I/P control. All ten have XML and none has a thumbnail on the closed card."
 evidence = ["E2300048", "E2300045"]
+
+[[claim]]
+id = "C2300052"
+entities = ["libmpr.movie-composition"]
+status = "verified-offline"
+text = "With the modeled 4K24 supply aligned at 30,000 stereo frames per virtual second, a 36-picture clip missed 6,005 of 72,072 frames at the front. Removing the 11,261-tick coded PTS and DTS lead retained the complete PCM with identical stored video. The 24p movie time scale was 48,000."
+evidence = ["E2300049", "E2300048"]
+
+[[claim]]
+id = "C2300053"
+entities = ["libmpr.movie-composition", "libmpr.m2b"]
+status = "verified-offline"
+text = "On the combined ILCE-6400 model, 4K 24p 60M and 100M produced 36 coded and displayed pictures and exactly 72,072 stereo frames each. Four held-out boots produced six MP4, XML and JPEG sets including two successive files in HD60 and 4K30. The 447 pictures and six PCM spans passed the byte checks."
+evidence = ["E2300049"]
