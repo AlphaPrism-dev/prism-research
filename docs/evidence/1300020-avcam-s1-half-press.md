@@ -411,6 +411,32 @@ One of the four observed 1s occurred on 0x111 and three on the first
 0x103. Idle had 223 comparisons, all 3 against 3. This verifies which
 word the firmware compares. It does not show a new sensor image.
 
+### Independent comparison after freezing the reader
+
+The [additional pair](avcam/1300020-s1-holdout.csv) is separate from the
+14 boots and 10,149 intervals above. An independent release build from
+the locked dependencies at `51cc30aa1` reproduced all 14 published JSON
+hashes in reverse order. Both updater
+extractions reproduced both S1 replay digests above. Two new boots then
+used the second extraction for the WBI, the same packaged inputs,
+the same QEMU executable and the unchanged comparison profile.
+
+```sh
+collect_s1 compare-new press --compare
+collect_s1 compare-new-idle idle --compare
+```
+
+In the press boot 837 intervals split into 497 / 4 / 336. Each 0x111
+lasted one interval. The four starting phases 0 / 3 / 1 / 1 predicted
+one, zero, one and one open gates. The three observed SVD values of 1
+were on 0x111 once and the first 0x103 twice. At six of 211 comparisons
+`now` differed from `next`. Using `now` failed all six, using `active`
+failed three, and using `next` matched all 211. In the 886-interval idle
+control the same eye events produced no 0x111, no 0x103 and no SVD
+value of 1 in 221 comparisons. Both new boots retained zero errors at
+the one-interval lag. The zero- and two-interval alternatives each
+missed eight intervals in the press boot.
+
 ## Why release can wait after CS returns to preview
 
 All 32 releases switched CS to 0x102. Marker 0x800f waits for slots

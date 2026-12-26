@@ -167,7 +167,7 @@ Current knowledge:
 
 - **AVC07** `OFFLINE` Offline Capstone Thumb-2 audit on ILCE-7M3 4.04 av-cam.bin (e1b0f84e...) promotes 6 real S1C functions (0x635e2c28, 0x63a82f3c..0x63a83284; keeping 0x63853244 UNMAPPED as a literal-pool false-positive prologue) and all 3 MemAreaMSDebug_* tags to DECOMPILED (S1C 34.38 % -> 58.75 %), and promotes all 25 remaining S2A functions (22 STATECACHE cluster, Release, seq_brcEncode, seqSRotateCallBack) plus 5 tags (RESTART, rev_af_mode, seqClippingDecCallback, seqStitchCallBack, seq_panoramaClippingDecode) to DECOMPILED (S2A 30.48 % -> 53.56 %; overall avcam-map-a7m3 maturity 64.40 % -> 64.50 %). ([E0859](../evidence/0859-avcam-a7m3-s1c-dmm-and-s2a-sequencer-contracts.md))
 
-## Record index (17 files)
+## Record index (18 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -189,4 +189,5 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E1881](../evidence/1881-avcam-cross-build-address-translation.md) | 2026-11-29 | Address translation from the indexed av-cam build to the camera build | yes |  |
 | [E1882](../evidence/1882-avcam-indirect-call-edges-and-missed-function-starts.md) | 2026-11-29 | Indirect call edges in av-cam and the function starts that the catalogue misses | yes |  |
 | [E1883](../evidence/1883-avcam-reverse-translation-of-camera-build-findings.md) | 2026-11-29 | Reverse translation: camera-build findings carried into the av-cam map | yes |  |
+| [1300020-s1-holdout.csv](../evidence/avcam/1300020-s1-holdout.csv) |  | attachment |  |  |
 | [1300020-s1-runs.csv](../evidence/avcam/1300020-s1-runs.csv) |  | attachment |  |  |

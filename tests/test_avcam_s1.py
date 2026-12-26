@@ -22,12 +22,12 @@ from tools.research import qemu_s1_capture as capture
 
 
 class PublicReceipts(unittest.TestCase):
-    def test_phase_and_width_predict_the_observed_gate_counts(self):
-        path = PROJECT_ROOT / "docs/evidence/avcam/1300020-s1-runs.csv"
+    def check_receipts(self, name, size):
+        path = PROJECT_ROOT / "docs/evidence/avcam" / name
         with path.open(encoding="ascii", newline="") as stream:
             rows = list(csv.DictReader(stream))
-        self.assertEqual(len({r["capture_sha256"] for r in rows}), 14)
-        self.assertEqual(len(rows), 14)
+        self.assertEqual(len({r["capture_sha256"] for r in rows}), size)
+        self.assertEqual(len(rows), size)
         runs = Counter()
         pulses = Counter()
         total = idle = low = compares = distinguishing = 0
@@ -75,10 +75,20 @@ class PublicReceipts(unittest.TestCase):
             total += count
             idle += count if role == "idle" else 0
             low += int(row["triple_442"])
+        return runs, pulses, (total, idle, low, compares, distinguishing)
+
+    def test_phase_and_width_predict_the_observed_gate_counts(self):
+        runs, pulses, totals = self.check_receipts("1300020-s1-runs.csv", 14)
         for profile in capture.PROFILES:
             self.assertEqual((runs[profile, "press"], runs[profile, "idle"]), (1 if profile == "plain" else 2, 1))
-        self.assertEqual((total, idle, low, compares, distinguishing), (10149, 3551, 73, 637, 8))
+        self.assertEqual(totals, (10149, 3551, 73, 637, 8))
         self.assertEqual(pulses, Counter({0: 12, 1: 18, 2: 2}))
+
+    def test_same_predictions_on_the_later_press_and_idle_pair(self):
+        runs, pulses, totals = self.check_receipts("1300020-s1-holdout.csv", 2)
+        self.assertEqual(runs, Counter({("compare", "press"): 1, ("compare", "idle"): 1}))
+        self.assertEqual(totals, (1723, 886, 8, 432, 6))
+        self.assertEqual(pulses, Counter({0: 1, 1: 3}))
 
 
 class Decisions(unittest.TestCase):

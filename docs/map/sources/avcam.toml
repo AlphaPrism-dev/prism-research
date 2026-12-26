@@ -28,6 +28,7 @@ records = [
   "E1300012",
   "E1300020",
   "avcam/1300020-s1-runs.csv",
+  "avcam/1300020-s1-holdout.csv",
   "E1300002",
   "E1300003",
 ]
