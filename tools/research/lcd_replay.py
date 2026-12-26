@@ -151,8 +151,15 @@ def scenario(m, receiver, queue, actors, case, states):
                                                  for r in m.reads[len(reads):]), 'native key selection')
     check_posts(case, reads, events)
     summary = {'case': case.label, 'panel_reads': reads, 'requests': []}
+    study = states if case.label == f'{PANEL:x}-lcd-q0-mask0' else None
+    dispatch_requests(m, receiver, queue, actors, events, summary, study)
+    return summary
+
+
+def dispatch_requests(m, receiver, queue, actors, events, summary, states=None):
+    """Deliver each original posted event independently, including the mismatch control."""
     if not events:
-        return summary
+        return
     rewind = m.snapshot()
 
     def select(index):
@@ -162,7 +169,7 @@ def scenario(m, receiver, queue, actors, case, states):
 
     for i, (event, route) in enumerate(zip(events, (DISPLAY, STILL))):
         record, model = actors[route.model_id]
-        if case.label == f'{PANEL:x}-lcd-q0-mask0':
+        if states is not None:
             select(i)
             states[route.name] = verify_states(m, route, record, model)
             for kind in (0x10000, 0x10001, 0x6FFFF, 0x70000):
@@ -184,7 +191,6 @@ def scenario(m, receiver, queue, actors, case, states):
         summary['requests'].append({'event': route.event, 'param': route.key, 'message': route.command,
                                     'packet': packet.hex(), 'dispatch': receiver.run(packet),
                                     'mismatch_stop': receiver.run(packet, mismatch=True)['stop']})
-    return summary
 
 
 def replay_layout(tree, base, tls, receiver, reverse):

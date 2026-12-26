@@ -56,11 +56,12 @@ def check_size_table(rows, widths, total):
             'replies_sha256': sha256(b''.join(pack('<II', *item) for item in rows)).hexdigest()}
 
 
-def link_view(image, tree):
+def link_view(image, tree, additional=()):
     """Append the E2755 view group behind the already verified E2749 providers."""
     extra = []
     for path, digest, base in ((view.VU2[0], view.VU2[1], VIEW),
-                               ('nflasha15_unpacked/lib/CautionConfig.so', CAUTION_SHA, CAUTION)):
+                               ('nflasha15_unpacked/lib/CautionConfig.so', CAUTION_SHA, CAUTION),
+                               *additional):
         module = linked.parse_module(tree / path)
         require(module.sha256 == digest and module.soname == Path(path).name, f'{path} identity')
         require(module.soname not in image.by_name, 'duplicate view module')
@@ -86,6 +87,12 @@ def link_view(image, tree):
 
 class PanelRuntime(backup.BackupBridge):
     """Use original guest code for every serviced syscall. No host files or USB in the guest."""
+
+    read_keys = READ_KEYS
+    log_shapes = frozenset({(3, 12), (4, 18)})
+    extra_modules = ()
+    global_reads = frozenset()
+    read_widths = {}
 
     def __init__(self, tree: Path, base: int, tls: dict):
         self.tree = tree
@@ -115,7 +122,7 @@ class PanelRuntime(backup.BackupBridge):
                             VIEW + 0x2E5488: self._size_result})
 
     def _map_original_elf(self):
-        link_view(self.image, self.tree)
+        link_view(self.image, self.tree, self.extra_modules)
         super()._map_original_elf()
 
     def initialize_backup(self, data):
@@ -175,14 +182,16 @@ class PanelRuntime(backup.BackupBridge):
         self._begin(0, key)
 
     def _read(self, key, output, *_):
-        require(key in READ_KEYS and self.user.reg_read(arm.UC_ARM_REG_LR) == OBJ + 0x41832B,
+        require(key in self.read_keys and self.user.reg_read(arm.UC_ARM_REG_LR) == OBJ + 0x41832B,
                 f'unexpected Backup read {key:#x}')
-        require(orig.in_range(output - 8, 17, orig.USER_STACK, orig.USER_STACK_SIZE)
-                or output == backup.OUTPUT, 'unexpected Backup output')
-        before = bytes(self.user.mem_read(output - 8, 17))
+        width = self.read_widths.get(key, 1)
+        require(orig.in_range(output - 8, width + 16, orig.USER_STACK, orig.USER_STACK_SIZE)
+                or (width == 1 and (output == backup.OUTPUT or (key, output) in self.global_reads)),
+                'unexpected Backup output')
+        before = bytes(self.user.mem_read(output - 8, width + 16))
         value = before[8:9] if key == ABSENT else self.preset.read_unit(key)
-        require(len(value) == 1, 'unexpected Backup property width')
-        self.guarded_read = before[:8] + value + before[9:]
+        require(len(value) == width, 'unexpected Backup property width')
+        self.guarded_read = before[:8] + value + before[-8:]
         self._begin(3, key, output)
 
     def _attr(self, index, subsystem, key, source):
@@ -213,15 +222,18 @@ class PanelRuntime(backup.BackupBridge):
         require(len(self.copy_writes) == 1, 'missing constructor store')
 
     def _read_result(self, raw, *_):
-        self._finish_transport(3, raw, MISSING if self.key == ABSENT else 1, 'Backup_read')
+        count = MISSING if self.key == ABSENT else len(self.guarded_read) - 16
+        self._finish_transport(3, raw, count, 'Backup_read')
         check_read_reply(self.syscalls[1]['reply_words'], self.key, self.output, raw)
         self.raw_status = raw
 
     def _manager_result(self, status, *_):
         require(status == int(self.key == ABSENT), 'BackupManager status')
-        require(self.user.mem_read(self.output - 8, 17) == self.guarded_read, 'BackupManager output guard')
+        require(self.user.mem_read(self.output - 8, len(self.guarded_read)) == self.guarded_read,
+                'BackupManager output guard')
         observed = self.guarded_read[8]
         if self.key in self.overrides:
+            require(len(self.guarded_read) == 17, 'only byte inputs can vary')
             self.user.mem_write(self.output, bytes([self.overrides[self.key]]))
         self.reads.append((self.key, self.raw_status, status, observed,
                            self.user.mem_read(self.output, 1)[0]))
@@ -241,7 +253,7 @@ class PanelRuntime(backup.BackupBridge):
             return super()._service_ioctl(event)
         if self.operation == 3:
             result = super()._service_ioctl(event)
-            require(self.user.mem_read(self.output - 8, 17) == self.guarded_read,
+            require(self.user.mem_read(self.output - 8, len(self.guarded_read)) == self.guarded_read,
                     'Backup user copy or neighboring bytes')
             return result
         require(len(self.syscalls) == 1 and self.message is not None
@@ -262,7 +274,7 @@ class PanelRuntime(backup.BackupBridge):
             address = event['content']
             require(orig.in_range(address, 12, orig.USER_STACK, orig.USER_STACK_SIZE), 'log allocation extent')
             destination, size, flags = self.words(address, 3)
-            if size == 50:  # original type-4 event trace, alongside the 44-byte type-3 record
+            if size != orig.REQUEST_SIZE and any(size == 32 + length for _, length in self.log_shapes):
                 require(flags == 0 and self.active_message is None and self.queued_message is None
                         and orig.in_range(destination, 4, orig.USER_STACK, orig.USER_STACK_SIZE),
                         'event trace allocation')
@@ -273,6 +285,11 @@ class PanelRuntime(backup.BackupBridge):
         require(self.operation is None, 'log inside a Backup operation')
         if cmd == kernel.ALLOC:
             self.syscalls.clear()
+        elif cmd == kernel.SEND:
+            require(self.active_message is not None, 'missing event log allocation')
+            header = self.words(self.active_message, 9)
+            require(header[0] == 0x830002 and tuple(header[1:3]) in self.log_shapes
+                    and header[2] + 32 == self.log_size, 'unexpected event log header')
         result = orig.LoggerBridge._service_ioctl(self, event)
         require(result == 0, 'original log ioctl result')
         if cmd == kernel.ALLOC:
@@ -280,9 +297,7 @@ class PanelRuntime(backup.BackupBridge):
             require(orig.in_range(self.active_message - 12, self.log_size + 12,
                                   kernel.USER_POOL, kernel.POOL_SIZE), 'log block outside pool')
         elif cmd == kernel.SEND:
-            header = self.words(self.queued_message, 9)
-            require(header[0] == 0x830002 and (header[1], header[2]) in ((3, 12), (4, 18))
-                    and header[2] + 32 == self.log_size, 'unexpected event log header')
+            require(header == self.words(self.queued_message, 9), 'event log changed during send')
             self.logs.append(header)
             self.kernel.consume()  # E9809 listener, one original dequeue and free
             self.queued_message = None

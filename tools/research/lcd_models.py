@@ -171,23 +171,29 @@ def init_managers(m):
     return queue
 
 
-def init_model(m, route):
+def register_model(m, model_id, model_name, factory):
     """Let the original registry resolve the factory, with a staged loaded record."""
-    m.put(INPUT, 0, 0, route.model_id, 0)
+    m.put(INPUT, 0, 0, model_id, 0)
     m.execute(OBJ + 0x849D88, MODELS, INPUT, services=0)
-    record = m.execute(OBJ + 0x84903E, MODELS, route.model_id, services=0)
+    record = m.execute(OBJ + 0x84903E, MODELS, model_id, services=0)
     require(record and m.words(record + 8, 1) == [0x10000], 'unexpected initial model record')
     library, symbol = m.words(record + 0x10, 2)
-    name = f'Model{route.name}ToInstance'
+    name = f'Model{model_name}ToInstance'
     for address, label in ((library, 'libObj.so'), (symbol, name)):
         require(m.user.mem_read(address, len(label) + 1) == label.encode() + b'\0', 'model factory name')
     target = m.image.target.defined[name].value
-    require(target == route.factory | 1, 'model factory entry')
+    require(target == factory | 1, 'model factory entry')
     model = m.execute(OBJ + (target & ~1), 0, MODELS, services=0)
     require(model and m.words(model + 0x20, 1) == [MODELS], 'model factory output')
-    m.execute(OBJ + 0x3FDCE8, model, route.model_id, services=0)
+    m.execute(OBJ + 0x3FDCE8, model, model_id, services=0)
     # Same per-model mask as ModelBase+0x3fdcc8, without the full startup transition.
-    m.execute(OBJ + 0x3CB828, model + 0x24, route.event & ~0xFFF, services=0)
+    m.execute(OBJ + 0x3CB828, model + 0x24, 0x12000000 | (model_id << 12), services=0)
+    m.put(record + 0x1C, model)
+    return record, model
+
+
+def init_model(m, route):
+    record, model = register_model(m, route.model_id, route.name, route.factory)
     if route == DISPLAY:
         # The two original DISP_QUALITY construction fragments in ModelCamera.
         m.execute(OBJ + 0x4D4940, until=OBJ + 0x4D495A, seed={6: model + 0x1E80}, services=0)
@@ -199,7 +205,6 @@ def init_model(m, route):
         link, = m.words(model + 0x2830, 1)
         require(m.words(slot + 0x10, 1) == [0x1070008] and m.words(link, 3) == [model, slot, 0x22],
                 'display setting link')
-    m.put(record + 0x1C, model)
     return record, model
 
 
@@ -216,6 +221,13 @@ def issue(m, queue, entry, panel, overrides):
     require(entry in (PANEL, OTHER_PANEL, REAPPLY) and panel in (0, 1, 2), 'panel selector')
     require(set(overrides) <= PANEL_KEYS | {QUALITY}, 'non-panel overrides')
     m.overrides = overrides.copy()
+    args = (panel,) if entry == REAPPLY else (0, 0, panel)
+    return capture_requests(m, queue, lambda: m.execute(VIEW + entry, *args, instructions=180_000, services=48))
+
+
+def capture_requests(m, queue, run, pending=()):
+    """Observe requests and verify any already queued events by original pop and pointer identity."""
+    require(m.execute(OBJ + 0x84264C, queue, 0, services=0) == len(pending), 'initial queue depth')
     posts, requests = [], []
 
     def pushed(owner, event, flag, _):
@@ -227,11 +239,16 @@ def issue(m, queue, entry, panel, overrides):
 
     m.probes[OBJ + 0x842598] = pushed
     m.probes[OBJ + 0x8430AC] = request
-    args = (panel,) if entry == REAPPLY else (0, 0, panel)
-    m.execute(VIEW + entry, *args, instructions=180_000, services=48)
+    try:
+        run()
+    finally:
+        del m.probes[OBJ + 0x842598], m.probes[OBJ + 0x8430AC]
     count = m.execute(OBJ + 0x84264C, queue, 0, services=0)
-    del m.probes[OBJ + 0x842598], m.probes[OBJ + 0x8430AC]
-    require(count == len(posts) == len(requests) and count <= 2, 'queue or request count')
+    require(count - len(pending) == len(posts) == len(requests) <= 2, 'queue or request count')
+    for event in pending:
+        require(event and m.execute(OBJ + 0x842574, queue, 0, services=0) == event, 'prior event order')
+    require(not set(pending).intersection(posts) and len(set(pending)) == len(pending),
+            'reused pending event')
     result = []
     for event, (model_id, event_id, params) in zip(posts, requests):
         require(m.words(event + 4, 1) == [0x11004003] and m.words(event + 12, 1) == [params]

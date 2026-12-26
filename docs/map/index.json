@@ -11338,11 +11338,26 @@
         "0x00924126",
         "0x00280261",
         "0x63a64b7c",
-        "0x63a63018"
+        "0x63a63018",
+        "@M096",
+        "ModelInhWrapper",
+        "0x64b",
+        "0x1ca",
+        "0x0107146d",
+        "0x00880000",
+        "0x211260",
+        "0x207930",
+        "0x2bfe4c",
+        "0x2bfbb0",
+        "0x3f42d8",
+        "0x492eb4",
+        "0x1200600b",
+        "MID_NOTIFY_CAP_END"
       ],
       "anchor": "viewunified2.md#viewunified2-lcd-quality",
       "active_claims": [
-        "C3700001"
+        "C3700001",
+        "C3700002"
       ],
       "inactive_claims": []
     },
@@ -42006,6 +42021,15 @@
         "status": "verified-offline"
       }
     ],
+    "E3700003": [
+      {
+        "area": "viewunified2",
+        "kind": "claim",
+        "id": "C3700002",
+        "file": "3700003-a6400-display-quality-battery-and-inhibit.md",
+        "status": "verified-offline"
+      }
+    ],
     "E3800001": [
       {
         "area": "wifi-and-remote",
@@ -70863,6 +70887,9 @@
       "viewunified2"
     ],
     "3700002-a6400-display-quality-power-predicate.md": [
+      "viewunified2"
+    ],
+    "3700003-a6400-display-quality-battery-and-inhibit.md": [
       "viewunified2"
     ],
     "3800001-ilce-6400-8260-wbi-coverage-and-boot-loader-reload-of-av-cam.md": [
