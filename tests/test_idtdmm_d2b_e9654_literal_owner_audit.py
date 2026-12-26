@@ -66,7 +66,9 @@ WAS_DECOMPILED = _hexset("""
 """)
 AUDITED = WAS_LOCATED | WAS_DECOMPILED
 # Audited units that a later record gave a real ILCE-6400 owner, with that record.
-REOWNED = {0x285: "E1600012", 0x325: "E1600012", 0x3EF: "E1600012", 0x3F5: "E1600012"}
+REOWNED = {0x285: "E1600012", 0x325: "E1600012", 0x3EF: "E1600012", 0x3F5: "E1600012",
+           0x273: "E1600013", 0x2C5: "E1600013", 0x3DE: "E1600013", 0x206: "E1600013",
+           0x1DC: "E1600013", 0x3A2: "E1600013"}
 # Units whose only caller is on another body (E0886 "cross-body caller lead").
 CROSS_BODY = frozenset({0x1EE, 0x1FD, 0x240, 0x2C7, 0x339})
 
