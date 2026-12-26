@@ -1,0 +1,7 @@
+[package]
+name = "zve10-dng-check"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.88"
+publish = false
+description = "Compare saved ZV-E10 Bayer words and single-strip DNG frames offline"
