@@ -710,6 +710,38 @@
       ],
       "inactive_claims": []
     },
+    "avcam.ec-startup": {
+      "area": "avcam",
+      "name": "ILCE-6400 startup exposure, mode reports and two IDT status banks",
+      "kind": "process",
+      "address": null,
+      "aliases": [
+        "0x63ace524",
+        "0x644997d9",
+        "0x63926b68",
+        "0x6433061c",
+        "0x64330638",
+        "0x63bdf9a4",
+        "0x64408170",
+        "0x402a",
+        "SET_AF_MODE",
+        "0x63b306fc",
+        "0x63b30bd0",
+        "0x643d02f0",
+        "0x63b8bf62",
+        "0x643f1171",
+        "0x63bb3bce",
+        "0x63b8cf7c",
+        "A6ECU001"
+      ],
+      "anchor": "avcam.md#avcam-ec-startup",
+      "active_claims": [
+        "C1300025",
+        "C1300026",
+        "C1300027"
+      ],
+      "inactive_claims": []
+    },
     "avcam.ec-dispatch": {
       "area": "avcam",
       "name": "ILCE-6400 frame handler, timer 0 and EC task delivery",
@@ -745,7 +777,9 @@
       "active_claims": [
         "C1300016",
         "C1300017",
-        "C1300019"
+        "C1300019",
+        "C1300025",
+        "C1300027"
       ],
       "inactive_claims": []
     },
@@ -773,7 +807,8 @@
       "active_claims": [
         "C1300017",
         "C1300018",
-        "C1300019"
+        "C1300019",
+        "C1300026"
       ],
       "inactive_claims": []
     },
@@ -25567,6 +25602,13 @@
         "id": "C1300019",
         "file": "1300015-avcam-ec-shutter-selection.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300026",
+        "file": "1300015-avcam-ec-shutter-selection.md",
+        "status": "verified-offline"
       }
     ],
     "E1300016": [
@@ -25575,6 +25617,50 @@
         "kind": "claim",
         "id": "C1300019",
         "file": "1300016-avcam-next-ec-frame.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300025",
+        "file": "1300016-avcam-next-ec-frame.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300027",
+        "file": "1300016-avcam-next-ec-frame.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1300021": [
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300025",
+        "file": "1300021-avcam-ec-startup.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300026",
+        "file": "1300021-avcam-ec-startup.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300027",
+        "file": "1300021-avcam-ec-startup.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C204",
+        "file": "1300021-avcam-ec-startup.md",
         "status": "verified-offline"
       }
     ],
@@ -27365,6 +27451,13 @@
       }
     ],
     "E1901": [
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300026",
+        "file": "1901-avcam-forwarded-setting-rows-and-af-mode-boundaries.md",
+        "status": "verified-offline"
+      },
       {
         "area": "qemu-a6400",
         "kind": "claim",
@@ -66965,6 +67058,9 @@
     "1300016-avcam-next-ec-frame.md": [
       "avcam"
     ],
+    "1300021-avcam-ec-startup.md": [
+      "avcam"
+    ],
     "1600001-dmm-f03-rule0-headroom-and-dynamic-pool-resizing.md": [
       "dmm-idt"
     ],
@@ -74112,6 +74208,12 @@
       "platform-multidevice"
     ],
     "manifests/1300016-ec-observers.toml": [
+      "platform-multidevice"
+    ],
+    "manifests/1300021-ec-startup.csv": [
+      "platform-multidevice"
+    ],
+    "manifests/1300021-ec-status.toml": [
       "platform-multidevice"
     ],
     "manifests/8129-dfeout-driver-sequences.csv": [

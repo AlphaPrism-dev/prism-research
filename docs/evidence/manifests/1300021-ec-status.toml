@@ -1,0 +1,153 @@
+# E1300021. Additional independent observations with the pinned v7 observer.
+
+[profile.P15]
+capture = "76818d4e11ab3f400a0eade5d269058d741361e4daa7d9ee487d7f93ef1ff9fe"
+trace = "444c22fd1d1dbd822c3705dd6b386331e26aca31766352fe7d02e9a8b0a0f820"
+plugin = "ecb3a91db1aa00170eeae02cebee5d2dab6ef8e53a1e24aaea244c4e1fbfa4b7"
+max_events = 80000
+pause = 16
+probes = [
+  "arm:0x63924a38", "post:0x6392542c", "down:0x63921ad4", "vdpre:0x63927134",
+  "shutter:0x63928d5c", "job:0x63b8c7e4", "tag:0x63b8be42", "query:0x63db8316",
+  "main:0x6392527c", "converted:0x63b9f3de", "port:0x63b2ebce", "laneA:0x63b2ed70",
+  "publish:0x63b2ee16", "run2:0x63926104", "VDpost:0x639258c4", "drive:0x63922d40",
+  "callback:0x63d3cecc", "release:0x63b8c81a", "toggle:0x63b8c814", "work:0x63b8ce5c",
+  "startExp:0x63b8cf78", "runMode:0x63bb2cf6", "sourceA:0x63b5a504", "putA:0x63b5b5ce",
+  "putB:0x63b59220", "doneA:0x63b5b5da", "switcher:0x63dbba26", "jobCall:0x63bb3dd2",
+  "taskEnd:0x63b8cf7c", "runEC:0x63bb3b80", "check238:0x63bb3bc4", "check239:0x63bb3bce",
+  "check203:0x63bb3bd8", "proceed:0x63bb3be0", "normal:0x63bb3dd6", "earlyReturn:0x63bb3e7c",
+  "reportSlot:0x638e8430", "poll:0x638e8444", "gate:0x638e85a0", "step:0x63d38122",
+  "complete:0x638e8518", "writer:0x63bdf9e0", "checkAF:0x63bd7570", "dispatchAF:0x63be0cd4",
+  "setAF:0x63bdf9a4", "wordOne:0x63d10184", "modeHelper:0x638614a0", "modeResult:0x63bdf9b0",
+  "finalAF:0x63bdfa08", "beginHS3:0x63926ada", "modeReport:0x63926b68", "commit:0x63926c78",
+  "advance:0x63d3812a", "gov:0x63b8bede", "gateOne:0x63b8bf62", "modeStep:0x63d3810a",
+  "bankStatus:0x63baca50", "setStatus:0x63b2ed60", "producer:0x63b2eba4", "stageInfo:0x63b2ebea",
+  "lookAtAF:0x63be0d1e", "stageT:0x63b2ec14",
+]
+derefs = [
+  "shutter:r3+0xa44:16", "shutter:r3+0xed0:4", "shutter:r3+0x948:16", "shutter:r3+0x266c:36",
+  "shutter:r3+0xa24:4", "shutter:r3+0xecd:1", "shutter:r3+0xed8:4", "tag:r7+0x2d8:4",
+  "tag:r7+0x7f8:1", "query:r4+0x130:40", "converted:r5+0:36", "laneA:r7+0:12",
+  "laneA:r6+0:12", "publish:r3+0:4", "startExp:r0+0:16", "startExp:r2+0x130:40",
+  "startExp:r3+0x200:16", "startExp:r3+0x280:16", "runMode:r0+0:32", "runMode:r1+0:16",
+  "sourceA:r0+0:16", "sourceA:r2+0:16", "doneA:r4+0x200:32", "runEC:r1+0x200:8",
+  "runEC:r1+0x238:8", "check238:r1+0x238:8", "check239:r1+0x238:8", "check203:r1+0x200:8",
+  "gate:r0+0:24", "gate:r0+0x18:26", "gate:r0+0x32:26", "checkAF:r0+0:16",
+  "dispatchAF:r0+0:16", "setAF:r0+0:16", "modeResult:r5+0:12", "finalAF:r5+0:12",
+  "modeReport:r3+0:16", "advance:r0+0:24", "advance:r0+0x18:26", "advance:r0+0x32:26",
+  "gov:r4+0xa72:35", "gateOne:r4+0xa72:35", "modeStep:r0+0:24", "bankStatus:r6+0x84c:24",
+  "setStatus:r3+0x84c:24", "stageInfo:r4+0:56", "lookAtAF:r4+0:16", "stageT:r4+0:56",
+]
+vmem_ranges = [
+]
+
+[profile.P19]
+capture = "22a0755080ed69677e71834d8228253c5367a2a53f083f22800f596310e6347a"
+trace = "190da8b28485309baefeffca0f3ab1d61a6dd56477319eac59233bc091ab8096"
+plugin = "ceb8aa82e06015800dc4de86dd99ba7bb1669a2155756f5893d1a65ce37e4035"
+max_events = 240000
+pause = 18
+probes = [
+  "arm:0x63924a38", "post:0x6392542c", "down:0x63921ad4", "vdpre:0x63927134",
+  "shutter:0x63928d5c", "job:0x63b8c7e4", "work:0x63b8ce5c", "tag:0x63b8be42",
+  "dispatch:0x63b8cf78", "first:0x63b5b5ce", "second:0x63b59220", "callback:0x63d3cecc",
+  "main:0x6392527c", "doneA:0x63b5b5da", "doneB:0x63b5922a", "converted:0x63b9f3de",
+  "hs:0x63926104", "report:0x63926ada", "match:0x638e85a0", "reportDone:0x63926c78",
+  "afWrite:0x63bdf9e0", "sync:0x63b306fc", "idt:0x63b2eba4", "publish:0x63b2ee16",
+  "skip:0x63b8bf62", "driver:0x63922d40", "phase:0x639258c4", "emitCS:0x63926ac0",
+  "marker:0x63d3812a", "finish:0x638e8518", "complete:0x63926c94", "armEC:0x63926a94",
+  "flash:0x63926abc", "seq:0x639242d8", "lhs:0x63ace244", "checkMMU:0x63779280",
+  "getMMU:0x6376476e", "top:0x63764768", "evt0:0x635dcf68", "setFlag:0x635dcf30",
+  "clearFlag:0x635dcf4c", "eventOut:0x635dcf7e", "postArm:0x639253e0", "timer:0x63925480",
+  "end2:0x63926cb8", "switched:0x63925b80", "prepare:0x63925e2e", "stage:0x63925e40",
+  "completeVD:0x63925f14", "driverA:0x63922f6a", "clock1:0x639afe6c", "clock2:0x639afeca",
+  "clock3:0x639afeee", "clkR:0x639afec6", "portDFE:0x6378623c", "gate800:0x63926282",
+  "tail:0x63926f20", "sent:0x6393ff78",
+]
+derefs = [
+  "shutter:r3+0xa44:16", "shutter:r3+0xed0:4", "shutter:r3+0x948:16", "shutter:r3+0x266c:36",
+  "shutter:r3+0xa24:4", "shutter:r3+0xecd:1", "shutter:r3+0xed8:4", "tag:r7+0x2d8:4",
+  "tag:r7+0x7f8:1", "dispatch:r3+0x200:16", "dispatch:r3+0x280:16", "doneA:r4+0x200:32",
+  "doneB:r4+0x280:32", "converted:r5+0:36", "match:r0+0:24", "match:r0+0x18:26",
+  "match:r0+0x32:26", "afWrite:r5+0:10", "marker:r0+0:24",
+]
+vmem_ranges = [
+  "0xf3030080:0xf30300a0", "0xf3031080:0xf30310c0", "0xf3031700:0xf3031800", "0xfc0a1000:0xfc0a2000",
+  "0xf2804000:0xf2807000", "0x64506aa8:0x64506aac", "0x645069e8:0x645069ec",
+]
+
+[profile.P21]
+capture = "9ac2dc209388b94afab844850cd253a761b411c58e42a216de41b3e6925564e5"
+trace = "7903389e0bda2f96e3a8a5ef1174efabf2f6cdba7c5b01f75a4d6ebea6dc0a41"
+plugin = "77e8f8f228e9e455e627208b3488de1525486885d6bcddc8e0d5e9dc16f84451"
+max_events = 230000
+pause = 23
+probes = [
+  "arm:0x63924a38", "post:0x6392542c", "down:0x63921ad4", "vdpre:0x63927134",
+  "shutter:0x63928d5c", "job:0x63b8c7e4", "work:0x63b8ce5c", "tag:0x63b8be42",
+  "dispatch:0x63b8cf78", "first:0x63b5b5ce", "second:0x63b59220", "callback:0x63d3cecc",
+  "main:0x6392527c", "doneA:0x63b5b5da", "doneB:0x63b5922a", "converted:0x63b9f3de",
+  "hs:0x63926104", "report:0x63926ada", "match:0x638e85a0", "reportDone:0x63926c78",
+  "afWrite:0x63bdf9e0", "sync:0x63b306fc", "idt:0x63b2eba4", "publish:0x63b2ee16",
+  "skip:0x63b8bf62", "driver:0x63922d40", "phase:0x639258c4", "emitCS:0x63926ac0",
+  "marker:0x63d3812a", "finish:0x638e8518", "armEC:0x63926a94", "flash:0x63926abc",
+  "seq:0x639242d8", "lhs:0x63ace244", "checkMMU:0x63779280", "postArm:0x639253e0",
+  "timer:0x63925480", "end2:0x63926cb8", "switched:0x63925b80", "prepare:0x63925e2e",
+  "stage:0x63925e40", "completeVD:0x63925f14", "driverA:0x63922f6a", "tail:0x63926f20",
+  "openCache:0x635dd8f8", "open:0x6011a4a0", "close:0x6011a4cc", "writeA:0x63cc8b5c",
+  "setA:0x63cc8ca2", "setB:0x63cc8b68", "program:0x63778e0a", "startA:0x63b3a4ae",
+  "update:0x63b334bc", "receive:0x63924668", "readBack:0x63b2ed60", "line:0x63b30bd0",
+  "status:0x63b2ec14", "outA:0x63926c94", "property:0x63cc52c6", "taskID:0x635dd202",
+  "hs3:0x63926ae2", "flagGate:0x63926282",
+]
+derefs = [
+  "shutter:r3+0xa44:16", "shutter:r3+0xed0:4", "shutter:r3+0x948:16", "shutter:r3+0x266c:36",
+  "shutter:r3+0xa24:4", "shutter:r3+0xecd:1", "shutter:r3+0xed8:4", "tag:r7+0x2d8:4",
+  "tag:r7+0x7f8:1", "dispatch:r3+0x200:16", "dispatch:r3+0x280:16", "doneA:r4+0x200:32",
+  "doneB:r4+0x280:32", "converted:r5+0:36", "match:r0+0:24", "match:r0+0x18:26",
+  "match:r0+0x32:26", "afWrite:r5+0:10", "marker:r0+0:24",
+]
+vmem_ranges = [
+  "0xf3015000:0xf3016000", "0xf3003000:0xf3004000", "0x604f7820:0x604f7824", "0x643d0888:0x643d088c",
+  "0x643d0b60:0x643d0b64", "0x643d09f4:0x643d09f8",
+]
+
+[profile.P24]
+capture = "f6cad9d3d65740fe2d1437832be374fcdbf7fac455e4c6b7eb685193fdf78e65"
+trace = "3896848fbcd21ac22520cf915c93bbd764ef8ca8c20ce038e8ae0abc69881ad1"
+plugin = "b605f1b273f03adfcfa6ae7135fbee1ea0a06bd11885f609bf98b6662006a341"
+max_events = 240000
+pause = 15
+probes = [
+  "arm:0x63924a38", "post:0x6392542c", "down:0x63921ad4", "vdpre:0x63927134",
+  "shutter:0x63928d5c", "job:0x63b8c7e4", "work:0x63b8ce5c", "tag:0x63b8be42",
+  "dispatch:0x63b8cf78", "first:0x63b5b5ce", "second:0x63b59220", "toggle:0x63b8c814",
+  "callback:0x63d3cecc", "main:0x6392527c", "doneA:0x63b5b5da", "doneB:0x63b5922a",
+  "converted:0x63b9f3de", "hs:0x63926104", "report:0x63926ada", "reply3:0x63926b68",
+  "poll:0x638e8444", "match:0x638e85a0", "assign:0x63d38122", "reportDone:0x63926c78",
+  "afWrite:0x63bdf9e0", "afDone:0x63bdfa08", "portIn:0x63b3071e", "enable:0x63b30732",
+  "source:0x63b30b3c", "echoA:0x63b30c74", "echoB:0x63b30c98", "idt:0x63b2eba4",
+  "secondFlag:0x63b2ed60", "flags:0x63b8bede", "skip:0x63b8bf62", "recordEnd:0x63b8cf7c",
+  "modeStatus:0x63925b72", "reportReady:0x63926ae2", "driver:0x63922d40", "phase:0x639258c4",
+  "selectSlot:0x63d3d0c8", "slotChoice:0x63ace0fa", "writeMode:0x63acfb6c", "emitCS:0x63926ac0",
+  "copy:0x63d3d0d2", "start:0x63925b5c", "switcher:0x63dbba26", "marker:0x63d3812a",
+  "finish:0x638e8518", "complete:0x63926c94", "seq:0x639242d8", "wrong4:0x63926b88",
+  "slot1:0x63926b46", "slot9:0x63926c16", "slot10:0x63926bf4", "begin4:0x63938e28",
+  "state1:0x639263e2", "state3:0x63925b80", "transfer1:0x63ace524", "transfer2:0x63ace554",
+  "switch1:0x63d3d0b0", "phase3:0x63926aae", "e1:0x63926c74",
+]
+derefs = [
+  "shutter:r3+0xa44:16", "shutter:r3+0xed0:4", "shutter:r3+0x948:16", "shutter:r3+0x266c:36",
+  "shutter:r3+0xa24:4", "shutter:r3+0xecd:1", "shutter:r3+0xed8:4", "tag:r7+0x2d8:4",
+  "tag:r7+0x7f8:1", "dispatch:r3+0x200:16", "dispatch:r3+0x280:16", "doneA:r4+0x200:32",
+  "doneB:r4+0x280:32", "converted:r5+0:36", "reply3:r3+0:2", "match:r0+0:24",
+  "match:r0+0x18:26", "match:r0+0x32:26", "afWrite:r5+0:10", "source:r3+0x150:28",
+  "secondFlag:r3+0x84c:24", "flags:r4+0xa72:35", "recordEnd:r7+0x200:32", "recordEnd:r7+0x280:32",
+  "modeStatus:r0+0:4", "reportReady:r3+0x24:4", "copy:r3+0:2", "marker:r0+0:24",
+]
+vmem_ranges = [
+  "0x643547cc:0x643547ce", "0x641f3774:0x641f3776", "0x641f3940:0x641f3942", "0x64409c5c:0x64409c5e",
+  "0x64409c7c:0x64409c7e", "0x64354166:0x64354168", "0x644997d9:0x644997da", "0x6434ca90:0x6434ca94",
+  "0x6434caa4:0x6434caa8", "0x64330614:0x64330618", "0x64330632:0x6433064c", "0x64354174:0x64354176",
+  "0x6434ca84:0x6434ca88", "0x6434ca94:0x6434ca98",
+]

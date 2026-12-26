@@ -58,6 +58,7 @@ class Cut:
     data: bytes
     shared: int
     grid: bytes
+    sync: bytes = b""
 
 
 @dataclass(frozen=True)
@@ -130,13 +131,16 @@ def interval(log: bytes, end: int) -> tuple[str, list[dict]]:
     raise ValueError("Missing complete interval after the cut")
 
 
-def witness(rows: list[dict], frame: int) -> Expected:
+def witness(rows: list[dict], frame: int, *, startup: bool = False) -> Expected:
+    retained = startup and any(e["id"] == "skip" for e in rows)
+    writers = ("first", "doneA", "second", "doneB")
     required = ("arm", "vdpre", "countdown", "putA", "putB", "putC", "shutter",
                 "ecvd", "issue", "submit", "submitted", "job", "wrapper", "work",
                 "inputTag", "tag", "dispatch", "first", "doneA", "second", "doneB",
                 "toggle", "release", "callback",
                 "post", "down", "lookup", "lookup", "lookup", "lookup", "converted")
-    check(tuple(e["id"] for e in rows if e["id"] in required), required, "next interval")
+    order = tuple(e["id"] for e in rows if e["id"] in required)
+    check(order, tuple(k for k in required if not retained or k not in writers), "next interval")
     by_id = {e["id"]: e for e in rows}
 
     def reg(name, index):
@@ -175,10 +179,10 @@ def witness(rows: list[dict], frame: int) -> Expected:
     pair = reg("tag", 2), reg("tag", 3)
     check((mem("tag", 0x643F1730, 1, 1)[0], mem("inputTag", 0x6449DF12, 2)[0]), pair, "tag bytes")
     names = [e["id"] for e in rows if e["id"] in ("tag", "hold", "dispatch", "plane", "grid", "query", "first")]
-    middle = ["hold", "dispatch"] if pair[0] == pair[1] else [
-        "dispatch", *(("plane", "grid") if "plane" in names else ()), "query",
-    ]
-    check(names, ["tag", *middle, "first"], "tag and meter path")
+    middle = (["hold"] if pair[0] == pair[1] else []) + ["dispatch"]
+    if not retained and pair[0] != pair[1]:
+        middle += (["plane", "grid"] if "plane" in names else []) + ["query"]
+    check(names, ["tag", *middle, *([] if retained else ["first"])], "tag and meter path")
     if "plane" in names:
         check((reg("plane", 0), reg("grid", 7)), (PLANE, GRID), "plane addresses")
     if "query" in names:
@@ -189,16 +193,14 @@ def witness(rows: list[dict], frame: int) -> Expected:
     query = mem("query", METER + 0x130, 40) if "query" in names else None
     samples = () if "plane" not in names else (mem("plane", PLANE, 16), mem("grid", GRID, 16),
                                                mem("grid", GRID + 0xB40, 16, 1))
-    records = mem("doneA", SOURCE + 0x200, 32), mem("doneB", SOURCE + 0x280, 32)
-    check((int(by_id["first"]["regs"]["lr"], 16), int(by_id["doneA"]["regs"]["lr"], 16),
-           reg("second", 7), reg("doneB", 7)),
-          (SOURCE + 0x200, SOURCE + 0x210, SOURCE + 0x280, SOURCE + 0x290), "record store destinations")
-    for (writer, done), record in zip((("first", "doneA"), ("second", "doneB")), records, strict=True):
-        check((reg(writer, 4), reg(done, 4)), (SOURCE, SOURCE), "record destination bases")
-        # R0..R3 carry the first STM and then the second. Equal exposure
-        # halfwords alone would not detect a change to the other bytes.
-        check(tuple(reg(name, i) for name in (writer, done) for i in range(4)) == unpack_from("<8I", record),
-              True, f"{writer} two store groups and readback")
+    if retained:
+        check((reg("skip", 3), reg("gateB", 3), reg("recordEnd", 7)), (1, 1, SOURCE),
+              "suppression and retained object")
+        records = mem("recordEnd", SOURCE + 0x200, 32), mem("recordEnd", SOURCE + 0x280, 32, 1)
+        check(tuple(buf[:16] for buf in records) == before, True, "retained record prefixes")
+    else:
+        records = mem("doneA", SOURCE + 0x200, 32), mem("doneB", SOURCE + 0x280, 32)
+        writer_readback(by_id, records)
     values = tuple(register(e, 0) for e in rows if e["id"] == "lookup")
     check([(register(e, 1), register(e, 2)) for e in rows if e["id"] == "lookup"],
           [(0, 0)] * 4, "ordinary exposure lookup")
@@ -209,13 +211,29 @@ def witness(rows: list[dict], frame: int) -> Expected:
                     samples, records, values, tuple(word(aux, p) for p in AUX_FIELDS))
 
 
-def snapshot(root: Path, sample: dict, role: str, phase: str, image: bytes):
+def writer_readback(by_id: dict, records: tuple[bytes, bytes]):
+    def reg(name, index):
+        return register(by_id[name], index)
+
+    check((int(by_id["first"]["regs"]["lr"], 16), int(by_id["doneA"]["regs"]["lr"], 16),
+           reg("second", 7), reg("doneB", 7)),
+          (SOURCE + 0x200, SOURCE + 0x210, SOURCE + 0x280, SOURCE + 0x290), "record store destinations")
+    for (writer, done), record in zip((("first", "doneA"), ("second", "doneB")), records, strict=True):
+        check((reg(writer, 4), reg(done, 4)), (SOURCE, SOURCE), "record destination bases")
+        # R0..R3 carry the first STM and then the second. Equal exposure
+        # halfwords alone would not detect a change to the other bytes.
+        check(tuple(reg(name, i) for name in (writer, done) for i in range(4)) == unpack_from("<8I", record),
+              True, f"{writer} two store groups and readback")
+
+
+def snapshot(root: Path, sample: dict, role: str, phase: str, image: bytes, *, startup=False):
     check(sample["role"], role, "sample role")
     pins = sample["sha256"]
     check(len(pins), 3, "RAM file pins")
     raw = read(root / f"{role}.bin", 24 << 20, pins[0])
     shared = read(root / f"{role}-ext.bin", 0x5000, pins[1])[0x610]
-    grid = read(root / f"{role}-stats.bin", 4096, pins[2])[0x390:0xDE0]
+    page = read(root / f"{role}-stats.bin", 4096, pins[2])
+    grid = page[0x390:0xDE0]
     end = CODE_END - ORIL_BASE
     check(raw[4096:end] == image[4096:end], True, "QEMU executable after vector page")
     check([word(raw, FRAME + i - ORIL_BASE) for i in OUTPUTS], sample["counts"], "captured counts")
@@ -229,7 +247,8 @@ def snapshot(root: Path, sample: dict, role: str, phase: str, image: bytes):
     frame = word(raw, TIMING - ORIL_BASE)
     check((frame, word(raw, TIMING + 12 - ORIL_BASE), sample["field"]),
           (sample["frame"], frame & 1, frame & 1), "prior frame")
-    return Cut(role, phase, frame, raw[DATA - ORIL_BASE:GOT - ORIL_BASE], shared, grid)
+    return Cut(role, phase, frame, raw[DATA - ORIL_BASE:GOT - ORIL_BASE], shared, grid,
+               page[0xED8:0xFDC] if startup else b"")
 
 
 def _load(root: Path, image: bytes, explicit_pin: str | None):

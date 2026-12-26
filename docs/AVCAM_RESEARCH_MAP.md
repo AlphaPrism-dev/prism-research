@@ -234,8 +234,10 @@ answer. Effort is quoted as the measured scope, not as an estimate.
   archived QEMU observations constrain the replay. The
   [next-frame comparison](evidence/1300016-avcam-next-ec-frame.md)
   also checks the submitted exposure job, its two output records and the
-  earlier HS and IDT inputs against eight newer QEMU boots. The complete
-  scheduler and physical timing remain open.
+  earlier HS and IDT inputs against eight newer QEMU boots. The
+  [paired startup samples](evidence/1300021-avcam-ec-startup.md)
+  show how a mode report, AF delivery and two IDT publications affect
+  the records. The complete scheduler and physical timing remain open.
 - **Shard:** `S2C_isp_imaging` — 156 functions, 30 tags (`[TRK]` 339,
   `[FACE]` 72, `[GOLFSHOT]` 64, `[Staple]` 49, `[Astra]` 43, `[ADJ]` 27),
   24 MMIO pages.

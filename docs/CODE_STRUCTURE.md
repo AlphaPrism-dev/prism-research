@@ -395,6 +395,7 @@ One-purpose research, analysis, probe and replay modules. Family prefixes:
 | `cp_`, `cpmap_` | CP image/volume parsing and static census (indexer, domains, shards, dashboard, query, fieldscan, reach). |
 | `avcam_` | av-cam.bin indexing, shards, domains, xrefs, spec engines (`linked_v12..v15`, `concolic_v16`), dashboard, Ghidra import, cross-build translation. |
 | `avcam_ec_counts`, `avcam_ec_dispatch` | [EC conversion](evidence/1300013-avcam-ec-count-table.md), [frame replay](evidence/1300014-avcam-ec-timer-and-queues.md) and [comparison with the next observed frame](evidence/1300016-avcam-next-ec-frame.md). The private `_avcam_ec_` modules separate the guest, event schedule and QMP evidence. |
+| `_avcam_ec_startup*` | [Two pauses per startup frame](evidence/1300021-avcam-ec-startup.md) with separate trace validation, original CPU execution and cross-frame comparison. |
 | `dfeout_` | DFE output-path indexing, shards, domains, scans, dashboard. |
 | `dmm_`, `idt_`, `idtdmm_` | `idt_cam.bin` container decode, `DmmConfig` multi-body budgets (`dmm_bodies`), DMM unit consumer scans, dashboard. |
 | `spica_`, `uxcscn_`, `vcdcodec_` | SPICA/CCNR, `.uxc`/`.uxd` scene containers, and MIPS32LE VCD codec indexers, Unicorn replays (`vcdcodec_mips_replay`), dashboards. |

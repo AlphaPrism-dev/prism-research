@@ -30,6 +30,7 @@ records = [
   "E1300014",
   "E1300015",
   "E1300016",
+  "E1300021",
 ]
 deep_reviewed = [
   "E0759",
@@ -48,6 +49,7 @@ deep_reviewed = [
   "E1300014",
   "E1300015",
   "E1300016",
+  "E1300021",
 ]
 not_covered = """
 DMM kernel driver internals (dmm-idt area), per-mod FilmSimulations/SLog3Ext userland
@@ -113,6 +115,13 @@ kind = "function"
 name = "ILCE-6400 EC halfword to count and secondary code"
 aliases = ["0x63db5676", "0x63b4d32c", "0x63b4da24", "0x63e6ac2a", "0x63b4d6e0", "EC count table"]
 summary = "The converter selects one of three six-byte-stride halfword columns or produces a separate code above a set of immediate thresholds."
+
+[[entity]]
+id = "avcam.ec-startup"
+kind = "process"
+name = "ILCE-6400 startup exposure, mode reports and two IDT status banks"
+aliases = ["0x63ace524", "0x644997d9", "0x63926b68", "0x6433061c", "0x64330638", "0x63bdf9a4", "0x64408170", "0x402a", "SET_AF_MODE", "0x63b306fc", "0x63b30bd0", "0x643d02f0", "0x63b8bf62", "0x643f1171", "0x63bb3bce", "0x63b8cf7c", "A6ECU001"]
+summary = "The paired startup trace separates an original status report, an external AF command and a four-frame hold caused by the two IDT status objects. The replay compares each successor with the original code and with both pauses of the next frame."
 
 [[entity]]
 id = "avcam.ec-dispatch"
@@ -241,6 +250,27 @@ entities = ["avcam.ec-dispatch", "avcam.ec-counts", "avcam.ec-shutter"]
 status = "verified-offline"
 text = "From 48 ILCE-6400 QMP pauses, the original VD_Pre submits to MBF 0x26, the real job alternates slots and calls its release, and the original timer and EC receiver convert the new records. Both 32-byte records match the next QEMU interval in all 48 cases. Skipping a prior HS callback changes the table and two halfwords. Skipping the IDT publication loses a tag transition. Skipping a partial job loses the slot. All four omissions preserve the final counts. This is a declared partial schedule, including negative UIPC results and 44 HS jump diagnostics."
 evidence = ["E1300016", "E1300015", "E1300014", "E1300013"]
+
+[[claim]]
+id = "C1300025"
+entities = ["avcam.ec-startup", "avcam.ec-dispatch"]
+status = "verified-offline"
+text = "Across three stock ILCE-6400 QEMU startups, the original slot-3 report of 0x481 releases the 0x8a3c wait. The script advances from 32 to 42 and changes slot 2 from 0x32e to 0x302. Omitting the report alters both exposure records even though the four conversion arguments and three shutter counts still agree."
+evidence = ["E1300021", "E1300016"]
+
+[[claim]]
+id = "C1300026"
+entities = ["avcam.ec-startup", "avcam.ec-shutter"]
+status = "verified-offline"
+text = "Replaying the intervening 0x402a request through the original dispatcher with mode word 1 changes AF mode 4 to 0. Without it the first record's +12 code is 0x14e8 instead of 0x13e8 and the later auxiliary count is 2 instead of 4. The three earlier stores are unchanged."
+evidence = ["E1300021", "E1300015", "E1901"]
+
+[[claim]]
+id = "C1300027"
+entities = ["avcam.ec-startup", "avcam.ec-dispatch"]
+status = "verified-offline"
+text = "The status 4 at two IDT results leads to the byte at 0x643f1171 and four consecutive holds in each startup. Even the first changed tag can retain the records. The two independent pauses for each of 78 successors agree, and all 75 available adjacent checks reproduce the early and late auxiliary words, both records, counts, gate, slot and tag."
+evidence = ["E1300021", "E1300016"]
 
 # ---------------------------------------------------------------- frontier
 

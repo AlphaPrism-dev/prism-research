@@ -251,15 +251,21 @@ def verify(dev: Path, run60: Path, *, reverse=False):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("dev", type=Path, help="ILCE-6400 updater's extracted 0700_part_image/dev directory")
-    parser.add_argument("run60", type=Path, help="E8146 run60 directory, or one v4 capture with --next-frame")
+    parser.add_argument("run60", type=Path, help="E8146 run60, a v4 next-frame capture, or a startup capture")
     parser.add_argument("--reverse", action="store_true", help="reverse trial order")
-    parser.add_argument("--next-frame", action="store_true", help="compare six subsequent frames in a v4 QMP run")
-    parser.add_argument("--capture-sha256", help="independently verified capture.json SHA-256 for a new v4 run")
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--next-frame", action="store_true", help="compare six subsequent frames in a v4 QMP run")
+    group.add_argument("--startup", action="store_true", help="compare both pauses in each of 26 A6ECU001 frames")
+    parser.add_argument("--capture-sha256", help="independently verified capture.json digest for a new QMP run")
     args = parser.parse_args(argv)
-    if args.capture_sha256 is not None and not args.next_frame:
-        parser.error("--capture-sha256 requires --next-frame")
+    if args.capture_sha256 is not None and not (args.next_frame or args.startup):
+        parser.error("--capture-sha256 requires --next-frame or --startup")
     try:
-        if args.next_frame:
+        if args.startup:
+            from tools.research import _avcam_ec_startup
+            receipt = _avcam_ec_startup.verify(args.dev, args.run60, explicit_pin=args.capture_sha256,
+                                               reverse=args.reverse)
+        elif args.next_frame:
             from tools.research import _avcam_ec_next_frame
             receipt = _avcam_ec_next_frame.verify(args.dev, args.run60, explicit_pin=args.capture_sha256,
                                                    reverse=args.reverse)

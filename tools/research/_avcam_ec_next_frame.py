@@ -245,7 +245,7 @@ class Statuses:
                     adc_720018_zero=1 + post + main)
 
 
-def advance(g, prior, *, traced):
+def advance(g, prior, *, traced, startup=False):
     """Schedule one new frame without consulting the post-cut log."""
     sent_jobs, sent_main, sent_ec = prior
     check(g.word(CLOCK_SPAN), 17000, "post limit")
@@ -274,17 +274,28 @@ def advance(g, prior, *, traced):
     gate = g.word(FRAME + 0xEC0), g.word(FRAME + 0xECD, 1), g.word(FRAME + 0xED8)
     old = g.word(0x643F1730, 1)
     slot = g.word(SLOT, 1)
+    if startup:
+        previous = tuple(g.kernel.read(SOURCE + off, 32) for off in (0x200, 0x280))
     g.at(400)
     receive(g, QUEUE_JOB, 0x63B8C7E4)
+    suppressed = startup and g.kernel.hits[0x63B8BF62] == 1
+    if startup:
+        check(g.kernel.hits[0x63B8BF62], int(suppressed), "result flag stores")
+        check(g.word(0x643F1171, 1), int(suppressed), "result flag")
+        check_calls(g, {0x63B8CF7C: 1})
+        if suppressed:
+            check_calls(g, {0x63BB3BCE: 1, 0x63BB3BE0: 0, 0x63B5B5CE: 0, 0x63B59220: 0})
     check_calls(g, {0x63B8C694: 1, 0x63B8CE5C: 1, 0x63B8BE42: 1, 0x63B8C814: 1, 0x63D3CECC: 1,
-                    0x63B5B5DA: 1, 0x63B5922A: 1})
+                    0x63B5B5DA: int(not suppressed), 0x63B5922A: int(not suppressed)})
     job_buffer(g, sent_jobs + 1, False)
     pair = old, g.word(TAG, 1)
     check(g.word(SLOT, 1), slot ^ 1, "slot toggle")
-    check_calls(g, {0x63B8BE50: int(pair[0] == pair[1]), 0x63DB8316: int(pair[0] != pair[1])})
+    check_calls(g, {0x63B8BE50: int(pair[0] == pair[1]), 0x63DB8316: int(pair[0] != pair[1] and not suppressed)})
     check(g.samples, 1320 * g.kernel.hits[0x63BABE3C], "grid read count")
     check(g.shared_reads, 1, "single external load")
     buffers = tuple(g.kernel.read(SOURCE + off, 32) for off in (0x200, 0x280))
+    if suppressed:
+        check(buffers == previous, True, "both retained records")
     records = tuple(g.word(SOURCE + off, 2) for off in RECORDS)
     grid = (g.kernel.read(logs.PLANE, 16), g.kernel.read(GRID, 16), g.kernel.read(GRID + 0xB40, 16))
     post(g, sent_ec + 1)
@@ -294,6 +305,9 @@ def advance(g, prior, *, traced):
                   selector=g.word(SELECTOR), records=records, samples=g.samples, outputs=auxiliary(g),
                   instructions=sum(n for _, n in g.windows), windows=len(g.windows),
                   ram=sha256(g.kernel.read(DATA, GOT - DATA)).hexdigest(), ports=digest(g.ports.all_events()))
+    if startup:
+        result.update(suppressed=suppressed, changed_bytes=sum(x != y for x, y in
+                      zip(b"".join(previous), b"".join(buffers), strict=True)))
     return result, buffers, grid if g.samples else (), monitor
 
 

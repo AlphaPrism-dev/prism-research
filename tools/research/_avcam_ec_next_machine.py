@@ -115,13 +115,15 @@ def external_access(pc, address, size, next_sample):
 class NextMachine(Machine):
     """Only this trial adds the worker receiver, the external data guards and timer 1."""
 
+    port_type = NextPorts
+
     def __init__(self, dev: Path, image: bytes, cut: Cut, *, original_objects=False):
         buf = cut.data if original_objects else boot_objects(cut.data, image)
         inputs = Inputs(dev, dev, image, {cut.role: buf})
         pins = Pins(field_bits=unpack_from("<I", buf, TIMING + 12 - DATA)[0], adc=0)
         super().__init__(inputs, cut.role, pins, observed=False, packaged=not original_objects,
                          tail=0xA5A5, peripherals=False)
-        self.ports = NextPorts(pins, self.frame, self.limit)
+        self.ports = self.port_type(pins, self.frame, self.limit)
         self.ports.install(self.vm)
         self.shared_reads = 0
         self.samples = 0
