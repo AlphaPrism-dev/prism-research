@@ -22,7 +22,7 @@
     "avcam": {
       "title": "av-cam.bin (ORIL RTOS) static index, cross-build translation, and shard maturity",
       "doc": "docs/map/avcam.md",
-      "reviewed": "2026-12-14",
+      "reviewed": "2026-12-26",
       "evidence_span": "see record index"
     },
     "bionz-xr": {
@@ -584,7 +584,8 @@
         "C1300001",
         "C1300002",
         "C1300003",
-        "C1300004"
+        "C1300004",
+        "C1300028"
       ],
       "inactive_claims": []
     },
@@ -683,6 +684,31 @@
       "anchor": "avcam.md#avcam-a7m3-s1c-s2a",
       "active_claims": [
         "AVC07"
+      ],
+      "inactive_claims": []
+    },
+    "avcam.audio-stop": {
+      "area": "avcam",
+      "name": "ILCE-6400 XAVC S audio stop request",
+      "kind": "function",
+      "address": "0x63c3bb74",
+      "aliases": [
+        "COMMAND_STOP_ENCODE",
+        "EncodeStopSampleNum",
+        "send_yc_pin_a",
+        "0x6369ffcc",
+        "0x63678c78",
+        "0x63678974",
+        "0x63672794",
+        "0x63d5f416",
+        "0x639d6a9a",
+        "0x639d7194",
+        "0x640d76cc",
+        "0x6412d74c"
+      ],
+      "anchor": "avcam.md#avcam-audio-stop",
+      "active_claims": [
+        "C1300028"
       ],
       "inactive_claims": []
     },
@@ -11495,6 +11521,7 @@
     "0x63acac20": "img.color-axis-classifier",
     "0x63acad40": "img.color-score-dispatch",
     "0x63c01ad4": "img.photometric-magnitude",
+    "0x63c3bb74": "avcam.audio-stop",
     "0x63d8e63a": "img.color-q18",
     "0x64351e44": "spica.4k-tap-record",
     "0xF1000000": "dev.gpes-bar",
@@ -25393,6 +25420,15 @@
         "kind": "frontier",
         "id": "F02",
         "file": "1300004-avcam-concolic-v16-s9r-upgrades.md"
+      }
+    ],
+    "E1300022": [
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300028",
+        "file": "1300022-avcam-audio-stop-request.md",
+        "status": "verified-offline"
       }
     ],
     "E1600001": [
@@ -66735,6 +66771,9 @@
     "1300004-avcam-concolic-v16-s9r-upgrades.md": [
       "avcam"
     ],
+    "1300022-avcam-audio-stop-request.md": [
+      "avcam"
+    ],
     "1600001-dmm-f03-rule0-headroom-and-dynamic-pool-resizing.md": [
       "dmm-idt"
     ],
@@ -73876,6 +73915,10 @@
       "usb-composite"
     ],
     "manifests/0110-local-evidence-inventory.json": [
+      "platform-multidevice"
+    ],
+    "manifests/1300022-audio-stop.csv": [
+      "avcam",
       "platform-multidevice"
     ],
     "manifests/8129-dfeout-driver-sequences.csv": [

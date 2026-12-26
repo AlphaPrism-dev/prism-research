@@ -244,6 +244,12 @@ answer. Effort is quoted as the measured scope, not as an estimate.
 
 ### 2D — Still/video encoders, RAW develop and AIF DMA
 
+[E1300022](evidence/1300022-avcam-audio-stop-request.md) follows the
+ILCE-6400 progressive XAVC S audio stop request from YC events to
+the 16-byte SA command. It distinguishes the previous codec position,
+the requested exclusive end and the PCM frames stored in the movie.
+Queue delivery and the physical audio clock remain separate questions.
+
 - **Shard:** `S2D_codecs_raw_aif` — 95 functions, 17 tags (`[SFRS]` 209,
   `[SFRA]` 107, `[SFR]` 34, `[IMLENCSTAT]` 26, `[RATECONTROL]` 26, `[SEG]` 24),
   5 MMIO pages.
