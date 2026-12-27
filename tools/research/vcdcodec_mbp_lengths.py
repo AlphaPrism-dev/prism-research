@@ -8,10 +8,10 @@ input, fabricated reply or host-enqueued message.
 from __future__ import annotations
 
 import argparse
-from dataclasses import astuple, dataclass, replace
 import json
-from pathlib import Path
 import struct
+from dataclasses import astuple, dataclass, replace
+from pathlib import Path
 
 from tools.research import vcdcodec_avc_geometry as geo
 from tools.research import vcdcodec_input_path as ip
@@ -198,8 +198,8 @@ class Sender(geo.Codec):
         else:
             check("address guard", (self.reg(31), self.reg(6), self.reg(2)), (0x8014C274, 0x12E, 0x25080C00))
         check("untouched output", self.read(BANK_OUT, 0x100), bytes(0x100))
-        return dict(prior=terms.prior, slot_length=length, result_total=self.u32(JOB + 0xD18),
-                    need=need, allocated=allocated, assert_line=self.reg(6))
+        return {"prior": terms.prior, "slot_length": length, "result_total": self.u32(JOB + 0xD18),
+                "need": need, "allocated": allocated, "assert_line": self.reg(6)}
 
     def depth(self):
         return tuple(self.u32(SEQ + k) for k in (0xD0, 0x1A0, 0x1B8))

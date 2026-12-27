@@ -1,10 +1,10 @@
 """Constructed accounting records and static dispatch fields. No guest or firmware."""
 
-from dataclasses import replace
-from pathlib import Path
 import struct
 import tempfile
 import unittest
+from dataclasses import replace
+from pathlib import Path
 
 from tools.research import vcdcodec_mbp_lengths as lengths
 
