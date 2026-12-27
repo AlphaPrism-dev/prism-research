@@ -43,9 +43,9 @@ Only the following sources seeded items, and every item cites one of them:
 symbol clusters: encoder/stream control (`CdYCPinSender`, `STATE_YC_PIN_WAITING*`,
 `sfmc_dec_yc_pin.cpp`, `ApiYcPin*`) and the VDF display path (`VDF_YC_PIN_INDEX`,
 `VphUpdateYuvCall*`, `VdfDisplayCmdSet*OutPin.cpp`). E0845 counts the occurrences and
-traces the indexed callers. What remains open is the direction of the handoff: no record
-yet shows that the token names a register, a descriptor field, or the trigger that leaves
-"state yc pin waiting". The tap submission has a separate evidence trail.
+traces the indexed callers. [E3000005](evidence/3000005-spica-movie-yc-handoff.md)
+follows the recording row and the SFMC wait through the encoder-side code.
+The relationship to the VDF display path remains open.
 
 ### Movie tap replay
 
@@ -77,6 +77,19 @@ Each APL bank programs 1920×540 and 1920×2160. The two full-width
 records have separate DMM owners. Actual pixel disposal or blending at
 the seam remains open.
 
+### Movie REC pin
+
+The split caller offers the full record to slot 1 at `0x639195de`.
+[E3000005](evidence/3000005-spica-movie-yc-handoff.md) locates the
+active pair, numeric buffer width, picture address and metadata index.
+The HD SizeH control gives 1440×1080 nominal, 1440×920 active and
+buffer width 1472. In split controls, changing Asp alters a tag while
+the image arguments remain 3840×2160 with buffer width 3840.
+The SFMC wait advances on the combined video and audio notifications.
+IMOLA can already have queued pictures. The original P2B questions below
+remain the historical scope of the shard. DMM transport, hardware fetch
+and any 3:2 producer still need evidence.
+
 #### Inputs and setup
 
 Use the repository Python environment and the local updater image pinned above.
@@ -92,6 +105,10 @@ python -m unittest tests.test_spica_tap_replay tests.test_spica_stripe_replay -q
 The [saved-frame verifier](../tools/research/spica_frame_replay.py) additionally
 needs the extracted movie DCV table and three private E8146 RAM samples.
 See [input identities and commands](evidence/3000002-spica-vd-pre-frame-selection.md#inputs-and-setup).
+
+The [REC verifier](../tools/research/spica_yc_replay.py) uses the updater
+and [five retained HD cuts](evidence/3000005-spica-movie-yc-handoff.md#inputs-and-setup).
+It also accepts the private 4K traces for a separate callback check.
 
 For fresh WBI runs, see [the QMP capture and Rust trace checks](../tools/native/spica-wbi/README.md).
 
@@ -151,7 +168,7 @@ record pins their address; the questions below remain open.
 | `P1B_ccnr_block` | 1 | Stripe overlap maths on `0xF3850000..0xF3851FFF`, the 2160 versus 3:2 height checks, and whether CCNR and APL are one block or two roles. |
 | `P1C_open_scope` | 1 | [Movie tap record and AIF span](evidence/3000001-spica-movie-tap-aif.md) and [saved HD frame selection](evidence/3000002-spica-vd-pre-frame-selection.md). Verify the scheduled 4K fetch and resulting image. |
 | `P2A_dual_stripe_split` | 2 | How a 4K frame splits into the `0xF3011000` / `0xF3111000` tiles and hands off to SPICA/CCNR. |
-| `P2B_yc_pin_handoff` | 2 | The located `YC_PIN` symbol cluster, the still-unlocated descriptor rings, producer ISR chain and the trigger that advances `ENC_WAIT_ENCODE` out of "state yc pin waiting". |
+| `P2B_yc_pin_handoff` | 2 | [Recording row, picture list and SFMC wait](evidence/3000005-spica-movie-yc-handoff.md). Verify the scheduled producer, DMM binding and physical transfer. |
 | `P2C_open_scope` | 2 | The two YC report windows; scope is open until a reviewed move names their owner. |
 | `P9R_residue` | 2 | Record-pinned items whose owning shard is not decided: the loader state, the tap loader and the report formats. |
 

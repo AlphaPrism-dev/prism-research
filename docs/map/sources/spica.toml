@@ -11,13 +11,13 @@ The SPICA 2D bivariate polynomial engine windows at 0xF3810000 and 0xF3910000 (u
 and the engine the QEMU models call CCNR at 0xF3850000. Covers the
 /usr/sabin/spica_musashi_mov_4k tap tables, the loader state at 0x6435cc38, the
 movie tap submission, RC stripe coordinates, APL addresses and dimensions,
-and the two YC SPICA diagnostic reporters. Includes the adjacent
+the movie REC pin and the two YC SPICA diagnostic reporters. Includes the adjacent
 DCV pointer only to distinguish it from the tap record. Excludes the dcv_psf
 deconvolution maths and PP_Detail sharpening (imaging-pipeline), AIF or DFE windows outside the
 SPICA/APL blocks, the VPH display layer, and any optical or ISP meaning that a record
 does not state."""
 evidence_span = "see record index"
-reviewed = "2026-12-26"
+reviewed = "2026-12-27"
 records = [
   "E0602:sabin",
   "E0603",
@@ -48,6 +48,8 @@ records = [
   "3000003-spica-scheduled-movie-taps/captures.csv",
   "3000003-spica-scheduled-movie-taps/holdout.csv",
   "E3000004",
+  "E3000005",
+  "3000005-spica-movie-yc-handoff/pins.csv",
 ]
 deep_reviewed = [
   "E0602:sabin",
@@ -68,6 +70,7 @@ deep_reviewed = [
   "E3000002",
   "E3000003",
   "E3000004",
+  "E3000005",
 ]
 
 [[entity]]
@@ -135,11 +138,14 @@ formatter."""
 id = "spica.yc-pin"
 kind = "problem"
 name = "4K 3:2 Open Gate YC_PIN handoff"
-aliases = ["YC_PIN"]
-summary = """A handoff named in the mass-research backlog as the unlock for 4K 3:2
-Open Gate. E0845 finds the token in every distinct stock av-cam image in the checkout,
-in two symbol clusters (encoder/stream control and the VDF display path), but no record
-yet shows its direction or a SPICA/CCNR register that carries it."""
+aliases = ["YC_PIN", "ENC_WAIT_ENCODE", "SyncYCOut", "SSYC", "0x64351ecc",
+           "0x63928f2e", "0x63920028", "0x64330b32", "0x64330b56",
+           "0x63bdff5a", "0x63928066", "0x638f7ffe", "0x64351914",
+           "0x639195de", "0x64359a44", "0x63c5763c", "0x63c3a61c", "0x639e2da4",
+           "0x639d1aac", "0x63c51cb4", "0x6419b508"]
+summary = """E0845 finds encoder and VDF display names. E3000005 follows
+the regular movie REC row to SFMC and the IMOLA picture list in separate
+original-code windows. Hardware transfer and a 3:2 source remain open."""
 
 [[entity]]
 id = "spica.4k-tap-record"
@@ -717,6 +723,99 @@ builds a 3840x540 copy for 0x2d8. HD uses ID 3 and units 0x295
 and 0x293. Physical transfers and seam processing remain unverified."""
 evidence = ["E3000004", "E0856", "E9636:avcam"]
 
+[[claim]]
+id = "C3000014"
+entities = ["spica.yc-pin", "spica.movie-stripes", "spica.apl"]
+status = "verified-offline"
+text = """ILCE-6400 v2.00 ImageParam_Sync copies the active pair at
+0x64351ecc to parameter +0x14e. The regular split caller offers the
+full record to REC slot 1 at 0x639195de. With a 3840x2160 profile,
+active widths 3240 and 3264 both yield numeric buffer width 3264.
+Both APL selectors write 0xffffffff on each control. Even with an
+invalid owner the REC row can contain these dimensions and reach
+ready state 2. No image-open request follows from that invalid row."""
+evidence = ["E3000005", "E3000004"]
+
+[[claim]]
+id = "C3000015"
+entities = ["spica.yc-pin"]
+status = "verified-offline"
+text = """At 0x63c5763c all 14 retained ILCE-6400 v2.00 4K traces
+contain a present row for unit 0x2d9 with valid size 3840x2160 and
+buffer width 3840. The start dispatch precedes this timing sample.
+In ten traces all 390 picture prefixes agree with the sender on
+the image address and metadata index. No sender uses the sampled
+timing row's handle in its run. Four traces have no pictures at
+this boundary despite the matching geometry."""
+evidence = ["E3000005"]
+
+[[claim]]
+id = "C3000016"
+entities = ["spica.yc-pin"]
+status = "verified-offline"
+text = """In separate ILCE-6400 v2.00 HD windows, the SFMC image
+fields match the saved request. With the saved first extent explicitly
+bound across a DMM gap, message 0x2103/0x103 carries 0x281cc400 at
++0x18. The stock state-5 IMOLA action queues the payload. Clock
+shadow 436 or 437 falls short of metadata time 437+1. At 438 the
+address reaches the first source slot before the 64-byte parameter
+copy. Moving the metadata to index 2 leaves the address unchanged.
+Omitting the binding gives zero at the same boundary."""
+evidence = ["E3000005"]
+
+[[claim]]
+id = "C3000017"
+entities = ["spica.yc-pin"]
+status = "verified-offline"
+text = """ILCE-6400 v2.00 SFMC leaves ENC_WAIT_ENCODE at 0x63c51cbe
+on event 8, enc_start_comp. In independent post-send windows with
+output state 9, video 0x1a and audio 0x1b in either order reach
+output state 12, callback 3 and the SFMC 7 to 8 store. Repeated
+notifications of one kind instead reach NO_TRANS. In retained QEMU
+traces, picture messages can already be dispatched before this
+transition. The IMOLA picture transition is a separate 5 to 6."""
+evidence = ["E3000005"]
+
+[[claim]]
+id = "C3000018"
+entities = ["spica.yc-pin", "spica.movie-stripes"]
+status = "verified-offline"
+text = """ILCE-6400 v2.00 VD_Pre calls SyncRCCalc at 0x63928f2e.
+In the tested paths, 0x63920028 copies a second size pair at
+profile +0x0a to 0x64351ecc. In the HD preparation controls, changing
+request SizeH from 1 to 0 yields saved SizeH 2. The selected profile
+begins with 1920x1080. The sync callback writes nominal width 1440
+at 0x638f7ffe. The unbound parameter gives nominal 1440x1080,
+active 1440x920 and numeric buffer width 1472 in the separate REC
+test. The latter three image arguments reach the IMOLA builder."""
+evidence = ["E3000005"]
+
+[[claim]]
+id = "C3000019"
+entities = ["spica.yc-pin", "spica.movie-stripes", "spica.apl"]
+status = "verified-offline"
+text = """ILCE-6400 v2.00 local format validation normalizes SizeH 0 to 6
+for Size 4 and rate 2 or 3. With the 2 to 8 preparation targets and
+the respective E3000003 pending-rate inputs, VD_Pre selects modes 19
+or 31 and the split callback. Both new tasks get 3840x2160 and
+unit 0x2d9. Command 0x107 leaves the REC offer disabled. The saved
+0x109 recording state admits the same unbound parameter separately.
+Varying Asp from 0 to 5 changes only REC byte +0x2e among the 60
+bytes. Asp 3 and 5 reach the diagnostic before either APL lookup."""
+evidence = ["E3000005", "E3000003"]
+
+[[claim]]
+id = "C3000020"
+entities = ["spica.yc-pin"]
+status = "verified-offline"
+text = """Across 28 retained ILCE-6400 v2.00 4K record checkpoints,
+the target and latched Size / SizeH words are 4 / 6 throughout.
+In 17 with SFMC state 8 the active mode is 19 or 31, the latched
+Asp is 0 and byte 0x64351966 is 1. In 11 with SFMC state 3 the
+requested Asp is 0 but the latched value is 2, the active mode
+is still 3 and the byte is 0. No causality is assigned to Asp."""
+evidence = ["E3000005"]
+
 [[frontier]]
 id = "F01"
 title = "Consumption of the 4K tap tables by the SPICA engine"
@@ -744,8 +843,14 @@ id = "F03"
 title = "4K 3:2 Open Gate YC_PIN handoff"
 state = "in-progress"
 entities = ["spica.yc-pin", "spica.unit"]
-evidence = ["E0604", "E0605", "E0845:avcam", "E0846:avcam", "E0863", "E0869:spica", "E0901:yc-clamp"]
-next = """E0869 decodes all 3 P2B YC_PIN functions (0x6369ffcc, 0x636a9900, 0x6371483c) and E0901 corrects the ARC and NR_STL clamp labels. Trace the indirect caller/vtable behind VphUpdateYuvCall 0x6371483c, ApiYcPinNoBase reply [sp+0x10], and the ENC_WAIT_ENCODE advance trigger."""
+evidence = ["E0604", "E0605", "E0845:avcam", "E0846:avcam", "E0863", "E0869:spica", "E0901:yc-clamp", "E3000004", "E3000005"]
+next = """Follow one scheduled 4K full owner through DMM share and
+open, the exact REC row at start, the picture message and the receiver.
+Distinguish both start notifications from hardware consumption. E3000005
+resolves the SFMC CPU transition and tests the binding separately.
+Check the profile selectors and refresh gate on the scheduled frame.
+Transport, physical layout and any 3:2 mode remain open. Keep the
+VDF display and ApiYcPinNoBase leads separate."""
 
 [[frontier]]
 id = "F04"

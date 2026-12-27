@@ -136,7 +136,7 @@
     "spica": {
       "title": "SPICA and CCNR blocks at 0xF3810000 and 0xF3850000",
       "doc": "docs/map/spica.md",
-      "reviewed": "2026-12-26",
+      "reviewed": "2026-12-27",
       "evidence_span": "see record index"
     },
     "storage-sd-backup": {
@@ -9983,7 +9983,9 @@
         "SPC22",
         "SPC29",
         "SPC34",
-        "C3000013"
+        "C3000013",
+        "C3000014",
+        "C3000019"
       ],
       "inactive_claims": [
         "SPC32"
@@ -10066,14 +10068,41 @@
       "kind": "problem",
       "address": null,
       "aliases": [
-        "YC_PIN"
+        "YC_PIN",
+        "ENC_WAIT_ENCODE",
+        "SyncYCOut",
+        "SSYC",
+        "0x64351ecc",
+        "0x63928f2e",
+        "0x63920028",
+        "0x64330b32",
+        "0x64330b56",
+        "0x63bdff5a",
+        "0x63928066",
+        "0x638f7ffe",
+        "0x64351914",
+        "0x639195de",
+        "0x64359a44",
+        "0x63c5763c",
+        "0x63c3a61c",
+        "0x639e2da4",
+        "0x639d1aac",
+        "0x63c51cb4",
+        "0x6419b508"
       ],
       "anchor": "spica.md#spica-yc-pin",
       "active_claims": [
         "SPC17",
         "SPC24",
         "SPC25",
-        "SPC34"
+        "SPC34",
+        "C3000014",
+        "C3000015",
+        "C3000016",
+        "C3000017",
+        "C3000018",
+        "C3000019",
+        "C3000020"
       ],
       "inactive_claims": [
         "SPC33"
@@ -10232,7 +10261,10 @@
       "anchor": "spica.md#spica-movie-stripes",
       "active_claims": [
         "C3000012",
-        "C3000013"
+        "C3000013",
+        "C3000014",
+        "C3000018",
+        "C3000019"
       ],
       "inactive_claims": []
     },
@@ -41308,6 +41340,13 @@
       },
       {
         "area": "spica",
+        "kind": "claim",
+        "id": "C3000019",
+        "file": "3000003-spica-scheduled-movie-taps.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "spica",
         "kind": "frontier",
         "id": "F01",
         "file": "3000003-spica-scheduled-movie-taps.md"
@@ -41330,9 +41369,79 @@
       },
       {
         "area": "spica",
+        "kind": "claim",
+        "id": "C3000014",
+        "file": "3000004-spica-stripe-geometry.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "spica",
+        "kind": "frontier",
+        "id": "F03",
+        "file": "3000004-spica-stripe-geometry.md"
+      },
+      {
+        "area": "spica",
         "kind": "frontier",
         "id": "F04",
         "file": "3000004-spica-stripe-geometry.md"
+      }
+    ],
+    "E3000005": [
+      {
+        "area": "spica",
+        "kind": "claim",
+        "id": "C3000014",
+        "file": "3000005-spica-movie-yc-handoff.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "spica",
+        "kind": "claim",
+        "id": "C3000015",
+        "file": "3000005-spica-movie-yc-handoff.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "spica",
+        "kind": "claim",
+        "id": "C3000016",
+        "file": "3000005-spica-movie-yc-handoff.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "spica",
+        "kind": "claim",
+        "id": "C3000017",
+        "file": "3000005-spica-movie-yc-handoff.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "spica",
+        "kind": "claim",
+        "id": "C3000018",
+        "file": "3000005-spica-movie-yc-handoff.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "spica",
+        "kind": "claim",
+        "id": "C3000019",
+        "file": "3000005-spica-movie-yc-handoff.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "spica",
+        "kind": "claim",
+        "id": "C3000020",
+        "file": "3000005-spica-movie-yc-handoff.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "spica",
+        "kind": "frontier",
+        "id": "F03",
+        "file": "3000005-spica-movie-yc-handoff.md"
       }
     ],
     "E3001": [
@@ -70996,6 +71105,12 @@
       "spica"
     ],
     "3000004-spica-stripe-geometry.md": [
+      "spica"
+    ],
+    "3000005-spica-movie-yc-handoff.md": [
+      "spica"
+    ],
+    "3000005-spica-movie-yc-handoff/pins.csv": [
       "spica"
     ],
     "3001-avcam-s1b-uipc-linked-command-contracts.md": [
