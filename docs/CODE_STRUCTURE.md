@@ -408,6 +408,7 @@ One-purpose research, analysis, probe and replay modules. Family prefixes:
 | `qemu_gop_capture --imola-static-luma --wait-encoder`, `qemu_codec_report --timeline --luma-cut` | [Capture a fixed luma input and compare every decoded frame](evidence/6400011-static-luma-series.md) with the recorded plane and the HD or UHD byte budget. |
 | `qemu_gop_capture --cold-channel on\|off` | [Six complete recording series](evidence/6400012-cold-channel-series.md), explicit allocation checks and thirty independent timeline receipts. |
 | `qemu_gop_capture --zoom-nr-interior-start` | [Verify SA1 origins and bank transitions](evidence/6400013-sa1-position-checks.md) on the paired recording and end cuts. |
+| `qemu_gop_capture --boot-mailbox`, `--result-batching` | [Check the terminal IMOLA rings](evidence/6400014-imola-result-cuts.md) using `_qemu_imola_cut` and `qemu_codec_report --timeline --result-cut`. |
 | `qemu_gop_capture`, `qemu_codec_report --timeline` | [Stock XAVC S acquisition and packet checks](evidence/2300045-imola-gop-menu.md). For [HD60](evidence/2300046-imola-gop-audio-origin.md) and [4K30](evidence/2300048-imola-4k-clock.md), compare the paused guest's PCM ring and the file. |
 | `probe_uvc_ptp_`, `build_uvc_`, `run_uvc_` | Track B UVC/PTP lifecycle, endpoints, queues, worker, host runs. |
 | `usb_`, `dwc3_`, `ep0_` | USB stack, debugger, descriptors, event and DMA tracing. |

@@ -226,6 +226,12 @@ def build_wbi_env(
                     if cold not in ('on', 'off') or extra_env.get('GOP_FIDELITY') != '1':
                         raise ValueError('Cold channel requires on or off and GOP fidelity')
                     env['QEMU_EXTRA'] += f' -global cxd90045-imola.cold-channel={cold}'
+            for key, prop in (('F01_BOOT_MAILBOX', 'boot-mailbox'), ('F01_RESULT_BATCHING', 'result-batching')):
+                selected = extra_env.get(key)
+                if selected is not None:
+                    if selected not in ('on', 'off'):
+                        raise ValueError(f'Expected an explicit IMOLA {prop} policy')
+                    env['QEMU_EXTRA'] += f' -global cxd90045-imola.{prop}={selected}'
             if extra_env.get('F01_STATIC_LUMA') == '1':
                 env['QEMU_EXTRA'] += ' -M ccnr-movie-stripes=on -M imola-static-luma=on'
             zoom = extra_env.get('F01_ZOOM_NR_RELEASE')

@@ -19,6 +19,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from project_paths import PROJECT_ROOT
+from tools.research import _qemu_imola_cut as imola_cut
 from tools.research import _qemu_sa_zoom_release as zoom
 from tools.research import _qemu_vfx_thumbnail as thumb
 from tools.research import _qemu_vph_cadence as cadence
@@ -261,6 +262,8 @@ def observe(
 
     def observe_transition(folder, stage, number):
         nonlocal previous
+        if "result_cuts" in result and stage == "end":
+            result["result_cuts"].append(imola_cut.sample(session.qmp.command, folder))
         if "luma_cuts" in result and stage == "record":
             result["luma_cuts"].append(read_luma_cut(session.qmp.command, folder, mode))
         if zoom_out is not None and stage in ("record", "end"):
@@ -433,12 +436,28 @@ def export(sd, out, *, recordings=1):
     return result
 
 
-def verify_clock(cmd, uhd, field=None, second=None, *, vph_cadence=False, cold=None):
+def verify_clock(
+    cmd,
+    uhd,
+    field=None,
+    second=None,
+    *,
+    vph_cadence=False,
+    cold=None,
+    boot_mailbox=None,
+    result_batching=None,
+):
     require(
         cmd("qom-get", path="/machine", property="movie-60p-clock") is True,
         "Movie clock did not reach QEMU",
     )
-    if uhd or field or second is not None or cold is not None:
+    if (
+        uhd
+        or field
+        or any(
+            value is not None for value in (second, cold, boot_mailbox, result_batching)
+        )
+    ):
         owner = "/machine/unattached"
         inventory = cmd("qom-list", path=owner)
         devices = [
@@ -467,6 +486,16 @@ def verify_clock(cmd, uhd, field=None, second=None, *, vph_cadence=False, cold=N
                 is (cold == "on"),
                 "Wrong cold channel policy",
             )
+        for prop, chosen in (
+            ("boot-mailbox", boot_mailbox),
+            ("result-batching", result_batching),
+        ):
+            if chosen is not None:
+                require(
+                    chosen in ("on", "off")
+                    and cmd("qom-get", path=imola, property=prop) is (chosen == "on"),
+                    f"Incorrect IMOLA {prop} policy",
+                )
         if field:
             phase = cmd(
                 "qom-get", path="/machine/peripheral/vph", property="sysv-field-phase"
@@ -591,6 +620,12 @@ def acquire(args):
     if args.cold_channel is not None:
         policy["F01_COLD_CHANNEL"] = args.cold_channel
         result["cold_channel"] = args.cold_channel
+    for prop in ("boot_mailbox", "result_batching"):
+        value = getattr(args, prop)
+        if value is not None:
+            policy["F01_" + prop.upper()] = value
+            result[prop] = value
+            result.setdefault("result_cuts", [])
     if args.wait_encoder:
         result["progress"] = []
     zoom_out = None
@@ -622,6 +657,8 @@ def acquire(args):
                 args.second,
                 vph_cadence=args.vph_cadence,
                 cold=args.cold_channel,
+                boot_mailbox=args.boot_mailbox,
+                result_batching=args.result_batching,
             )
         if args.thumbnail:
             thumb.verify_policy(session.qmp.command, args.thumbnail)
@@ -663,6 +700,12 @@ def acquire(args):
     if "missing_preview_before" in result:
         raise ValueError(
             f"No preview before recording {result['missing_preview_before']}. Retained the card and cuts."
+        )
+    if "result_cuts" in result:
+        check_result_cuts(out, result, report, args.recordings)
+        print(
+            "IMOLA SHA-256 values for --result-cut in recording order",
+            *result["result_cuts"],
         )
     if args.imola_static_luma:
         require(
@@ -741,6 +784,28 @@ def acquire(args):
             )
 
 
+def check_result_cuts(out, result, report, recordings):
+    """Bind the final guest positions to each individual encoder lifetime."""
+    from tools.research import _qemu_codec_timeline as timeline
+
+    cuts = result["result_cuts"]
+    require(
+        len(cuts) == recordings and 1 <= recordings <= 5, "Missing IMOLA result cut"
+    )
+    verify(report, result["codec"])
+    require(report.stat().st_size <= 2 << 20, "Oversized IMOLA report")
+    lines = report.read_bytes().splitlines(keepends=True)
+    require(len(lines) == 3 * recordings, "Incomplete encoder sequence for IMOLA cuts")
+    summaries = []
+    for index, key in enumerate(cuts):
+        part = b"".join(lines[3 * index : 3 * index + 3])
+        _, frames, _ = timeline.recording(part, static_luma="luma_cuts" in result)
+        channel = json.loads(lines[3 * index])["ch"]
+        folder = out if index == 0 else out / LATER[index - 1]
+        summaries.append(imola_cut.decode(folder, key, channel, frames))
+    return summaries
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("updater", "data-dir", "qemu-dir", "out"):
@@ -752,6 +817,16 @@ def main(argv=None):
     )
     parser.add_argument("--mode", required=True, choices=SELECTION)
     parser.add_argument("--gop-fidelity", action="store_true")
+    parser.add_argument(
+        "--boot-mailbox",
+        choices=("on", "off"),
+        help="check the BOOTED port policy and retain the terminal result slots",
+    )
+    parser.add_argument(
+        "--result-batching",
+        choices=("on", "off"),
+        help="check the IMOLA notification policy and retain the terminal result slots",
+    )
     parser.add_argument(
         "--cold-channel",
         choices=("on", "off"),
@@ -823,6 +898,10 @@ def main(argv=None):
         args.gop_fidelity and args.second == "on"
     ):
         parser.error("--cold-channel requires --gop-fidelity and --second on")
+    if (args.boot_mailbox is not None or args.result_batching is not None) and not (
+        args.hd_clock or args.uhd_clock or args.field_clock
+    ):
+        parser.error("--boot-mailbox and --result-batching require a movie clock")
     if args.wait_encoder and not (args.hd_clock or args.uhd_clock or args.field_clock):
         parser.error("--wait-encoder requires a movie clock")
     if args.imola_static_luma and not (

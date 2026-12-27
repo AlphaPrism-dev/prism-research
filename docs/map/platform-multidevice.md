@@ -148,7 +148,7 @@ Current knowledge:
 
 - **C21** `OFFLINE` Offline verification of ZVE10-Plugin (44d74f5b, GPL-3.0) across ZV-E10 2.03, ILCE-6400 2.00, and ILCE-6400A 1.01 confirms shared CXD90045 VPH 0xF3445300/0xF3445400 register counts (54 and 3), shared libObj.so GEN_CacheInsImg/sys_getInternalObject/onAnimate encodings, 32-byte avsystemsound .bin alignment, and EABI5 soft-float im.elf ABI, while proving body-specific VMAs, single-library viewUnified2.so menu layout on ILCE-6400/ILCE-6400A, and absence of isValidWifi5GHz on ILCE-6400/ILCE-6400A. ([E0812](../evidence/0812-zve10-plugin-cxd90045-cross-body-contract-verification.md))
 
-## Record index (82 files)
+## Record index (83 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -225,6 +225,7 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [6400012-cold-channel-cuts.csv](../evidence/manifests/6400012-cold-channel-cuts.csv) |  | attachment |  |  |
 | [6400012-cold-channel-runs.csv](../evidence/manifests/6400012-cold-channel-runs.csv) |  | attachment |  |  |
 | [6400013-sa1-position-cuts.csv](../evidence/manifests/6400013-sa1-position-cuts.csv) |  | attachment |  |  |
+| [6400014-imola-result-cuts.csv](../evidence/manifests/6400014-imola-result-cuts.csv) |  | attachment |  |  |
 | [8129-dfeout-driver-sequences.csv](../evidence/manifests/8129-dfeout-driver-sequences.csv) |  | attachment |  |  |
 | [8135-dfeout-sensor-wire.csv](../evidence/manifests/8135-dfeout-sensor-wire.csv) |  | attachment |  |  |
 | [8155-dfeout-60p-writers.csv](../evidence/manifests/8155-dfeout-60p-writers.csv) |  | attachment |  |  |

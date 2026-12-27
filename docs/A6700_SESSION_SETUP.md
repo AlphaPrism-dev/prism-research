@@ -1266,6 +1266,11 @@ add `--cold-channel on` to require group zero for every clip or
 Use `--zoom-nr-interior-start` with `--zoom-nr-release on`
 for [the paired SA1 position checks](evidence/6400013-sa1-position-checks.md#inputs-and-setup).
 The original release policy stays unchanged if the extra flag is omitted.
+For [the final result rings](evidence/6400014-imola-result-cuts.md#inputs-and-setup),
+pass `--boot-mailbox on` or `off` and `--result-batching on` or `off`
+independently with a movie clock. Either explicit choice records the
+terminal IMOLA windows for each clip. Keep them private and supply
+`--result-cut DIRECTORY CUT_SHA256` to the timeline verifier.
 Use `qemu_codec_report --timeline REPORT_SHA256 MP4_SHA256` with
 `--clip` for the file checks and `--audio-cut` for a pinned ring.
 See [E2300045](evidence/2300045-imola-gop-menu.md#inputs-and-setup),

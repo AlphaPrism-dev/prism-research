@@ -670,9 +670,16 @@ def inspect(
     *,
     audio_cut=None,
     luma_cut=None,
+    result_cut=None,
 ):
     raw, data = ensure_ready(report, clip, report_sha, clip_sha)
     fmt, count, reordered = recording(raw, static_luma=luma_cut is not None)
+    if result_cut is not None:
+        from tools.research import _qemu_imola_cut
+
+        folder, cut_sha = result_cut
+        channel = json.loads(raw.splitlines()[0])["ch"]
+        result_cut = _qemu_imola_cut.decode(folder, cut_sha, channel, count)
     luma = peak = None
     if luma_cut is not None:
         file, file_sha = luma_cut
@@ -701,6 +708,8 @@ def inspect(
     if luma is not None:
         out["luma_sha256"] = sha256(luma)
         out["peak_access_unit_bytes"] = peak
+    if result_cut is not None:
+        out["result_cut"] = result_cut
     out["edited"] = check_host(clip, fmt, pictures, False, luma=luma)
     out["unedited"] = check_host(clip, fmt, pictures, True, luma=luma)
     require(

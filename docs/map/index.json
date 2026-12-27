@@ -6659,7 +6659,8 @@
       "anchor": "qemu-a6400.md#qemu-imola-static-luma",
       "active_claims": [
         "C6400022",
-        "C6400023"
+        "C6400023",
+        "C6400025"
       ],
       "inactive_claims": []
     },
@@ -6679,7 +6680,8 @@
       "anchor": "qemu-a6400.md#qemu-imola-cold-allocation",
       "active_claims": [
         "C6400023",
-        "C6400024"
+        "C6400024",
+        "C6400025"
       ],
       "inactive_claims": []
     },
@@ -6697,6 +6699,28 @@
       "anchor": "qemu-a6400.md#qemu-sa1-interior-start",
       "active_claims": [
         "C6400024"
+      ],
+      "inactive_claims": []
+    },
+    "qemu.imola-result-cuts": {
+      "area": "qemu-a6400",
+      "name": "ILCE-6400 closed result cursors and live ring generations",
+      "kind": "process",
+      "address": null,
+      "aliases": [
+        "F01_BOOT_MAILBOX",
+        "F01_RESULT_BATCHING",
+        "boot-mailbox",
+        "result-batching",
+        "result-cut",
+        "0x044951e7",
+        "0x04370ae4",
+        "0x81d8c200",
+        "0x81d881c0"
+      ],
+      "anchor": "qemu-a6400.md#qemu-imola-result-cuts",
+      "active_claims": [
+        "C6400025"
       ],
       "inactive_claims": []
     },
@@ -44038,6 +44062,13 @@
         "id": "C6400024",
         "file": "6400011-static-luma-series.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C6400025",
+        "file": "6400011-static-luma-series.md",
+        "status": "verified-offline"
       }
     ],
     "E6400012": [
@@ -44045,6 +44076,13 @@
         "area": "qemu-a6400",
         "kind": "claim",
         "id": "C6400023",
+        "file": "6400012-cold-channel-series.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C6400025",
         "file": "6400012-cold-channel-series.md",
         "status": "verified-offline"
       }
@@ -44055,6 +44093,15 @@
         "kind": "claim",
         "id": "C6400024",
         "file": "6400013-sa1-position-checks.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E6400014": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C6400025",
+        "file": "6400014-imola-result-cuts.md",
         "status": "verified-offline"
       }
     ],
@@ -71682,6 +71729,9 @@
     "6400013-sa1-position-checks.md": [
       "qemu-a6400"
     ],
+    "6400014-imola-result-cuts.md": [
+      "qemu-a6400"
+    ],
     "7000-avcam-leaf-function-contracts-batch-3.md": [
       "qemu-a6400"
     ],
@@ -74565,6 +74615,9 @@
       "platform-multidevice"
     ],
     "manifests/6400013-sa1-position-cuts.csv": [
+      "platform-multidevice"
+    ],
+    "manifests/6400014-imola-result-cuts.csv": [
       "platform-multidevice"
     ],
     "manifests/8129-dfeout-driver-sequences.csv": [

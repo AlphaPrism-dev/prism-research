@@ -275,7 +275,11 @@ def main() -> int:
                     help='with --timeline, compare the HD60, 4K24 or 4K30 PCM payload to an authenticated SA cut')
     ap.add_argument('--luma-cut', nargs=2, metavar=('PLANE', 'PLANE_SHA256'),
                     help='with --timeline, compare every static monochrome picture to the captured luma plane')
+    ap.add_argument('--result-cut', nargs=2, metavar=('DIRECTORY', 'CUT_SHA256'),
+                    help='with --timeline, check the last live generation of the IMOLA result rings')
     a = ap.parse_args()
+    if a.result_cut and not a.timeline:
+        ap.error('--result-cut requires --timeline')
     if a.luma_cut and not a.timeline:
         ap.error('--luma-cut requires --timeline')
     if a.audio_cut and not a.timeline:
@@ -289,7 +293,8 @@ def main() -> int:
 
         try:
             checked = _qemu_codec_timeline.inspect(a.report, a.clip, *a.timeline,
-                                                    audio_cut=a.audio_cut, luma_cut=a.luma_cut)
+                                                    audio_cut=a.audio_cut, luma_cut=a.luma_cut,
+                                                    result_cut=a.result_cut)
         except (ValueError, KeyError, TypeError, OSError, struct.error, subprocess.SubprocessError) as error:
             ap.error(str(error))
         print(json.dumps(checked, sort_keys=True, indent=2))

@@ -300,12 +300,27 @@ MOVIE_SA1_POSITIONS = EvidenceRef(
 )
 
 
+MOVIE_RESULT_CURSORS = EvidenceRef(
+    evidence_id="E6400014",
+    path="docs/evidence/6400014-imola-result-cuts.md",
+    date="2026-12-27",
+    title="Four IMOLA groups checked across ten movies",
+    demonstrated=(
+        "Both cursor arrays matched every close. The final rings retained 2,075 records. "
+        "All 1,320 pictures and 1,369,368 stereo frames matched their guest inputs."
+    ),
+    boundary="Synthetic sources and modeled codec. The final cuts omit 595 overwritten results. Physical timing remains open.",
+    tier="OFFLINE QEMU",
+)
+
+
 STATUS_SNAPSHOT = StatusSnapshot(
     schema_version=1,
-    as_of=MOVIE_SA1_POSITIONS.date,
-    latest=MOVIE_SA1_POSITIONS,
+    as_of=MOVIE_RESULT_CURSORS.date,
+    latest=MOVIE_RESULT_CURSORS,
     headline="ILCE-6400 movie sequences | ILCE-6700 kernel boot | ILCE-6400A SD boot | ILCE-6100 MLCR",
     cards=(
+        MOVIE_RESULT_CURSORS,
         MOVIE_SA1_POSITIONS,
         MOVIE_COLD_CHANNEL,
         MOVIE_STATIC_LUMA,
