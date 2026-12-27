@@ -12,7 +12,7 @@ check. "Camera" = tested on a real camera upstream.
 | arri_isp / Arrivederci | yes | **Ported** as Look > LogC3 (ISP gamma + matrix from the a6000 look kit); verified on a real ILCE-6000 3.21. |
 | film_sims / classic_chrome | | **Ported** as Look > Classic Chrome (same S-curve and matrix math, applied to the a6000 ISP). |
 | a6000/look presets | yes (gamma, matrix) | **Ported** as Look > S-Log2 and Look > Black & White. |
-| film_sims (other 11 recipes) | | Not ported: they compile to the 3D LUT, and the a6000 3D-LUT path has never been tested. |
+| film_sims (other 11 recipes) | | Not ported: they compile to the 3D LUT. The a6000 3D-LUT write path has since been verified on a real ILCE-6000 3.21 ([external-a6000-lut](../evidence/external-a6000-lut/README.md)); the recipes themselves are not ported. |
 | menu_touch_full | yes | Impossible: the a6000 has no touch panel. |
 | silent_shutter_unlock | yes | Impossible: the a6000 has no Silent Shooting. |
 | silent_flash_unlock | yes | Impossible: depends on Silent Shooting. |
