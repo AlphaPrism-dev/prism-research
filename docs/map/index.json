@@ -1216,7 +1216,7 @@
         "DMM2806",
         "DMM2807",
         "DMM2808",
-        "C1600001"
+        "C1600011"
       ],
       "inactive_claims": [
         "DMM40",
@@ -1284,7 +1284,7 @@
         "DMM35",
         "DMM36",
         "DMM44",
-        "C1600002",
+        "C1600012",
         "C1600009"
       ],
       "inactive_claims": [
@@ -1310,7 +1310,7 @@
         "DMM25",
         "DMM35",
         "DMM44",
-        "C1600001"
+        "C1600011"
       ],
       "inactive_claims": [
         "DMM40"
@@ -1376,8 +1376,8 @@
       ],
       "anchor": "dmm-idt.md#dmm-idt-summap",
       "active_claims": [
-        "C1600001",
-        "C1600002",
+        "C1600011",
+        "C1600012",
         "C1600008",
         "C1600009",
         "C1600010"
@@ -25476,22 +25476,6 @@
         "status": "verified-offline"
       }
     ],
-    "E1600003": [
-      {
-        "area": "dmm-idt",
-        "kind": "claim",
-        "id": "C1600001",
-        "file": "1600003-idtdmm-sum-map.md",
-        "status": "verified-offline"
-      },
-      {
-        "area": "dmm-idt",
-        "kind": "claim",
-        "id": "C1600002",
-        "file": "1600003-idtdmm-sum-map.md",
-        "status": "inference"
-      }
-    ],
     "E1600015": [
       {
         "area": "dmm-idt",
@@ -25513,6 +25497,22 @@
         "id": "C1600010",
         "file": "1600015-idtdmm-sum-dispatch-and-meter.md",
         "status": "verified-offline"
+      }
+    ],
+    "E1600016": [
+      {
+        "area": "dmm-idt",
+        "kind": "claim",
+        "id": "C1600011",
+        "file": "1600016-idtdmm-sum-map.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "dmm-idt",
+        "kind": "claim",
+        "id": "C1600012",
+        "file": "1600016-idtdmm-sum-map.md",
+        "status": "inference"
       }
     ],
     "E1777": [
@@ -66852,13 +66852,13 @@
     "1600002-idtdmm-d2b-mass-dmm-ko-grant-verification.md": [
       "dmm-idt"
     ],
-    "1600003-idtdmm-sum-map.md": [
-      "dmm-idt"
-    ],
-    "1600003-idtdmm/summap.toml": [
-      "dmm-idt"
-    ],
     "1600015-idtdmm-sum-dispatch-and-meter.md": [
+      "dmm-idt"
+    ],
+    "1600016-idtdmm-sum-map.md": [
+      "dmm-idt"
+    ],
+    "1600016-idtdmm/summap.toml": [
       "dmm-idt"
     ],
     "1777-avcam-compound-imaging-and-lens-correction.md": [

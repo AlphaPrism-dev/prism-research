@@ -1,4 +1,4 @@
-# E1600003. SHA-256 of packaged inputs and private observations.
+# E1600016. SHA-256 of packaged inputs and private observations.
 [boot]
 "av-cam.bin" = "90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e"
 "emmc.img" = "62425b59ef1ed9f6590e277f827d9da24a6ff33be07bd637122b164141f72dd7"

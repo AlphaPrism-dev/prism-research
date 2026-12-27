@@ -1,4 +1,4 @@
-"""E1600003 test aid. Evaluate a proposed reading of short IDT controller slices.
+"""E1600016 test aid. Evaluate a proposed reading of short IDT controller slices.
 
 File offsets, little-endian halfwords. No device, DMA, scheduler, vector
 program, stack or call semantics. Each run has explicit live-ins. Unknown
@@ -13,7 +13,7 @@ import tomllib
 from project_paths import PROJECT_ROOT
 from tools.research import idt_cam_container
 
-MANIFEST = PROJECT_ROOT / "docs/evidence/1600003-idtdmm/summap.toml"
+MANIFEST = PROJECT_ROOT / "docs/evidence/1600016-idtdmm/summap.toml"
 PINS = tomllib.loads(MANIFEST.read_text(encoding="ascii"))
 
 

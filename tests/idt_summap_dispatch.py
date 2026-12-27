@@ -1,6 +1,6 @@
 """E1600015. Conditional scalar paths in the ILCE-6400 IDT image.
 
-Extends the E1600003 test decoder for bounded control flow. PCs and stop
+Extends the E1600016 test decoder for bounded control flow. PCs and stop
 points are file offsets. Only the first segment of a group-2 slot is in
 scope. No scheduler, transfer, status reply or vector semantics.
 """

@@ -1,4 +1,4 @@
-"""Read-only checks of the E1600003 private QEMU observations.
+"""Read-only checks of the E1600016 private QEMU observations.
 
 Set PRISM_SUMMAP_RUNS to the directory containing s2, m1, f1 and c1.
 The profile check needs no images, private files, compiler or emulator.

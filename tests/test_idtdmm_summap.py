@@ -1,4 +1,4 @@
-"""E1600003. Original ILCE-6400 2.00 FOPD to IDT and sum-map reader.
+"""E1600016. Original ILCE-6400 2.00 FOPD to IDT and sum-map reader.
 
 Set PRISM_SUMMAP_UPDATER to the extracted firmware.tar_unpacked directory.
 The seven-binary VM and its input pins come from E2774. All register pages
