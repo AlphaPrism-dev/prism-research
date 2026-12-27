@@ -4,7 +4,7 @@
 
 - **Scope:** Mod Loader v2 in QEMU and on cameras, command items, nested SMNU submenus, standalone SD auto-boot, the ILCE-6100 Picture Profile unlock and Mod Loader port, mod qualification, candidate 36-exposure film-roll tracking, the external ZV-E10 adapted menu, the external ILCE-6000 (CXD90014) Mods menu rows (Look, PhotonBin 6MP), the external ILCE-5000 Mods menu rows (emulator only), and the external RAM-only app runtime that runs ARC1 packages from the SD card inside im.elf.
 - **Evidence span:** see record index; last reviewed 2026-12-07.
-- **Deep review:** 0 of 80 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 0 of 81 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -342,6 +342,18 @@ Current knowledge:
 
 - **C2600001** `PHYSICAL` On a physical ILCE-6000 3.21, writing REF0 (VA 0x43F9943E) and inverting the controller's cached control byte at work+idx+0x8C4 rebuilt and published the 3D LUT in live view; REF0 survived a battery pull (Backup.bin offset 0x1ad18). Owners' tests confirmed the same on ILCE-6300 2.01, ILCE-7M2 4.01 and ILCE-6500 1.06. ([README](../evidence/external-a6000-lut/README.md))
 
+### <a id="mod-a6000-isp-persist"></a>ILCE-6000 ISP gamma/matrix reapply at power-on
+
+`mod.a6000-isp-persist` | module
+
+PMCA boot receiver plus a 2-minute foreground reapply loop keeps ISP gamma and matrix across a cold start.
+
+Aliases: `BootReceiver`, `0xF3215300`, `0xF321550C`
+
+Current knowledge:
+
+- **C2600002** `PHYSICAL` On a physical ILCE-6000 3.21, ISP init rewrites gamma 30-60 s after boot past a patched setter; a boot-receiver loop that reapplies every 2 s for about 2 minutes keeps gamma and matrix after a power cycle. ([README](../evidence/external-a6000-picture-profiles/README.md))
+
 ### <a id="mod-a5000-mods-menu"></a>ILCE-5000 Mods menu rows (Application tab)
 
 `mod.a5000-mods-menu` | module
@@ -443,7 +455,7 @@ Current knowledge:
 - **C9135** `PHYSICAL` On a physical ILCE-7M3 (FW 4.04) via Jiritsu SET_FILE2 RAM-only USB launch (A7M3_RAM_PERSISTENT_UNCHANGED), mlv2 (KEY_MENU_EVENT=0x15010112), HelloA7M3, HelloAction, RearLcd60fps, SLog3Ext, MovieNR, BitrateBoost (hd=100), and MenuTouchFull (Stills mode; stock Sony Video-mode touch gate blocks Video menu touch) are verified with camera logs; film_sim_live_template.c is updated with target-aware key IDs for a7m3_404 (0x64696C80) and a7c_203 (0x64588400). ([E0843](../evidence/0843-ilce-7m3-404-real-body-mlv2-and-mods-validation.md))
 - **C9137** `PHYSICAL` MenuTouchFull adds a 3rd hook on libObj.so ModelTouchPanel::setTouch (0x069f0a44 on ILCE-7M3 4.04, 0x06481544 on ILCE-7C 2.03; MWF::ObjMsg 0x3400/0x2032), Mods/My Menu tab row touch (MT_TAB_ROWS + MT_TAB_ROW + UP/DOWN/ENTER), and async tab-bar key jumps with a y<=64 tab-bar hitbox (removing the cross-thread sync_refresh fallback on My Menu/Mods; experimental left-edge back-swipe removed); verified physically on ILCE-7M3 FW 4.04 in Video mode and in Unicorn for both ilce_7m3 (3872 B) and ilce_7c_203 (3940 B). ([E0845](../evidence/0845-menu-touch-full-video-mode-mods-tab-and-back-swipe.md))
 
-## Record index (88 files)
+## Record index (89 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -519,6 +531,7 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [README.md](../evidence/external-a5000-mods/README.md) | 2026-12-12 | External receipt: a5000 Mods menu rows on ILCE-5000 FW 1.10 — 2026-12-12 |  |  |
 | [README.md](../evidence/external-a6000-lut/README.md) | 2026-12-16 | External receipt: A6000 3D LUT write and persistence (ILCE-6000 FW 3.21) — 2026-12-16 to 2026-12-26 |  | body the table is one fixed correction, built at boot. |
 | [README.md](../evidence/external-a6000-mods/README.md) | 2026-11-30 | External receipt: a6000 Mods menu (Look, PhotonBin 6MP) on ILCE-6000 FW 3.21 — 2026-11-30 / 2026-12-01 |  |  |
+| [README.md](../evidence/external-a6000-picture-profiles/README.md) | 2026-11-20 | External receipt: keeping ISP gamma and matrix across a power cycle (ILCE-6000 FW 3.21) — 2026-11-20 |  |  |
 | [README.md](../evidence/external-bitrate-boost-retail-200/README.md) | 2026-11-29 | External receipt: Bitrate Boost on ILCE-6400 retail FW 2.00 (`8.2.5.7`) |  |  |
 | [README.md](../evidence/external-dcv-soft-retail-200/README.md) | 2026-11-30 | External receipt: DCV Soft 50% (`DcvSoft.mod`) and movie image-quality reads on ILCE-6400 retail FW 2.00 (`8.2.5.7`) — 2026-11-30 |  | `481713ef0cf26278024125bd6a6a093a398564972813caed7a6595a55dca49c0`). Corrected layout per E0678; |
 | [README.md](../evidence/external-movie-nr-retail-200/README.md) | 2026-11-29 | External receipt: Movie NR (`MovieNR.mod`) on ILCE-6400 retail FW 2.00 (`8.2.5.7`) |  |  |

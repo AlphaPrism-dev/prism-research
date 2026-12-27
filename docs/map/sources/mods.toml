@@ -58,6 +58,7 @@ records = [
   "external-slog3-ext-retail-200/*",
   "external-wifisync-retail-200/*",
   "external-a6000-mods/*",
+  "external-a6000-picture-profiles/*",
   "external-a6000-lut/*",
   "external-a5000-mods/*",
   "external-ram-app-runtime-retail-200/*",
@@ -248,6 +249,13 @@ aliases = ["jni/rlisp", "REF0", "0x43F9943E", "lutload", "luttrig"]
 summary = "RAM write of the 3x405 REF0 table through /dev/mem, rebuilt by inverting one cached control byte; saved to the backup at power-off."
 
 [[entity]]
+id = "mod.a6000-isp-persist"
+kind = "module"
+name = "ILCE-6000 ISP gamma/matrix reapply at power-on"
+aliases = ["BootReceiver", "0xF3215300", "0xF321550C"]
+summary = "PMCA boot receiver plus a 2-minute foreground reapply loop keeps ISP gamma and matrix across a cold start."
+
+[[entity]]
 id = "mod.a5000-mods-menu"
 kind = "module"
 name = "ILCE-5000 Mods menu rows (Application tab)"
@@ -432,6 +440,13 @@ entities = ["mod.a6000-3dlut"]
 status = "verified-physical"
 text = "On a physical ILCE-6000 3.21, writing REF0 (VA 0x43F9943E) and inverting the controller's cached control byte at work+idx+0x8C4 rebuilt and published the 3D LUT in live view; REF0 survived a battery pull (Backup.bin offset 0x1ad18). Owners' tests confirmed the same on ILCE-6300 2.01, ILCE-7M2 4.01 and ILCE-6500 1.06."
 evidence = ["doc:external-a6000-lut/README.md"]
+
+[[claim]]
+id = "C2600002"
+entities = ["mod.a6000-isp-persist"]
+status = "verified-physical"
+text = "On a physical ILCE-6000 3.21, ISP init rewrites gamma 30-60 s after boot past a patched setter; a boot-receiver loop that reapplies every 2 s for about 2 minutes keeps gamma and matrix after a power cycle."
+evidence = ["doc:external-a6000-picture-profiles/README.md"]
 
 [[frontier]]
 id = "F01"
