@@ -1,4 +1,4 @@
-"""P62 QEMU/TCG input glue for the E1300028 Unicorn harness.
+"""P62, P72 and P73 QEMU/TCG input glue for the E1300028 and E1300031 Unicorn harness.
 
 Only fixed sibling names and explicitly enumerated recording windows are read.
 Neither a trace address nor a captured string becomes a host path.
@@ -18,8 +18,8 @@ from tools.research.avcam_imola_picture import (
     AUX,
     BASE,
     CAPACITY,
-    COMMAND,
     COUNT,
+    DEFAULT_ROUTE,
     DRIVER,
     ES,
     FIRST,
@@ -30,6 +30,7 @@ from tools.research.avcam_imola_picture import (
     SCRATCH,
     SIZE,
     Encoder,
+    Route,
     check,
     pack,
     pinned,
@@ -38,6 +39,7 @@ from tools.research.avcam_imola_picture import (
 )
 
 PROFILE = PROJECT_ROOT / "docs/evidence/manifests/1300028-imola-probes.tsv"
+CREATE_PROBES = PROFILE.with_name("1300031-imola-create-probes.tsv")
 PACKAGE = "bd3f4e92010450e0c491a6f637e9750ebc886f97702186f53500dec6eaf9e148"
 FORMATS = {
     # width, height, N, slice count, timing numerator, bit rate
@@ -63,9 +65,21 @@ def number(value):
     return int(value, 16)
 
 
-def definitions():
+def probe_rows(cold=None):
+    rows = PROFILE.read_text(encoding="ascii").splitlines()
+    if cold is not None:
+        check(cold in ("on", "off"), "Bad cold allocation policy")
+        if cold == "on":
+            # The system lock has a different call and a different return address.
+            rows[rows.index("av\t639d2e0e\tlock")] = "av\t639d2dec\tlock"
+            rows[rows.index("av\t639d2e12\trelock")] = "av\t639d2df0\trelock"
+        rows.extend(CREATE_PROBES.read_text(encoding="ascii").splitlines())
+    return rows
+
+
+def definitions(cold=None):
     sites = {}
-    for line in PROFILE.read_text(encoding="ascii").splitlines():
+    for line in probe_rows(cold):
         provider, pc, label, *reads = line.split()
         check(provider == "av" and label not in sites, "Bad P62 entry")
         specs = []
@@ -74,14 +88,15 @@ def definitions():
             register, _, delta = source.partition("+")
             specs.append((register, int(delta or "0", 0), int(size)))
         sites[label] = int(pc, 16), specs
-    check(len(sites) == len({pc for pc, _ in sites.values()}) == 57, "P62 profile mismatch")
+    expected = 57 if cold is None else 64
+    check(len(sites) == len({pc for pc, _ in sites.values()}) == expected, "Unexpected probe count")
     return sites
 
 
-def events(raw):
+def events(raw, cold=None):
     """Check instruction VA, per-site counters, the VD sequence and exact bounded reads."""
     check(raw.endswith(b"\n"), "Incomplete trace")
-    sites = definitions()
+    sites = definitions(cold)
     found = defaultdict(list)
     vd = None
     for i, line in enumerate(raw.splitlines(), 1):
@@ -114,11 +129,15 @@ def captured_file(root, doc, name, limit):
     return pinned(root / name, doc["logs"][name], limit)
 
 
-def series(root, doc, static_luma=False):
+def series(root, doc, static_luma=False, route=DEFAULT_ROUTE):
     raw = captured_file(root, doc, "codec.jsonl", 1 << 20)
     create, start, stop = (json.loads(line) for line in raw.splitlines())
     check((create["ev"], start["ev"], stop["ev"]) == ("create_ch", "enc_start", "enc_stop"), "Codec order")
-    check((create["ch"], create["es_base"], create["es_size"]) == (1, ES, CAPACITY), "ES identity")
+    check(
+        type(create["ch"]) is int
+        and (create["ch"], create["es_base"], create["es_size"]) == (route.channel, ES, CAPACITY),
+        "ES identity",
+    )
     mode = doc["args"]["mode"]
     gop = start.get("gop_fidelity", {})
     if static_luma:
@@ -163,7 +182,7 @@ def series(root, doc, static_luma=False):
     return count, stop["es_bytes"]
 
 
-def grouping(hits, n):
+def grouping(hits, n, route=DEFAULT_ROUTE):
     singles = ["bases", "im_create", "init_packet", "create_packet", "im_start", "start_packet", "alternate"]
     each = [
         "picnode",
@@ -204,13 +223,13 @@ def grouping(hits, n):
         check(len(hits[name]) == n, f"Expected {n} hits at {name}")
     extra = {
         "header": 2 * n + 2,
-        "doorbell": 2 * n + 2,
+        "doorbell": (2 * n + 2) * route.channel,
         "initialize": 4,
         "read_base": 20 * n + 36,
         "block": 7 * n + 4,
         "opain": 7 * n + 4,
         "opanew": 4 * n,
-        "system_door": 3,
+        "system_door": 3 if route.channel else 2 * n + 5,
         "opacopy": 7 * n + 4,
         "aftercopy": 7 * n + 4,
         "reserve": 4 * n,
@@ -231,19 +250,96 @@ def grouping(hits, n):
     check([hits["bases"][0].reg(j) for j in range(3)] == [0x81000000, BASE, 0x68], "Boot operands")
     check(all(h.reg(0) == BASE and h.reg(3) == 0xF4000000 for h in hits["read_base"]), "Packet register")
     for h in hits["header"]:
-        check(h.reg(0) == HEADER and word(h.data, 32) == COMMAND - ALIAS and h.data[56] == 1, "Slot table")
+        check(
+            h.reg(0) == HEADER
+            and word(h.data, 24 + route.channel * 8) == route.command - ALIAS
+            and h.data[56] == 1,
+            "Slot table",
+        )
     for i, h in enumerate(hits["initialize"]):
         check(
             (h.reg(6), h.reg(9), h.reg(10))
             == (FIRST + (i - 1) * 0x80000, POOL + (i - 1) * 0x1014, FIRST + i * 0x80000),
             "Bank setup",
         )
-    for i, h in enumerate(hits["push"][512:1024]):
+    for i, h in enumerate(hits["push"][:2048]):
+        bank, index = divmod(i, COUNT)
+        pool = POOL + (bank - 1) * 0x1014
+        first = FIRST + (bank - 1) * 0x80000
         check(
-            h.reg(0) == POOL and h.data == pack(i, i, 0, FIRST + i * SIZE, SIZE), "Channel-one initialization"
+            h.reg(0) == pool and h.data == pack(index, index, 0, first + index * SIZE, SIZE),
+            "Free-list initialization",
         )
     for i, h in enumerate(hits["release"][-4:]):
-        check(h.data == pack(POOL, FIRST + i * SIZE, SIZE), "Start block release")
+        check(h.data == pack(route.pool, route.first + i * SIZE, SIZE), "Start block release")
+
+
+def verify_create(hits, route):
+    """Match both MMIO instruction streams to the CREATE return and the allocated pool."""
+    for name in ("create_ack", "chosen", "create_return"):
+        check(len(hits[name]) == 1, f"Expected one {name}")
+    channel = route.channel
+    observed = 0x10000 if channel else 0x80000000
+    packets = len(hits["packet"])
+    callers = [0x639D260D, 0x639D26C5, 0x639D2D47]
+    callers += [0x639D2F89, 0x639D30D3] * packets
+    callers += [0x639D2743, 0x639D27CF]
+    transactions = []
+    for group, bell_name, prefix in ((0, "system_door", "system"), (1, "doorbell", "channel")):
+        triples = zip(hits[bell_name], hits[prefix + "_read"], hits[prefix + "_value"], strict=True)
+        for bell, load, value in triples:
+            check(bell.line < load.line < value.line, "Missing ordered mailbox read")
+            check(
+                bell.reg(0) == group
+                and bell.reg(1) == Route(group).command
+                and bell.reg(2) == 0x80000000
+                and bell.reg(3) == load.reg(3) == value.reg(3) == 0xF4004000,
+                "Wrong doorbell or register base",
+            )
+            transactions.append((bell, value, group))
+    transactions.sort(key=lambda triple: triple[0].line)
+    prior = 0
+    for i, ((bell, value, group), lr) in enumerate(zip(transactions, callers, strict=True)):
+        expected = 0 if i in (0, 1, len(callers) - 1) else channel
+        check(prior < bell.line and group == expected and bell.regs["lr"] == lr, "Wrong command route")
+        check(value.reg(6) == (observed if i == 1 else 0x10000), "Unexpected register response")
+        prior = value.line
+    ack, choice, returned = (hits[key][0] for key in ("create_ack", "chosen", "create_return"))
+    check(
+        hits["create_packet"][0].line
+        < transactions[1][0].line
+        < transactions[1][1].line
+        < ack.line
+        < choice.line
+        < returned.line
+        < hits["start_packet"][0].line
+        < transactions[2][0].line,
+        "CREATE and START ordering",
+    )
+    check(
+        ack.reg(0) == choice.reg(0) == observed and choice.reg(4) == returned.reg(0) == channel,
+        "CREATE channel selection",
+    )
+    start = hits["start_packet"][0]
+    check(
+        start.reg(1) == route.command
+        and start.data[0] == start.data[4] == channel
+        and start.data[1] == 0x1E
+        and start.data[12:20] == pack(route.first - ALIAS, route.first - ALIAS + SIZE),
+        "Start channel or parameter pair",
+    )
+    if not channel:
+        check(start.data[28:] == hits["create_packet"][0].data[28:], "Shared control slot tail")
+    return {
+        "readback": hex(observed),
+        "index": channel,
+        "lock": hex(route.lock),
+        "command": hex(route.command - ALIAS),
+        "pool": hex(route.pool),
+        "first_block": hex(route.first - ALIAS),
+        "system_reads": len(hits["system_read"]),
+        "channel_one_reads": len(hits["channel_read"]),
+    }
 
 
 def picture(hits, index, enc):
@@ -256,6 +352,7 @@ def picture(hits, index, enc):
         check(condition, f"Picture {index} at {where}")
 
     param = hit("param")
+    route = enc.route
     body, extra = param.data[:524], param.data[524:]
     auxiliary = extra if body[7] else b""
     match((param.reg(0), param.reg(5) + 0x808, word(body) >> 16) == (DRIVER, AUX, index), "caller")
@@ -272,11 +369,16 @@ def picture(hits, index, enc):
     match(hit("quota").data[:8] == pack(24, 0), "capacity")
     match(
         (hit("lock").reg(0), hit("lock").reg(1), hit("relock").reg(4), hit("postlock").reg(6))
-        == (0x6805E8, 0xFFFFFFFF, 1, 1),
+        == (route.lock, 0xFFFFFFFF, route.channel, route.channel)
+        and hit("unlock").reg(0) == route.lock
+        and (hit("selector").reg(0), hit("selector").reg(4)) == (1, route.channel),
         "lock boundary",
     )
     prior = hit("slot")
-    match(prior.reg(0) == COMMAND and prior.data[:2] == (b"\x01\x23" if index else b"\x01\x1e"), "prior slot")
+    match(
+        prior.reg(0) == route.command and prior.data[:2] == bytes((route.channel, 0x23 if index else 0x1E)),
+        "prior slot",
+    )
     post = enc.send(body, prior.data, auxiliary)
     match(post.parameter == body and hit("saved").data == body[:76], "retained picture")
     match(
@@ -293,15 +395,15 @@ def picture(hits, index, enc):
     )
     packet = hit("packet")
     match(
-        packet.reg(1) == COMMAND
+        packet.reg(1) == route.command
         and post.command == packet.data
         and word(packet.data, 16) == post.blocks[0] - ALIAS,
         "64-byte command",
     )
-    bell = hits["doorbell"][2 * index + 1]
+    bell = hits["doorbell"][2 * index + 1] if route.channel else hits["system_door"][2 * index + 3]
     match(
         (bell.regs["lr"], bell.reg(1), bell.reg(2), bell.reg(3))
-        == (0x639D2F89, COMMAND, 0x80000000, 0xF4004000)
+        == (0x639D2F89, route.command, 0x80000000, 0xF4004000)
         and packet.line < bell.line < hit("ack").line,
         "doorbell",
     )
@@ -313,7 +415,7 @@ def picture(hits, index, enc):
         match((before.reg(0), before.reg(2), after.reg(8)) == (bases[i], len(source), bases[i]), "copy range")
         match(
             hits["block"][offset].data[:8] == pack(bases[i], SIZE)
-            and hits["opain"][offset].data == pack(POOL),
+            and hits["opain"][offset].data == pack(route.pool),
             "OPA source bank",
         )
         match(after.data[: len(source)] == source[:64], "observed copy prefix")
@@ -328,12 +430,14 @@ def picture(hits, index, enc):
     for i in range(11):
         pop = hits["pop"][4 + index * 11 + i]
         head = (4 + 11 * index + i) % COUNT
-        match(pop.reg(0) == POOL and pop.data == pack(508 - i, (11 * index) % COUNT, head), "pool removal")
+        match(
+            pop.reg(0) == route.pool and pop.data == pack(508 - i, (11 * index) % COUNT, head), "pool removal"
+        )
         release = hits["release"][index * 11 + i]
-        match(release.data == pack(POOL, bases[RETURN_ORDER[i]], SIZE), "return order")
+        match(release.data == pack(route.pool, bases[RETURN_ORDER[i]], SIZE), "return order")
         push = hits["push"][2048 + index * 11 + i]
         match(
-            push.reg(0) == POOL
+            push.reg(0) == route.pool
             and push.data
             == pack(
                 497 + i,
@@ -384,30 +488,115 @@ def transport(hits, log, period):
     return len(nested)
 
 
-def replay(images, hits, count, window, watched):
-    cpu = Encoder(images, watched=watched, fill=0xA5 if watched else 0x5A)
+def slot_at_cut(raw, boundary, hits, active, selected, route):
+    """Predict the exact packet at a quota-free cut from the preceding event prefix."""
+    check(
+        type(boundary) is int and 0 < boundary < len(raw) and raw[boundary - 1 : boundary] == b"\n",
+        "Trace cut is not on a record boundary",
+    )
+    line = raw.count(b"\n", 0, boundary)
+    publication = hits["report"][active - 1].line
+    next_packet = hits["packet"][active].line
+    bell = hits["doorbell"][2 * active] if route.channel else hits["system_door"][2 * active + 2]
+    check(
+        publication <= line < next_packet and publication < bell.line < next_packet,
+        "Report outside the recording cut",
+    )
+    # The extended RAM capture follows the event-count sample in a second pause.
+    # Require the earlier prefix and the later bytes to identify the same phase.
+    pending = line < bell.line
+    expected = hits["packet"][active - 1] if pending else hits["slot"][active]
+    check(
+        selected == expected.data and selected[1] == (0x1F if pending else 0x23),
+        "Unexpected mid-clip mailbox packet",
+    )
+    return {
+        "trace_line": line,
+        "report_line": publication,
+        "release_line": bell.line,
+        "opcode": hex(selected[1]),
+    }
+
+
+def replay(images, hits, count, window, watched, route=DEFAULT_ROUTE):
+    cpu = Encoder(images, watched=watched, fill=0xA5 if watched else 0x5A, route=route)
     active_driver = window("c1record", 0x043778F4, 0x5100)
+    if hits.get("create_ack"):
+        if route.channel:
+            cpu.cpu.mem_write(Route(0).command, hits["create_packet"][0].data)
+        observed = hits["create_ack"][0].reg(0)
+        check(cpu.decode_create(observed) == route.channel, "Original CREATE decoder")
+        check(
+            cpu.decode_create(0) is None and cpu.decode_create(observed | 1) == 255,
+            "Retry and error controls",
+        )
+        check(
+            word(active_driver, 8) == route.channel and word(active_driver, 0x14) == route.pool,
+            "Driver channel binding",
+        )
+        check(
+            active_driver[0x18:0x20] == pack(0xA1D91800, 0x3F480) and word(active_driver, 0x4BC4) == 2,
+            "Workspace and resource tag",
+        )
+        other = Route(1 - route.channel)
+        for tag in ("c1record", "c1c"):
+            unused = window(tag, other.pool - 0x60000000, 0x1010)
+            check(
+                unused[:4108]
+                == pack(512, 0, 0) + b"".join(pack(other.first + i * SIZE, SIZE) for i in range(COUNT)),
+                "Other pool changed",
+            )
+    pool_pa = route.pool - 0x60000000
     active = word(active_driver, 0x4BAC)
     check(0 < active < count and word(active_driver, 0x4BC0) == 0, "Expected an idle mid-clip cut")
     reports = []
+    retired = []
     for i in range(count):
         reports.append(picture(hits, i, cpu))
+        if hits.get("create_ack"):
+            bell = hits["doorbell"][2 * i + 2] if route.channel else hits["system_door"][2 * i + 4]
+            check(
+                bell.reg(5) == route.channel and bell.reg(7) == hits["packet"][i].data[5], "Release arguments"
+            )
+            packet = cpu.retire(0x23, hits["packet"][i].data, bell.reg(7))
+            retired.append(packet)
+            if i + 1 < count:
+                check(packet == hits["slot"][i + 1].data, "Release slot before the next picture")
         if i + 1 == active:
             check(active_driver[0x4BC8:0x4DD4] == cpu.data(DRIVER + 0x4BC8, 524), "Mid-clip parameter")
-            check(window("c1record", 0x04371B28, 0x1010)[:4108] == cpu.data(POOL, 4108), "Mid-clip pool")
+            check(window("c1record", pool_pa, 0x1010)[:4108] == cpu.data(route.pool, 4108), "Mid-clip pool")
     # Replay just the four observed block returns from the separate end callback.
     cpu_scratch = SCRATCH + 0x800
     for release in hits["release"][-4:]:
         cpu.cpu.mem_write(cpu_scratch, release.data[4:])
         cpu.run(0x639BAB1C, r0=DRIVER, r1=cpu_scratch)
-    check(window("c1c", 0x04371B28, 0x1010)[:4108] == cpu.data(POOL, 4108), "Final pool")
+    check(window("c1c", pool_pa, 0x1010)[:4108] == cpu.data(route.pool, 4108), "Final pool")
     check(cpu.state() == (512, (4 + 11 * count) % 512, (4 + 11 * count) % 512), "Final occupancy")
-    return reports, cpu.windows, active
+    if retired:
+        closed = cpu.retire(0x10, retired[-1])
+        system = cpu.retire(0x11, hits["create_packet"][0].data if route.channel else closed)
+        final = window("c1after", BASE, 0xD000)
+        check(final[256:320] == system, "END slot")
+        if route.channel:
+            check(final[0x4140:0x4180] == closed, "Channel close slot")
+        retired.extend((closed, system))
+    return reports, cpu.windows, active, retired
 
 
-def check_policy(doc, stripes):
+def check_policy(doc, stripes, cold=None):
     """Keep the original P62 contract and the explicit CCNR measurements separate."""
     opts = doc["args"]
+    if cold is not None:
+        check(
+            cold in ("on", "off")
+            and type(doc["requested_cold"]) is int
+            and doc["requested_cold"] == int(cold == "on")
+            and doc["cold_channel"] is (cold == "on")
+            and opts["profile"] == ("p73" if cold == "on" else "p72"),
+            "Cold channel policy",
+        )
+    else:
+        check("requested_cold" not in doc and "cold_channel" not in doc, "Specify --cold-channel")
     if stripes is None:
         check("requested_ccnr" not in doc and "ccnr_stripes" not in doc, "Specify --ccnr-movie-stripes")
     else:
@@ -428,11 +617,14 @@ def check_policy(doc, stripes):
             "Expected a QMP-only control",
         )
         return False
-    check(opts["profile"] == "p62" and opts["unimp"] is True and doc["cap"] == 95_000, "P62 settings")
+    check(
+        (cold is not None or opts["profile"] == "p62") and opts["unimp"] is True and doc["cap"] == 95_000,
+        "Trace settings",
+    )
     return True
 
 
-def compare(images, manifest, expected, stripes=None, static_luma=False):
+def compare(images, manifest, expected, stripes=None, static_luma=False, cold=None):
     from tools.research import _avcam_imola_media as media
 
     doc = json.loads(pinned(manifest, expected, 1 << 20))
@@ -452,10 +644,12 @@ def compare(images, manifest, expected, stripes=None, static_luma=False):
         "Single cold recording",
     )
     check(re.fullmatch("[0-9a-f]{64}", doc["qemu"]), "Executable digest")
-    traced = check_policy(doc, stripes)
+    traced = check_policy(doc, stripes, cold)
     root = manifest.parent
     check(not static_luma or (traced and stripes == "on"), "Static luma requires a P62 stripe run")
-    count, total = series(root, doc, static_luma)
+    check(cold is None or static_luma, "Cold channel requires the static scene")
+    route = Route(0 if cold == "on" else 1)
+    count, total = series(root, doc, static_luma, route)
     mode = opts["mode"]
     check(doc["phase"] in (("odd", "even") if mode.startswith("4k24") else ("off",)), "SYSV phase")
     width, height, period = FORMATS[mode][:3]
@@ -485,10 +679,12 @@ def compare(images, manifest, expected, stripes=None, static_luma=False):
         }
 
     profile = captured_file(root, doc, "profile.tsv", 8192)
-    check(profile.split() == PROFILE.read_bytes().split(), "Unexpected probes")
-    hits = events(captured_file(root, doc, "tcg.jsonl", 96 << 20))
-    grouping(hits, count)
-    nested = transport(hits, captured_file(root, doc, "unimp.log", 128 << 20), period)
+    check(profile.split() == "\n".join(probe_rows(cold)).encode("ascii").split(), "Unexpected probes")
+    trace = captured_file(root, doc, "tcg.jsonl", 96 << 20)
+    hits = events(trace, cold)
+    grouping(hits, count, route)
+    bus_log = captured_file(root, doc, "unimp.log", 128 << 20)
+    nested = transport(hits, bus_log, period)
     check(
         window("c1record", 0x004D8CA0, 16) == pack(*LIMITS) and window("c1record", 0x004F77E8, 4) == bytes(4),
         "Kernel mapping",
@@ -498,19 +694,30 @@ def compare(images, manifest, expected, stripes=None, static_luma=False):
     )
     mail = window("c1record", BASE, 0xD000)
     check(
-        mail[192:256] == hits["header"][0].data and mail[256:320] == hits["create_packet"][0].data,
+        mail[192:256] == hits["header"][0].data
+        and (not route.channel or mail[256:320] == hits["create_packet"][0].data),
         "Command table or creation slot",
     )
     check(
         hits["init_packet"][0].data[:2] == b"\x00\x0d"
-        and mail[256:258] == b"\x00\x0f"
-        and mail[296:304] == pack(ES, CAPACITY),
+        and hits["create_packet"][0].data[:2] == b"\x00\x0f"
+        and hits["create_packet"][0].data[40:48] == pack(ES, CAPACITY),
         "Initial commands",
     )
     check(hits["start_packet"][0].data == hits["slot"][0].data, "First picture did not inherit ENC_START")
-    plain = replay(images, hits, count, window, False)
-    check(replay(images, hits, count, window, True) == plain, "Trace comparison changed with hooks")
-    reports, windows, active = plain
+    binding = verify_create(hits, route) if cold is not None else None
+    plain = replay(images, hits, count, window, False, route)
+    check(replay(images, hits, count, window, True, route) == plain, "Trace comparison changed with hooks")
+    reports, windows, active, retired = plain
+    if binding:
+        offset = route.command - ALIAS - BASE
+        (cut,) = (r["trace"] for r in doc["samples"] if r["tag"] == "c1record")
+        binding["slot"] = slot_at_cut(trace, cut, hits, active, mail[offset : offset + 64], route)
+        binding["retired_sha256"] = sha(b"".join(retired))
+        from tools.research import _avcam_imola_results as results
+
+        (model_cut,) = (r["model"] for r in doc["samples"] if r["tag"] == "c1record")
+        binding["results"] = results.compare(images, hits, route, retired, bus_log, window, model_cut, active)
     check(type(total) is int and 0 < total <= CAPACITY - 128 * count - 4095, "Invalid elementary stream size")
     ring = window("c1after", ES, (total + 128 * count + 4095) & ~4095)
     result = media.spans(data, ring, reports, samples, config, period, total)
@@ -523,6 +730,7 @@ def compare(images, manifest, expected, stripes=None, static_luma=False):
     return {
         "capture_sha256": expected,
         "trace_sha256": doc["logs"]["tcg.jsonl"],
+        **({"create": binding} if binding else {}),
         "mode": mode,
         "events": sum(map(len, hits.values())),
         "pictures": count,

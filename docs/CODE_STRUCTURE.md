@@ -233,6 +233,7 @@ progress dashboards and JSONL ledgers. The generated SQLite databases live under
 | ILCE-6400 IMOLA pictures | [E1300028](evidence/1300028-avcam-imola-picture.md) | [P62 receipts](evidence/manifests/1300028-imola-runs.tsv) | `avcam_imola_picture`, `_avcam_imola_capture`, `_avcam_imola_media` | `test_avcam_imola_picture` |
 | ILCE-6400 CCNR movie planes | [E1300029](evidence/1300029-avcam-ccnr-movie-stripes.md) | [Register and plane checks](evidence/manifests/1300029-ccnr-runs.tsv) | `avcam_imola_picture --ccnr-movie-stripes` | `test_avcam_imola_picture` |
 | ILCE-6400 decoded movie luma | [E1300030](evidence/1300030-avcam-imola-static-luma.md) | [P62 and decoder receipts](evidence/manifests/1300030-static-luma-runs.tsv) | `avcam_imola_picture --imola-static-luma` | `test_avcam_imola_picture` |
+| ILCE-6400 cold channel and result handling | [E1300031](evidence/1300031-avcam-imola-cold-channel.md) | [Register probes](evidence/manifests/1300031-imola-create-probes.tsv) and [six runs](evidence/manifests/1300031-imola-create-runs.tsv) | `avcam_imola_picture --cold-channel`, `_avcam_imola_results` | `test_avcam_imola_picture` |
 | `av-cam.bin` (ILCE-7M3 4.04) | - (progress files in dir) | `docs/avcam-map-a7m3/` (10 shards, 3 JSONL) | `avcam_a7m3_` | `test_avcam_a7m3_` |
 | DFE output path | `docs/DFEOUT_RESEARCH_MAP.md` | `docs/dfeout-map/` (9 shards, 1 JSONL) | `dfeout_` | `test_dfeout_` |
 | `vcd_firmware.bin` (`#vcdcodec`) | `docs/VCDCODEC_RESEARCH_MAP.md` | `docs/vcdcodec-map/` (9 shards, 1 JSONL) | `vcdcodec_` | `test_vcdcodec_` |

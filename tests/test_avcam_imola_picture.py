@@ -15,11 +15,13 @@ from unittest.mock import patch
 from project_paths import PROJECT_ROOT
 from tools.research import _avcam_imola_capture as capture
 from tools.research import _avcam_imola_media as media
+from tools.research import _avcam_imola_results as results
 from tools.research import avcam_imola_picture as arm
 
 LEDGER = PROJECT_ROOT / "docs/evidence/manifests/1300028-imola-runs.tsv"
 STRIPES = PROJECT_ROOT / "docs/evidence/manifests/1300029-ccnr-runs.tsv"
 LUMA = PROJECT_ROOT / "docs/evidence/manifests/1300030-static-luma-runs.tsv"
+COLD = PROJECT_ROOT / "docs/evidence/manifests/1300031-imola-create-runs.tsv"
 DEV = os.environ.get("PRISM_IMOLA_DEV")
 ROOT = os.environ.get("PRISM_IMOLA_P62")
 
@@ -167,6 +169,172 @@ class SourceInputs(unittest.TestCase):
         self.assertEqual(sum(int(row["sample_bytes"]) for row in entries), 100222209)
 
 
+class AllocationChecks(unittest.TestCase):
+    def test_explicit_cold_policy_and_matching_profile(self):
+        for cold, profile in (("on", "p73"), ("off", "p72")):
+            doc = {
+                "requested_ccnr": 1,
+                "ccnr_stripes": True,
+                "cold_channel": cold == "on",
+                "requested_cold": int(cold == "on"),
+                "args": {"profile": profile, "unimp": True},
+                "cap": 95000,
+            }
+            self.assertTrue(capture.check_policy(doc, "on", cold))
+            for bad in (
+                {"requested_cold": cold == "on"},
+                {"cold_channel": int(cold == "on")},
+                {"args": {"profile": "p62", "unimp": True}},
+            ):
+                with self.assertRaises(ValueError):
+                    capture.check_policy(doc | bad, "on", cold)
+            with self.assertRaisesRegex(ValueError, "Specify --cold-channel"):
+                capture.check_policy(doc, "on")
+        for bad in (True, False, 2, -1):
+            with self.assertRaises(ValueError):
+                arm.Route(bad)
+        self.assertEqual(arm.Route(0).command, 0xA1D80100)
+        self.assertEqual(arm.Route(1).command, 0xA1D84140)
+
+    def test_both_original_lock_calls_have_dedicated_probes(self):
+        p62, p72, p73 = capture.definitions(), capture.definitions("off"), capture.definitions("on")
+        self.assertEqual([len(x) for x in (p62, p72, p73)], [57, 64, 64])
+        self.assertEqual(
+            set(p72) - set(p62),
+            {
+                "create_ack",
+                "chosen",
+                "create_return",
+                "system_read",
+                "system_value",
+                "channel_read",
+                "channel_value",
+            },
+        )
+        self.assertEqual({name for name in p72 if p72[name] != p73[name]}, {"lock", "relock"})
+        self.assertEqual([d["lock"][0] for d in (p72, p73)], [0x639D2E0E, 0x639D2DEC])
+
+    def test_cut_has_to_agree_with_the_observed_release(self):
+        def hit(line, op=0):
+            return capture.Hit(line, {}, bytes([0, op]) + bytes(62))
+
+        raw = b"x\n" * 12
+        hits = {
+            "report": [hit(4)],
+            "packet": [hit(3, 31), hit(10, 31)],
+            "slot": [hit(1), hit(9, 35)],
+            "system_door": [hit(i) for i in (1, 2, 3, 4, 7)],
+        }
+        for boundary, opcode in ((8, 31), (12, 31), (14, 35), (18, 35)):
+
+            def read(op, n=boundary):
+                return capture.slot_at_cut(raw, n, hits, 1, hit(1, op).data, arm.Route(0))
+
+            self.assertEqual(read(opcode)["opcode"], hex(opcode))
+            with self.assertRaises(ValueError):
+                read(35 if opcode == 31 else 31)
+        for boundary in (0, 1, 2, 7, 9, 20, len(raw), True):
+            with self.assertRaises(ValueError):
+                capture.slot_at_cut(raw, boundary, hits, 1, hit(1, 31).data, arm.Route(0))
+
+    def test_lap_selection_has_no_synthesized_gap(self):
+        entries = [(0, i % 256, 2, arm.BASE + (i % 256) * 64) for i in range(260)]
+        blocks = [bytes((0, 0, 2, 0)) + arm.pack(i) + bytes(56) for i in range(260)]
+        before = b"".join(blocks[:80]) + bytes(176 * 64)
+        after = b"".join(blocks[256:] + blocks[4:256])
+        actual, overlap = results.select_slots(entries, 80, before, after)
+        self.assertEqual((actual, overlap), (blocks, 76))
+        with self.assertRaisesRegex(ValueError, "Unobserved"):
+            results.select_slots(entries, 3, before, after)
+        for index in (2, 4 * 64 + 11, 79 * 64 + 63):
+            changed = bytearray(before)
+            changed[index] ^= 1
+            with self.subTest(index=index), self.assertRaises(ValueError):
+                results.select_slots(entries, 80, changed, after)
+
+    def test_bus_history_rejects_bad_groups_orders_and_ordinals(self):
+        def command(op):
+            return bytes((0, op)) + bytes(62)
+
+        calls = [
+            results.LOG + results.command_line(i, command(op))
+            for i, op in enumerate((13, 15, 30, 31, 35, 16, 17), 1)
+        ]
+        packets = [
+            results.LOG
+            + f"res_done core=0 idx={i} type=0x{k:02x} slot=0x{arm.BASE + 320 + 64 * i:08x}".encode()
+            for i, k in enumerate((14, 0, 1, 2, 3))
+        ]
+        entries = [
+            calls[0],
+            packets[0],
+            calls[1],
+            calls[2],
+            packets[1],
+            calls[3],
+            packets[2],
+            packets[3],
+            calls[4],
+            packets[4],
+            calls[5],
+            calls[6],
+            results.LOG + b"VCD held after END",
+        ]
+        hits = {
+            name: [capture.Hit(i, {}, command(op))]
+            for i, (name, op) in enumerate(
+                (("init_packet", 13), ("create_packet", 15), ("start_packet", 30), ("packet", 31))
+            )
+        }
+        retired = [command(op) for op in (35, 16, 17)]
+
+        def inspect(events):
+            return results.result_entries(b"\n".join(events), hits, retired, arm.Route(0))
+
+        self.assertFalse(inspect(entries)[1])
+        early = entries.copy()
+        early[8], early[9] = early[9], early[8]
+        self.assertTrue(inspect(early)[1])
+        for i, bad in (
+            (1, b""),
+            (3, calls[1]),
+            (7, packets[3].replace(b"idx=3", b"idx=2")),
+            (9, packets[4].replace(b"core=0", b"core=1")),
+            (12, b""),
+        ):
+            changed = entries.copy()
+            changed[i] = bad
+            with self.subTest(i=i), self.assertRaises(ValueError):
+                inspect(changed)
+
+    def test_published_allocation_totals(self):
+        with COLD.open(encoding="ascii") as f:
+            rows = list(csv.DictReader(f, delimiter="\t"))
+        self.assertEqual(len(rows), 6)
+        for row in rows:
+            n = int(row["pictures"])
+            self.assertEqual(int(row["responses"]), 2 * n + 3)
+            self.assertEqual(int(row["system_reads"]) + int(row["channel_one_reads"]), 2 * n + 5)
+            self.assertEqual(int(row["returns"]), 11 * n + 4)
+            self.assertEqual(row["readback"], "0x80000000" if row["channel"] == "0" else "0x10000")
+            self.assertEqual(
+                row["slot"], "0x1f" if int(row["trace_line"]) < int(row["release_line"]) else "0x23"
+            )
+            for key, value in row.items():
+                if key.endswith("_sha256"):
+                    self.assertRegex(value, r"^[0-9a-f]{64}$")
+        for key, expected in (
+            ("pictures", 537),
+            ("stereo_frames", 696696),
+            ("sample_bytes", 137007625),
+            ("arm_windows", 2811),
+            ("result_windows", 2208),
+            ("overlap", 842),
+            ("overwritten", 46),
+        ):
+            self.assertEqual(sum(int(row[key]) for row in rows), expected)
+
+
 class MediaChecks(unittest.TestCase):
     def test_both_edit_origins_and_content_are_checked(self):
         plane = bytes(range(16))
@@ -302,6 +470,44 @@ class MediaChecks(unittest.TestCase):
 
 @unittest.skipUnless(DEV, "Set PRISM_IMOLA_DEV to the pinned updater dev directory")
 class LocalWindows(unittest.TestCase):
+    @unittest.skipUnless(
+        os.environ.get("PRISM_IMOLA_CREATE"), "Set PRISM_IMOLA_CREATE to the P72/P73 archive"
+    )
+    def test_allocation_and_result_ring_replays(self):
+        root = Path(os.environ["PRISM_IMOLA_CREATE"])
+        with COLD.open(encoding="ascii") as f:
+            entries = list(csv.DictReader(f, delimiter="\t"))
+        for row in entries:
+            with self.subTest(run=row["run"]):
+                source = root / row["run"] / "capture.json"
+                result = arm.exercise(Path(DEV), source, row["capture_sha256"], "on", True, row["cold"])
+                raw = (json.dumps(result, indent=2, sort_keys=True) + "\n").encode()
+                self.assertEqual(arm.sha(raw), row["report_sha256"])
+
+    def test_original_retry_and_error_branches_and_channel_controls(self):
+        images = arm.ensure_ready(Path(DEV))
+        for index in (0, 1):
+            route = arm.Route(index)
+            cpu = arm.Encoder(images, watched=True, fill=0xA5, route=route)
+            for observed, expected in (
+                (0, None),
+                (0x80003901, 255),
+                (0x80FF2000, 255),
+                (0x10000, 1),
+                (0x80000000, 0),
+            ):
+                self.assertEqual(cpu.decode_create(observed), expected)
+            post = cpu.send(bytes(524), bytes(64))
+            self.assertEqual(post.command[:2], bytes([index, 0x1F]))
+            self.assertEqual(arm.word(post.command, 16), route.first + 4096 - arm.ALIAS)
+            changed = bytearray(post.command)
+            changed[37] ^= 1
+            with self.assertRaisesRegex(ValueError, "Stale packet"):
+                cpu.retire(0x23, bytes(changed))
+            release = cpu.retire(0x23, post.command)
+            self.assertEqual(release[1], 0x23)
+            self.assertEqual(release[2:], post.command[2:])
+
     @unittest.skipUnless(os.environ.get("PRISM_LUMA_CAPTURES"), "Set PRISM_LUMA_CAPTURES for E1300030")
     def test_movie_scene_replays(self):
         root = Path(os.environ["PRISM_LUMA_CAPTURES"])

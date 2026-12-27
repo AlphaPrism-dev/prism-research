@@ -1245,6 +1245,10 @@ The [static movie experiment](evidence/1300030-avcam-imola-static-luma.md#inputs
 requires `--ccnr-movie-stripes on --imola-static-luma` together,
 the P62 receipt and FFmpeg on PATH. The verification compares each
 decoded picture to the sampled luma plane under both edit policies.
+For the [first encoder and result-ring comparison](evidence/1300031-avcam-imola-cold-channel.md#inputs-and-setup),
+add `--cold-channel off` for P72 or `--cold-channel on` for P73.
+The two profiles observe different lock sites. Both need the seven
+extra probes, two snapshots of the result rings and both free pools.
 
 ### 3.0 Run controller mode (default; acceptance E9399, snapshots E9396, rules in `docs/a6700-cp/FINDINGS.md` section (e))
 

@@ -29,6 +29,7 @@ records = [
   "E1300028",
   "E1300029",
   "E1300030",
+  "E1300031",
 ]
 deep_reviewed = [
   "E0759",
@@ -46,6 +47,7 @@ deep_reviewed = [
   "E1300028",
   "E1300029",
   "E1300030",
+  "E1300031",
 ]
 not_covered = """
 DMM kernel driver internals (dmm-idt area), per-mod FilmSimulations/SLog3Ext userland
@@ -119,6 +121,13 @@ name = "ILCE-6400 static movie input and decoded luma comparison"
 aliases = ["imola-static-luma", "ccnr-movie-stripes", "P62", "avcam_imola_picture", "I_PCM", "0x271fa400", "0x287bb000", "0x2978d000", "0x277e9000"]
 summary = "A fixed monochrome HLE scene isolates the transfer from the original ARM picture operand to the decoded MP4 and the per-picture byte budget."
 
+[[entity]]
+id = "avcam.imola-cold-channel"
+kind = "process"
+name = "ILCE-6400 first encoder selection and bidirectional IMOLA mailbox"
+aliases = ["cold-channel", "P72", "P73", "0x639d26ca", "0x639d37ee", "0x639d37f8", "0x639d380e", "0x639d2dec", "0x639d3078", "0x639d26ec", "0x639d27a8", "0x639bad0a", "0x639d2908", "0x639d2c04", "0x64385694", "0x81d80100", "0x81d80140", "0x64370b14", "0x81e8fa00", "0xf4004020"]
+summary = "The ARM response decoder separates the command status from the channel index. Two QMP snapshots and the device log cover the wrapped result ring through the original interrupt-side translation."
+
 # ---------------------------------------------------------------- claims
 
 [[claim]]
@@ -141,6 +150,13 @@ entities = ["avcam.imola-picture", "avcam.imola-static-luma"]
 status = "verified-offline"
 text = "With the opt-in static luma model and CCNR stripes, all 330 decoded pictures across HD and three 4K modes reproduced the recorded luma planes with chroma 128. All 88,085,309 MP4 sample bytes matched the second ARM-reported spans. The larger HD intra pictures and their immediate successors each use twice the single-picture budget in total. The two 24p captures have post-close index gaps. These QEMU checks leave physical compression and moving images open."
 evidence = ["E1300030", "E1300029", "E1300028"]
+
+[[claim]]
+id = "C1300042"
+entities = ["avcam.imola-picture", "avcam.imola-cold-channel"]
+status = "verified-offline"
+text = "Four ILCE-6400 QEMU boots with the cold encoder policy selected group 0 from CREATE readback 0x80000000. Two controls on the same binary used group 1 from 0x00010000. Across 1,104 register reads, original ARM windows reproduced all 537 picture commands and releases and translated 1,092 result slots, including 46 overwritten entries from an earlier snapshot. Every type-2 record matched its callback input. The modeled INIT handshake, actual interrupt timing and physical allocation remain open."
+evidence = ["E1300031", "E1300030", "E1300028"]
 
 [[claim]]
 id = "AVC01"
