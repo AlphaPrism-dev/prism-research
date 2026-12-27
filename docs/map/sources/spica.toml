@@ -51,6 +51,7 @@ records = [
   "E3000005",
   "3000005-spica-movie-yc-handoff/pins.csv",
   "E3000006",
+  "E3000007",
 ]
 deep_reviewed = [
   "E0602:sabin",
@@ -73,6 +74,7 @@ deep_reviewed = [
   "E3000004",
   "E3000005",
   "E3000006",
+  "E3000007",
 ]
 
 [[entity]]
@@ -211,10 +213,14 @@ aliases = ["0x638fc62c", "0x638fcaf6", "0x6434bfcc", "0x6392d3e0", "0x6392c48c",
            "0x6375523c", "0x63752f40", "0x63753948", "0x637544cc",
            "0x63919584", "0x637548ce", "0x6375474a", "SRC_SHFT_XPOS",
            "MBL__OUT_ADDR", "ME___OUT_ADDR", "COPY_SRC_ADDR", "REF0_OUT_ADDR",
-           "0x2d8", "0x2d9", "0xf395042c", "0xf39504a4"]
+           "0x2d8", "0x2d9", "0xf395042c", "0xf39504a4", "BASE_MBL_SIZE",
+           "0x6374fffe", "0x6375043a", "0x6375058a", "0x6375002a", "0x6375488e",
+           "0x63755088", "0x63752b7c", "0x639f0158", "0xf385046c", "0xf3853028"]
 summary = """The ILCE-6400 v2.00 split caller builds two overlapping RC
 windows and passes local image sizes to SPICA. APL receives the output
-links. The two full-width records have separate DMM owners."""
+links. The two full-width records have separate DMM owners. E3000007
+distinguishes local, buffer and image widths and traces the paired
+MBL starts and alternating eSRAM addresses."""
 
 [[claim]]
 id = "SPC01"
@@ -885,6 +891,68 @@ Omitting either mark before the first retire changes the third
 allocation from 0 to 2."""
 evidence = ["E3000006"]
 
+[[claim]]
+id = "C3000026"
+entities = ["spica.movie-stripes", "spica.apl"]
+status = "verified-offline"
+text = """For all 19 ILCE-6400 v2.00 movie APL keys the getters
+and original store windows give twice the returned buffer width at
++0x46c. The caller saves buffer width at P+0x156 and image width at
+P+0x15a. ID 10 separates 1472 from 1440. In the copy suffix these
+reach record +0x24 and +0x2c/+0x34 respectively. IDs 0/19 return
+3840 for both. Neither +0x2c on the core nor +0x46c establishes
+physical byte pitch."""
+evidence = ["E3000007", "E3000004", "E3000005"]
+
+[[claim]]
+id = "C3000027"
+entities = ["spica.movie-stripes", "spica.apl", "spica.ccnr"]
+status = "verified-offline"
+text = """In archived ILCE-6400 v2.00 QEMU with codec HLE, 84
+4K30 pairs, 98 4K24 pairs and 161 HD programs each use the two
+1920-wide DCE banks per active core. The 4K left/right +0xf8 values
+are 0/1856 and +0x1c04 is 2/1. HD uses 0 and 0. In all 525 programs
+the MBL store precedes the DCE size writes and 0 then 1 at +0x500.
+Five additional zero writes come from the shutdown caller."""
+evidence = ["E3000007", "E0856"]
+
+[[claim]]
+id = "C3000028"
+entities = ["spica.movie-stripes", "spica.yc-pin", "spica.apl"]
+status = "verified-offline"
+text = """The ILCE-6400 v2.00 4K24 replay uses the 98 captured
+ME Open returns and 97 prior ME releases. APL gets MBL directly
+from the full owner on the left. The right branch reads the saved
+handle and address and adds 1920. Omitting the left entry reaches
+the diagnostic call. Three raw runs have 343 DMM grant sets and
+318 full REC offers. A launch alone cannot identify an offer."""
+evidence = ["E3000007", "E3000006"]
+
+[[claim]]
+id = "C3000029"
+entities = ["spica.movie-stripes", "spica.apl", "spica.ccnr"]
+status = "verified-offline"
+text = """On ILCE-6400 v2.00 4K24 the two auxiliary grants use
+units 0x80203264 and 0x292. Original code alternates two small
+addresses spaced by 0x1fe00 at +0x418/+0x428. On the right these
+increase by 3584 and 3840 respectively. The two +0x4d0 words differ
+by 0x28000. The +0x4a4 image and +0x420 ME words have separate DMM
+sources. This identifies CPU operands only."""
+evidence = ["E3000007", "E3000004"]
+
+[[claim]]
+id = "C3000030"
+entities = ["spica.movie-stripes", "spica.apl"]
+status = "verified-offline"
+text = """Independent ILCE-6400 controls over the saved right
+program isolate nine single-store differences among 851 writes.
+Changing the late ID alone from 19 to 20 changes +0x402c and
++0x2028/+0x3028 while preserving +0x4a4, +0x46c and +0x4b0. In
+a separate update window, core mode 7 from IDs 12 and 16 retains
+the old MBL word. The first right +0xa4 value of 1080 becomes
+17280 after the first pair in both 4K traces."""
+evidence = ["E3000007"]
+
 [[frontier]]
 id = "F01"
 title = "Consumption of the 4K tap tables by the SPICA engine"
@@ -912,11 +980,11 @@ id = "F03"
 title = "4K 3:2 Open Gate YC_PIN handoff"
 state = "in-progress"
 entities = ["spica.yc-pin", "spica.unit"]
-evidence = ["E0604", "E0605", "E0845:avcam", "E0846:avcam", "E0863", "E0869:spica", "E0901:yc-clamp", "E3000004", "E3000005", "E3000006"]
-next = """E3000006 follows the scheduled 4K30 owner through share,
-image Open and reader +0x3c, and the sender through the input at
-0x639d131c. Check actual consumption of the selected extent and
-its plane layout. A 3:2 producer still needs independent evidence.
+evidence = ["E0604", "E0605", "E0845:avcam", "E0846:avcam", "E0863", "E0869:spica", "E0901:yc-clamp", "E3000004", "E3000005", "E3000006", "E3000007"]
+next = """E3000007 identifies the paired MBL programs and buffer
+and image width sources. E3000006 follows the sender to the input
+at 0x639d131c. Verify the selected extent's actual image transfer,
+row step and packing. A 3:2 producer still needs independent evidence.
 Keep VDF display and ApiYcPinNoBase leads separate."""
 
 [[frontier]]
@@ -924,8 +992,9 @@ id = "F04"
 title = "Movie noise-reduction and sharpening control"
 state = "open"
 entities = ["spica.ccnr", "spica.movie-stripes"]
-evidence = ["E0825:7rm4a", "E0851", "E0856", "E3000004"]
+evidence = ["E0825:7rm4a", "E0851", "E0856", "E3000004", "E3000007"]
 next = """E3000004 identifies the ILCE-6400 address calculations for
-+0x420/+0x42c/+0x450. Verify the device accesses, chroma layout and
-handling of the overlapping columns. Trace the +0x418/+0x428 pair
-independently. A sharpening control claim needs its own register evidence."""
++0x420/+0x42c/+0x450. E3000007 traces +0x418/+0x428 to the small
+eSRAM grant and rotating entries. Verify the device accesses, chroma
+layout and handling of the overlapping columns. A sharpening control
+claim needs its own register evidence."""

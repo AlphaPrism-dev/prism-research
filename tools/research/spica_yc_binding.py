@@ -72,7 +72,7 @@ def half(data, offset=0):
 
 def pinned(path, digest, limit):
     if not path.is_file():
-        raise Mismatch(f"Missing {path}. Restore the retained E3000006 input at that path.")
+        raise Mismatch(f"Missing {path}. Restore the retained input with SHA-256 {digest} at that path.")
     check(0 < path.stat().st_size <= limit, True, f"size of {path.name}")
     data = path.read_bytes()
     check(sha256(data), digest, f"SHA-256 of {path.name}")
@@ -98,25 +98,33 @@ class Hit:
         return self[14]
 
 
+def operand(regs, spec):
+    expr, length = spec.split(":")
+    reg, _, offset = expr.partition("+")
+    return regs[REGISTERS.index(reg)] + int(offset or "0", 16), int(length)
+
+
 def decode(event, line, specs):
     regs = tuple(int(event["regs"][key], 16) for key in REGISTERS)
     check(int(event["regs"]["cpsr"], 16) & 32, 32, f"Thumb state at {line}")
     data = []
-    for operand, ref in zip(specs, event.get("deref", []), strict=True):
-        expr, length = operand.split(":")
-        reg, _, offset = expr.partition("+")
-        addr = regs[REGISTERS.index(reg)] + int(offset or "0", 16)
+    for spec, ref in zip(specs, event.get("deref", []), strict=True):
         raw = bytes.fromhex(ref["hex"])
-        check((int(ref["addr"], 16), len(raw)), (addr, int(length)), f"operand at {line}")
+        check((int(ref["addr"], 16), len(raw)), operand(regs, spec), f"operand at {line}")
         data.append(raw)
     return Hit(line, event["id"], regs, tuple(data))
 
 
 def ensure_ready(image, directory):
     """Check stock pages at boot, recording and end, then index every hit."""
-    receipt = json.loads(pinned(directory/"capture.json", CAPTURES[directory.name], 128 << 10))
+    return read_profile(image, directory, CAPTURES[directory.name], QEMU)[:2]
+
+
+def read_profile(image, directory, digest, build):
+    """Read an individually pinned capture and keep its operand layout for CPU replay."""
+    receipt = json.loads(pinned(directory/"capture.json", digest, 128 << 10))
     check((receipt["label"], receipt["exit"], receipt["qemu"], receipt["args"]["cold"]),
-          (directory.name, 0, QEMU, True), "native run")
+          (directory.name, 0, build, True), "native run")
     logs = receipt["logs"]
     launch = json.loads(pinned(directory/"launch.json", logs["launch.json"], 8192))
     flags = ("LIVEVIEW_SOURCE", "MOVIE_CODEC_HLE", "MOVIE_4K30_CLOCK", "GOP_FIDELITY", "WORK_DMA")
@@ -144,7 +152,7 @@ def ensure_ready(image, directory):
         check((event["type"], int(event["va"], 16), event["hit"]),
               ("probe_hit", sites[key], len(hits[key])+1), f"profile hit {line}")
         hits[key].append(decode(event, line, specs[key]))
-    return hits, sites
+    return hits, sites, specs
 
 
 def ordered(*hits):

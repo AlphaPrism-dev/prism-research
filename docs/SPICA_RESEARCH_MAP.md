@@ -77,6 +77,13 @@ Each APL bank programs 1920×540 and 1920×2160. The two full-width
 records have separate DMM owners. Actual pixel disposal or blending at
 the seam remains open.
 
+[E3000007](evidence/3000007-spica-apl-output.md) identifies the two
+width fields. The 1440×920 key returns 1472 for the buffer and 1440
+for the image. Both fields are 3840 for the 4K pair. The right
+call takes the saved left MBL address plus 1920. Two additional
+eSRAM addresses alternate independently. The physical byte pitch
+and image packing remain unverified.
+
 ### Movie REC pin
 
 The split caller offers the full record to slot 1 at `0x639195de`.
@@ -118,6 +125,10 @@ It also accepts the private 4K traces for a separate callback check.
 The [binding verifier](../tools/research/spica_yc_binding.py) uses the updater
 and [three retained QEMU runs](evidence/3000006-spica-movie-yc-binding.md#inputs-and-setup).
 It also checks the earlier 14 timing traces when supplied.
+
+The [APL output verifier](../tools/research/spica_apl_output.py)
+checks all 19 keys from the updater alone. The [optional archive](evidence/3000007-spica-apl-output.md#inputs-and-setup)
+adds the original 24p, 30p and HD programs and two paused controls.
 
 For fresh WBI runs, see [the QMP capture and Rust trace checks](../tools/native/spica-wbi/README.md).
 

@@ -9953,7 +9953,9 @@
         "SPC21",
         "SPC22",
         "SPC34",
-        "C3000013"
+        "C3000013",
+        "C3000027",
+        "C3000029"
       ],
       "inactive_claims": [
         "SPC32"
@@ -9985,7 +9987,12 @@
         "SPC34",
         "C3000013",
         "C3000014",
-        "C3000019"
+        "C3000019",
+        "C3000026",
+        "C3000027",
+        "C3000028",
+        "C3000029",
+        "C3000030"
       ],
       "inactive_claims": [
         "SPC32"
@@ -10116,7 +10123,8 @@
         "C3000022",
         "C3000023",
         "C3000024",
-        "C3000025"
+        "C3000025",
+        "C3000028"
       ],
       "inactive_claims": [
         "SPC33"
@@ -10270,7 +10278,18 @@
         "0x2d8",
         "0x2d9",
         "0xf395042c",
-        "0xf39504a4"
+        "0xf39504a4",
+        "BASE_MBL_SIZE",
+        "0x6374fffe",
+        "0x6375043a",
+        "0x6375058a",
+        "0x6375002a",
+        "0x6375488e",
+        "0x63755088",
+        "0x63752b7c",
+        "0x639f0158",
+        "0xf385046c",
+        "0xf3853028"
       ],
       "anchor": "spica.md#spica-movie-stripes",
       "active_claims": [
@@ -10278,7 +10297,12 @@
         "C3000013",
         "C3000014",
         "C3000018",
-        "C3000019"
+        "C3000019",
+        "C3000026",
+        "C3000027",
+        "C3000028",
+        "C3000029",
+        "C3000030"
       ],
       "inactive_claims": []
     },
@@ -24277,6 +24301,13 @@
         "area": "spica",
         "kind": "claim",
         "id": "C3000013",
+        "file": "0856-spica-ccnr-register-writers-and-irq74-handler.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "spica",
+        "kind": "claim",
+        "id": "C3000027",
         "file": "0856-spica-ccnr-register-writers-and-irq74-handler.md",
         "status": "verified-offline"
       },
@@ -41390,6 +41421,20 @@
       },
       {
         "area": "spica",
+        "kind": "claim",
+        "id": "C3000026",
+        "file": "3000004-spica-stripe-geometry.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "spica",
+        "kind": "claim",
+        "id": "C3000029",
+        "file": "3000004-spica-stripe-geometry.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "spica",
         "kind": "frontier",
         "id": "F03",
         "file": "3000004-spica-stripe-geometry.md"
@@ -41460,6 +41505,13 @@
       },
       {
         "area": "spica",
+        "kind": "claim",
+        "id": "C3000026",
+        "file": "3000005-spica-movie-yc-handoff.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "spica",
         "kind": "frontier",
         "id": "F03",
         "file": "3000005-spica-movie-yc-handoff.md"
@@ -41503,9 +41555,65 @@
       },
       {
         "area": "spica",
+        "kind": "claim",
+        "id": "C3000028",
+        "file": "3000006-spica-movie-yc-binding.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "spica",
         "kind": "frontier",
         "id": "F03",
         "file": "3000006-spica-movie-yc-binding.md"
+      }
+    ],
+    "E3000007": [
+      {
+        "area": "spica",
+        "kind": "claim",
+        "id": "C3000026",
+        "file": "3000007-spica-apl-output.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "spica",
+        "kind": "claim",
+        "id": "C3000027",
+        "file": "3000007-spica-apl-output.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "spica",
+        "kind": "claim",
+        "id": "C3000028",
+        "file": "3000007-spica-apl-output.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "spica",
+        "kind": "claim",
+        "id": "C3000029",
+        "file": "3000007-spica-apl-output.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "spica",
+        "kind": "claim",
+        "id": "C3000030",
+        "file": "3000007-spica-apl-output.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "spica",
+        "kind": "frontier",
+        "id": "F03",
+        "file": "3000007-spica-apl-output.md"
+      },
+      {
+        "area": "spica",
+        "kind": "frontier",
+        "id": "F04",
+        "file": "3000007-spica-apl-output.md"
       }
     ],
     "E3001": [
@@ -71178,6 +71286,9 @@
       "spica"
     ],
     "3000006-spica-movie-yc-binding.md": [
+      "spica"
+    ],
+    "3000007-spica-apl-output.md": [
       "spica"
     ],
     "3001-avcam-s1b-uipc-linked-command-contracts.md": [
