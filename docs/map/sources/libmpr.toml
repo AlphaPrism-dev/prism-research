@@ -30,6 +30,7 @@ records = [
   "E2300041",
   "E2300042",
   "E2300043",
+  "E2300050",
   "E2941",
   "E2942",
   "E2944",
@@ -319,6 +320,7 @@ records = [
   "external-a6400-8260-libmpr-replay-map/*",
 ]
 deep_reviewed = [
+  "E2300050",
   "E0795:a6400-libmpr",
   "E0803",
   "E0813:a6400",
@@ -639,6 +641,13 @@ aliases = ["+0x272570", "gate B", "size_id table", "0x32000002"]
 summary = "The closed 18-row, 12-byte (u16 width, u16 height, u8 flag) -> size_id table copied from +0x97A0AC: 1920x1080 gives 11/12, 3840x2160 gives 13/14 and a miss returns 0x32000002. Its only callers are the three AviSeqRec record-start routines."
 
 [[entity]]
+id = "libmpr.recording-handoff"
+kind = "function"
+name = "XAVC track construction and sample descriptions"
+aliases = ["0x7d8f58", "0x401b0e", "0x407cba", "0x3e8f14", "0x3ef058", "0x3f0f28", "0x3f6644", "0x61ed82", "0x7d9e9e", "0x7db108", "0x7dc7cc", "0x8246b2", "0x82e884", "0x639d2cd6", "0x639d2d42", "Multi to BNI", "START dimensions"]
+summary = "The original recorder creates video, sound and timed metadata tracks, publishes offset 192 and reads each track's media time scale when translating its sample description."
+
+[[entity]]
 id = "libmpr.record-attributes"
 kind = "field"
 name = "XAVC recorder geometry and mp4FileLib_Rec::SetRecAttribute"
@@ -953,9 +962,9 @@ read_in_result = "Per-item state moves in docs/libmpr-map/shards with the eviden
 id = "F02"
 title = "Native coded geometry through the runtime stsd and encoder path"
 state = "open"
-entities = ["libmpr.tkhd-serializer", "libmpr.mp4-trak-writer", "libmpr.m2b", "libmpr.record-attributes"]
-evidence = ["E0803", "E0893:a6400-opengate", "E0894:a6400-opengate", "E0895:a6400-opengate", "E0896:a6400-opengate", "E9816:libmpr", "E9826", "E9830:libmpr", "E9838:libmpr", "E9840:libmpr", "E9845:libmpr", "E9848:libmpr", "E2300021", "E2300043"]
-next = "E2300043 finds the updater's 13-way conversion, eight-pair setter and separate XAVC metadata checks. Verify the asynchronous MovieRecorder to writer transfer and the actual encoder input on the selected runtime path. Identify the captured-build stbl route and compare SPS macroblock extent and crop, avc1, tkhd and clip XML on one closed non-16:9 recording."
+entities = ["libmpr.tkhd-serializer", "libmpr.mp4-trak-writer", "libmpr.m2b", "libmpr.record-attributes", "libmpr.recording-handoff"]
+evidence = ["E0803", "E0893:a6400-opengate", "E0894:a6400-opengate", "E0895:a6400-opengate", "E0896:a6400-opengate", "E9816:libmpr", "E9826", "E9830:libmpr", "E9838:libmpr", "E9840:libmpr", "E9845:libmpr", "E9848:libmpr", "E2300021", "E2300043", "E2300050"]
+next = "E2300050 follows the asynchronous transfer and ARM START parameters for four updater 16:9 settings. Identify the separate captured-build stbl route. Find a supported non-16:9 acquisition path and compare native sensor and encoder output, SPS crop, avc1, tkhd and XML on one closed clip."
 read_in_result = "One trace tying the selected recorder fields and original encoder input to a closed non-16:9 clip, with coded size, visible crop and display geometry checked independently."
 
 [[frontier]]
@@ -2455,3 +2464,10 @@ entities = ["libmpr.record-attributes", "libmpr.m2b"]
 status = "verified-offline"
 text = "With the updater recorder fixed at 1920x1080, the first SPS path 0x7dad3c calls 0x7da608 and passes chroma and depth extensions to 0x7da708. Nine host-generated SPS controls change crop, dimensions, chroma and bit depth. The AVC template keeps the recorder dimensions, including with a 1920x1280 SPS. No camera encoding or acceptance of mismatched streams is established."
 evidence = ["E2300043", "E9830:libmpr", "E9845:libmpr"]
+
+[[claim]]
+id = "C2300054"
+entities = ["libmpr.recording-handoff", "libmpr.record-attributes", "libmpr.tkhd-serializer"]
+status = "verified-offline"
+text = "Four ILCE-6400 updater QEMU recordings carry the selected 460-byte record through Multi, BNI and Line to the 56-byte RecAttr. The ARM START dimensions agree with cropped SPS, avc1, tkhd and XML. At two load bases, original recorder calls with the observed attributes, parameter sets and explicit timing fixtures recreate three tkhd and three stsd boxes per clip. Aspect-only inputs 0 and 3 preserve those bytes. The paired 3:2 edits fail before the stores. Coded pictures are modeled."
+evidence = ["E2300050", "E2300043", "E9816:libmpr", "E9830:libmpr", "E9845:libmpr"]

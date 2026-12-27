@@ -5291,7 +5291,8 @@
         "MPR123",
         "MPR124",
         "MPR139",
-        "MPR151"
+        "MPR151",
+        "C2300054"
       ],
       "inactive_claims": [
         "MPR17"
@@ -5312,6 +5313,36 @@
       "active_claims": [
         "MPR11",
         "MPR15"
+      ],
+      "inactive_claims": []
+    },
+    "libmpr.recording-handoff": {
+      "area": "libmpr",
+      "name": "XAVC track construction and sample descriptions",
+      "kind": "function",
+      "address": null,
+      "aliases": [
+        "0x7d8f58",
+        "0x401b0e",
+        "0x407cba",
+        "0x3e8f14",
+        "0x3ef058",
+        "0x3f0f28",
+        "0x3f6644",
+        "0x61ed82",
+        "0x7d9e9e",
+        "0x7db108",
+        "0x7dc7cc",
+        "0x8246b2",
+        "0x82e884",
+        "0x639d2cd6",
+        "0x639d2d42",
+        "Multi to BNI",
+        "START dimensions"
+      ],
+      "anchor": "libmpr.md#libmpr-recording-handoff",
+      "active_claims": [
+        "C2300054"
       ],
       "inactive_claims": []
     },
@@ -5338,7 +5369,8 @@
         "C2300036",
         "C2300037",
         "C2300038",
-        "C2300039"
+        "C2300039",
+        "C2300054"
       ],
       "inactive_claims": []
     },
@@ -33248,9 +33280,31 @@
       },
       {
         "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300054",
+        "file": "2300043-libmpr-xavc-record-attributes.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
         "kind": "frontier",
         "id": "F02",
         "file": "2300043-libmpr-xavc-record-attributes.md"
+      }
+    ],
+    "E2300050": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300054",
+        "file": "2300050-libmpr-recording-handoff.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "frontier",
+        "id": "F02",
+        "file": "2300050-libmpr-recording-handoff.md"
       }
     ],
     "E2301": [
@@ -61264,6 +61318,13 @@
       },
       {
         "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300054",
+        "file": "9816-libmpr-mp4-buffered-writer-contracts.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
         "kind": "frontier",
         "id": "F02",
         "file": "9816-libmpr-mp4-buffered-writer-contracts.md"
@@ -61614,6 +61675,13 @@
         "area": "libmpr",
         "kind": "claim",
         "id": "C2300039",
+        "file": "9830-libmpr-record-side-avc-stbl.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300054",
         "file": "9830-libmpr-record-side-avc-stbl.md",
         "status": "verified-offline"
       },
@@ -62060,6 +62128,13 @@
         "area": "libmpr",
         "kind": "claim",
         "id": "C2300039",
+        "file": "9845-libmpr-stock-recorder-geometry-handoff.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300054",
         "file": "9845-libmpr-stock-recorder-geometry-handoff.md",
         "status": "verified-offline"
       },
@@ -68855,6 +68930,9 @@
     "2300043-libmpr-xavc-record-attributes.md": [
       "libmpr"
     ],
+    "2300050-libmpr-recording-handoff.md": [
+      "libmpr"
+    ],
     "2301-avcam-yc-shading-shape-color-lanes.md": [
       "imaging-pipeline",
       "qemu-a6400"
@@ -74029,6 +74107,12 @@
       "usb-composite"
     ],
     "manifests/0110-local-evidence-inventory.json": [
+      "platform-multidevice"
+    ],
+    "manifests/2300050-recorder-probes.tsv": [
+      "platform-multidevice"
+    ],
+    "manifests/2300050-recordings.csv": [
       "platform-multidevice"
     ],
     "manifests/8129-dfeout-driver-sequences.csv": [
