@@ -6,13 +6,14 @@ No transport, IRQ, lock, diagnostic or allocation service is answered here.
 from __future__ import annotations
 
 import argparse
-from collections import deque
 import csv
-from importlib.metadata import version
 import io
 import json
-from pathlib import Path
 import struct
+from collections import deque
+from functools import partial
+from importlib.metadata import version
+from pathlib import Path
 
 import unicorn as uc
 
@@ -20,8 +21,23 @@ from project_paths import PROJECT_ROOT
 from tools.research.spica_frame_replay import MODE, QUEUE, SUB, Saved, queue_members
 from tools.research.spica_stripe_replay import site_summary
 from tools.research.spica_tap_replay import (
-    CODE_END, DIAGNOSTICS, FLAGS, FRAME, GOT, IMAGE_SHA256, ORIL_BASE, PARAM, PRIMARY,
-    SP, TASK, Mismatch, check, ensure_ready as read_image, sha256,
+    CODE_END,
+    DIAGNOSTICS,
+    FLAGS,
+    FRAME,
+    GOT,
+    IMAGE_SHA256,
+    ORIL_BASE,
+    PARAM,
+    PRIMARY,
+    SP,
+    TASK,
+    Mismatch,
+    check,
+    sha256,
+)
+from tools.research.spica_tap_replay import (
+    ensure_ready as read_image,
 )
 
 CUTS = {
@@ -114,12 +130,12 @@ def ready_cut(m, invert=False):
         m.put(FRAME+0xEC0, m.word(FRAME+0xEC0) ^ 1)
     m.run(0x639289E2, 0x63928A0A, {5: m.word(GOT+0xA628)})
     refresh_pair(m, HD)
-    return dict(handle=handle, address=m.word(p+0x24), refreshed=m.byte(FRAME+0xECD),
-                pair=struct.unpack("<HH", m.data(DETAIL+0x634, 4)))
+    return {"handle": handle, "address": m.word(p+0x24), "refreshed": m.byte(FRAME+0xECD),
+                "pair": struct.unpack("<HH", m.data(DETAIL+0x634, 4))}
 
 
 class Movie(Saved):
-    watched_pcs = {0x638F79FC, 0x63D3B4B4, 0x6392A6C0, 0x6375523C, 0x637552BA,
+    watched_pcs = frozenset({0x638F79FC, 0x63D3B4B4, 0x6392A6C0, 0x6375523C, 0x637552BA,
                    0x63D3A036, 0x63920028, 0x6392014E, 0x639201FA, 0x63915986, 0x6391906E,
                    0x63C165B2, 0x63D86C6E, 0x639281B8, 0x639281DE, 0x6392330C,
                    0x63BDB108, 0x63BDB138, 0x638F794C, 0x6392C3B4, 0x63D3AD5A,
@@ -127,7 +143,7 @@ class Movie(Saved):
                    0x6363A5D0, 0x63C3A61C, 0x63C3A726, 0x63693B30, 0x63C51CB4,
                    0x639E2DA4, 0x639CC9E8, 0x639D1AAC, 0x63D4EDEC, 0x63D5690C,
                    0x6367B14A, 0x63D5B228, 0x63D5B238, 0x639D1040, 0x63D568C8,
-                   0x639CE7D0, 0x63C3CD3C, 0x63C3B808}
+                   0x639CE7D0, 0x63C3CD3C, 0x63C3B808})
 
     def __init__(self, image, ram, observed, starts):
         super().__init__(image, ram, False, starts)
@@ -633,8 +649,8 @@ def size_control(m, prep, width, primary=False, *, rate=2, aspect=0):
         check([(pc, v) for pc, a, n, v in m.accesses[cut:] if a == SP-0x2B4 and v is not None],
               [(0x637552BA, value) for value in ids if value is not None], "APL stores")
     row = m.data(ROW, 60)
-    return dict(extents=geometry(row), apl=ids, start=start, fields=sha256(row[0x14:0x38]),
-                aspect=row[0x2E], other=sha256(row[:0x2E]+row[0x2F:]), image=sha256(m.data(INFO+0x42C, 32)))
+    return {"extents": geometry(row), "apl": ids, "start": start, "fields": sha256(row[0x14:0x38]),
+                "aspect": row[0x2E], "other": sha256(row[:0x2E]+row[0x2F:]), "image": sha256(m.data(INFO+0x42C, 32))}
 
 
 def sender_prefill(m):
@@ -678,7 +694,7 @@ def trial(m, name):
         return None
     if name == "override":
         dest = new_task(m, UHD, 3840, override=True)
-        return dict(callback=m.word(MODE+0x24), unit=m.word(dest+0x13C), nominal=m.word(dest+0x168))
+        return {"callback": m.word(MODE+0x24), "unit": m.word(dest+0x13C), "nominal": m.word(dest+0x168)}
     if name == "prefill":
         return sender_prefill(m)
     if name == "later-video":
@@ -850,7 +866,7 @@ def verify(image_path, capture, traces=None):
             else:
                 result = run(m)
             windows = len(m.windows) + (len(prep.windows) if source else 0)
-            pair.append(dict(result=result, windows=windows, digest=m.digest()))
+            pair.append({"result": result, "windows": windows, "digest": m.digest()})
         check(pair[0], pair[1], name + " without observers")
         results[name] = pair[0]
 
@@ -860,18 +876,18 @@ def verify(image_path, capture, traces=None):
     for name in ("saved", "next", "due", "unbound", "metadata-2", "wrong-instance", "no-capacity", "one-field",
                  "va", "av", "aa", "vv", "prefill", "later-video", "sys-v", "cold-audio",
                  "setter-prefix", "rate-miss", "size-miss", "already-recording", "early", "override"):
-        paired(name, lambda m: trial(m, name))
+        paired(name, partial(trial, name=name))
     paired("early-preview", lambda m: trial(m, "early-preview"), "gop/p4-hd/preview")
     for name, width in (("reselect", 1920), ("narrow", 1440), ("primary", 3840), ("rate3", 3840),
                         ("split3840", 3840), ("split3240", 3240), ("split3264", 3264)):
         rate = 3 if name == "rate3" else 2
-        paired(name, lambda m, prep: size_control(m, prep, width, name == "primary", rate=rate),
+        paired(name, partial(size_control, width=width, primary=name == "primary", rate=rate),
                source="gop/p4-hd/preview" if width > 1920 else "gop/p4-hd/recA")
     for key in ("rate3", "primary"):
         check(results[key]["result"]["image"], results["split3840"]["result"]["image"], "same image fields")
     for aspect in range(1, 6):
         key = f"asp{aspect}"
-        paired(key, lambda m, prep: size_control(m, prep, 3840, aspect=aspect), source="gop/p4-hd/preview")
+        paired(key, partial(size_control, width=3840, aspect=aspect), source="gop/p4-hd/preview")
         for field in ("other", "image"):
             check(results[key]["result"][field], results["split3840"]["result"][field], "Asp isolation")
     trace_results = None
@@ -882,18 +898,18 @@ def verify(image_path, capture, traces=None):
                 row, padding, packet_count = read_trace(traces, pin)
                 check(sha256(row[0x14:0x38]), results["split3840"]["result"]["fields"], "4K fields")
 
-                def replay_row(m):
-                    m.put(INFO+0x300, row, fmt="60s")
+                def replay_row(m, current=row):
+                    m.put(INFO+0x300, current, fmt="60s")
                     return baseband(m, INFO+0x300, (3840, 2160, 3840))
 
                 paired(pin["trace"], replay_row)
-                trace_results[pin["trace"]] = dict(pictures=int(pin["pictures"]), padding=padding,
-                                                   packet_bases=packet_count)
+                trace_results[pin["trace"]] = {"pictures": int(pin["pictures"]), "padding": padding,
+                                                   "packet_bases": packet_count}
         check(len(trace_results), 14, "trace count")
     check(all(ORIL_BASE+4096 <= pc < CODE_END for pc in starts), True, "executed text")
     check(sha256(image_path.read_bytes()), IMAGE_SHA256, "post-run image")
-    return dict(image=IMAGE_SHA256, cuts=CUTS, unicorn=version("unicorn"),
-                trials=results, sites=site_summary(starts), traces=trace_results)
+    return {"image": IMAGE_SHA256, "cuts": CUTS, "unicorn": version("unicorn"),
+                "trials": results, "sites": site_summary(starts), "traces": trace_results}
 
 
 def main():

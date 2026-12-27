@@ -34,10 +34,10 @@ class MoviePin(unittest.TestCase):
 
     def trace_fixture(self):
         def event(name, site, buf, handler, pointer=yc.MESSAGE):
-            regs = dict(r0=yc.INSTANCE, r1=pointer, r2=0x5700F9, r3=handler,
-                        sp=pointer-0x108, lr=0x6369FDEF, cpsr=0x33)
-            return dict(id=name, va=hex(site), regs={k: hex(v) for k, v in regs.items()},
-                        deref=[dict(addr=hex(pointer), hex=buf.hex())])
+            regs = {"r0": yc.INSTANCE, "r1": pointer, "r2": 0x5700F9, "r3": handler,
+                        "sp": pointer-0x108, "lr": 0x6369FDEF, "cpsr": 0x33}
+            return {"id": name, "va": hex(site), "regs": {k: hex(v) for k, v in regs.items()},
+                        "deref": [{"addr": hex(pointer), "hex": buf.hex()}]}
 
         opened, started, selected = bytearray(36), bytearray(36), bytearray(128)
         struct.pack_into("<II8xHH", opened, 0, 0x01002103, 0x90, 3840, 2160)
@@ -51,8 +51,8 @@ class MoviePin(unittest.TestCase):
 
         def read(events, pictures=0):
             data = "".join(json.dumps(e, separators=(",", ":"))+"\n" for e in events).encode()
-            return yc.decode_trace(data, dict(lines=len(events), select=3, pictures=pictures,
-                                              first_base="0x27000000", setting="24-60", row_sha256=yc.sha256(row)))
+            return yc.decode_trace(data, {"lines": len(events), "select": 3, "pictures": pictures,
+                                              "first_base": "0x27000000", "setting": "24-60", "row_sha256": yc.sha256(row)})
 
         return [a, b, c], row, event, read
 
@@ -71,9 +71,9 @@ class MoviePin(unittest.TestCase):
         base = 0x21000000
 
         def hit(kind, pc, **registers):
-            regs = dict(cpsr=0x33, r0=0, r1=0, r2=0, r3=0, sp=0x4000)
+            regs = {"cpsr": 0x33, "r0": 0, "r1": 0, "r2": 0, "r3": 0, "sp": 0x4000}
             regs.update(registers)
-            return dict(id=kind, va=hex(pc), regs={k: hex(v) for k, v in regs.items()})
+            return {"id": kind, "va": hex(pc), "regs": {k: hex(v) for k, v in regs.items()}}
 
         for dst, offsets in ((yc.YC+0xD4, (64, 224, 1440)), (yc.META+0x3D0, (64, 160, 224, 832, 1440))):
             events.extend(hit("payload", 0x63D86C6E, r0=0x4000, r1=base+off, r6=base) for off in offsets)
