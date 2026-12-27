@@ -217,6 +217,8 @@ def build_wbi_env(
                 phase = 1 if field == 'even' else 2
                 env['QEMU_EXTRA'] += f' -global cxd90014-vph.sysv-field-phase={phase}'
                 env['QEMU_EXTRA'] += ' -global cxd90045-imola.movie-4k24-clock=on'
+                if extra_env.get('F01_VPH_24P_CADENCE') == '1':
+                    env['QEMU_EXTRA'] += ' -global cxd90014-vph.movie-24p-cadence=on'
             if extra_env.get('F01_MOVIE_RESTART') == '1':
                 env['QEMU_EXTRA'] += ' -global cxd90045-imola.movie-restart=on'
     # Last, so neither the caller's environment nor extra_env can reopen the force probes.

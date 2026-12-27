@@ -1243,7 +1243,10 @@ For [4K24](evidence/2300049-imola-24p.md#inputs-and-setup) use
 uses `--thumbnail point|box8`. For [two starts](evidence/6400006-imola-restart.md#inputs-and-setup)
 add `--second off|on`. The [series option](evidence/6400007-movie-channel-sequence.md#inputs-and-setup)
 accepts `--recordings 2..5` with the clock and thumbnail checks.
-Three or more require HD60 or 4K30 with the restart option on.
+Three or more require `--second on`. For [24p series](evidence/6400009-vph-24p-series.md#inputs-and-setup)
+also select `--vph-cadence` with `--field-clock even|odd`. This opts
+into the experimental VPH counters and records the display transition
+for every clip. The other modes keep their existing checks.
 Use `qemu_codec_report --timeline REPORT_SHA256 MP4_SHA256` with
 `--clip` for the file checks and `--audio-cut` for a pinned ring.
 See [E2300045](evidence/2300045-imola-gop-menu.md#inputs-and-setup),

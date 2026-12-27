@@ -20,6 +20,7 @@ from unittest.mock import patch
 
 from project_paths import PROJECT_ROOT
 from tools.research import _qemu_vfx_thumbnail as thumb
+from tools.research import _qemu_vph_cadence as cadence
 from tools.research import qemu_wbi_media_flows as flow
 from tools.research import wbi_logging_trace as wbi
 from tools.research.inventory import digest
@@ -169,6 +170,30 @@ def read_audio_cut(session, out):
 def observe(
     session, mode, hold, settle, result, *, audio_out=None, thumb_out=None, recordings=1
 ):
+    cycles = result.get("vph_cadence")
+    previous = 2
+
+    def observe_display(folder, stage, number):
+        nonlocal previous
+        if cycles is None:
+            return True
+        if stage == "before":
+            cycles.append({"cuts": {}})
+        entry = cycles[-1]
+        cuts = entry["cuts"]
+        if stage == "record":
+            cadence.observe_movie(session.qmp.command, folder, cuts)
+            return True
+        cuts[stage] = cadence.sample(session.qmp.command, folder, stage)
+        if stage == "before":
+            if not cadence.ready(cadence.decode(folder, stage, cuts[stage]), previous):
+                result["missing_preview_before"] = number
+                return False
+        elif stage == "end":
+            entry["observed"] = cadence.cycle(folder, cuts, previous)
+            previous = entry["observed"]["end"]["preview"][0]
+        return True
+
     def thumbnail_cut(stage):
         if thumb_out is not None:
             result["thumbnail"][stage] = thumb.sample(
@@ -216,9 +241,13 @@ def observe(
     time.sleep(3)
     screen("before")
     thumbnail_cut("before")
+    if not observe_display(audio_out, "before", 1):
+        session.eject_sd()
+        return
     press("v")
     time.sleep(hold)
     screen("record")
+    observe_display(audio_out, "record", 1)
     thumbnail_cut("record")
     press("v")
     time.sleep(28)
@@ -229,6 +258,7 @@ def observe(
     thumbnail_cut("end")
     if audio_out is not None:
         result["audio_cut"] = read_audio_cut(session, audio_out)
+    observe_display(audio_out, "end", 1)
     for i, label in enumerate(LATER[: recordings - 1], 2):
         # A visible REC or a JPEG alone is insufficient to start another clip.
         if i == 2:
@@ -237,27 +267,36 @@ def observe(
             )
         else:
             prev = LATER[i - 3]
-            pair = (audio_out / prev / "thumb-end-resource.bin").read_bytes()
-            ready = (
-                sha256(pair) == result[prev + "_end"]["resource"]
-                and struct.unpack_from("<III", pair) == (2 * i, 0x37, 0x1E)
-                and struct.unpack_from("<III", pair, 0x120) == (0xFFFFFF, 0x39, 0xAF)
-            )
-        if not ready:
+            path = audio_out / prev / "thumb-end-resource.bin"
+            verify(path, result[prev + "_end"]["resource"])
+            require(path.stat().st_size == thumb.RESOURCE[1], "Short resource pair")
+            pair = path.read_bytes()
+            # A 24p clip can use more than one movie handle before returning.
+            expected = previous if cycles is not None else 2 * i
+            ready = struct.unpack_from("<III", pair) == (
+                expected,
+                0x37,
+                0x1E,
+            ) and struct.unpack_from("<III", pair, 0x120) == (0xFFFFFF, 0x39, 0xAF)
+        if not ready or (cycles is not None and not cycles[-1]["observed"]["complete"]):
             result["missing_preview_before"] = i
             break
         folder = audio_out / label
         folder.mkdir(mode=0o700)
         time.sleep(4)
         screen(label + "-before")
+        if not observe_display(folder, "before", i):
+            break
         press("v")
         time.sleep(19)
         screen(label + "-record")
+        observe_display(folder, "record", i)
         press("v")
         time.sleep(28)
         screen(label + "-after")
         result[label + "_audio_cut"] = read_audio_cut(session, folder)
         result[label + "_end"] = thumb.sample(session.qmp.command, folder, "end")
+        observe_display(folder, "end", i)
     session.eject_sd()
 
 
@@ -289,7 +328,7 @@ def export(sd, out, *, recordings=1):
     return result
 
 
-def verify_clock(cmd, uhd, field=None, second=None):
+def verify_clock(cmd, uhd, field=None, second=None, *, vph_cadence=False):
     require(
         cmd("qom-get", path="/machine", property="movie-60p-clock") is True,
         "Movie clock did not reach QEMU",
@@ -323,6 +362,15 @@ def verify_clock(cmd, uhd, field=None, second=None):
                 type(phase) is int and phase == {"even": 1, "odd": 2}[field],
                 "Incorrect SYSV field option",
             )
+    if vph_cadence:
+        require(
+            field in ("even", "odd")
+            and cmd(
+                "qom-get", path="/machine/peripheral/vph", property="movie-24p-cadence"
+            )
+            is True,
+            "Missing 24p VPH cadence",
+        )
 
 
 def split_sessions(report, out, recordings=2):
@@ -406,6 +454,9 @@ def acquire(args):
         policy["MOVIE_60P_CLOCK"] = "1"
         policy["F01_SYSV_FIELD"] = args.field_clock
         result["field_clock"] = args.field_clock
+        if args.vph_cadence:
+            policy["F01_VPH_24P_CADENCE"] = "1"
+            result["vph_cadence"] = []
     elif args.uhd_clock:
         policy["MOVIE_4K30_CLOCK"] = "1"
         result["uhd_clock"] = True
@@ -432,7 +483,11 @@ def acquire(args):
         )
         if has_clock:
             verify_clock(
-                session.qmp.command, args.uhd_clock, args.field_clock, args.second
+                session.qmp.command,
+                args.uhd_clock,
+                args.field_clock,
+                args.second,
+                vph_cadence=args.vph_cadence,
             )
         if args.thumbnail:
             thumb.verify_policy(session.qmp.command, args.thumbnail)
@@ -453,6 +508,13 @@ def acquire(args):
     with (out / "capture.json").open("x", encoding="ascii", newline="\n") as f:
         print(json.dumps(result, indent=2, sort_keys=True), file=f)
     print("Capture SHA-256", digest(out / "capture.json"))
+    if args.vph_cadence:
+        cycles = result["vph_cadence"]
+        require(
+            len(cycles) == args.recordings
+            and all(row.get("observed", {}).get("complete") for row in cycles),
+            "Incomplete 24p display transition. Retained the card and VPH cuts.",
+        )
     if args.thumbnail:
         print(
             json.dumps(
@@ -526,6 +588,11 @@ def main(argv=None):
         help="select the 4K24 SYSV field phase and media clock",
     )
     parser.add_argument(
+        "--vph-cadence",
+        action="store_true",
+        help="enable the experimental 24p display counters and verify every return to preview",
+    )
+    parser.add_argument(
         "--second",
         choices=("off", "on"),
         help="try a second movie with the restart policy disabled or enabled",
@@ -546,14 +613,18 @@ def main(argv=None):
         "--recordings",
         type=int,
         choices=range(2, 6),
-        help="number of clips with --second, default two, up to five at HD60 and 4K30",
+        help="number of clips with --second, default two, up to five with restart",
     )
     args = parser.parse_args(argv)
     if args.recordings is not None and args.second is None:
         parser.error("--recordings requires --second")
     args.recordings = args.recordings or (2 if args.second is not None else 1)
-    if args.recordings > 2 and (args.second != "on" or args.mode.startswith("4k24")):
-        parser.error("More than two clips requires --second on and HD60 or 4K30")
+    if args.recordings > 2 and args.second != "on":
+        parser.error("More than two clips requires --second on")
+    if args.recordings > 2 and args.mode.startswith("4k24") and not args.vph_cadence:
+        parser.error("More than two 4K24 clips requires --vph-cadence")
+    if args.vph_cadence and not args.field_clock:
+        parser.error("--vph-cadence requires --field-clock")
     if args.field_clock and args.mode not in ("4k24", "4k24-100"):
         parser.error("--field-clock requires a 4K24 mode")
     if args.thumbnail and args.mode.startswith("4k24") and not args.field_clock:

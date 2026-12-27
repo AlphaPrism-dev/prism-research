@@ -24,7 +24,7 @@ For subject lookups (an address, symbol, device, or "is E0xxx still valid?") use
 | Document | Purpose |
 | --- | --- |
 | [CURRENT_STATE.md](CURRENT_STATE.md) | Dated checkpoints for L2 boot, L3 user space, physical UVC/PTP, QEMU and multi-device research |
-| [ILCE-6400 consecutive movies in QEMU](evidence/6400007-movie-channel-sequence.md) | [Thumbnail reduction](evidence/6400005-vfx-thumbnail.md), [the second open](evidence/6400006-imola-restart.md), five-file HD60 and 4K30 checks and [single 4K24 recordings](evidence/2300049-imola-24p.md) |
+| [ILCE-6400 consecutive movies in QEMU](evidence/6400007-movie-channel-sequence.md) | [Thumbnail reduction](evidence/6400005-vfx-thumbnail.md), [the second open](evidence/6400006-imola-restart.md), five-file HD60 and 4K30 checks, [the first 4K24 files](evidence/2300049-imola-24p.md), [VPH and VDF release](evidence/6400008-vph-return-to-preview.md) and [five clips at each 24p preset](evidence/6400009-vph-24p-series.md) |
 | [XAVC S 4K and HD composition](evidence/2300045-imola-gop-menu.md) | Native menu recordings, coded versus displayed picture order and PCM ring alignment for [HD60](evidence/2300046-imola-gop-audio-origin.md) and [4K30](evidence/2300048-imola-4k-clock.md) |
 | [AVCAM_RESEARCH_MAP.md](AVCAM_RESEARCH_MAP.md) | `av-cam.bin` Phase 0 output: measured ORIL profile, ten domain shards, and the deep research required per area (`E0759`) |
 | [DFEOUT_RESEARCH_MAP.md](DFEOUT_RESEARCH_MAP.md) | DFE output-path (formatter → Mwrap → RdcW0) static mass research: register-site census over `av-cam.bin`, nine domain shards, 21 research contracts and the per-area next phases |

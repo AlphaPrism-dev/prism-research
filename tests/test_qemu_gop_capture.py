@@ -37,6 +37,9 @@ class GopCapture(unittest.TestCase):
             ["hd", "--hd-clock", "--uhd-clock"],
             ["4k30", "--hold", "50"],
             ["hd", "--field-clock", "odd"],
+            ["hd", "--hd-clock", "--vph-cadence"],
+            ["4k24", "--vph-cadence"],
+            ["4k30", "--uhd-clock", "--vph-cadence"],
             ["4k24", "--thumbnail", "point"],
             ["4k24", "--second", "on", "--field-clock", "even"],
             ["4k30", "--thumbnail", "box8", "--second", "off"],
@@ -79,6 +82,26 @@ class GopCapture(unittest.TestCase):
             self.assertTrue(args.uhd_clock)
             self.assertFalse(args.hd_clock)
             self.assertEqual(args.hold, 50)
+            self.assertFalse(args.vph_cadence)
+            for mode in ("4k24", "4k24-100"):
+                capture.main(
+                    fixed
+                    + [
+                        mode,
+                        "--field-clock",
+                        "even",
+                        "--vph-cadence",
+                        "--thumbnail",
+                        "box8",
+                        "--second",
+                        "on",
+                        "--recordings",
+                        "5",
+                    ]
+                )
+                args = run.call_args.args[0]
+                self.assertTrue(args.vph_cadence)
+                self.assertEqual(args.recordings, 5)
 
     def test_native_key_routes_share_the_highlight(self):
         hd, p24, p30 = [capture.sequence(mode) for mode in ("hd", "4k24", "4k30")]
@@ -138,6 +161,18 @@ class GopCapture(unittest.TestCase):
             special["QEMU_EXTRA"],
             normal["QEMU_EXTRA"] + " -net none -global cxd90045-campig.iif1-model=on",
         )
+        field = {"F01_IIF1_MODEL": "1", "F01_SYSV_FIELD": "odd"}
+        option = {"F01_VPH_24P_CADENCE": "1"}
+        with patch.dict(capture.os.environ, option, clear=True):
+            original = capture.flow.build_wbi_env(**params, extra_env=field)
+            enabled = capture.flow.build_wbi_env(**params, extra_env=field | option)
+            unrelated = capture.flow.build_wbi_env(**params, extra_env=option)
+        self.assertNotIn("movie-24p-cadence", original["QEMU_EXTRA"])
+        self.assertNotIn("movie-24p-cadence", unrelated["QEMU_EXTRA"])
+        self.assertEqual(
+            enabled["QEMU_EXTRA"],
+            original["QEMU_EXTRA"] + " -global cxd90014-vph.movie-24p-cadence=on",
+        )
 
     def test_uhd_requires_the_board_and_the_single_imola_clock(self):
         node = {"type": "child<cxd90045-imola>", "name": "device[78]"}
@@ -177,6 +212,24 @@ class GopCapture(unittest.TestCase):
         ):
             with self.assertRaises(ValueError):
                 capture.verify_clock(Mock(side_effect=result), False, "odd", "off")
+
+    def test_cadence_checks_the_qom_boolean_in_addition_to_the_field(self):
+        nodes = [{"type": "child<cxd90045-imola>", "name": "device[39]"}]
+        base = [True, nodes, True, True, 1]
+        cmd = Mock(side_effect=base + [True])
+        capture.verify_clock(cmd, False, "even", "on", vph_cadence=True)
+        cmd.assert_called_with(
+            "qom-get", path="/machine/peripheral/vph", property="movie-24p-cadence"
+        )
+        for reply in (False, 1, None):
+            with self.subTest(reply=reply), self.assertRaisesRegex(ValueError, "VPH"):
+                capture.verify_clock(
+                    Mock(side_effect=base + [reply]),
+                    False,
+                    "even",
+                    "on",
+                    vph_cadence=True,
+                )
 
     def test_second_report_split_checks_channel_and_complete_format_before_writing(
         self,

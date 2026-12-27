@@ -119,11 +119,11 @@ pip install -r requirements.txt
 python -m unittest discover -s tests -q
 ```
 
-The ILCE-6400 firmware [recorded five movies in a row in QEMU (E6400007)](docs/evidence/6400007-movie-channel-sequence.md). Two 4K 30p series and one HD 60p series produced 15 MP4 files, each with XML and a JPEG thumbnail. Every picture was decoded and every stereo frame matched its encoder buffer. [Single 4K 24p recordings](docs/evidence/2300049-imola-24p.md) also passed the file checks. The sensor and microphone are models. Repeated 24p starts and physical timing remain open.
+The ILCE-6400 firmware [recorded five consecutive 4K 24p movies at each preset in QEMU (E6400009)](docs/evidence/6400009-vph-24p-series.md). All 612 pictures decoded and 1,225,224 stereo frames matched their guest buffers. The [display transition](docs/evidence/6400008-vph-return-to-preview.md) explains why a second start could fail even after preview returned. Earlier [HD 60p and 4K 30p series](docs/evidence/6400007-movie-channel-sequence.md) also reached five files. These are offline recording tests with synthetic sources. The physical display timing remains open.
 
 The [2026-11-30 offline suite](docs/TOOLCHAIN.md) recorded 4616 tests, including 500 skips.
 
-![Research status: demonstrated results and remaining boundaries](docs/images/research-status.svg?v=07fc4eb64327)
+![Research status: demonstrated results and remaining boundaries](docs/images/research-status.svg?v=2f4731782ef6)
 
 [Test suite growth over time](docs/images/test-growth.svg) · [av-cam.bin deep-analysis progress](docs/images/avcam-status.svg) · [DFE output-path progress](docs/DFEOUT_RESEARCH_MAP.md) · [Current technical state](docs/CURRENT_STATE.md) · [Knowledge map](docs/map/README.md)
 

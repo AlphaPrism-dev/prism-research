@@ -118,7 +118,7 @@
     "qemu-a6400": {
       "title": "QEMU sony-a6400 machine",
       "doc": "docs/map/qemu-a6400.md",
-      "reviewed": "2026-12-26",
+      "reviewed": "2026-12-27",
       "evidence_span": "see record index"
     },
     "qemu-a6700": {
@@ -6550,7 +6550,8 @@
       "active_claims": [
         "C6400014",
         "C6400015",
-        "C6400017"
+        "C6400017",
+        "C6400020"
       ],
       "inactive_claims": []
     },
@@ -6573,7 +6574,42 @@
       "active_claims": [
         "C6400016",
         "C6400017",
-        "C6400018"
+        "C6400018",
+        "C6400019",
+        "C6400020"
+      ],
+      "inactive_claims": []
+    },
+    "qemu.vph-cadence": {
+      "area": "qemu-a6400",
+      "name": "ILCE-6400 VPH status and VDF release on return from 24p",
+      "kind": "process",
+      "address": null,
+      "aliases": [
+        "movie-24p-cadence",
+        "VDF::SystemCmdSysv",
+        "0xf344011c",
+        "0x590445",
+        "0x6372bd78",
+        "0x637274a0",
+        "0x63a33038",
+        "0x641c5b30",
+        "0x64351890",
+        "0x6392882e",
+        "0x638f53de",
+        "0x63d7987e",
+        "0x64496025",
+        "0x64496045",
+        "0x6372a70c",
+        "0x63a33066",
+        "0x63a3306a",
+        "PreRecStart",
+        "0x28ebe4"
+      ],
+      "anchor": "qemu-a6400.md#qemu-vph-cadence",
+      "active_claims": [
+        "C6400019",
+        "C6400020"
       ],
       "inactive_claims": []
     },
@@ -6600,7 +6636,8 @@
         "C26",
         "C27",
         "C929",
-        "C930"
+        "C930",
+        "C6400019"
       ],
       "inactive_claims": [
         "R02",
@@ -27281,6 +27318,13 @@
         "id": "C213",
         "file": "1900-avcam-uipc-queue-and-msgpump-ring.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C6400019",
+        "file": "1900-avcam-uipc-queue-and-msgpump-ring.md",
+        "status": "verified-offline"
       }
     ],
     "E1901": [
@@ -33397,6 +33441,13 @@
         "area": "qemu-a6400",
         "kind": "claim",
         "id": "C6400018",
+        "file": "2300049-imola-24p.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C6400020",
         "file": "2300049-imola-24p.md",
         "status": "verified-offline"
       }
@@ -43793,6 +43844,38 @@
         "kind": "claim",
         "id": "C6400018",
         "file": "6400007-movie-channel-sequence.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C6400019",
+        "file": "6400007-movie-channel-sequence.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E6400008": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C6400019",
+        "file": "6400008-vph-return-to-preview.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C6400020",
+        "file": "6400008-vph-return-to-preview.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E6400009": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C6400020",
+        "file": "6400009-vph-24p-series.md",
         "status": "verified-offline"
       }
     ],
@@ -71402,6 +71485,12 @@
     "6400007-movie-channel-sequence.md": [
       "qemu-a6400"
     ],
+    "6400008-vph-return-to-preview.md": [
+      "qemu-a6400"
+    ],
+    "6400009-vph-24p-series.md": [
+      "qemu-a6400"
+    ],
     "7000-avcam-leaf-function-contracts-batch-3.md": [
       "qemu-a6400"
     ],
@@ -74237,6 +74326,24 @@
       "platform-multidevice"
     ],
     "manifests/6400007-five-clips.csv": [
+      "platform-multidevice"
+    ],
+    "manifests/6400008-vph-cuts.csv": [
+      "platform-multidevice"
+    ],
+    "manifests/6400008-vph-probes.csv": [
+      "platform-multidevice"
+    ],
+    "manifests/6400008-vph-trials.csv": [
+      "platform-multidevice"
+    ],
+    "manifests/6400009-vph-clips.csv": [
+      "platform-multidevice"
+    ],
+    "manifests/6400009-vph-observations.csv": [
+      "platform-multidevice"
+    ],
+    "manifests/6400009-vph-series.csv": [
       "platform-multidevice"
     ],
     "manifests/8129-dfeout-driver-sequences.csv": [

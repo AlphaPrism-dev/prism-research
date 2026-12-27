@@ -226,17 +226,31 @@ MOVIE_SERIES = EvidenceRef(
         "The original guest wrote five MP4, XML and JPEG sets per card in two 4K30 series and one HD60 series. "
         "All 1,335 pictures and 1,585,584 stereo frames were checked."
     ),
-    boundary="Synthetic sensor and microphone. Repeated 24p capture and physical camera timing remain unverified.",
+    boundary="Synthetic sensor and microphone. These series cover HD60 and 4K30 only.",
+    tier="OFFLINE QEMU",
+)
+
+MOVIE_24P = EvidenceRef(
+    evidence_id="E6400009",
+    path="docs/evidence/6400009-vph-24p-series.md",
+    date="2026-12-27",
+    title="Five consecutive 4K 24p movies at 60M and 100M",
+    demonstrated=(
+        "Two ILCE-6400 boots wrote ten MP4, XML and JPEG sets. All 612 pictures decoded "
+        "and all 1,225,224 stereo frames matched the guest's audio buffers."
+    ),
+    boundary="Synthetic sources. The VPH counters are experimental and physical timing remains open.",
     tier="OFFLINE QEMU",
 )
 
 
 STATUS_SNAPSHOT = StatusSnapshot(
     schema_version=1,
-    as_of=MOVIE_SERIES.date,
-    latest=MOVIE_SERIES,
+    as_of=MOVIE_24P.date,
+    latest=MOVIE_24P,
     headline="ILCE-6400 movie sequences | ILCE-6700 kernel boot | ILCE-6400A SD boot | ILCE-6100 MLCR",
     cards=(
+        MOVIE_24P,
         MOVIE_SERIES,
         EvidenceRef(
             evidence_id="E3800001",
