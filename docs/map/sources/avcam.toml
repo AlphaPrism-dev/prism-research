@@ -11,7 +11,7 @@ dd8f8d0c... with cross-build translation, indirect call edges, and reverse-trans
 Open Gate findings) and ILCE-7M3 4.04 (e1b0f84e..., 322 commands, cc_buf_idx_pa and
 real-body mod validation, and S1C/S2A static decode reaching 64.50 % overall maturity)."""
 evidence_span = "see record index"
-reviewed = "2026-12-14"
+reviewed = "2026-12-27"
 records = [
   "E0759",
   "E0765",
@@ -26,6 +26,8 @@ records = [
   "E1300004",
   "E1300002",
   "E1300003",
+  "E1300026",
+  "manifests/1300026-vph-probes.tsv",
 ]
 deep_reviewed = [
   "E0759",
@@ -40,6 +42,7 @@ deep_reviewed = [
   "E1300004",
   "E1300002",
   "E1300003",
+  "E1300026",
 ]
 not_covered = """
 DMM kernel driver internals (dmm-idt area), per-mod FilmSimulations/SLog3Ext userland
@@ -47,6 +50,13 @@ injection details (mods area), and live QEMU/physical-body av-cam boot loops (qe
 and hardware-live areas)."""
 
 # ---------------------------------------------------------------- entities
+
+[[entity]]
+id = "avcam.vph_service"
+kind = "function"
+name = "ILCE-6400 VPH display format request and service"
+aliases = ["0x63a32d4c", "0x63a33c10", "0x63a33038", "0x63a32d6c", "0x63a34dd0", "0x6439d064", "0x64496026", "0x6439ced4", "0x6439ced8", "0xf3440118", "0xf344011c", "avcam_vph_transition"]
+summary = "The original ARM service consumes one pending slot. Its movie entry, return to preview and side writes can be tested independently of a camera."
 
 [[entity]]
 id = "avcam.a6400_map_build"
@@ -100,6 +110,27 @@ aliases = ["S1C_memory_dma.json", "S2A_mode_sequencer.json"]
 summary = "Shard 1C (8 functions, 3 tags, 5 MMIO pages; 58.75 %) and Shard 2A (27 functions, 25 tags; 53.56 %) in docs/avcam-map-a7m3/."
 
 # ---------------------------------------------------------------- claims
+
+[[claim]]
+id = "C1300035"
+entities = ["avcam.vph_service", "avcam.a6400_map_build"]
+status = "verified-offline"
+text = "During a busy 6 to 4 handoff, the original writer can post 6 again. That value stays pending at 0x6439ced8 until the invocation after the return. Branch 8 checks bit 28 at VPH +0x118 on entry. Branch 23 checks +0x11c bits 2:0 of load five against 7, then bits 11:8 of load three against 9. Two of 256 steady trials returned to preview. A split read can also satisfy the two comparisons."
+evidence = ["E1300026"]
+
+[[claim]]
+id = "C1300036"
+entities = ["avcam.vph_service"]
+status = "verified-offline"
+text = "At 0x63a334d2 the observed 1 from 0x6439d064 skipped two side stores. Values 0 and 2 each added both. The first 4 to 6 transition changed VPH +0x1e4 from 0 to 0x10000 to 0x10002. Subsequent transitions started at 2. Original Thumb replay matched all 516 selected writes and their issuing PCs across six 4K 24p cycles at 60M and 100M. None of the 150 five-load observations crossed a modeled status change."
+evidence = ["E1300026"]
+
+[[claim]]
+id = "C1300037"
+entities = ["avcam.vph_service"]
+status = "verified-offline"
+text = "With the original guest driving an empty qtest board, the optional VPH cadence allowed preview return at virtual tick 39 and at 79 with tick 39 omitted. With the option off, 81 service invocations retained output 6. Advancing virtual time between the five loads at ticks 27 through 31 also restored 4. This tests the modeled device and a deliberately varied read schedule. The physical cadence remains open."
+evidence = ["E1300026"]
 
 [[claim]]
 id = "AVC01"

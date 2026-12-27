@@ -22,7 +22,7 @@
     "avcam": {
       "title": "av-cam.bin (ORIL RTOS) static index, cross-build translation, and shard maturity",
       "doc": "docs/map/avcam.md",
-      "reviewed": "2026-12-14",
+      "reviewed": "2026-12-27",
       "evidence_span": "see record index"
     },
     "bionz-xr": {
@@ -566,6 +566,33 @@
       ],
       "inactive_claims": []
     },
+    "avcam.vph_service": {
+      "area": "avcam",
+      "name": "ILCE-6400 VPH display format request and service",
+      "kind": "function",
+      "address": null,
+      "aliases": [
+        "0x63a32d4c",
+        "0x63a33c10",
+        "0x63a33038",
+        "0x63a32d6c",
+        "0x63a34dd0",
+        "0x6439d064",
+        "0x64496026",
+        "0x6439ced4",
+        "0x6439ced8",
+        "0xf3440118",
+        "0xf344011c",
+        "avcam_vph_transition"
+      ],
+      "anchor": "avcam.md#avcam-vph-service",
+      "active_claims": [
+        "C1300035",
+        "C1300036",
+        "C1300037"
+      ],
+      "inactive_claims": []
+    },
     "avcam.a6400_map_build": {
       "area": "avcam",
       "name": "ILCE-6400 2.00 av-cam.bin (updater / map build)",
@@ -577,6 +604,7 @@
       ],
       "anchor": "avcam.md#avcam-a6400-map-build",
       "active_claims": [
+        "C1300035",
         "AVC01",
         "AVC03",
         "AVC04",
@@ -25393,6 +25421,29 @@
         "kind": "frontier",
         "id": "F02",
         "file": "1300004-avcam-concolic-v16-s9r-upgrades.md"
+      }
+    ],
+    "E1300026": [
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300035",
+        "file": "1300026-avcam-vph-register-sequence.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300036",
+        "file": "1300026-avcam-vph-register-sequence.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300037",
+        "file": "1300026-avcam-vph-register-sequence.md",
+        "status": "verified-offline"
       }
     ],
     "E1600001": [
@@ -66735,6 +66786,9 @@
     "1300004-avcam-concolic-v16-s9r-upgrades.md": [
       "avcam"
     ],
+    "1300026-avcam-vph-register-sequence.md": [
+      "avcam"
+    ],
     "1600001-dmm-f03-rule0-headroom-and-dynamic-pool-resizing.md": [
       "dmm-idt"
     ],
@@ -73876,6 +73930,10 @@
       "usb-composite"
     ],
     "manifests/0110-local-evidence-inventory.json": [
+      "platform-multidevice"
+    ],
+    "manifests/1300026-vph-probes.tsv": [
+      "avcam",
       "platform-multidevice"
     ],
     "manifests/8129-dfeout-driver-sequences.csv": [

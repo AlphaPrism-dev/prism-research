@@ -1,0 +1,34 @@
+av	63927134	vdpre
+av	639d2652	im_create
+av	639d2c34	im_start
+av	63a32d4c	write_cmd	r0:4
+av	63a32d58	cmd_out	r3:12
+av	63a33c10	manager
+av	63a33c18	manager_busy	r3:16
+av	63a33038	return23
+av	63a33052	sampled	r6:5
+av	63a33066	low
+av	63a3306a	high
+av	63a3306e	joint
+av	63a32d6c	publish
+av	63a33b72	choice
+av	63a28522	global_108
+av	63a28516	global_out
+av	63a28406	field_one
+av	63a2841a	field_two
+av	63a27fb4	main_count
+av	63a28246	line_count
+av	63a28442	last_count
+av	63a334d2	flag_cmp
+av	63a334d8	flag_path
+av	63a334dc	flag_exit
+av	63a34dd0	flag_source	r0:4
+av	63a34dd2	flag_value
+av	63a25f5e	side_a
+av	63a25f76	side_b
+av	63a33a22	sysv_cmp
+av	63a33b0e	sysv_pass
+av	63a2e93c	logger_count
+av	63a32e3c	sem_init
+av	63a32e40	sem_initret
+av	63a2dafa	logret
