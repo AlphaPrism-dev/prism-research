@@ -302,6 +302,79 @@ class PublicObservations(unittest.TestCase):
         with path.open(encoding="ascii", newline="") as f:
             return list(csv.DictReader(f))
 
+    def test_static_series_reconcile_progress_audio_and_video(self):
+        runs, clips, cuts = (
+            self.rows("6400011-static-luma-" + name)
+            for name in ("runs", "clips", "cuts")
+        )
+        self.assertEqual((len(runs), len(clips), len(cuts)), (4, 20, 20))
+        formats = {
+            "hd": audit.HD,
+            "4k30": audit.UHD,
+            "4k24": audit.UHD24,
+            "4k24-100": audit.UHD24_HIGH,
+        }
+        self.assertEqual({row["mode"] for row in runs}, set(formats))
+        for row in runs + clips + cuts:
+            for key, value in row.items():
+                if key.endswith("_sha256"):
+                    self.assertRegex(value, r"^[0-9a-f]{64}$")
+        totals = {
+            "pictures": 1698,
+            "stereo_frames": 2426424,
+            "mp4_bytes": 532760361,
+            "video_bytes": 482718387,
+            "decoded_bytes": 14687308800,
+        }
+        for key, expected in totals.items():
+            self.assertEqual(sum(int(row[key]) for row in runs), expected)
+        for run in runs:
+            fmt = formats[run["mode"]]
+            files = [r for r in clips if r["run"] == run["run"]]
+            samples = [r for r in cuts if r["run"] == run["run"]]
+            self.assertEqual(len(files), int(run["closed"]))
+            self.assertEqual([int(r["channel"]) for r in files], [1, 2, 3, 1, 2])
+            self.assertEqual(len({r["sa1_token"] for r in samples}), 5)
+            for key in totals:
+                self.assertEqual(sum(int(r[key]) for r in files), int(run[key]))
+            for i, (row, cut) in enumerate(zip(files, samples, strict=True), 1):
+                self.assertEqual(row["clip"], f"C{i:04d}")
+                self.assertEqual(cut["clip"], row["clip"])
+                count = int(row["pictures"])
+                self.assertEqual(
+                    int(row["stereo_frames"]) * fmt.rate, count * 48000 * 1001
+                )
+                self.assertEqual(
+                    int(row["decoded_bytes"]), fmt.width * fmt.height * 3 * count // 2
+                )
+                self.assertEqual(
+                    (int(cut["width"]), int(cut["height"])), (fmt.width, fmt.height)
+                )
+                self.assertEqual(int(cut["au_budget"]), fmt.au_bytes)
+                self.assertEqual(
+                    int(cut["au_peak"]), 156543 if fmt == audit.HD else fmt.au_bytes
+                )
+                self.assertEqual(cut["signal"], "3")
+                if run["wait_encoder"] == "1":
+                    self.assertEqual(cut["progress_cuts"], "2")
+                    self.assertTrue(
+                        0
+                        < int(cut["previous_input"])
+                        < int(cut["latest_input"])
+                        <= count
+                    )
+                else:
+                    self.assertEqual(
+                        (
+                            cut["progress_cuts"],
+                            cut["previous_input"],
+                            cut["latest_input"],
+                        ),
+                        ("0", "", ""),
+                    )
+        for key in ("luma_sha256", "decoded_sha256"):
+            self.assertEqual(len({(r["width"], r[key]) for r in cuts}), 2)
+
     def test_decoded_order_and_byte_budget(self):
         menu = self.rows("2300045-imola-gop-menu")
         audio = self.rows("2300046-imola-gop-audio")
@@ -433,6 +506,88 @@ def ue(n):
 
 def nal(header, content):
     return pack(">IB", 1 + len(content), header) + content
+
+
+class StaticLuma(unittest.TestCase):
+    def test_require_the_mode_and_report_together(self):
+        rows = report(audit.HD, 60, True)
+        with self.assertRaisesRegex(ValueError, "encoder settings"):
+            audit.recording(lines(rows), static_luma=True)
+        rows[1]["gop_fidelity"] = {
+            "static_luma": True,
+            "chroma": 128,
+            "deblock_disabled": True,
+        }
+        rows[2]["au_max"] += 53
+        actual = audit.recording(lines(rows), static_luma=True)
+        self.assertEqual(actual, (audit.HD, 60, True))
+        with self.assertRaisesRegex(ValueError, "luma-cut"):
+            audit.recording(lines(rows))
+        for key, value in (
+            ("chroma", 127),
+            ("deblock_disabled", 1),
+            ("static_luma", False),
+        ):
+            old = rows[1]["gop_fidelity"][key]
+            rows[1]["gop_fidelity"][key] = value
+            with self.assertRaisesRegex(ValueError, "encoder settings"):
+                audit.recording(lines(rows), static_luma=True)
+            rows[1]["gop_fidelity"][key] = old
+        for change in ({"au_max": 1}, {"au_max": 1 << 21}, {"es_bytes": 4}):
+            with self.assertRaisesRegex(ValueError, "stop totals"):
+                audit.recording(lines([*rows[:2], rows[2] | change]), static_luma=True)
+
+    def test_static_input_truncation_or_fingerprint_precedes_host_decode(self):
+        with tempfile.TemporaryDirectory() as work, patch.object(audit, "_run") as run:
+            root = Path(work)
+            rows = report(audit.HD, 30, True)
+            rows[1]["gop_fidelity"] = {
+                "static_luma": True,
+                "chroma": 128,
+                "deblock_disabled": True,
+            }
+            paths = [root / name for name in ("log", "movie", "plane")]
+            for path, data in zip(
+                paths, (lines(rows), b"movie", b"plane"), strict=True
+            ):
+                path.write_bytes(data)
+            log, clip, plane = paths
+            report_sha, clip_sha, plane_sha = (
+                audit.sha256(p.read_bytes()) for p in paths
+            )
+            with patch.object(audit.shutil, "which", return_value="decoder"):
+                for pin in (plane_sha, "0" * 64):
+                    with self.assertRaisesRegex(ValueError, "Truncated|SHA-256"):
+                        audit.inspect(
+                            log, clip, report_sha, clip_sha, luma_cut=(plane, pin)
+                        )
+            run.assert_not_called()
+
+    def test_optional_filler_still_has_an_exact_budget(self):
+        fmt = replace(audit.HD, target=64000)
+        parts = []
+        for first in (0, 2040, 4080, 6120):
+            bits = ue(first) + ue(6) + ue(0) + f"{1:04b}{62:06b}"
+            bits = bits.ljust((len(bits) + 7) // 8 * 8, "0")
+            parts.append(nal(1, int(bits, 2).to_bytes(len(bits) // 8, "big")))
+        body = b"".join(parts)
+        budget = len(body) + 6
+        for amount in (0, budget, budget + 6):
+            self.assertEqual(
+                audit.picture(body, 1, fmt, (4, 6, 77), True, budget=amount),
+                ("B", False),
+            )
+        with self.assertRaisesRegex(ValueError, "required filler"):
+            audit.picture(body, 1, fmt, (4, 6, 77), True, budget=budget + 7)
+        filled = body + nal(12, b"\xff\xff\x80")
+        self.assertEqual(
+            audit.picture(filled, 1, fmt, (4, 6, 77), True, budget=budget + 8),
+            ("B", False),
+        )
+        with self.assertRaisesRegex(ValueError, "filler budget"):
+            audit.picture(filled, 1, fmt, (4, 6, 77), True, budget=budget + 7)
+        with self.assertRaisesRegex(ValueError, "stored size"):
+            audit.picture(body, 1, fmt, (4, 6, 77), True)
 
 
 class PictureHeaders(unittest.TestCase):

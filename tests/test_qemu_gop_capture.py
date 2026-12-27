@@ -31,6 +31,9 @@ class GopCapture(unittest.TestCase):
             "--mode",
         ]
         for args in (
+            ["hd", "--wait-encoder"],
+            ["hd", "--imola-static-luma", "--hd-clock"],
+            ["4k30", "--imola-static-luma", "--gop-fidelity"],
             ["hd", "--uhd-clock"],
             ["4k24", "--uhd-clock"],
             ["4k30", "--hd-clock"],
@@ -83,6 +86,7 @@ class GopCapture(unittest.TestCase):
             self.assertFalse(args.hd_clock)
             self.assertEqual(args.hold, 50)
             self.assertFalse(args.vph_cadence)
+            self.assertFalse(args.wait_encoder)
             for mode in ("4k24", "4k24-100"):
                 capture.main(
                     fixed
@@ -90,6 +94,7 @@ class GopCapture(unittest.TestCase):
                         mode,
                         "--field-clock",
                         "even",
+                        "--wait-encoder",
                         "--vph-cadence",
                         "--thumbnail",
                         "box8",
@@ -101,6 +106,7 @@ class GopCapture(unittest.TestCase):
                 )
                 args = run.call_args.args[0]
                 self.assertTrue(args.vph_cadence)
+                self.assertTrue(args.wait_encoder)
                 self.assertEqual(args.recordings, 5)
 
     def test_native_key_routes_share_the_highlight(self):
@@ -151,6 +157,17 @@ class GopCapture(unittest.TestCase):
             area = capture.flow.build_wbi_env(
                 **params, extra_env={"F01_IIF1_MODEL": "1", "F01_VFX_BOX8": "1"}
             )
+            mono = capture.flow.build_wbi_env(
+                **params, extra_env={"F01_IIF1_MODEL": "1", "F01_STATIC_LUMA": "1"}
+            )
+            unselected = capture.flow.build_wbi_env(
+                **params, extra_env={"F01_STATIC_LUMA": "1"}
+            )
+        self.assertNotIn("imola-static-luma", unselected["QEMU_EXTRA"])
+        self.assertEqual(
+            mono["QEMU_EXTRA"],
+            special["QEMU_EXTRA"] + " -M ccnr-movie-stripes=on -M imola-static-luma=on",
+        )
         self.assertEqual(
             area["QEMU_EXTRA"],
             special["QEMU_EXTRA"] + " -global cxd90045-aif.vfx-box8=on",
@@ -173,6 +190,159 @@ class GopCapture(unittest.TestCase):
             enabled["QEMU_EXTRA"],
             original["QEMU_EXTRA"] + " -global cxd90014-vph.movie-24p-cadence=on",
         )
+
+    def progress_reader(self, samples):
+        batches = iter(samples)
+        cuts = []
+
+        def qmp(name, **args):
+            if name == "stop":
+                cuts.append(
+                    dict(
+                        zip(
+                            (0x0419B50C, 0x040D6B94, 0x0412D74C),
+                            next(batches),
+                            strict=True,
+                        )
+                    )
+                )
+            elif name == "pmemsave":
+                self.assertEqual(args["size"], 4)
+                dest = Path(args["filename"])
+                self.assertEqual(dest.parent, self.root)
+                dest.write_bytes(struct.pack("<I", cuts[-1].pop(args["val"])))
+            elif name == "query-status":
+                return {"running": False}
+            else:
+                self.assertEqual(name, "cont")
+
+        return Mock(side_effect=qmp)
+
+    def test_stop_waits_for_two_consecutive_active_and_advancing_cuts(self):
+        cuts = [
+            (0, 0, 30),
+            (8, 5, 0),
+            (8, 5, 4),
+            (8, 5, 4),
+            (8, 5, 1),
+            (8, 6, 2),
+            (8, 5, 3),
+            (0, 5, 4),
+            (8, 5, 5),
+            (8, 5, 6),
+        ]
+        cmd = self.progress_reader(cuts)
+        with patch.object(capture.time, "sleep") as pause:
+            samples = capture.video_progress(cmd, self.root)
+        self.assertEqual(pause.call_count, len(cuts) - 1)
+        self.assertEqual(
+            [tuple(row[k] for k in ("encoder", "state", "input")) for row in samples],
+            cuts,
+        )
+        self.assertEqual(len(list(self.root.glob("progress-*.bin"))), 3 * len(cuts))
+        self.assertEqual(
+            [c.args[0] for c in cmd.call_args_list],
+            [
+                "stop",
+                "query-status",
+                "pmemsave",
+                "pmemsave",
+                "pmemsave",
+                "query-status",
+                "cont",
+            ]
+            * len(cuts),
+        )
+
+    def test_stalled_encoder_and_stale_file_keep_evidence_and_resume(self):
+        cmd = self.progress_reader([(8, 5, 8)] * 32)
+        with (
+            patch.object(capture.time, "sleep") as pause,
+            self.assertRaisesRegex(ValueError, "31 cuts"),
+        ):
+            capture.video_progress(cmd, self.root)
+        self.assertEqual(pause.call_count, 30)
+        self.assertEqual(cmd.call_args.args, ("cont",))
+        with self.assertRaisesRegex(ValueError, "Duplicate"):
+            capture.video_progress(cmd, self.root)
+        self.assertEqual(cmd.call_args.args, ("cont",))
+        self.assertEqual(
+            (self.root / "progress-30-input.bin").read_bytes(), struct.pack("<I", 8)
+        )
+
+    def test_progress_cut_rejects_bad_size_and_crossing_resume(self):
+        for index, bad in enumerate(("short", "running", "missing")):
+            folder = self.root / str(index)
+            folder.mkdir()
+            status = iter((False, bad == "running"))
+
+            def sample(name, *, bad=bad, status=status, **args):
+                if name == "query-status":
+                    return {"running": next(status)}
+                if name == "pmemsave" and bad != "missing":
+                    Path(args["filename"]).write_bytes(
+                        bytes(3 if bad == "short" else 4)
+                    )
+
+            cmd = Mock(side_effect=sample)
+            with (
+                self.subTest(bad=bad),
+                self.assertRaisesRegex(ValueError, "progress cut|crossed"),
+            ):
+                capture.video_progress(cmd, folder)
+            self.assertEqual(cmd.call_args.args, ("cont",))
+
+    def test_qom_options_require_boolean_true(self):
+        opts = {"ccnr-movie-stripes": True, "imola-static-luma": True}
+
+        def qom(name, **args):
+            self.assertEqual((name, args["path"]), ("qom-get", "/machine"))
+            return opts[args["property"]]
+
+        capture.verify_luma_policy(qom)
+        for key in opts:
+            for value in (1, "on", False):
+                opts[key] = value
+                with self.assertRaisesRegex(ValueError, key):
+                    capture.verify_luma_policy(qom)
+            opts[key] = True
+
+    def test_luma_plane_length_pause_and_no_overwrite(self):
+        calls = []
+
+        def qmp(name, **args):
+            calls.append(name)
+            if name == "query-status":
+                return {"running": False}
+            if name == "pmemsave":
+                self.assertEqual(args["val"], 0x27000000)
+                Path(args["filename"]).write_bytes(b"\x80" * args["size"])
+
+        for mode, size in (("hd", 1920 * 1080), ("4k24", 3840 * 2160)):
+            folder = self.root / mode
+            folder.mkdir()
+            result = capture.read_luma_cut(qmp, folder, mode)
+            self.assertEqual(
+                calls[-5:], ["stop", "query-status", "pmemsave", "query-status", "cont"]
+            )
+            self.assertEqual(
+                result, {"size": size, "sha256": capture.sha256(b"\x80" * size)}
+            )
+            with self.assertRaisesRegex(ValueError, "Duplicate"):
+                capture.read_luma_cut(qmp, folder, mode)
+
+    def test_truncated_luma_releases_the_pause(self):
+        calls = []
+
+        def qmp(name, **args):
+            calls.append(name)
+            if name == "pmemsave":
+                Path(args["filename"]).write_bytes(b"short")
+            return {"running": False}
+
+        with self.assertRaisesRegex(ValueError, "Incomplete"):
+            capture.read_luma_cut(qmp, self.root, "hd")
+        self.assertEqual(calls[-1], "cont")
 
     def test_uhd_requires_the_board_and_the_single_imola_clock(self):
         node = {"type": "child<cxd90045-imola>", "name": "device[78]"}

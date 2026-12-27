@@ -79,7 +79,7 @@ def ensure_ready(report, clip, report_sha, clip_sha):
     return data
 
 
-def recording(raw):
+def recording(raw, *, static_luma=False):
     events = [json.loads(line) for line in raw.splitlines()]
     require(
         len(events) == 3
@@ -141,13 +141,32 @@ def recording(raw):
     )
     reordered = "gop_fidelity" in start
     require(not reordered or isinstance(start["gop_fidelity"], dict), "Bad GOP report")
+    if static_luma:
+        require(
+            reordered
+            and start["gop_fidelity"]
+            == {"deblock_disabled": True, "static_luma": True, "chroma": 128}
+            and all(
+                type(start["gop_fidelity"][k]) is bool
+                for k in ("deblock_disabled", "static_luma")
+            ),
+            "Missing static luma encoder settings",
+        )
+    else:
+        require(
+            not reordered or "static_luma" not in start["gop_fidelity"],
+            "This recording requires --luma-cut",
+        )
     period = fmt.idr_period if reordered else fmt.n
     require(
         stop["why"] == "final_picture"
         and stop["au_dropped"] == stop["es_wraps"] == 0
         and stop["idr"] == (count + period - 1) // period
         and stop["target_bps"] == fmt.target
-        and stop["au_max"] == fmt.au_bytes
+        and type(stop["au_max"]) is int
+        and fmt.au_bytes
+        <= stop["au_max"]
+        <= ((1 << 20) if static_luma else fmt.au_bytes)
         and stop["es_bytes"] == count * fmt.au_bytes,
         "Encoder stop totals disagree",
     )
@@ -237,7 +256,7 @@ def offsets(data, table, count, reordered):
     return result
 
 
-def picture(data, i, fmt, widths, reordered):
+def picture(data, i, fmt, widths, reordered, *, budget=None):
     """Check all slices in coding order. The return value describes their common type."""
     frame_bits, poc_bits, config_bytes = widths
     position = i % (fmt.idr_period if reordered else fmt.n)
@@ -245,16 +264,24 @@ def picture(data, i, fmt, widths, reordered):
     ref = not reordered or position % 3 == 0
     kind = "I" if position % fmt.n == 0 else ("P" if ref else "B")
     count = fmt.slices if reordered else 1
-    require(
-        len(data) + (config_bytes if idr else 6) == fmt.au_bytes,
-        f"Unexpected stored size at picture {i}",
-    )
+    actual = len(data) + (config_bytes if idr else 6)
+    if budget is None:
+        require(actual == fmt.au_bytes, f"Unexpected stored size at picture {i}")
+    else:
+        require(
+            reordered and 0 <= budget <= fmt.au_bytes and actual <= 1 << 20,
+            f"Static luma size bound at picture {i}",
+        )
     expected = ([6] if idr else []) + [5 if idr else 1] * count + [12]
     mbs = (fmt.height + 15) // 16
     stride = (mbs + count - 1) // count
     n = 0
     at = 0
     for unit in expected:
+        if unit == 12 and budget is not None and at == len(data):
+            # A literal intra picture can exhaust the current filler budget.
+            require(actual + 6 >= budget, f"Missing required filler at picture {i}")
+            break
         require(at + 5 <= len(data), f"Missing NAL unit at picture {i}")
         size = int.from_bytes(data[at : at + 4], "big")
         at += 4
@@ -264,6 +291,11 @@ def picture(data, i, fmt, widths, reordered):
             f"Invalid NAL at picture {i}",
         )
         if unit == 12:
+            if budget is not None:
+                require(
+                    actual == budget and size > 2,
+                    f"Unexpected filler budget at picture {i}",
+                )
             require(
                 data[end - 1] == 0x80
                 and data.count(b"\xff", at + 1, end - 1) == size - 2,
@@ -364,7 +396,7 @@ def compare_audio(state, ring, count, pcm, *, fmt=HD):
     }
 
 
-def tables(data, fmt, count, reordered, *, audio_cut=None):
+def tables(data, fmt, count, reordered, *, audio_cut=None, luma_peak=None):
     root = Box(b"file", 0, 0, len(data))
     movie, mdat = child(data, root, b"moov"), child(data, root, b"mdat")
     flags, _, _, scale, length = unpack(data, child(data, movie, b"mvhd"), ">5I", 0)
@@ -475,11 +507,24 @@ def tables(data, fmt, count, reordered, *, audio_cut=None):
         last = pos + size
     video_hash = hashlib.sha256()
     pictures = []
+    sent = peak = 0
     for i, (pos, size) in enumerate(video):
         au = data[pos : pos + size]
-        kind, key = picture(au, i, fmt, widths, reordered)
+        budget = None
+        if luma_peak is not None:
+            excess = max(0, sent - i * fmt.au_bytes)
+            budget = max(0, fmt.au_bytes - excess)
+        kind, key = picture(au, i, fmt, widths, reordered, budget=budget)
+        effective = size + (widths[2] if key else 6)
+        peak = max(peak, effective)
+        sent += effective
         video_hash.update(au)
         pictures.append((pos, size, i * 1001, composition[i], kind, key))
+    if luma_peak is not None:
+        require(
+            peak == luma_peak and sent == count * fmt.au_bytes,
+            "Static luma peak or accumulated byte count differs",
+        )
     pcm = sum(size for _, size in audio)
     payload = b"".join(data[pos : pos + frames * 4] for pos, frames in audio)
     summary = {
@@ -510,7 +555,7 @@ def _run(*cmd):
     return result.stdout
 
 
-def check_host(path, fmt, pictures, ignore):
+def check_host(path, fmt, pictures, ignore, *, luma=None):
     """Compare every stored packet and decoded picture in the requested edit policy."""
     opts = [
         "-v",
@@ -585,7 +630,11 @@ def check_host(path, fmt, pictures, ignore):
         "-",
     )
     size = fmt.width * fmt.height * 3 // 2
-    neutral = sha256(bytes([128]) * size)
+    if luma is None:
+        expected_frame = sha256(bytes([128]) * size)
+    else:
+        require(len(luma) == fmt.width * fmt.height, "Wrong luma plane size")
+        expected_frame = sha256(luma + bytes([128]) * (len(luma) // 2))
     require(
         [r for r in text.splitlines() if r.startswith("#tb ")]
         == [f"#tb 0: 1001/{fmt.rate}"],
@@ -601,7 +650,7 @@ def check_host(path, fmt, pictures, ignore):
         index = str(display[i][0] // 1001)
         require(
             [v.strip() for v in row.split(",")]
-            == ["0", index, index, "1", str(size), neutral],
+            == ["0", index, index, "1", str(size), expected_frame],
             f"Decoded model content or output timestamp differs at {i}",
         )
     return {
@@ -609,22 +658,36 @@ def check_host(path, fmt, pictures, ignore):
         "first_pts": display[0][0],
         "last_pts": display[-1][0],
         "types": "".join(r[2] for r in display),
-        "yuv420p_sha256": neutral,
+        "yuv420p_sha256": expected_frame,
     }
 
 
 def inspect(
-    report: Path, clip: Path, report_sha: str, clip_sha: str, *, audio_cut=None
+    report: Path,
+    clip: Path,
+    report_sha: str,
+    clip_sha: str,
+    *,
+    audio_cut=None,
+    luma_cut=None,
 ):
     raw, data = ensure_ready(report, clip, report_sha, clip_sha)
-    fmt, count, reordered = recording(raw)
+    fmt, count, reordered = recording(raw, static_luma=luma_cut is not None)
+    luma = peak = None
+    if luma_cut is not None:
+        file, file_sha = luma_cut
+        luma = _pinned(Path(file), file_sha, fmt.width * fmt.height)
+        require(len(luma) == fmt.width * fmt.height, "Truncated luma plane")
+        peak = json.loads(raw.splitlines()[-1])["au_max"]
     if audio_cut is not None:
         state, state_sha, ring, ring_sha = audio_cut
         audio_cut = (
             _pinned(Path(state), state_sha, 0x220),
             _pinned(Path(ring), ring_sha, 0x480000),
         )
-    pictures, out = tables(data, fmt, count, reordered, audio_cut=audio_cut)
+    pictures, out = tables(
+        data, fmt, count, reordered, audio_cut=audio_cut, luma_peak=peak
+    )
     out.update(
         report_sha256=report_sha,
         mp4_sha256=clip_sha,
@@ -635,8 +698,11 @@ def inspect(
         coded=count,
         encoder_bytes=count * fmt.au_bytes,
     )
-    out["edited"] = check_host(clip, fmt, pictures, False)
-    out["unedited"] = check_host(clip, fmt, pictures, True)
+    if luma is not None:
+        out["luma_sha256"] = sha256(luma)
+        out["peak_access_unit_bytes"] = peak
+    out["edited"] = check_host(clip, fmt, pictures, False, luma=luma)
+    out["unedited"] = check_host(clip, fmt, pictures, True, luma=luma)
     require(
         sha256(clip.read_bytes()) == clip_sha
         and sha256(report.read_bytes()) == report_sha,

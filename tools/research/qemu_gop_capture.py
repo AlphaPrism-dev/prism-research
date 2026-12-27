@@ -168,6 +168,82 @@ def read_audio_cut(session, out):
     return {"state": digest(state), "ring": digest(ring), "es_offset": position - base}
 
 
+def read_luma_cut(cmd, folder, mode):
+    """Keep the first fixed emulated movie plane during recording, without following guest pointers."""
+    require(folder.is_dir() and not folder.is_symlink(), "Invalid luma output")
+    target = folder / "luma.bin"
+    require(not target.exists() and not target.is_symlink(), "Duplicate luma cut")
+    size = 1920 * 1080 if mode == "hd" else 3840 * 2160
+    require(mode in SELECTION, "Unexpected video mode")
+    cmd("stop")
+    try:
+        require(cmd("query-status")["running"] is False, "Unstable luma cut")
+        cmd("pmemsave", val=0x27000000, size=size, filename=str(target))
+        require(
+            not target.is_symlink()
+            and target.is_file()
+            and target.stat().st_size == size,
+            "Incomplete luma plane",
+        )
+        require(cmd("query-status")["running"] is False, "Luma cut crossed a resume")
+    finally:
+        cmd("cont")
+    return {"size": size, "sha256": digest(target)}
+
+
+def verify_luma_policy(cmd):
+    for prop in ("ccnr-movie-stripes", "imola-static-luma"):
+        require(
+            cmd("qom-get", path="/machine", property=prop) is True, f"Missing {prop}"
+        )
+
+
+def video_progress(cmd, folder):
+    """Wait for two active QMP cuts with distinct guest submissions before the stop input."""
+    require(folder.is_dir() and not folder.is_symlink(), "Invalid progress directory")
+    samples = []
+    for index in range(31):
+        if index:
+            time.sleep(1)
+        current = {}
+        cmd("stop")
+        try:
+            require(cmd("query-status")["running"] is False, "Unstable progress cut")
+            for name, address in (
+                ("encoder", 0x0419B50C),
+                ("state", 0x040D6B94),
+                ("input", 0x0412D74C),
+            ):
+                dest = folder / f"progress-{index:02d}-{name}.bin"
+                require(
+                    not dest.exists() and not dest.is_symlink(),
+                    "Duplicate progress cut",
+                )
+                cmd("pmemsave", val=address, size=4, filename=str(dest))
+                require(
+                    not dest.is_symlink()
+                    and dest.is_file()
+                    and dest.stat().st_size == 4,
+                    "Incomplete progress cut",
+                )
+                current[name] = int.from_bytes(dest.read_bytes(), "little")
+            require(
+                cmd("query-status")["running"] is False, "Progress cut crossed a resume"
+            )
+        finally:
+            cmd("cont")
+        samples.append(current)
+        if (
+            len(samples) >= 2
+            and all((s["encoder"], s["state"]) == (8, 5) for s in samples[-2:])
+            and 0 < samples[-2]["input"] < current["input"]
+        ):
+            return samples
+    raise ValueError(
+        "No advancing movie input in 31 cuts. Retained all progress files."
+    )
+
+
 def observe(
     session,
     mode,
@@ -185,6 +261,8 @@ def observe(
 
     def observe_transition(folder, stage, number):
         nonlocal previous
+        if "luma_cuts" in result and stage == "record":
+            result["luma_cuts"].append(read_luma_cut(session.qmp.command, folder, mode))
         if zoom_out is not None and stage in ("record", "end"):
             result["zoom_cuts"].append(
                 zoom.sample(session.qmp.command, zoom_out, number, stage)
@@ -267,6 +345,8 @@ def observe(
         return
     press("v")
     time.sleep(hold)
+    if "progress" in result:
+        result["progress"].append(video_progress(session.qmp.command, audio_out))
     screen("record")
     observe_transition(audio_out, "record", 1)
     thumbnail_cut("record")
@@ -311,6 +391,8 @@ def observe(
             break
         press("v")
         time.sleep(19)
+        if "progress" in result:
+            result["progress"].append(video_progress(session.qmp.command, folder))
         screen(label + "-record")
         observe_transition(folder, "record", i)
         press("v")
@@ -396,7 +478,7 @@ def verify_clock(cmd, uhd, field=None, second=None, *, vph_cadence=False):
         )
 
 
-def split_sessions(report, out, recordings=2):
+def split_sessions(report, out, recordings=2, *, static_luma=False):
     """Retain the complete original and split only verified channel lifecycles."""
     from tools.research import _qemu_codec_timeline as timeline
 
@@ -407,7 +489,7 @@ def split_sessions(report, out, recordings=2):
     lines = report.read_bytes().splitlines(keepends=True)
     require(len(lines) == 3 * recordings, "Incomplete encoder sequence")
     chunks = [b"".join(lines[i : i + 3]) for i in range(0, len(lines), 3)]
-    sessions = [timeline.recording(part) for part in chunks]
+    sessions = [timeline.recording(part, static_luma=static_luma) for part in chunks]
     require(
         len({(fmt, reordered) for fmt, _, reordered in sessions}) == 1,
         "Recording format changed",
@@ -492,6 +574,11 @@ def acquire(args):
         result["restart"] = args.second
         result["recordings"] = args.recordings
         policy["F01_MOVIE_RESTART"] = str(int(args.second == "on"))
+    if args.imola_static_luma:
+        policy["F01_STATIC_LUMA"] = "1"
+        result["luma_cuts"] = []
+    if args.wait_encoder:
+        result["progress"] = []
     zoom_out = None
     if args.zoom_nr_release is not None:
         policy["F01_ZOOM_NR_RELEASE"] = args.zoom_nr_release
@@ -520,6 +607,8 @@ def acquire(args):
             )
         if args.thumbnail:
             thumb.verify_policy(session.qmp.command, args.thumbnail)
+        if args.imola_static_luma:
+            verify_luma_policy(session.qmp.command)
         if zoom_out is not None:
             zoom.verify_policy(session.qmp.command, args.zoom_nr_release)
         observe(
@@ -548,6 +637,19 @@ def acquire(args):
     with (out / "capture.json").open("x", encoding="ascii", newline="\n") as f:
         print(json.dumps(result, indent=2, sort_keys=True), file=f)
     print("Capture SHA-256", digest(out / "capture.json"))
+    if "missing_preview_before" in result:
+        raise ValueError(
+            f"No preview before recording {result['missing_preview_before']}. Retained the card and cuts."
+        )
+    if args.imola_static_luma:
+        require(
+            len(result["luma_cuts"]) == args.recordings,
+            "Missing input picture. Retained the card.",
+        )
+        print(
+            "Luma SHA-256 values in recording order",
+            *(item["sha256"] for item in result["luma_cuts"]),
+        )
     if zoom_out is not None:
         print("Zoom NR receipt SHA-256", result["zoom_nr"]["sha256"])
         if args.zoom_nr_release == "on":
@@ -590,10 +692,6 @@ def acquire(args):
         )
     if args.second is not None:
         require(
-            "missing_preview_before" not in result,
-            "No preview reacquisition. Retained the card.",
-        )
-        require(
             all(
                 result["files"][name] and result["files"][name]["size"]
                 for n in range(1, args.recordings + 1)
@@ -601,7 +699,9 @@ def acquire(args):
             ),
             "Incomplete MP4, XML and thumbnail set. Retained the observation.",
         )
-        parts = split_sessions(report, out, args.recordings)
+        parts = split_sessions(
+            report, out, args.recordings, static_luma=args.imola_static_luma
+        )
         print("Individual report SHA-256 values in recording order", *parts)
         for i, label in enumerate(LATER[: args.recordings - 1], 2):
             cut = result[label + "_audio_cut"]
@@ -625,6 +725,16 @@ def main(argv=None):
     )
     parser.add_argument("--mode", required=True, choices=SELECTION)
     parser.add_argument("--gop-fidelity", action="store_true")
+    parser.add_argument(
+        "--wait-encoder",
+        action="store_true",
+        help="after the hold, require an advancing input count in the active encoder state",
+    )
+    parser.add_argument(
+        "--imola-static-luma",
+        action="store_true",
+        help="read a static test scene through IMOLA and retain a luma cut for each recording",
+    )
     parser.add_argument(
         "--thumbnail",
         choices=("point", "box8"),
@@ -670,6 +780,12 @@ def main(argv=None):
         help="number of clips with --second, default two, up to five with restart",
     )
     args = parser.parse_args(argv)
+    if args.wait_encoder and not (args.hd_clock or args.uhd_clock or args.field_clock):
+        parser.error("--wait-encoder requires a movie clock")
+    if args.imola_static_luma and not (
+        args.gop_fidelity and (args.hd_clock or args.uhd_clock or args.field_clock)
+    ):
+        parser.error("--imola-static-luma requires --gop-fidelity and the movie clock")
     if args.recordings is not None and args.second is None:
         parser.error("--recordings requires --second")
     args.recordings = args.recordings or (2 if args.second is not None else 1)
@@ -701,7 +817,11 @@ def main(argv=None):
 
     mask = os.umask(0o077)
     previous = signal.signal(signal.SIGALRM, limit)
-    budget = 480 + 60 * max(0, args.recordings - 2)
+    budget = (
+        480
+        + 60 * max(0, args.recordings - 2)
+        + (35 * args.recordings if args.wait_encoder else 0)
+    )
     signal.alarm(budget)
     try:
         acquire(args)

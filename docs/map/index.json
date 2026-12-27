@@ -6577,7 +6577,8 @@
         "C6400018",
         "C6400019",
         "C6400020",
-        "C6400021"
+        "C6400021",
+        "C6400022"
       ],
       "inactive_claims": []
     },
@@ -6611,7 +6612,8 @@
       "active_claims": [
         "C6400019",
         "C6400020",
-        "C6400021"
+        "C6400021",
+        "C6400022"
       ],
       "inactive_claims": []
     },
@@ -6631,7 +6633,30 @@
       ],
       "anchor": "qemu-a6400.md#qemu-sa1-zoom-release",
       "active_claims": [
-        "C6400021"
+        "C6400021",
+        "C6400022"
+      ],
+      "inactive_claims": []
+    },
+    "qemu.imola-static-luma": {
+      "area": "qemu-a6400",
+      "name": "ILCE-6400 static luma capture and decoded movie comparison",
+      "kind": "process",
+      "address": null,
+      "aliases": [
+        "F01_STATIC_LUMA",
+        "imola-static-luma",
+        "ccnr-movie-stripes",
+        "luma-cut",
+        "wait-encoder",
+        "0x27000000",
+        "0x0419b50c",
+        "0x040d6b94",
+        "0x0412d74c"
+      ],
+      "anchor": "qemu-a6400.md#qemu-imola-static-luma",
+      "active_claims": [
+        "C6400022"
       ],
       "inactive_claims": []
     },
@@ -43913,6 +43938,13 @@
         "id": "C6400021",
         "file": "6400009-vph-24p-series.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C6400022",
+        "file": "6400009-vph-24p-series.md",
+        "status": "verified-offline"
       }
     ],
     "E6400010": [
@@ -43921,6 +43953,22 @@
         "kind": "claim",
         "id": "C6400021",
         "file": "6400010-sa1-movie-series.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C6400022",
+        "file": "6400010-sa1-movie-series.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E6400011": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C6400022",
+        "file": "6400011-static-luma-series.md",
         "status": "verified-offline"
       }
     ],
@@ -71539,6 +71587,9 @@
     "6400010-sa1-movie-series.md": [
       "qemu-a6400"
     ],
+    "6400011-static-luma-series.md": [
+      "qemu-a6400"
+    ],
     "7000-avcam-leaf-function-contracts-batch-3.md": [
       "qemu-a6400"
     ],
@@ -74401,6 +74452,15 @@
       "platform-multidevice"
     ],
     "manifests/6400010-sa1-runs.csv": [
+      "platform-multidevice"
+    ],
+    "manifests/6400011-static-luma-clips.csv": [
+      "platform-multidevice"
+    ],
+    "manifests/6400011-static-luma-cuts.csv": [
+      "platform-multidevice"
+    ],
+    "manifests/6400011-static-luma-runs.csv": [
       "platform-multidevice"
     ],
     "manifests/8129-dfeout-driver-sequences.csv": [

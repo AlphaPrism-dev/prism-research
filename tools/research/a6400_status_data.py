@@ -258,12 +258,27 @@ MOVIE_SA1 = EvidenceRef(
 )
 
 
+MOVIE_STATIC_LUMA = EvidenceRef(
+    evidence_id="E6400011",
+    path="docs/evidence/6400011-static-luma-series.md",
+    date="2026-12-27",
+    title="Twenty HD and 4K movies match the static luma input",
+    demonstrated=(
+        "Four ILCE-6400 boots produced 1,698 decoded pictures matching the measured scene. "
+        "All 2,426,424 stereo frames matched the guest audio buffers."
+    ),
+    boundary="Synthetic monochrome scene and modeled codec. Motion, source chroma and physical timing remain open.",
+    tier="OFFLINE QEMU",
+)
+
+
 STATUS_SNAPSHOT = StatusSnapshot(
     schema_version=1,
-    as_of=MOVIE_SA1.date,
-    latest=MOVIE_SA1,
+    as_of=MOVIE_STATIC_LUMA.date,
+    latest=MOVIE_STATIC_LUMA,
     headline="ILCE-6400 movie sequences | ILCE-6700 kernel boot | ILCE-6400A SD boot | ILCE-6100 MLCR",
     cards=(
+        MOVIE_STATIC_LUMA,
         MOVIE_SA1,
         MOVIE_24P,
         MOVIE_SERIES,

@@ -1254,6 +1254,11 @@ model disabled. A missing file still fails the series. Omitting the
 option keeps the existing device configuration. See the [four modes
 and replay commands](evidence/6400010-sa1-movie-series.md#inputs-and-setup).
 Keep the `zoom-nr` folder private. It contains firmware windows.
+Use [the static movie setup](evidence/6400011-static-luma-series.md#inputs-and-setup)
+with `--imola-static-luma`, GOP fidelity and a mode-specific clock.
+Add `--wait-encoder` to sample guest progress after the button hold.
+Pass the resulting `--luma-cut PLANE PLANE_SHA256` to the timeline
+verifier for a full frame comparison under both edit policies.
 Use `qemu_codec_report --timeline REPORT_SHA256 MP4_SHA256` with
 `--clip` for the file checks and `--audio-cut` for a pinned ring.
 See [E2300045](evidence/2300045-imola-gop-menu.md#inputs-and-setup),

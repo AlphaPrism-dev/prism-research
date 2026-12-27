@@ -221,6 +221,8 @@ def build_wbi_env(
                     env['QEMU_EXTRA'] += ' -global cxd90014-vph.movie-24p-cadence=on'
             if extra_env.get('F01_MOVIE_RESTART') == '1':
                 env['QEMU_EXTRA'] += ' -global cxd90045-imola.movie-restart=on'
+            if extra_env.get('F01_STATIC_LUMA') == '1':
+                env['QEMU_EXTRA'] += ' -M ccnr-movie-stripes=on -M imola-static-luma=on'
             zoom = extra_env.get('F01_ZOOM_NR_RELEASE')
             if zoom is not None:
                 if zoom not in ('on', 'off'):
