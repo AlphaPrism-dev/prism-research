@@ -466,7 +466,7 @@ use `-processor AARCH64:LE:64:v8A -loader BinaryLoader`; never import these file
 - **LLVM:** `llvm-objdump`, `llvm-nm` and `llvm-readelf` are in `/opt/homebrew/opt/llvm/bin`
   (not on `PATH`).
 - **gdb:** not installed. Use `tools/research/gdb_rsp.py` for the QEMU gdbstub.
-- **ILCE-6400 only.** The [Wave 4b codec audit](evidence/3600018-vcdcodec-diagnostic-replay.md#inputs-and-setup)
+- **ILCE-6400 only.** The [Wave 4b codec audit](evidence/3600026-vcdcodec-diagnostic-replay.md#inputs-and-setup)
   accepts `--replay-strings forward`, `reverse` or `rediscover`. It uses `VCD_FIRMWARE_BIN`.
   Rediscovery also reads `VCD_MAP_SQLITE`.
 - **Not used for A6700:** REA and `tools.research.rea_wsl_batch` (dropped), and the

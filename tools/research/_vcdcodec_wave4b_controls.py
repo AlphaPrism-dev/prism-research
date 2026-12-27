@@ -1,4 +1,4 @@
-"""E3600018. Python harness glue for reproducible Wave 4b string replays and controls."""
+"""E3600026. Python harness glue for reproducible Wave 4b string replays and controls."""
 from __future__ import annotations
 
 from dataclasses import replace

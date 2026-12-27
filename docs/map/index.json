@@ -41941,19 +41941,19 @@
         "status": "verified-offline"
       }
     ],
-    "E3600018": [
+    "E3600026": [
       {
         "area": "vcdcodec",
         "kind": "claim",
         "id": "C3600008",
-        "file": "3600018-vcdcodec-diagnostic-replay.md",
+        "file": "3600026-vcdcodec-diagnostic-replay.md",
         "status": "verified-offline"
       },
       {
         "area": "vcdcodec",
         "kind": "claim",
         "id": "C3600009",
-        "file": "3600018-vcdcodec-diagnostic-replay.md",
+        "file": "3600026-vcdcodec-diagnostic-replay.md",
         "status": "verified-offline"
       }
     ],
@@ -70802,7 +70802,7 @@
     "3600016-vcdcodec-zima-pe-vliw-wave5-replays.md": [
       "vcdcodec"
     ],
-    "3600018-vcdcodec-diagnostic-replay.md": [
+    "3600026-vcdcodec-diagnostic-replay.md": [
       "vcdcodec"
     ],
     "3700001-viewunified2-live-snapshot-vtable-and-rec-dag-promotion.md": [

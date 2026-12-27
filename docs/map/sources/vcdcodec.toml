@@ -49,7 +49,7 @@ records = [
   "E3600014:vcdcodec",
   "E3600013:vcdcodec",
   "E3600015:vcdcodec",
-  "E3600018",
+  "E3600026",
   "E3600016:vcdcodec",
 ]
 deep_reviewed = [
@@ -68,7 +68,7 @@ deep_reviewed = [
   "E3600014:vcdcodec",
   "E3600013:vcdcodec",
   "E3600015:vcdcodec",
-  "E3600018",
+  "E3600026",
   "E3600016:vcdcodec",
 ]
 
@@ -91,7 +91,7 @@ id = "vcdcodec.wave4b-diagnostics"
 kind = "process"
 name = "ILCE-6400 Wave 4b diagnostic strings and object fields"
 aliases = ["PairSeg", "FastSemTryWait", "m_parse_cmd_ptr", "sig_sem(m_count_sem)", "0x800f56e0", "0x8011b8a4", "0x80156dd8", "0x80158f00", "0x8052bcdc"]
-summary = "The original MIPS callers construct diagnostic arguments. E3600018 records the extra object fields needed to reproduce seven of the fifteen function-entry rows."
+summary = "The original MIPS callers construct diagnostic arguments. E3600026 records the extra object fields needed to reproduce seven of the fifteen function-entry rows."
 
 [[entity]]
 id = "vcdcodec.mips32le"
@@ -677,15 +677,15 @@ evidence = ["E3600015:vcdcodec"]
 id = "C3600008"
 entities = ["vcdcodec.wave4b-diagnostics", "vcdcodec.mips32le"]
 status = "verified-offline"
-text = "The Wave 4b ledger reproduces all sixteen string rows under the declared inputs in E3600018. Seven earlier recipes encounter unresolved low addresses in six functions. Supplying the missing object fields preserves the ledger bytes. The two PairSeg checks consume the same secondary counter. Initial values 0 and 1 produce assertion lines 0x53 and 0x54 respectively."
-evidence = ["E3600018", "E3600015:vcdcodec"]
+text = "The Wave 4b ledger reproduces all sixteen string rows under the declared inputs in E3600026. Seven earlier recipes encounter unresolved low addresses in six functions. Supplying the missing object fields preserves the ledger bytes. The two PairSeg checks consume the same secondary counter. Initial values 0 and 1 produce assertion lines 0x53 and 0x54 respectively."
+evidence = ["E3600026", "E3600015:vcdcodec"]
 
 [[claim]]
 id = "C3600009"
 entities = ["vcdcodec.wave4b-diagnostics"]
 status = "verified-offline"
 text = "Three original message callers distinguish IDs 1 through 22 from 0, 23 and 0xffff in 75 controls. The parser helpers at 0x80156dd8 and 0x80158f00 return whether payload +8 has any bits set in 0x00000c00 and 0x01800000 respectively. A bounded window at 0x8011b8a4 calls the original semaphore routine and passes 0x80170144 to the diagnostic on count overflow."
-evidence = ["E3600018"]
+evidence = ["E3600026"]
 
 [[claim]]
 id = "VCD60"

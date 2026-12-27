@@ -1158,7 +1158,7 @@ def verify_wave4b_strings_unicorn(
 ) -> list[list[Any]]:
     """Discover candidates in the Python executor, then require a fresh live observation.
 
-    E3600018 keeps the original address search and row encoding. Unverified
+    E3600026 keeps the original address search and row encoding. Unverified
     windows and faults cannot qualify by leaving a target in a stale register.
     """
     if len(raw) != raw_len or len(words) * 4 != raw_len or struct.pack(f"<{len(words)}I", *words) != raw:
@@ -1726,7 +1726,7 @@ def main(argv: list[str] | None = None) -> int:
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--check", action="store_true", help="verify committed E9900 artifacts offline")
     group.add_argument("--replay-strings", choices=("forward", "reverse", "rediscover"),
-                       help="read-only E3600018 replay on VCD_FIRMWARE_BIN, rediscover also needs VCD_MAP_SQLITE")
+                       help="read-only E3600026 replay on VCD_FIRMWARE_BIN, rediscover also needs VCD_MAP_SQLITE")
     args = parser.parse_args(argv)
     if args.replay_strings:
         try:

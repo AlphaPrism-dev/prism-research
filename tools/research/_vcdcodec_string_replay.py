@@ -1,4 +1,4 @@
-"""E3600018. Python glue for the two existing CXD MIPS engines used by Wave 4b.
+"""E3600026. Python glue for the two existing CXD MIPS engines used by Wave 4b.
 
 A checkpoint witnesses arguments before a diagnostic or a selected boundary.
 It never completes a function on behalf of the guest.

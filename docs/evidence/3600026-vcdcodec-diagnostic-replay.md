@@ -1,4 +1,4 @@
-# E3600018. Replaying all sixteen Wave 4b codec strings from declared inputs
+# E3600026. Replaying all sixteen Wave 4b codec strings from declared inputs
 
 2026-12-26. Verified offline on the ILCE-6400 v2.00 updater. Addresses
 are MIPS32LE guest virtual addresses.
