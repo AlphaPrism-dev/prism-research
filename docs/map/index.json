@@ -11334,7 +11334,9 @@
         "C3600034",
         "C3600035",
         "C3600036",
-        "C3600039"
+        "C3600039",
+        "C3600041",
+        "C3600042"
       ],
       "inactive_claims": []
     },
@@ -11367,7 +11369,35 @@
         "C3600036",
         "C3600037",
         "C3600038",
-        "C3600039"
+        "C3600039",
+        "C3600041"
+      ],
+      "inactive_claims": []
+    },
+    "vcdcodec.command-results": {
+      "area": "vcdcodec",
+      "name": "IMOLA command register and ARM response consumers",
+      "kind": "function",
+      "address": null,
+      "aliases": [
+        "0x800dc834",
+        "0x800dc2a4",
+        "0x800de8c0",
+        "0x800de8e0",
+        "0x800dac18",
+        "0x639d2612",
+        "0x639d2d4c",
+        "0x639d2f8e",
+        "0x639d30d8",
+        "0x639d2748",
+        "0x639d27d4",
+        "0xbf044020",
+        "0xf4004020"
+      ],
+      "anchor": "vcdcodec.md#vcdcodec-command-results",
+      "active_claims": [
+        "C3600041",
+        "C3600042"
       ],
       "inactive_claims": []
     },
@@ -42341,6 +42371,28 @@
         "file": "3600031-vcdcodec-activation.md"
       }
     ],
+    "E3600033": [
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "C3600041",
+        "file": "3600033-vcdcodec-command-results.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "C3600042",
+        "file": "3600033-vcdcodec-command-results.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "vcdcodec",
+        "kind": "frontier",
+        "id": "F04",
+        "file": "3600033-vcdcodec-command-results.md"
+      }
+    ],
     "E3700001": [
       {
         "area": "viewunified2",
@@ -71201,6 +71253,9 @@
     "3600031-vcdcodec-activation.md": [
       "vcdcodec"
     ],
+    "3600033-vcdcodec-command-results.md": [
+      "vcdcodec"
+    ],
     "3700001-viewunified2-live-snapshot-vtable-and-rec-dag-promotion.md": [
       "viewunified2"
     ],
@@ -74322,6 +74377,9 @@
       "usb-composite"
     ],
     "manifests/0110-local-evidence-inventory.json": [
+      "platform-multidevice"
+    ],
+    "manifests/3600033-vcdcodec-command-results.tsv": [
       "platform-multidevice"
     ],
     "manifests/8129-dfeout-driver-sequences.csv": [

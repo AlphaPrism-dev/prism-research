@@ -213,6 +213,10 @@ Curated active denominator (E9668 + E9895):
   the queue-22 startup notice from the queue-21 INIT callback. Using
   the cold allocator's index 0 throughout selects a different OPA pool
   and preserves the HD and UHD image tokens in independent driver calls.
+  [E3600033](evidence/3600033-vcdcodec-command-results.md) compares
+  1,104 responses at both groups. All 543 START and PICTURE cases
+  acknowledge receipt before the pending-INIT state error. Independent
+  driver calls retain all 537 source tokens and both channel indices.
   Physical transport, release and cache coherence remain open.
 - **C2E / F01:** the rate vtable slots `+0x24`/`+0x30`/`+0x38` of `0x80047a70`
   and the producer of parameter `+0x2f`; the HRD timebase/units and the

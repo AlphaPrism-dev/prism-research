@@ -7,7 +7,9 @@ MIPS allocator selects 0. Passing that index to the independent ARM
 service consumer binds the first encoder driver to pool 0. Its START
 and first PICTURE pass both original MIPS channel checks. The HD and
 UHD image tokens survive through the queue-7 driver. The captured
-virtual camera used 1 because its device model starts at 1.
+P62 virtual camera used 1 because its device model starts at 1.
+[E3600033](3600033-vcdcodec-command-results.md) compares that model
+choice with four subsequent recordings using the optional cold index.
 
 The other [E3600030](3600030-vcdcodec-picture-opa.md) boundary remains.
 Task 21 needs bit 1 of `0xbf072010`. The two observed guest values, 1

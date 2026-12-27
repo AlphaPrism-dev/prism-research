@@ -13,7 +13,8 @@ E3600025, E3600024 and E3600027 execute the ILCE-6400 2.00 ARM parameter produce
 MIPS channel and header routines, MBP buffer setup and length accounting and an ARM
 recorder consumer in separate windows. E3600030 follows captured PICTURE slots
 through MIPS queue 3 and separate channel, VBB controller and driver calls.
-E3600031 traces the two INIT endpoints, service binding and channel-zero routing."""
+E3600031 traces the two INIT endpoints, service binding and channel-zero routing.
+E3600033 compares the two register paths and seven ARM consumers."""
 not_covered = """
 End-to-end ARM to VCD transport, pixel fetches, IMOLA playback, a complete encoder,
 QEMU IMOLA model layers and physical verification of sample precision or layout."""
@@ -55,6 +56,7 @@ records = [
   "E3600027",
   "E3600030",
   "E3600031",
+  "E3600033",
 ]
 deep_reviewed = [
   "E0815:pre-imola-donor-audit",
@@ -78,6 +80,7 @@ deep_reviewed = [
   "E3600027",
   "E3600030",
   "E3600031",
+  "E3600033",
 ]
 
 [[entity]]
@@ -233,6 +236,13 @@ kind = "function"
 name = "IMOLA INIT endpoints, CREATE result and encoder service binding"
 aliases = ["vcdcodec_activation", "0x800dcbf0", "0x800ddf24", "0x800ad9cc", "0x80108f14", "0x80109608", "0x804e1bc4", "0x8050d8e4", "0x804e2df0", "0x800e72d4", "0x639d26ca", "0x639d380e", "0x639bb1ac", "0x639bea08", "0x63d51764", "0x639b6f20", "0x81e8fa00"]
 summary = "The cold index selects ARM pool 0. P62 uses the first device-model result, index 1. Independent dispatcher inputs distinguish IMG2 startup through queue 22 from INIT through queue 21. Command readiness and delivery remain open."
+
+[[entity]]
+id = "vcdcodec.command-results"
+kind = "function"
+name = "IMOLA command register and ARM response consumers"
+aliases = ["0x800dc834", "0x800dc2a4", "0x800de8c0", "0x800de8e0", "0x800dac18", "0x639d2612", "0x639d2d4c", "0x639d2f8e", "0x639d30d8", "0x639d2748", "0x639d27d4", "0xbf044020", "0xf4004020"]
+summary = "The ARM command paths can agree on the immediate status even when a pending MIPS INIT leads to a later state diagnostic. Each response word, field decode and subsequent result needs its own observation."
 
 [[entity]]
 id = "vcdcodec.mbp-es"
@@ -579,8 +589,8 @@ id = "F04"
 title = "Non-stub H.264 encode path beyond SPS/PPS/VUI header emission and VBB receive"
 state = "in-progress"
 entities = ["vcdcodec.channel-geometry", "vcdcodec.header-creator-avc", "vcdcodec.venc-ctrl-avc", "vcdcodec.mbp-es", "vcdcodec.picture-opa", "vcdcodec.activation"]
-evidence = ["E0853", "E0873:vcdcodec", "E3600024", "E3600027", "E3600030", "E3600031"]
-next = "E3600031 identifies the cold channel and separates IMG2 startup from INIT. Establish device transitions at 0xbf072010 and 0xbe000010 and observe a native CREATE exchange. E3600027 separates slot length, aggregate counts and the 0x8322 notification. Correlate actual MBP command and UCP counters with the 0x20/0x30 mailbox events, COD/CBE interrupts, BSIO and picture release. Pixel DMA, slice payloads and recording remain open."
+evidence = ["E0853", "E0873:vcdcodec", "E3600024", "E3600027", "E3600030", "E3600031", "E3600033"]
+next = "E3600033 separates immediate decisions from subsequent status. Trace the late result writer and ARM consumer. Establish device transitions at 0xbf072010 and 0xbe000010 and observe a native CREATE exchange. E3600027 separates slot length, aggregate counts and the 0x8322 notification. Correlate actual MBP command and UCP counters with the 0x20/0x30 mailbox events, COD/CBE interrupts, BSIO and picture release. Pixel DMA, slice payloads and recording remain open."
 read_in_result = "Correlated guest buffer handles and sizes through receive, encode and header completion."
 [[claim]]
 id = "VCD42"
@@ -903,3 +913,17 @@ entities = ["vcdcodec.activation", "vcdcodec.mbp-es", "vcdcodec.picture-opa"]
 status = "verified-offline"
 text = "The IMG2 startup pair selects 0x4c0 through queues 22 and 3. The separate INIT pair selects 0x242 on queue 21, whose callback asserts at line 0xaa in the actual pre-send state. IMG1 writes 1 or 4 to 0xbf072010 in the measured windows. Each last-write RAM control reads 256 times and asserts at line 0x32. The source of readiness bit 1 is open."
 evidence = ["E3600031"]
+
+[[claim]]
+id = "C3600041"
+entities = ["vcdcodec.command-results", "vcdcodec.activation", "vcdcodec.picture-opa"]
+status = "verified-offline"
+text = "Seven original Thumb consumers agree on 549 of 1,104 immediate outcomes from six modeled ARM boots and independent pending-INIT MIPS dispatches. All 543 START and PICTURE requests first receive 0x80000000 and then reach the 0x2000 reporter. CREATE gives 255 on ARM and the 549 release, close and END trials give 0x10002000. No full response words agree."
+evidence = ["E3600033"]
+
+[[claim]]
+id = "C3600042"
+entities = ["vcdcodec.command-results", "vcdcodec.picture-opa"]
+status = "verified-offline"
+text = "312 channel-0 and 225 channel-1 picture packets retain their individual source token at RX +0x10 and index at +0x3d in separate downstream trials through the VBB driver. Both conditional bus origins agree, with HD and UHD grids of 120x68 and 240x135. The channel-1 inputs require an explicit index after the cold index 0 gives 0x2001. Device reads and pixel delivery remain open."
+evidence = ["E3600033"]

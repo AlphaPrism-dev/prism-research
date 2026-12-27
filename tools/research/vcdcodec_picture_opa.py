@@ -1,7 +1,7 @@
 """Follow captured ILCE-6400 2.00 PICTURE slots through original IMOLA code.
 
 Python glue for the existing Unicorn CXD instruction and RTOS harnesses.
-The private P62 inputs came from ARM under WBI. There is no live machine,
+The private P62, P72 and P73 inputs came from ARM under WBI. There is no live machine,
 fabricated completion, pixel memory or video output in this experiment.
 """
 
@@ -17,6 +17,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 
 import unicorn as uc
+from unicorn import arm_const as arm
 
 from project_paths import PROJECT_ROOT
 from tools.research import cxd_mips32_isa as cxd
@@ -55,6 +56,12 @@ def patch_word(buf, offset, value):
 
 def pinned(path, digest):
     if not path.is_file():
+        if path.parent.name in COLD_PINS:
+            raise Mismatch(
+                f"Missing private P72/P73 input {path}. Restore the archived evidence from E1300031 under "
+                '--captures with mkdir -p "$CAPTURES" && cp -R "$ARCHIVE"/m73-{hd,30,60,100,hd-off,30-off} '
+                '"$CAPTURES"/. A fresh acquisition has a different identity.'
+            )
         raise Mismatch(
             f"Missing private P62 input {path}. Restore the archived pair under --captures with "
             'mkdir -p "$CAPTURES" && cp -R "$P62_ARCHIVE"/m64-{hd,30} "$CAPTURES"/. '
@@ -65,13 +72,16 @@ def pinned(path, digest):
     return raw
 
 
-def ensure_ready(vcd: Path, captures: Path):
-    """Only these archived ARM receipts and the pinned updater image are inputs."""
+def ensure_ready(vcd: Path, captures: Path, *, paired=False):
+    """Only the selected archived ARM receipts and the pinned updater image are inputs."""
     if not vcd.is_file():
         raise Mismatch(f"Missing {vcd}. Extract the stock updater with "
                        "python -m tools.research.unpack_firmware firmware/ILCE6400V200.exe "
                        "or pass --vcd from an existing extraction.")
     raw = ip._pinned(vcd, 5_445_340, ip.VCD_SHA256)
+    if paired:
+        return raw, {key: load_clip(captures / key, pin, channel=CHANNEL_INPUTS[key][1], paired=True)
+                     for key,pin in COLD_PINS.items()}
     return raw, {key: load_clip(captures / key, pin) for key, pin in PINS.items()}
 
 
@@ -165,6 +175,9 @@ class Clip:
     start: bytes
     pool: bytes
     pictures: tuple[Picture, ...]
+    retired: tuple[bytes, ...] = ()
+    reads: tuple[tuple[int, int], ...] = ()
+    early_start: bool | None = None
 
     @property
     def geometry(self):
@@ -174,7 +187,8 @@ class Clip:
         return word(self.header, 0x18 + 8 * group)
 
 
-def read_picture(t, clip, previous, index, prefix):
+def read_picture(t, clip, previous, index, prefix, *, channel=1):
+    require(type(channel) is int and channel in (0, 1), "unsupported picture channel")
     node, param = t.take("picnode"), t.take("param")
     row = block(node, 40, reg(node, 2))
     src = reg(param, 1)
@@ -199,7 +213,7 @@ def read_picture(t, clip, previous, index, prefix):
     staging = block(issued, 56, int(issued["regs"]["sp"], 16))
     check("pre-conversion OPA aliases", struct.unpack_from("<5I", staging, 16),
           tuple(dest[j] for j in (0, 1, 2, 4, 6)))
-    slot = clip.slot(1)
+    slot = clip.slot(channel)
     require(block(t.take("header"), 64, HEADER + ALIAS) == clip.header, "picture header")
     require(block(t.take("slot"), 64, slot + ALIAS) == previous, "previous slot contents")
     meta = patch_word(args[332:396], 4, dest[3])
@@ -216,16 +230,131 @@ def read_picture(t, clip, previous, index, prefix):
     check("recorded P0 fields", (word(source, 4), word(source, 16), source[20]), (0, 1, 1))
     pkt = t.packet("packet", slot, prefix)
     check("PICTURE envelope", struct.unpack_from("<9I", pkt),
-          (0x1F01, (index << 16) | 1, word(args, 4), word(previous, 12) & ~255,
+          (0x1F00 | channel, (index << 16) | channel, word(args, 4), word(previous, 12) & ~255,
            dest[0] - ALIAS, 0, dest[2] - ALIAS if nested else 0, 0, 0))
     check("four trailing addresses", struct.unpack_from("<4I", pkt, 36),
           tuple(w - ALIAS for w in struct.unpack_from("<4I", staging, 36)))
     require(block(t.take("header"), 64, HEADER + ALIAS) == clip.header, "paired command header")
-    t.notify(1, slot)
+    t.notify(channel, slot)
     return Picture(pkt, source, meta if nested else b"", block(param, 22, aux, 5) if nested else b"")
 
 
-def load_clip(folder, pin):
+COLD_PINS = {
+    "m73-hd": "f5a9a8368d725ed0a7066f3b666371655893562bef1cb77772ad10b5b6598100",
+    "m73-30": "3fa77237e0300029de134cfc0f6845da42b5b15b937b54dd0309734e8b447622",
+    "m73-hd-off": "ea1fee5f97e6ef8176b622c11cd4b0d1714b0dc435f2ebfef45f7386bda48695",
+    "m73-30-off": "27ff6991623f9dd9fafe3deb7c0403a95fda556a92a0325192c8df2e45915613",
+    "m73-60": "6883a9dbe2185e0a503f4d08e5786cd9631e8fbbb44fe0584d6da4f2380c7231",
+    "m73-100": "c1b1fba1b4e762bcbfa638ae0f8b868f970579daa08bb37a63c2edaa6c691fda",
+}
+COLD_SYSTEM = "0191d5df86059b9d7377c27f59551c08f56a613dd33d792cfecfa5aa56465d74"
+
+
+def channel_samples(raw_trace):
+    """Match the post-load ARM register to its own address, ordinal and preceding post."""
+    stages = {
+        "system_door": (0, 0x639D3746),
+        "doorbell": (1, 0x639D3754),
+        "system_read": (0, 0x639D37EE),
+        "channel_read": (1, 0x639D37F8),
+        "system_value": (0, 0x639D37F0),
+        "channel_value": (1, 0x639D37FA),
+    }
+    counts = Counter()
+    samples = []
+    pending = []
+    for line in raw_trace.splitlines():
+        row = json.loads(line)
+        label = row["id"]
+        if label not in stages:
+            continue
+        group, pc = stages[label]
+        counts[label] += 1
+        check(
+            "readback observation",
+            (row["type"], row["hit"], int(row["va"], 16), reg(row, 3)),
+            ("probe_hit", counts[label], pc, 0xF4004000),
+        )
+        pending.append((group, label))
+        if len(pending) == 3:
+            expected = (
+                ("system_door", "system_read", "system_value"),
+                ("doorbell", "channel_read", "channel_value"),
+            )[group]
+            check("doorbell, register load and value", pending, [(group, k) for k in expected])
+            samples.append((group, reg(row, 6)))
+            pending.clear()
+    require(not pending, "unpaired response read")
+    return tuple(samples)
+
+
+def retirement(clip, commands, final):
+    """Check all retained tails against the independent E1300031 ARM outputs."""
+    released = [p.packet[:1] + b"\x23" + p.packet[2:] for p in clip.pictures]
+    group = clip.start[4]
+    closed = released[-1][:1] + b"\x10" + released[-1][2:]
+    prior = clip.create if group else closed
+    end = prior[:1] + b"\x11" + prior[2:]
+    check("close and END bus prefixes", (closed[:48], end[:48]), tuple(commands[-2:]))
+    require(final[256:320] == end, "END differs from final control slot")
+    if group:
+        require(final[0x4140:0x4180] == closed, "channel close differs from final picture slot")
+    return (*released, closed, end)
+
+
+def verify_cut(doc, raw_trace, channel, ctx, pool, sample):
+    """Distinguish a pre-START c1a from a populated parameter pool by its independent probe prefix."""
+    check("cold system", doc["qemu"], COLD_SYSTEM)
+    check("capture profile", doc["args"]["profile"], "p72" if channel else "p73")
+    require(
+        doc["cold_channel"] is (channel == 0)
+        and doc["imola_static_luma"] is True
+        and doc["ccnr_stripes"] is True
+        and doc["args"]["cold"] is True,
+        "cold inputs",
+    )
+    check("driver allocation", (word(ctx, 8), word(ctx, 20)), (channel, 0x64370B14 + 0x1014 * channel))
+    observed = 0x10000 if channel else DOOR
+    expected = {
+        "create_ack": (0x639D26CA, 0, observed),
+        "chosen": (0x639D26E4, 4, channel),
+        "create_return": (0x639D26DE, 0, channel),
+    }
+    (active,) = (r["trace"] for r in doc["samples"] if r["tag"] == "c1a")
+    require(
+        type(active) is int and 0 < active < len(raw_trace) and raw_trace[active - 1] == 10,
+        "early trace boundary",
+    )
+    markers, early = [], []
+    early_lines = raw_trace.count(b"\n", 0, active)
+    for i, line in enumerate(raw_trace.splitlines()):
+        row = json.loads(line)
+        name = row["id"]
+        if name in expected:
+            pc, field, value = expected[name]
+            check(
+                "allocation sample",
+                (row["type"], row["hit"], int(row["va"], 16), reg(row, field)),
+                ("probe_hit", 1, pc, value),
+            )
+            markers.append(name)
+        if i < early_lines and name in ("create_packet", "start_packet"):
+            early.append(name)
+    check("channel observation order", markers, list(expected))
+    bank = POOL - (1 - channel) * 0x80000
+    first = sample("c1a", bank)[:4096]
+    if early == ["create_packet"]:
+        require(first == sample("c1before", bank)[:4096] == bytes(4096), "nonempty pre-START blocks")
+    else:
+        check("early markers", early, ["create_packet", "start_packet"])
+        require(first == pool[:4096], "early START snapshot")
+    require(sample("c1after", bank)[:4096] == pool[:4096], "late START snapshot")
+    return "start_packet" in early
+
+
+def load_clip(folder, pin, *, channel=1, paired=False):
+    require(type(channel) is int and (channel == 1 or (paired and channel == 0)), "capture channel")
+    bank = POOL - (1 - channel) * 0x80000
     manifest = json.loads(pinned(folder / "capture.json", pin))
     require(manifest["finished"] and manifest["exit"] == 0, "unfinished capture")
     samples = {s["tag"]: s["hashes"] for s in manifest["samples"]}
@@ -236,7 +365,8 @@ def load_clip(folder, pin):
     def sample(tag, addr):
         return pinned(folder / f"{tag}-{addr:x}.bin", samples[tag][hex(addr)])
 
-    t = Trace(log("profile.tsv"), log("tcg.jsonl"))
+    raw_trace = log("tcg.jsonl")
+    t = Trace(log("profile.tsv"), raw_trace)
     commands = prefixes(log("unimp.log"))
     count = (len(commands) - 5) // 2
     check("command order", [r[1] for r in commands], [13, 15, 30] + [31, 35] * count + [16, 17])
@@ -247,36 +377,45 @@ def load_clip(folder, pin):
     require(not any(table[:192]), "unexpected model boot area")
     header = table[192:256]
     check("group count and layout", (header[20], header[56]), (4, 1))
-    system, slot = word(header, 24), word(header, 32)
+    system, slot = word(header, 24), word(header, 24 + 8 * channel)
     init = t.packet("init_packet", system, commands[0])
     create = t.packet("create_packet", system, commands[1])
     ctx = sample("c1record", 0x043778F4)
     require(create[24:56] == b"".join(ctx[i:i + 8] for i in (32, 56, 44, 24)), "CREATE vs context banks")
-    check("OPA base and stride", struct.unpack_from("<II", ctx, 120), (POOL + ALIAS, 1024))
-    pool = sample("c1record", POOL)
+    check("OPA base and stride", struct.unpack_from("<II", ctx, 120), (bank + ALIAS, 1024))
+    pool = sample("c1record", bank)
     check("late pool size", len(pool), 524288)
-    for tag in ("c1a", "c1c"):
-        require(sample(tag, POOL)[:4096] == pool[:4096], "unstable START blocks")
+    if paired:
+        early = verify_cut(manifest, raw_trace, channel, ctx, pool, sample)
+    else:
+        require(sample("c1a", bank)[:4096] == pool[:4096], "unstable early START blocks")
+    require(sample("c1c", bank)[:4096] == pool[:4096], "unstable START blocks")
     for j, size in enumerate((128, 448, 64, 768)):
         address, part = t.copy(size)
-        check("start alias", address, POOL + ALIAS + j * 1024)
+        check("start alias", address, bank + ALIAS + j * 1024)
         require(part == pool[j * 1024:j * 1024 + 64], "START prefix vs pool")
     require(block(t.take("header"), 64, HEADER + ALIAS) == header, "START header vs sample")
     start = t.packet("start_packet", slot, commands[2])
-    check("START pointers", struct.unpack_from("<2I", start, 12), (POOL, POOL + 1024))
+    check("START pointers", struct.unpack_from("<2I", start, 12), (bank, bank + 1024))
+    check("START ownership", (start[0], start[4]), (channel, channel))
     clip = Clip(base, header, init, create, start, pool, ())
     previous = start
     pictures = []
     for i in range(count):
-        pic = read_picture(t, clip, previous, i, commands[3 + 2 * i])
+        pic = read_picture(t, clip, previous, i, commands[3 + 2 * i], channel=channel)
         pictures.append(pic)
         previous = pic.packet[:1] + b"\x23" + pic.packet[2:]
         require(previous[:48] == commands[4 + 2 * i], "paired prefix")
     require(block(t.take("header"), 64, HEADER + ALIAS) == header, "final header")
-    t.notify(1, slot)
+    t.notify(channel, slot)
     t.notify(0, system)
     require(next(t.rows, None) is None, "trailing P62 event")
-    return replace(clip, pictures=tuple(pictures))
+    clip = replace(clip, pictures=tuple(pictures))
+    if paired:
+        final = sample("c1after", HEADER - 192)
+        return replace(clip, retired=retirement(clip, commands, final), reads=channel_samples(raw_trace),
+                       early_start=early)
+    return clip
 
 
 # Each task runs only when the original producer has queued its input.
@@ -391,10 +530,15 @@ class Receiver(geo.Codec):
                   via=(0x800079D0, 0x8011D100, 0x800F1720, 0x80007A5C),
                   expected_io=[(0x800079F8, port, False, DOOR), (0x80007A5C, port, True, 0)])
         self.call(0x80004C88, end=0x80004C9C)
-        pa, stride, capacity, _, head = struct.unpack("<I4H", self.read(ip.MSG_BASE + 3 * 64 + 12, 12))
-        check("IRQ exit", (self.count(3), self.u32(0x802EC910), stride, head < capacity), (1, 0, 132, True))
-        check("queue 3 message", struct.unpack("<H4xH4xI", self.read(pa + head * stride, 16)),
+        check("IRQ exit", self.u32(0x802EC910), 0)
+        check("queue 3 message", struct.unpack("<H4xH4xI", self.read(self.mailbox_head(), 16)),
               (0x200 + group, 4, DOOR))
+
+    def mailbox_head(self):
+        # Queue 3 has 132-byte entries, unlike the 260-byte task queues.
+        pa, stride, capacity, _, head = struct.unpack("<I4H", self.read(ip.MSG_BASE + 3 * 64 + 12, 12))
+        check("mailbox head", (self.count(3), stride, head < capacity), (1, 132, True))
+        return pa + head * stride
 
     def replies(self, senders, masks):
         check("INIT senders", [r[3] for r in self.observed[0x800DD1B8]], senders)
@@ -433,7 +577,7 @@ class Receiver(geo.Codec):
         self.unmapped_control(MBP_POLL, 0x2010)
         check("no MBP reply", (self.count(21), self.count(3)), (1, 0))
         self.restore_pages(before)
-        self.put(self.local(POOL), clip.pool[:4096])
+        self.put(self.local(word(clip.start, 12)), clip.pool[:4096])
         return self._ram()
 
     def stage_picture(self, pic):
@@ -486,7 +630,10 @@ class Receiver(geo.Codec):
         check("fresh allocator", self.call(0x800DCBF0, self.manager, self.clip.create[5]), 0)
         # 0x800ddd48 would store the allocation here. The WBI channel from
         # START is a separate caller input, explicitly contrasted with zero.
-        self.put(geo.OPEN + 4, bytes([channel]))
+        if channel:
+            self.put(geo.OPEN + 4, bytes([channel]))
+        else:
+            check("existing cold CREATE byte", self.read(geo.OPEN + 4, 1), b"\0")
         check("CREATE pools", self.call(0x800E09CC, self.manager, geo.OPEN), 0)
         check("channel mapping", self.call(0x800E1C68, channel), channel)
         self.channel = self.manager + 36 + self.clip.start[4] * 0x688
@@ -495,7 +642,11 @@ class Receiver(geo.Codec):
         self.pump(0x8340, 32, 0x80042594)
 
     def start(self, geometry):
-        self.put(self.local(POOL) + 12, struct.pack("<3I", *geometry))
+        bank = self.local(word(self.clip.start, 12))
+        if geometry != self.clip.geometry:
+            self.put(bank + 12, struct.pack("<3I", *geometry))
+        else:
+            check("unchanged START geometry", self.read(bank + 12, 12), struct.pack("<3I", *geometry))
         return self.read_slot(self.clip.start, ip.START) or self.advance(ip.START, self.clip.start[4])
 
     def picture(self, pic, geometry, *, control=False):
@@ -665,24 +816,362 @@ def verify(v, clip):
     return stats
 
 
+# Command layouts, modes and stream hashes independently checked in E1300031.
+# Only the mode and ownership are used to select the input windows.
+CHANNEL_INPUTS = {
+    "m73-hd": (
+        "hd",
+        0,
+        120,
+        "ac844b6b299ebb0fccaa886e01fe67be8d0707a114bbd8847ae1295c4511db7b",
+        "0be1d3c1bb68d8e59b8e4f07403d50fbbaf05fc0dea81457dabd77c869d737a0",
+    ),
+    "m73-30": (
+        "4k30",
+        0,
+        60,
+        "9d48c7bd63648372db624471725f50e54ed81c89da5be092183ea2523868acab",
+        "7ce2bdb4572168176a3b25f7309a70198285ea610a2495b400964ac4193fe0e6",
+    ),
+    "m73-60": (
+        "4k24",
+        0,
+        60,
+        "aeea231d1f57b013b958c2351356f2d1ef84d7d25d4d3431745f8c44a1c87426",
+        "844db51516beeed63765762d7d11c1c6f0268713efa0c84f73d2a5b11754eb94",
+    ),
+    "m73-100": (
+        "4k24-100",
+        0,
+        72,
+        "e8fabe1a8b7274badfebbf06fa9f2d56a3a1a1ebfc1fa3f6deb24ad1362ffab7",
+        "6e12ee0b56d20b749149e4628999ea51eab68960def5d007df1a5839b84eaa97",
+    ),
+    "m73-hd-off": (
+        "hd",
+        1,
+        150,
+        "85f4deb34a413870c8b36efe8e9f7fd9176a876ce037eb0e1e1afe05bc19ac2e",
+        "55fcbd46e6c1770a862a1b5e25c43300d9d2eb4fff4f49810e416c1bf4aa0f0f",
+    ),
+    "m73-30-off": (
+        "4k30",
+        1,
+        75,
+        "647b3054704dfa07717e019dbf4e2b26425c7acdf96b6c7389a8376df6420fd8",
+        "84034b1f2147876ac677719c52527b96dc03fdd1cd897583bc759476e745f31a",
+    ),
+}
+
+CHANNEL_LAYOUT = {
+    # width, height, pitch, picture period, source slots, tick numerator, rate word
+    "hd": (1920, 1080, 1920, 30, 10, 2002, 0x0BEBC100),
+    "4k30": (3840, 2160, 3840, 15, 6, 4004, 0x17206800),
+    "4k24": (3840, 2160, 3840, 12, 6, 5005, 0x0D970000),
+    "4k24-100": (3840, 2160, 3840, 12, 6, 5005, 0x17206800),
+}
+RESPONSE_CALLS = {
+    15: 0x800DDCF4,
+    30: 0x800DE8C0,
+    31: 0x800DE8C0,
+    35: 0x800DEB10,
+    16: 0x800DE008,
+    17: 0x800DE3A4,
+}
+
+
+def channel_metrics(clip, name):
+    """Use the declared timing to distinguish the two 24p inputs."""
+    mode, index, n, picture_hash, end_hash = CHANNEL_INPUTS[name]
+    w, h, pitch, period, slots, nuit, rate = CHANNEL_LAYOUT[mode]
+    check("captured slot", (clip.start[0], clip.start[4], len(clip.pictures)), (index, index, n))
+    check("source geometry", clip.geometry, (w, h, pitch))
+    check(
+        "recorded layout",
+        (clip.pool[0], clip.pool[72], clip.pool[1024], clip.pool[1049:1051]),
+        (1, 3, 1, b"\x01\x00"),
+    )
+    stream = clip.pool[1024:]
+    check("start GOP", (stream[12], *struct.unpack_from("<HH", stream, 16)), (3, period, period * 2))
+    check("start timing", (word(stream, 36), *struct.unpack_from("<HI", stream, 54)), (rate, nuit, 240000))
+    check("last marker", [i for i, p in enumerate(clip.pictures) if p.last], [n - 1])
+    indices = [i for i, p in enumerate(clip.pictures) if p.meta]
+    check("auxiliary ordinals", indices, list(range(2, n, period)))
+    tokens = [p.image for p in clip.pictures]
+    stride = w * h
+    first = (tokens[0] - 0x27000000) // stride
+    check("source-token sequence", tokens, [0x27000000 + (first + i) % slots * stride for i in range(n)])
+    bank = POOL - (1 - index) * 0x80000
+    pointers = [word(p.packet, 16) for p in clip.pictures]
+    check("first descriptor", pointers[0], bank + 4096)
+    require(
+        len(set(pointers)) == n and all(0 <= a - bank < 0x80000 and not (a - bank) % 1024 for a in pointers),
+        "unaligned or repeated input block",
+    )
+    kept = [
+        i
+        for i, (address, pic) in enumerate(zip(pointers, clip.pictures, strict=True))
+        if clip.pool[address - bank : address - bank + 64] == pic.source
+    ]
+    check("late sample", (len(kept), 0 in kept), (46, False))
+    check("late interval", kept, list(range(kept[0], kept[0] + 46)))
+    check(
+        "ARM command digest",
+        hashlib.sha256(b"".join(p.packet for p in clip.pictures)).hexdigest(),
+        picture_hash,
+    )
+    check("ARM retirement digest", hashlib.sha256(b"".join(clip.retired)).hexdigest(), end_hash)
+    return {
+        "mode": mode,
+        "channel": index,
+        "pictures": n,
+        "nested": len(indices),
+        "geometry": clip.geometry,
+        "early_start": clip.early_start,
+        "first_opa": hex(pointers[0]),
+        "first_image": hex(tokens[0]),
+        "late_first_id": kept[0],
+        "late_last_id": kept[-1],
+    }
+
+
+def transactions(clip):
+    """Keep the MIPS inputs separate from all ARM observations of the device responses."""
+    yield clip.init, None
+    yield clip.create, None
+    yield clip.start, None
+    for pic, release in zip(clip.pictures, clip.retired[:-2], strict=True):
+        yield pic.packet, pic
+        yield release, None
+    for packet in clip.retired[-2:]:
+        yield packet, None
+
+
+# Start after each original command-word read. End before the first
+# external call. The layout is (entry, stop, result register, group register).
+ARM_RESULTS = {
+    13: (0x639D2612, 0x639D261C, 4, None),
+    15: (0x639D26CA, 0x639D26D2, 4, None),
+    30: (0x639D2D4C, 0x639D2D70, 4, 6),
+    31: (0x639D2F8E, 0x639D2FB2, 4, 6),
+    35: (0x639D30D8, 0x639D30FC, 5, 4),
+    16: (0x639D2748, 0x639D276C, 5, 4),
+    17: (0x639D27D4, 0x639D27DC, 4, None),
+}
+
+
+class ArmResults:
+    """Isolate the seven Thumb decoders. No stack, device or service is mapped."""
+
+    def __init__(self, path):
+        data = ip._pinned(path, 16_674_456, ip.AVCAM_SHA256)
+        cpu = self.cpu = uc.Uc(uc.UC_ARCH_ARM, uc.UC_MODE_ARM)
+        cpu.ctl_set_cpu_model(arm.UC_CPU_ARM_CORTEX_A9)
+        first = 0x639D2000
+        cpu.mem_map(first, 8192, uc.UC_PROT_READ | uc.UC_PROT_EXEC)
+        cpu.mem_write(first, data[first - ip.AV_BASE : first - ip.AV_BASE + 8192])
+        self.fresh = cpu.context_save()
+
+    def decode(self, op, group, value):
+        require(
+            type(group) is int and group in (0, 1) and (not group or op in (16, 30, 31, 35)),
+            "invalid result route",
+        )
+        require(type(value) is int and 0 < value <= 0xFFFFFFFF, "ARM requires a nonzero response")
+        entry, exit_pc, result, selector = ARM_RESULTS[op]
+        cpu = self.cpu
+        cpu.context_restore(self.fresh)
+        cpu.reg_write(arm.UC_ARM_REG_R0, value)
+        cpu.reg_write(arm.UC_ARM_REG_R0 + result, 0xDEADBEEF)
+        if selector is not None:
+            cpu.reg_write(arm.UC_ARM_REG_R0 + selector, group)
+        cpu.emu_start(entry | 1, exit_pc, count=32)
+        check("consumer endpoint", cpu.reg_read(arm.UC_ARM_REG_PC), exit_pc)
+        if op != 17:
+            check("release lock", cpu.reg_read(arm.UC_ARM_REG_R0), 0x6805E7 + group)
+        return cpu.reg_read(arm.UC_ARM_REG_R0 + result)
+
+
+def compare_responses(v, clip, cold, reader):
+    """Each native input is a separate task-3 trial before the unavailable INIT completion."""
+    observed = Counter()
+    totals = Counter()
+    tuples = hashlib.sha256()
+    decisions = hashlib.sha256()
+    for (packet, picture), (group, arm_word) in zip(transactions(clip), clip.reads, strict=True):
+        op = packet[1]
+        check("reported group", packet[0], group)
+        expected = DOOR if op == 15 and clip.start[4] == 0 else 0x10000
+        check("HLE register observed by ARM", arm_word, expected)
+        v.restore_pages(cold)
+        if op != 13:
+            if picture is not None:
+                v.stage_picture(picture)
+            # Directly check the primary reader in an independent snapshot.
+            check("primary check", v.read_slot(packet, ip.PICTURE), 0)
+            v.restore_pages(cold)
+            if picture is not None:
+                v.stage_picture(picture)
+            error = 0x2000 if op in (16, 17, 35) else 0
+            v.receive(packet, error)
+            site = v.path.index(0x800DC78C)
+            check("native response caller", v.path[site - 2], RESPONSE_CALLS[op])
+        mips = v.u32(ip.ACK + 4 * group)
+        expected = {
+            13: DOOR,
+            15: 0x80FF2000,
+            30: DOOR,
+            31: DOOR,
+            35: 0x80002000,
+            16: 0x80002000,
+            17: 0x80002000,
+        }
+        check("native response register", mips, expected[op])
+        first = reader.decode(op, group, arm_word)
+        second = reader.decode(op, group, mips)
+        check("measured response decision", first, clip.start[4] if op == 15 else 0)
+        check(
+            "independent native word decision",
+            second,
+            255 if op == 15 else 0x10002000 if op in (16, 17, 35) else 0,
+        )
+        totals["same_decision"] += int(first == second)
+        decisions.update(struct.pack("<BBII", op, group, first, second))
+        # START/PICTURE stop at the entrance to the late diagnostic,
+        # before the release reached by the other command windows.
+        check(
+            "manager and queue counts",
+            (v.u32(v.manager), v.count(3), v.count(6), v.count(7), v.count(21)),
+            (1, int(op in (30, 31)), 0, 1, 1),
+        )
+        if op in (30, 31):
+            check("outstanding tag", v.read(v.mailbox_head(), 2), struct.pack("<H", 0x200 + group))
+        observed[f"{op:#04x}"] += 1
+        totals["status_match"] += int((arm_word & 0xFFFF) == (mips & 0xFFFF))
+        totals["same_word"] += int(arm_word == mips)
+        totals["late_diagnostic"] += int(op in (30, 31) and v.exit_pc == ip.REPORT)
+        totals["error_word"] += int((mips & 0xFFFF) == 0x2000)
+        tuples.update(struct.pack("<BBII", op, group, arm_word, mips))
+    n = len(clip.pictures)
+    check(
+        "command status totals",
+        dict(totals),
+        {
+            "status_match": n + 2,
+            "same_word": 0,
+            "same_decision": n + 2,
+            "late_diagnostic": n + 1,
+            "error_word": n + 3,
+        },
+    )
+    return {
+        "opcodes": dict(observed),
+        "registers_sha256": tuples.hexdigest(),
+        "decisions_sha256": decisions.hexdigest(),
+        **totals,
+    }
+
+
+def compare_channel(v, clip, name, reader):
+    """Visit each captured channel and VBB input independently at both conditional bus origins."""
+    stats = channel_metrics(clip, name)
+    route = clip.start[4]
+    agreement = None
+    for base, mask in ((clip.base, 0x5A5A8000), (cxd.IMAGE_BASE, 0xA5A54000)):
+        cold = v.prepare(clip, base, mask)
+        proof = compare_responses(v, clip, cold, reader)
+        v.restore_pages(cold)
+        v.open_channel(0)
+        if route:
+            check("rotating START versus cold assignment", v.start(clip.geometry), 0x2001)
+            v.restore_pages(cold)
+            v.open_channel(route)
+        check("START distribution", v.start(clip.geometry), 0)
+        started = v._ram()
+        jobs = hashlib.sha256()
+        for i, pic in enumerate(clip.pictures):
+            v.restore_pages(started)
+            check(f"channel and VBB input {i}", v.picture(pic, clip.geometry, control=i == 0), 0)
+            rx = v.reg(18)
+            check(
+                "channel byte and unmodified source",
+                (v.read(rx + 0x3D, 1), v.u32(rx + 16)),
+                (bytes([route]), pic.image),
+            )
+            check("manager and occupancy", (v.u32(v.manager), v.read(v.manager + 0x6A8, 1)), (1, bytes(1)))
+            jobs.update(v.read(rx, 44) + v.read(rx + 0x3D, 1) + v.read(v.reg(6) + 4, 4))
+        proof["driver_sha256"] = jobs.hexdigest()
+        proof["grid"] = (ip.up(clip.geometry[0], 16) // 16, ip.up(clip.geometry[1], 16) // 16)
+        proof["direct_control"] = "channel 1 START rejected cold index 0" if route else "recorded index 0"
+        if agreement is not None:
+            check("second conditional origin", proof, agreement)
+        agreement = proof
+        require(v.read(cxd.IMAGE_BASE, 0x19DD00) == v.raw[:0x19DD00], "IMG1 code and tables")
+    return stats | agreement
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--vcd", type=Path, default=VCD, help="stock ILCE-6400 2.00 vcd_firmware.bin")
-    parser.add_argument("--captures", type=Path, default=PROJECT_ROOT / "artifacts/analysis/vcdcodec-picture",
-                        help="private archive containing m64-hd and m64-30")
+    parser.add_argument(
+        "--captures",
+        type=Path,
+        default=PROJECT_ROOT / "artifacts/analysis/vcdcodec-picture",
+        help="private archive containing m64-hd and m64-30, or six m73 runs for --channel-comparison",
+    )
+    parser.add_argument(
+        "--avcam", type=Path, help="stock ILCE-6400 v2.00 av-cam.bin for the channel comparison"
+    )
+    parser.add_argument(
+        "--channel-comparison",
+        action="store_true",
+        help="compare the six pinned P72 and P73 ARM recordings with the two MIPS windows",
+    )
     args = parser.parse_args()
+    if args.avcam and not args.channel_comparison:
+        parser.error("--avcam requires --channel-comparison")
     try:
-        raw, clips = ensure_ready(args.vcd, args.captures)
-        v = Receiver(raw)
-        results = {name: verify(v, clip) for name, clip in clips.items()}
-    except (Mismatch, OSError, KeyError, IndexError, ValueError, struct.error) as error:
+        if args.channel_comparison:
+            raw, clips = ensure_ready(args.vcd, args.captures, paired=True)
+            avcam = args.avcam or args.vcd.resolve().parents[2] / "nflasha3_unpacked/av-cam.bin"
+            reader = ArmResults(avcam)
+            v = Receiver(raw)
+            results = {name: compare_channel(v, clip, name, reader) for name, clip in clips.items()}
+        else:
+            raw, clips = ensure_ready(args.vcd, args.captures)
+            v = Receiver(raw)
+            results = {name: verify(v, clip) for name, clip in clips.items()}
+    except (
+        Mismatch,
+        OSError,
+        KeyError,
+        IndexError,
+        TypeError,
+        ValueError,
+        struct.error,
+        uc.UcError,
+    ) as error:
         parser.error(str(error))
-    print(json.dumps({"captures": results, "vcd_sha256": ip.VCD_SHA256,
-                      "conditional_bus_origins": ["0x81000000", "0x80000000"],
-                      "init_mask": "0x1c/0x1e", "picture_state_report": "0x2000",
-                      "unread_ports": ["0xbf072010", "0xbf073100"],
-                      "scope": "Independent MIPS windows. No pixel or hardware result."},
-                     sort_keys=True, indent=2))
+    print(
+        json.dumps(
+            {
+                "captures": results,
+                "vcd_sha256": ip.VCD_SHA256,
+                **({"avcam_sha256": ip.AVCAM_SHA256} if args.channel_comparison else {}),
+                "conditional_bus_origins": ["0x81000000", "0x80000000"],
+                "init_mask": "0x1c/0x1e",
+                "picture_state_report": "0x2000",
+                "unread_ports": ["0xbf072010", "0xbf073100"],
+                "scope": (
+                    "Independent ARM result and MIPS receiver windows. No device completion."
+                    if args.channel_comparison
+                    else "Independent MIPS windows. No pixel or hardware result."
+                ),
+            },
+            sort_keys=True,
+            indent=2,
+        )
+    )
 
 
 if __name__ == "__main__":

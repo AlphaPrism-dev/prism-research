@@ -232,9 +232,10 @@ progress dashboards and JSONL ledgers. The generated SQLite databases live under
 | `av-cam.bin` (ILCE-6400) | `docs/AVCAM_RESEARCH_MAP.md` | `docs/avcam-map/` (10 shards, 208 JSONL) | `avcam_` | `test_avcam_` |
 | `av-cam.bin` (ILCE-7M3 4.04) | - (progress files in dir) | `docs/avcam-map-a7m3/` (10 shards, 3 JSONL) | `avcam_a7m3_` | `test_avcam_a7m3_` |
 | DFE output path | `docs/DFEOUT_RESEARCH_MAP.md` | `docs/dfeout-map/` (9 shards, 1 JSONL) | `dfeout_` | `test_dfeout_` |
-| `vcd_firmware.bin` (`#vcdcodec`) | [Research map](VCDCODEC_RESEARCH_MAP.md), [ARM/VCD inputs](evidence/3600025-vcdcodec-input-format.md), [AVC geometry](evidence/3600024-vcdcodec-avc-geometry.md) and [MBP lengths and header notifications](evidence/3600027-vcdcodec-mbp-lengths.md) | `docs/vcdcodec-map/` (9 shards and replay ledgers) | `vcdcodec_` | `test_vcdcodec_` |
+| `vcd_firmware.bin` (`#vcdcodec`) | [Research map](VCDCODEC_RESEARCH_MAP.md), [ARM/VCD inputs](evidence/3600025-vcdcodec-input-format.md), [AVC geometry](evidence/3600024-vcdcodec-avc-geometry.md) and [MBP lengths and header notifications](evidence/3600027-vcdcodec-mbp-lengths.md) | `docs/vcdcodec-map/` (9 shards and replay ledgers) | `vcdcodec_` including `vcdcodec_avc_geometry` and `vcdcodec_input_path` | `test_vcdcodec_` |
 | IMOLA PICTURE receipt | [E3600030](evidence/3600030-vcdcodec-picture-opa.md) | `C1C_imola_mailbox_ipc.json`, `C2B_vbb_input_format.json` | `vcdcodec_picture_opa` | `test_vcdcodec_picture_opa` |
 | IMOLA INIT and channel binding | [E3600031](evidence/3600031-vcdcodec-activation.md) | `C1B_exception_isr_tasks.json`, `C1C_imola_mailbox_ipc.json` | `vcdcodec_activation` | `test_vcdcodec_activation` |
+| IMOLA command responses | [E3600033](evidence/3600033-vcdcodec-command-results.md) | [Two-channel ledger](evidence/manifests/3600033-vcdcodec-command-results.tsv) | `vcdcodec_picture_opa --channel-comparison` | `test_vcdcodec_picture_opa` |
 | `SPICA` / `CCNR` (`#spica`) | `docs/SPICA_RESEARCH_MAP.md` | `docs/spica-map/` (7 shards) | `spica_` | `test_spica_` |
 | `IDT_CAM` & `DMM` (`#dmm-ko`/`#idtdmm`) | `docs/IDTDMM_RESEARCH_MAP.md` | `docs/idtdmm-map/` (7 shards) | `idtdmm_`, `dmm_`, `idt_` | `test_idtdmm_`, `test_dmm_`, `test_idt_` |
 | `.uxc`/`.uxd` scenes (`#uxcscn`) | `docs/UXCSCN_RESEARCH_MAP.md` | `docs/uxcscn-map/` (7 shards) | `uxcscn_` | `test_uxcscn_` |
@@ -398,7 +399,7 @@ One-purpose research, analysis, probe and replay modules. Family prefixes:
 | `avcam_` | av-cam.bin indexing, shards, domains, xrefs, spec engines (`linked_v12..v15`, `concolic_v16`), dashboard, Ghidra import, cross-build translation. |
 | `dfeout_` | DFE output-path indexing, shards, domains, scans, dashboard. |
 | `dmm_`, `idt_`, `idtdmm_` | `idt_cam.bin` container decode, `DmmConfig` multi-body budgets (`dmm_bodies`), DMM unit consumer scans, dashboard. |
-| `spica_`, `uxcscn_`, `vcdcodec_` | SPICA/CCNR, `.uxc`/`.uxd` scene containers, MIPS32LE VCD indexers, Unicorn replays (`vcdcodec_mips_replay`) and dashboards. `vcdcodec_avc_geometry` extends `vcdcodec_input_path` for channel creation, MES, MBP and AVC headers. |
+| `spica_`, `uxcscn_`, `vcdcodec_` | SPICA/CCNR, `.uxc`/`.uxd` scene containers, and MIPS32LE VCD codec indexers, Unicorn replays (`vcdcodec_mips_replay`), dashboards. |
 | `libmpr_`, `libobj_`, `viewunified2_` | Per-library image indexing, process scope, shards, Unicorn object replay (`libmpr_object_replay`), tail witnesses, dashboard. |
 | `elf_` | Generic ELF inventory, `[TAG]` tables, entry-witness locator, ABI tables, symbols, DAG/leaf/linked specs. |
 | `render_` | Tier-1, per-track, and knowledge-map status SVG / Markdown renderers (`render_tier1_svg.py`, `render_idtdmm_status.py`, `render_spica_status.py`, `render_uxcscn_status.py`, `render_vcdcodec_status.py`, `render_research_status.py`). |
