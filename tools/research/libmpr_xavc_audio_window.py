@@ -131,9 +131,10 @@ class _Window:
         require(m.read(self.entries, len(fill)) == pairs + fill[len(pairs):], "Wrong list or unused slot")
         return slots
 
-    def trial(self, case: Case) -> Result:
+    def trial(self, case: Case, *, records: bytes | None = None) -> Result:
+        """Use a supplied ring verbatim, or the named E2300047 control fixture."""
         m = self.m
-        data = _records(case)
+        data = _records(case) if records is None else records
         slots = self._fill(case, data)
         count = len(slots)
         m.uc.mem_write(self.mux, bytes(0x400))

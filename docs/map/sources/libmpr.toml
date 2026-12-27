@@ -30,6 +30,7 @@ records = [
   "E2300041",
   "E2300042",
   "E2300047",
+  "E2300051",
   "E2941",
   "E2942",
   "E2944",
@@ -319,6 +320,7 @@ records = [
   "external-a6400-8260-libmpr-replay-map/*",
 ]
 deep_reviewed = [
+  "E2300051",
   "E0795:a6400-libmpr",
   "E0803",
   "E0813:a6400",
@@ -616,6 +618,14 @@ kind = "process"
 name = "im.elf process lookup scope"
 aliases = ["im.elf", "866729eb", "dlopen 0x101"]
 summary = "The process that loads libmpr.so: im.elf (21,868 B, SHA-256 866729eb...) dlopens libObj.so at 0xb21c with mode 0x101 (RTLD_LAZY | RTLD_GLOBAL), and libmpr.so is only a DT_NEEDED entry of libObj.so. The global lookup scope has 45 objects."
+
+[[entity]]
+id = "libmpr.xavc-audio-carry"
+kind = "function"
+name = "XAVC S partial PCM units and byte availability"
+address = "0x59ba30"
+aliases = ["0x59b5e2", "0x59b602", "0x59b852", "0x59b8ce", "0x59c57c", "0x59ba4c", "0x59971c", "0x5996de", "0x59d736", "audio chunk carry"]
+summary = "The audio check distinguishes released descriptors and previously consumed stereo frames. The byte-list comparison requires the next transfer plus the prefix already used from the current unit."
 
 [[entity]]
 id = "libmpr.xavc-audio-window"
@@ -2442,3 +2452,10 @@ entities = ["libmpr.xavc-audio-window", "libmpr.fea-core", "libmpr.m2d"]
 status = "verified-offline"
 text = "After the short XAVC S recording's close acknowledgment, FeaCore dispatched 0x40000099. The 36-byte 0x210/0x8002 request matched the libObj.so input payload. The 12-byte ENC_POSTPROC at libObj.so+0x28718e matched the av-cam receiver at 0x63698984. The longer recording had no such close or postprocess sequence in the observed window."
 evidence = ["E2300047", "E1300023"]
+
+[[claim]]
+id = "C2300055"
+entities = ["libmpr.xavc-audio-carry", "libmpr.xavc-audio-window", "libmpr.m2b"]
+status = "verified-offline"
+text = "In eleven ILCE-6400 UHD 24p 60M virtual recordings the first audio chunk holds 46,045 stereo frames. The nine traced recordings release 31 whole 1,440-frame units and carry 1,405 frames into the next byte check. In m90a the original byte-list caller asks for 184,184 plus 5,620 bytes on the second transfer and accepts final equality at 141,216 bytes. All 41 chunks match the respective guest audio rings."
+evidence = ["E2300051", "E2300047"]
