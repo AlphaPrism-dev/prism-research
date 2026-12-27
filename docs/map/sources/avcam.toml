@@ -30,6 +30,7 @@ records = [
   "E1300029",
   "E1300030",
   "E1300031",
+  "E1300033",
 ]
 deep_reviewed = [
   "E0759",
@@ -48,6 +49,7 @@ deep_reviewed = [
   "E1300029",
   "E1300030",
   "E1300031",
+  "E1300033",
 ]
 not_covered = """
 DMM kernel driver internals (dmm-idt area), per-mod FilmSimulations/SLog3Ext userland
@@ -128,6 +130,13 @@ name = "ILCE-6400 first encoder selection and bidirectional IMOLA mailbox"
 aliases = ["cold-channel", "P72", "P73", "0x639d26ca", "0x639d37ee", "0x639d37f8", "0x639d380e", "0x639d2dec", "0x639d3078", "0x639d26ec", "0x639d27a8", "0x639bad0a", "0x639d2908", "0x639d2c04", "0x64385694", "0x81d80100", "0x81d80140", "0x64370b14", "0x81e8fa00", "0xf4004020"]
 summary = "The ARM response decoder separates the command status from the channel index. Two QMP snapshots and the device log cover the wrapped result ring through the original interrupt-side translation."
 
+[[entity]]
+id = "avcam.imola-irq"
+kind = "process"
+name = "ILCE-6400 IMOLA IRQ 58 and OS result delivery"
+aliases = ["P75", "avcam_imola_irq", "boot-mailbox", "result-batching", "0x639babf0", "0x639bac08", "0x639bac22", "0x639d2932", "0x639bab82", "0x639baba8", "0x639babac", "0x639d3974", "0x639d3982", "0x6800f3", "0xf4004104", "0x81221310"]
+summary = "The original ARM interrupt handler reads the versioned boot word through group 255 and sends 76-byte messages via the guest OS. Under grouped delivery it consumes two final records and acknowledges their endpoint."
+
 # ---------------------------------------------------------------- claims
 
 [[claim]]
@@ -157,6 +166,20 @@ entities = ["avcam.imola-picture", "avcam.imola-cold-channel"]
 status = "verified-offline"
 text = "Four ILCE-6400 QEMU boots with the cold encoder policy selected group 0 from CREATE readback 0x80000000. Two controls on the same binary used group 1 from 0x00010000. Across 1,104 register reads, original ARM windows reproduced all 537 picture commands and releases and translated 1,092 result slots, including 46 overwritten entries from an earlier snapshot. Every type-2 record matched its callback input. The modeled INIT handshake, actual interrupt timing and physical allocation remain open."
 evidence = ["E1300031", "E1300030", "E1300028"]
+
+[[claim]]
+id = "C1300044"
+entities = ["avcam.imola-irq", "avcam.imola-cold-channel"]
+status = "verified-offline"
+text = "Nine cold QEMU runs give 1,859 IMOLA IRQ 58 entries and 1,866 original ARM allocation and send calls for 1,857 results and nine boot messages. All 76 bytes and each nonzero allocation pointer match the send operands. Every observed allocator and send returned 0. Seven versioned boots read 0x81221310 at 0xf4004104 with mask 0x100. Two controls used group zero."
+evidence = ["E1300033", "E1300031"]
+
+[[claim]]
+id = "C1300045"
+entities = ["avcam.imola-irq", "avcam.imola-static-luma", "avcam.imola-picture"]
+status = "verified-offline"
+text = "Seven runs with the result policy on paired the last type-2 result with STOP under one acknowledgement. The four matched 120-picture HD runs had identical command streams, result bodies, reports and video sample bytes across both policies. All 915 pictures across nine runs retained the static luma scene through the modeled encoder and MP4. Physical IRQ timing and native encoding remain open."
+evidence = ["E1300033", "E1300031", "E1300030"]
 
 [[claim]]
 id = "AVC01"

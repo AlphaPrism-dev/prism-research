@@ -4,7 +4,7 @@
 
 - **Scope:** The Sony BIONZ X (CXD90045) av-cam.bin ORIL v4 flat RTOS image across ILCE-6400 2.00 (indexed updater build 90d515cf... at 97.43 % dashboard maturity and physical camera build dd8f8d0c... with cross-build translation, indirect call edges, and reverse-translated Open Gate findings) and ILCE-7M3 4.04 (e1b0f84e..., 322 commands, cc_buf_idx_pa and real-body mod validation, and S1C/S2A static decode reaching 64.50 % overall maturity).
 - **Evidence span:** see record index; last reviewed 2026-12-27.
-- **Deep review:** 16 of 17 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 17 of 18 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Not covered here:** DMM kernel driver internals (dmm-idt area), per-mod FilmSimulations/SLog3Ext userland injection details (mods area), and live QEMU/physical-body av-cam boot loops (qemu-a6400 and hardware-live areas).
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
@@ -152,6 +152,7 @@ Current knowledge:
 - **C1300040** `OFFLINE` With the opt-in CCNR stripe layout, the two 1920-wide active banks cover the full 3840-column test scene in each of six 4K movie planes. The disabled controls retain the 4,007,040-byte tail. In four additional P62 boots the original ARM windows reproduced all 348 picture commands and result reports. Both 4K30 QMP-only controls retained the same neutral encoded video. Physical layout and overlap filtering remain unverified. ([E1300029](../evidence/1300029-avcam-ccnr-movie-stripes.md), [E1300028](../evidence/1300028-avcam-imola-picture.md))
 - **C1300041** `OFFLINE` With the opt-in static luma model and CCNR stripes, all 330 decoded pictures across HD and three 4K modes reproduced the recorded luma planes with chroma 128. All 88,085,309 MP4 sample bytes matched the second ARM-reported spans. The larger HD intra pictures and their immediate successors each use twice the single-picture budget in total. The two 24p captures have post-close index gaps. These QEMU checks leave physical compression and moving images open. ([E1300030](../evidence/1300030-avcam-imola-static-luma.md), [E1300029](../evidence/1300029-avcam-ccnr-movie-stripes.md), [E1300028](../evidence/1300028-avcam-imola-picture.md))
 - **C1300042** `OFFLINE` Four ILCE-6400 QEMU boots with the cold encoder policy selected group 0 from CREATE readback 0x80000000. Two controls on the same binary used group 1 from 0x00010000. Across 1,104 register reads, original ARM windows reproduced all 537 picture commands and releases and translated 1,092 result slots, including 46 overwritten entries from an earlier snapshot. Every type-2 record matched its callback input. The modeled INIT handshake, actual interrupt timing and physical allocation remain open. ([E1300031](../evidence/1300031-avcam-imola-cold-channel.md), [E1300030](../evidence/1300030-avcam-imola-static-luma.md), [E1300028](../evidence/1300028-avcam-imola-picture.md))
+- **C1300045** `OFFLINE` Seven runs with the result policy on paired the last type-2 result with STOP under one acknowledgement. The four matched 120-picture HD runs had identical command streams, result bodies, reports and video sample bytes across both policies. All 915 pictures across nine runs retained the static luma scene through the modeled encoder and MP4. Physical IRQ timing and native encoding remain open. ([E1300033](../evidence/1300033-avcam-imola-irq.md), [E1300031](../evidence/1300031-avcam-imola-cold-channel.md), [E1300030](../evidence/1300030-avcam-imola-static-luma.md))
 
 ### <a id="avcam-imola-static-luma"></a>ILCE-6400 static movie input and decoded luma comparison
 
@@ -164,6 +165,7 @@ Aliases: `imola-static-luma`, `ccnr-movie-stripes`, `P62`, `avcam_imola_picture`
 Current knowledge:
 
 - **C1300041** `OFFLINE` With the opt-in static luma model and CCNR stripes, all 330 decoded pictures across HD and three 4K modes reproduced the recorded luma planes with chroma 128. All 88,085,309 MP4 sample bytes matched the second ARM-reported spans. The larger HD intra pictures and their immediate successors each use twice the single-picture budget in total. The two 24p captures have post-close index gaps. These QEMU checks leave physical compression and moving images open. ([E1300030](../evidence/1300030-avcam-imola-static-luma.md), [E1300029](../evidence/1300029-avcam-ccnr-movie-stripes.md), [E1300028](../evidence/1300028-avcam-imola-picture.md))
+- **C1300045** `OFFLINE` Seven runs with the result policy on paired the last type-2 result with STOP under one acknowledgement. The four matched 120-picture HD runs had identical command streams, result bodies, reports and video sample bytes across both policies. All 915 pictures across nine runs retained the static luma scene through the modeled encoder and MP4. Physical IRQ timing and native encoding remain open. ([E1300033](../evidence/1300033-avcam-imola-irq.md), [E1300031](../evidence/1300031-avcam-imola-cold-channel.md), [E1300030](../evidence/1300030-avcam-imola-static-luma.md))
 
 ### <a id="avcam-imola-cold-channel"></a>ILCE-6400 first encoder selection and bidirectional IMOLA mailbox
 
@@ -176,8 +178,22 @@ Aliases: `cold-channel`, `P72`, `P73`, `0x639d26ca`, `0x639d37ee`, `0x639d37f8`,
 Current knowledge:
 
 - **C1300042** `OFFLINE` Four ILCE-6400 QEMU boots with the cold encoder policy selected group 0 from CREATE readback 0x80000000. Two controls on the same binary used group 1 from 0x00010000. Across 1,104 register reads, original ARM windows reproduced all 537 picture commands and releases and translated 1,092 result slots, including 46 overwritten entries from an earlier snapshot. Every type-2 record matched its callback input. The modeled INIT handshake, actual interrupt timing and physical allocation remain open. ([E1300031](../evidence/1300031-avcam-imola-cold-channel.md), [E1300030](../evidence/1300030-avcam-imola-static-luma.md), [E1300028](../evidence/1300028-avcam-imola-picture.md))
+- **C1300044** `OFFLINE` Nine cold QEMU runs give 1,859 IMOLA IRQ 58 entries and 1,866 original ARM allocation and send calls for 1,857 results and nine boot messages. All 76 bytes and each nonzero allocation pointer match the send operands. Every observed allocator and send returned 0. Seven versioned boots read 0x81221310 at 0xf4004104 with mask 0x100. Two controls used group zero. ([E1300033](../evidence/1300033-avcam-imola-irq.md), [E1300031](../evidence/1300031-avcam-imola-cold-channel.md))
 
-## Record index (17 files)
+### <a id="avcam-imola-irq"></a>ILCE-6400 IMOLA IRQ 58 and OS result delivery
+
+`avcam.imola-irq` | process
+
+The original ARM interrupt handler reads the versioned boot word through group 255 and sends 76-byte messages via the guest OS. Under grouped delivery it consumes two final records and acknowledges their endpoint.
+
+Aliases: `P75`, `avcam_imola_irq`, `boot-mailbox`, `result-batching`, `0x639babf0`, `0x639bac08`, `0x639bac22`, `0x639d2932`, `0x639bab82`, `0x639baba8`, `0x639babac`, `0x639d3974`, `0x639d3982`, `0x6800f3`, `0xf4004104`, `0x81221310`
+
+Current knowledge:
+
+- **C1300044** `OFFLINE` Nine cold QEMU runs give 1,859 IMOLA IRQ 58 entries and 1,866 original ARM allocation and send calls for 1,857 results and nine boot messages. All 76 bytes and each nonzero allocation pointer match the send operands. Every observed allocator and send returned 0. Seven versioned boots read 0x81221310 at 0xf4004104 with mask 0x100. Two controls used group zero. ([E1300033](../evidence/1300033-avcam-imola-irq.md), [E1300031](../evidence/1300031-avcam-imola-cold-channel.md))
+- **C1300045** `OFFLINE` Seven runs with the result policy on paired the last type-2 result with STOP under one acknowledgement. The four matched 120-picture HD runs had identical command streams, result bodies, reports and video sample bytes across both policies. All 915 pictures across nine runs retained the static luma scene through the modeled encoder and MP4. Physical IRQ timing and native encoding remain open. ([E1300033](../evidence/1300033-avcam-imola-irq.md), [E1300031](../evidence/1300031-avcam-imola-cold-channel.md), [E1300030](../evidence/1300030-avcam-imola-static-luma.md))
+
+## Record index (18 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -196,6 +212,7 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E1300029](../evidence/1300029-avcam-ccnr-movie-stripes.md) | 2026-12-27 | Verify the two CCNR outputs across the entire 4K movie ring | yes |  |
 | [E1300030](../evidence/1300030-avcam-imola-static-luma.md) | 2026-12-27 | Match the ILCE-6400 picture input to decoded MP4 luma | yes | the corrected 4K scene in memory still gave neutral video. |
 | [E1300031](../evidence/1300031-avcam-imola-cold-channel.md) | 2026-12-27 | The first ILCE-6400 encoder can share mailbox group zero | yes |  |
+| [E1300033](../evidence/1300033-avcam-imola-irq.md) | 2026-12-27 | IMOLA IRQ 58 and the original ARM message path | yes |  |
 | [E1880](../evidence/1880-avcam-live-service-table-irq-routing-and-build-identity.md) | 2026-11-28 | Live av-cam service table, LIRO IRQ routing and the running build | yes |  |
 | [E1881](../evidence/1881-avcam-cross-build-address-translation.md) | 2026-11-29 | Address translation from the indexed av-cam build to the camera build | yes |  |
 | [E1882](../evidence/1882-avcam-indirect-call-edges-and-missed-function-starts.md) | 2026-11-29 | Indirect call edges in av-cam and the function starts that the catalogue misses | yes |  |

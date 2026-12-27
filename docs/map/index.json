@@ -714,7 +714,8 @@
         "C1300039",
         "C1300040",
         "C1300041",
-        "C1300042"
+        "C1300042",
+        "C1300045"
       ],
       "inactive_claims": []
     },
@@ -736,7 +737,8 @@
       ],
       "anchor": "avcam.md#avcam-imola-static-luma",
       "active_claims": [
-        "C1300041"
+        "C1300041",
+        "C1300045"
       ],
       "inactive_claims": []
     },
@@ -769,7 +771,38 @@
       ],
       "anchor": "avcam.md#avcam-imola-cold-channel",
       "active_claims": [
-        "C1300042"
+        "C1300042",
+        "C1300044"
+      ],
+      "inactive_claims": []
+    },
+    "avcam.imola-irq": {
+      "area": "avcam",
+      "name": "ILCE-6400 IMOLA IRQ 58 and OS result delivery",
+      "kind": "process",
+      "address": null,
+      "aliases": [
+        "P75",
+        "avcam_imola_irq",
+        "boot-mailbox",
+        "result-batching",
+        "0x639babf0",
+        "0x639bac08",
+        "0x639bac22",
+        "0x639d2932",
+        "0x639bab82",
+        "0x639baba8",
+        "0x639babac",
+        "0x639d3974",
+        "0x639d3982",
+        "0x6800f3",
+        "0xf4004104",
+        "0x81221310"
+      ],
+      "anchor": "avcam.md#avcam-imola-irq",
+      "active_claims": [
+        "C1300044",
+        "C1300045"
       ],
       "inactive_claims": []
     },
@@ -25542,6 +25575,13 @@
         "id": "C1300042",
         "file": "1300030-avcam-imola-static-luma.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300045",
+        "file": "1300030-avcam-imola-static-luma.md",
+        "status": "verified-offline"
       }
     ],
     "E1300031": [
@@ -25550,6 +25590,36 @@
         "kind": "claim",
         "id": "C1300042",
         "file": "1300031-avcam-imola-cold-channel.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300044",
+        "file": "1300031-avcam-imola-cold-channel.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300045",
+        "file": "1300031-avcam-imola-cold-channel.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1300033": [
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300044",
+        "file": "1300033-avcam-imola-irq.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300045",
+        "file": "1300033-avcam-imola-irq.md",
         "status": "verified-offline"
       }
     ],
@@ -66905,6 +66975,9 @@
     "1300031-avcam-imola-cold-channel.md": [
       "avcam"
     ],
+    "1300033-avcam-imola-irq.md": [
+      "avcam"
+    ],
     "1600001-dmm-f03-rule0-headroom-and-dynamic-pool-resizing.md": [
       "dmm-idt"
     ],
@@ -74064,6 +74137,12 @@
       "platform-multidevice"
     ],
     "manifests/1300031-imola-create-runs.tsv": [
+      "platform-multidevice"
+    ],
+    "manifests/1300033-imola-irq-probes.tsv": [
+      "platform-multidevice"
+    ],
+    "manifests/1300033-imola-irq-runs.tsv": [
       "platform-multidevice"
     ],
     "manifests/8129-dfeout-driver-sequences.csv": [

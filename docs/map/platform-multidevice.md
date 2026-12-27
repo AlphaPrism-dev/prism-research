@@ -148,7 +148,7 @@ Current knowledge:
 
 - **C21** `OFFLINE` Offline verification of ZVE10-Plugin (44d74f5b, GPL-3.0) across ZV-E10 2.03, ILCE-6400 2.00, and ILCE-6400A 1.01 confirms shared CXD90045 VPH 0xF3445300/0xF3445400 register counts (54 and 3), shared libObj.so GEN_CacheInsImg/sys_getInternalObject/onAnimate encodings, 32-byte avsystemsound .bin alignment, and EABI5 soft-float im.elf ABI, while proving body-specific VMAs, single-library viewUnified2.so menu layout on ILCE-6400/ILCE-6400A, and absence of isValidWifi5GHz on ILCE-6400/ILCE-6400A. ([E0812](../evidence/0812-zve10-plugin-cxd90045-cross-body-contract-verification.md))
 
-## Record index (57 files)
+## Record index (59 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -200,6 +200,8 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [1300030-static-luma-runs.tsv](../evidence/manifests/1300030-static-luma-runs.tsv) |  | attachment |  |  |
 | [1300031-imola-create-probes.tsv](../evidence/manifests/1300031-imola-create-probes.tsv) |  | attachment |  |  |
 | [1300031-imola-create-runs.tsv](../evidence/manifests/1300031-imola-create-runs.tsv) |  | attachment |  |  |
+| [1300033-imola-irq-probes.tsv](../evidence/manifests/1300033-imola-irq-probes.tsv) |  | attachment |  |  |
+| [1300033-imola-irq-runs.tsv](../evidence/manifests/1300033-imola-irq-runs.tsv) |  | attachment |  |  |
 | [8129-dfeout-driver-sequences.csv](../evidence/manifests/8129-dfeout-driver-sequences.csv) |  | attachment |  |  |
 | [8135-dfeout-sensor-wire.csv](../evidence/manifests/8135-dfeout-sensor-wire.csv) |  | attachment |  |  |
 | [8155-dfeout-60p-writers.csv](../evidence/manifests/8155-dfeout-60p-writers.csv) |  | attachment |  |  |

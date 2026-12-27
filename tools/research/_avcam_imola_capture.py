@@ -55,6 +55,7 @@ class Hit:
     line: int
     regs: dict
     data: bytes
+    cpu: int = 0
 
     def reg(self, i):
         return self.regs[f"r{i}"]
@@ -78,25 +79,31 @@ def probe_rows(cold=None):
 
 
 def definitions(cold=None):
+    return parse_sites(probe_rows(cold), 57 if cold is None else 64)
+
+
+def parse_sites(rows, expected):
     sites = {}
-    for line in probe_rows(cold):
+    for line in rows:
         provider, pc, label, *reads = line.split()
-        check(provider == "av" and label not in sites, "Bad P62 entry")
+        check(provider == "av" and label not in sites, "Bad ARM probe entry")
         specs = []
         for term in reads:
             source, size = term.split(":")
             register, _, delta = source.partition("+")
             specs.append((register, int(delta or "0", 0), int(size)))
         sites[label] = int(pc, 16), specs
-    expected = 57 if cold is None else 64
     check(len(sites) == len({pc for pc, _ in sites.values()}) == expected, "Unexpected probe count")
     return sites
 
 
 def events(raw, cold=None):
+    return read_events(raw, definitions(cold))
+
+
+def read_events(raw, sites):
     """Check instruction VA, per-site counters, the VD sequence and exact bounded reads."""
     check(raw.endswith(b"\n"), "Incomplete trace")
-    sites = definitions(cold)
     found = defaultdict(list)
     vd = None
     for i, line in enumerate(raw.splitlines(), 1):
@@ -118,7 +125,7 @@ def events(raw, cold=None):
                 value = bytes.fromhex(saved["hex"])
                 check((number(saved["addr"]), len(value)) == (regs[reg] + delta, size), "RAM read")
                 data.extend(value)
-            found[name].append(Hit(i, regs, bytes(data)))
+            found[name].append(Hit(i, regs, bytes(data), row["cpu"]))
         except (ValueError, KeyError, TypeError, AttributeError) as exc:
             raise ValueError(f"Trace line {i}: {exc}") from exc
     check(vd is not None, "Missing VD events")

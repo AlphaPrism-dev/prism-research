@@ -1250,6 +1250,13 @@ add `--cold-channel off` for P72 or `--cold-channel on` for P73.
 The two profiles observe different lock sites. Both need the seven
 extra probes, two snapshots of the result rings and both free pools.
 
+For the [P75 interrupt comparison](evidence/1300033-avcam-imola-irq.md#inputs-and-setup),
+run `avcam_imola_irq` with `--dev`, `--capture` and the original
+`--capture-sha256`. Specify the expected `--cold-channel`,
+`--boot-mailbox` and `--result-batching` as `on` or `off` individually.
+P75 uses a separate 64-site profile, five cursor cuts, both result
+snapshots and the complete clip. It requires FFmpeg on PATH.
+
 ### 3.0 Run controller mode (default; acceptance E9399, snapshots E9396, rules in `docs/a6700-cp/FINDINGS.md` section (e))
 
 The former run-termination plan file was removed by the owner after implementation. Its phases are now documented by
