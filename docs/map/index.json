@@ -1370,9 +1370,21 @@
         "0x643e89f4",
         "0x643f09bc",
         "0x643f0a3c",
+        "0x643f09c8",
+        "0x64353588",
+        "0x64353630",
+        "0x64351954",
+        "0x642fd83c",
+        "0x642fde82",
+        "0x63b77294",
+        "0x63db8a48",
+        "0x63db8290",
+        "0x63928b74",
+        "0x63864824",
         "IDT row clamp",
         "spatial exposure response",
-        "point mask"
+        "point mask",
+        "pending shutter count"
       ],
       "anchor": "dmm-idt.md#dmm-idt-summap",
       "active_claims": [
@@ -1380,7 +1392,10 @@
         "C1600012",
         "C1600008",
         "C1600009",
-        "C1600010"
+        "C1600010",
+        "C1600013",
+        "C1600014",
+        "C1600015"
       ],
       "inactive_claims": []
     },
@@ -25513,6 +25528,29 @@
         "id": "C1600012",
         "file": "1600016-idtdmm-sum-map.md",
         "status": "inference"
+      }
+    ],
+    "E1600017": [
+      {
+        "area": "dmm-idt",
+        "kind": "claim",
+        "id": "C1600013",
+        "file": "1600017-idtdmm-next-shutter.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "dmm-idt",
+        "kind": "claim",
+        "id": "C1600014",
+        "file": "1600017-idtdmm-next-shutter.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "dmm-idt",
+        "kind": "claim",
+        "id": "C1600015",
+        "file": "1600017-idtdmm-next-shutter.md",
+        "status": "verified-offline"
       }
     ],
     "E1777": [
@@ -66859,6 +66897,9 @@
       "dmm-idt"
     ],
     "1600016-idtdmm/summap.toml": [
+      "dmm-idt"
+    ],
+    "1600017-idtdmm-next-shutter.md": [
       "dmm-idt"
     ],
     "1777-avcam-compound-imaging-and-lens-correction.md": [

@@ -31,6 +31,7 @@ sabin/idt_cam.bin preload and the 0xF3030000 IDT/RCRAW read-back that couples to
 allocation failure, the ILCE-6400 sum map and miniRAW banks, and the ILCE-6000
 synthetic DmmConfig.bin rebuild. Beyond the structural work (E0849, E2759), E1600016
 and E1600015 test the IDT row commands and the ARM exposure path from the sum map.
+E1600017 follows the records into later timing and shutter-count decisions.
 Still open are the full controller
 semantics, the numeric reduction from miniRAW to the sum map, av-cam's
 allocation consumers that are not statically resolved here (the 4.04 call site is not
@@ -111,6 +112,7 @@ records = [
   "E1600016",
   "1600016-idtdmm/summap.toml",
   "E1600015",
+  "E1600017",
 ]
 # Read in full and checked claim by claim (see docs/map/CURATION_PLAN.md).
 deep_reviewed = [
@@ -266,7 +268,9 @@ aliases = [
   "0x63db2100", "0x63db2104", "0x63b33daa", "0xf3031094", "0x50094", "0x40288", "0x9b14",
   "0x63826124", "0x640d2310", "0x63b63934", "0x63b64d08", "0x63b64b4c", "0x63b6550a",
   "0x643ea174", "0x6449c6bc", "0x6442fd48", "0x643e89f4", "0x643f09bc", "0x643f0a3c",
-  "IDT row clamp", "spatial exposure response", "point mask",
+  "0x643f09c8", "0x64353588", "0x64353630", "0x64351954", "0x642fd83c", "0x642fde82",
+  "0x63b77294", "0x63db8a48", "0x63db8290", "0x63928b74", "0x63864824",
+  "IDT row clamp", "spatial exposure response", "point mask", "pending shutter count",
 ]
 summary = """
 The CPU posts a miniRAW input and the sum-map PA in alternating IDT records.
@@ -274,7 +278,9 @@ It publishes the preceding descriptor on the next active kick. The observed
 Movie transition changes the published geometry while the caller skips the reader.
 The candidate slot-11 row addresses and clamp are inferred from the packaged
 controller image. In bounded ARM replays, a mask built from registered point
-inputs selects logarithmic grid cells for a signed exposure correction."""
+inputs selects logarithmic grid cells for a signed exposure correction. The
+countdown selects the timing lane. A separate exposure entry can change the
+next pending count even when the main timing field stays fixed."""
 
 [[entity]]
 id = "dmm.err-dmm"
@@ -926,3 +932,24 @@ entities = ["dmm.idt-summap"]
 status = "verified-offline"
 text = "Original ILCE-6400 2.00 ARM code registers constructed point records at 0x63826124. The reducer at 0x63b6550a reads 1,320 logarithmic cells under a 5 x 5 closing of the projected mask. Moving nine identical high samples into the selected row changed halfwords +4 and +28 of both exposure records from 0x14dc to 0x14e3 in three startup replays. In settled preview the queries changed and the records did not. No sensor or shutter response was measured."
 evidence = ["E1600015"]
+
+[[claim]]
+id = "C1600013"
+entities = ["dmm.idt-summap"]
+status = "verified-offline"
+text = "The E1600015 startup codes 0x14dc and 0x14e3 both give EC count 3. The first post publishes distinct exponent values at 0x64353630 but retains the previous timing lane. With countdown zero one interval later, the original code selects the rewritten main entry and packs 0x7e2f or 0x80bd into an indexed 21-byte record. A late scene request can replace the alternate entry and change the following floor decision without changing that pair. Physical delivery remains open."
+evidence = ["E1600017"]
+
+[[claim]]
+id = "C1600014"
+entities = ["dmm.idt-summap"]
+status = "verified-offline"
+text = "With the original 0x40ac handler setting byte 1, swapping sum cells 99 and 143 between 419 and 420 changes 0x643f09c8 from 0x14e7 to 0x14e8 on B1/B2 frame 111 and B3 frame 107. The fourth conversion gives 3 or 2. At 0x63928b74 one interval later the pending count becomes 4 or 2. Bias requests -1 and +1 move the same split to 333/334 and 527/528. The later 41/42 control gives 4 or 3 before rounding and 4 in both cases afterwards."
+evidence = ["E1600017"]
+
+[[claim]]
+id = "C1600015"
+entities = ["dmm.idt-summap"]
+status = "verified-offline"
+text = "In the saved G2 and G3 preview profiles, 483/484 on opposite sides of the nine-cell mask leaves the default record unchanged. Original dispatch of 0x40ac with byte 1 routes through 0x63db8290. The swap then moves the main halfword from 0x13e8 to 0x13e9 and the next packed field from 0xec to 0xf0. On B1 the 0x4038 meter input before the update removes the 419/420 difference. The same input before the equal-tag job leaves the earlier decision intact."
+evidence = ["E1600017"]
