@@ -26,6 +26,7 @@ records = [
   "E1300004",
   "E1300002",
   "E1300003",
+  "E1300005",
 ]
 deep_reviewed = [
   "E0759",
@@ -40,6 +41,7 @@ deep_reviewed = [
   "E1300004",
   "E1300002",
   "E1300003",
+  "E1300005",
 ]
 not_covered = """
 DMM kernel driver internals (dmm-idt area), per-mod FilmSimulations/SLog3Ext userland

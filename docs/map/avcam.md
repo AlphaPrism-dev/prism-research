@@ -4,7 +4,7 @@
 
 - **Scope:** The Sony BIONZ X (CXD90045) av-cam.bin ORIL v4 flat RTOS image across ILCE-6400 2.00 (indexed updater build 90d515cf... at 97.43 % dashboard maturity and physical camera build dd8f8d0c... with cross-build translation, indirect call edges, and reverse-translated Open Gate findings) and ILCE-7M3 4.04 (e1b0f84e..., 322 commands, cc_buf_idx_pa and real-body mod validation, and S1C/S2A static decode reaching 64.50 % overall maturity).
 - **Evidence span:** see record index; last reviewed 2026-12-14.
-- **Deep review:** 12 of 13 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 13 of 14 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Not covered here:** DMM kernel driver internals (dmm-idt area), per-mod FilmSimulations/SLog3Ext userland injection details (mods area), and live QEMU/physical-body av-cam boot loops (qemu-a6400 and hardware-live areas).
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
@@ -136,7 +136,7 @@ Current knowledge:
 
 - **AVC07** `OFFLINE` Offline Capstone Thumb-2 audit on ILCE-7M3 4.04 av-cam.bin (e1b0f84e...) promotes 6 real S1C functions (0x635e2c28, 0x63a82f3c..0x63a83284; keeping 0x63853244 UNMAPPED as a literal-pool false-positive prologue) and all 3 MemAreaMSDebug_* tags to DECOMPILED (S1C 34.38 % -> 58.75 %), and promotes all 25 remaining S2A functions (22 STATECACHE cluster, Release, seq_brcEncode, seqSRotateCallBack) plus 5 tags (RESTART, rev_af_mode, seqClippingDecCallback, seqStitchCallBack, seq_panoramaClippingDecode) to DECOMPILED (S2A 30.48 % -> 53.56 %; overall avcam-map-a7m3 maturity 64.40 % -> 64.50 %). ([E0859](../evidence/0859-avcam-a7m3-s1c-dmm-and-s2a-sequencer-contracts.md))
 
-## Record index (13 files)
+## Record index (14 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -151,6 +151,7 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E1300002](../evidence/1300002-avcam-concolic-v16-s1c-s2b-upgrades.md) | 2026-12-14 | av-cam.bin engine v16 on shards 1C and 2B: 90 functions to SPEC_READY | yes |  |
 | [E1300003](../evidence/1300003-avcam-concolic-v16-s9r-deep-pass.md) | 2026-12-14 | av-cam.bin engine v16, deeper search: 272 more shard 9R functions to SPEC_READY | yes |  |
 | [E1300004](../evidence/1300004-avcam-concolic-v16-s9r-upgrades.md) | 2026-12-14 | av-cam.bin replay inputs derived from the branches (engine v16), 3,659 shard 9R functions to SPEC_READY | yes | find fewer rows. The engine was also corrected while the search ran, so a fresh build can return a slightly different set. `verify` has no such limit and is repeatable. / Lead, not corrected here:** the existing 9R ledgers also hold 256 SPEC_READY rows whose owner is another shard. Whether the 9R counter includes them was not established, and the old counters were not changed. |
+| [E1300005](../evidence/1300005-ilce-7rm3-310-dmm-burst-and-4k-10bit-422.md) | 2026-12-27 | ILCE-7RM3 3.10 — DMM 4 GB layout, 72-slot cRAW burst buffer, and 4K 10-bit 4:2:2 `ImolaCreateCh` | yes |  |
 | [E1880](../evidence/1880-avcam-live-service-table-irq-routing-and-build-identity.md) | 2026-11-28 | Live av-cam service table, LIRO IRQ routing and the running build | yes |  |
 | [E1881](../evidence/1881-avcam-cross-build-address-translation.md) | 2026-11-29 | Address translation from the indexed av-cam build to the camera build | yes |  |
 | [E1882](../evidence/1882-avcam-indirect-call-edges-and-missed-function-starts.md) | 2026-11-29 | Indirect call edges in av-cam and the function starts that the catalogue misses | yes |  |
