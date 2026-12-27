@@ -6,7 +6,7 @@
 area = "mods"
 title = "Mod Loader and firmware mods"
 scope = """
-Mod Loader v2 in QEMU and on cameras, command items, nested SMNU submenus, standalone SD auto-boot, the ILCE-6100 Picture Profile unlock and Mod Loader port, mod qualification, candidate 36-exposure film-roll tracking, the external ZV-E10 adapted menu, the external ILCE-6000 (CXD90014) Mods menu rows (Look, PhotonBin 6MP), the external ILCE-5000 Mods menu rows (emulator only), and the external RAM-only app runtime that runs ARC1 packages from the SD card inside im.elf."""
+Mod Loader v2 in QEMU and on cameras, command items, nested SMNU submenus, standalone SD auto-boot, the ILCE-6100 Picture Profile unlock and Mod Loader port, mod qualification, candidate 36-exposure film-roll tracking, the external ZV-E10 adapted menu, the external ILCE-6000 (CXD90014) Mods menu rows (Look, PhotonBin 6MP), 3D LUT write route, ISP gamma/matrix reapply and RAM-only silent shutter, the external ILCE-5000 Mods menu rows (emulator only), and the external RAM-only app runtime that runs ARC1 packages from the SD card inside im.elf."""
 evidence_span = "see record index"
 reviewed = "2026-12-07"
 records = [

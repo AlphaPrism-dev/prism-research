@@ -27,6 +27,11 @@ Input: `av-cam.bin` from `Update_ILCE6000V321.exe`, SHA-256
   REF0 exactly (Level 8), in the same permutation as the a6400 profile of `lut-converter` (405 of 405).
 - [P] Standard, Vivid, B/W, Movie and Pop Color leave REF0, LutMode and both slots byte-identical. On this
   body the table is one fixed correction, built at boot.
+  This does not conflict with the bank `0x17300` change in
+  [ISP_REGISTER_MAP.md](../../a6000/ISP_REGISTER_MAP.md): its section 8.5 shows that bank reads as one
+  word repeated 60 times, with bit `0x100` set when a style parameter is not at its default. That is a bank
+  readback, not the table. [I] Its "neutral (identity)" conclusion rests on the same readback, so it does
+  not show what REF0 holds.
 - [P] Node order: `y*81 + i*9 + j`, i = Cb and j = Cr, ascending, step 32 (photographed patch chart).
 
 ## 2. Write and rebuild

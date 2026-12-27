@@ -138,8 +138,8 @@ distinct IDs**, **133 IDs shared by 2-4 records**.
   - `notes/` - unnumbered dated notes (motion sensor, L3 OSD progress, a6100 Picture
     Profiles, a6400 menu inventory, ILCE-7C telemetry/USB ground truth, ILCE-7RM3A
     QEMU, macOS patch notes...).
-  - `external-*/` - contributor receipts (ZV-E10 menu, ILCE-6000 emulator/mods, retail
-    FW 2.00 mods, WiFiSync, ILCE-7C USB IDs, SMAPH-S30 driver map...). External
+  - `external-*/` - contributor receipts (ZV-E10 menu, ILCE-6000 emulator/mods/3D
+    LUT/ISP persistence/silent shutter, retail FW 2.00 mods, WiFiSync, ILCE-7C USB IDs, SMAPH-S30 driver map...). External
     receipts are not upstream milestones.
 - Format guidance: `docs/evidence/README.md`. A material record carries input/tool
   identity, exact command/policy, original-code behavior, serviced operations,

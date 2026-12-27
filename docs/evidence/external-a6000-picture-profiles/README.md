@@ -10,6 +10,24 @@ Labels: **[P]** physically observed on the camera, **[I]** inference.
 Full design, every failed approach and the test steps:
 [`docs/PICTURE-PROFILES.md`](https://github.com/voxivoid/recipe-lab-sony-pmca/blob/5b89933da7f555c3539742109ed7929d1dba45ad/docs/PICTURE-PROFILES.md).
 
+## Inputs and command
+
+- Firmware 3.21 `av-cam.bin` from `Update_ILCE6000V321.exe`, SHA-256
+  `b60c845ccb90c0ff86b7f62f1f3f2ecda714aa20c37805959ebee2b429e56bb9` (the image in
+  [external-a6000-mods](../external-a6000-mods/README.md)). It identifies the release; it was not read
+  back from the camera.
+- Boot command, from the full notes (`$h` is the `rlisp` helper, `$d` the card folder `RECIPLAB/ISP`):
+
+```sh
+h=<helper>;d=<card dir>;$h apply $d;
+for a in 1 2 3 4 5 6;do for b in 1 2 3 4 5 6 7 8 9 0;do
+  sleep 2;[ -f $d/stop -o -f $d/app ]&&exit;$h reapply $d;
+done;done
+```
+
+`apply` patches the two setters to `bx lr` and writes the tables. `reapply` compares the 96 gamma words and
+runs a full `apply` only if they differ. The hash of the helper binary used was not recorded.
+
 ## Findings
 
 - [P] Gamma and matrix are ISP SRAM and are stock after a cold start.
