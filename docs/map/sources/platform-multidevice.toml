@@ -41,6 +41,7 @@ records = [
   "cross_model/uvc-modules.tsv",
   "external-ilce7c-usb-ids/*",
   "manifests/*",
+  "E2800001",
 ]
 
 [[entity]]
