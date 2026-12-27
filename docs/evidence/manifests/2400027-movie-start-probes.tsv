@@ -1,0 +1,64 @@
+av	63927134	vdpre
+av	639d2652	im_create
+av	639d2c34	im_start
+av	639d27a8	im_close
+av	635eef44	path_handler	r1:20
+av	635eedd8	path_response
+av	635f86c8	z_change	r0:28
+av	63d661a4	write_flag	r0+0x1c8:56
+av	639eefec	progress5
+av	639eef5c	stop_state	r4:64
+av	639eef00	close_command	r0:64
+av	639ef128	sa_close	r0:60	r1:16
+av	63d65eac	set_sa	r0:60
+av	639eec2c	sa_change	r0:64
+obj	8fb256	issue_id	r4+0x1d0:16
+obj	618e52	entry	r0+0x318:12
+obj	634530	action_start	r0+0x318:12
+obj	631884	get_ready	r4+0x318:12
+obj	63188a	check_family
+obj	6318b6	model_manual
+obj	631910	manual_family	r4+0x318:12
+obj	631928	first_gate
+obj	631932	second_gate
+obj	63193c	third_gate
+obj	63194c	last_gate
+obj	631954	all_gates
+obj	631972	report_ready
+obj	631998	no_request
+obj	63199c	readiness
+obj	6319b6	add108	r2:20
+obj	633442	rejected	r4+0x318:12
+obj	633462	report_false
+obj	63339e	other_family
+obj	620078	write_call	r0+0x318:16
+obj	620200	set_c	r4+0x318:16
+obj	620244	write_d	r4+0x318:16
+obj	62247e	audio_send	r1:12
+obj	622482	audio_return
+obj	622a44	ee_audio_cmp	r0+0x318:16	r1:12
+obj	622a58	ee_get
+obj	622a5c	ee_param	r0:20
+obj	622a7e	ee_value
+obj	622a88	ee_again
+obj	622b72	ee_pass
+obj	622b86	ee_op
+obj	622b3e	ee_fail
+obj	1aba18	mic_build
+obj	1aba5c	mic_deliver	r1:16
+biz	274c6	adf_send	r2:12
+biz	274d8	adf_return
+view	62290a	guard2b
+view	622910	guarded	r6:4
+view	62291c	guard3e
+view	602412	predicate
+view	62d5f0	query_id	r0:8
+view	62d5f4	query_ok
+view	62d5fc	read108
+view	62d608	read_value
+view	612d34	go
+view	62d13c	view_send	r0:8
+obj	3f2aa8	model_request
+obj	629670	previous	r5:24	r5+0x318:12
+obj	629a80	guard_result
+obj	634794	async_rec

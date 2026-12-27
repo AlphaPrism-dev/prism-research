@@ -29,6 +29,7 @@ records = [
   "E2400004",
   "E2400002",
   "E2400003",
+  "E2400027",
 ]
 deep_reviewed = [
   "E0483",
@@ -49,6 +50,7 @@ deep_reviewed = [
   "E2400004",
   "E2400002",
   "E2400003",
+  "E2400027",
 ]
 
 [[entity]]
@@ -339,3 +341,17 @@ entities = ["libObj.so", "libobj.shard-map", "libobj.o9r"]
 status = "verified-offline"
 text = "Wave 5 live im.elf 55-DSO snapshot vtable/container/callback replay (269/269 .init_array + WidgetLayouter::sys_initialize warmup, 3,682 real .rel.dyn vtables, 16 fail-closed profiles) and parallel recursive-descent CFG + strict Tarjan SCC closure (E2400002) promote 50,909 libObj.so functions to SPEC_READY (38,519 LIVE_VTABLE_OBJ_REPLAY + 12,390 REC_DAG_CLOSED_OBJ; 1,002 POSIX-IO/U/V/S functions explicitly blocked fail-closed), lifting Exported C++ API from 56.44 % to 93.87 % (1,661/1,853 SPEC_READY) and .ARM.exidx Functions from 29.89 % to 92.89 % (53,939/60,213 SPEC_READY, 0 UNMAPPED)."
 evidence = ["E2400002"]
+
+[[entity]]
+id = "libobj.movie-start-readiness"
+kind = "function"
+name = "Manual movie model audio completion and automatic start readiness"
+aliases = ["INFO_STS_AUTO_REC_START_READY", "prvMwCmpEvtEeAudioStart", "0x622a44", "0x620244", "0x631910", "0x62290a", "0x3430200c"]
+summary = "The audio and video completions set separate model bytes. View guard 0x2b reads integer 0x108 from information query 0x25."
+
+[[claim]]
+id = "C2400024"
+entities = ["libObj.so", "libobj.infmovieencoder", "libobj.movie-start-readiness"]
+status = "verified-offline"
+text = "For the ILCE-6400 v2.00 manual movie model, unsigned MWF completion values 0 and 4 reach the audio-ready branch. Operation 7 sets +0x31d independently of video at +0x31c. Two full-system HD series contain 33 successful information lookups and four selections of view action 9. On the final attempt in each series the video flag was set, the audio completion was absent and the last three queries returned integer 0 despite channel creation. Separate QMP-only controls reproduce the incomplete restart in the emulator. No physical DSP or camera claim."
+evidence = ["E2400027"]
