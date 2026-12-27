@@ -80,9 +80,15 @@ def ensure_ready(vcd: Path, captures: Path, *, paired=False):
                        "or pass --vcd from an existing extraction.")
     raw = ip._pinned(vcd, 5_445_340, ip.VCD_SHA256)
     if paired:
-        return raw, {key: load_clip(captures / key, pin, channel=CHANNEL_INPUTS[key][1], paired=True)
-                     for key,pin in COLD_PINS.items()}
+        return raw, load_pairs(captures)
     return raw, {key: load_clip(captures / key, pin) for key, pin in PINS.items()}
+
+
+def load_pairs(captures):
+    return {
+        key: load_clip(captures / key, pin, channel=CHANNEL_INPUTS[key][1], paired=True)
+        for key, pin in COLD_PINS.items()
+    }
 
 
 def reg(row, index):
@@ -377,6 +383,8 @@ def load_clip(folder, pin, *, channel=1, paired=False):
     require(not any(table[:192]), "unexpected model boot area")
     header = table[192:256]
     check("group count and layout", (header[20], header[56]), (4, 1))
+    if paired:
+        check("result capacity", (reg(bases, 6), word(header, 20) >> 16), (256, 256))
     system, slot = word(header, 24), word(header, 24 + 8 * channel)
     init = t.packet("init_packet", system, commands[0])
     create = t.packet("create_packet", system, commands[1])
@@ -520,19 +528,26 @@ class Receiver(geo.Codec):
         group = self.mailbox_group = packet[0]
         require(group in (0, 1), "unsupported mailbox group")
         self.put(self.local(self.clip.slot(group)), packet)
-        port = 0xBF044000 + 4 * group
+        self.mailbox_irq(group, DOOR)
+
+    def mailbox_irq(self, lane, value):
+        """A conditional IRQ dispatch for an observed command or result acknowledgement."""
+        require(type(lane) is int and lane in (0, 1, 4, 5), "unsupported mailbox interrupt")
+        require(type(value) is int and (value == DOOR or (lane >= 4 and DOOR < value < DOOR + 256)),
+                "unsupported notification word")
+        port = 0xBF044000 + 4 * lane
         check("before IRQ", (self.count(3), self.u32(0x802EC910)), (0, 0))
-        self.put(port, DOOR)
+        self.put(port, value)
         self.call(0x80004B24, end=0x80004B78, via=(0x80004964, 0x80004B70))
         stack = self.reg(29)
         check("IRQ entry", (stack, self.u32(0x802EC910)), (0x802ED89C, 1))
-        self.call(0x800078A8 + group * 36, stack=stack, end=0x800078C0 + group * 36,
+        self.call(0x800078A8 + lane * 36, stack=stack, end=0x800078C0 + lane * 36,
                   via=(0x800079D0, 0x8011D100, 0x800F1720, 0x80007A5C),
-                  expected_io=[(0x800079F8, port, False, DOOR), (0x80007A5C, port, True, 0)])
+                  expected_io=[(0x800079F8, port, False, value), (0x80007A5C, port, True, 0)])
         self.call(0x80004C88, end=0x80004C9C)
         check("IRQ exit", self.u32(0x802EC910), 0)
         check("queue 3 message", struct.unpack("<H4xH4xI", self.read(self.mailbox_head(), 16)),
-              (0x200 + group, 4, DOOR))
+              (0x200 + lane, 4, value))
 
     def mailbox_head(self):
         # Queue 3 has 132-byte entries, unlike the 260-byte task queues.

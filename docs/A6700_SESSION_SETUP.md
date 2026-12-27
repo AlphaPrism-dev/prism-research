@@ -487,6 +487,10 @@ use `-processor AARCH64:LE:64:v8A -loader BinaryLoader`; never import these file
   add `--channel-comparison` to the PICTURE verifier. Supply `--avcam`
   or keep the stock sibling layout under `dev/`. Use the separate
   `--captures` archive with all six P72/P73 sessions.
+  [The result ring verifier](evidence/3600034-vcdcodec-result-ring.md#inputs-and-setup)
+  uses the same six `--captures` sessions and `--dev` for the four
+  updater components. Add `--reverse` to change the order of the
+  recordings without changing the order of commands within each.
 - **Ghidra jar output:** no `buildGhidraJar` target exists in the working tree (searched
   2026-12-01). An uncommitted `.gitignore` entry describes `/ghidra.jar` as build output copied
   to the repository root; no tool in the tree writes it. The MCP jar builds to

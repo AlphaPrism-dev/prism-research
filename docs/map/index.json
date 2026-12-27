@@ -11370,7 +11370,8 @@
         "C3600037",
         "C3600038",
         "C3600039",
-        "C3600041"
+        "C3600041",
+        "C3600043"
       ],
       "inactive_claims": []
     },
@@ -11397,7 +11398,49 @@
       "anchor": "vcdcodec.md#vcdcodec-command-results",
       "active_claims": [
         "C3600041",
-        "C3600042"
+        "C3600042",
+        "C3600044"
+      ],
+      "inactive_claims": []
+    },
+    "vcdcodec.result-ring": {
+      "area": "vcdcodec",
+      "name": "IMOLA boot port, result writer and interrupt-side acknowledgement",
+      "kind": "function",
+      "address": null,
+      "aliases": [
+        "vcdcodec_result_ring",
+        "0x800e0db8",
+        "0x800df42c",
+        "0x800df474",
+        "0x802ee400",
+        "0x800e196c",
+        "0xbf044104",
+        "0xf4004104",
+        "0x800e2030",
+        "0x800e0f44",
+        "0x800e16dc",
+        "0x800e17cc",
+        "0xbf044030",
+        "0xf4004030",
+        "0x639bac08",
+        "0x639bab82",
+        "0x639bad46",
+        "0x639d2c04",
+        "0x644951e7",
+        "0x644951eb",
+        "0x64370ae4",
+        "0x64370af4",
+        "0x800db540",
+        "0x800e12d8",
+        "0x80007938",
+        "0x8000795c",
+        "0x81221310"
+      ],
+      "anchor": "vcdcodec.md#vcdcodec-result-ring",
+      "active_claims": [
+        "C3600043",
+        "C3600044"
       ],
       "inactive_claims": []
     },
@@ -42393,6 +42436,28 @@
         "file": "3600033-vcdcodec-command-results.md"
       }
     ],
+    "E3600034": [
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "C3600043",
+        "file": "3600034-vcdcodec-result-ring.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "C3600044",
+        "file": "3600034-vcdcodec-result-ring.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "vcdcodec",
+        "kind": "frontier",
+        "id": "F04",
+        "file": "3600034-vcdcodec-result-ring.md"
+      }
+    ],
     "E3700001": [
       {
         "area": "viewunified2",
@@ -71256,6 +71321,9 @@
     "3600033-vcdcodec-command-results.md": [
       "vcdcodec"
     ],
+    "3600034-vcdcodec-result-ring.md": [
+      "vcdcodec"
+    ],
     "3700001-viewunified2-live-snapshot-vtable-and-rec-dag-promotion.md": [
       "viewunified2"
     ],
@@ -74380,6 +74448,9 @@
       "platform-multidevice"
     ],
     "manifests/3600033-vcdcodec-command-results.tsv": [
+      "platform-multidevice"
+    ],
+    "manifests/3600034-vcdcodec-result-ring.tsv": [
       "platform-multidevice"
     ],
     "manifests/8129-dfeout-driver-sequences.csv": [

@@ -91,7 +91,8 @@ def recording(root, name):
     return Recording(clip, parameter, context, pools, replies)
 
 
-def ensure_ready(dev: Path, captures: Path):
+def pinned_images(dev: Path):
+    """Verify all four updater components before the first CPU window."""
     paths = (dev / "nflasha3_unpacked/av-cam.bin", dev / "nflasha15_unpacked/codec/vcd_firmware.bin",
              dev / "nflasha3_unpacked/vmlinux.bin", dev / "nflasha15_unpacked/kmod/liro.ko")
     for path in paths:
@@ -105,6 +106,11 @@ def ensure_ready(dev: Path, captures: Path):
     services = [(r["r_offset"], r["r_info_type"], symbols.get_symbol(r["r_info_sym"]).name)
                 for r in liro.get_section_by_name(".rel.init.data").iter_relocations() if r["r_offset"] in SERVICES]
     check("LIRO service slots", sorted(services), [(k, 2, v[0]) for k, v in SERVICES.items()])
+    return av, kernel, vcd
+
+
+def ensure_ready(dev: Path, captures: Path):
+    av, kernel, vcd = pinned_images(dev)
     for name, (log, _) in LOGS.items():
         path = captures / "status" / log
         if not path.is_file():
@@ -119,12 +125,11 @@ def start_input(clip, fill):
     return clip.start[5:6] + clip.start[7:11] + bytes([fill]) * 3 + blocks
 
 
-class Service:
-    """Independent ARM constructor, resource, response and command windows."""
+class ArmMailbox:
+    """Pin the two LIRO services and run the original mailbox setup."""
 
-    def __init__(self, av, kernel, recording, *, watched=True):
-        self.recording = recording
-        self.clip = recording.clip
+    def __init__(self, av, kernel, clip, *, watched=True):
+        self.clip = clip
         self.watched, self.writes = watched, []
         cpu = self.cpu = uc.Uc(uc.UC_ARCH_ARM, uc.UC_MODE_ARM)
         cpu.ctl_set_cpu_model(arm.UC_CPU_ARM_CORTEX_A9)
@@ -180,6 +185,14 @@ class Service:
         cpu.emu_start(start | 1, end, count=160000)
         check(f"ARM {start:#x} boundary", cpu.reg_read(arm.UC_ARM_REG_PC), end)
         return cpu.reg_read(REG[0])
+
+
+class Service(ArmMailbox):
+    """Independent ARM constructor, resource, response and command windows."""
+
+    def __init__(self, av, kernel, recording, *, watched=True):
+        self.recording = recording
+        super().__init__(av, kernel, recording.clip, watched=watched)
 
     def decode(self, value):
         # The response is a field-decoder argument. No device read or delay

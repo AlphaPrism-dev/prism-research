@@ -125,7 +125,8 @@ The driver digest uses the 44-byte RX prefix, the one-byte channel
 and the four grid bytes in picture order. Each digest covers one
 origin and must agree at the other.
 
-The next questions are how the original result writer publishes a
-late error and what hardware supplies the outstanding INIT transition.
+[E3600034](3600034-vcdcodec-result-ring.md) follows the late error
+through the original writer and ARM request in separate windows.
+The hardware source of the outstanding INIT transition remains open.
 No asynchronous error delivery, continuous VCD stream, pixel fetch,
 encoded slice or camera behavior follows from this comparison.
