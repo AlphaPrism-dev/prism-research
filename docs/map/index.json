@@ -11356,8 +11356,8 @@
       ],
       "anchor": "viewunified2.md#viewunified2-lcd-quality",
       "active_claims": [
-        "C3700001",
-        "C3700002"
+        "C3700025",
+        "C3700026"
       ],
       "inactive_claims": []
     },
@@ -42012,21 +42012,21 @@
         "status": "verified-offline"
       }
     ],
-    "E3700002": [
+    "E3700026": [
       {
         "area": "viewunified2",
         "kind": "claim",
-        "id": "C3700001",
-        "file": "3700002-a6400-display-quality-power-predicate.md",
+        "id": "C3700025",
+        "file": "3700026-a6400-display-quality-power-predicate.md",
         "status": "verified-offline"
       }
     ],
-    "E3700003": [
+    "E3700027": [
       {
         "area": "viewunified2",
         "kind": "claim",
-        "id": "C3700002",
-        "file": "3700003-a6400-display-quality-battery-and-inhibit.md",
+        "id": "C3700026",
+        "file": "3700027-a6400-display-quality-battery-and-inhibit.md",
         "status": "verified-offline"
       }
     ],
@@ -70886,10 +70886,10 @@
     "3700001-viewunified2-live-snapshot-vtable-and-rec-dag-promotion.md": [
       "viewunified2"
     ],
-    "3700002-a6400-display-quality-power-predicate.md": [
+    "3700026-a6400-display-quality-power-predicate.md": [
       "viewunified2"
     ],
-    "3700003-a6400-display-quality-battery-and-inhibit.md": [
+    "3700027-a6400-display-quality-battery-and-inhibit.md": [
       "viewunified2"
     ],
     "3800001-ilce-6400-8260-wbi-coverage-and-boot-loader-reload-of-av-cam.md": [

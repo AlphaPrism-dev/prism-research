@@ -1,10 +1,10 @@
-# E3700003 — Display Quality can be gray at Standard on the ILCE-6400
+# E3700027 — Display Quality can be gray at Standard on the ILCE-6400
 
 2026-12-26. Verified offline on the packaged ILCE-6400 2.00 updater with
 bounded Unicorn calls. The inputs here are **constructed power notifications**
 and original DX2 preset data. There is no new camera or QEMU menu observation.
 
-Two checks affect this row. The [power check in E3700002](3700002-a6400-display-quality-power-predicate.md)
+Two checks affect this row. The [power check in E3700026](3700026-a6400-display-quality-power-predicate.md)
 controls the value and the panel key family. A separate menu check can gray
 the row while leaving that value alone. With battery supply 1 or 2,
 the firmware read the saved byte 1 at `0x01070c8a` and selected **Standard**.
@@ -234,7 +234,7 @@ CPython 3.15.2, Unicorn 2.1.4, pyelftools 0.33 and Capstone 5.0.7.
 Use a stock ILCE-6400 2.00 updater extraction including the 11 DX2
 presets. The two local extractions matched the V, O, C, W and av-cam
 digests in E2600013, the preset, kernel and Backup digests in E3100001,
-and the `upm.ko` digest in E3700002. Both also reproduced E3700002's
+and the `upm.ko` digest in E3700026. Both also reproduced E3700026's
 1,024 isolated power cases. The new checks use the same linked provider
 verification and the following additional SHA-256 identities.
 
@@ -275,8 +275,8 @@ The original LCD verifier retained its E2600013 digest
   paths. No local capture configuration was present. A filename and size
   check in the available project analysis, hardware and inventory trees
   and the supplied QEMU data directory found 56 candidate files, all
-  copies of the E3700002 packaged or powered frames. The supplied
-  `ilce_6400` manifest matched E3700002, as did the lengths and individual
+  copies of the E3700026 packaged or powered frames. The supplied
+  `ilce_6400` manifest matched E3700026, as did the lengths and individual
   digests of its two 384-byte files. Their identical
   128-byte slot A hashed to
   `ff9b9056afe2c8667daaac93e243cc97e2e04e5e497489a77572ee6030d6e5f6`.

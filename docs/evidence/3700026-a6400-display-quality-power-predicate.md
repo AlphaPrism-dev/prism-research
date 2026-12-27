@@ -1,4 +1,4 @@
-# E3700002 — Why Display Quality is dimmed at High on the ILCE-6400 in QEMU
+# E3700026 — Why Display Quality is dimmed at High on the ILCE-6400 in QEMU
 
 2026-12-26. Verified offline on the packaged ILCE-6400 2.00 updater.
 [The Setup2 row in E3100002](3100002-a6400-native-finder-and-still-preview.md)

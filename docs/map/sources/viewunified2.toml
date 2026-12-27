@@ -19,8 +19,8 @@ records = [
   "E9558:viewunified2",
   "E9560:viewunified2",
   "E3700001:viewunified2",
-  "E3700002",
-  "E3700003",
+  "E3700026",
+  "E3700027",
 ]
 deep_reviewed = [
   "E0860",
@@ -32,8 +32,8 @@ deep_reviewed = [
   "E9558:viewunified2",
   "E9560:viewunified2",
   "E3700001:viewunified2",
-  "E3700002",
-  "E3700003",
+  "E3700026",
+  "E3700027",
 ]
 
 [[entity]]
@@ -142,15 +142,15 @@ text = "Live im.elf snapshot replay in Unicorn 2.1.4 (55 im_snapshot SOs + Cauti
 evidence = ["E3700001:viewunified2"]
 
 [[claim]]
-id = "C3700001"
+id = "C3700025"
 entities = ["viewunified2.lcd-quality"]
 status = "verified-offline"
 text = "On the ILCE-6400 2.00 updater, Display Quality grays out when @M007 request 5 returns a type-1 parameter 0x110 equal to 3 (battery supply unused). The getter then returns High without reading 0x01070c8a. In the powered QEMU profile, slot A byte 0x3b was 0x60 and the firmware selected ACV. Center read the gray node and raised 0x0a45 on both monitor and finder. The saved byte stayed 1 at the checkpoints. No physical power or timing claim."
-evidence = ["E3700002"]
+evidence = ["E3700026"]
 
 [[claim]]
-id = "C3700002"
+id = "C3700026"
 entities = ["viewunified2.lcd-quality"]
 status = "verified-offline"
 text = "On the ILCE-6400 2.00 updater with constructed power notifications, supplies 1 and 2 read the saved 0x01070c8a = 1 and select Standard. Supply 3 selects High. Factor 0x1ca or a failed @M096 request can gray Standard independently. The separate monitor refresh selects 0x0107148a and 0x0107147e on battery, versus 0x01071483 and 0x01071477 with supply 3 and the initialized profile. Local 0x4033 changes from 0 to 1 while 0x40e1 stays 0. No native battery-powered screen, write, persistence or timing claim."
-evidence = ["E3700003"]
+evidence = ["E3700027"]
