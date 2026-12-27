@@ -10088,7 +10088,16 @@
         "0x639e2da4",
         "0x639d1aac",
         "0x63c51cb4",
-        "0x6419b508"
+        "0x6419b508",
+        "0x6392a712",
+        "0x6367a3ac",
+        "0x63c1623a",
+        "0x63c1672c",
+        "0x63c1668c",
+        "0x63686f88",
+        "0x636864e4",
+        "0x63c3da76",
+        "0x639d131c"
       ],
       "anchor": "spica.md#spica-yc-pin",
       "active_claims": [
@@ -10102,7 +10111,12 @@
         "C3000017",
         "C3000018",
         "C3000019",
-        "C3000020"
+        "C3000020",
+        "C3000021",
+        "C3000022",
+        "C3000023",
+        "C3000024",
+        "C3000025"
       ],
       "inactive_claims": [
         "SPC33"
@@ -41439,9 +41453,59 @@
       },
       {
         "area": "spica",
+        "kind": "claim",
+        "id": "C3000022",
+        "file": "3000005-spica-movie-yc-handoff.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "spica",
         "kind": "frontier",
         "id": "F03",
         "file": "3000005-spica-movie-yc-handoff.md"
+      }
+    ],
+    "E3000006": [
+      {
+        "area": "spica",
+        "kind": "claim",
+        "id": "C3000021",
+        "file": "3000006-spica-movie-yc-binding.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "spica",
+        "kind": "claim",
+        "id": "C3000022",
+        "file": "3000006-spica-movie-yc-binding.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "spica",
+        "kind": "claim",
+        "id": "C3000023",
+        "file": "3000006-spica-movie-yc-binding.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "spica",
+        "kind": "claim",
+        "id": "C3000024",
+        "file": "3000006-spica-movie-yc-binding.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "spica",
+        "kind": "claim",
+        "id": "C3000025",
+        "file": "3000006-spica-movie-yc-binding.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "spica",
+        "kind": "frontier",
+        "id": "F03",
+        "file": "3000006-spica-movie-yc-binding.md"
       }
     ],
     "E3001": [
@@ -71111,6 +71175,9 @@
       "spica"
     ],
     "3000005-spica-movie-yc-handoff/pins.csv": [
+      "spica"
+    ],
+    "3000006-spica-movie-yc-binding.md": [
       "spica"
     ],
     "3001-avcam-s1b-uipc-linked-command-contracts.md": [

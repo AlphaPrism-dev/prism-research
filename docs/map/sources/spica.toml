@@ -50,6 +50,7 @@ records = [
   "E3000004",
   "E3000005",
   "3000005-spica-movie-yc-handoff/pins.csv",
+  "E3000006",
 ]
 deep_reviewed = [
   "E0602:sabin",
@@ -71,6 +72,7 @@ deep_reviewed = [
   "E3000003",
   "E3000004",
   "E3000005",
+  "E3000006",
 ]
 
 [[entity]]
@@ -142,10 +144,14 @@ aliases = ["YC_PIN", "ENC_WAIT_ENCODE", "SyncYCOut", "SSYC", "0x64351ecc",
            "0x63928f2e", "0x63920028", "0x64330b32", "0x64330b56",
            "0x63bdff5a", "0x63928066", "0x638f7ffe", "0x64351914",
            "0x639195de", "0x64359a44", "0x63c5763c", "0x63c3a61c", "0x639e2da4",
-           "0x639d1aac", "0x63c51cb4", "0x6419b508"]
+           "0x639d1aac", "0x63c51cb4", "0x6419b508", "0x6392a712", "0x6367a3ac",
+           "0x63c1623a", "0x63c1672c", "0x63c1668c", "0x63686f88", "0x636864e4",
+           "0x63c3da76", "0x639d131c"]
 summary = """E0845 finds encoder and VDF display names. E3000005 follows
 the regular movie REC row to SFMC and the IMOLA picture list in separate
-original-code windows. Hardware transfer and a 3:2 source remain open."""
+original-code windows. E3000006 observes both DMM Opens, the first extent
+at reader +0x3c, the start row and metadata allocation and release.
+Physical transfer and a 3:2 source remain open."""
 
 [[entity]]
 id = "spica.4k-tap-record"
@@ -816,6 +822,69 @@ requested Asp is 0 but the latched value is 2, the active mode
 is still 3 and the byte is 0. No causality is assigned to Asp."""
 evidence = ["E3000005"]
 
+[[claim]]
+id = "C3000021"
+entities = ["spica.yc-pin"]
+status = "verified-offline"
+text = """In ILCE-6400 v2.00 QEMU with codec HLE, 224 REC rows in 4K30
+and HD60 supply 461 image Opens. Each carries the producer's handle
+but the share cache reports zero extents. A separate metadata Open
+binds the SSYC packet. The image reply has one extent matching
+parameter +0x24/+0x28. Its address passes through the local object
+at +4 to reader +0x3c at 0x63c1672e. All 461 captured post-call
+states reproduce the store in original code."""
+evidence = ["E3000006"]
+
+[[claim]]
+id = "C3000022"
+entities = ["spica.yc-pin"]
+status = "verified-offline"
+text = """In the two detailed captures the complete 124-byte
+ILCE-6400 start dispatch carries the 32 SFMC image bytes into the
+IMOLA context. In 4K30 the start and timing rows have handle 0xbb9,
+then a later row with 0xbdd meets the frame target. In HD60 the
+three handles are 0x9f0, 0x9f6 and 0xa20. The 14 earlier timing
+traces have 786 comparisons and ten matches on later pins. They
+lack image Open replies."""
+evidence = ["E3000006", "E3000005"]
+
+[[claim]]
+id = "C3000023"
+entities = ["spica.yc-pin"]
+status = "verified-offline"
+text = """Across three ILCE-6400 v2.00 QEMU runs with codec HLE, the image
+extent from each of 300 sent REC rows reaches message +0x18 and
+node +0x10. The full 40-byte node payload agrees with the message.
+0x63d56932/34 carry that address to the input at r1+0xc observed at
+0x639d131c. Message +0x20 separately selects the timing record at
+0x7177ae10 + index * 0xb3c. No pixel transfer is inferred."""
+evidence = ["E3000006"]
+
+[[claim]]
+id = "C3000024"
+entities = ["spica.yc-pin"]
+status = "verified-offline"
+text = """On the ILCE-6400 v2.00 HD metadata trace, 0x63c3da76
+compares 24-bit age with the word at YC+0x50. Fifteen of 162
+comparisons retain the entry at equality. The next walk reopens
+that same REC row. All 147 rows take the greater-than arm and
+each has one subsequent Open outside the walk."""
+evidence = ["E3000006"]
+
+[[claim]]
+id = "C3000025"
+entities = ["spica.yc-pin"]
+status = "verified-offline"
+text = """ILCE-6400 v2.00 SFMC chooses the first clear metadata
+entry in 0x63686f88 and queues its index with two clear flags.
+0x636865b6 marks the first pending item eligible for consumption.
+0x63686540 marks by index. Only after both does 0x63686620 call
+the release path through 0x636864e4. Replay of the measured HD
+call order gives 59 uses of index 0, 58 of 1 and three of 2.
+Omitting either mark before the first retire changes the third
+allocation from 0 to 2."""
+evidence = ["E3000006"]
+
 [[frontier]]
 id = "F01"
 title = "Consumption of the 4K tap tables by the SPICA engine"
@@ -843,14 +912,12 @@ id = "F03"
 title = "4K 3:2 Open Gate YC_PIN handoff"
 state = "in-progress"
 entities = ["spica.yc-pin", "spica.unit"]
-evidence = ["E0604", "E0605", "E0845:avcam", "E0846:avcam", "E0863", "E0869:spica", "E0901:yc-clamp", "E3000004", "E3000005"]
-next = """Follow one scheduled 4K full owner through DMM share and
-open, the exact REC row at start, the picture message and the receiver.
-Distinguish both start notifications from hardware consumption. E3000005
-resolves the SFMC CPU transition and tests the binding separately.
-Check the profile selectors and refresh gate on the scheduled frame.
-Transport, physical layout and any 3:2 mode remain open. Keep the
-VDF display and ApiYcPinNoBase leads separate."""
+evidence = ["E0604", "E0605", "E0845:avcam", "E0846:avcam", "E0863", "E0869:spica", "E0901:yc-clamp", "E3000004", "E3000005", "E3000006"]
+next = """E3000006 follows the scheduled 4K30 owner through share,
+image Open and reader +0x3c, and the sender through the input at
+0x639d131c. Check actual consumption of the selected extent and
+its plane layout. A 3:2 producer still needs independent evidence.
+Keep VDF display and ApiYcPinNoBase leads separate."""
 
 [[frontier]]
 id = "F04"

@@ -57,10 +57,11 @@ map_area = "spica"
 backlog_area = "#spica"
 backlog_phrase = "4K 3:2 Open Gate `YC_PIN` handoff"
 verdict = "partial"
-evidence = ["E0845:avcam", "E0863", "E0869:spica", "E0874", "E0880", "E0886", "E0901", "E3000004", "E3000005"]
-claims = ["SPC17", "SPC24", "SPC25", "SPC35", "SPC28", "SPC36", "SPC34", "C3000014", "C3000015", "C3000016", "C3000017", "C3000018", "C3000019", "C3000020"]
+evidence = ["E0845:avcam", "E0863", "E0869:spica", "E0874", "E0880", "E0886", "E0901", "E3000004", "E3000005", "E3000006"]
+claims = ["SPC17", "SPC24", "SPC25", "SPC35", "SPC28", "SPC36", "SPC34", "C3000014", "C3000015", "C3000016", "C3000017", "C3000018", "C3000019", "C3000020",
+          "C3000021", "C3000022", "C3000023", "C3000024", "C3000025"]
 frontiers = ["F03"]
-gap = "E3000005 traces the profile selection, REC row, IMOLA picture list and SFMC wait in separate CPU windows. The DMM binding, exact 4K start row, physical transfer and any 3:2 producer remain open (F03)."
+gap = "E3000006 verifies the stock 4K30 and HD60 DMM binding, start row and picture address through the input at 0x639d131c. Physical image transfer, plane layout and any 3:2 producer remain open (F03)."
 
 [[outcome]]
 id = "U-05"

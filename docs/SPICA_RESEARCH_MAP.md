@@ -86,9 +86,14 @@ The HD SizeH control gives 1440×1080 nominal, 1440×920 active and
 buffer width 1472. In split controls, changing Asp alters a tag while
 the image arguments remain 3840×2160 with buffer width 3840.
 The SFMC wait advances on the combined video and audio notifications.
-IMOLA can already have queued pictures. The original P2B questions below
-remain the historical scope of the shard. DMM transport, hardware fetch
-and any 3:2 producer still need evidence.
+IMOLA can already have queued pictures.
+
+[E3000006](evidence/3000006-spica-movie-yc-binding.md) connects the
+scheduled owner to the DMM reply and reader +0x3c. The address and
+the separately allocated metadata index reach different fields in
+the picture message. All 300 observed addresses match the input at
+`0x639d131c`. Hardware fetch and any 3:2 producer remain open.
+The original P2B questions below retain the historical scope of the shard.
 
 #### Inputs and setup
 
@@ -109,6 +114,10 @@ See [input identities and commands](evidence/3000002-spica-vd-pre-frame-selectio
 The [REC verifier](../tools/research/spica_yc_replay.py) uses the updater
 and [five retained HD cuts](evidence/3000005-spica-movie-yc-handoff.md#inputs-and-setup).
 It also accepts the private 4K traces for a separate callback check.
+
+The [binding verifier](../tools/research/spica_yc_binding.py) uses the updater
+and [three retained QEMU runs](evidence/3000006-spica-movie-yc-binding.md#inputs-and-setup).
+It also checks the earlier 14 timing traces when supplied.
 
 For fresh WBI runs, see [the QMP capture and Rust trace checks](../tools/native/spica-wbi/README.md).
 
@@ -168,7 +177,7 @@ record pins their address; the questions below remain open.
 | `P1B_ccnr_block` | 1 | Stripe overlap maths on `0xF3850000..0xF3851FFF`, the 2160 versus 3:2 height checks, and whether CCNR and APL are one block or two roles. |
 | `P1C_open_scope` | 1 | [Movie tap record and AIF span](evidence/3000001-spica-movie-tap-aif.md) and [saved HD frame selection](evidence/3000002-spica-vd-pre-frame-selection.md). Verify the scheduled 4K fetch and resulting image. |
 | `P2A_dual_stripe_split` | 2 | How a 4K frame splits into the `0xF3011000` / `0xF3111000` tiles and hands off to SPICA/CCNR. |
-| `P2B_yc_pin_handoff` | 2 | [Recording row, picture list and SFMC wait](evidence/3000005-spica-movie-yc-handoff.md). Verify the scheduled producer, DMM binding and physical transfer. |
+| `P2B_yc_pin_handoff` | 2 | [Recording row and SFMC wait](evidence/3000005-spica-movie-yc-handoff.md), [DMM binding and metadata lifetime](evidence/3000006-spica-movie-yc-binding.md). Verify physical image transfer. |
 | `P2C_open_scope` | 2 | The two YC report windows; scope is open until a reviewed move names their owner. |
 | `P9R_residue` | 2 | Record-pinned items whose owning shard is not decided: the loader state, the tap loader and the report formats. |
 
