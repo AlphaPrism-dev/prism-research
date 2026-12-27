@@ -6154,6 +6154,22 @@
       ],
       "inactive_claims": []
     },
+    "mod.a6000-silent-shutter": {
+      "area": "mods",
+      "name": "ILCE-6000 RAM-only silent shutter",
+      "kind": "module",
+      "address": null,
+      "aliases": [
+        "queue 0x2804BE",
+        "command 0x22",
+        "0x436D6F6C"
+      ],
+      "anchor": "mods.md#mod-a6000-silent-shutter",
+      "active_claims": [
+        "C2600003"
+      ],
+      "inactive_claims": []
+    },
     "mod.a5000-mods-menu": {
       "area": "mods",
       "name": "ILCE-5000 Mods menu rows (Application tab)",
@@ -63510,6 +63526,13 @@
       {
         "area": "mods",
         "kind": "claim",
+        "id": "C2600003",
+        "file": "external-a6000-silent-shutter/README.md",
+        "status": "verified-physical"
+      },
+      {
+        "area": "mods",
+        "kind": "claim",
         "id": "C23",
         "file": "external-open-gate-retail-200/README.md",
         "status": "verified-offline"
@@ -73857,6 +73880,9 @@
       "mods"
     ],
     "external-a6000-picture-profiles/README.md": [
+      "mods"
+    ],
+    "external-a6000-silent-shutter/README.md": [
       "mods"
     ],
     "external-a6400-8260-libmpr-replay-map/README.md": [

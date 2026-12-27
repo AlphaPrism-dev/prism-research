@@ -14,7 +14,7 @@ check. "Camera" = tested on a real camera upstream.
 | a6000/look presets | yes (gamma, matrix) | **Ported** as Look > S-Log2 and Look > Black & White. |
 | film_sims (other 11 recipes) | | Not ported: they compile to the 3D LUT. The a6000 3D-LUT write path has since been verified on a real ILCE-6000 3.21 ([external-a6000-lut](../evidence/external-a6000-lut/README.md)); the recipes themselves are not ported. |
 | menu_touch_full | yes | Impossible: the a6000 has no touch panel. |
-| silent_shutter_unlock | yes | Impossible: the a6000 has no Silent Shooting. |
+| silent_shutter_unlock | yes | Does not port: the a6000 has no Silent Shooting setting to unlock. A silent shutter by another route is verified on a real ILCE-6000 3.21 ([external-a6000-silent-shutter](../evidence/external-a6000-silent-shutter/README.md)). |
 | silent_flash_unlock | yes | Impossible: depends on Silent Shooting. |
 | photon_bin_6mp (Option 1, RAW 2x2 binning) | yes (a6100) | **Ported** ([`mods/a6000/photon_bin_6mp`](../../mods/a6000/photon_bin_6mp/README.md), Mods menu row "PhotonBin 6MP"): hook on libmpr `dcf_Lib::WriteRawFile`, 6048x4024 cRAW -> 3008x2008 14-bit, gain +0 EV because the a6000 has no WhiteLevel tag; verified on a real ILCE-6000 3.21. Option 3 (IMX284 sensor registers) does not apply. |
 | wifisync | yes | Medium for the capture hook (ConPutWriteStill, reproduced byte for byte). The 5 GHz access-point bring-up is unverified and cannot be tested in the emulator. |

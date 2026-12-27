@@ -58,6 +58,7 @@ records = [
   "external-slog3-ext-retail-200/*",
   "external-wifisync-retail-200/*",
   "external-a6000-mods/*",
+  "external-a6000-silent-shutter/*",
   "external-a6000-picture-profiles/*",
   "external-a6000-lut/*",
   "external-a5000-mods/*",
@@ -256,6 +257,13 @@ aliases = ["BootReceiver", "0xF3215300", "0xF321550C"]
 summary = "PMCA boot receiver plus a 2-minute foreground reapply loop keeps ISP gamma and matrix across a cold start."
 
 [[entity]]
+id = "mod.a6000-silent-shutter"
+kind = "module"
+name = "ILCE-6000 RAM-only silent shutter"
+aliases = ["queue 0x2804BE", "command 0x22", "0x436D6F6C"]
+summary = "Stock service message disables the shutter unit; a RAM hook in the sensor set-exposure function times stills electronically."
+
+[[entity]]
 id = "mod.a5000-mods-menu"
 kind = "module"
 name = "ILCE-5000 Mods menu rows (Application tab)"
@@ -447,6 +455,13 @@ entities = ["mod.a6000-isp-persist"]
 status = "verified-physical"
 text = "On a physical ILCE-6000 3.21, ISP init rewrites gamma 30-60 s after boot past a patched setter; a boot-receiver loop that reapplies every 2 s for about 2 minutes keeps gamma and matrix after a power cycle."
 evidence = ["doc:external-a6000-picture-profiles/README.md"]
+
+[[claim]]
+id = "C2600003"
+entities = ["mod.a6000-silent-shutter"]
+status = "verified-physical"
+text = "On one physical ILCE-6000 3.21, command 0x22 {0,0} on queue 0x2804BE plus a stills-mode-only exposure hook gave silent, well exposed photos (10 of 10 at 1/250, judged by eye); a battery pull restored stock."
+evidence = ["doc:external-a6000-silent-shutter/README.md"]
 
 [[frontier]]
 id = "F01"
