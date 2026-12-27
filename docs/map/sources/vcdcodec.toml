@@ -12,7 +12,8 @@ its BasebandConf.InputFormat 0..6 contract, the encoder start-parameter counterp
 Phase 2B Unicorn replay of that contract, and the located VENC rate-target, HRD/VBV and GOP
 setter functions with their struct offsets and hard-coded limits. This is a separate MIPS32LE
 codec CPU, NOT the ARM av-cam image and not an ARM claim; the only body with a captured image
-here is the ILCE-6400 (CXD90045), with the PXW-Z90 as its CXD90045 sibling."""
+here is the ILCE-6400 (CXD90045), with the PXW-Z90 as its CXD90045 sibling. E3600028 also
+covers the separate ZIMA SA1 audio loader, Zoom NR controller, scalar worker and stop word."""
 not_covered = """
 Any shard/function map of the 5,445,340-byte image, the IMOLA decoder playback path, the ARM
 side of the encoder start message beyond the shared format values, the QEMU IMOLA model
@@ -50,6 +51,7 @@ records = [
   "E3600013:vcdcodec",
   "E3600015:vcdcodec",
   "E3600016:vcdcodec",
+  "E3600028",
 ]
 deep_reviewed = [
   "E0815:pre-imola-donor-audit",
@@ -68,6 +70,7 @@ deep_reviewed = [
   "E3600013:vcdcodec",
   "E3600015:vcdcodec",
   "E3600016:vcdcodec",
+  "E3600028",
 ]
 
 [[entity]]
@@ -216,6 +219,13 @@ kind = "function"
 name = "AVC venc_ctrl_avc encode control (0x8007d7a4, 0x8007e270)"
 aliases = ["venc_ctrl_avc.cxx", "venc_hrd_avc.cxx", "0x8007d7a4", "0x8007e270"]
 summary = "AVC encode-control entry 0x8007d7a4 bridging to rate-apply 0x80049ba4 and downstream encode/HRD setup."
+
+[[entity]]
+id = "vcdcodec.sa-zoom-nr"
+kind = "module"
+name = "ZIMA SA1 Zoom NR audio controller and scalar worker"
+aliases = ["sa_zoom_nr.bin", "sa_zima_startup_minna1.bin", "sa_integenc.bin", "sa_bd_lpcmenc.bin", "M_SA_ZNR0x00", "vcdcodec_sa_zoom", "0x5de00000", "0x5de0022c", "0x5de014b4", "0x5de00c6a", "0x5de00c94", "0x5de01f04", "0x481c0", "0x481d0", "0x3e978400", "0x3e974400"]
+summary = "The audio controller and worker are two scalar images in sa_zoom_nr.bin. Offline replays separate the shared +0x1f8 stop word from PCM processing. Two HD samples identify the complete files. Hardware wakeups and PE execution remain open."
 
 [[claim]]
 id = "VCD01"
@@ -670,3 +680,38 @@ entities = ["vcdcodec.bin"]
 status = "verified-offline"
 text = "Opt-in ZIMA SA5 Wave 5 ISA extensions (tools/research/zima_dsp_isa.py wave5=True; wave4=False and wave4=True preserved bit-for-bit) add scalar IEEE-754 FPU 0x34..0x39 (fadd/fsub/fmul/fdiv/ftoi/itof) and 0x006n rotcr [O], unified pe_cfg[14] FPU (bit 1) and 11-cycle PE fdiv (bit 3) pipelines, bilateral L4/L5:op4 range_acc, L0/L1:op6 tstz, L2/L4/L5:op6 sub_sat0, L0:op7 abs_diff, L2/L3:op7 pack16_hi, L3:op4 shift_t0t1, M0/M1 ld.sb (mode 0x1), M1 wsrc=6 bypass, [ptr-delta] 0x200..0x21F, unified 6-bit LMEM with 3-cycle delayed ld.w/st.w and wsrc=6/7, pe_cfg[4] XBAR polarity, and predicated XBAR 0xE (0 unexecuted Wave 5 [O] signatures across 227 M0 / 141 M1 / 17 LMEM / 6 CMOV delta pairs; 58-container DMA corpus Wave 5 coverage 11,760/13,204 = 89.06% fully [O] and 13,194/13,204 = 99.92% zero-[U]; LF receipt sha256:bb858a443c87d67e34b98f4cabef05a07a46680ca90c4d5668a659851febcdac). Live unmodified binary replays with bit-exact independent reference checks across 11 containers (7,815 PE bundles and 77,194 scalar CFG insns, 0 non-[O]) promote 11 containers to SPEC_READY (C2D: sa_seg; C9R: sa_apollo, sa_bayes_tracker, sa_bayes_tracker_edge, sa_spica, sa_kknr, sa_bdro2_bdex, sa_sweep_panorama, sa_star, sa_drt, sa_udrt; 27 -> 38/58 SPEC_READY = 86.21%), lifting #vcdcodec from 77.51% -> 79.03% raw and 88.59% -> 90.11% curated active while honestly retaining all 4 HW JPEG VLD/VLE containers (pe_cfg[14]=0x10/0x20), all 10 partial codec containers, and 6 remaining C9R containers at DECOMPILED."
 evidence = ["E3600016:vcdcodec"]
+
+[[claim]]
+id = "C3600024"
+entities = ["vcdcodec.sa-zoom-nr"]
+status = "verified-offline"
+text = "The Zoom NR sub-image with mask 5 carries a controller at file +0x480 and a worker at +0x10480. Two retained HD runs match sa_integenc, sa_zoom_nr and Minna1 in full at 0xfe000000, 0xfe2cb680 and 0x23fea000. The original loader reached 0x5de00000 and selected worker entry zero in the supplied views. A separate LPCM first slot changed the loader bounds but gave the same Zoom NR results."
+evidence = ["E3600028"]
+
+[[claim]]
+id = "C3600025"
+entities = ["vcdcodec.sa-zoom-nr"]
+status = "verified-offline"
+text = "On the tested start path, 0x5de00bf2 toggles share +0x1cc. A 1 at +0x1c8 is cleared at 0x5de00c22. With the retained mode-9 settings the unmodified worker read commands 1, 3 and 2 at 0x16000 and stored zero at 0x16004 for each. The two scalar interpreters share the same scratch. WAIT scheduling and memory views are explicit inputs."
+evidence = ["E3600028"]
+
+[[claim]]
+id = "C3600026"
+entities = ["vcdcodec.sa-zoom-nr"]
+status = "verified-offline"
+text = "0x5de014b4 samples +0x1f8. With a valid selected producer, values 1 and 2 reach 0x5de00198 and the store of 3 at 0x5de00c6a without any mapped PCM. Inputs 3 and 4 leave that word untouched and set bit 1 of +0x1fc. Only 2 calls 0x5de00c94 in these active controls. Changing mode 0x09 to 0x19 also issues commands 4, 5 and 6 and writes back 4184 parameter bytes."
+evidence = ["E3600028"]
+
+[[claim]]
+id = "C3600027"
+entities = ["vcdcodec.sa-zoom-nr"]
+status = "verified-offline"
+text = "A producer one byte below the ring end passed the stop path. At the end, +0x1fc gained 0x200000 and +0x1f8 stayed 2. The next tick sampled +0x1e4 instead of +0x1e0 and acknowledged with the error retained. Under request 0 the synthetic stereo controls read and wrote 0/0, 2048/1024 and 5120/5120 bytes for distances 2047, 2048 and 6144. These counts describe the tested CPU paths only."
+evidence = ["E3600028"]
+
+[[claim]]
+id = "C3600028"
+entities = ["vcdcodec.sa-zoom-nr"]
+status = "verified-offline"
+text = "After a cold mode-9 start with a pending 2, the 512-byte share changed only at +0x1cc (0 to 1), +0x1c8 (1 to 0) and +0x1f8 (2 to 3), in that order. Re-arming selected +0x1e4, repeated 1, 3, 2 and reversed the index transition. With the identical share, fresh processors selected +0x1e0. A stop from active processing needed no new worker command. The controller retains its own index and active flag."
+evidence = ["E3600028"]

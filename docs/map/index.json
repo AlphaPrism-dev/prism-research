@@ -11274,6 +11274,39 @@
       ],
       "inactive_claims": []
     },
+    "vcdcodec.sa-zoom-nr": {
+      "area": "vcdcodec",
+      "name": "ZIMA SA1 Zoom NR audio controller and scalar worker",
+      "kind": "module",
+      "address": null,
+      "aliases": [
+        "sa_zoom_nr.bin",
+        "sa_zima_startup_minna1.bin",
+        "sa_integenc.bin",
+        "sa_bd_lpcmenc.bin",
+        "M_SA_ZNR0x00",
+        "vcdcodec_sa_zoom",
+        "0x5de00000",
+        "0x5de0022c",
+        "0x5de014b4",
+        "0x5de00c6a",
+        "0x5de00c94",
+        "0x5de01f04",
+        "0x481c0",
+        "0x481d0",
+        "0x3e978400",
+        "0x3e974400"
+      ],
+      "anchor": "vcdcodec.md#vcdcodec-sa-zoom-nr",
+      "active_claims": [
+        "C3600024",
+        "C3600025",
+        "C3600026",
+        "C3600027",
+        "C3600028"
+      ],
+      "inactive_claims": []
+    },
     "viewunified2.so": {
       "area": "viewunified2",
       "name": "viewUnified2.so (ILCE-6400 firmware 2.00 updater)",
@@ -41910,6 +41943,43 @@
         "status": "verified-offline"
       }
     ],
+    "E3600028": [
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "C3600024",
+        "file": "3600028-vcdcodec-sa-zoom.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "C3600025",
+        "file": "3600028-vcdcodec-sa-zoom.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "C3600026",
+        "file": "3600028-vcdcodec-sa-zoom.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "C3600027",
+        "file": "3600028-vcdcodec-sa-zoom.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "C3600028",
+        "file": "3600028-vcdcodec-sa-zoom.md",
+        "status": "verified-offline"
+      }
+    ],
     "E3700001": [
       {
         "area": "viewunified2",
@@ -70753,6 +70823,9 @@
       "vcdcodec"
     ],
     "3600016-vcdcodec-zima-pe-vliw-wave5-replays.md": [
+      "vcdcodec"
+    ],
+    "3600028-vcdcodec-sa-zoom.md": [
       "vcdcodec"
     ],
     "3700001-viewunified2-live-snapshot-vtable-and-rec-dag-promotion.md": [
