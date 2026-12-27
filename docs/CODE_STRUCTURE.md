@@ -405,6 +405,7 @@ One-purpose research, analysis, probe and replay modules. Family prefixes:
 | `probe_uvc_ptp_`, `build_uvc_`, `run_uvc_` | Track B UVC/PTP lifecycle, endpoints, queues, worker, host runs. |
 | `usb_`, `dwc3_`, `ep0_` | USB stack, debugger, descriptors, event and DMA tracing. |
 | `sd_` | SD/SDHCI/DMA/transfer profiling and bounds. |
+| `qemu_wbi_media_flows.export_sd_tree` | Export a closed FAT image using the names listed by `mdir` and binary streams from `mtype`. The WBI tests cover distinct `DCIM` and `DCIM_` paths. |
 | `menu_`, `native_` | Menu model, touch, widget and native snapshot probes. |
 | `disasm_`, `find_`, `inspect_`, `analyze_` | Focused disassembly / discovery helpers. |
 

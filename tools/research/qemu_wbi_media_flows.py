@@ -230,11 +230,24 @@ def _mbr_part1_offset(sd_image: Path) -> int:
     return part_offset
 
 
+def _export_entries(listing: str) -> list[tuple[str, bool]]:
+    """Keep the exact paths reported by mdir -b -/ including empty directories."""
+    entries = []
+    seen = set()
+    for line in listing.splitlines():
+        name = line[3:].removesuffix('/')
+        if (not line.startswith('::/') or any(part in ('', '.', '..') for part in name.split('/'))
+                or any(c in name for c in '\\:*?\x00') or name in seen):
+            raise RuntimeError(f'Unexpected FAT directory entry: {line!r}')
+        seen.add(name)
+        entries.append((name, line.endswith('/')))
+    return entries
+
+
 def export_sd_tree(sd_image: Path, dest_dir: Path) -> list[str]:
     """Export all files from MBR partition 1 of a FAT SD image into dest_dir."""
-    if dest_dir.exists():
-        shutil.rmtree(dest_dir)
-    dest_dir.mkdir(parents=True, exist_ok=True)
+    if dest_dir.is_symlink() or sd_image.resolve().is_relative_to(dest_dir.resolve()):
+        raise ValueError('Use a separate SD export directory')
     mtools_env = {**os.environ, 'MTOOLS_SKIP_CHECK': '1'}
     spec = f'{sd_image}@@{_mbr_part1_offset(sd_image)}'
     ls_res = subprocess.run(
@@ -248,11 +261,27 @@ def export_sd_tree(sd_image: Path, dest_dir: Path) -> list[str]:
         )
         if not is_empty_err:
             raise RuntimeError(f'mdir failed (rc={ls_res.returncode}): {err.strip()}')
-    if ls_res.stdout.strip():
-        subprocess.run(
-            ['mcopy', '-n', '-s', '-i', spec, '::/*', str(dest_dir)],
-            check=True, capture_output=True, text=True, env=mtools_env,
-        )
+    # On macOS recursive mcopy can export DCIM as DCIM_, conflating two
+    # distinct directories. Use the listing to name each file ourselves.
+    entries = _export_entries(ls_res.stdout)
+    dest_dir.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=dest_dir.parent) as temp:
+        tree = Path(temp) / 'tree'
+        tree.mkdir()
+        for name, directory in entries:
+            target = tree / name
+            if directory:
+                target.mkdir(parents=True, exist_ok=True)
+                continue
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with target.open('xb') as output:
+                subprocess.run(
+                    ['mtype', '-i', spec, f'::/{name}'],
+                    check=True, stdout=output, stderr=subprocess.PIPE, env=mtools_env,
+                )
+        if dest_dir.exists():
+            shutil.rmtree(dest_dir)
+        tree.rename(dest_dir)
     return [
         p.relative_to(dest_dir).as_posix()
         for p in sorted(dest_dir.rglob('*'))
