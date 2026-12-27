@@ -234,6 +234,7 @@ progress dashboards and JSONL ledgers. The generated SQLite databases live under
 | DFE output path | `docs/DFEOUT_RESEARCH_MAP.md` | `docs/dfeout-map/` (9 shards, 1 JSONL) | `dfeout_` | `test_dfeout_` |
 | `vcd_firmware.bin` (`#vcdcodec`) | [Research map](VCDCODEC_RESEARCH_MAP.md), [ARM/VCD inputs](evidence/3600025-vcdcodec-input-format.md), [AVC geometry](evidence/3600024-vcdcodec-avc-geometry.md) and [MBP lengths and header notifications](evidence/3600027-vcdcodec-mbp-lengths.md) | `docs/vcdcodec-map/` (9 shards and replay ledgers) | `vcdcodec_` | `test_vcdcodec_` |
 | IMOLA PICTURE receipt | [E3600030](evidence/3600030-vcdcodec-picture-opa.md) | `C1C_imola_mailbox_ipc.json`, `C2B_vbb_input_format.json` | `vcdcodec_picture_opa` | `test_vcdcodec_picture_opa` |
+| IMOLA INIT and channel binding | [E3600031](evidence/3600031-vcdcodec-activation.md) | `C1B_exception_isr_tasks.json`, `C1C_imola_mailbox_ipc.json` | `vcdcodec_activation` | `test_vcdcodec_activation` |
 | `SPICA` / `CCNR` (`#spica`) | `docs/SPICA_RESEARCH_MAP.md` | `docs/spica-map/` (7 shards) | `spica_` | `test_spica_` |
 | `IDT_CAM` & `DMM` (`#dmm-ko`/`#idtdmm`) | `docs/IDTDMM_RESEARCH_MAP.md` | `docs/idtdmm-map/` (7 shards) | `idtdmm_`, `dmm_`, `idt_` | `test_idtdmm_`, `test_dmm_`, `test_idt_` |
 | `.uxc`/`.uxd` scenes (`#uxcscn`) | `docs/UXCSCN_RESEARCH_MAP.md` | `docs/uxcscn-map/` (7 shards) | `uxcscn_` | `test_uxcscn_` |

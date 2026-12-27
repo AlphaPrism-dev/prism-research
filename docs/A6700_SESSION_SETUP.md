@@ -480,6 +480,9 @@ use `-processor AARCH64:LE:64:v8A -loader BinaryLoader`; never import these file
   takes `--vcd` and `--captures`. The latter selects an existing private
   P62 archive with `m64-hd` and `m64-30` directories. The verifier
   starts no emulator process and does not recreate missing captures.
+  The [INIT and channel verifier](evidence/3600031-vcdcodec-activation.md#inputs-and-setup)
+  takes `--dev` for the four updater images and `--captures` for the
+  same P62 directories plus the two model readback logs under `status/`.
 - **Ghidra jar output:** no `buildGhidraJar` target exists in the working tree (searched
   2026-12-01). An uncommitted `.gitignore` entry describes `/ghidra.jar` as build output copied
   to the repository root; no tool in the tree writes it. The MCP jar builds to

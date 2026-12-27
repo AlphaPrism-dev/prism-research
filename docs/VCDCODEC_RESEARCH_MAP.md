@@ -209,7 +209,11 @@ Curated active denominator (E9668 + E9895):
   [E3600030](evidence/3600030-vcdcodec-picture-opa.md) exercises the
   group-1 ISR and slot reader. The primary response precedes a manager
   state error. INIT lacks the task-21 report at the first `0xbf072010`
-  read. Physical transport, release and cache coherence remain open.
+  read. [E3600031](evidence/3600031-vcdcodec-activation.md) separates
+  the queue-22 startup notice from the queue-21 INIT callback. Using
+  the cold allocator's index 0 throughout selects a different OPA pool
+  and preserves the HD and UHD image tokens in independent driver calls.
+  Physical transport, release and cache coherence remain open.
 - **C2E / F01:** the rate vtable slots `+0x24`/`+0x30`/`+0x38` of `0x80047a70`
   and the producer of parameter `+0x2f`; the HRD timebase/units and the
   `$s4+0x6cc`/`$s4+0xa98` caller tables; the shipped range of the parameter `+5`

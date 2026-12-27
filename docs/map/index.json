@@ -10944,7 +10944,8 @@
         "C3600004",
         "C3600006",
         "C3600014",
-        "C3600035"
+        "C3600035",
+        "C3600037"
       ],
       "inactive_claims": [
         "VCD03",
@@ -11299,7 +11300,8 @@
         "C3600011",
         "C3600013",
         "C3600016",
-        "C3600035"
+        "C3600035",
+        "C3600037"
       ],
       "inactive_claims": []
     },
@@ -11330,7 +11332,42 @@
       "active_claims": [
         "C3600033",
         "C3600034",
-        "C3600035"
+        "C3600035",
+        "C3600036",
+        "C3600039"
+      ],
+      "inactive_claims": []
+    },
+    "vcdcodec.activation": {
+      "area": "vcdcodec",
+      "name": "IMOLA INIT endpoints, CREATE result and encoder service binding",
+      "kind": "function",
+      "address": null,
+      "aliases": [
+        "vcdcodec_activation",
+        "0x800dcbf0",
+        "0x800ddf24",
+        "0x800ad9cc",
+        "0x80108f14",
+        "0x80109608",
+        "0x804e1bc4",
+        "0x8050d8e4",
+        "0x804e2df0",
+        "0x800e72d4",
+        "0x639d26ca",
+        "0x639d380e",
+        "0x639bb1ac",
+        "0x639bea08",
+        "0x63d51764",
+        "0x639b6f20",
+        "0x81e8fa00"
+      ],
+      "anchor": "vcdcodec.md#vcdcodec-activation",
+      "active_claims": [
+        "C3600036",
+        "C3600037",
+        "C3600038",
+        "C3600039"
       ],
       "inactive_claims": []
     },
@@ -11371,7 +11408,9 @@
         "C3600021",
         "C3600022",
         "C3600023",
-        "C3600033"
+        "C3600033",
+        "C3600038",
+        "C3600039"
       ],
       "inactive_claims": []
     },
@@ -42266,6 +42305,42 @@
         "file": "3600030-vcdcodec-picture-opa.md"
       }
     ],
+    "E3600031": [
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "C3600036",
+        "file": "3600031-vcdcodec-activation.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "C3600037",
+        "file": "3600031-vcdcodec-activation.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "C3600038",
+        "file": "3600031-vcdcodec-activation.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "C3600039",
+        "file": "3600031-vcdcodec-activation.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "vcdcodec",
+        "kind": "frontier",
+        "id": "F04",
+        "file": "3600031-vcdcodec-activation.md"
+      }
+    ],
     "E3700001": [
       {
         "area": "viewunified2",
@@ -71121,6 +71196,9 @@
       "vcdcodec"
     ],
     "3600030-vcdcodec-picture-opa.md": [
+      "vcdcodec"
+    ],
+    "3600031-vcdcodec-activation.md": [
       "vcdcodec"
     ],
     "3700001-viewunified2-live-snapshot-vtable-and-rec-dag-promotion.md": [
