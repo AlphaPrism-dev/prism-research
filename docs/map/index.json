@@ -172,7 +172,7 @@
     "vcdcodec": {
       "title": "vcd_firmware.bin: IMOLA codec CPU firmware (MIPS32LE)",
       "doc": "docs/map/vcdcodec.md",
-      "reviewed": "2026-12-07",
+      "reviewed": "2026-12-27",
       "evidence_span": "see record index"
     },
     "viewunified2": {
@@ -10943,7 +10943,8 @@
         "VCD41",
         "C3600004",
         "C3600006",
-        "C3600014"
+        "C3600014",
+        "C3600035"
       ],
       "inactive_claims": [
         "VCD03",
@@ -11120,7 +11121,8 @@
         "C3600005",
         "C3600006",
         "C3600007",
-        "C3600013"
+        "C3600013",
+        "C3600034"
       ],
       "inactive_claims": [
         "VCD25"
@@ -11296,7 +11298,39 @@
         "C3600010",
         "C3600011",
         "C3600013",
-        "C3600016"
+        "C3600016",
+        "C3600035"
+      ],
+      "inactive_claims": []
+    },
+    "vcdcodec.picture-opa": {
+      "area": "vcdcodec",
+      "name": "IMOLA PICTURE slot receipt, OPA selection and driver handoff",
+      "kind": "function",
+      "address": null,
+      "aliases": [
+        "vcdcodec_picture_opa",
+        "0x639d2f84",
+        "0x80005254",
+        "0x800078cc",
+        "0x800dab90",
+        "0x800db68c",
+        "0x800dd1b8",
+        "0xbf044024",
+        "0x80119420",
+        "0x8011945c",
+        "0x800eb3e0",
+        "0x800ecfb4",
+        "0x80103e34",
+        "0x8000ca24",
+        "0x800089d8",
+        "0xbf073100"
+      ],
+      "anchor": "vcdcodec.md#vcdcodec-picture-opa",
+      "active_claims": [
+        "C3600033",
+        "C3600034",
+        "C3600035"
       ],
       "inactive_claims": []
     },
@@ -11336,7 +11370,8 @@
         "C3600020",
         "C3600021",
         "C3600022",
-        "C3600023"
+        "C3600023",
+        "C3600033"
       ],
       "inactive_claims": []
     },
@@ -42202,6 +42237,35 @@
         "file": "3600027-vcdcodec-mbp-lengths.md"
       }
     ],
+    "E3600030": [
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "C3600033",
+        "file": "3600030-vcdcodec-picture-opa.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "C3600034",
+        "file": "3600030-vcdcodec-picture-opa.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "C3600035",
+        "file": "3600030-vcdcodec-picture-opa.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "vcdcodec",
+        "kind": "frontier",
+        "id": "F04",
+        "file": "3600030-vcdcodec-picture-opa.md"
+      }
+    ],
     "E3700001": [
       {
         "area": "viewunified2",
@@ -71054,6 +71118,9 @@
       "vcdcodec"
     ],
     "3600027-vcdcodec-mbp-lengths.md": [
+      "vcdcodec"
+    ],
+    "3600030-vcdcodec-picture-opa.md": [
       "vcdcodec"
     ],
     "3700001-viewunified2-live-snapshot-vtable-and-rec-dag-promotion.md": [

@@ -11,12 +11,13 @@ The codec CPU image /usr/codec/vcd_firmware.bin from the CXD90045 codec partitio
 the encoder start parameters and the VENC rate-target, HRD/VBV and GOP setters.
 E3600025, E3600024 and E3600027 execute the ILCE-6400 2.00 ARM parameter producers,
 MIPS channel and header routines, MBP buffer setup and length accounting and an ARM
-recorder consumer in separate windows."""
+recorder consumer in separate windows. E3600030 follows captured PICTURE slots
+through MIPS queue 3 and separate channel, VBB controller and driver calls."""
 not_covered = """
 End-to-end ARM to VCD transport, pixel fetches, IMOLA playback, a complete encoder,
 QEMU IMOLA model layers and physical verification of sample precision or layout."""
 evidence_span = "see record index"
-reviewed = "2026-12-07"
+reviewed = "2026-12-27"
 records = [
   "E0815:pre-imola-donor-audit",
   "E0850",
@@ -51,6 +52,7 @@ records = [
   "E3600025",
   "E3600024",
   "E3600027",
+  "E3600030",
 ]
 deep_reviewed = [
   "E0815:pre-imola-donor-audit",
@@ -72,6 +74,7 @@ deep_reviewed = [
   "E3600025",
   "E3600024",
   "E3600027",
+  "E3600030",
 ]
 
 [[entity]]
@@ -213,6 +216,13 @@ kind = "function"
 name = "ILCE-6400 AVC row selection and IMOLA channel allocation"
 aliases = ["action_open_command", "config_create_ch_param", "0x639ce2a0", "0x639c8af8", "0x63e24648", "0x63e28fcc", "0x80118aac", "0x801142e0", "vcdcodec_avc_geometry"]
 summary = "The open key selects separate AVC and channel records. CREATE sizes two pools from the channel extent. START uses an independent YC rectangle and input buffer width."
+
+[[entity]]
+id = "vcdcodec.picture-opa"
+kind = "function"
+name = "IMOLA PICTURE slot receipt, OPA selection and driver handoff"
+aliases = ["vcdcodec_picture_opa", "0x639d2f84", "0x80005254", "0x800078cc", "0x800dab90", "0x800db68c", "0x800dd1b8", "0xbf044024", "0x80119420", "0x8011945c", "0x800eb3e0", "0x800ecfb4", "0x80103e34", "0x8000ca24", "0x800089d8", "0xbf073100"]
+summary = "The ISR sends tag 0x201 to queue 3. The reader copies the selected 64-byte slot. On op 0x1f, +0x10 addresses the first OPA and its first word reaches RX +0x10 under explicit channel inputs. INIT and the VBB driver require separate device reads."
 
 [[entity]]
 id = "vcdcodec.mbp-es"
@@ -558,9 +568,9 @@ next = "E0868 proves codec start-param (0x80118c98) enforces stride >= align_up(
 id = "F04"
 title = "Non-stub H.264 encode path beyond SPS/PPS/VUI header emission and VBB receive"
 state = "in-progress"
-entities = ["vcdcodec.channel-geometry", "vcdcodec.header-creator-avc", "vcdcodec.venc-ctrl-avc", "vcdcodec.mbp-es"]
-evidence = ["E0853", "E0873:vcdcodec", "E3600024", "E3600027"]
-next = "E3600027 separates slot length, aggregate counts and the 0x8322 notification. Correlate actual MBP command and UCP counters with the 0x20/0x30 mailbox events, COD/CBE interrupts, BSIO and picture release. Pixel DMA, slice payloads and recording remain open."
+entities = ["vcdcodec.channel-geometry", "vcdcodec.header-creator-avc", "vcdcodec.venc-ctrl-avc", "vcdcodec.mbp-es", "vcdcodec.picture-opa"]
+evidence = ["E0853", "E0873:vcdcodec", "E3600024", "E3600027", "E3600030"]
+next = "E3600030 needs task 21 at 0xbf072010 and a verified channel allocation before continuous PICTURE dispatch. E3600027 separates slot length, aggregate counts and the 0x8322 notification. Correlate actual MBP command and UCP counters with the 0x20/0x30 mailbox events, COD/CBE interrupts, BSIO and picture release. Pixel DMA, slice payloads and recording remain open."
 read_in_result = "Correlated guest buffer handles and sizes through receive, encode and header completion."
 [[claim]]
 id = "VCD42"
@@ -834,3 +844,24 @@ entities = ["vcdcodec.mbp-es", "vcdcodec.header-creator-avc"]
 status = "verified-offline"
 text = "0x80024d34 sends a 20-byte 0x8322 notification. Queue 14 enters 0x800792a8 with the pointer retained from the 24-byte 0x8321. The pre-copy template with no GOP attachment had 14 bytes of PPS and AUD. With identical lengths 1027 and 55, separate 0x80074080 calls passed 8672 or 8424 bits to 0x80074120 for job +0xb98 = 1070 or 1039 plus the same 14 header bytes. The auxiliary +0xb9c total did not enter this sum."
 evidence = ["E3600027"]
+
+[[claim]]
+id = "C3600033"
+entities = ["vcdcodec.picture-opa", "vcdcodec.mbp-es"]
+status = "verified-offline"
+text = "With P62 boot operands as conditional MIPS register inputs, stock task 3 processed the group-0 INIT and collected masks 0x08, 0x18 and 0x1c against 0x1e. Task 21 still needs 0xbf072010. Independent group-1 ISR and task windows copied all 225 PICTURE slots, wrote 0x80000000 to 0xbf044024 and then reached the 0x2000 state report with no new RX job. No physical register bridge or manager readiness is established."
+evidence = ["E3600030"]
+
+[[claim]]
+id = "C3600034"
+entities = ["vcdcodec.picture-opa", "vcdcodec.inputformat-contract"]
+status = "verified-offline"
+text = "PICTURE +0x10 points to P0. Changing +0x0d through +0x0f preserved RX. Misaligning the OPA and its image word separately gave 0x3900 and 0x3901. Ten recorded nested P2 descriptors at +0x18 needed their converted bus addresses. The control object behind queue 6 tag 0x8306 retained their address, 22-byte length and selector at +0x658. This does not establish hardware consumption of those bytes."
+evidence = ["E3600030"]
+
+[[claim]]
+id = "C3600035"
+entities = ["vcdcodec.picture-opa", "vcdcodec.channel-geometry", "vcdcodec.vbb-rx"]
+status = "verified-offline"
+text = "The cold allocator selected channel 0 and recorded START on channel 1 returned 0x2001 in the state check. Independent channel-1 calls preserved each captured P0 image word through queue 6 and queue 7 up to the driver read at 0xbf073100. HD and UHD used 120 by 68 and 240 by 135 macroblocks. A synthetic 3240 by 2160 input gave 203 by 135 at pitches 3264 and 3840. No RX completion, pixel layout or playable recording follows."
+evidence = ["E3600030"]

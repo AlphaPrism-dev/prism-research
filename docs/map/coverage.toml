@@ -46,10 +46,10 @@ map_area = "vcdcodec"
 backlog_area = "#vcdcodec"
 backlog_phrase = "non-stub video encoding"
 verdict = "partial"
-evidence = ["E0853", "E0862", "E0868:vcdcodec", "E0873:vcdcodec", "E0877", "E0879", "E0881", "E0886", "E0887", "E3600025", "E3600024", "E3600027"]
-claims = ["VCD20", "VCD21", "VCD24", "VCD29", "VCD31", "VCD32", "VCD33", "VCD34", "VCD40", "VCD37", "VCD38", "VCD41", "C3600002", "C3600003", "C3600004", "C3600005", "C3600006", "C3600007", "C3600010", "C3600011", "C3600012", "C3600013", "C3600014", "C3600015", "C3600016", "C3600017", "C3600018", "C3600020", "C3600021", "C3600022", "C3600023"]
+evidence = ["E0853", "E0862", "E0868:vcdcodec", "E0873:vcdcodec", "E0877", "E0879", "E0881", "E0886", "E0887", "E3600025", "E3600024", "E3600027", "E3600030"]
+claims = ["VCD20", "VCD21", "VCD24", "VCD29", "VCD31", "VCD32", "VCD33", "VCD34", "VCD40", "VCD37", "VCD38", "VCD41", "C3600002", "C3600003", "C3600004", "C3600005", "C3600006", "C3600007", "C3600010", "C3600011", "C3600012", "C3600013", "C3600014", "C3600015", "C3600016", "C3600017", "C3600018", "C3600020", "C3600021", "C3600022", "C3600023", "C3600033", "C3600034", "C3600035"]
 frontiers = ["F02", "F04"]
-gap = "E3600024 and E3600027 trace native headers, MBP length accounting and separately invoked sequencer callbacks. On-chip counts and interrupt delivery, pixel DMA, picture release, slice coding, output ownership and a recorded clip remain open."
+gap = "E3600024 and E3600027 trace native headers, MBP length accounting and separately invoked sequencer callbacks. E3600030 adds mailbox receipt and independent VBB driver calls. INIT still needs task 21. Device counts, interrupts, pixel DMA, picture release, slice coding, output ownership and recording remain open."
 
 [[outcome]]
 id = "U-04"

@@ -190,7 +190,10 @@ Curated active denominator (E9668 + E9895):
 - **C2B:** [E3600025](evidence/3600025-vcdcodec-input-format.md) connects
   two original YC profiles to IDs 3 and 6. All seven staged input IDs reach
   channel-dependent address checks, the VBB driver and an AVC queue consumer.
-  Stock profile selection, physical ID 5 packing and sample precision remain open.
+  [E3600030](evidence/3600030-vcdcodec-picture-opa.md) follows 225
+  WBI HD and UHD PICTURE inputs with ID 3 through independent channel-1
+  calls. The RX handle reaches the driver before the first `0xbf073100`
+  load. Physical profile selection, ID 5 packing and precision remain open.
 - **C2C:** [E3600024](evidence/3600024-vcdcodec-avc-geometry.md) measures
   the IMG2 header destination, original SPS crop and VUI fields, both
   prefix formats and a separate recorder consumer. A square-sample
@@ -202,8 +205,11 @@ Curated active denominator (E9668 + E9895):
 - **C1C:** [E3600025](evidence/3600025-vcdcodec-input-format.md) separates
   the two command checks and the ARM and VCD parameter blocks.
   [E3600024](evidence/3600024-vcdcodec-avc-geometry.md) adds channel creation
-  and the queued third picture. Live transport, picture release, ownership
-  and cache coherence remain outside those replays.
+  and the queued third picture.
+  [E3600030](evidence/3600030-vcdcodec-picture-opa.md) exercises the
+  group-1 ISR and slot reader. The primary response precedes a manager
+  state error. INIT lacks the task-21 report at the first `0xbf072010`
+  read. Physical transport, release and cache coherence remain open.
 - **C2E / F01:** the rate vtable slots `+0x24`/`+0x30`/`+0x38` of `0x80047a70`
   and the producer of parameter `+0x2f`; the HRD timebase/units and the
   `$s4+0x6cc`/`$s4+0xa98` caller tables; the shipped range of the parameter `+5`

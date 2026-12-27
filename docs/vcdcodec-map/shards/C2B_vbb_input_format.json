@@ -163,7 +163,7 @@
         "address": "0x8000e6c0",
         "state": "SPEC_READY",
         "goal": "Beyond VBB_RX, map the BasebandConf.InputFormat dispatch 0..6, output/internal format selection and the 0xbf0751b0 gate across the image.",
-        "note": "E3600025 connects a YC profile flag to IDs 3/6 and tests staged IDs 0..6 through per-channel state, 0x800e62a0 address checks, queues 6/7 and VBB_RX. The separate AVC configuration message 0x8342 reaches a scan/coding check on queue 9. Hardware packing, precision and stock reachability remain open.",
+        "note": "E3600025 connects a YC profile flag to IDs 3/6 and tests staged IDs 0..6 through per-channel state, 0x800e62a0 address checks, queues 6/7 and VBB_RX. The separate AVC configuration message 0x8342 reaches a scan/coding check on queue 9. Hardware packing, precision and stock reachability remain open. E3600030 follows PICTURE +0x10 to the first image token in HD and UHD WBI captures. Separate channel-1 calls retain the source at RX +0x10 through the queue-7 driver up to 0xbf073100. Pixel fetch remains open.",
         "source": [
           "recipe/vcdcodec-phase0",
           "E0815",
@@ -176,7 +176,8 @@
         "evidence": [
           "E0886",
           "E0887",
-          "E3600025"
+          "E3600025",
+          "E3600030"
         ]
       }
     ]

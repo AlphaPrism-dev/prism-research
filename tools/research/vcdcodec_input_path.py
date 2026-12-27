@@ -8,13 +8,13 @@ message queues. No instruction is patched and no video data is mapped.
 from __future__ import annotations
 
 import argparse
-from collections import Counter
-from dataclasses import dataclass
 import hashlib
 import itertools
 import json
-from pathlib import Path
 import struct
+from collections import Counter
+from dataclasses import dataclass
+from pathlib import Path
 
 import unicorn as uc
 from unicorn import arm_const as arm
@@ -22,7 +22,6 @@ from unicorn import arm_const as arm
 from project_paths import PROJECT_ROOT
 from tools.research import cxd_mips32_isa as cxd
 from tools.research.vcdcodec_mips_replay import AVCAM_SHA256, VCD_SHA256
-
 
 DEFAULT_DEV = PROJECT_ROOT / "firmware/extracted_ILCE6400V200/firmware.tar_unpacked/0700_part_image/dev"
 AV_BASE = 0x635C6000
@@ -448,6 +447,7 @@ class Vcd(cxd.UnicornCxdMipsRunner):
     """Keep the original CXD decoder, strict faults and branch-delay handling."""
 
     step_limit = 20_000
+    mailbox_group = 0  # E3600025 fixtures always use group zero.
 
     def __init__(self, raw):
         super().__init__(raw)
@@ -515,7 +515,7 @@ class Vcd(cxd.UnicornCxdMipsRunner):
         if pc in (0x80116574, 0x80117C80):
             self.validation_returns.append(self.reg(2))
         if pc == 0x800DC828:
-            check("group 0 response table", self.reg(2), 0x8018DA48)
+            check("mailbox response table", self.reg(2), 0x8018DA48 + 24 * self.mailbox_group)
         if pc in (0x8002D490, 0x8002D4D0):
             check("MES message body", self.reg(18), self.head(9) + 12)
         insn = self._words[(pc - cxd.IMAGE_BASE) // 4]

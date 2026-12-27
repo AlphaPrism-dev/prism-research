@@ -476,6 +476,10 @@ use `-processor AARCH64:LE:64:v8A -loader BinaryLoader`; never import these file
   for a second run with the same expected receipt. The [MBP length verifier](evidence/3600027-vcdcodec-mbp-lengths.md#inputs-and-setup)
   accepts the same image arguments and uses `--reverse` to reverse the eight
   main cases and the two controls with identical slot lengths.
+  The [PICTURE verifier](evidence/3600030-vcdcodec-picture-opa.md#inputs-and-setup)
+  takes `--vcd` and `--captures`. The latter selects an existing private
+  P62 archive with `m64-hd` and `m64-30` directories. The verifier
+  starts no emulator process and does not recreate missing captures.
 - **Ghidra jar output:** no `buildGhidraJar` target exists in the working tree (searched
   2026-12-01). An uncommitted `.gitignore` entry describes `/ghidra.jar` as build output copied
   to the repository root; no tool in the tree writes it. The MCP jar builds to
