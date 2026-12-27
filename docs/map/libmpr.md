@@ -4,7 +4,7 @@
 
 - **Scope:** The ILCE-6400 firmware 2.00 libmpr.so shared library as a subject: its build identity and ELF shape, the tracked ten-shard map and its maturity, the dynamic-linking tables and import providers, the OSAL/UIPC, FeaIf/FeaCore and WFS/MprFileIf contracts, the internal function-row grading, the im.elf process lookup scope, and the user-space MP4/tkhd geometry gates and writers. Covers the updater nflasha15 build (40a86215...) and, where a cited record translates it, the captured camera build (bb31351c...). Not covered: libObj.so analysis (see l3-userspace), av-cam.bin or kernel-side behaviour, physical recording outcomes, the encoder implementation itself, and any libmpr.so build other than those two.
 - **Evidence span:** see record index; last reviewed 2026-12-11.
-- **Deep review:** 116 of 236 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 117 of 237 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -734,6 +734,7 @@ Aliases: `0x59b5e2`, `0x59b602`, `0x59b852`, `0x59b8ce`, `0x59c57c`, `0x59ba4c`,
 Current knowledge:
 
 - **C2300055** `OFFLINE` In eleven ILCE-6400 UHD 24p 60M virtual recordings the first audio chunk holds 46,045 stereo frames. The nine traced recordings release 31 whole 1,440-frame units and carry 1,405 frames into the next byte check. In m90a the original byte-list caller asks for 184,184 plus 5,620 bytes on the second transfer and accepts final equality at 141,216 bytes. All 41 chunks match the respective guest audio rings. ([E2300051](../evidence/2300051-xavc-audio-carry.md), [E2300047](../evidence/2300047-xavc-audio-window.md))
+- **C2300056** `OFFLINE` Across 477 closed ILCE-6400 virtual movies with the reordered GOP policy, truncating one less than a full video group to 90 kHz ticks and then converting the accumulated position to 48 kHz matches all 863 interior PCM boundaries. Repeating the first chunk misses 326 positions. Final counts use the full picture duration. An independent FFprobe 9.0.2 packet grouping matches both edit policies, including 473 cases with excess stream-level duration when ignoring edits. ([E2300052](../evidence/2300052-xavc-audio-boundaries.md), [E2300051](../evidence/2300051-xavc-audio-carry.md))
 
 ### <a id="libmpr-xavc-audio-window"></a>ILCE-6400 XAVC S multiplex readiness and audio reader
 
@@ -748,6 +749,7 @@ Current knowledge:
 - **C2300050** `OFFLINE` The ILCE-6400 updater AP fills an 80-entry list from the 820-slot audio ring. With the video end flag set and audioCodingType equal to 1, the last visible type must be 7. A short virtual recording reached slot 64 and transferred the remaining 48 records. With reader 116 and writer 264, the longer run read slot 196, type 5, on 183 checks and skipped each transfer. A separate TCG memory watch identifies libmpr.so+0x56b460 as the store advancing guest PA 0x1bac0004. ([E2300047](../evidence/2300047-xavc-audio-window.md))
 - **C2300051** `OFFLINE` After the short XAVC S recording's close acknowledgment, FeaCore dispatched 0x40000099. The 36-byte 0x210/0x8002 request matched the libObj.so input payload. The 12-byte ENC_POSTPROC at libObj.so+0x28718e matched the av-cam receiver at 0x63698984. The longer recording had no such close or postprocess sequence in the observed window. ([E2300047](../evidence/2300047-xavc-audio-window.md), [E1300023](../evidence/1300023-avcam-audio-stop-delivery.md))
 - **C2300055** `OFFLINE` In eleven ILCE-6400 UHD 24p 60M virtual recordings the first audio chunk holds 46,045 stereo frames. The nine traced recordings release 31 whole 1,440-frame units and carry 1,405 frames into the next byte check. In m90a the original byte-list caller asks for 184,184 plus 5,620 bytes on the second transfer and accepts final equality at 141,216 bytes. All 41 chunks match the respective guest audio rings. ([E2300051](../evidence/2300051-xavc-audio-carry.md), [E2300047](../evidence/2300047-xavc-audio-window.md))
+- **C2300056** `OFFLINE` Across 477 closed ILCE-6400 virtual movies with the reordered GOP policy, truncating one less than a full video group to 90 kHz ticks and then converting the accumulated position to 48 kHz matches all 863 interior PCM boundaries. Repeating the first chunk misses 326 positions. Final counts use the full picture duration. An independent FFprobe 9.0.2 packet grouping matches both edit policies, including 473 cases with excess stream-level duration when ignoring edits. ([E2300052](../evidence/2300052-xavc-audio-boundaries.md), [E2300051](../evidence/2300051-xavc-audio-carry.md))
 
 ### <a id="libmpr-mp4-trak-writer"></a>mp4lib trak/tkhd/stsd node constructor and emitter
 
@@ -837,7 +839,7 @@ Do not rely on:
 
 - ~~M2D's GetPictureSize +0x87F6AC is a 13-entry tbb: enums 0..12 map to 1280x720, 1440x1080, 1920x1080, 3840x2160, error, 720x480, 720x576, 640x480, 800x480, 640x360, error, error and 480x270; success returns 1 after writing both u16 outputs, and an enum above 12 logs and returns 0 without writing either. CnvRecQualityMBtoMPR +0x8B7B38 maps modes 1..12 through a 12-byte table to 0x36, 0x38, no store, 0x34, no store, no store, 0xC2, 0xC3, 0xBD, 0xBE, 0xC5 and 0xC5, with overrides (r4,mode)=(8,8) to 0xC4, a quality source in {0xE,0xF} with mode 4 or 7 to 0x33 or 0x31, and (r4,source,mode,r8)=(7,0xF,9,7) to 0xC1; modes 3, 5 and 6 clear the flag and leave the out word unwritten. EncOpen +0x87FAB0 runs six gates in order - GetPictureSize, +0x87F5F4, +0x87F64C, +0x87F5D8, +0x87F474 and +0x35F450 - writes [param+0x28] and [param+0x38] to the .bss globals 0xCEEBF4 and 0xCEEFE8, and returns 0 on success or 5 on any gate failure.~~ **MPR22** `RETRACTED` ([E9570](../evidence/9570-libmpr-encoder-picture-size-quality-encopen.md)); see MPR186: E9886 verifies original FileIf lookup and unlink against layouts initialized by the original append path. First-match and missing comparisons, all exposed neighbor placements and native release complete in 30 guarded cases per layout. Two M1C exports and matching functions reach SPEC_READY. *Note: E2917 corrects the claim that every gate failure returns 5.*
 
-## Record index (237 files)
+## Record index (238 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -904,6 +906,7 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E2300042](../evidence/2300042-indexed-dispatch-status-routing.md) | 2026-12-16 | Verify ten indexed dispatch slots and nonzero status routing |  |  |
 | [E2300047](../evidence/2300047-xavc-audio-window.md) | 2026-12-26 | E2300047. ILCE-6400 XAVC S audio list and postprocessing |  |  |
 | [E2300051](../evidence/2300051-xavc-audio-carry.md) | 2026-12-27 | How XAVC S splits an audio unit across two MP4 chunks | yes |  |
+| [E2300052](../evidence/2300052-xavc-audio-boundaries.md) | 2026-12-27 | Predicting PCM chunk boundaries in 477 virtual XAVC S movies | yes |  |
 | [E2741](../evidence/2741-libmpr-libobj-import-providers.md) | 2026-11-29 | libmpr.so and libObj.so: dynamic-link provider of every imported symbol | yes |  |
 | [E2742](../evidence/2742-libmpr-libobj-tag-string-xrefs.md) | 2026-11-29 | libmpr.so and libObj.so [TAG] string cross-references | yes |  |
 | [E2746](../evidence/2746-libmpr-libobj-init-array-and-plt-abi-tables.md) | 2026-11-30 | libmpr.so and libObj.so: init/fini tables, PLT/GOT lazy-binding tables, and the updater 2.00 dynamic loader code that handles them | yes |  |

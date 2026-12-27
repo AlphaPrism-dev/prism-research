@@ -5312,7 +5312,8 @@
       ],
       "anchor": "libmpr.md#libmpr-xavc-audio-carry",
       "active_claims": [
-        "C2300055"
+        "C2300055",
+        "C2300056"
       ],
       "inactive_claims": []
     },
@@ -5342,7 +5343,8 @@
       "active_claims": [
         "C2300050",
         "C2300051",
-        "C2300055"
+        "C2300055",
+        "C2300056"
       ],
       "inactive_claims": []
     },
@@ -33349,6 +33351,22 @@
         "kind": "claim",
         "id": "C2300055",
         "file": "2300051-xavc-audio-carry.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300056",
+        "file": "2300051-xavc-audio-carry.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2300052": [
+      {
+        "area": "libmpr",
+        "kind": "claim",
+        "id": "C2300056",
+        "file": "2300052-xavc-audio-boundaries.md",
         "status": "verified-offline"
       }
     ],
@@ -68894,6 +68912,9 @@
     "2300051-xavc-audio-carry.md": [
       "libmpr"
     ],
+    "2300052-xavc-audio-boundaries.md": [
+      "libmpr"
+    ],
     "2301-avcam-yc-shading-shape-color-lanes.md": [
       "imaging-pipeline",
       "qemu-a6400"
@@ -74092,6 +74113,9 @@
       "platform-multidevice"
     ],
     "manifests/2300051-audio-probes.tsv": [
+      "platform-multidevice"
+    ],
+    "manifests/2300052-xavc-chunks.csv": [
       "platform-multidevice"
     ],
     "manifests/8129-dfeout-driver-sequences.csv": [

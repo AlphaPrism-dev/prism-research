@@ -11,6 +11,44 @@ from tools.research.libmpr_mp4_writers import box
 from tools.research.libmpr_stock_media_files import Box
 
 
+class BoundaryTests(unittest.TestCase):
+    def test_only_the_last_group_closes_at_the_full_duration(self):
+        for hz, count, chunks, output in (
+            (60000, 30, [30], [24024]),
+            (24000, 72, [24, 24, 24], [46045, 46046, 52053]),
+            (30000, 105, [30, 30, 30, 15], [46446, 46446, 46447, 28829]),
+            (60000, 210, [60, 60, 60, 30], [47246, 47247, 47247, 26428]),
+        ):
+            self.assertEqual(carry.chunk_projection(hz, count), (chunks, output))
+        for hz, count in ((25000, 25), (30000, 0), (60000, 31), (24000, 65544)):
+            with self.assertRaises(ValueError):
+                carry.chunk_projection(hz, count)
+
+    def test_same_total_can_have_the_wrong_interior_boundaries(self):
+        with self.assertRaisesRegex(ValueError, "projection"):
+            carry.compare_boundaries(24000, 72, [24]*3, [46046, 46046, 52052])
+        errors = carry.compare_boundaries(30000, 105, [30, 30, 30, 15], [46446, 46446, 46447, 28829])
+        self.assertEqual(errors, [1, 0, 0, 3])
+
+    def test_packet_groups_use_physical_gaps_and_contiguous_audio_time(self):
+        rows = [{"pos": 80, "size": 8, "pts": 0}, {"pos": 88, "size": 4, "pts": 2}, {"pos": 128, "size": 4, "pts": 3}]
+        self.assertEqual(carry.packet_chunks(rows), [3, 1])
+        for bad in ({"pos": 91}, {"pts": 4}, {"size": 0}, {"size": 5}):
+            with self.assertRaises(ValueError):
+                carry.packet_chunks(rows[:2] + [{**rows[2], **bad}])
+
+    def test_declared_cohort_and_comparison_rules(self):
+        summary = carry.boundaries()
+        self.assertEqual(summary, carry.boundaries(reverse=True))
+        self.assertFalse(summary["checked_private_files"])
+        groups = list(summary["modes"].values())
+        self.assertEqual(sum(m["movies"] for m in groups), 477)
+        self.assertEqual(sum(m["pictures"] for m in groups), 47316)
+        self.assertEqual(sum(m["interior"] for m in groups), 863)
+        self.assertEqual(sum(m["stereo"] for m in groups), 57489432)
+        self.assertEqual([sum(m["different"][i] for m in groups) for i in range(4)], [326, 692, 147, 863])
+
+
 class AudioCarryTests(unittest.TestCase):
     def test_partial_frames_and_ticks_have_distinct_units(self):
         self.assertEqual(carry.quota(86336, 0, 0), (31, 2636, 1405))

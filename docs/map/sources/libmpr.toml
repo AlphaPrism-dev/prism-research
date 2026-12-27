@@ -31,6 +31,7 @@ records = [
   "E2300042",
   "E2300047",
   "E2300051",
+  "E2300052",
   "E2941",
   "E2942",
   "E2944",
@@ -321,6 +322,7 @@ records = [
 ]
 deep_reviewed = [
   "E2300051",
+  "E2300052",
   "E0795:a6400-libmpr",
   "E0803",
   "E0813:a6400",
@@ -2459,3 +2461,10 @@ entities = ["libmpr.xavc-audio-carry", "libmpr.xavc-audio-window", "libmpr.m2b"]
 status = "verified-offline"
 text = "In eleven ILCE-6400 UHD 24p 60M virtual recordings the first audio chunk holds 46,045 stereo frames. The nine traced recordings release 31 whole 1,440-frame units and carry 1,405 frames into the next byte check. In m90a the original byte-list caller asks for 184,184 plus 5,620 bytes on the second transfer and accepts final equality at 141,216 bytes. All 41 chunks match the respective guest audio rings."
 evidence = ["E2300051", "E2300047"]
+
+[[claim]]
+id = "C2300056"
+entities = ["libmpr.xavc-audio-carry", "libmpr.xavc-audio-window"]
+status = "verified-offline"
+text = "Across 477 closed ILCE-6400 virtual movies with the reordered GOP policy, truncating one less than a full video group to 90 kHz ticks and then converting the accumulated position to 48 kHz matches all 863 interior PCM boundaries. Repeating the first chunk misses 326 positions. Final counts use the full picture duration. An independent FFprobe 9.0.2 packet grouping matches both edit policies, including 473 cases with excess stream-level duration when ignoring edits."
+evidence = ["E2300052", "E2300051"]

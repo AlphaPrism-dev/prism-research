@@ -8,10 +8,13 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import subprocess
 from collections import defaultdict
 from dataclasses import dataclass
 from hashlib import sha256
+from itertools import pairwise
 from pathlib import Path
+from struct import error as StructError
 from struct import pack, unpack_from
 
 from project_paths import PROJECT_ROOT
@@ -464,16 +467,213 @@ def verify(tree: Path, root: Path, reverse=False):
     return sorted(checks, key=lambda x: x["run"])
 
 
+# E2300052. These four profiles use the reordered IMOLA GOP and whole-GOP endpoints.
+CHUNKS = MANIFESTS / "2300052-xavc-chunks.csv"
+CHUNKS_SHA = "b5f13a9d85771b2e0caa4f8c7600bb872202778edbba9a277ce635e765416d74"
+MODES = {"hd": (60000, 50), "4k30": (30000, 97), "4k24": (24000, 57), "4k24-100": (24000, 97)}
+
+
+def chunk_projection(scale, pictures):
+    """Predict all boundaries from the media time scale and picture count alone."""
+    require(scale in (60000, 30000, 24000), "Unsupported video time scale")
+    group = scale // 1000
+    require(0 < pictures <= 65536 and pictures % (group//2) == 0, "Expected whole GOPs")
+    step = (group-1) * 1001 * 90000 // scale
+    video = [group] * (pictures//group)
+    if pictures % group:
+        video.append(pictures % group)
+    ends = [0] + [i*step*RATE//90000 for i in range(1, len(video))]
+    ends.append(pictures*1001*RATE//scale)
+    return video, [b-a for a, b in pairwise(ends)]
+
+
+def read_boundaries(movie):
+    """Read the three tables without assuming any grouping or rounding rule."""
+    root = Box(b"file", 0, 0, len(movie))
+    moov = child(movie, root, b"moov")
+    movie_header = child(movie, moov, b"mvhd")
+    require(unpack(movie, movie_header, "B", 0) == (0,), "Expected version-zero mvhd")
+    timescale, duration = unpack(movie, movie_header, ">II", 12)
+    tracks = {}
+    for track in boxes(movie, moov):
+        if track.kind != b"trak":
+            continue
+        media = child(movie, track, b"mdia")
+        name, = unpack(movie, child(movie, media, b"hdlr"), ">4s", 8)
+        require(name not in tracks, "Repeated track")
+        expected, delta = {b"vide": (0, 1001), b"meta": (1024, 1001), b"soun": (4, 1)}[name]
+        media_header = child(movie, media, b"mdhd")
+        track_header = child(movie, track, b"tkhd")
+        for header in (media_header, track_header):
+            require(unpack(movie, header, "B", 0) == (0,), "Expected version-zero track and media headers")
+        scale, ticks = unpack(movie, media_header, ">II", 12)
+        table = child(movie, child(movie, media, b"minf"), b"stbl")
+        count, = unpack(movie, child(movie, table, b"stsz"), ">I", 8)
+        require(0 < count <= 2**31 and scale and timescale and ticks == count*delta and
+                duration*scale == ticks*timescale, "Track duration differs")
+        require(unpack(movie, track_header, ">I", 20) == (duration,), "Track header differs")
+        require(unpack(movie, child(movie, table, b"stts"), ">III", 4) == (1, count, delta), "Sample timing")
+        _positions, sizes = chunk_sizes(movie, table, count, expected)
+        tracks[name] = (scale, count, sizes)
+    video, audio = tracks[b"vide"], tracks[b"soun"]
+    require(video == tracks[b"meta"] and audio[0] == RATE, "Metadata or audio clock differs")
+    return video[0], video[1], video[2], audio[2]
+
+
+def compare_boundaries(scale, count, video, audio):
+    """Count differing cumulative positions, excluding the separately determined endpoint."""
+    expected = chunk_projection(scale, count)
+    require(expected == (video, audio), "Observed video or stereo chunks differ from projection")
+    group = scale // 1000
+    interval = (group-1) * 1001
+    step = interval*90000//scale
+    bad = [0, 0, 0, 0]
+    observed = 0
+    for i, size in enumerate(audio[:-1], 1):
+        observed += size
+        alternatives = (i*(step*RATE//90000), i*interval*RATE//scale,
+                        (i*interval*90000//scale)*RATE//90000, i*group*1001*RATE//scale)
+        for k, candidate in enumerate(alternatives):
+            bad[k] += int(candidate != observed)
+    return bad
+
+
+def archived_boundaries(root, row):
+    folder = root / row["run"]
+    meta = json.loads(pinned(folder / "capture.json", row["capture_sha256"]))
+    key = "CLIP/" + row["file"]
+    files = meta.get("files", meta.get("export"))
+    source = files[key]
+    identity = row["mp4_sha256"]
+    if identity in {"empty", "absent"}:
+        if identity == "absent":
+            require(source is None, "Missing entry unexpectedly present")
+        else:
+            require(source is not None and source["size"] == 0, "Empty file entry differs")
+        return
+    require(source["sha256"] == identity and source["size"] == int(row["bytes"]), "Receipt differs")
+    events = pinned(folder / "codec.jsonl", meta.get("codec") or meta["logs"]["codec.jsonl"])
+    start = (int(row["file"][1:5])-1)*3
+    create, opened, closed = map(json.loads, events.splitlines()[start:start+3])
+    scale, target = MODES[row["mode"]]
+    require((create["ev"], opened["ev"], closed["ev"]) == ("create_ch", "enc_start", "enc_stop") and
+            opened["valid"] is True and opened["gop_fidelity"] and
+            (opened["M"], opened["N"], opened["Nd"]) == (3, scale//2000, scale//1000) and
+            (opened["time_scale"], opened["num_units_in_tick"]) == (240000, 120120000//scale) and
+            opened["target_bps"] == target*1_000_000 and closed["why"] == "final_picture" and
+            closed["au_dropped"] == 0 and closed["frames"] == int(row["pictures"]), "GOP receipt differs")
+    movie = pinned(folder / row["file"], identity)
+    require(len(movie) == source["size"] and read_boundaries(movie) == boundary_row(row),
+            "Movie tables disagree with the ledger")
+
+
+def boundary_row(row):
+    return (MODES[row["mode"]][0], int(row["pictures"]), list(map(int, row["video_chunks"].split())),
+            list(map(int, row["stereo_chunks"].split())))
+
+
+def packet_chunks(packets):
+    """Recover chunks solely from gaps between consecutive, uncompressed PCM packets."""
+    end = -1
+    frames = 0
+    sizes = []
+    for packet in packets:
+        start, size = int(packet["pos"]), int(packet["size"])
+        require(start >= end and size > 0 and size % 4 == 0, "Invalid PCM packet extent")
+        require(int(packet["pts"]) == frames, "Discontinuous PCM packet timestamps")
+        if start != end:
+            sizes.append(0)
+        sizes[-1] += size//4
+        frames += size//4
+        end = start + size
+    require(bool(sizes), "No PCM packets")
+    return sizes
+
+
+def packet_audit(path, chunks):
+    """Observe stream-level duration separately from actual packet timestamps and sizes."""
+    values = []
+    for ignore in ("0", "1"):
+        cmd = ["ffprobe", "-v", "error", "-ignore_editlist", ignore, "-protocol_whitelist", "file",
+               "-select_streams", "a", "-show_packets", "-show_entries",
+               "packet=pos,size,pts:stream=codec_name,time_base,duration_ts,nb_frames",
+               "-of", "json", str(path.resolve())]
+        report = json.loads(subprocess.check_output(cmd, timeout=30))
+        require(packet_chunks(report["packets"]) == chunks, "FFprobe packet grouping differs")
+        stream, = report["streams"]
+        require((stream["codec_name"], stream["time_base"], int(stream["nb_frames"])) ==
+                ("pcm_s16be", "1/48000", sum(chunks)), "Unexpected audio stream")
+        values.append(int(stream["duration_ts"])-sum(chunks))
+    return tuple(values)
+
+
+def boundaries(root=None, reverse=False, *, ffprobe=False):
+    """Public table check, optionally tied back to each private capture and MP4."""
+    ledger = rows(CHUNKS, CHUNKS_SHA)
+    result = {key: {"movies": 0, "pictures": 0, "stereo": 0, "interior": 0,
+                    "different": [0]*4, "affected_movies": [0]*4} for key in MODES}
+    identities = set()
+    require(root is not None or not ffprobe, "FFprobe needs private movies")
+    for row in reversed(ledger) if reverse else ledger:
+        if root is not None:
+            archived_boundaries(root, row)
+        digest = row["mp4_sha256"]
+        if digest in {"empty", "absent"}:
+            continue
+        require(digest not in identities, "Repeated movie identity")
+        identities.add(digest)
+        scale, count, video, audio = boundary_row(row)
+        errors = compare_boundaries(scale, count, video, audio)
+        item = result[row["mode"]]
+        item["movies"] += 1
+        item["pictures"] += count
+        item["stereo"] += sum(audio)
+        item["interior"] += len(audio)-1
+        if ffprobe:
+            normal, ignored = packet_audit(root / row["run"] / row["file"], audio)
+            label = f"{normal},{ignored}"
+            counts = item.setdefault("duration_offsets_normal_ignored", {})
+            counts[label] = counts.get(label, 0) + 1
+        for i, n in enumerate(errors):
+            item["different"][i] += n
+            item["affected_movies"][i] += int(n > 0)
+    return {"checked_private_files": root is not None, "modes": result,
+            "alternative_order": ["repeat_first", "direct", "late_tick_floor", "full_group"]}
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--tree", required=True, type=Path, help="ILCE-6400 v2.00 extracted dev tree")
-    parser.add_argument("--root", required=True, type=Path, help="private capture root in the E2300051 ledger")
+    parser.add_argument("--tree", type=Path, help="ILCE-6400 v2.00 extracted dev tree for the E2300051 replay")
+    parser.add_argument("--root", type=Path, help="private capture root for the selected ledger")
+    alternative = parser.add_mutually_exclusive_group()
+    alternative.add_argument("--boundaries", action="store_true", help="check the public E2300052 table")
+    alternative.add_argument("--movie", type=Path, help="test one local XAVC S MP4 against E2300052")
+    parser.add_argument("--ffprobe", action="store_true", help="independent packet check with --boundaries --root")
     parser.add_argument("--reverse", action="store_true")
     args = parser.parse_args(argv)
+    if args.ffprobe and not (args.boundaries and args.root):
+        parser.error("--ffprobe requires --boundaries and --root")
     try:
-        print(json.dumps(verify(args.tree, args.root, args.reverse), sort_keys=True, indent=2))
-    except (OSError, KeyError, ValueError) as error:
-        parser.error(f"E2300051 requires the original extraction and indexed private captures. {error}")
+        if args.movie:
+            if args.tree or args.root or args.reverse:
+                parser.error("--movie takes only a local MP4 path")
+            scale, count, video, audio = read_boundaries(args.movie.read_bytes())
+            expected_video, expected_audio = chunk_projection(scale, count)
+            result = {"observed": [video, audio], "projected": [expected_video, expected_audio],
+                      "matches": (video, audio) == (expected_video, expected_audio)}
+        elif args.boundaries:
+            if args.tree:
+                parser.error("--boundaries uses a table and optional --root, without the firmware tree")
+            result = boundaries(args.root, args.reverse, ffprobe=args.ffprobe)
+        else:
+            if not args.tree or not args.root:
+                parser.error("E2300051 requires --tree DEV and --root CAPTURES")
+            result = verify(args.tree, args.root, args.reverse)
+        print(json.dumps(result, sort_keys=True, indent=2))
+        if args.movie and not result["matches"]:
+            parser.exit(1)
+    except (OSError, KeyError, ValueError, StructError, subprocess.SubprocessError) as error:
+        parser.error(f"XAVC audio check failed. {error}")
 
 
 if __name__ == "__main__":
