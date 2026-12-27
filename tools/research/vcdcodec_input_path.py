@@ -194,8 +194,17 @@ class ArmProducer:
                 # Explicit lower-level parameter controls, including formats
                 # 4 and 5. The SFMC caller above never produces chroma one.
                 request = request[:0x40] + struct.pack("<3I", depth, comp, chroma) + request[0x4C:]
-        cpu.mem_write(self.KEY, request)
+        return self.start_picture(record, fmt, request, (w, h, x, y, pitch), coding, 1 - word(record, 0x10))
+
+    def copy_request(self, request):
+        self.cpu.mem_write(self.KEY, request)
         self._call(0x63D56170, self.CTX, self.KEY)
+
+    def start_picture(self, record, fmt, request, geometry, coding, scan):
+        """Continue from an existing guest lookup, including a fallback row."""
+        cpu = self.cpu
+        w, h, x, y, pitch = geometry
+        self.copy_request(request)
         check("start block copy", cpu.mem_read(self.CTX + 0x76C, 0x74) == request, True)
         cpu.mem_write(self.CTX + 0x7F0, struct.pack("<I", 30))  # picture timing fixture
         # The caller clears the output at 0x639cfa66. A valid start stops
@@ -208,7 +217,6 @@ class ArmProducer:
             return None
         check("ARM format store", stores, [(0x639C803A, 1, fmt)])
         start = bytes(cpu.mem_read(self.START, 0x248))
-        scan = 1 - word(record, 0x10)
         check("ARM geometry", struct.unpack_from("<BBxx5I", start, 8),
               (scan, int(bool(x or y)), x, y, w, h, pitch))
         check("ARM format, type, coding", (start[0x50], start[0x88], start[0x8A]), (fmt, 1, 1 - coding))
@@ -439,6 +447,8 @@ def commands(blocks):
 class Vcd(cxd.UnicornCxdMipsRunner):
     """Keep the original CXD decoder, strict faults and branch-delay handling."""
 
+    step_limit = 20_000
+
     def __init__(self, raw):
         super().__init__(raw)
         # Seal code and tables. Only the guest data areas and experiment RAM
@@ -456,6 +466,11 @@ class Vcd(cxd.UnicornCxdMipsRunner):
         self.call(0x80004368)  # heap
         self.call(0x80007F94)  # MsgLib::initFirst
         self.call(0x800080D8, via=(0x8011D738, 0x800F144C))  # initPerCpu
+        self.initialize_contract()
+        self.initial = self._ram()
+
+    def initialize_contract(self):
+        """E3600017 starts at an already open channel."""
         self.call(0x800EB6AC, ADAPTOR)
         self.call(0x800ED6FC, ADAPTOR - 0xCC8)
         self.call(0x801015F4, CTRL, 6, 7, 8)
@@ -468,7 +483,6 @@ class Vcd(cxd.UnicornCxdMipsRunner):
         self.put(START + 0x200, 0x0F00)
         self.call(0x800E2760, STATE, START + 0x200)
         check("open state", word(self.read(STATE + 8)), 1)
-        self.initial = self._ram()
 
     def _ram(self):
         return tuple((page, self.read(page, 4096)) for page in sorted(self._dirty_pages)
@@ -489,8 +503,11 @@ class Vcd(cxd.UnicornCxdMipsRunner):
     def reg(self, index):
         return self.uc.reg_read(self.uc_gprs[index])
 
+    def boundary(self, pc):
+        return pc in STOPS
+
     def _hook_code(self, cpu, pc, size, user_data):
-        if pc in STOPS or not cxd.IMG1_TEXT_RANGE[0] <= pc < cxd.IMG1_TEXT_RANGE[1]:
+        if pc == ASSERT or not cxd.IMG1_TEXT_RANGE[0] <= pc < cxd.IMG1_TEXT_RANGE[1] or self.boundary(pc):
             self.exit_pc = pc
             cpu.emu_stop()
             return
@@ -517,7 +534,7 @@ class Vcd(cxd.UnicornCxdMipsRunner):
         # The base runner resets dirty pages per call. Carry this case's RAM
         # forward, including guest writes, without reusing a previous frame.
         self.path, self.io, self.validation_returns, self.exit_pc = [], [], [], None
-        returned, result, state = self.run(entry, *args, mem_writes=self._ram(), max_steps=20_000)
+        returned, result, state = self.run(entry, *args, mem_writes=self._ram(), max_steps=self.step_limit)
         pc = self.uc.reg_read(self.mc.UC_MIPS_REG_PC)
         check(f"{entry:#x} exit at {pc:#x}", self.exit_pc, end)
         check("guest fault", (state.exception, state.touched_ucp, self._stop_reason), (None, False, None))
@@ -530,11 +547,15 @@ class Vcd(cxd.UnicornCxdMipsRunner):
             check(f"memory after {entry:#x} at {va:#x}", word(self.read(va)), value)
         return result
 
-    def stage(self, blocks, *, warm=False, gate=None, empty=False):
+    def restore_pages(self, pages):
+        """Start a separate replay from guest data saved by _ram()."""
         self._restore_dirty()
-        for page, data in self.initial:
+        for page, data in pages:
             self.uc.mem_write(page, data)
             self._dirty_pages.add(page)
+
+    def stage(self, blocks, *, warm=False, gate=None, empty=False):
+        self.restore_pages(self.initial)
         start, pic = commands(blocks)
         for address, data in ((START, start), (PICTURE, pic), (BASEBAND, blocks.baseband),
                               (STREAM, blocks.stream), (PARAMS, blocks.params)):

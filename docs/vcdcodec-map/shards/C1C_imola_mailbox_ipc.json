@@ -46,7 +46,7 @@
         "address": "0x800dc78c",
         "state": "SPEC_READY",
         "goal": "Map the ARM IMOLA<->VCD command mailbox: ring/queue framing, request/response headers, ownership and acknowledgement.",
-        "note": "E3600017 corrects E0873. The four response groups use 0x8018da48 with stride 0x18. Group 0 loads the +8 pointer and stores to 0xbf044020 at 0x800dc834. A zero status there can precede a dependent per-picture rejection. Live mailbox transport is open.",
+        "note": "E3600017 corrects E0873. The four response groups use 0x8018da48 with stride 0x18. Group 0 loads the +8 pointer and stores to 0xbf044020 at 0x800dc834. A zero status there can precede a dependent per-picture rejection. Live mailbox transport is open. E3600024 also sees a zero-status response when a third valid primary request enters the backlog with two already in flight. No dependent picture check ran during this dispatch.",
         "source": [
           "recipe/vcdcodec-phase0",
           "E0873",
@@ -58,7 +58,8 @@
         "evidence": [
           "E0886",
           "E0887",
-          "E3600017"
+          "E3600017",
+          "E3600024"
         ]
       },
       {
@@ -67,7 +68,7 @@
         "address": "0x80118c98",
         "state": "SPEC_READY",
         "goal": "Recover the encoder open-parameter struct shared by ARM create_imola_enc_start_param and VCD 0x80118c98: field order, offsets and units.",
-        "note": "E3600017 connects the ILCE-6400 updater ARM start output at +8 (0x80-byte baseband block) and +0x88 (0x1c0-byte stream block) to separately staged VCD commands. For AVC, InputFormat is baseband +0x48. Stream +0x19/+0x1a select the internal format. Decode command 0x28 checks baseband +0x49.",
+        "note": "E3600017 connects the ILCE-6400 updater ARM start output at +8 (0x80-byte baseband block) and +0x88 (0x1c0-byte stream block) to separately staged VCD commands. For AVC, InputFormat is baseband +0x48. Stream +0x19/+0x1a select the internal format. Decode command 0x28 checks baseband +0x49. E3600024 follows the separate channel record from 0x639ce2a0 into the CREATE 0x0f packet. Its dimensions can differ from both the baseband rectangle and the pitch. The tested ARM picture caller sets +0x34 to zero.",
         "source": [
           "recipe/vcdcodec-phase0",
           "E0815",
@@ -80,7 +81,8 @@
         "evidence": [
           "E0886",
           "E0887",
-          "E3600017"
+          "E3600017",
+          "E3600024"
         ]
       },
       {

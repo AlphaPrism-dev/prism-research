@@ -10941,7 +10941,8 @@
         "VCD40",
         "VCD41",
         "C3600004",
-        "C3600006"
+        "C3600006",
+        "C3600014"
       ],
       "inactive_claims": [
         "VCD03",
@@ -11032,7 +11033,8 @@
         "VCD40",
         "VCD41",
         "C3600004",
-        "C3600007"
+        "C3600007",
+        "C3600011"
       ],
       "inactive_claims": [
         "VCD36"
@@ -11073,17 +11075,20 @@
         "VCD08",
         "VCD23",
         "VCD26",
-        "VCD28",
         "VCD32",
         "VCD40",
         "VCD41",
         "C3600001",
         "C3600002",
         "C3600003",
-        "C3600007"
+        "C3600007",
+        "C3600010",
+        "C3600012",
+        "C3600015"
       ],
       "inactive_claims": [
         "VCD25",
+        "VCD28",
         "VCD30",
         "VCD36"
       ]
@@ -11113,7 +11118,8 @@
         "C3600003",
         "C3600005",
         "C3600006",
-        "C3600007"
+        "C3600007",
+        "C3600013"
       ],
       "inactive_claims": [
         "VCD25"
@@ -11245,7 +11251,8 @@
       ],
       "anchor": "vcdcodec.md#vcdcodec-gop-ctrl",
       "active_claims": [
-        "VCD16"
+        "VCD16",
+        "C3600012"
       ],
       "inactive_claims": []
     },
@@ -11267,24 +11274,85 @@
       ],
       "inactive_claims": []
     },
+    "vcdcodec.channel-geometry": {
+      "area": "vcdcodec",
+      "name": "ILCE-6400 AVC row selection and IMOLA channel allocation",
+      "kind": "function",
+      "address": null,
+      "aliases": [
+        "action_open_command",
+        "config_create_ch_param",
+        "0x639ce2a0",
+        "0x639c8af8",
+        "0x63e24648",
+        "0x63e28fcc",
+        "0x80118aac",
+        "0x801142e0",
+        "vcdcodec_avc_geometry"
+      ],
+      "anchor": "vcdcodec.md#vcdcodec-channel-geometry",
+      "active_claims": [
+        "C3600010",
+        "C3600011",
+        "C3600013",
+        "C3600016"
+      ],
+      "inactive_claims": []
+    },
+    "vcdcodec.mbp-es": {
+      "area": "vcdcodec",
+      "name": "MBP elementary stream cursor and header destination",
+      "kind": "function",
+      "address": null,
+      "aliases": [
+        "0x8014c948",
+        "0x804e67b4",
+        "0x804e5e70",
+        "0x804e7998",
+        "0x80533d28",
+        "0x80109e90",
+        "0x8010b204",
+        "0xbf072010",
+        "0x8322",
+        "0x800237f0"
+      ],
+      "anchor": "vcdcodec.md#vcdcodec-mbp-es",
+      "active_claims": [
+        "C3600017",
+        "C3600018"
+      ],
+      "inactive_claims": []
+    },
     "vcdcodec.header-creator-avc": {
       "area": "vcdcodec",
-      "name": "AVC header_creator_avc / header_ctrl_avc emitters (0x80070ea8..0x800750c8)",
+      "name": "AVC header_creator_avc and header_ctrl_avc emitters",
       "kind": "function",
       "address": null,
       "aliases": [
         "header_creator_avc.cxx",
         "header_ctrl_avc.cxx",
         "0x80070ea8",
-        "0x80074aec"
+        "0x80074aec",
+        "0x80071c38",
+        "0x800718f0",
+        "0x800792a8",
+        "0x80074250",
+        "frame_cropping",
+        "Extended_SAR"
       ],
       "anchor": "vcdcodec.md#vcdcodec-header-creator-avc",
       "active_claims": [
         "VCD20",
         "VCD24",
-        "VCD28"
+        "C3600012",
+        "C3600013",
+        "C3600015",
+        "C3600016",
+        "C3600017"
       ],
-      "inactive_claims": []
+      "inactive_claims": [
+        "VCD28"
+      ]
     },
     "vcdcodec.venc-ctrl-avc": {
       "area": "vcdcodec",
@@ -11295,12 +11363,22 @@
         "venc_ctrl_avc.cxx",
         "venc_hrd_avc.cxx",
         "0x8007d7a4",
-        "0x8007e270"
+        "0x8007e270",
+        "0x80099c74",
+        "0x80099ac4",
+        "0x8009c28c",
+        "0x80013b48",
+        "0x8002cc90",
+        "0xbf073504",
+        "0xbf073508"
       ],
       "anchor": "vcdcodec.md#vcdcodec-venc-ctrl-avc",
       "active_claims": [
         "VCD21",
-        "VCD24"
+        "VCD24",
+        "C3600012",
+        "C3600014",
+        "C3600018"
       ],
       "inactive_claims": []
     },
@@ -24600,7 +24678,7 @@
         "kind": "claim",
         "id": "VCD28",
         "file": "0873-vcdcodec-boot-mailbox-vui-and-sabin-container-decode.md",
-        "status": "verified-offline"
+        "status": "retracted"
       },
       {
         "area": "vcdcodec",
@@ -41995,6 +42073,77 @@
         "kind": "frontier",
         "id": "F02",
         "file": "3600017-vcdcodec-input-format.md"
+      }
+    ],
+    "E3600024": [
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "C3600010",
+        "file": "3600024-vcdcodec-avc-geometry.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "C3600011",
+        "file": "3600024-vcdcodec-avc-geometry.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "C3600012",
+        "file": "3600024-vcdcodec-avc-geometry.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "C3600013",
+        "file": "3600024-vcdcodec-avc-geometry.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "C3600014",
+        "file": "3600024-vcdcodec-avc-geometry.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "C3600015",
+        "file": "3600024-vcdcodec-avc-geometry.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "C3600016",
+        "file": "3600024-vcdcodec-avc-geometry.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "C3600017",
+        "file": "3600024-vcdcodec-avc-geometry.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "C3600018",
+        "file": "3600024-vcdcodec-avc-geometry.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "vcdcodec",
+        "kind": "frontier",
+        "id": "F04",
+        "file": "3600024-vcdcodec-avc-geometry.md"
       }
     ],
     "E3700001": [
@@ -70843,6 +70992,9 @@
       "vcdcodec"
     ],
     "3600017-vcdcodec-input-format.md": [
+      "vcdcodec"
+    ],
+    "3600024-vcdcodec-avc-geometry.md": [
       "vcdcodec"
     ],
     "3700001-viewunified2-live-snapshot-vtable-and-rec-dag-promotion.md": [

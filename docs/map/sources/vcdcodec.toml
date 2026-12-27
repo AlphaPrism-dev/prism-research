@@ -8,9 +8,9 @@ title = "vcd_firmware.bin: IMOLA codec CPU firmware (MIPS32LE)"
 scope = """
 The codec CPU image /usr/codec/vcd_firmware.bin from the CXD90045 codec partition
 (nflasha15/codec), its identity across bodies, the VBB receive and AVC configuration paths,
-the encoder start parameters and the VENC rate-target, HRD/VBV and GOP setters. E3600017
-also executes the corresponding ILCE-6400 2.00 updater ARM parameter producers separately
-from the MIPS32LE codec CPU."""
+the encoder start parameters and the VENC rate-target, HRD/VBV and GOP setters.
+E3600017 and E3600024 execute the ILCE-6400 2.00 ARM parameter producers, MIPS
+channel and header routines, MBP buffer setup and an ARM recorder consumer in separate windows."""
 not_covered = """
 End-to-end ARM to VCD transport, pixel fetches, IMOLA playback, a complete encoder,
 QEMU IMOLA model layers and physical verification of sample precision or layout."""
@@ -48,6 +48,7 @@ records = [
   "E3600015:vcdcodec",
   "E3600016:vcdcodec",
   "E3600017",
+  "E3600024",
 ]
 deep_reviewed = [
   "E0815:pre-imola-donor-audit",
@@ -67,6 +68,7 @@ deep_reviewed = [
   "E3600015:vcdcodec",
   "E3600016:vcdcodec",
   "E3600017",
+  "E3600024",
 ]
 
 [[entity]]
@@ -203,17 +205,31 @@ aliases = ["0x800439d0", "0x80043a6c", "GopDtq", "m_config_param->GopDtq == id"]
 summary = "Template getParam check that compares the fetched parameter's type word with the incoming message type id; the only instruction that loads the GopDtq assert string. It is a proxy type assertion, not a numeric GOP setter."
 
 [[entity]]
+id = "vcdcodec.channel-geometry"
+kind = "function"
+name = "ILCE-6400 AVC row selection and IMOLA channel allocation"
+aliases = ["action_open_command", "config_create_ch_param", "0x639ce2a0", "0x639c8af8", "0x63e24648", "0x63e28fcc", "0x80118aac", "0x801142e0", "vcdcodec_avc_geometry"]
+summary = "The open key selects separate AVC and channel records. CREATE sizes two pools from the channel extent. START uses an independent YC rectangle and input buffer width."
+
+[[entity]]
+id = "vcdcodec.mbp-es"
+kind = "function"
+name = "MBP elementary stream cursor and header destination"
+aliases = ["0x8014c948", "0x804e67b4", "0x804e5e70", "0x804e7998", "0x80533d28", "0x80109e90", "0x8010b204", "0xbf072010", "0x8322", "0x800237f0"]
+summary = "IMG1 supplies an ES range and a header reserve. In independent IMG2 windows, the guest selects a per-channel cursor and writes the same destination into UCP 0x601 and job +0xd4c. Actual driver initialization and completion are open."
+
+[[entity]]
 id = "vcdcodec.header-creator-avc"
 kind = "function"
-name = "AVC header_creator_avc / header_ctrl_avc emitters (0x80070ea8..0x800750c8)"
-aliases = ["header_creator_avc.cxx", "header_ctrl_avc.cxx", "0x80070ea8", "0x80074aec"]
-summary = "Annex-B bitstream writer (0x80070ea8, 0x80071008, 0x80071114, 0x80071370..0x800715c0 EBSP/0x03 prevention), AUD/SEI emitters (0x800735bc, 0x80073664), and SPS/PPS/AUD dispatch (0x80074aec) emitting NAL types 7/8/9 via 0x80074250."
+name = "AVC header_creator_avc and header_ctrl_avc emitters"
+aliases = ["header_creator_avc.cxx", "header_ctrl_avc.cxx", "0x80070ea8", "0x80074aec", "0x80071c38", "0x800718f0", "0x800792a8", "0x80074250", "frame_cropping", "Extended_SAR"]
+summary = "The installed queue-14 writer 0x800792a8 selects length or start-code prefixes. The SPS and VUI writers serialize dimensions, crop and sample aspect ratio. 0x80074250 has a conditional NAL index output."
 
 [[entity]]
 id = "vcdcodec.venc-ctrl-avc"
 kind = "function"
 name = "AVC venc_ctrl_avc encode control (0x8007d7a4, 0x8007e270)"
-aliases = ["venc_ctrl_avc.cxx", "venc_hrd_avc.cxx", "0x8007d7a4", "0x8007e270"]
+aliases = ["venc_ctrl_avc.cxx", "venc_hrd_avc.cxx", "0x8007d7a4", "0x8007e270", "0x80099c74", "0x80099ac4", "0x8009c28c", "0x80013b48", "0x8002cc90", "0xbf073504", "0xbf073508"]
 summary = "AVC encode-control entry 0x8007d7a4 bridging to rate-apply 0x80049ba4 and downstream encode/HRD setup."
 
 [[claim]]
@@ -411,7 +427,8 @@ evidence = ["E0868:vcdcodec"]
 [[claim]]
 id = "VCD28"
 entities = ["vcdcodec.header-creator-avc", "vcdcodec.start-param"]
-status = "verified-offline"
+status = "retracted"
+superseded_by = "C3600012"
 text = "SPS writer 0x80071c38 and VUI writer 0x800718f0 (+0x66c) serialize pic_width_in_mbs_minus1, pic_height_in_map_units_minus1, frame_cropping_flag/frame_crop_{left,right,top,bottom}_offset, and VUI aspect_ratio_idc/sar_width/sar_height directly from host parameters populated by 0x80099ac4 (KSEG0(*(msg+4))+0x84: +0x11/+0x12 MB dims via 0x8009c28c, +0x31..+0x33 aspect/SAR, u8 +0x34/+0x35 right/bottom crop) and 0x8009a77c; vcd_firmware.bin does not hardcode 16:9 or clamp 3:2 Open Gate dimensions (1996x1332, 3240x2160, 3840x2160)."
 evidence = ["E0873:vcdcodec"]
 
@@ -538,10 +555,10 @@ next = "E0868 proves codec start-param (0x80118c98) enforces stride >= align_up(
 id = "F04"
 title = "Non-stub H.264 encode path beyond SPS/PPS/VUI header emission and VBB receive"
 state = "in-progress"
-entities = ["vcdcodec.header-creator-avc", "vcdcodec.venc-ctrl-avc"]
-evidence = ["E0853", "E0873:vcdcodec"]
-next = "E0873 decoded slot +0x1c SPS (0x80071c38), VUI (0x800718f0), and host open-param populators (0x80099ac4, 0x8009c28c, 0x8009a77c). Remaining: trace the slice/macroblock encode submission loop below venc_ctrl_avc (0x8007d7a4)."
-read_in_result = "Slice/MB encode submission path below venc_ctrl_avc (0x8007d7a4)."
+entities = ["vcdcodec.channel-geometry", "vcdcodec.header-creator-avc", "vcdcodec.venc-ctrl-avc", "vcdcodec.mbp-es"]
+evidence = ["E0853", "E0873:vcdcodec", "E3600024"]
+next = "E3600024 reaches a pending RX job, MES command, MBP address calculation and serialized AVC headers in separate windows. Trace driver readiness, the release of two in-flight pictures, the source of the payload length and the missing 0x8322 event. Pixel DMA, slice payloads and recording remain open."
+read_in_result = "Correlated guest buffer handles and sizes through receive, encode and header completion."
 [[claim]]
 id = "VCD42"
 entities = ["vcdcodec.bin", "vcdcodec.mips32le"]
@@ -723,3 +740,66 @@ entities = ["vcdcodec.inputformat-contract", "vcdcodec.start-param", "vcdcodec.w
 status = "verified-offline"
 text = "The staged updater recording path copies profile +0x14 to context +0x140 at 0x63d3b4d0. This selects the width helper and feeds descriptor +0x3c. Slot 1 writer 0x6392a6c0 reduces it to zero or one at YC row +0x2f and leaves +0x36 unchanged. The original SSYC writer and reader preserve all 60 bytes. The timing call from 0x636a0d28 reaches SFMC start. For W=960, zero and nonzero yielded ID 6 with width 960 and ID 3 with width 1152, respectively. Profiles +0x340 and +0x31c both gave 1920x1080 and different input IDs on staged row 43. The camera's mode and profile keys remain unverified."
 evidence = ["E3600017"]
+
+[[claim]]
+id = "C3600010"
+entities = ["vcdcodec.channel-geometry", "vcdcodec.start-param"]
+status = "verified-offline"
+text = "ILCE-6400 2.00 ARM 0x639ce2a0 selects AVC and channel records independently. Of 148 seeds with size 3240x2160, 82 missed both tables, 66 matched by stream and height, six of those produced rejected 3840x4320 channels and 60 yielded square-sample 3240x2160 SPS in staged CPU windows. The 1920x1280 and 3840x2560 keys missed for all seeds."
+evidence = ["E3600024"]
+
+[[claim]]
+id = "C3600011"
+entities = ["vcdcodec.channel-geometry", "vcdcodec.width-align"]
+status = "verified-offline"
+text = "CREATE 0x0f checks width 96..4096 and height 96..2160 at 0x80118aac. With row 0 selectors, a direct 3240x2160 channel required 58195968 and 4653056 bytes versus 68452352 and 5373952 for the ARM-selected 3840x2160 channel. Either minimum minus one failed. START checks active geometry separately and rejected an odd width 405 after ARM height fallback."
+evidence = ["E3600024"]
+
+[[claim]]
+id = "C3600012"
+entities = ["vcdcodec.gop-ctrl", "vcdcodec.venc-ctrl-avc", "vcdcodec.header-creator-avc", "vcdcodec.start-param"]
+status = "verified-offline"
+text = "The staged GOP sets bit 0 at picture +0x184 and attaches 104 bytes from 0x8342 body +0x2c. 0x8009938c uses 0x800999f0 -> 0x80099c74 for this attachment. 0x80099ac4 is a conditional bit-3 update. An independent 60-byte 0x80014d9c input triggered both paths in order and changed the SPS from 3240x2160 square samples to 1080x720 with SAR 17:19."
+evidence = ["E3600024"]
+
+[[claim]]
+id = "C3600013"
+entities = ["vcdcodec.header-creator-avc", "vcdcodec.inputformat-contract", "vcdcodec.channel-geometry"]
+status = "verified-offline"
+text = "Original SPS and VUI writers 0x80071c38 and 0x800718f0 reflect the staged active YC size, scan, coded chroma and AVC row aspect. At 1996x1332 the progressive right/bottom offsets were 2/6 for 4:2:0 and 2/12 for 4:2:2. Within each row, IDs 3 and 6 gave pitches 2176 and 2048 and identical headers. At 1620x540 in field mode, rows 68 and 76 gave the same visible 1620x1080 with square and 4:3 samples respectively."
+evidence = ["E3600024"]
+
+[[claim]]
+id = "C3600014"
+entities = ["vcdcodec.venc-ctrl-avc", "vcdcodec.vbb-rx"]
+status = "verified-offline"
+text = "For the first queued MES job with an explicit readiness word, 0x8002cc90 wrote grouped extents to 0xbf073504 and byte-lane macroblock counts to 0xbf073508. Width 4080 gave 0x87ff at height 2160. Widths 4082 and 4096 gave 0x8700 while the VBB object stored 256 columns and the SPS stored 255 as width minus one in macroblocks. The hardware interpretation of zero is open."
+evidence = ["E3600024"]
+
+[[claim]]
+id = "C3600015"
+entities = ["vcdcodec.header-creator-avc", "vcdcodec.start-param"]
+status = "verified-offline"
+text = "The installed 0x800792a8 method with the IMG2 destination wrote length-prefixed SPS/PPS/AUD for stream +1 = 1 or start-code AUD/SPS/PPS for zero. ARM 0x639ba702 supplies a zero final argument for PICTURE +0x34. A separate aligned pointer there enabled a NAL index with offsets, types, SEI tags and end position. All 63 nonzero low-six-bit controls failed at 0x80116f1c."
+evidence = ["E3600024"]
+
+[[claim]]
+id = "C3600016"
+entities = ["vcdcodec.header-creator-avc", "vcdcodec.channel-geometry"]
+status = "verified-offline"
+text = "In separate ILCE-6400 updater libmpr windows, the original 1920x1080 AVC template retained its recorder dimensions across the VCD SPS set. The stored High profile enabled extension reads even for Main SPS, while the stored Main profile omitted them. Feeding the visible sizes separately to SetRecAttribute did not admit any tested exact 3:2 pair. No clip or cross-CPU transfer was observed."
+evidence = ["E3600024"]
+
+[[claim]]
+id = "C3600017"
+entities = ["vcdcodec.mbp-es", "vcdcodec.header-creator-avc"]
+status = "verified-offline"
+text = "IMG1 0x8014c948 fills the ES range, cursor candidate, reserve and rounded span. With a staged UCP status, IMG2 0x804e67b4 selects a cursor and writes cursor plus reserve and span to 0x601/602. The independent 0x804e5e70 window stores the same address at job +0xd4c via 0x804e7998. In the first job, base 0x25080000 and reserve 0xc00 gave 0x25080c00. No slice length was supplied."
+evidence = ["E3600024"]
+
+[[claim]]
+id = "C3600018"
+entities = ["vcdcodec.mbp-es", "vcdcodec.venc-ctrl-avc"]
+status = "verified-offline"
+text = "Queue 12 sends the same job pointer in 0x8307 to queue 21 and 0x8321 to queue 14. The uninitialized queue-21 handler asserts at line 0xde. A separate INIT message from 0x800eff20 led to 256 reads of zero at 0xbf072010 and assertion line 0x32 before a command write. The replay produced no 0x8322 event."
+evidence = ["E3600024"]

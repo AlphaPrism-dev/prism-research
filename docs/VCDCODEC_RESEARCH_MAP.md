@@ -183,17 +183,24 @@ Curated active denominator (E9668 + E9895):
 
 ## 7. Next boundaries
 
-- **C2A:** whether `sa_avce_*` accepts a 3:2 Open Gate frame (HD 1996x1332 or
-  6000x4000 into a 3840x2160 canvas) or clamps/rejects it.
+- **C2A:** [E3600024](evidence/3600024-vcdcodec-avc-geometry.md) separates
+  ARM row selection, CREATE allocation, START validation and the first MES
+  command. The hardware meaning of the zero column byte at widths 4082
+  and 4096 and the slice and level limits of `sa_avce_*` remain open.
 - **C2B:** [E3600017](evidence/3600017-vcdcodec-input-format.md) connects
   two original YC profiles to IDs 3 and 6. All seven staged input IDs reach
   channel-dependent address checks, the VBB driver and an AVC queue consumer.
   Stock profile selection, physical ID 5 packing and sample precision remain open.
-- **C2C:** whether the 3:2 aspect is signalled in SPS/VUI or only in the
-  container, and what `frame_cropping` describes.
+- **C2C:** [E3600024](evidence/3600024-vcdcodec-avc-geometry.md) measures
+  the IMG2 header destination, original SPS crop and VUI fields, both
+  prefix formats and a separate recorder consumer. A square-sample
+  3240×2160 SPS coexists with rejection of that recording attribute.
+  The payload length at job +0xe98, slice data and file output remain open.
 - **C1C:** [E3600017](evidence/3600017-vcdcodec-input-format.md) separates
-  the two command checks and the ARM and VCD parameter blocks. Live
-  transport, ownership and cache coherence remain outside that replay.
+  the two command checks and the ARM and VCD parameter blocks.
+  [E3600024](evidence/3600024-vcdcodec-avc-geometry.md) adds channel creation
+  and the queued third picture. Live transport, picture release, ownership
+  and cache coherence remain outside those replays.
 - **C2E / F01:** the rate vtable slots `+0x24`/`+0x30`/`+0x38` of `0x80047a70`
   and the producer of parameter `+0x2f`; the HRD timebase/units and the
   `$s4+0x6cc`/`$s4+0xa98` caller tables; the shipped range of the parameter `+5`
