@@ -220,6 +220,9 @@ Curated active denominator (E9668 + E9895):
   [E3600034](evidence/3600034-vcdcodec-result-ring.md) traces the
   versioned boot word and 543 late errors to the ARM allocation call.
   A separate continuation consumes grouped returns across slot 255.
+  [E3600035](evidence/3600035-vcdcodec-observed-ring.md) replays
+  1,857 captured HLE records with actual ARM acknowledgements. The
+  original writer reproduces 1,850 notifications with INIT pending.
   Physical transport, release and cache coherence remain open.
 - **C2E / F01:** the rate vtable slots `+0x24`/`+0x30`/`+0x38` of `0x80047a70`
   and the producer of parameter `+0x2f`; the HRD timebase/units and the

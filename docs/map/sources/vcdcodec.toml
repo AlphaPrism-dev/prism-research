@@ -15,7 +15,8 @@ recorder consumer in separate windows. E3600030 follows captured PICTURE slots
 through MIPS queue 3 and separate channel, VBB controller and driver calls.
 E3600031 traces the two INIT endpoints, service binding and channel-zero routing.
 E3600033 compares the two register paths and seven ARM consumers.
-E3600034 follows late error results through both CPU consumers."""
+E3600034 follows late error results through both CPU consumers.
+E3600035 checks captured HLE records and return operands in the original writer."""
 not_covered = """
 End-to-end ARM to VCD transport, pixel fetches, IMOLA playback, a complete encoder,
 QEMU IMOLA model layers and physical verification of sample precision or layout."""
@@ -59,6 +60,7 @@ records = [
   "E3600031",
   "E3600033",
   "E3600034",
+  "E3600035",
 ]
 deep_reviewed = [
   "E0815:pre-imola-donor-audit",
@@ -84,6 +86,7 @@ deep_reviewed = [
   "E3600031",
   "E3600033",
   "E3600034",
+  "E3600035",
 ]
 
 [[entity]]
@@ -251,7 +254,7 @@ summary = "The ARM command paths can agree on the immediate status even when a p
 id = "vcdcodec.result-ring"
 kind = "function"
 name = "IMOLA boot port, result writer and interrupt-side acknowledgement"
-aliases = ["vcdcodec_result_ring", "0x800e0db8", "0x800df42c", "0x800df474", "0x802ee400", "0x800e196c", "0xbf044104", "0xf4004104", "0x800e2030", "0x800e0f44", "0x800e16dc", "0x800e17cc", "0xbf044030", "0xf4004030", "0x639bac08", "0x639bab82", "0x639bad46", "0x639d2c04", "0x644951e7", "0x644951eb", "0x64370ae4", "0x64370af4", "0x800db540", "0x800e12d8", "0x80007938", "0x8000795c", "0x81221310"]
+aliases = ["vcdcodec_result_ring", "vcdcodec_observed_ring", "0x639d2932", "0x639bac22", "0x800e1404", "0x800e1414", "0x800e0db8", "0x800df42c", "0x800df474", "0x802ee400", "0x800e196c", "0xbf044104", "0xf4004104", "0x800e2030", "0x800e0f44", "0x800e16dc", "0x800e17cc", "0xbf044030", "0xf4004030", "0x639bac08", "0x639bab82", "0x639bad46", "0x639d2c04", "0x644951e7", "0x644951eb", "0x64370ae4", "0x64370af4", "0x800db540", "0x800e12d8", "0x80007938", "0x8000795c", "0x81221310"]
 summary = "The 0x4c0 callee initializes four result descriptors and writes a versioned BOOTED word. With INIT pending, late errors use a 16-bit serial and an eight-bit slot index. Independent ARM and MIPS windows return the reader position and can cover multiple records with one notification."
 
 [[entity]]
@@ -599,8 +602,8 @@ id = "F04"
 title = "Non-stub H.264 encode path beyond SPS/PPS/VUI header emission and VBB receive"
 state = "in-progress"
 entities = ["vcdcodec.channel-geometry", "vcdcodec.header-creator-avc", "vcdcodec.venc-ctrl-avc", "vcdcodec.mbp-es", "vcdcodec.picture-opa", "vcdcodec.activation"]
-evidence = ["E0853", "E0873:vcdcodec", "E3600024", "E3600027", "E3600030", "E3600031", "E3600033", "E3600034"]
-next = "E3600034 connects late diagnostic slots and acknowledgement operands in separate CPU windows. Check interrupt routing and OS delivery. Establish device transitions at 0xbf072010 and 0xbe000010 and observe a native CREATE exchange. E3600027 separates slot length, aggregate counts and the 0x8322 notification. Correlate actual MBP command and UCP counters with the 0x20/0x30 mailbox events, COD/CBE interrupts, BSIO and picture release. Pixel DMA, slice payloads and recording remain open."
+evidence = ["E0853", "E0873:vcdcodec", "E3600024", "E3600027", "E3600030", "E3600031", "E3600033", "E3600034", "E3600035"]
+next = "E3600035 checks original publication and return with the captured result order. Establish the native producer of the result records. Establish device transitions at 0xbf072010 and 0xbe000010 and observe a native CREATE exchange. E3600027 separates slot length, aggregate counts and the 0x8322 notification. Correlate actual MBP command and UCP counters with the 0x20/0x30 mailbox events, COD/CBE interrupts, BSIO and picture release. Pixel DMA, slice payloads and recording remain open."
 read_in_result = "Correlated guest buffer handles and sizes through receive, encode and header completion."
 [[claim]]
 id = "VCD42"
@@ -951,3 +954,10 @@ entities = ["vcdcodec.result-ring", "vcdcodec.command-results"]
 status = "verified-offline"
 text = "543 late START and PICTURE errors reach the original 64-byte writer and 76-byte ARM allocation request with INIT still pending. Immediate and deferred service give 543 and 12 notifications respectively. Separate continuations return the consumed index through tags 0x204 and 0x205. The 302-record repeat preserves serial 256 at slot 0 and ends at 45. No OS return is supplied."
 evidence = ["E3600034"]
+
+[[claim]]
+id = "C3600045"
+entities = ["vcdcodec.result-ring", "vcdcodec.activation"]
+status = "verified-offline"
+text = "Replaying 1,857 measured HLE results through the separate IMG1 writer at 0x800e0f44 with actual ARM return words reproduced all 1,850 notifications and the final 1,811 live slots in nine P75 recordings. Each grouped recording had a single 2 to 2 transition at STOP. The encoder manager stayed in state 1. This covers publication with supplied payloads and leaves native encoding open."
+evidence = ["E3600035", "E3600034"]

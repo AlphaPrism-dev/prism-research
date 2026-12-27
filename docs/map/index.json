@@ -11371,7 +11371,8 @@
         "C3600038",
         "C3600039",
         "C3600041",
-        "C3600043"
+        "C3600043",
+        "C3600045"
       ],
       "inactive_claims": []
     },
@@ -11410,6 +11411,11 @@
       "address": null,
       "aliases": [
         "vcdcodec_result_ring",
+        "vcdcodec_observed_ring",
+        "0x639d2932",
+        "0x639bac22",
+        "0x800e1404",
+        "0x800e1414",
         "0x800e0db8",
         "0x800df42c",
         "0x800df474",
@@ -11440,7 +11446,8 @@
       "anchor": "vcdcodec.md#vcdcodec-result-ring",
       "active_claims": [
         "C3600043",
-        "C3600044"
+        "C3600044",
+        "C3600045"
       ],
       "inactive_claims": []
     },
@@ -42453,9 +42460,31 @@
       },
       {
         "area": "vcdcodec",
+        "kind": "claim",
+        "id": "C3600045",
+        "file": "3600034-vcdcodec-result-ring.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "vcdcodec",
         "kind": "frontier",
         "id": "F04",
         "file": "3600034-vcdcodec-result-ring.md"
+      }
+    ],
+    "E3600035": [
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "C3600045",
+        "file": "3600035-vcdcodec-observed-ring.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "vcdcodec",
+        "kind": "frontier",
+        "id": "F04",
+        "file": "3600035-vcdcodec-observed-ring.md"
       }
     ],
     "E3700001": [
@@ -71324,6 +71353,9 @@
     "3600034-vcdcodec-result-ring.md": [
       "vcdcodec"
     ],
+    "3600035-vcdcodec-observed-ring.md": [
+      "vcdcodec"
+    ],
     "3700001-viewunified2-live-snapshot-vtable-and-rec-dag-promotion.md": [
       "viewunified2"
     ],
@@ -74451,6 +74483,9 @@
       "platform-multidevice"
     ],
     "manifests/3600034-vcdcodec-result-ring.tsv": [
+      "platform-multidevice"
+    ],
+    "manifests/3600035-vcdcodec-observed-ring.tsv": [
       "platform-multidevice"
     ],
     "manifests/8129-dfeout-driver-sequences.csv": [

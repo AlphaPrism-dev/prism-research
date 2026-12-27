@@ -237,6 +237,7 @@ progress dashboards and JSONL ledgers. The generated SQLite databases live under
 | IMOLA INIT and channel binding | [E3600031](evidence/3600031-vcdcodec-activation.md) | `C1B_exception_isr_tasks.json`, `C1C_imola_mailbox_ipc.json` | `vcdcodec_activation` | `test_vcdcodec_activation` |
 | IMOLA command responses | [E3600033](evidence/3600033-vcdcodec-command-results.md) | [Two-channel ledger](evidence/manifests/3600033-vcdcodec-command-results.tsv) | `vcdcodec_picture_opa --channel-comparison` | `test_vcdcodec_picture_opa` |
 | IMOLA result ring | [E3600034](evidence/3600034-vcdcodec-result-ring.md) | [Two schedules](evidence/manifests/3600034-vcdcodec-result-ring.tsv) | `vcdcodec_result_ring` | `test_vcdcodec_result_ring` |
+| IMOLA observed publication order | [E3600035](evidence/3600035-vcdcodec-observed-ring.md) | [Return and cursor ledger](evidence/manifests/3600035-vcdcodec-observed-ring.tsv) | `vcdcodec_observed_ring` | `test_vcdcodec_observed_ring` |
 | `SPICA` / `CCNR` (`#spica`) | `docs/SPICA_RESEARCH_MAP.md` | `docs/spica-map/` (7 shards) | `spica_` | `test_spica_` |
 | `IDT_CAM` & `DMM` (`#dmm-ko`/`#idtdmm`) | `docs/IDTDMM_RESEARCH_MAP.md` | `docs/idtdmm-map/` (7 shards) | `idtdmm_`, `dmm_`, `idt_` | `test_idtdmm_`, `test_dmm_`, `test_idt_` |
 | `.uxc`/`.uxd` scenes (`#uxcscn`) | `docs/UXCSCN_RESEARCH_MAP.md` | `docs/uxcscn-map/` (7 shards) | `uxcscn_` | `test_uxcscn_` |

@@ -491,6 +491,10 @@ use `-processor AARCH64:LE:64:v8A -loader BinaryLoader`; never import these file
   uses the same six `--captures` sessions and `--dev` for the four
   updater components. Add `--reverse` to change the order of the
   recordings without changing the order of commands within each.
+  [The observed result replay](evidence/3600035-vcdcodec-observed-ring.md#inputs-and-setup)
+  takes `--vcd` and `--captures` for the separate nine-run P75 archive.
+  Its `--reverse` changes the recording order and retains the measured
+  delivery order inside each recording.
 - **Ghidra jar output:** no `buildGhidraJar` target exists in the working tree (searched
   2026-12-01). An uncommitted `.gitignore` entry describes `/ghidra.jar` as build output copied
   to the repository root; no tool in the tree writes it. The MCP jar builds to
