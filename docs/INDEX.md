@@ -49,6 +49,7 @@ For subject lookups (an address, symbol, device, or "is E0xxx still valid?") use
 | [plans/](plans/) | Research and feature plans, including the [open-gate rounds](plans/open-gate/README.md); plans are not evidence |
 | [evidence/notes/](evidence/notes/README.md) | Unnumbered dated notes with findings (motion sensor, L3 OSD progress, a6100 Picture Profiles, FW 2.00 builds, menu inventory), listed in the knowledge map |
 | [STATUS_LABELS.md](STATUS_LABELS.md) | The three status labels for mods, kits and cameras, and the standard mod README header |
+| [Choosing evidence and claim ids across branches](map/README.md#choosing-ids-across-open-branches) | Include work on other local Git refs with `knowledge_map next-ids --also-ref` |
 | [map/CLAIM_DISCIPLINE.md](map/CLAIM_DISCIPLINE.md) | What counts as delivering a backlog outcome: the [claim-coverage ledger](map/coverage.toml), its verdicts and gaps, and the `claim_coverage --check` gate that rejects a status claim the evidence does not support |
 | [porting/PORT_NOTES_TEMPLATE.md](porting/PORT_NOTES_TEMPLATE.md) | Record to fill when porting a mod or kit to another body |
 | [RELATED_REPOSITORIES.md](RELATED_REPOSITORIES.md) | Agent-facing catalog of related Sony research repositories, starting points, provenance rules and cross-model transfer limits |

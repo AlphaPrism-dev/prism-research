@@ -170,8 +170,10 @@ still valid?".
 - `coverage.toml` & `CLAIM_DISCIPLINE.md`: delivery ledger for Tier-1 backlog outcomes
   (`U-01`..`U-14`), validated by `python -m tools.research.claim_coverage --check` (`"mapped"`
   is not `"delivered"`).
-- Commands: `query`, `build`, `check` (CI guardrail; also `tests/test_knowledge_map.py`),
-  `todo` (deep-curation progress).
+- Commands include `query`, `build`, `check` (CI guardrail), `todo` (deep-curation
+  progress) and `next-ids --area AREA`. Repeat `--also-ref REF` to include unmerged
+  work in the [same lane](map/README.md#choosing-ids-across-open-branches).
+  See `tests/test_knowledge_map.py` and `tests/test_record_ids.py`.
 - Generated pages reflect the last `build`. If counts look stale against `sources/` or
   the evidence log, trust the TOMLs and run `check`/`build`.
 - **Maintenance rule:** when new evidence changes a mapped area, update the area TOML
