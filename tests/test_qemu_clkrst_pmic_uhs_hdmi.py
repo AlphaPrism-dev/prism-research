@@ -23,12 +23,26 @@ from tests.test_qemu_media import (
     submicro_crc,
     temporary_media,
 )
-from tools.research.qemu_boot_probe import QmpDisconnected, digest
+from tools.research.qemu_boot_probe import digest
 from tools.research.qemu_media import create_sdhc_fat32_image, sd_blockdev, sd_event
 
 
 @unittest.skipUnless(NATIVE_AVAILABLE, "Optional WSL/Linux sony-a6400 QEMU build absent")
 class QemuPrerequisitesHardwareTests(unittest.TestCase):
+    def wait_power_event(self, qmp, event, reason):
+        # No QMP request is outstanding. The client applies its existing
+        # observation deadline to each read, including unrelated events.
+        for _ in range(128):
+            message = qmp.read()
+            self.assertIn("event", message)
+            qmp.events.append(message)
+            if message["event"] in ("RESET", "SHUTDOWN"):
+                self.assertEqual(message["event"], event)
+                self.assertIs(message["data"]["guest"], True)
+                self.assertEqual(message["data"]["reason"], reason)
+                return
+        self.fail(f"Missing guest {event} in {qmp.events}")
+
     def test_e0705_remaining_mmio_windows_retire_cleanly(self):
         with temporary_media() as root:
             with qtest_machine(root, "sony-a6400", "-d", "unimp") as (io, _):
@@ -158,21 +172,30 @@ class QemuPrerequisitesHardwareTests(unittest.TestCase):
                 self.assertEqual(io.read(0xF3040004), 0)
 
     def test_pmic_soc_warm_reset_and_sram_gpio_poweroff(self):
+        # QEMU qtest uses dummy CPU threads. Exercise the complete running
+        # sequence with one CPU and the reset registers on the full board
+        # before starting its virtual clock. Both power off while running.
+        with self.subTest(topology="single"):
+            self.check_pmic_power_sequence("-smp", "1", start=True)
+        with self.subTest(topology="default"):
+            self.check_pmic_power_sequence(start=False)
+
+    def check_pmic_power_sequence(self, *args, start):
         with temporary_media() as root:
-            with qtest_machine(root, "sony-a6400,pmic-reset=on", "-no-shutdown") as (io, qmp):
+            with qtest_machine(root, "sony-a6400,pmic-reset=on", "-no-shutdown", *args, start=start) as (io, qmp):
                 # Boot xrstreq=1 write (BIT(4) without BIT(0)) must NOT reset
                 io.write(0xF2915044, 0x10)
                 self.assertEqual(io.read(0xF2915040), 0x10)
+                # Drain startup events before checking the boot-only write.
+                self.assertIs(qmp.request("query-status")["running"], start)
                 self.assertEqual([e for e in qmp.events if e.get("event") == "RESET"], [])
 
                 # Warm reset (cxd900x0_reset writes 0x11) must emit QMP RESET
                 io.write(0xF2915044, 0x11)
-                io.step(10_000)
-                qmp.request("query-status")
-                self.assertTrue(
-                    any(e.get("event") == "RESET" for e in qmp.events),
-                    f"Expected RESET event in {qmp.events}",
-                )
+                self.wait_power_event(qmp, "RESET", "guest-reset")
+                if not start:
+                    qmp.request("cont")
+                self.assertTrue(qmp.request("query-status")["running"])
 
                 # SRAM 0xFE020000 power-down sequence: DDR-A + DDR-B self-refresh
                 io.write(0xF0104090, 0x1AE)
@@ -186,15 +209,11 @@ class QemuPrerequisitesHardwareTests(unittest.TestCase):
                 io.write(0xF2910A44, 0x20)  # out high
                 io.write(0xF2915048, 0x10)  # XRSTREQ_CLR arms power-off
                 io.write(0xF2910A48, 0x20)  # P10.5 low -> cuts rails
-                io.step(10_000)
-                try:
-                    qmp.request("query-status")
-                except QmpDisconnected:
-                    pass
-                self.assertTrue(
-                    any(e.get("event") == "SHUTDOWN" for e in qmp.events),
-                    f"Expected SHUTDOWN event in {qmp.events}",
-                )
+                # GPIO requests shutdown directly. A qtest clock step here
+                # can race the transition to the -no-shutdown stopped state.
+                self.wait_power_event(qmp, "SHUTDOWN", "guest-shutdown")
+                state = qmp.request("query-status")
+                self.assertEqual((state["status"], state["running"]), ("shutdown", False))
 
     def test_p2s_ch1_imx284_recognizer_and_submicro_256b_hdmi(self):
         with temporary_media() as root:

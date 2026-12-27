@@ -430,7 +430,7 @@ class Qtest:
 
 
 @contextmanager
-def qtest_machine(root, machine, *args):
+def qtest_machine(root, machine, *args, start=True):
     log_path = root / f'{machine.split(",", 1)[0]}.log'
     with tempfile.TemporaryDirectory(prefix='a6400-media-') as runtime, \
             log_path.open('wb') as log:
@@ -450,8 +450,10 @@ def qtest_machine(root, machine, *args):
                 time.sleep(0.01)
             qmp = Qmp(qmp_path, time.monotonic() + 30)
             try:
-                # The qtest accelerator executes no CPUs, but timers need RUNNING.
-                qmp.request('cont')
+                # Timed peripherals need RUNNING. The PMIC test can inspect
+                # the reset event before resuming the default CPU topology.
+                if start:
+                    qmp.request('cont')
                 io = Qtest(qtest_path)
                 try:
                     yield io, qmp
