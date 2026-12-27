@@ -1237,6 +1237,10 @@ The earlier ILCE-6400 body has a separate [ARM picture replay](evidence/1300028-
 Run `python -m tools.research.avcam_imola_picture --dev "$dev"` for
 the updater controls. Add `--capture` and `--capture-sha256` together
 for one complete P62 receipt. These are QEMU inputs for the older body.
+The [CCNR checks](evidence/1300029-avcam-ccnr-movie-stripes.md#inputs-and-setup)
+add `--ccnr-movie-stripes on|off` for the six E1300029 captures. The two
+QMP controls need both register banks and the complete movie planes.
+Only the instrumented runs support a comparison with the ARM trace.
 
 ### 3.0 Run controller mode (default; acceptance E9399, snapshots E9396, rules in `docs/a6700-cp/FINDINGS.md` section (e))
 

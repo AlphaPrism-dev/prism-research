@@ -578,6 +578,7 @@
       "anchor": "avcam.md#avcam-a6400-map-build",
       "active_claims": [
         "C1300039",
+        "C1300040",
         "AVC01",
         "AVC03",
         "AVC04",
@@ -710,7 +711,8 @@
       ],
       "anchor": "avcam.md#avcam-imola-picture",
       "active_claims": [
-        "C1300039"
+        "C1300039",
+        "C1300040"
       ],
       "inactive_claims": []
     },
@@ -25429,6 +25431,22 @@
         "kind": "claim",
         "id": "C1300039",
         "file": "1300028-avcam-imola-picture.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300040",
+        "file": "1300028-avcam-imola-picture.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1300029": [
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300040",
+        "file": "1300029-avcam-ccnr-movie-stripes.md",
         "status": "verified-offline"
       }
     ],
@@ -66775,6 +66793,9 @@
     "1300028-avcam-imola-picture.md": [
       "avcam"
     ],
+    "1300029-avcam-ccnr-movie-stripes.md": [
+      "avcam"
+    ],
     "1600001-dmm-f03-rule0-headroom-and-dynamic-pool-resizing.md": [
       "dmm-idt"
     ],
@@ -73922,6 +73943,9 @@
       "platform-multidevice"
     ],
     "manifests/1300028-imola-runs.tsv": [
+      "platform-multidevice"
+    ],
+    "manifests/1300029-ccnr-runs.tsv": [
       "platform-multidevice"
     ],
     "manifests/8129-dfeout-driver-sequences.csv": [

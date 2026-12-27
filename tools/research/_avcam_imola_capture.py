@@ -389,7 +389,34 @@ def replay(images, hits, count, window, watched):
     return reports, cpu.windows, active
 
 
-def compare(images, manifest, expected):
+def check_policy(doc, stripes):
+    """Keep the original P62 contract and the explicit CCNR measurements separate."""
+    opts = doc["args"]
+    if stripes is None:
+        check("requested_ccnr" not in doc and "ccnr_stripes" not in doc, "Specify --ccnr-movie-stripes")
+    else:
+        check(
+            stripes in ("on", "off")
+            and type(doc["requested_ccnr"]) is int
+            and doc["requested_ccnr"] == int(stripes == "on")
+            and doc["ccnr_stripes"] is (stripes == "on"),
+            "CCNR property mismatch",
+        )
+    if opts["profile"] == "none":
+        check(
+            stripes is not None
+            and opts["unimp"] is False
+            and "cap" not in doc
+            and not ({"tcg.jsonl", "unimp.log", "profile.tsv"} & doc["logs"].keys())
+            and all(row["trace"] == 0 for row in doc["samples"]),
+            "Expected a QMP-only control",
+        )
+        return False
+    check(opts["profile"] == "p62" and opts["unimp"] is True and doc["cap"] == 95_000, "P62 settings")
+    return True
+
+
+def compare(images, manifest, expected, stripes=None):
     from tools.research import _avcam_imola_media as media
 
     doc = json.loads(pinned(manifest, expected, 1 << 20))
@@ -402,26 +429,19 @@ def compare(images, manifest, expected):
         "Finished F01 capture",
     )
     check(
-        opts["profile"] == "p62"
-        and opts["cold"] is True
-        and opts["unimp"] is True
+        opts["cold"] is True
         and type(opts["count"]) is int
         and opts["count"] == 1
-        and doc["cap"] == 95_000
         and doc["boot"]["sequencer"]["step"] == 42,
-        "P62 acquisition settings",
+        "Single cold recording",
     )
     check(re.fullmatch("[0-9a-f]{64}", doc["qemu"]), "Executable digest")
+    traced = check_policy(doc, stripes)
     root = manifest.parent
-    profile = captured_file(root, doc, "profile.tsv", 8192)
-    check(profile.split() == PROFILE.read_bytes().split(), "Unexpected probes")
     count, total = series(root, doc)
-    hits = events(captured_file(root, doc, "tcg.jsonl", 96 << 20))
-    grouping(hits, count)
     mode = opts["mode"]
     check(doc["phase"] in (("odd", "even") if mode.startswith("4k24") else ("off",)), "SYSV phase")
     width, height, period = FORMATS[mode][:3]
-    nested = transport(hits, captured_file(root, doc, "unimp.log", 128 << 20), period)
 
     def window(tag, pa, size):
         (row,) = [v for v in doc["samples"] if v["tag"] == tag]
@@ -429,6 +449,29 @@ def compare(images, manifest, expected):
         check(len(data) == size, f"Short {tag} window {pa:#x}")
         return data
 
+    item = doc["export"]["CLIP/C0001.MP4"]
+    data = pinned(root / "C0001.MP4", item["sha256"], 256 << 20)
+    check(len(data) == item["size"], "Movie size")
+    samples, config = media.video(data, count)
+    if not traced:
+        return {
+            "capture_sha256": expected,
+            "mode": mode,
+            "pictures": count,
+            "observation": "QMP and MP4 only",
+            "ccnr": media.plane_bytes(window, width, height, stripes),
+            "media": {
+                "mp4_sha256": item["sha256"],
+                "sample_bytes": sum(n for _, n in samples),
+                "sample_sha256": sha(b"".join(data[p : p + n] for p, n in samples)),
+            },
+        }
+
+    profile = captured_file(root, doc, "profile.tsv", 8192)
+    check(profile.split() == PROFILE.read_bytes().split(), "Unexpected probes")
+    hits = events(captured_file(root, doc, "tcg.jsonl", 96 << 20))
+    grouping(hits, count)
+    nested = transport(hits, captured_file(root, doc, "unimp.log", 128 << 20), period)
     check(
         window("c1record", 0x004D8CA0, 16) == pack(*LIMITS) and window("c1record", 0x004F77E8, 4) == bytes(4),
         "Kernel mapping",
@@ -453,12 +496,8 @@ def compare(images, manifest, expected):
     reports, windows, active = plain
     check(type(total) is int and 0 < total <= CAPACITY - 128 * count - 4095, "Invalid elementary stream size")
     ring = window("c1after", ES, (total + 128 * count + 4095) & ~4095)
-    item = doc["export"]["CLIP/C0001.MP4"]
-    data = pinned(root / "C0001.MP4", item["sha256"], 256 << 20)
-    check(len(data) == item["size"], "Movie size")
-    samples, config = media.video(data, count)
     result = media.spans(data, ring, reports, samples, config, period, total)
-    planes = media.before_and_after(window, hits, width, height)
+    planes = media.before_and_after(window, hits, width, height, stripes)
     return {
         "capture_sha256": expected,
         "trace_sha256": doc["logs"]["tcg.jsonl"],

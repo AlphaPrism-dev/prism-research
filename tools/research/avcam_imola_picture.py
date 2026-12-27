@@ -356,9 +356,11 @@ def controls(images, watched):
     }
 
 
-def exercise(dev, capture=None, capture_sha256=None):
+def exercise(dev, capture=None, capture_sha256=None, stripes=None):
     if (capture is None) != (capture_sha256 is None):
         raise ValueError("Pass --capture and --capture-sha256 together")
+    if stripes is not None:
+        check(capture is not None and stripes in ("on", "off"), "--ccnr-movie-stripes requires a capture")
     images = ensure_ready(dev)
     plain = controls(images, False)
     check(controls(images, True) == plain, "Controls changed with hooks")
@@ -366,18 +368,23 @@ def exercise(dev, capture=None, capture_sha256=None):
     if capture is not None:
         from tools.research._avcam_imola_capture import compare
 
-        output["capture"] = compare(images, capture, capture_sha256)
+        output["capture"] = compare(images, capture, capture_sha256, stripes)
     return output
 
 
 def main(argv=None):
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--dev", type=Path, required=True, help="ILCE-6400 v2.00 0700_part_image/dev")
-    cli.add_argument("--capture", type=Path, help="optional P62 capture.json including the ES and closed MP4")
+    cli.add_argument("--capture", type=Path, help="optional P62 or E1300029 QMP recording manifest")
     cli.add_argument("--capture-sha256", help="expected capture manifest digest")
+    cli.add_argument(
+        "--ccnr-movie-stripes",
+        choices=("on", "off"),
+        help="verify the selected CCNR mode and both register banks on E1300029 captures",
+    )
     opts = cli.parse_args(argv)
     try:
-        result = exercise(opts.dev, opts.capture, opts.capture_sha256)
+        result = exercise(opts.dev, opts.capture, opts.capture_sha256, opts.ccnr_movie_stripes)
     except (OSError, KeyError, ValueError, TypeError, struct.error) as error:
         cli.error(str(error))
     print(json.dumps(result, indent=2, sort_keys=True))

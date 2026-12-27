@@ -27,6 +27,7 @@ records = [
   "E1300002",
   "E1300003",
   "E1300028",
+  "E1300029",
 ]
 deep_reviewed = [
   "E0759",
@@ -42,6 +43,7 @@ deep_reviewed = [
   "E1300002",
   "E1300003",
   "E1300028",
+  "E1300029",
 ]
 not_covered = """
 DMM kernel driver internals (dmm-idt area), per-mod FilmSimulations/SLog3Ext userland
@@ -116,6 +118,13 @@ entities = ["avcam.a6400_map_build", "avcam.imola-picture"]
 status = "verified-offline"
 text = "At ILCE-6400 v2.00 picture command 0x1f, ARM writes just one byte at +0x0c and a full OPA address at +0x10. The image address is the first word of that block. In four emulated recordings, original ARM windows reproduced all 357 commands and 140-byte reports, including the nonsequential return of the ninth and tenth blocks. All 100,222,209 bytes in the second reported spans matched the corresponding MP4 video samples. The 2,994 other bytes were parameter sets and delimiters."
 evidence = ["E1300028"]
+
+[[claim]]
+id = "C1300040"
+entities = ["avcam.a6400_map_build", "avcam.imola-picture"]
+status = "verified-offline"
+text = "With the opt-in CCNR stripe layout, the two 1920-wide active banks cover the full 3840-column test scene in each of six 4K movie planes. The disabled controls retain the 4,007,040-byte tail. In four additional P62 boots the original ARM windows reproduced all 348 picture commands and result reports. Both 4K30 QMP-only controls retained the same neutral encoded video. Physical layout and overlap filtering remain unverified."
+evidence = ["E1300029", "E1300028"]
 
 [[claim]]
 id = "AVC01"

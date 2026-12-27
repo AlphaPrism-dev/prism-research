@@ -17,6 +17,7 @@ from tools.research import _avcam_imola_media as media
 from tools.research import avcam_imola_picture as arm
 
 LEDGER = PROJECT_ROOT / "docs/evidence/manifests/1300028-imola-runs.tsv"
+STRIPES = PROJECT_ROOT / "docs/evidence/manifests/1300029-ccnr-runs.tsv"
 DEV = os.environ.get("PRISM_IMOLA_DEV")
 ROOT = os.environ.get("PRISM_IMOLA_P62")
 
@@ -75,6 +76,31 @@ def spans():
 
 
 class SourceInputs(unittest.TestCase):
+    def test_explicit_option_and_qmp_only_contract(self):
+        opts = {"profile": "none", "unimp": False}
+        doc = {
+            "args": opts,
+            "requested_ccnr": 0,
+            "ccnr_stripes": False,
+            "samples": [{"trace": 0}],
+            "logs": {"codec.jsonl": "a" * 64},
+        }
+        self.assertFalse(capture.check_policy(doc, "off"))
+        with self.assertRaisesRegex(ValueError, "requires a capture"):
+            arm.exercise(Path("."), stripes="on")
+        for selected in ("on", None):
+            with self.assertRaises(ValueError):
+                capture.check_policy(doc, selected)
+        for alteration in (
+            {"ccnr_stripes": 0},
+            {"requested_ccnr": False},
+            {"logs": {"tcg.jsonl": "7"}},
+            {"samples": [{"trace": 75}]},
+            {"cap": 95000},
+        ):
+            with self.assertRaises(ValueError):
+                capture.check_policy({**doc, **alteration}, "off")
+
     def test_require_paired_input_and_pin(self):
         with tempfile.TemporaryDirectory() as work:
             folder = Path(work)
@@ -136,6 +162,39 @@ class SourceInputs(unittest.TestCase):
 
 
 class MediaChecks(unittest.TestCase):
+    def test_match_both_register_banks_independently(self):
+        bases = [0x27000000, 0x277E9000]
+        data = {}
+        for side, base in enumerate((0xF3850000, 0xF3950000)):
+            bank = bytearray(0x510)
+            struct.pack_into("<4I", bank, 0x24, 1984, 2160, 1984, 540)
+            fields = (
+                (0xA0, side),
+                (0xF8, 1856 * side),
+                (0x46C, 7680),
+                (0x4B0, 64 * (1 + side)),
+                (0x4A4, bases[1 - side] + 1920 * side),
+            )
+            for off, val in fields:
+                struct.pack_into("<I", bank, off, val)
+            data[base] = bank
+            data[base + 0x1C00] = arm.pack(1, 2 - side, *([0] * 10), side, 0, 0, 0)
+            data[base + 0x2028] = arm.pack(1920, 540)
+            data[base + 0x3028] = arm.pack(1920, 2160)
+
+        def window(tag, pa, size):
+            self.assertEqual((tag, len(data[pa])), ("c1record", size))
+            return data[pa]
+
+        self.assertEqual(media.registers(window, False, bases), [1, 0])
+        for pa, off in ((0xF3850000, 0x4A4), (0xF3950000, 0xF8), (0xF3951C00, 4), (0xF3953028, 4)):
+            before = data[pa]
+            data[pa] = bytearray(before)
+            data[pa][off] ^= 1
+            with self.assertRaises(ValueError):
+                media.registers(window, False, bases)
+            data[pa] = before
+
     def test_separate_delimiter_and_payload(self):
         result = media.spans(*spans())
         self.assertEqual(result["sample_sha256"], arm.sha(b"abcdEFGH"))
@@ -206,6 +265,22 @@ class MediaChecks(unittest.TestCase):
 
 @unittest.skipUnless(DEV, "Set PRISM_IMOLA_DEV to the pinned updater dev directory")
 class LocalWindows(unittest.TestCase):
+    @unittest.skipUnless(os.environ.get("PRISM_CCNR_CAPTURES"), "Set PRISM_CCNR_CAPTURES for E1300029")
+    def test_stripe_replays_and_neutral_encodings(self):
+        root = Path(os.environ["PRISM_CCNR_CAPTURES"])
+        controls = {}
+        with STRIPES.open(encoding="ascii") as f:
+            for row in csv.DictReader(f, delimiter="\t"):
+                with self.subTest(run=row["run"]):
+                    source = root / row["run"] / "capture.json"
+                    result = arm.exercise(Path(DEV), source, row["capture_sha256"], row["stripes"])
+                    raw = (json.dumps(result, indent=2, sort_keys=True) + "\n").encode()
+                    self.assertEqual(arm.sha(raw), row["report_sha256"])
+                    if row["profile"] == "none":
+                        controls[row["stripes"]] = result["capture"]
+        self.assertEqual(controls["on"]["media"]["sample_sha256"], controls["off"]["media"]["sample_sha256"])
+        self.assertNotEqual(controls["on"]["ccnr"]["plane_sha256"], controls["off"]["ccnr"]["plane_sha256"])
+
     def test_controls(self):
         result = arm.exercise(Path(DEV))["controls"]
         self.assertEqual(result["windows"], 77)

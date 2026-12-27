@@ -99,8 +99,65 @@ def luma(width, height):
     )
 
 
-def before_and_after(window, hits, width, height):
-    """Compare every byte of the observed fixed QEMU extents. Never follow a guest address."""
+def registers(window, hd, bases):
+    """Read each unit independently. A pause can fall between left and right submissions."""
+    indices = []
+    for side, base in enumerate((0xF3850000, 0xF3950000)):
+        bank = window("c1record", base, 0x510)
+        regs = window("c1record", base + 0x1C00, 64)
+        sizes = [window("c1record", base + off, 8) for off in (0x2028, 0x3028)]
+        actual = tuple(word(bank, off) for off in (0x24, 0x28, 0x2C, 0x30, 0xA0, 0xF8, 0x46C, 0x4B0))
+        flags = tuple(word(regs, off) for off in (0, 4, 0x30))
+        geometry = [struct.unpack("<II", raw) for raw in sizes]
+        if hd and side:
+            check(
+                not any(actual + flags) and geometry == [(0, 0)] * 2 and word(bank, 0x4A4) == 0,
+                "Unexpected HD right output",
+            )
+            continue
+        expected = (
+            (1920, 1080, 1920, 648, 0, 0, 3840, 64)
+            if hd
+            else (1984, 2160, 1984, 540, side, side * 1856, 7680, 64 * (side + 1))
+        )
+        check(actual == expected, "Unexpected CCNR geometry")
+        check(flags == ((0, 0, 0) if hd else (1, 2 - side, side)), "Unexpected side controls")
+        check(geometry == [(1920, 648 if hd else 540), (1920, 1080 if hd else 2160)], "Active sizes")
+        address = word(bank, 0x4A4) - 1920 * side
+        check(address in bases, "Unknown MBL plane")
+        indices.append(bases.index(address))
+    return indices
+
+
+def plane_bytes(window, width, height, stripes=None):
+    """Check all extents independently of any instruction log."""
+    hd = width == 1920
+    count, size = (10 if hd else 6), width * height
+    bases = [0x27000000 + i * size for i in range(count)]
+    details = {}
+    if stripes is not None:
+        details = {"stripes": stripes, "paused_indices": registers(window, hd, bases)}
+    if hd or stripes == "on":
+        written = luma(width, height)
+    else:
+        # With the original local pitch the second write overlaps the first.
+        local = luma(1984, height)
+        written = local[:1920] + local
+    expected = written.ljust(size, b"\0")
+    for base in bases:
+        check(window("c1before", base, size) == bytes(size), "Nonempty initial image extent")
+        check(window("c1record", base, size) == expected, "Unexpected CCNR recording bytes")
+    return {
+        "planes": count,
+        "bytes_per_plane": size,
+        "unwritten_tail": size - len(written),
+        "plane_sha256": sha(expected),
+        **details,
+    }
+
+
+def before_and_after(window, hits, width, height, stripes=None):
+    """Compare the MBL and picture cycles in addition to the complete QEMU extents."""
     hd = width == 1920
     count, size = (10 if hd else 6), width * height
     bases = [0x27000000 + i * size for i in range(count)]
@@ -128,21 +185,11 @@ def before_and_after(window, hits, width, height):
     check(pictures[0] in bases, "Unknown first picture base")
     start = bases.index(pictures[0])
     check(pictures == [bases[(start + i) % count] for i in range(len(pictures))], "Picture address cycle")
-    # Existing HLE uses each local width as its pitch. The second program overlaps the first.
-    local = luma(1920 if hd else 1984, height)
-    written = local if hd else local[:1920] + local
-    expected = written.ljust(size, b"\0")
-    for base in bases:
-        check(window("c1before", base, size) == bytes(size), "Nonempty initial image extent")
-        check(window("c1record", base, size) == expected, "Unexpected CCNR recording bytes")
     return {
         "left": len(left),
         "right": len(right),
-        "planes": count,
         "first_index": start,
         "last_return_line": closed,
         "post_close_changes": changes,
-        "bytes_per_plane": size,
-        "unwritten_tail": size - len(written),
-        "plane_sha256": sha(expected),
+        **plane_bytes(window, width, height, stripes),
     }
