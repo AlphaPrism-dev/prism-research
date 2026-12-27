@@ -18,9 +18,7 @@ from struct import error as StructError
 from struct import pack, unpack_from
 
 from project_paths import PROJECT_ROOT
-from tools.research import libmpr_xavc_audio_window as window
-from tools.research.libmpr_mp4_writers import require
-from tools.research.libmpr_stock_media_files import Box, boxes, child, unpack
+from tools.research.libmpr_stock_media_files import Box, boxes, child, require, unpack
 
 MANIFESTS = PROJECT_ROOT / "docs/evidence/manifests"
 PROBES = MANIFESTS / "2300051-audio-probes.tsv"
@@ -145,6 +143,8 @@ def movie_chunks(movie, count, ring):
 
 def transfer(rows, units, count):
     """Separate whole descriptors released from stereo frames already written."""
+    from tools.research import libmpr_xavc_audio_window as window
+
     expected = count * 2002
     require(sum(units) == expected and 0 < len(units) < window.SLOTS-1, "Wrong PCM endpoint")
     require(units[:-1] == [FRAMES_PER_UNIT] * (len(units)-1) and 0 < units[-1] <= FRAMES_PER_UNIT,
@@ -168,6 +168,8 @@ def transfer(rows, units, count):
 
 def prefix(records, writer):
     """Slot zero is the initial reader. Do not supply future offers to an earlier check."""
+    from tools.research import libmpr_xavc_audio_window as window
+
     require(0 < writer <= len(records) < window.SLOTS, "Expected an unwrapped audio prefix")
     require(all(len(r) == window.STRIDE for r in records[:writer]), "Audio record length")
     data = b"".join(records[:writer])
@@ -185,6 +187,8 @@ def validate_reader(hits, name, count):
 
 def replay_terminal(w, records, before, last, branch):
     """Repeat the last-record test with the actual audio descriptors offered so far."""
+    from tools.research import libmpr_xavc_audio_window as window
+
     stride, writer, reader, _list, live_writer, live_reader = unpack_from("<6I", before.data)
     require((stride, writer, reader) == (24, live_writer, live_reader) and 0 <= reader < writer, "List input")
     visible = min(writer-reader, window.LIMIT)
@@ -212,6 +216,8 @@ def quota(delta, previous, carried_ticks):
 
 def replay_quota(w, records, fill, start, division, decision, output, terminal):
     """Original arithmetic and list walk up to the test of r8, before other mux gates."""
+    from tools.research import libmpr_xavc_audio_window as window
+
     m = w.m
     writer, reader = unpack_from("<II", fill.data, 4)
     slots = w._fill(window.Case("quota", reader, writer), prefix(records, writer))
@@ -323,6 +329,8 @@ def transfers(hits, video, audio, count):
 
 def audio_extent(m, mux, frame, info, amount, previous, available):
     """Run the actual PCM byte-list caller through its conditional branch."""
+    from tools.research import libmpr_xavc_audio_window as window
+
     m.put(mux + 0xB8, 1)
     m.put(mux + 0x368, info)
     m.put(frame + 0x0C, amount)
@@ -460,6 +468,8 @@ def validate_capture(directory, row, machines):
 
 
 def verify(tree: Path, root: Path, reverse=False):
+    from tools.research import libmpr_xavc_audio_window as window
+
     cases = rows(LEDGER, LEDGER_SHA)
     layouts = window.writers.BASES
     machines = [window._Window(window.ensure_ready(tree, base)) for base in (layouts[::-1] if reverse else layouts)]

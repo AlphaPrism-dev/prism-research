@@ -108,14 +108,18 @@ apparent mismatch to a camera clock.
 ## Inputs and setup
 
 Run from the repository root with Python 3.11 or newer. The first
-command needs only the public table and project modules. The single
+command needs only the public table, project modules and standard
+library. A clean-environment check caught a transitive Capstone import
+from the separate E2300051 replay. That import now occurs only when
+calling the original-code helpers. The unit test suite still uses
+the project dependencies. The single
 movie command accepts a local file from the same declared profiles.
 It exits with status 1 when observed and predicted chunks differ.
 The scope excludes the older non-reordered codec configuration and
 the unmatched clocks described in the [earlier timing study](https://github.com/AlphaPrism-dev/prism-research/blob/109c69d0c98020083937918b5fecaa85688f9684/docs/evidence/2300044-ilce6400-movie-track-clocks.md).
 
 ```sh
-python -m tools.research.libmpr_xavc_audio_carry --boundaries
+python -S -m tools.research.libmpr_xavc_audio_carry --boundaries
 python -m tools.research.libmpr_xavc_audio_carry --movie "$movie"
 python -m unittest -q tests.test_libmpr_xavc_audio_carry
 ```

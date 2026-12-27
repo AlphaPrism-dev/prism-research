@@ -2,6 +2,9 @@
 from __future__ import annotations
 
 import json
+import os
+import subprocess
+import sys
 import unittest
 from struct import pack
 
@@ -12,6 +15,15 @@ from tools.research.libmpr_stock_media_files import Box
 
 
 class BoundaryTests(unittest.TestCase):
+    def test_public_table_does_not_import_disassembly_providers(self):
+        env = os.environ.copy()
+        env.pop("PYTHONPATH", None)
+        proc = subprocess.run(
+            [sys.executable, "-B", "-S", "-m", "tools.research.libmpr_xavc_audio_carry", "--boundaries"],
+            cwd=carry.PROJECT_ROOT, env=env, capture_output=True, check=True, timeout=30,
+        )
+        self.assertEqual(json.loads(proc.stdout), carry.boundaries())
+
     def test_only_the_last_group_closes_at_the_full_duration(self):
         for hz, count, chunks, output in (
             (60000, 30, [30], [24024]),
