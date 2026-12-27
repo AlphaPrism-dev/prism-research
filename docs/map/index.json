@@ -10917,7 +10917,8 @@
         "VCD57",
         "VCD59",
         "C3600002",
-        "C3600005"
+        "C3600005",
+        "C3600021"
       ],
       "inactive_claims": [
         "VCD30",
@@ -11301,7 +11302,7 @@
     },
     "vcdcodec.mbp-es": {
       "area": "vcdcodec",
-      "name": "MBP elementary stream cursor and header destination",
+      "name": "MBP elementary stream cursor, length accounting and header destination",
       "kind": "function",
       "address": null,
       "aliases": [
@@ -11314,12 +11315,28 @@
         "0x8010b204",
         "0xbf072010",
         "0x8322",
-        "0x800237f0"
+        "0x800237f0",
+        "0x804f2fc0",
+        "0x804f3074",
+        "0x804f3088",
+        "0x804f308c",
+        "0x804e4274",
+        "0x801073ec",
+        "0x80024d34",
+        "0x80074080",
+        "0x8014bf58",
+        "0x8014c0a4",
+        "sum_isatd",
+        "vcdcodec_mbp_lengths"
       ],
       "anchor": "vcdcodec.md#vcdcodec-mbp-es",
       "active_claims": [
         "C3600017",
-        "C3600018"
+        "C3600018",
+        "C3600020",
+        "C3600021",
+        "C3600022",
+        "C3600023"
       ],
       "inactive_claims": []
     },
@@ -11348,7 +11365,9 @@
         "C3600013",
         "C3600015",
         "C3600016",
-        "C3600017"
+        "C3600017",
+        "C3600020",
+        "C3600023"
       ],
       "inactive_claims": [
         "VCD28"
@@ -11378,7 +11397,8 @@
         "VCD24",
         "C3600012",
         "C3600014",
-        "C3600018"
+        "C3600018",
+        "C3600022"
       ],
       "inactive_claims": []
     },
@@ -42146,6 +42166,42 @@
         "file": "3600025-vcdcodec-input-format.md"
       }
     ],
+    "E3600027": [
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "C3600020",
+        "file": "3600027-vcdcodec-mbp-lengths.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "C3600021",
+        "file": "3600027-vcdcodec-mbp-lengths.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "C3600022",
+        "file": "3600027-vcdcodec-mbp-lengths.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "C3600023",
+        "file": "3600027-vcdcodec-mbp-lengths.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "vcdcodec",
+        "kind": "frontier",
+        "id": "F04",
+        "file": "3600027-vcdcodec-mbp-lengths.md"
+      }
+    ],
     "E3700001": [
       {
         "area": "viewunified2",
@@ -70995,6 +71051,9 @@
       "vcdcodec"
     ],
     "3600025-vcdcodec-input-format.md": [
+      "vcdcodec"
+    ],
+    "3600027-vcdcodec-mbp-lengths.md": [
       "vcdcodec"
     ],
     "3700001-viewunified2-live-snapshot-vtable-and-rec-dag-promotion.md": [

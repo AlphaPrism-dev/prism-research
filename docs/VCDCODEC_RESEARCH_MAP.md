@@ -195,7 +195,10 @@ Curated active denominator (E9668 + E9895):
   the IMG2 header destination, original SPS crop and VUI fields, both
   prefix formats and a separate recorder consumer. A square-sample
   3240×2160 SPS coexists with rejection of that recording attribute.
-  The payload length at job +0xe98, slice data and file output remain open.
+  [E3600027](evidence/3600027-vcdcodec-mbp-lengths.md) separates the slot
+  length at job +0xe98 from the two-slot total copied to +0xb98.
+  Direct sequencer calls produce 0x8322. Actual counter values, interrupt
+  delivery, slice data and file output remain open.
 - **C1C:** [E3600025](evidence/3600025-vcdcodec-input-format.md) separates
   the two command checks and the ARM and VCD parameter blocks.
   [E3600024](evidence/3600024-vcdcodec-avc-geometry.md) adds channel creation

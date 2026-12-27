@@ -473,7 +473,9 @@ use `-processor AARCH64:LE:64:v8A -loader BinaryLoader`; never import these file
   and [the AVC geometry verifier](evidence/3600024-vcdcodec-avc-geometry.md#inputs-and-setup)
   accept the ILCE-6400 updater files with `--avcam` and `--vcd`. For
   `vcdcodec_avc_geometry`, `--reverse` reverses both the size and seed order
-  for a second run with the same expected receipt.
+  for a second run with the same expected receipt. The [MBP length verifier](evidence/3600027-vcdcodec-mbp-lengths.md#inputs-and-setup)
+  accepts the same image arguments and uses `--reverse` to reverse the eight
+  main cases and the two controls with identical slot lengths.
 - **Ghidra jar output:** no `buildGhidraJar` target exists in the working tree (searched
   2026-12-01). An uncommitted `.gitignore` entry describes `/ghidra.jar` as build output copied
   to the repository root; no tool in the tree writes it. The MCP jar builds to

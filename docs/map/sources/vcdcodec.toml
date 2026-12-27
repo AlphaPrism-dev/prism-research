@@ -9,8 +9,9 @@ scope = """
 The codec CPU image /usr/codec/vcd_firmware.bin from the CXD90045 codec partition
 (nflasha15/codec), its identity across bodies, the VBB receive and AVC configuration paths,
 the encoder start parameters and the VENC rate-target, HRD/VBV and GOP setters.
-E3600025 and E3600024 execute the ILCE-6400 2.00 ARM parameter producers, MIPS
-channel and header routines, MBP buffer setup and an ARM recorder consumer in separate windows."""
+E3600025, E3600024 and E3600027 execute the ILCE-6400 2.00 ARM parameter producers,
+MIPS channel and header routines, MBP buffer setup and length accounting and an ARM
+recorder consumer in separate windows."""
 not_covered = """
 End-to-end ARM to VCD transport, pixel fetches, IMOLA playback, a complete encoder,
 QEMU IMOLA model layers and physical verification of sample precision or layout."""
@@ -49,6 +50,7 @@ records = [
   "E3600016:vcdcodec",
   "E3600025",
   "E3600024",
+  "E3600027",
 ]
 deep_reviewed = [
   "E0815:pre-imola-donor-audit",
@@ -69,6 +71,7 @@ deep_reviewed = [
   "E3600016:vcdcodec",
   "E3600025",
   "E3600024",
+  "E3600027",
 ]
 
 [[entity]]
@@ -214,9 +217,9 @@ summary = "The open key selects separate AVC and channel records. CREATE sizes t
 [[entity]]
 id = "vcdcodec.mbp-es"
 kind = "function"
-name = "MBP elementary stream cursor and header destination"
-aliases = ["0x8014c948", "0x804e67b4", "0x804e5e70", "0x804e7998", "0x80533d28", "0x80109e90", "0x8010b204", "0xbf072010", "0x8322", "0x800237f0"]
-summary = "IMG1 supplies an ES range and a header reserve. In independent IMG2 windows, the guest selects a per-channel cursor and writes the same destination into UCP 0x601 and job +0xd4c. Actual driver initialization and completion are open."
+name = "MBP elementary stream cursor, length accounting and header destination"
+aliases = ["0x8014c948", "0x804e67b4", "0x804e5e70", "0x804e7998", "0x80533d28", "0x80109e90", "0x8010b204", "0xbf072010", "0x8322", "0x800237f0", "0x804f2fc0", "0x804f3074", "0x804f3088", "0x804f308c", "0x804e4274", "0x801073ec", "0x80024d34", "0x80074080", "0x8014bf58", "0x8014c0a4", "sum_isatd", "vcdcodec_mbp_lengths"]
+summary = "IMG1 supplies an ES range and header reserve. IMG2 uses a per-channel cursor and a slot length at job +0xe98. Separate sequencer callbacks reach the IMG1 header writer with a two-slot total at +0xb98. Actual driver initialization, counter values and interrupt delivery remain open."
 
 [[entity]]
 id = "vcdcodec.header-creator-avc"
@@ -556,8 +559,8 @@ id = "F04"
 title = "Non-stub H.264 encode path beyond SPS/PPS/VUI header emission and VBB receive"
 state = "in-progress"
 entities = ["vcdcodec.channel-geometry", "vcdcodec.header-creator-avc", "vcdcodec.venc-ctrl-avc", "vcdcodec.mbp-es"]
-evidence = ["E0853", "E0873:vcdcodec", "E3600024"]
-next = "E3600024 reaches a pending RX job, MES command, MBP address calculation and serialized AVC headers in separate windows. Trace driver readiness, the release of two in-flight pictures, the source of the payload length and the missing 0x8322 event. Pixel DMA, slice payloads and recording remain open."
+evidence = ["E0853", "E0873:vcdcodec", "E3600024", "E3600027"]
+next = "E3600027 separates slot length, aggregate counts and the 0x8322 notification. Correlate actual MBP command and UCP counters with the 0x20/0x30 mailbox events, COD/CBE interrupts, BSIO and picture release. Pixel DMA, slice payloads and recording remain open."
 read_in_result = "Correlated guest buffer handles and sizes through receive, encode and header completion."
 [[claim]]
 id = "VCD42"
@@ -803,3 +806,31 @@ entities = ["vcdcodec.mbp-es", "vcdcodec.venc-ctrl-avc"]
 status = "verified-offline"
 text = "Queue 12 sends the same job pointer in 0x8307 to queue 21 and 0x8321 to queue 14. The uninitialized queue-21 handler asserts at line 0xde. A separate INIT message from 0x800eff20 led to 256 reads of zero at 0xbf072010 and assertion line 0x32 before a command write. The replay produced no 0x8322 event."
 evidence = ["E3600024"]
+
+[[claim]]
+id = "C3600020"
+entities = ["vcdcodec.mbp-es", "vcdcodec.header-creator-avc"]
+status = "verified-offline"
+text = "With controlled AVC inputs, 0x804f2fe0 stores T = prior + extra + (part1 >> 3) + (part2 >> 3) at job +0xe94. It stores T at +0xe98 via 0x804f3074 for Annex B or T plus the +0xe8c word via 0x804f3088 for length prefixes. The IMG2 cursor and IMG1 bank method 0x8014bf58 agree on 4096 and 5120 bytes for lengths 1020 and 1027 with reserve 3072. IMG1 reads the copy at +0xd7c. Length 2055 hit its 5120-byte limit at line 0x11a."
+evidence = ["E3600027"]
+
+[[claim]]
+id = "C3600021"
+entities = ["vcdcodec.mbp-es", "vcdcodec.mips32le"]
+status = "verified-offline"
+text = "IMG2 routine 0x804f308c sums +0x54 and +0x4c separately across two 0x5c-byte slots into job +0xd18 and +0xd1c. In the 0x804e4274 reporting window the guest requests (0x30,0). Without semaphore initialization the sender took the wait arm. After 0x8050c5c0 copied the stock semaphore count, the call reached the first read of 0xbe000010. Strict COD and CBE entries still required UCP ports. No response was supplied."
+evidence = ["E3600027"]
+
+[[claim]]
+id = "C3600022"
+entities = ["vcdcodec.mbp-es", "vcdcodec.venc-ctrl-avc"]
+status = "verified-offline"
+text = "Direct IMG1 sequencer callbacks 0x80107208 and 0x801073ec move an original request through COD, CBE and BSIO and emit 0x30b and 0x30c. CBE first asserted at line 0x10b. A 1027-byte slot length with zero sum_isatd asserted at 0x264. Original IMG2 weight writers produced eight ones from the cold tables, allowing queue 12 to emit 0x8322 even with zero length. No interrupt delivery was observed."
+evidence = ["E3600027"]
+
+[[claim]]
+id = "C3600023"
+entities = ["vcdcodec.mbp-es", "vcdcodec.header-creator-avc"]
+status = "verified-offline"
+text = "0x80024d34 sends a 20-byte 0x8322 notification. Queue 14 enters 0x800792a8 with the pointer retained from the 24-byte 0x8321. The pre-copy template with no GOP attachment had 14 bytes of PPS and AUD. With identical lengths 1027 and 55, separate 0x80074080 calls passed 8672 or 8424 bits to 0x80074120 for job +0xb98 = 1070 or 1039 plus the same 14 header bytes. The auxiliary +0xb9c total did not enter this sum."
+evidence = ["E3600027"]

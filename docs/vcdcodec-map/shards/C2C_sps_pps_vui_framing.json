@@ -21,7 +21,7 @@
         "address": "0x80071c38",
         "state": "SPEC_READY",
         "goal": "Locate the H.264 SPS/PPS/VUI emission path and recover how pic_height_in_map_units, frame_cropping and the VUI aspect flags are written.",
-        "note": "E3600024 runs the installed queue-14 method 0x800792a8 with the destination computed separately by IMG2 at 0x804e7998. It emits length-prefixed SPS/PPS/AUD or Annex B AUD/SPS/PPS, followed by SEI on row 0. SPS and VUI entries are 0x80071c38 and 0x800718f0. Slice production and the originating completion event remain open.",
+        "note": "E3600024 runs the installed queue-14 method 0x800792a8 with the destination computed separately by IMG2 at 0x804e7998. It emits length-prefixed SPS/PPS/AUD or Annex B AUD/SPS/PPS, followed by SEI on row 0. SPS and VUI entries are 0x80071c38 and 0x800718f0. Slice production and the originating completion event remain open. E3600027 follows guest-produced 0x8321 and 0x8322 through the same job pointer to the pre-copy header writer. Sequencer callbacks are separate units. Actual UCP counts and mailbox delivery are open.",
         "source": [
           "recipe/vcdcodec-phase0",
           "E0853",
@@ -34,7 +34,8 @@
         "evidence": [
           "E0886",
           "E0887",
-          "E3600024"
+          "E3600024",
+          "E3600027"
         ]
       },
       {
