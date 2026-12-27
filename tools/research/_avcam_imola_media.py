@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import hashlib
+import shutil
 import struct
+import subprocess
 
 from tools.research.avcam_imola_picture import CAPACITY, ES, check, sha, word
 from tools.research.libmpr_stock_media_files import Box, boxes, child, unpack
@@ -85,6 +87,59 @@ def spans(data, ring, reports, samples, config, period, total):
         "es_sha256": sha(ring),
         "mp4_sha256": sha(data),
     }
+
+
+def verify_decode(path, plane, count):
+    """Compare visible samples in both edit policies, independently of encoder statistics."""
+    host = shutil.which("ffmpeg")
+    if not host:
+        raise FileNotFoundError("Missing ffmpeg on PATH. Install FFmpeg as described in E1300030.")
+    length = len(plane) * 3 // 2
+    expected = sha(plane + bytes([128]) * (len(plane) // 2))
+    for ignore in (0, 1):
+        args = [
+            host,
+            "-nostdin",
+            "-v",
+            "error",
+            "-xerror",
+            "-err_detect",
+            "explode",
+            "-protocol_whitelist",
+            "file",
+            "-threads",
+            "1",
+            "-ignore_editlist",
+            str(ignore),
+            "-i",
+            str(path.resolve()),
+            "-map",
+            "0:v:0",
+            "-fps_mode",
+            "passthrough",
+            "-pix_fmt",
+            "yuv420p",
+            "-hash",
+            "sha256",
+            "-f",
+            "framehash",
+            "-",
+        ]
+        try:
+            result = subprocess.run(args, check=True, capture_output=True, timeout=120, text=True)
+        except subprocess.SubprocessError as exc:
+            raise ValueError(f"FFmpeg failed with ignore_editlist={ignore}") from exc
+        check(not result.stderr, "Decoder reported an error")
+        rows = [r for r in result.stdout.splitlines() if not r.startswith("#")]
+        check(len(rows) == count, "Decoded picture count")
+        for i, row in enumerate(rows):
+            position = str(i + ignore)
+            check(
+                [col.strip() for col in row.split(",")]
+                == ["0", position, position, "1", str(length), expected],
+                f"Decoded picture {i}",
+            )
+    return {"frames": count, "decoded_bytes": count * length, "yuv420p_sha256": expected}
 
 
 def luma(width, height):

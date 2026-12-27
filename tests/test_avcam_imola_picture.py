@@ -10,6 +10,7 @@ import tempfile
 import unittest
 from dataclasses import replace
 from pathlib import Path
+from unittest.mock import patch
 
 from project_paths import PROJECT_ROOT
 from tools.research import _avcam_imola_capture as capture
@@ -18,6 +19,7 @@ from tools.research import avcam_imola_picture as arm
 
 LEDGER = PROJECT_ROOT / "docs/evidence/manifests/1300028-imola-runs.tsv"
 STRIPES = PROJECT_ROOT / "docs/evidence/manifests/1300029-ccnr-runs.tsv"
+LUMA = PROJECT_ROOT / "docs/evidence/manifests/1300030-static-luma-runs.tsv"
 DEV = os.environ.get("PRISM_IMOLA_DEV")
 ROOT = os.environ.get("PRISM_IMOLA_P62")
 
@@ -76,6 +78,10 @@ def spans():
 
 
 class SourceInputs(unittest.TestCase):
+    def test_static_decode_requires_selected_properties(self):
+        with self.assertRaisesRegex(ValueError, "requires --ccnr-movie-stripes"):
+            arm.exercise(Path("."), Path("capture.json"), "0" * 64, "off", True)
+
     def test_explicit_option_and_qmp_only_contract(self):
         opts = {"profile": "none", "unimp": False}
         doc = {
@@ -162,6 +168,37 @@ class SourceInputs(unittest.TestCase):
 
 
 class MediaChecks(unittest.TestCase):
+    def test_both_edit_origins_and_content_are_checked(self):
+        plane = bytes(range(16))
+        digest = arm.sha(plane + b"\x80" * 8)
+
+        def result(first, value=digest):
+            return media.subprocess.CompletedProcess([], 0, f"0,{first},{first},1,24,{value}\n", "")
+
+        def decode(records):
+            with (
+                patch.object(media.shutil, "which", return_value="ffmpeg"),
+                patch.object(media.subprocess, "run", side_effect=records),
+            ):
+                return media.verify_decode(Path("fixture.mp4"), plane, 1)
+
+        self.assertEqual(decode([result(0), result(1)])["yuv420p_sha256"], digest)
+        for bad in (result(1, "0" * 64), result(0), media.subprocess.CompletedProcess([], 0, "", "")):
+            with self.assertRaises(ValueError):
+                decode([result(0), bad])
+        with self.assertRaisesRegex(ValueError, "FFmpeg failed"):
+            decode([result(0), media.subprocess.TimeoutExpired("ffmpeg", 120)])
+
+    def test_static_ledger(self):
+        with LUMA.open(encoding="ascii") as f:
+            rows = list(csv.DictReader(f, delimiter="\t"))
+        self.assertEqual(len(rows), 4)
+        self.assertEqual({row["mode"] for row in rows}, set(capture.FORMATS))
+        self.assertEqual(sum(int(row["pictures"]) for row in rows), 330)
+        self.assertEqual(sum(int(row["sample_bytes"]) for row in rows), 88085309)
+        self.assertEqual(sum(int(row["decoded_bytes"]) for row in rows), 2706048000)
+        self.assertEqual(len({row["decoded_sha256"] for row in rows}), 2)
+
     def test_match_both_register_banks_independently(self):
         bases = [0x27000000, 0x277E9000]
         data = {}
@@ -265,6 +302,17 @@ class MediaChecks(unittest.TestCase):
 
 @unittest.skipUnless(DEV, "Set PRISM_IMOLA_DEV to the pinned updater dev directory")
 class LocalWindows(unittest.TestCase):
+    @unittest.skipUnless(os.environ.get("PRISM_LUMA_CAPTURES"), "Set PRISM_LUMA_CAPTURES for E1300030")
+    def test_movie_scene_replays(self):
+        root = Path(os.environ["PRISM_LUMA_CAPTURES"])
+        with LUMA.open(encoding="ascii") as f:
+            for row in csv.DictReader(f, delimiter="\t"):
+                with self.subTest(run=row["run"]):
+                    source = root / row["run"] / "capture.json"
+                    result = arm.exercise(Path(DEV), source, row["capture_sha256"], "on", True)
+                    raw = (json.dumps(result, indent=2, sort_keys=True) + "\n").encode()
+                    self.assertEqual(arm.sha(raw), row["report_sha256"])
+
     @unittest.skipUnless(os.environ.get("PRISM_CCNR_CAPTURES"), "Set PRISM_CCNR_CAPTURES for E1300029")
     def test_stripe_replays_and_neutral_encodings(self):
         root = Path(os.environ["PRISM_CCNR_CAPTURES"])

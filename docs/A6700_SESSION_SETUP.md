@@ -1241,6 +1241,10 @@ The [CCNR checks](evidence/1300029-avcam-ccnr-movie-stripes.md#inputs-and-setup)
 add `--ccnr-movie-stripes on|off` for the six E1300029 captures. The two
 QMP controls need both register banks and the complete movie planes.
 Only the instrumented runs support a comparison with the ARM trace.
+The [static movie experiment](evidence/1300030-avcam-imola-static-luma.md#inputs-and-setup)
+requires `--ccnr-movie-stripes on --imola-static-luma` together,
+the P62 receipt and FFmpeg on PATH. The verification compares each
+decoded picture to the sampled luma plane under both edit policies.
 
 ### 3.0 Run controller mode (default; acceptance E9399, snapshots E9396, rules in `docs/a6700-cp/FINDINGS.md` section (e))
 

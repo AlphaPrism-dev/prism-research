@@ -114,12 +114,28 @@ def captured_file(root, doc, name, limit):
     return pinned(root / name, doc["logs"][name], limit)
 
 
-def series(root, doc):
+def series(root, doc, static_luma=False):
     raw = captured_file(root, doc, "codec.jsonl", 1 << 20)
     create, start, stop = (json.loads(line) for line in raw.splitlines())
     check((create["ev"], start["ev"], stop["ev"]) == ("create_ch", "enc_start", "enc_stop"), "Codec order")
     check((create["ch"], create["es_base"], create["es_size"]) == (1, ES, CAPACITY), "ES identity")
     mode = doc["args"]["mode"]
+    gop = start.get("gop_fidelity", {})
+    if static_luma:
+        check(
+            doc.get("imola_static_luma") is True
+            and type(doc.get("requested_luma")) is int
+            and doc["requested_luma"] == 1
+            and gop.get("deblock_disabled") is True
+            and gop.get("static_luma") is True
+            and gop.get("chroma") == 128,
+            "Unexpected static luma settings",
+        )
+    else:
+        check(
+            "requested_luma" not in doc and "imola_static_luma" not in doc and "static_luma" not in gop,
+            "Specify --imola-static-luma for a static capture",
+        )
     w, h, period, slices, numerator, rate = FORMATS[mode]
     check(
         (
@@ -416,7 +432,7 @@ def check_policy(doc, stripes):
     return True
 
 
-def compare(images, manifest, expected, stripes=None):
+def compare(images, manifest, expected, stripes=None, static_luma=False):
     from tools.research import _avcam_imola_media as media
 
     doc = json.loads(pinned(manifest, expected, 1 << 20))
@@ -438,7 +454,8 @@ def compare(images, manifest, expected, stripes=None):
     check(re.fullmatch("[0-9a-f]{64}", doc["qemu"]), "Executable digest")
     traced = check_policy(doc, stripes)
     root = manifest.parent
-    count, total = series(root, doc)
+    check(not static_luma or (traced and stripes == "on"), "Static luma requires a P62 stripe run")
+    count, total = series(root, doc, static_luma)
     mode = opts["mode"]
     check(doc["phase"] in (("odd", "even") if mode.startswith("4k24") else ("off",)), "SYSV phase")
     width, height, period = FORMATS[mode][:3]
@@ -498,6 +515,11 @@ def compare(images, manifest, expected, stripes=None):
     ring = window("c1after", ES, (total + 128 * count + 4095) & ~4095)
     result = media.spans(data, ring, reports, samples, config, period, total)
     planes = media.before_and_after(window, hits, width, height, stripes)
+    if static_luma:
+        plane = window("c1record", 0x27000000, width * height)
+        check(sha(plane) == planes["plane_sha256"], "Input changed during replay")
+        result["static_luma"] = media.verify_decode(root / "C0001.MP4", plane, count)
+        pinned(root / "C0001.MP4", item["sha256"], len(data))
     return {
         "capture_sha256": expected,
         "trace_sha256": doc["logs"]["tcg.jsonl"],

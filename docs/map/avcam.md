@@ -4,7 +4,7 @@
 
 - **Scope:** The Sony BIONZ X (CXD90045) av-cam.bin ORIL v4 flat RTOS image across ILCE-6400 2.00 (indexed updater build 90d515cf... at 97.43 % dashboard maturity and physical camera build dd8f8d0c... with cross-build translation, indirect call edges, and reverse-translated Open Gate findings) and ILCE-7M3 4.04 (e1b0f84e..., 322 commands, cc_buf_idx_pa and real-body mod validation, and S1C/S2A static decode reaching 64.50 % overall maturity).
 - **Evidence span:** see record index; last reviewed 2026-12-27.
-- **Deep review:** 14 of 15 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 15 of 16 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Not covered here:** DMM kernel driver internals (dmm-idt area), per-mod FilmSimulations/SLog3Ext userland injection details (mods area), and live QEMU/physical-body av-cam boot loops (qemu-a6400 and hardware-live areas).
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
@@ -150,8 +150,21 @@ Current knowledge:
 
 - **C1300039** `OFFLINE` At ILCE-6400 v2.00 picture command 0x1f, ARM writes just one byte at +0x0c and a full OPA address at +0x10. The image address is the first word of that block. In four emulated recordings, original ARM windows reproduced all 357 commands and 140-byte reports, including the nonsequential return of the ninth and tenth blocks. All 100,222,209 bytes in the second reported spans matched the corresponding MP4 video samples. The 2,994 other bytes were parameter sets and delimiters. ([E1300028](../evidence/1300028-avcam-imola-picture.md))
 - **C1300040** `OFFLINE` With the opt-in CCNR stripe layout, the two 1920-wide active banks cover the full 3840-column test scene in each of six 4K movie planes. The disabled controls retain the 4,007,040-byte tail. In four additional P62 boots the original ARM windows reproduced all 348 picture commands and result reports. Both 4K30 QMP-only controls retained the same neutral encoded video. Physical layout and overlap filtering remain unverified. ([E1300029](../evidence/1300029-avcam-ccnr-movie-stripes.md), [E1300028](../evidence/1300028-avcam-imola-picture.md))
+- **C1300041** `OFFLINE` With the opt-in static luma model and CCNR stripes, all 330 decoded pictures across HD and three 4K modes reproduced the recorded luma planes with chroma 128. All 88,085,309 MP4 sample bytes matched the second ARM-reported spans. The larger HD intra pictures and their immediate successors each use twice the single-picture budget in total. The two 24p captures have post-close index gaps. These QEMU checks leave physical compression and moving images open. ([E1300030](../evidence/1300030-avcam-imola-static-luma.md), [E1300029](../evidence/1300029-avcam-ccnr-movie-stripes.md), [E1300028](../evidence/1300028-avcam-imola-picture.md))
 
-## Record index (15 files)
+### <a id="avcam-imola-static-luma"></a>ILCE-6400 static movie input and decoded luma comparison
+
+`avcam.imola-static-luma` | process
+
+A fixed monochrome HLE scene isolates the transfer from the original ARM picture operand to the decoded MP4 and the per-picture byte budget.
+
+Aliases: `imola-static-luma`, `ccnr-movie-stripes`, `P62`, `avcam_imola_picture`, `I_PCM`, `0x271fa400`, `0x287bb000`, `0x2978d000`, `0x277e9000`
+
+Current knowledge:
+
+- **C1300041** `OFFLINE` With the opt-in static luma model and CCNR stripes, all 330 decoded pictures across HD and three 4K modes reproduced the recorded luma planes with chroma 128. All 88,085,309 MP4 sample bytes matched the second ARM-reported spans. The larger HD intra pictures and their immediate successors each use twice the single-picture budget in total. The two 24p captures have post-close index gaps. These QEMU checks leave physical compression and moving images open. ([E1300030](../evidence/1300030-avcam-imola-static-luma.md), [E1300029](../evidence/1300029-avcam-ccnr-movie-stripes.md), [E1300028](../evidence/1300028-avcam-imola-picture.md))
+
+## Record index (16 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -168,6 +181,7 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E1300004](../evidence/1300004-avcam-concolic-v16-s9r-upgrades.md) | 2026-12-14 | av-cam.bin replay inputs derived from the branches (engine v16), 3,659 shard 9R functions to SPEC_READY | yes | find fewer rows. The engine was also corrected while the search ran, so a fresh build can return a slightly different set. `verify` has no such limit and is repeatable. / Lead, not corrected here:** the existing 9R ledgers also hold 256 SPEC_READY rows whose owner is another shard. Whether the 9R counter includes them was not established, and the old counters were not changed. |
 | [E1300028](../evidence/1300028-avcam-imola-picture.md) | 2026-12-27 | From an ARM picture argument to the exact MP4 sample | yes |  |
 | [E1300029](../evidence/1300029-avcam-ccnr-movie-stripes.md) | 2026-12-27 | Verify the two CCNR outputs across the entire 4K movie ring | yes |  |
+| [E1300030](../evidence/1300030-avcam-imola-static-luma.md) | 2026-12-27 | Match the ILCE-6400 picture input to decoded MP4 luma | yes | the corrected 4K scene in memory still gave neutral video. |
 | [E1880](../evidence/1880-avcam-live-service-table-irq-routing-and-build-identity.md) | 2026-11-28 | Live av-cam service table, LIRO IRQ routing and the running build | yes |  |
 | [E1881](../evidence/1881-avcam-cross-build-address-translation.md) | 2026-11-29 | Address translation from the indexed av-cam build to the camera build | yes |  |
 | [E1882](../evidence/1882-avcam-indirect-call-edges-and-missed-function-starts.md) | 2026-11-29 | Indirect call edges in av-cam and the function starts that the catalogue misses | yes |  |

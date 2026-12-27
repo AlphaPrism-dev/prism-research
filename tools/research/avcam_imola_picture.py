@@ -356,11 +356,13 @@ def controls(images, watched):
     }
 
 
-def exercise(dev, capture=None, capture_sha256=None, stripes=None):
+def exercise(dev, capture=None, capture_sha256=None, stripes=None, static_luma=False):
     if (capture is None) != (capture_sha256 is None):
         raise ValueError("Pass --capture and --capture-sha256 together")
     if stripes is not None:
         check(capture is not None and stripes in ("on", "off"), "--ccnr-movie-stripes requires a capture")
+    if static_luma:
+        check(stripes == "on", "--imola-static-luma requires --ccnr-movie-stripes on")
     images = ensure_ready(dev)
     plain = controls(images, False)
     check(controls(images, True) == plain, "Controls changed with hooks")
@@ -368,7 +370,7 @@ def exercise(dev, capture=None, capture_sha256=None, stripes=None):
     if capture is not None:
         from tools.research._avcam_imola_capture import compare
 
-        output["capture"] = compare(images, capture, capture_sha256, stripes)
+        output["capture"] = compare(images, capture, capture_sha256, stripes, static_luma)
     return output
 
 
@@ -382,9 +384,16 @@ def main(argv=None):
         choices=("on", "off"),
         help="verify the selected CCNR mode and both register banks on E1300029 captures",
     )
+    cli.add_argument(
+        "--imola-static-luma",
+        action="store_true",
+        help="verify the static IMOLA input and decode every P62 video picture with FFmpeg",
+    )
     opts = cli.parse_args(argv)
     try:
-        result = exercise(opts.dev, opts.capture, opts.capture_sha256, opts.ccnr_movie_stripes)
+        result = exercise(
+            opts.dev, opts.capture, opts.capture_sha256, opts.ccnr_movie_stripes, opts.imola_static_luma
+        )
     except (OSError, KeyError, ValueError, TypeError, struct.error) as error:
         cli.error(str(error))
     print(json.dumps(result, indent=2, sort_keys=True))

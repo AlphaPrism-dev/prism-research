@@ -28,6 +28,7 @@ records = [
   "E1300003",
   "E1300028",
   "E1300029",
+  "E1300030",
 ]
 deep_reviewed = [
   "E0759",
@@ -44,6 +45,7 @@ deep_reviewed = [
   "E1300003",
   "E1300028",
   "E1300029",
+  "E1300030",
 ]
 not_covered = """
 DMM kernel driver internals (dmm-idt area), per-mod FilmSimulations/SLog3Ext userland
@@ -110,6 +112,13 @@ name = "ILCE-6400 ARM picture submission, OPA release and MP4 sample identity"
 aliases = ["avcam_imola_picture", "0x639b95f0", "0x639baa6c", "0x639d2e8a", "0x639d2ea0", "0x639d2f84", "0x639b6194", "0x639b6742", "0x639b68c2", "0x639be26c", "0x64371b28", "0x81f0fa00", "0x81d80000", "0xb3800000"]
 summary = "The ARM encoder owns eleven parameter blocks per picture. An independent result callback returns them and reports two elementary-stream ranges."
 
+[[entity]]
+id = "avcam.imola-static-luma"
+kind = "process"
+name = "ILCE-6400 static movie input and decoded luma comparison"
+aliases = ["imola-static-luma", "ccnr-movie-stripes", "P62", "avcam_imola_picture", "I_PCM", "0x271fa400", "0x287bb000", "0x2978d000", "0x277e9000"]
+summary = "A fixed monochrome HLE scene isolates the transfer from the original ARM picture operand to the decoded MP4 and the per-picture byte budget."
+
 # ---------------------------------------------------------------- claims
 
 [[claim]]
@@ -125,6 +134,13 @@ entities = ["avcam.a6400_map_build", "avcam.imola-picture"]
 status = "verified-offline"
 text = "With the opt-in CCNR stripe layout, the two 1920-wide active banks cover the full 3840-column test scene in each of six 4K movie planes. The disabled controls retain the 4,007,040-byte tail. In four additional P62 boots the original ARM windows reproduced all 348 picture commands and result reports. Both 4K30 QMP-only controls retained the same neutral encoded video. Physical layout and overlap filtering remain unverified."
 evidence = ["E1300029", "E1300028"]
+
+[[claim]]
+id = "C1300041"
+entities = ["avcam.imola-picture", "avcam.imola-static-luma"]
+status = "verified-offline"
+text = "With the opt-in static luma model and CCNR stripes, all 330 decoded pictures across HD and three 4K modes reproduced the recorded luma planes with chroma 128. All 88,085,309 MP4 sample bytes matched the second ARM-reported spans. The larger HD intra pictures and their immediate successors each use twice the single-picture budget in total. The two 24p captures have post-close index gaps. These QEMU checks leave physical compression and moving images open."
+evidence = ["E1300030", "E1300029", "E1300028"]
 
 [[claim]]
 id = "AVC01"
