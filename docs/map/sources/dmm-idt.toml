@@ -30,7 +30,8 @@ static AllocNew caller scan on the ILCE-6400 and ILCE-7C av-cam images, the
 sabin/idt_cam.bin preload and the 0xF3030000 IDT/RCRAW read-back that couples to that
 allocation failure, the ILCE-6400 sum map and miniRAW banks, and the ILCE-6000
 synthetic DmmConfig.bin rebuild. Beyond the structural work (E0849, E2759), E1600003
-tests a partial interpretation of four IDT slots. Still open are the full controller
+and E1600015 test the IDT row commands and the ARM exposure path from the sum map.
+Still open are the full controller
 semantics, the numeric reduction from miniRAW to the sum map, av-cam's
 allocation consumers that are not statically resolved here (the 4.04 call site is not
 imaged on this host), GRM allocator internals (see the
@@ -109,6 +110,7 @@ records = [
   "E1600002:idtdmm",
   "E1600003:idtdmm",
   "1600003-idtdmm/summap.toml",
+  "E1600015",
 ]
 # Read in full and checked claim by claim (see docs/map/CURATION_PLAN.md).
 deep_reviewed = [
@@ -261,12 +263,18 @@ aliases = [
   "0x20600", "0x80020500", "0x1679a390", "0x7679a390", "0x643d1b58", "0x643f5054", "0x63babd98", "0x63babe12",
   "0xfe413e80", "0xfe442e80", "0x63b384ec", "0xf3020280", "0xf302051c", "0xf3020d44", "0xf30317c0",
   "0xf30317c8", "0xf303108c", "0xf3031098", "0xf30310b0", "0xf303000c", "0x4a004390",
+  "0x63db2100", "0x63db2104", "0x63b33daa", "0xf3031094", "0x50094", "0x40288", "0x9b14",
+  "0x63826124", "0x640d2310", "0x63b63934", "0x63b64d08", "0x63b64b4c", "0x63b6550a",
+  "0x643ea174", "0x6449c6bc", "0x6442fd48", "0x643e89f4", "0x643f09bc", "0x643f0a3c",
+  "IDT row clamp", "spatial exposure response", "point mask",
 ]
 summary = """
 The CPU posts a miniRAW input and the sum-map PA in alternating IDT records.
 It publishes the preceding descriptor on the next active kick. The observed
 Movie transition changes the published geometry while the caller skips the reader.
-The candidate slot-11 row addresses are inferred from the packaged controller image."""
+The candidate slot-11 row addresses and clamp are inferred from the packaged
+controller image. In bounded ARM replays, a mask built from registered point
+inputs selects logarithmic grid cells for a signed exposure correction."""
 
 [[entity]]
 id = "dmm.err-dmm"
@@ -897,3 +905,24 @@ entities = ["dmm.idt-summap", "dmm.idt-cam"]
 status = "inference"
 text = "Under a partial decode of idt_cam.bin, slot 11 pairs miniRAW lines at local 0xe800 and 0xf000. It derives a work window from upload +0x150, replaces +0x158 with 0x4a004390 and describes rows at that alias plus 2 x width x (row - 1). The other endpoint selects local 0xf980 or 0x10180. Slots 14 and 12 independently reference the same alias. Dispatch, bus routing, pixel arithmetic and transfer execution remain unverified."
 evidence = ["E1600003:idtdmm"]
+
+[[claim]]
+id = "C1600008"
+entities = ["dmm.idt-summap"]
+status = "verified-offline"
+text = "ILCE-6400 2.00 ARM store 0x63db2104 clears upload byte +0x168 in both banks and leaves the pad and +0x16a halfword intact. All 40 saved jobs have the flag clear. In 17 sections of idt_cam.bin, 54 local r4 literal references match all 43 command starts predicted from table delimiters. Only the three-array split into eight-byte elements gives common entries for both keys 0 and 1 across all 17 sections."
+evidence = ["E1600015"]
+
+[[claim]]
+id = "C1600009"
+entities = ["dmm.idt-summap", "dmm.idt-cam"]
+status = "inference"
+text = "Under the bounded scalar decode, slot 11 selects command 0x221c via 0x24fe. The sum-row pointer operand at file 0x9b14 selects key 100. Flag 1 at +0x168 would cap local unsigned halfwords at +0x16a before row submission. The last look-ahead starts just beyond the active miniRAW image. Event routing, transfer execution and the arithmetic that first fills the row remain open."
+evidence = ["E1600015"]
+
+[[claim]]
+id = "C1600010"
+entities = ["dmm.idt-summap"]
+status = "verified-offline"
+text = "Original ILCE-6400 2.00 ARM code registers constructed point records at 0x63826124. The reducer at 0x63b6550a reads 1,320 logarithmic cells under a 5 x 5 closing of the projected mask. Moving nine identical high samples into the selected row changed halfwords +4 and +28 of both exposure records from 0x14dc to 0x14e3 in three startup replays. In settled preview the queries changed and the records did not. No sensor or shutter response was measured."
+evidence = ["E1600015"]
