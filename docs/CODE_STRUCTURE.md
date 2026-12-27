@@ -426,6 +426,7 @@ any `/dev/mem` access).
 | `tools/fw_profiles/` | Firmware profile ingest/resolve/report plus `profiles/*.json` per body/build (e.g. `ilce6400-fw200-8257.json`). |
 | `tools/codec10/` | High-bit-depth Cortex-A5 codec work (E0758). |
 | [`tools/native/zve10-dng-check/`](../tools/native/zve10-dng-check/README.md) | Offline Rust comparison of saved Bayer words with a still extraction or single-strip 12/16-bit DNGs ([E2000006](evidence/2000006-zve10-bayer-files-and-cinemadng.md)). |
+| [ZV-E10 host export comparison](../tools/native/zve10-dng-check/tests/exporters.rs) | [E2000009](evidence/2000009-zve10-cinemadng-export-comparison.md) checks two pinned host scripts against [the file pair ledger](evidence/manifests/2000009-zve10-export-pairs.tsv). |
 | `tools/mod_manager_ui/` | Web UI (HTML/JS/CSS) for the Mod Manager. |
 | `tools/mod_manager_gui.py` | Desktop GUI entry point (logic in `src/a6400/mod_manager/`). |
 | `tools/camera_debugger.py`, `camera_link.py`, `camera_shell.py`, `usb_*.py` | Camera connection, native USB/TCP debugger (`info`, `ps`, `read`, `exec`, `mem`, `push`, `dmesg`, `dump-ring`, `usb-state`, `recover`), and terminal entry points. |

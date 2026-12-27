@@ -8,7 +8,7 @@ title = "Imaging pipeline: color, RAW, RCRAW and recording paths"
 scope = """
 av-cam CC 3D LUT and gamma, the Arrivederci/ARRI color work, debayer/PSF/detail stages, RAW develop, IMX284, CXD90045 DFE sensor front-end (DrvSGC0, SyncSeq, DfeTop, SLVS-EC, RdcW0), Open Gate and high-bit-depth paths, AIF DMA, the RCRAW probes, and the candidate mobile GPU 36-exposure ARW roll pipelines (SpektraFilm and fotufilm-engine)."""
 evidence_span = "see record index"
-reviewed = "2026-12-01"
+reviewed = "2026-12-27"
 records = [
   "E0898:a6400",
   "E0897:a6400",
@@ -110,6 +110,7 @@ records = [
   "E0795:a6400-libmpr",
   "E0758",
   "E2000006",
+  "E2000009",
   "E0739",
   "E0741",
   "E0757:dfe",
@@ -784,7 +785,7 @@ records = [
   "E2668",
   "E2669",
 ]
-deep_reviewed = ["E0902:zve10"]
+deep_reviewed = ["E0902:zve10", "E2000006", "E2000009"]
 
 [[entity]]
 id = "img.color-q18"
@@ -1510,6 +1511,13 @@ entities = ["img.zve10-bayer-files"]
 status = "verified-offline"
 text = "The ZV-E10 exporter at f1d49e1e declares 11 bytes for a 12-byte NUL-terminated UniqueCameraModel and uses RATIONAL for the SRATIONAL FrameRate field. Both defects are detectable independently of a matching strip. The nominal 23976/1000 rate is one part per million below 24000/1001. Capture timing remains unverified."
 evidence = ["E2000006"]
+
+[[claim]]
+id = "C2000010"
+entities = ["img.zve10-bayer-files"]
+status = "verified-offline"
+text = "The original f1d49e1e and corrected 434d7642 host exporters produced identical image strips in 20 pairs of synthetic UHD files spanning every ordered 12-bit pair. The movie headers differed in four bytes and the 30 fps headers in two. All corrected declarations passed. The corrected exporter also accepted a clip shortened by one word and wrote its four complete frames. The reader detected the missing word from the original clip and sidecar."
+evidence = ["E2000009", "E2000006"]
 
 [[claim]]
 id = "C23"

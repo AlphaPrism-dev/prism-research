@@ -4,6 +4,9 @@ Compare a saved Bayer clip against its numbered DNG frames, or verify a single
 extracted UHD plane against its source. The program opens existing regular files
 for reading only. It has no capture or export path. [E2000006](../../../docs/evidence/2000006-zve10-bayer-files-and-cinemadng.md)
 pins the file layout, arithmetic, controls and limits.
+The [before-and-after comparison](../../../docs/evidence/2000009-zve10-cinemadng-export-comparison.md)
+confirms both corrected declarations on two complete 12-bit code
+cycles. Keep the saved clip and sidecar for the source-length check.
 
 ## Inputs and setup
 
@@ -15,6 +18,19 @@ is opt-in.
 ```sh
 cargo build --release --locked --offline --manifest-path tools/native/zve10-dng-check/Cargo.toml
 cargo test --locked --offline --manifest-path tools/native/zve10-dng-check/Cargo.toml
+```
+
+The optional `exporters` test uses only the two reviewed host scripts
+and generated UHD data. Set `ZVE10_DNG_OLD`, `ZVE10_DNG_NEW` and
+`ZVE10_DNG_PYTHON` to absolute paths as shown in
+[E2000009](../../../docs/evidence/2000009-zve10-cinemadng-export-comparison.md#inputs-and-setup).
+It checks the input blob IDs before running the standalone exporters.
+Git, NumPy and the libtiff command-line tools are needed for this
+test only. Run it from the repository root.
+
+```sh
+cargo test --release --locked --offline --manifest-path tools/native/zve10-dng-check/Cargo.toml \
+    --test exporters -- --ignored --nocapture
 ```
 
 For an optional local comparison, use complete, closed files you have permission

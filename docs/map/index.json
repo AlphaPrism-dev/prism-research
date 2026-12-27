@@ -64,7 +64,7 @@
     "imaging-pipeline": {
       "title": "Imaging pipeline: color, RAW, RCRAW and recording paths",
       "doc": "docs/map/imaging-pipeline.md",
-      "reviewed": "2026-12-01",
+      "reviewed": "2026-12-27",
       "evidence_span": "see record index"
     },
     "l2-kernel-boot": {
@@ -3091,7 +3091,8 @@
       "anchor": "imaging-pipeline.md#img-zve10-bayer-files",
       "active_claims": [
         "C2000006",
-        "C2000007"
+        "C2000007",
+        "C2000010"
       ],
       "inactive_claims": []
     },
@@ -28711,6 +28712,22 @@
         "kind": "claim",
         "id": "C2000007",
         "file": "2000006-zve10-bayer-files-and-cinemadng.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C2000010",
+        "file": "2000006-zve10-bayer-files-and-cinemadng.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E2000009": [
+      {
+        "area": "imaging-pipeline",
+        "kind": "claim",
+        "id": "C2000010",
+        "file": "2000009-zve10-cinemadng-export-comparison.md",
         "status": "verified-offline"
       }
     ],
@@ -67536,6 +67553,9 @@
     "2000006-zve10-bayer-files-and-cinemadng.md": [
       "imaging-pipeline"
     ],
+    "2000009-zve10-cinemadng-export-comparison.md": [
+      "imaging-pipeline"
+    ],
     "2001-avcam-panorama-callback-registration-and-consumers.md": [
       "imaging-pipeline",
       "qemu-a6400"
@@ -73914,6 +73934,9 @@
       "usb-composite"
     ],
     "manifests/0110-local-evidence-inventory.json": [
+      "platform-multidevice"
+    ],
+    "manifests/2000009-zve10-export-pairs.tsv": [
       "platform-multidevice"
     ],
     "manifests/8129-dfeout-driver-sequences.csv": [

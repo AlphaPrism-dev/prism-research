@@ -113,6 +113,7 @@ For subject lookups (an address, symbol, device, or "is E0xxx still valid?") use
 | [WIFISYNC_PORTING.md](WIFISYNC_PORTING.md) | Cross-body porting guide and verification checklist for WiFiSync |
 | [CODEC_DESIGN.md](CODEC_DESIGN.md) | High-bit-depth Cortex-A5 codec architecture and constraints (`E0758`) |
 | [ZV-E10 Bayer files and CinemaDNG strips (E2000006)](evidence/2000006-zve10-bayer-files-and-cinemadng.md) | [Offline checker](../tools/native/zve10-dng-check/README.md) for still extraction, frame boundaries, TIFF declarations and sample equality on synthetic data |
+| [ZV-E10 corrected CinemaDNG export (E2000009)](evidence/2000009-zve10-cinemadng-export-comparison.md) | Compare forty exported UHD files across both bit depths and storage shifts, including the incomplete source control. |
 | [A6400_VIDEO_QUALITY_GOALS.md](A6400_VIDEO_QUALITY_GOALS.md) | Video bitrate, noise reduction, log profile, and sensor-readout targets |
 | [MOD_OPPORTUNITIES_CXD90045.md](MOD_OPPORTUNITIES_CXD90045.md) | Ranked `CXD90045` multi-body runtime mod opportunities and feasibility boundaries |
 | [MAIN_MENU_TOUCH_PROTOTYPE.md](MAIN_MENU_TOUCH_PROTOTYPE.md) | Main-menu touch navigation prototype and `viewUnified2.so` hook design |

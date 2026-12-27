@@ -2,6 +2,10 @@
 
 2026-12-26. Host file formats, static source inspection and synthetic tests.
 
+[E2000009](2000009-zve10-cinemadng-export-comparison.md) subsequently
+ran the original and corrected host converters against identical
+synthetic clips. Both declaration corrections passed in that comparison.
+
 A packed strip can preserve every 12-bit code while its DNG header has two
 independent declaration errors. In the inspected export layout the camera model
 count excludes its terminating zero and the frame rate has an unsigned TIFF
