@@ -15,6 +15,7 @@ from tools.research import vcdcodec_sa_zoom as dsp
 from tools.research.vcdcodec_sa_zoom import check, pinned, word
 
 PROFILE = PROJECT_ROOT / "docs/evidence/manifests/1300027-sa-zoom-probes.tsv"
+POSITIONS = PROJECT_ROOT / "docs/evidence/manifests/1300032-aip-position-probes.tsv"
 PRESET_PIN = "7c0863a9acb35523c9574763096e140d8f1ecea3180cf9ce02ba81c3c79de913"
 PACKAGE = "bd3f4e92010450e0c491a6f637e9750ebc886f97702186f53500dec6eaf9e148"
 DRIVER, ALIAS = 0x6438D314, 0x9E978400
@@ -40,9 +41,10 @@ def number(text):
     return int(text, 16)
 
 
-def definitions():
+def definitions(*, positions=False):
     entries = {}
-    for line in PROFILE.read_text(encoding="ascii").splitlines():
+    source = POSITIONS if positions else PROFILE
+    for line in source.read_text(encoding="ascii").splitlines():
         provider, offset, name, *reads = line.split()
         check("probe image", provider, "av")
         specs = []
@@ -51,14 +53,15 @@ def definitions():
             register, _, delta = source.partition("+")
             specs.append((register, int(delta or "0", 0), int(length)))
         entries[name] = int(offset, 16), specs
-    check("P55 probe count", len(entries), 64)
+    count = 45 if positions else 64
+    check("probe count", (len(entries), len({site for site, _ in entries.values()})), (count, count))
     return entries
 
 
-def events(raw):
+def events(raw, *, positions=False):
     """Match translation-time instruction VAs independently of sampled block PCs."""
     check("complete trace", raw.endswith(b"\n"), True)
-    sites = definitions()
+    sites = definitions(positions=positions)
     counts = Counter()
     frame = None
     for i, line in enumerate(raw.splitlines(), 1):
@@ -287,11 +290,11 @@ def replay_session(receiver, group, read, enabled):
             "packet": digest(packet) if packet is not None else None, "pairs": transactions}
 
 
-def check_header(doc):
+def check_header(doc, *, positions=False):
     """Validate acquisition metadata before opening any measured windows."""
     opts = doc["args"]
-    check("finished P55 run", (type(doc["exit"]), doc["exit"], opts["profile"],
-                               doc["boot"]["sequencer"]["step"]), (int, 0, "p55", 42))
+    check("finished run", (type(doc["exit"]), doc["exit"], opts["profile"],
+                           doc["boot"]["sequencer"]["step"]), (int, 0, "p74" if positions else "p55", 42))
     check("zoned timestamp", datetime.fromisoformat(doc["finished"]).utcoffset() is not None, True)
     check("capture setup", (doc["manifest"], opts["cold"] is True, doc["cap"]), (PACKAGE, True, 95_000))
     check("executable digest", re.fullmatch("[0-9a-f]{64}", doc["qemu"]) is not None, True)

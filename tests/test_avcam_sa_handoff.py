@@ -13,12 +13,16 @@ from dataclasses import replace
 from pathlib import Path
 
 from project_paths import PROJECT_ROOT
+from tools.research import _avcam_sa_position as position
 from tools.research import _avcam_sa_trace as trace
 from tools.research import avcam_sa_handoff as handoff
 
 RUNS = PROJECT_ROOT / "docs/evidence/manifests/1300027-sa-zoom-runs.tsv"
 DEV = os.environ.get("PRISM_ZOOM_DEV")
 CAPTURES = os.environ.get("PRISM_ZOOM_P55")
+P74 = os.environ.get("PRISM_ZOOM_P74")
+TERMINAL = os.environ.get("PRISM_ZOOM_TERMINAL")
+POSITIONS = PROJECT_ROOT / "docs/evidence/manifests/1300032-aip-position-runs.tsv"
 
 
 def stamp(result):
@@ -102,12 +106,143 @@ class InputChecks(unittest.TestCase):
             list(trace.events(json.dumps(vd).encode()))
 
 
+class PositionChecks(unittest.TestCase):
+    def test_positions_profile_keeps_the_older_trace_independent(self):
+        sites = trace.definitions(positions=True)
+        self.assertEqual(len(sites), 45)
+        self.assertEqual(sites["observed"][0], 0x639EF228)
+        self.assertEqual(sites["saved_wp"][0], 0x639EF242)
+        self.assertEqual(sites["saved_base"][0], 0x639EF286)
+        self.assertEqual(len(trace.definitions()), 64)
+        self.assertNotIn("saved_wp", trace.definitions())
+        for status in (0x1004, 0x1003, 0):
+            path = position.request_path(status)
+            self.assertEqual(path[:3], ["signal", "request", "get_ap"])
+            self.assertTrue(set(path) <= set(sites))
+            self.assertEqual(path[-2:], ["reply", "configured"])
+            self.assertEqual("wp0" in path, status == 0)
+            self.assertEqual("saved_base" in path, status == 0x1003)
+        with self.assertRaises(ValueError):
+            position.request_path(1)
+
+    def test_interior_and_peer_bounds(self):
+        base, length = position.RING, position.SIZE
+
+        def data(offset):
+            result = bytearray(512)
+            result[:8] = position.pack(9, position.dsp.PARAM_PA)
+            result[0x194:0x198] = position.pack(5)
+            origin = base + offset
+            peer = base + (offset + 3200) % length
+            result[0x1C4:] = position.pack(
+                9, 1, 0, base, length, origin, origin, base + 64, peer, base, length, origin, origin, 2, 0
+            )
+            return result
+
+        for offset in (4, 6408, length // 2, length - 4):
+            self.assertEqual(position.validate_interior(data(offset)), base + offset)
+        for offset in (-4, 0, 2, length, length + 4):
+            with self.assertRaises(ValueError):
+                position.validate_interior(data(offset))
+        for field in (
+            0,
+            4,
+            8,
+            0x194,
+            0x1C4,
+            0x1C8,
+            0x1CC,
+            0x1D0,
+            0x1D4,
+            0x1D8,
+            0x1DC,
+            0x1E4,
+            0x1E8,
+            0x1EC,
+            0x1F0,
+            0x1F4,
+            0x1F8,
+            0x1FC,
+        ):
+            bad = data(6408)
+            bad[field] ^= 4
+            with self.subTest(field=hex(field)), self.assertRaises(ValueError):
+                position.validate_interior(bad)
+
+    def test_measured_positions_and_status_totals(self):
+        with POSITIONS.open(encoding="ascii") as f:
+            rows = list(csv.DictReader(f, delimiter="\t"))
+        self.assertEqual({row["mode"] for row in rows}, {"hd", "4k30"})
+        for row in rows:
+            self.assertEqual(
+                sum(int(row[k]) for k in ("ordinary", "initial", "inactive")), int(row["requests"])
+            )
+            self.assertEqual(int(row["control_windows"]), 7 * int(row["starts"]))
+            self.assertEqual(len(row["first_advances"].split(",")), 6)
+            for k, v in row.items():
+                if k.endswith("_sha256"):
+                    self.assertRegex(v, r"^[0-9a-f]{64}$")
+        for key, total in (
+            ("requests", 1289),
+            ("ordinary", 1240),
+            ("initial", 12),
+            ("inactive", 37),
+            ("windows", 3817),
+            ("events", 44350),
+            ("control_windows", 84),
+        ):
+            self.assertEqual(sum(int(row[key]) for row in rows), total)
+
+    def test_terminal_requires_pinned_positions_input(self):
+        for opts in ({"terminal_cycle": 3}, {"positions": True, "terminal_cycle": 3}):
+            with self.assertRaisesRegex(ValueError, "terminal-cycle"):
+                handoff.exercise(Path("absent"), None, None, **opts)
+        for index in (0, 6, True):
+            with self.assertRaisesRegex(ValueError, "cycle"):
+                position.terminal(None, None, None, index)
+
+
 @unittest.skipUnless(DEV, "set PRISM_ZOOM_DEV to the ILCE-6400 v2.00 dev tree")
 class OriginalImages(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.dev = Path(DEV)
         cls.receiver = handoff.Receiver(cls.dev, watched=True)
+
+    def test_position_controls(self):
+        result = handoff.exercise(self.dev, None, None, positions=True)
+        self.assertEqual(stamp(result), "a01d31b9dfb67b2fc45a131b54aacb1b2d183d3f23aec09ddf29f5af9cef676c")
+        rows = result["positions"]
+        self.assertIsNone(rows["2/0/0/4"]["status"])
+        self.assertEqual(rows["2/1/0/0"]["producer"], "0x3e842e28")
+        self.assertEqual(rows["2/0/1/6408"]["producer"], "0x3e844988")
+        self.assertEqual(rows["2/0/1/1105920"]["origin"], "0x3e950400")
+
+    @unittest.skipUnless(P74, "set PRISM_ZOOM_P74 to the retained P74 receipts")
+    def test_all_position_queries(self):
+        with POSITIONS.open(encoding="ascii") as f:
+            for row in csv.DictReader(f, delimiter="\t"):
+                manifest = Path(P74) / row["run"] / "capture.json"
+                result = handoff.exercise(self.dev, manifest, row["capture_sha256"], positions=True)
+                self.assertEqual(stamp(result), row["report_sha256"])
+
+    @unittest.skipUnless(TERMINAL, "set PRISM_ZOOM_TERMINAL to the retained Zoom NR receipt")
+    def test_same_rejected_inputs_under_two_original_scalar_programs(self):
+        cap = Path(TERMINAL) / "capture.json"
+        result = handoff.exercise(
+            self.dev,
+            cap,
+            "05e9ace97aa00fa17ef6f5778e00f01f7c3a6b65709ebf3a9eaaacd81493546f",
+            positions=True,
+            terminal_cycle=3,
+        )
+        self.assertEqual(stamp(result), "ca96ed65c7105553811cd5bbcf5b4112c739f37aafb234d67fb34d27b720b0de")
+        terminal = result["terminal"]
+        self.assertFalse(terminal["originally_released"])
+        self.assertEqual(terminal["offset"], 6408)
+        self.assertEqual(terminal["terminal"][1], terminal["paired"][6408])
+        self.assertEqual(len(terminal["paired"]), 7)
+        self.assertEqual(len(terminal["controls"]), 8)
 
     def test_roundtrip(self):
         result = handoff.exercise(self.dev, None, None)

@@ -316,16 +316,28 @@ def from_updater(receiver, reverse=False) -> dict:
     }
 
 
-def exercise(dev: Path, capture: Path | None, digest: str | None) -> dict:
+def exercise(dev: Path, capture: Path | None, digest: str | None, *,
+             positions=False, terminal_cycle=None) -> dict:
     if (capture is None) != (digest is None):
         raise dsp.Mismatch("Pass --capture and --capture-sha256 together")
+    if terminal_cycle is not None and not (positions and capture is not None):
+        raise dsp.Mismatch("--terminal-cycle requires --positions and both capture arguments")
     results = []
     for watched in (False, True):
         receiver = Receiver(dev, watched=watched)
-        result = from_updater(receiver, watched)
-        if capture is not None:
-            from tools.research._avcam_sa_trace import compare
-            result["capture"] = compare(receiver, capture, digest)
+        if positions:
+            from tools.research import _avcam_sa_position as pos
+            pos.inputs(receiver)
+            result = {"positions": pos.controls(receiver)}
+            if terminal_cycle is not None:
+                result["terminal"] = pos.terminal(receiver, capture, digest, terminal_cycle)
+            elif capture is not None:
+                result["capture"] = pos.compare(receiver, capture, digest)
+        else:
+            result = from_updater(receiver, watched)
+            if capture is not None:
+                from tools.research._avcam_sa_trace import compare
+                result["capture"] = compare(receiver, capture, digest)
         results.append(result)
     check("ARM observation control", results[0] == results[1], True)
     return results[0]
@@ -335,12 +347,16 @@ def main(argv=None):
     cli = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     cli.add_argument("--dev", type=Path, default=dsp.SABIN.parents[1],
                      help="ILCE-6400 v2.00 0700_part_image/dev")
-    cli.add_argument("--capture", type=Path, help="optional P55 capture.json")
+    cli.add_argument("--positions", action="store_true", help="replay AIP position queries and start operands")
+    cli.add_argument("--terminal-cycle", type=int, choices=range(1, 6),
+                     help="with --positions, compare a rejected interior pair in a Zoom NR manifest")
+    cli.add_argument("--capture", type=Path, help="optional P55, P74 or Zoom NR capture.json")
     cli.add_argument("--capture-sha256", help="expected capture manifest digest")
     opts = cli.parse_args(argv)
     try:
-        result = exercise(opts.dev, opts.capture, opts.capture_sha256)
-    except (OSError, KeyError, ValueError, TypeError, struct.error, dsp.zima.ZimaFault) as exc:
+        result = exercise(opts.dev, opts.capture, opts.capture_sha256,
+                          positions=opts.positions, terminal_cycle=opts.terminal_cycle)
+    except (OSError, KeyError, IndexError, ValueError, TypeError, struct.error, uc.UcError, dsp.zima.ZimaFault) as exc:
         cli.error(str(exc))
     print(json.dumps(result, indent=2, sort_keys=True))
     return 0

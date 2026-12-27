@@ -1241,6 +1241,9 @@ The [ARM and SA1 comparison](evidence/1300027-avcam-sa1-handoff.md#inputs-and-se
 uses `python -m tools.research.avcam_sa_handoff --dev "$dev"` for the
 updater-only sweep. Its optional `--capture` and `--capture-sha256` pair
 selects a P55 log and matching RAM windows from the same emulated process.
+Add `--positions` for the [AIP controls and P74 traces](evidence/1300032-avcam-aip-positions.md#inputs-and-setup).
+For the [paired interior observation](evidence/3600032-sa-interior-start.md#inputs-and-setup),
+use `--positions --terminal-cycle 3` and the separate Zoom NR manifest.
 The [PCM verifier](evidence/3600029-vcdcodec-sa-pcm.md#inputs-and-setup)
 accepts `--sabin-dir` and uses `--capture` with `--capture-sha256` for
 `c1record` metadata. Use `--attempt 1..5` to select one matching recording

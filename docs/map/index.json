@@ -706,7 +706,36 @@
       ],
       "anchor": "avcam.md#avcam-sa1-handoff",
       "active_claims": [
-        "C1300038"
+        "C1300038",
+        "C1300043"
+      ],
+      "inactive_claims": []
+    },
+    "avcam.aip-positions": {
+      "area": "avcam",
+      "name": "ILCE-6400 AIP position query and initial Zoom NR cursors",
+      "kind": "process",
+      "address": null,
+      "aliases": [
+        "GetEeAp",
+        "0x639ef20c",
+        "0x63d65e7a",
+        "0x63d65016",
+        "0x63d6440c",
+        "0x639e467c",
+        "0xf3421014",
+        "0xf342101c",
+        "0x639ef242",
+        "0x639ef286",
+        "0x639eedd4",
+        "0x6438ae34",
+        "0x6438d348",
+        "0x3e843d08",
+        "P74"
+      ],
+      "anchor": "avcam.md#avcam-aip-positions",
+      "active_claims": [
+        "C1300043"
       ],
       "inactive_claims": []
     },
@@ -11341,6 +11370,7 @@
         "C3600029",
         "C3600030",
         "C3600031",
+        "C3600040",
         "C3600032"
       ],
       "inactive_claims": []
@@ -25472,6 +25502,29 @@
         "kind": "claim",
         "id": "C1300038",
         "file": "1300027-avcam-sa1-handoff.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300043",
+        "file": "1300027-avcam-sa1-handoff.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1300032": [
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300043",
+        "file": "1300032-avcam-aip-positions.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "C3600040",
+        "file": "1300032-avcam-aip-positions.md",
         "status": "verified-offline"
       }
     ],
@@ -42032,6 +42085,13 @@
         "id": "C3600028",
         "file": "3600028-vcdcodec-sa-zoom.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "C3600040",
+        "file": "3600028-vcdcodec-sa-zoom.md",
+        "status": "verified-offline"
       }
     ],
     "E3600029": [
@@ -42061,6 +42121,15 @@
         "kind": "claim",
         "id": "C3600032",
         "file": "3600029-vcdcodec-sa-pcm.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E3600032": [
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "C3600040",
+        "file": "3600032-sa-interior-start.md",
         "status": "verified-offline"
       }
     ],
@@ -66892,6 +66961,9 @@
     "1300027-avcam-sa1-handoff.md": [
       "avcam"
     ],
+    "1300032-avcam-aip-positions.md": [
+      "avcam"
+    ],
     "1600001-dmm-f03-rule0-headroom-and-dynamic-pool-resizing.md": [
       "dmm-idt"
     ],
@@ -70918,6 +70990,9 @@
     "3600029-vcdcodec-sa-pcm.md": [
       "vcdcodec"
     ],
+    "3600032-sa-interior-start.md": [
+      "vcdcodec"
+    ],
     "3700001-viewunified2-live-snapshot-vtable-and-rec-dag-promotion.md": [
       "viewunified2"
     ],
@@ -74045,6 +74120,12 @@
       "platform-multidevice"
     ],
     "manifests/1300027-sa-zoom-runs.tsv": [
+      "platform-multidevice"
+    ],
+    "manifests/1300032-aip-position-probes.tsv": [
+      "platform-multidevice"
+    ],
+    "manifests/1300032-aip-position-runs.tsv": [
       "platform-multidevice"
     ],
     "manifests/3600029-sa-pcm-recordings.tsv": [
