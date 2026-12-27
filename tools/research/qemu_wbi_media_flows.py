@@ -221,6 +221,11 @@ def build_wbi_env(
                     env['QEMU_EXTRA'] += ' -global cxd90014-vph.movie-24p-cadence=on'
             if extra_env.get('F01_MOVIE_RESTART') == '1':
                 env['QEMU_EXTRA'] += ' -global cxd90045-imola.movie-restart=on'
+            zoom = extra_env.get('F01_ZOOM_NR_RELEASE')
+            if zoom is not None:
+                if zoom not in ('on', 'off'):
+                    raise ValueError('Expected on or off for the SA1 Zoom NR release')
+                env['QEMU_EXTRA'] += f' -global cxd90014-sa.zoom-nr-release={zoom}'
     # Last, so neither the caller's environment nor extra_env can reopen the force probes.
     for forbidden in ('GATE_FORCE_PROBE', 'ENTRY_FORCE_PROBE'):
         env.pop(forbidden, None)

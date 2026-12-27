@@ -119,11 +119,11 @@ pip install -r requirements.txt
 python -m unittest discover -s tests -q
 ```
 
-The ILCE-6400 firmware [recorded five consecutive 4K 24p movies at each preset in QEMU (E6400009)](docs/evidence/6400009-vph-24p-series.md). All 612 pictures decoded and 1,225,224 stereo frames matched their guest buffers. The [display transition](docs/evidence/6400008-vph-return-to-preview.md) explains why a second start could fail even after preview returned. Earlier [HD 60p and 4K 30p series](docs/evidence/6400007-movie-channel-sequence.md) also reached five files. These are offline recording tests with synthetic sources. The physical display timing remains open.
+The ILCE-6400 firmware [recorded five consecutive movies at each of four presets in QEMU (E6400010)](docs/evidence/6400010-sa1-movie-series.md). All 1,932 pictures decoded and 2,666,664 stereo frames matched their guest buffers. In a separate two-clip HD control, the second encoder start depended on the modeled SA1 audio release. Earlier [HD 60p and 4K 30p](docs/evidence/6400007-movie-channel-sequence.md) and [4K 24p](docs/evidence/6400009-vph-24p-series.md) series documented the effects of timing and [display state](docs/evidence/6400008-vph-return-to-preview.md). The sources are synthetic. Physical timing and full audio processing remain open.
 
 The [2026-11-30 offline suite](docs/TOOLCHAIN.md) recorded 4616 tests, including 500 skips.
 
-![Research status: demonstrated results and remaining boundaries](docs/images/research-status.svg?v=2f4731782ef6)
+![Research status: demonstrated results and remaining boundaries](docs/images/research-status.svg?v=1d53026c0e27)
 
 [Test suite growth over time](docs/images/test-growth.svg) · [av-cam.bin deep-analysis progress](docs/images/avcam-status.svg) · [DFE output-path progress](docs/DFEOUT_RESEARCH_MAP.md) · [Current technical state](docs/CURRENT_STATE.md) · [Knowledge map](docs/map/README.md)
 

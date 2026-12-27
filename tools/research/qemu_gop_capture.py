@@ -19,6 +19,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from project_paths import PROJECT_ROOT
+from tools.research import _qemu_sa_zoom_release as zoom
 from tools.research import _qemu_vfx_thumbnail as thumb
 from tools.research import _qemu_vph_cadence as cadence
 from tools.research import qemu_wbi_media_flows as flow
@@ -168,13 +169,26 @@ def read_audio_cut(session, out):
 
 
 def observe(
-    session, mode, hold, settle, result, *, audio_out=None, thumb_out=None, recordings=1
+    session,
+    mode,
+    hold,
+    settle,
+    result,
+    *,
+    audio_out=None,
+    thumb_out=None,
+    recordings=1,
+    zoom_out=None,
 ):
     cycles = result.get("vph_cadence")
     previous = 2
 
-    def observe_display(folder, stage, number):
+    def observe_transition(folder, stage, number):
         nonlocal previous
+        if zoom_out is not None and stage in ("record", "end"):
+            result["zoom_cuts"].append(
+                zoom.sample(session.qmp.command, zoom_out, number, stage)
+            )
         if cycles is None:
             return True
         if stage == "before":
@@ -184,7 +198,14 @@ def observe(
         if stage == "record":
             cadence.observe_movie(session.qmp.command, folder, cuts)
             return True
-        cuts[stage] = cadence.sample(session.qmp.command, folder, stage)
+        if stage == "end" and thumb_out is not None:
+            image, cuts[stage] = cadence.paired_end(session.qmp.command, folder)
+            if number == 1:
+                result["thumbnail"]["end"] = image
+            else:
+                result[LATER[number - 2] + "_end"] = image
+        else:
+            cuts[stage] = cadence.sample(session.qmp.command, folder, stage)
         if stage == "before":
             if not cadence.ready(cadence.decode(folder, stage, cuts[stage]), previous):
                 result["missing_preview_before"] = number
@@ -241,13 +262,13 @@ def observe(
     time.sleep(3)
     screen("before")
     thumbnail_cut("before")
-    if not observe_display(audio_out, "before", 1):
+    if not observe_transition(audio_out, "before", 1):
         session.eject_sd()
         return
     press("v")
     time.sleep(hold)
     screen("record")
-    observe_display(audio_out, "record", 1)
+    observe_transition(audio_out, "record", 1)
     thumbnail_cut("record")
     press("v")
     time.sleep(28)
@@ -255,10 +276,11 @@ def observe(
     if settle > 28:
         time.sleep(settle - 28)
         screen("final")
-    thumbnail_cut("end")
+    if cycles is None:
+        thumbnail_cut("end")
     if audio_out is not None:
         result["audio_cut"] = read_audio_cut(session, audio_out)
-    observe_display(audio_out, "end", 1)
+    observe_transition(audio_out, "end", 1)
     for i, label in enumerate(LATER[: recordings - 1], 2):
         # A visible REC or a JPEG alone is insufficient to start another clip.
         if i == 2:
@@ -285,18 +307,19 @@ def observe(
         folder.mkdir(mode=0o700)
         time.sleep(4)
         screen(label + "-before")
-        if not observe_display(folder, "before", i):
+        if not observe_transition(folder, "before", i):
             break
         press("v")
         time.sleep(19)
         screen(label + "-record")
-        observe_display(folder, "record", i)
+        observe_transition(folder, "record", i)
         press("v")
         time.sleep(28)
         screen(label + "-after")
         result[label + "_audio_cut"] = read_audio_cut(session, folder)
-        result[label + "_end"] = thumb.sample(session.qmp.command, folder, "end")
-        observe_display(folder, "end", i)
+        if cycles is None:
+            result[label + "_end"] = thumb.sample(session.qmp.command, folder, "end")
+        observe_transition(folder, "end", i)
     session.eject_sd()
 
 
@@ -469,6 +492,12 @@ def acquire(args):
         result["restart"] = args.second
         result["recordings"] = args.recordings
         policy["F01_MOVIE_RESTART"] = str(int(args.second == "on"))
+    zoom_out = None
+    if args.zoom_nr_release is not None:
+        policy["F01_ZOOM_NR_RELEASE"] = args.zoom_nr_release
+        zoom_out = out / "zoom-nr"
+        zoom_out.mkdir(mode=0o700)
+        result["zoom_cuts"] = []
     has_clock = args.hd_clock or args.uhd_clock or args.field_clock
     with (
         patch.dict(os.environ, env, clear=True),
@@ -491,6 +520,8 @@ def acquire(args):
             )
         if args.thumbnail:
             thumb.verify_policy(session.qmp.command, args.thumbnail)
+        if zoom_out is not None:
+            zoom.verify_policy(session.qmp.command, args.zoom_nr_release)
         observe(
             session,
             args.mode,
@@ -500,14 +531,32 @@ def acquire(args):
             audio_out=out if has_clock else None,
             thumb_out=out if args.thumbnail else None,
             recordings=args.recordings,
+            zoom_out=zoom_out,
         )
     require(session.proc.returncode == 0, f"QEMU exit {session.proc.returncode}")
     verify(tree / "build/qemu-system-arm", args.system_sha256)
+    if zoom_out is not None:
+        result["zoom_nr"] = zoom.finish(
+            zoom_out,
+            args.zoom_nr_release,
+            result.pop("zoom_cuts"),
+            session.proc.returncode,
+            args.system_sha256,
+        )
     result["files"] = export(sd, out, recordings=args.recordings)
     result["codec"] = digest(report) if report.is_file() else None
     with (out / "capture.json").open("x", encoding="ascii", newline="\n") as f:
         print(json.dumps(result, indent=2, sort_keys=True), file=f)
     print("Capture SHA-256", digest(out / "capture.json"))
+    if zoom_out is not None:
+        print("Zoom NR receipt SHA-256", result["zoom_nr"]["sha256"])
+        if args.zoom_nr_release == "on":
+            releases = result["zoom_nr"]["cycles"]
+            require(
+                len(releases) == args.recordings
+                and all(item["released"] for item in releases),
+                "Incomplete Zoom NR release. Retained the card and SA1 cuts.",
+            )
     if args.vph_cadence:
         cycles = result["vph_cadence"]
         require(
@@ -591,6 +640,11 @@ def main(argv=None):
         "--vph-cadence",
         action="store_true",
         help="enable the experimental 24p display counters and verify every return to preview",
+    )
+    parser.add_argument(
+        "--zoom-nr-release",
+        choices=("off", "on"),
+        help="observe SA1 in both states and require a verified audio release when enabled",
     )
     parser.add_argument(
         "--second",

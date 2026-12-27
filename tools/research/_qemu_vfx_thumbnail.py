@@ -40,32 +40,32 @@ def verify_policy(cmd, policy):
 
 
 def sample(cmd, out, stage):
+    cmd("stop")
+    try:
+        return read_paused(cmd, out, stage)
+    finally:
+        cmd("cont")
+
+
+def read_paused(cmd, out, stage):
     require(stage in ("before", "record", "end"), "Unknown thumbnail stage")
     windows = {"resource": RESOURCE}
     if stage == "record":
         windows.update(WINDOWS)
     pins = {}
-    cmd("stop")
-    try:
-        require(cmd("query-status")["running"] is False, "Unstable thumbnail cut")
-        for name, (pa, size) in windows.items():
-            path = out / f"thumb-{stage}-{name}.bin"
+    require(cmd("query-status")["running"] is False, "Unstable thumbnail cut")
+    for name, (pa, size) in windows.items():
+        path = out / f"thumb-{stage}-{name}.bin"
+        require(not path.exists() and not path.is_symlink(), "Duplicate thumbnail cut")
+        cmd("pmemsave", val=pa, size=size, filename=str(path))
+        require(path.stat().st_size == size, "Incomplete thumbnail cut")
+        pins[name] = sha256(path.read_bytes())
+        if name == "descriptor":
             require(
-                not path.exists() and not path.is_symlink(), "Duplicate thumbnail cut"
+                pins[name] == DESCRIPTOR,
+                "Missing 160x120 encode descriptor at record",
             )
-            cmd("pmemsave", val=pa, size=size, filename=str(path))
-            require(path.stat().st_size == size, "Incomplete thumbnail cut")
-            pins[name] = sha256(path.read_bytes())
-            if name == "descriptor":
-                require(
-                    pins[name] == DESCRIPTOR,
-                    "Missing 160x120 encode descriptor at record",
-                )
-        require(
-            cmd("query-status")["running"] is False, "Thumbnail cut crossed a resume"
-        )
-    finally:
-        cmd("cont")
+    require(cmd("query-status")["running"] is False, "Thumbnail cut crossed a resume")
     return pins
 
 

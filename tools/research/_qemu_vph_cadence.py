@@ -8,6 +8,7 @@ import itertools
 import struct
 import time
 
+from tools.research import _qemu_vfx_thumbnail as thumb
 from tools.research._qemu_vfx_thumbnail import RESOURCE
 from tools.research.libmpr_stock_media_files import require, sha256
 
@@ -25,22 +26,41 @@ STAGES = ("before", *RECORD_STAGES, "end")
 
 
 def sample(cmd, out, stage):
+    cmd("stop")
+    try:
+        return read_paused(cmd, out, stage)
+    finally:
+        cmd("cont")
+
+
+def read_paused(cmd, out, stage):
     """Keep the original windows, including unsuccessful transitions."""
     require(stage in STAGES, "Unknown cadence stage")
     hashes = {}
+    require(cmd("query-status")["running"] is False, "Unstable cadence cut")
+    for name, (pa, size) in WINDOWS.items():
+        path = out / f"vph-{stage}-{name}.bin"
+        require(not path.exists() and not path.is_symlink(), "Duplicate VPH cut")
+        cmd("pmemsave", val=pa, size=size, filename=str(path))
+        require(path.stat().st_size == size, "Incomplete VPH cut")
+        hashes[name] = sha256(path.read_bytes())
+    require(cmd("query-status")["running"] is False, "VPH cut crossed a resume")
+    return hashes
+
+
+def paired_end(cmd, out):
+    """Read the same 300-byte resource twice within a single QMP pause."""
     cmd("stop")
     try:
-        require(cmd("query-status")["running"] is False, "Unstable cadence cut")
-        for name, (pa, size) in WINDOWS.items():
-            path = out / f"vph-{stage}-{name}.bin"
-            require(not path.exists() and not path.is_symlink(), "Duplicate VPH cut")
-            cmd("pmemsave", val=pa, size=size, filename=str(path))
-            require(path.stat().st_size == size, "Incomplete VPH cut")
-            hashes[name] = sha256(path.read_bytes())
-        require(cmd("query-status")["running"] is False, "VPH cut crossed a resume")
+        image = thumb.read_paused(cmd, out, "end")
+        display = read_paused(cmd, out, "end")
+        require(
+            image["resource"] == display["resources"],
+            "End resources changed while paused",
+        )
+        return image, display
     finally:
         cmd("cont")
-    return hashes
 
 
 def decode(out, stage, hashes):

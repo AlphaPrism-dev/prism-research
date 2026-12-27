@@ -4,7 +4,7 @@
 
 - **Scope:** The QEMU sony-a6400 board: captured four-core boot, av-cam and CamCore sequencing, CXD90045 DFE/DrvSGC0/SyncSeq/SLVS-EC/RdcW0 sensor front-end, SIO/sub-micro, display/rear panel, Ydet/CamPig, live-view frame, contributor scores, Custom OS handover guards and DMA engines.
 - **Evidence span:** see record index; last reviewed 2026-12-27.
-- **Deep review:** 94 of 1226 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 95 of 1227 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -99,6 +99,7 @@ Current knowledge:
 - **C6400018** `OFFLINE` The fourth Q1 open reached CREATE_CH reporting 4 with no fourth ENC_START. After wrapping the retired data channel sequence to 1,2,3,1,2, two 4K30 runs and one HD60 run saved five files each on fresh virtual cards. All 1,335 pictures and 1,585,584 stereo frames were checked. No repeatable 24p restart is established. ([E6400007](../evidence/6400007-movie-channel-sequence.md), [E6400006](../evidence/6400006-imola-restart.md), [E2300049](../evidence/2300049-imola-24p.md))
 - **C6400019** `OFFLINE` After the first 24p stop the guest could restore the DFE preview with display mode 6 still active. In v2-off 2,022 branch-23 samples missed the 9 and 7 pair and the next request saw 762 unavailable waits. In v2-60 all three accepted samples preceded guest control writes and VDF releases. The two counter periods and their phase are experimental. ([E6400008](../evidence/6400008-vph-return-to-preview.md), [E6400007](../evidence/6400007-movie-channel-sequence.md), [E1900](../evidence/1900-avcam-uipc-queue-and-msgpump-ring.md))
 - **C6400020** `OFFLINE` The original ILCE-6400 guest wrote five 4K 24p movies at 60M and five at 100M on two no-plugin QEMU boots. All 612 pictures decoded with and without edits, and 1,225,224 stereo frames matched their guest rings. The media source is synthetic. Separate trials retained incomplete stops and missing resource witnesses. ([E6400009](../evidence/6400009-vph-24p-series.md), [E6400008](../evidence/6400008-vph-return-to-preview.md), [E2300049](../evidence/2300049-imola-24p.md))
+- **C6400021** `OFFLINE` At a matched HD60 first close of 150 pictures, disabling the SA1 release left signal 2 and token 9 through the second attempt. Enabling it gave signal 3, a new audio token 16 and a second encoder start. Four additional no-plugin QEMU boots with the option enabled each recorded five movies. All 1,932 neutral pictures decoded under both edit policies and all 2,666,664 stereo frames matched guest audio. The model covers terminal publication only. ([E6400010](../evidence/6400010-sa1-movie-series.md), [E6400009](../evidence/6400009-vph-24p-series.md), [E6400007](../evidence/6400007-movie-channel-sequence.md))
 
 ### <a id="qemu-vph-cadence"></a>ILCE-6400 VPH status and VDF release on return from 24p
 
@@ -112,6 +113,19 @@ Current knowledge:
 
 - **C6400019** `OFFLINE` After the first 24p stop the guest could restore the DFE preview with display mode 6 still active. In v2-off 2,022 branch-23 samples missed the 9 and 7 pair and the next request saw 762 unavailable waits. In v2-60 all three accepted samples preceded guest control writes and VDF releases. The two counter periods and their phase are experimental. ([E6400008](../evidence/6400008-vph-return-to-preview.md), [E6400007](../evidence/6400007-movie-channel-sequence.md), [E1900](../evidence/1900-avcam-uipc-queue-and-msgpump-ring.md))
 - **C6400020** `OFFLINE` The original ILCE-6400 guest wrote five 4K 24p movies at 60M and five at 100M on two no-plugin QEMU boots. All 612 pictures decoded with and without edits, and 1,225,224 stereo frames matched their guest rings. The media source is synthetic. Separate trials retained incomplete stops and missing resource witnesses. ([E6400009](../evidence/6400009-vph-24p-series.md), [E6400008](../evidence/6400008-vph-return-to-preview.md), [E2300049](../evidence/2300049-imola-24p.md))
+- **C6400021** `OFFLINE` At a matched HD60 first close of 150 pictures, disabling the SA1 release left signal 2 and token 9 through the second attempt. Enabling it gave signal 3, a new audio token 16 and a second encoder start. Four additional no-plugin QEMU boots with the option enabled each recorded five movies. All 1,932 neutral pictures decoded under both edit policies and all 2,666,664 stereo frames matched guest audio. The model covers terminal publication only. ([E6400010](../evidence/6400010-sa1-movie-series.md), [E6400009](../evidence/6400009-vph-24p-series.md), [E6400007](../evidence/6400007-movie-channel-sequence.md))
+
+### <a id="qemu-sa1-zoom-release"></a>ILCE-6400 audio release between movie sessions
+
+`qemu.sa1-zoom-release` | process
+
+The audio path requires the Zoom NR controller to publish its terminal state. An opt-in device model allows a fresh driver token at the next recording.
+
+Aliases: `F01_ZOOM_NR_RELEASE`, `zoom-nr-release`, `0x3e978400`, `0x0438d338`, `0x041801cc`, `0x0417f7cc`, `sa_zoom_nr.bin`
+
+Current knowledge:
+
+- **C6400021** `OFFLINE` At a matched HD60 first close of 150 pictures, disabling the SA1 release left signal 2 and token 9 through the second attempt. Enabling it gave signal 3, a new audio token 16 and a second encoder start. Four additional no-plugin QEMU boots with the option enabled each recorded five movies. All 1,932 neutral pictures decoded under both edit policies and all 2,666,664 stereo frames matched guest audio. The model covers terminal publication only. ([E6400010](../evidence/6400010-sa1-movie-series.md), [E6400009](../evidence/6400009-vph-24p-series.md), [E6400007](../evidence/6400007-movie-channel-sequence.md))
 
 ### <a id="qemu-avcam-sequencer"></a>av-cam mode sequencer and CamCore
 
@@ -1335,7 +1349,7 @@ Current knowledge:
 
 - **C2671** `OFFLINE` ILCE-7M3 FW 4.04 EC_REC28_V1 (0x03E7F7E2) and RECORD31_EC_SLOG3 (0x03E7D90C) are u16[96] (192 B) rather than u32[96] (384 B), so a7m3_404.toml stays fail-closed (addresses_known=false) for FilmSimulations while stock_a7m3_404.rs and FilmPost (ilce_7m3_404, WriteStill 0x07E4DD3A 0x603a, EncodeStill 0x07E4DCBC, -mfpu=vfpv3-d16) are wired; cargo test was not run on host. ([E0830](../evidence/0830-ilce-7m3-404-interactive-capture-and-film-sim-target-wiring.md))
 
-## Record index (1226 files)
+## Record index (1227 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -2510,6 +2524,7 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E6400007](../evidence/6400007-movie-channel-sequence.md) | 2026-12-27 | Three encoder mailboxes and five consecutive recordings | yes | Negative and superseded attempts |
 | [E6400008](../evidence/6400008-vph-return-to-preview.md) | 2026-12-27 | Why a second 4K 24p open can lose its start request | yes |  |
 | [E6400009](../evidence/6400009-vph-24p-series.md) | 2026-12-27 | Five consecutive 4K 24p movies at both XAVC S presets | yes |  |
+| [E6400010](../evidence/6400010-sa1-movie-series.md) | 2026-12-27 | Four five-clip series with the ILCE-6400 SA1 release enabled | yes |  |
 | [E7000](../evidence/7000-avcam-leaf-function-contracts-batch-3.md) | 2026-11-29 | Complete local contracts of 119 more av-cam leaf functions in shard 9R (batch 3) |  |  |
 | [E7001](../evidence/7001-avcam-call-dag-function-contracts-batch-1.md) | 2026-11-29 | Bottom-up Thumb-2 call-DAG contract verifier and pilot batch of 300 shard-9R functions |  |  |
 | [E7002](../evidence/7002-avcam-9r-f3c3-f50abc-mmio-and-powerstatus-replays.md) | 2026-11-29 | Shard 9R MMIO pages `0xf3c30000` and `0xf50a0000..0xf50c0000` and `PowerStatus` (`0x410a`) Unicorn replays |  |  |

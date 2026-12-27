@@ -1247,6 +1247,13 @@ Three or more require `--second on`. For [24p series](evidence/6400009-vph-24p-s
 also select `--vph-cadence` with `--field-clock even|odd`. This opts
 into the experimental VPH counters and records the display transition
 for every clip. The other modes keep their existing checks.
+Add `--zoom-nr-release on` with [the optional SA1 model](https://github.com/AlphaPrism-dev/emulators/pull/23)
+to check the original program images and the audio release for every
+attempt. Use `--zoom-nr-release off` for the same observations with the
+model disabled. A missing file still fails the series. Omitting the
+option keeps the existing device configuration. See the [four modes
+and replay commands](evidence/6400010-sa1-movie-series.md#inputs-and-setup).
+Keep the `zoom-nr` folder private. It contains firmware windows.
 Use `qemu_codec_report --timeline REPORT_SHA256 MP4_SHA256` with
 `--clip` for the file checks and `--audio-cut` for a pinned ring.
 See [E2300045](evidence/2300045-imola-gop-menu.md#inputs-and-setup),

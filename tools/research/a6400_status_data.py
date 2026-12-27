@@ -244,12 +244,27 @@ MOVIE_24P = EvidenceRef(
 )
 
 
+MOVIE_SA1 = EvidenceRef(
+    evidence_id="E6400010",
+    path="docs/evidence/6400010-sa1-movie-series.md",
+    date="2026-12-27",
+    title="Four five-clip series with SA1 release enabled",
+    demonstrated=(
+        "The original ILCE-6400 guest wrote 20 movies across four presets. All 1,932 pictures "
+        "decoded and all 2,666,664 stereo frames matched their guest buffers."
+    ),
+    boundary="Synthetic sources. The terminal SA1 operation is modeled. Full signal processing and physical timing remain open.",
+    tier="OFFLINE QEMU",
+)
+
+
 STATUS_SNAPSHOT = StatusSnapshot(
     schema_version=1,
-    as_of=MOVIE_24P.date,
-    latest=MOVIE_24P,
+    as_of=MOVIE_SA1.date,
+    latest=MOVIE_SA1,
     headline="ILCE-6400 movie sequences | ILCE-6700 kernel boot | ILCE-6400A SD boot | ILCE-6100 MLCR",
     cards=(
+        MOVIE_SA1,
         MOVIE_24P,
         MOVIE_SERIES,
         EvidenceRef(

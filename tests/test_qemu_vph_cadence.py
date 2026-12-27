@@ -162,6 +162,39 @@ class Cadence(unittest.TestCase):
             cadence.sample(cmd, self.root, "record")
         cmd.assert_called_with("cont")
 
+    def test_one_pause_covers_two_independent_end_reads(self):
+        data = windows("end")
+        buffers = {va: data[k] for k, (va, _) in cadence.WINDOWS.items()}
+        for mutate in (False, True):
+            folder = self.root / str(int(mutate))
+            folder.mkdir()
+            commands, paths = [], []
+
+            def qmp(op, change=mutate, log=commands, records=paths, **args):
+                log.append(op)
+                if op == "query-status":
+                    return {"running": False}
+                if op == "pmemsave":
+                    buf = bytearray(buffers[args["val"]])
+                    self.assertEqual(len(buf), args["size"])
+                    if args["val"] == cadence.RESOURCE[0]:
+                        if records and change:
+                            buf[0x2C] ^= 3
+                        records.append(args["filename"])
+                    Path(args["filename"]).write_bytes(buf)
+                return None
+
+            if mutate:
+                with self.assertRaisesRegex(ValueError, "changed while paused"):
+                    cadence.paired_end(qmp, folder)
+            else:
+                image, display = cadence.paired_end(qmp, folder)
+                self.assertEqual(image["resource"], display["resources"])
+            self.assertEqual(len(set(paths)), 2)
+            self.assertEqual(commands.count("stop"), 1)
+            self.assertEqual(commands.count("cont"), 1)
+            self.assertEqual(commands[-1], "cont")
+
     def test_preview_with_a_stale_vdf_reference_cannot_start_the_next_clip(self):
         session = Mock()
         session.screendump.side_effect = lambda name: (name, 12)
@@ -190,6 +223,7 @@ class Cadence(unittest.TestCase):
             patch.object(capture.thumb, "reacquired", return_value=True),
             patch.object(capture, "read_audio_cut"),
             patch.object(cadence, "sample"),
+            patch.object(cadence, "paired_end", return_value=({}, {})),
             patch.object(cadence, "decode"),
             patch.object(cadence, "ready", return_value=True),
             patch.object(

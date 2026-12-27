@@ -6576,7 +6576,8 @@
         "C6400017",
         "C6400018",
         "C6400019",
-        "C6400020"
+        "C6400020",
+        "C6400021"
       ],
       "inactive_claims": []
     },
@@ -6609,7 +6610,28 @@
       "anchor": "qemu-a6400.md#qemu-vph-cadence",
       "active_claims": [
         "C6400019",
-        "C6400020"
+        "C6400020",
+        "C6400021"
+      ],
+      "inactive_claims": []
+    },
+    "qemu.sa1-zoom-release": {
+      "area": "qemu-a6400",
+      "name": "ILCE-6400 audio release between movie sessions",
+      "kind": "process",
+      "address": null,
+      "aliases": [
+        "F01_ZOOM_NR_RELEASE",
+        "zoom-nr-release",
+        "0x3e978400",
+        "0x0438d338",
+        "0x041801cc",
+        "0x0417f7cc",
+        "sa_zoom_nr.bin"
+      ],
+      "anchor": "qemu-a6400.md#qemu-sa1-zoom-release",
+      "active_claims": [
+        "C6400021"
       ],
       "inactive_claims": []
     },
@@ -43852,6 +43874,13 @@
         "id": "C6400019",
         "file": "6400007-movie-channel-sequence.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C6400021",
+        "file": "6400007-movie-channel-sequence.md",
+        "status": "verified-offline"
       }
     ],
     "E6400008": [
@@ -43876,6 +43905,22 @@
         "kind": "claim",
         "id": "C6400020",
         "file": "6400009-vph-24p-series.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C6400021",
+        "file": "6400009-vph-24p-series.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E6400010": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C6400021",
+        "file": "6400010-sa1-movie-series.md",
         "status": "verified-offline"
       }
     ],
@@ -71491,6 +71536,9 @@
     "6400009-vph-24p-series.md": [
       "qemu-a6400"
     ],
+    "6400010-sa1-movie-series.md": [
+      "qemu-a6400"
+    ],
     "7000-avcam-leaf-function-contracts-batch-3.md": [
       "qemu-a6400"
     ],
@@ -74344,6 +74392,15 @@
       "platform-multidevice"
     ],
     "manifests/6400009-vph-series.csv": [
+      "platform-multidevice"
+    ],
+    "manifests/6400010-sa1-clips.csv": [
+      "platform-multidevice"
+    ],
+    "manifests/6400010-sa1-cuts.csv": [
+      "platform-multidevice"
+    ],
+    "manifests/6400010-sa1-runs.csv": [
       "platform-multidevice"
     ],
     "manifests/8129-dfeout-driver-sequences.csv": [
