@@ -4,7 +4,7 @@
 
 - **Scope:** The Sony BIONZ X (CXD90045) av-cam.bin ORIL v4 flat RTOS image across ILCE-6400 2.00 (indexed updater build 90d515cf... at 97.43 % dashboard maturity and physical camera build dd8f8d0c... with cross-build translation, indirect call edges, and reverse-translated Open Gate findings) and ILCE-7M3 4.04 (e1b0f84e..., 322 commands, cc_buf_idx_pa and real-body mod validation, and S1C/S2A static decode reaching 64.50 % overall maturity).
 - **Evidence span:** see record index; last reviewed 2026-12-14.
-- **Deep review:** 12 of 13 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 13 of 14 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Not covered here:** DMM kernel driver internals (dmm-idt area), per-mod FilmSimulations/SLog3Ext userland injection details (mods area), and live QEMU/physical-body av-cam boot loops (qemu-a6400 and hardware-live areas).
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
@@ -49,6 +49,7 @@ Aliases: `90d515cf`, `90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba
 
 Current knowledge:
 
+- **C1300038** `OFFLINE` The ILCE-6400 v2.00 ARM program table selects the integrated encoder and Zoom NR. With the original kernel conversions, both driver branches post 2. Of 261 tested words, only the value 3 admits the phase-5 close command. The re-arm test admits 0 and 3. Across four QEMU movie modes, 25 ARM and scalar replays matched all 512 bytes at the first receiving load and all 12 close messages. The 13 early stops include two intervening ARM cursor stores each. Wake timing remains an emulator assumption. ([E1300027](../evidence/1300027-avcam-sa1-handoff.md), [E3600028](../evidence/3600028-vcdcodec-sa-zoom.md))
 - **AVC01** `OFFLINE` ILCE-6400 2.00 av-cam.bin (90d515cf..., 16,674,456 B at VA 0x635c6000) indexes 58,144 candidate functions, 301,722 direct call edges, 21,046 strings, 748 tags, 1,220 MMIO pages, and 285 commands at 0x645773c8; the Phase 0 Ghidra raw import (ARM:LE:32:v7) and pointer-flow string pass (10,837 refs) pass deterministically, and the overall ILCE-6400 2.00 dashboard maturity is 96.07 %. ([E0759](../evidence/0759-avcam-phase0-index-shards-and-research-map.md))
 - **AVC03** `PHYSICAL` The physical ILCE-6400 runs av-cam build dd8f8d0c... (16,803,048 B) rather than the indexed updater build 90d515cf..., shifting ARM stub BLX targets by +0x88 bytes and moving RAM/BSS descriptor bases; live /dev/mem reads confirmed 202 of 209 runtime service-table words at 0x635c60d8 (0 mismatches against liro.ko relocations) and 95 forwarded liro-N GIC IRQs across CPUs 0..2. ([E1880](../evidence/1880-avcam-live-service-table-irq-routing-and-build-identity.md))
 - **AVC04** `OFFLINE` avcam_xbuild pairs 51,387 / 58,144 (88.4 %) functions and 34,720 data anchors between 90d515cf... and dd8f8d0c..., validating 285/285 held-out command handlers and all 5 live ARM stub BLX targets; reverse translation carries 635 of 672 (94.5 %) Open Gate camera-build citations into docs/avcam-map/camera-build-xrefs.jsonl. ([E1881](../evidence/1881-avcam-cross-build-address-translation.md), [E1883](../evidence/1883-avcam-reverse-translation-of-camera-build-findings.md))
@@ -136,7 +137,19 @@ Current knowledge:
 
 - **AVC07** `OFFLINE` Offline Capstone Thumb-2 audit on ILCE-7M3 4.04 av-cam.bin (e1b0f84e...) promotes 6 real S1C functions (0x635e2c28, 0x63a82f3c..0x63a83284; keeping 0x63853244 UNMAPPED as a literal-pool false-positive prologue) and all 3 MemAreaMSDebug_* tags to DECOMPILED (S1C 34.38 % -> 58.75 %), and promotes all 25 remaining S2A functions (22 STATECACHE cluster, Release, seq_brcEncode, seqSRotateCallBack) plus 5 tags (RESTART, rev_af_mode, seqClippingDecCallback, seqStitchCallBack, seq_panoramaClippingDecode) to DECOMPILED (S2A 30.48 % -> 53.56 %; overall avcam-map-a7m3 maturity 64.40 % -> 64.50 %). ([E0859](../evidence/0859-avcam-a7m3-s1c-dmm-and-s2a-sequencer-contracts.md))
 
-## Record index (13 files)
+### <a id="avcam-sa1-handoff"></a>SA1 program table and Zoom NR release receiver
+
+`avcam.sa1-handoff` | function
+
+The ARM loader resolves three SABINs. The driver posts 2 through the noncached mapping and uses different consumers for re-arm and final close.
+
+Aliases: `avcam_sa_handoff`, `0x639eef50`, `0x639eefb0`, `0x639eefec`, `0x63d661a4`, `0x63d661be`, `0x63a7d24e`, `0x63a7d27c`, `0x639ef290`, `0x639ef24e`
+
+Current knowledge:
+
+- **C1300038** `OFFLINE` The ILCE-6400 v2.00 ARM program table selects the integrated encoder and Zoom NR. With the original kernel conversions, both driver branches post 2. Of 261 tested words, only the value 3 admits the phase-5 close command. The re-arm test admits 0 and 3. Across four QEMU movie modes, 25 ARM and scalar replays matched all 512 bytes at the first receiving load and all 12 close messages. The 13 early stops include two intervening ARM cursor stores each. Wake timing remains an emulator assumption. ([E1300027](../evidence/1300027-avcam-sa1-handoff.md), [E3600028](../evidence/3600028-vcdcodec-sa-zoom.md))
+
+## Record index (14 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -151,6 +164,7 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E1300002](../evidence/1300002-avcam-concolic-v16-s1c-s2b-upgrades.md) | 2026-12-14 | av-cam.bin engine v16 on shards 1C and 2B: 90 functions to SPEC_READY | yes |  |
 | [E1300003](../evidence/1300003-avcam-concolic-v16-s9r-deep-pass.md) | 2026-12-14 | av-cam.bin engine v16, deeper search: 272 more shard 9R functions to SPEC_READY | yes |  |
 | [E1300004](../evidence/1300004-avcam-concolic-v16-s9r-upgrades.md) | 2026-12-14 | av-cam.bin replay inputs derived from the branches (engine v16), 3,659 shard 9R functions to SPEC_READY | yes | find fewer rows. The engine was also corrected while the search ran, so a fresh build can return a slightly different set. `verify` has no such limit and is repeatable. / Lead, not corrected here:** the existing 9R ledgers also hold 256 SPEC_READY rows whose owner is another shard. Whether the 9R counter includes them was not established, and the old counters were not changed. |
+| [E1300027](../evidence/1300027-avcam-sa1-handoff.md) | 2026-12-27 | Follow an SA1 stop from the ARM writer through the DSP and back | yes |  |
 | [E1880](../evidence/1880-avcam-live-service-table-irq-routing-and-build-identity.md) | 2026-11-28 | Live av-cam service table, LIRO IRQ routing and the running build | yes |  |
 | [E1881](../evidence/1881-avcam-cross-build-address-translation.md) | 2026-11-29 | Address translation from the indexed av-cam build to the camera build | yes |  |
 | [E1882](../evidence/1882-avcam-indirect-call-edges-and-missed-function-starts.md) | 2026-11-29 | Indirect call edges in av-cam and the function starts that the catalogue misses | yes |  |

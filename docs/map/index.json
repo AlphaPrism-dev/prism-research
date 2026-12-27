@@ -577,6 +577,7 @@
       ],
       "anchor": "avcam.md#avcam-a6400-map-build",
       "active_claims": [
+        "C1300038",
         "AVC01",
         "AVC03",
         "AVC04",
@@ -683,6 +684,29 @@
       "anchor": "avcam.md#avcam-a7m3-s1c-s2a",
       "active_claims": [
         "AVC07"
+      ],
+      "inactive_claims": []
+    },
+    "avcam.sa1-handoff": {
+      "area": "avcam",
+      "name": "SA1 program table and Zoom NR release receiver",
+      "kind": "function",
+      "address": null,
+      "aliases": [
+        "avcam_sa_handoff",
+        "0x639eef50",
+        "0x639eefb0",
+        "0x639eefec",
+        "0x63d661a4",
+        "0x63d661be",
+        "0x63a7d24e",
+        "0x63a7d27c",
+        "0x639ef290",
+        "0x639ef24e"
+      ],
+      "anchor": "avcam.md#avcam-sa1-handoff",
+      "active_claims": [
+        "C1300038"
       ],
       "inactive_claims": []
     },
@@ -25428,6 +25452,15 @@
         "file": "1300004-avcam-concolic-v16-s9r-upgrades.md"
       }
     ],
+    "E1300027": [
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300038",
+        "file": "1300027-avcam-sa1-handoff.md",
+        "status": "verified-offline"
+      }
+    ],
     "E1600001": [
       {
         "area": "dmm-idt",
@@ -41944,6 +41977,13 @@
       }
     ],
     "E3600028": [
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300038",
+        "file": "3600028-vcdcodec-sa-zoom.md",
+        "status": "verified-offline"
+      },
       {
         "area": "vcdcodec",
         "kind": "claim",
@@ -66805,6 +66845,9 @@
     "1300004-avcam-concolic-v16-s9r-upgrades.md": [
       "avcam"
     ],
+    "1300027-avcam-sa1-handoff.md": [
+      "avcam"
+    ],
     "1600001-dmm-f03-rule0-headroom-and-dynamic-pool-resizing.md": [
       "dmm-idt"
     ],
@@ -73949,6 +73992,12 @@
       "usb-composite"
     ],
     "manifests/0110-local-evidence-inventory.json": [
+      "platform-multidevice"
+    ],
+    "manifests/1300027-sa-zoom-probes.tsv": [
+      "platform-multidevice"
+    ],
+    "manifests/1300027-sa-zoom-runs.tsv": [
       "platform-multidevice"
     ],
     "manifests/8129-dfeout-driver-sequences.csv": [

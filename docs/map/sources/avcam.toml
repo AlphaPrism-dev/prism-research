@@ -26,6 +26,7 @@ records = [
   "E1300004",
   "E1300002",
   "E1300003",
+  "E1300027",
 ]
 deep_reviewed = [
   "E0759",
@@ -40,6 +41,7 @@ deep_reviewed = [
   "E1300004",
   "E1300002",
   "E1300003",
+  "E1300027",
 ]
 not_covered = """
 DMM kernel driver internals (dmm-idt area), per-mod FilmSimulations/SLog3Ext userland
@@ -99,7 +101,21 @@ name = "ILCE-7M3 4.04 Shards S1C (DMM/DMA) and S2A (Mode Sequencer)"
 aliases = ["S1C_memory_dma.json", "S2A_mode_sequencer.json"]
 summary = "Shard 1C (8 functions, 3 tags, 5 MMIO pages; 58.75 %) and Shard 2A (27 functions, 25 tags; 53.56 %) in docs/avcam-map-a7m3/."
 
+[[entity]]
+id = "avcam.sa1-handoff"
+kind = "function"
+name = "SA1 program table and Zoom NR release receiver"
+aliases = ["avcam_sa_handoff", "0x639eef50", "0x639eefb0", "0x639eefec", "0x63d661a4", "0x63d661be", "0x63a7d24e", "0x63a7d27c", "0x639ef290", "0x639ef24e"]
+summary = "The ARM loader resolves three SABINs. The driver posts 2 through the noncached mapping and uses different consumers for re-arm and final close."
+
 # ---------------------------------------------------------------- claims
+
+[[claim]]
+id = "C1300038"
+entities = ["avcam.a6400_map_build", "avcam.sa1-handoff"]
+status = "verified-offline"
+text = "The ILCE-6400 v2.00 ARM program table selects the integrated encoder and Zoom NR. With the original kernel conversions, both driver branches post 2. Of 261 tested words, only the value 3 admits the phase-5 close command. The re-arm test admits 0 and 3. Across four QEMU movie modes, 25 ARM and scalar replays matched all 512 bytes at the first receiving load and all 12 close messages. The 13 early stops include two intervening ARM cursor stores each. Wake timing remains an emulator assumption."
+evidence = ["E1300027", "E3600028"]
 
 [[claim]]
 id = "AVC01"

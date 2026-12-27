@@ -1,0 +1,64 @@
+av	63927134	vdpre
+av	639d2652	im_create
+av	639d2c34	im_start
+av	635f2b90	z_state
+av	635f86c8	z_change	r0:28
+av	639ef128	sa_close	r0:60	r1:16
+av	639eec2c	sa_change	r0:64
+av	639eef50	stop_path	r0:64
+av	639eef5c	stop_state	r4:64
+av	639eef86	shortcut
+av	639eefec	progress5
+av	639eeff2	terminate_ok
+av	63d661a4	write_flag	r0+0x1c8:56	r0:32
+av	63d661a8	stored	r0:128	r0+0x80:128	r0+0x100:128	r0+0x180:128
+av	63d661be	read_flag	r0:128	r0+0x80:128	r0+0x100:128	r0+0x180:128	sp:8
+av	63d661c2	poll_return	sp:8
+av	639eefbc	closing	r4:64
+av	639eefcc	request_state
+av	639ef290	alternate_write	r6+0x1c8:56	sp+0x4:16
+av	639eee14	live_op	r4+0x1c8:56
+av	639eeff6	clear
+av	639eef3c	close_send	r1:20
+av	639ef174	close_id
+av	639ef1ce	close_result
+av	639ef1d0	close_cb
+av	63d66214	sa_opcode	r1:36
+av	639eedba	begin_nr	r4+0x1c8:56
+av	639ef24e	cursor_write	r6+0x1c8:56
+av	639eef94	sa_immediate	r4+0xfc:12
+av	63d65eac	set_sa	r0:60
+av	63d66190	post_flag	r0+0xfc:12
+av	635f8808	z_callback
+av	63d65f50	pop_callback
+av	639eeccc	preset	r0+0xf8:16
+av	639eed04	share
+av	639ef460	preset_call
+av	63a7d1f6	pref3
+av	63a7d212	table	r6:80
+av	63a7d21c	ent0
+av	63a7d222	ent1
+av	63a7d242	pick0
+av	63a7d246	move0
+av	63a7d24e	save0
+av	63a7d270	pick1
+av	63a7d274	move1
+av	63a7d27c	save1
+av	63a7d288	table_pa	r5:64
+av	63a71cc8	lookup
+av	63a71cd8	record	r0:128
+av	63a71ce4	ptr
+av	63a71cee	check_image	r0:128
+av	63a71cf2	image_valid
+av	63a71d54	lookup_ret
+av	63d7e1da	manager	r0:64
+av	63a79c8c	index_used
+av	63a6cf80	post_tbl
+av	63a6cd68	post_share
+av	63a6ca94	post_entry
+av	639ef248	active_index	r6+0x1c8:56
+av	639ef27c	alternate_args	r6+0x1c8:56	sp+0x4:16
+av	63a7d27e	built	r5:64
+av	63a7d250	wrote0	r5:64
+av	63a7d206	base3
+av	639ef288	alternate_index	r6+0x1c8:56
