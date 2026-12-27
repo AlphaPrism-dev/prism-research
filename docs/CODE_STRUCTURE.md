@@ -235,6 +235,7 @@ progress dashboards and JSONL ledgers. The generated SQLite databases live under
 | `vcd_firmware.bin` (`#vcdcodec`) | `docs/VCDCODEC_RESEARCH_MAP.md` | `docs/vcdcodec-map/` (9 shards, 1 JSONL) | `vcdcodec_` | `test_vcdcodec_` |
 | SA1 Zoom NR | [E3600028](evidence/3600028-vcdcodec-sa-zoom.md) | `C9R_residue.json` | `vcdcodec_sa_zoom` | `test_vcdcodec_sa_zoom` |
 | ARM and SA1 exchange | [E1300027](evidence/1300027-avcam-sa1-handoff.md) | [P55 records](evidence/manifests/1300027-sa-zoom-runs.tsv) | `avcam_sa_handoff`, `_avcam_sa_trace` | `test_avcam_sa_handoff` |
+| SA1 PCM | [E3600029](evidence/3600029-vcdcodec-sa-pcm.md) | `C9R_residue.json` | `vcdcodec_sa_pcm` | `test_vcdcodec_sa_pcm` |
 | `SPICA` / `CCNR` (`#spica`) | `docs/SPICA_RESEARCH_MAP.md` | `docs/spica-map/` (7 shards) | `spica_` | `test_spica_` |
 | `IDT_CAM` & `DMM` (`#dmm-ko`/`#idtdmm`) | `docs/IDTDMM_RESEARCH_MAP.md` | `docs/idtdmm-map/` (7 shards) | `idtdmm_`, `dmm_`, `idt_` | `test_idtdmm_`, `test_dmm_`, `test_idt_` |
 | `.uxc`/`.uxd` scenes (`#uxcscn`) | `docs/UXCSCN_RESEARCH_MAP.md` | `docs/uxcscn-map/` (7 shards) | `uxcscn_` | `test_uxcscn_` |

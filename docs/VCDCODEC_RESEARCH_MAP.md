@@ -97,6 +97,11 @@ offline runs schedule the two processors explicitly. The two retained HD
 runs identify the three files. Hardware wakeups and the full noise reduction
 path remain open.
 
+[E3600029](evidence/3600029-vcdcodec-sa-pcm.md) follows request 0 across
+successive SA1 iterations. It separates the first block held by the
+controller, zero fill on a large initial backlog, stereo transfers over
+independently wrapping rings, and the worker's alternate PE path.
+
 ## 4. Seeding and state discipline
 
 Every item cites its source: E0815, the committed map source, the Phase-0 recipe,

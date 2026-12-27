@@ -172,7 +172,7 @@
     "vcdcodec": {
       "title": "vcd_firmware.bin: IMOLA codec CPU firmware (MIPS32LE)",
       "doc": "docs/map/vcdcodec.md",
-      "reviewed": "2026-12-07",
+      "reviewed": "2026-12-27",
       "evidence_span": "see record index"
     },
     "viewunified2": {
@@ -11319,7 +11319,17 @@
         "0x481c0",
         "0x481d0",
         "0x3e978400",
-        "0x3e974400"
+        "0x3e974400",
+        "vcdcodec_sa_pcm",
+        "0x5de001b0",
+        "0x5de016bc",
+        "0x5de01620",
+        "0x5de01278",
+        "0x5de00ef8",
+        "0x5de014e8",
+        "0x5de01576",
+        "0x5de01700",
+        "0x5de00ae4"
       ],
       "anchor": "vcdcodec.md#vcdcodec-sa-zoom-nr",
       "active_claims": [
@@ -11327,7 +11337,11 @@
         "C3600025",
         "C3600026",
         "C3600027",
-        "C3600028"
+        "C3600028",
+        "C3600029",
+        "C3600030",
+        "C3600031",
+        "C3600032"
       ],
       "inactive_claims": []
     },
@@ -42020,6 +42034,36 @@
         "status": "verified-offline"
       }
     ],
+    "E3600029": [
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "C3600029",
+        "file": "3600029-vcdcodec-sa-pcm.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "C3600030",
+        "file": "3600029-vcdcodec-sa-pcm.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "C3600031",
+        "file": "3600029-vcdcodec-sa-pcm.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "C3600032",
+        "file": "3600029-vcdcodec-sa-pcm.md",
+        "status": "verified-offline"
+      }
+    ],
     "E3700001": [
       {
         "area": "viewunified2",
@@ -70871,6 +70915,9 @@
     "3600028-vcdcodec-sa-zoom.md": [
       "vcdcodec"
     ],
+    "3600029-vcdcodec-sa-pcm.md": [
+      "vcdcodec"
+    ],
     "3700001-viewunified2-live-snapshot-vtable-and-rec-dag-promotion.md": [
       "viewunified2"
     ],
@@ -73998,6 +74045,9 @@
       "platform-multidevice"
     ],
     "manifests/1300027-sa-zoom-runs.tsv": [
+      "platform-multidevice"
+    ],
+    "manifests/3600029-sa-pcm-recordings.tsv": [
       "platform-multidevice"
     ],
     "manifests/8129-dfeout-driver-sequences.csv": [

@@ -1241,6 +1241,10 @@ The [ARM and SA1 comparison](evidence/1300027-avcam-sa1-handoff.md#inputs-and-se
 uses `python -m tools.research.avcam_sa_handoff --dev "$dev"` for the
 updater-only sweep. Its optional `--capture` and `--capture-sha256` pair
 selects a P55 log and matching RAM windows from the same emulated process.
+The [PCM verifier](evidence/3600029-vcdcodec-sa-pcm.md#inputs-and-setup)
+accepts `--sabin-dir` and uses `--capture` with `--capture-sha256` for
+`c1record` metadata. Use `--attempt 1..5` to select one matching recording
+cut in a series. Without a capture it runs the mode-0x28 controls.
 
 ### 3.0 Run controller mode (default; acceptance E9399, snapshots E9396, rules in `docs/a6700-cp/FINDINGS.md` section (e))
 
