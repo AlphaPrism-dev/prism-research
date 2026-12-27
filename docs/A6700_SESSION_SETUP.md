@@ -469,7 +469,7 @@ use `-processor AARCH64:LE:64:v8A -loader BinaryLoader`; never import these file
 - **Not used for A6700:** REA and `tools.research.rea_wsl_batch` (dropped), and the
   `symbol_index` Tier-2 daemon (Linux/WSL paths, a6400 bodies). Use the Ghidra servers, the
   strmaps and `a6700_disasm` (section 2.10) instead.
-- **ILCE-6400 codec replay.** [The IMOLA input verifier](evidence/3600017-vcdcodec-input-format.md#inputs-and-setup)
+- **ILCE-6400 codec replay.** [The IMOLA input verifier](evidence/3600025-vcdcodec-input-format.md#inputs-and-setup)
   and [the AVC geometry verifier](evidence/3600024-vcdcodec-avc-geometry.md#inputs-and-setup)
   accept the ILCE-6400 updater files with `--avcam` and `--vcd`. For
   `vcdcodec_avc_geometry`, `--reverse` reverses both the size and seed order

@@ -9,7 +9,7 @@ scope = """
 The codec CPU image /usr/codec/vcd_firmware.bin from the CXD90045 codec partition
 (nflasha15/codec), its identity across bodies, the VBB receive and AVC configuration paths,
 the encoder start parameters and the VENC rate-target, HRD/VBV and GOP setters.
-E3600017 and E3600024 execute the ILCE-6400 2.00 ARM parameter producers, MIPS
+E3600025 and E3600024 execute the ILCE-6400 2.00 ARM parameter producers, MIPS
 channel and header routines, MBP buffer setup and an ARM recorder consumer in separate windows."""
 not_covered = """
 End-to-end ARM to VCD transport, pixel fetches, IMOLA playback, a complete encoder,
@@ -47,7 +47,7 @@ records = [
   "E3600013:vcdcodec",
   "E3600015:vcdcodec",
   "E3600016:vcdcodec",
-  "E3600017",
+  "E3600025",
   "E3600024",
 ]
 deep_reviewed = [
@@ -67,7 +67,7 @@ deep_reviewed = [
   "E3600013:vcdcodec",
   "E3600015:vcdcodec",
   "E3600016:vcdcodec",
-  "E3600017",
+  "E3600025",
   "E3600024",
 ]
 
@@ -153,7 +153,7 @@ id = "vcdcodec.if5-packing"
 kind = "problem"
 name = "InputFormat = 5 40-bit pixel packing"
 aliases = ["InputFormat 5", "10-bit 4:2:2 packed", "40-bit packed"]
-summary = "E0815 discusses 5/2 bytes per pixel for ID 5. E3600017 distinguishes the numeric InputBufferWidth from physical bytes per line. The byte layout and bit order remain open."
+summary = "E0815 discusses 5/2 bytes per pixel for ID 5. E3600025 distinguishes the numeric InputBufferWidth from physical bytes per line. The byte layout and bit order remain open."
 
 [[entity]]
 id = "vcdcodec.unicorn-replay"
@@ -540,8 +540,8 @@ id = "F02"
 title = "Whether any codec path carries more than 8 bits into the encoder"
 state = "open"
 entities = ["vcdcodec.if5-packing", "vcdcodec.reg-input-format", "vcdcodec.reg-output-format"]
-evidence = ["E0815:pre-imola-donor-audit", "E3600017"]
-next = "E3600017 connects a YC profile flag to IDs 3/6 and tests all seven staged IDs through VCD checks, queues and register writes. Which profile keys, buffers and depth byte does a stock mode supply? Physical fetch, ID 5 packing and precision remain open. Any claim of true >8-bit precision still requires tools/research/verify_10bit_lsb.py."
+evidence = ["E0815:pre-imola-donor-audit", "E3600025"]
+next = "E3600025 connects a YC profile flag to IDs 3/6 and tests all seven staged IDs through VCD checks, queues and register writes. Which profile keys, buffers and depth byte does a stock mode supply? Physical fetch, ID 5 packing and precision remain open. Any claim of true >8-bit precision still requires tools/research/verify_10bit_lsb.py."
 
 [[frontier]]
 id = "F03"
@@ -693,53 +693,53 @@ text = "Opt-in ZIMA SA5 Wave 5 ISA extensions (tools/research/zima_dsp_isa.py wa
 evidence = ["E3600016:vcdcodec"]
 
 [[claim]]
-id = "C3600001"
+id = "C3600019"
 entities = ["vcdcodec.inputformat-contract", "vcdcodec.start-param", "vcdcodec.bin"]
 status = "verified-offline"
 text = "ILCE-6400 2.00 updater ARM 0x6367644c -> 0x63673f74 reduces descriptor +0x36 to a boolean, keeps compression +0x2f only for 1..3 and writes chroma zero for all 65,536 tested byte pairs. The staged request copy 0x63d56170 and producer 0x639c7f3c (90d515cf, distinct from the captured build's 0x639d6c98) yield input IDs 0/1/2/3/6. IDs 4/5 required independent chroma-one arguments. No camera source selection was observed."
-evidence = ["E3600017"]
+evidence = ["E3600025"]
 
 [[claim]]
 id = "C3600002"
 entities = ["vcdcodec.start-param", "vcdcodec.mips32le", "vcdcodec.inputformat-contract"]
 status = "verified-offline"
 text = "0x800dbc24 dispatches 0x1e -> 0x80116378 -> 0x80118c98(a1=0). InputFormat at baseband +0x48 must be below 7. InputBufferWidth at +0x14 must be 16-aligned in [64,65532] and cover width plus any enabled x offset rounded to 32/64/2 for IDs 0..2/3/4..6. The +0x49 range 3..6 belongs to 0x28 (a1=1). Group-zero responses 0x8000371e and 0x80003708 use table 0x8018da48, stride 0x18, pointer +8 to 0xbf044020."
-evidence = ["E3600017"]
+evidence = ["E3600025"]
 
 [[claim]]
 id = "C3600003"
 entities = ["vcdcodec.inputformat-contract", "vcdcodec.start-param", "vcdcodec.reg-input-format"]
 status = "verified-offline"
 text = "The 0x800e4e1c start handler caches scan and input ID per channel. Picture command 0x1f requires 16-alignment of word +0 first (0x3901). After the initial acknowledgment, 0x800e591c -> 0x800e62a0 checks +4 for ID 6, +8 for ScanMode 0 and +0xc for both (0x3902/03/04). Both address slots are forwarded per request with the same numeric InputBufferWidth. Zero passes alignment, so the checks cannot prove a second plane exists."
-evidence = ["E3600017"]
+evidence = ["E3600025"]
 
 [[claim]]
 id = "C3600004"
 entities = ["vcdcodec.vbb-rx", "vcdcodec.reg-downcon", "vcdcodec.reg-input-format", "vcdcodec.reg-output-format", "vcdcodec.width-align"]
 status = "verified-offline"
 text = "Channel setup can write ChromaDownConSetting to 0xbf0751b0 at 0x8000e290. VBB_RX conditionally overwrites it for input != 6 and internal < 2. Request +0x38 is a separate field selector produced at 0x801038ec (1/2 -> 2/6 on successive fields, 3 -> 4 on one request). No overwrite preserves the prior word in host RAM. Queues 6 and 7 carry the original geometry through 0x8000dd5c and VBB_RX to 0xbf075010 under explicit register fixtures."
-evidence = ["E3600017"]
+evidence = ["E3600025"]
 
 [[claim]]
 id = "C3600005"
 entities = ["vcdcodec.inputformat-contract", "vcdcodec.reg-output-format", "vcdcodec.mips32le"]
 status = "verified-offline"
 text = "For CodecType 1, 0x800ec284 computes internal ID 2*(ChromaFormat-1)+BitDepth from stream +0x19/+0x1a. Across 148 original AVC rows the 0x8342 body was invariant within each row over seven input IDs. The queue-4 proxy forwarded it to six queues. The queue-9 consumer 0x8002d418 asserted at line 0x80 or 0x86 for opposite ScanMode/CodingStr mismatches. Neither descriptor submission nor an assertion in the RAM model is a silicon result."
-evidence = ["E3600017"]
+evidence = ["E3600025"]
 
 [[claim]]
 id = "C3600006"
 entities = ["vcdcodec.inputformat-contract", "vcdcodec.vbb-rx"]
 status = "verified-offline"
 text = "In the ILCE-6400 AVC fixtures, 0x801048b8 transforms the first two pool-derived tokens at RX request +0x2c/+0x30 according to EbcModeCD 0..7 as t, t, floor(t/2), 2*floor(t/3), 4*floor(t/3), 4*floor(t/3), 2*t, 2*t. The third token passed unchanged. These values reached 0xbf073114/330c/3410 separately from the input address and width pairs at 0xbf075120..512c."
-evidence = ["E3600017"]
+evidence = ["E3600025"]
 
 [[claim]]
 id = "C3600007"
 entities = ["vcdcodec.inputformat-contract", "vcdcodec.start-param", "vcdcodec.width-align"]
 status = "verified-offline"
 text = "The staged updater recording path copies profile +0x14 to context +0x140 at 0x63d3b4d0. This selects the width helper and feeds descriptor +0x3c. Slot 1 writer 0x6392a6c0 reduces it to zero or one at YC row +0x2f and leaves +0x36 unchanged. The original SSYC writer and reader preserve all 60 bytes. The timing call from 0x636a0d28 reaches SFMC start. For W=960, zero and nonzero yielded ID 6 with width 960 and ID 3 with width 1152, respectively. Profiles +0x340 and +0x31c both gave 1920x1080 and different input IDs on staged row 43. The camera's mode and profile keys remain unverified."
-evidence = ["E3600017"]
+evidence = ["E3600025"]
 
 [[claim]]
 id = "C3600010"

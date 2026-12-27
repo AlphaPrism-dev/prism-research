@@ -24,10 +24,10 @@ map_area = "vcdcodec"
 backlog_area = "#vcdcodec"
 backlog_phrase = "10-bit/4:2:2/bitrate/VBV/GOP limits"
 verdict = "partial"
-evidence = ["E0815:pre-imola-donor-audit", "E9566:f01-bitrate-vbv-gop", "E0862", "E0868:vcdcodec", "E0873:vcdcodec", "E0877", "E0879", "E0881", "E0886", "E0887", "E3600017", "E3600024"]
-claims = ["VCD06", "VCD07", "VCD10", "VCD11", "VCD12", "VCD13", "VCD14", "VCD15", "VCD16", "VCD17", "VCD22", "VCD32", "VCD33", "VCD34", "VCD40", "VCD37", "VCD38", "VCD41", "C3600001", "C3600002", "C3600003", "C3600004", "C3600005", "C3600006", "C3600007", "C3600012", "C3600013"]
+evidence = ["E0815:pre-imola-donor-audit", "E9566:f01-bitrate-vbv-gop", "E0862", "E0868:vcdcodec", "E0873:vcdcodec", "E0877", "E0879", "E0881", "E0886", "E0887", "E3600025", "E3600024"]
+claims = ["VCD06", "VCD07", "VCD10", "VCD11", "VCD12", "VCD13", "VCD14", "VCD15", "VCD16", "VCD17", "VCD22", "VCD32", "VCD33", "VCD34", "VCD40", "VCD37", "VCD38", "VCD41", "C3600019", "C3600002", "C3600003", "C3600004", "C3600005", "C3600006", "C3600007", "C3600012", "C3600013"]
 frontiers = ["F01", "F02"]
-gap = "E3600017 traces staged YC profile selection, alignment and receive programming, leaving the active stock keys and buffers, physical packing and precision, and the shipped rate-selector range open."
+gap = "E3600025 traces staged YC profile selection, alignment and receive programming, leaving the active stock keys and buffers, physical packing and precision, and the shipped rate-selector range open."
 
 [[outcome]]
 id = "U-02"
@@ -46,7 +46,7 @@ map_area = "vcdcodec"
 backlog_area = "#vcdcodec"
 backlog_phrase = "non-stub video encoding"
 verdict = "partial"
-evidence = ["E0853", "E0862", "E0868:vcdcodec", "E0873:vcdcodec", "E0877", "E0879", "E0881", "E0886", "E0887", "E3600017", "E3600024"]
+evidence = ["E0853", "E0862", "E0868:vcdcodec", "E0873:vcdcodec", "E0877", "E0879", "E0881", "E0886", "E0887", "E3600025", "E3600024"]
 claims = ["VCD20", "VCD21", "VCD24", "VCD29", "VCD31", "VCD32", "VCD33", "VCD34", "VCD40", "VCD37", "VCD38", "VCD41", "C3600002", "C3600003", "C3600004", "C3600005", "C3600006", "C3600007", "C3600010", "C3600011", "C3600012", "C3600013", "C3600014", "C3600015", "C3600016", "C3600017", "C3600018"]
 frontiers = ["F02", "F04"]
 gap = "E3600024 follows staged geometry through channel allocation, MES submission, MBP address calculation, native AVC headers and a separate recorder consumer. Actual pixel DMA, picture release, slice coding, output ownership and a recorded clip remain open."

@@ -10,7 +10,7 @@ XAVC recorder rejected that pair as a new recording attribute. Its separate
 AVC sample description still used 1920×1080 with an existing HD track,
 even when given this SPS.
 
-This extends [E3600017](3600017-vcdcodec-input-format.md) through channel
+This extends [E3600025](3600025-vcdcodec-input-format.md) through channel
 allocation, GOP metadata, the first MES command and actual header bytes.
 It uses **separate original-code windows** with explicit inputs at the
 service, clock, receive, encode and recorder boundaries. No frame pixels,
@@ -22,7 +22,7 @@ shooting mode or that the selected buffers can hold one.
 
 Run [the verifier](../../tools/research/vcdcodec_avc_geometry.py) from the
 repository root with [the pinned dependencies](../../requirements.txt).
-It reuses the [E3600017 harness](../../tools/research/vcdcodec_input_path.py)
+It reuses the [E3600025 harness](../../tools/research/vcdcodec_input_path.py)
 and checks both inputs before constructing a CPU. Use an existing unpacking
 or run `python -m tools.research.unpack_firmware firmware/ILCE6400V200.exe`
 into a fresh tree. The extraction directory follows the input basename.
@@ -54,7 +54,7 @@ produced identical 123,374-byte JSON on two extractions. Reverse order covers bo
 matrix axes. The receipt contains measurements and hashes, including one
 digest per sorted list of (seed, selected rows, outcome, measurement hash).
 The [unit tests](../../tests/test_vcdcodec_avc_geometry.py) use constructed
-data. The E3600017 receipt still matches its published SHA-256.
+data. The E3600025 receipt still matches its published SHA-256.
 
 ## 1. ARM looks up two rows and supplies three independent sizes
 
@@ -86,7 +86,7 @@ data. The E3600017 receipt still matches its published SHA-256.
   `0x639c7fce..0x639c7fe8` uses the YC rectangle and pitch for baseband
   **B**. The AVC row supplies profile and aspect for stream **S**.
   The timing word 30, resource descriptors, profile keys and source
-  address tokens are staged as in E3600017. No upstream mode choice is inferred.
+  address tokens are staged as in E3600025. No upstream mode choice is inferred.
 
 ## 2. Channel allocation and active dimensions have different checks
 
@@ -114,7 +114,7 @@ and `header_mng` at lines 0xae and 0x81.
   sizes, including 1920×1280 and 3072×2048, the exact minima passed.
   Reducing either argument by one gave `0x80ff6001/02`. No image
   backing of these sizes was accessed.
-- **START 0x1e** uses the E3600017 envelopes and checks. With input ID 3,
+- **START 0x1e** uses the E3600025 envelopes and checks. With input ID 3,
   widths 3241 and 6000 gave `0x3706`, height 2161 gave `0x3707`.
   3240×2160 at pitch 3248 failed `0x3708`. Pitch 3264 passed through
   x=24, y=6. At x=26 the same pitch failed and 3328 passed.

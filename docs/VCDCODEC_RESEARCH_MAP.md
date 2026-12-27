@@ -187,7 +187,7 @@ Curated active denominator (E9668 + E9895):
   ARM row selection, CREATE allocation, START validation and the first MES
   command. The hardware meaning of the zero column byte at widths 4082
   and 4096 and the slice and level limits of `sa_avce_*` remain open.
-- **C2B:** [E3600017](evidence/3600017-vcdcodec-input-format.md) connects
+- **C2B:** [E3600025](evidence/3600025-vcdcodec-input-format.md) connects
   two original YC profiles to IDs 3 and 6. All seven staged input IDs reach
   channel-dependent address checks, the VBB driver and an AVC queue consumer.
   Stock profile selection, physical ID 5 packing and sample precision remain open.
@@ -196,7 +196,7 @@ Curated active denominator (E9668 + E9895):
   prefix formats and a separate recorder consumer. A square-sample
   3240×2160 SPS coexists with rejection of that recording attribute.
   The payload length at job +0xe98, slice data and file output remain open.
-- **C1C:** [E3600017](evidence/3600017-vcdcodec-input-format.md) separates
+- **C1C:** [E3600025](evidence/3600025-vcdcodec-input-format.md) separates
   the two command checks and the ARM and VCD parameter blocks.
   [E3600024](evidence/3600024-vcdcodec-avc-geometry.md) adds channel creation
   and the queued third picture. Live transport, picture release, ownership

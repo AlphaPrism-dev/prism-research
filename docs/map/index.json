@@ -10864,7 +10864,7 @@
         "VCD57",
         "VCD59",
         "VCD60",
-        "C3600001"
+        "C3600019"
       ],
       "inactive_claims": [
         "VCD35",
@@ -11078,7 +11078,7 @@
         "VCD32",
         "VCD40",
         "VCD41",
-        "C3600001",
+        "C3600019",
         "C3600002",
         "C3600003",
         "C3600007",
@@ -11113,7 +11113,7 @@
         "VCD06",
         "VCD10",
         "VCD18",
-        "C3600001",
+        "C3600019",
         "C3600002",
         "C3600003",
         "C3600005",
@@ -42018,63 +42018,6 @@
         "status": "verified-offline"
       }
     ],
-    "E3600017": [
-      {
-        "area": "vcdcodec",
-        "kind": "claim",
-        "id": "C3600001",
-        "file": "3600017-vcdcodec-input-format.md",
-        "status": "verified-offline"
-      },
-      {
-        "area": "vcdcodec",
-        "kind": "claim",
-        "id": "C3600002",
-        "file": "3600017-vcdcodec-input-format.md",
-        "status": "verified-offline"
-      },
-      {
-        "area": "vcdcodec",
-        "kind": "claim",
-        "id": "C3600003",
-        "file": "3600017-vcdcodec-input-format.md",
-        "status": "verified-offline"
-      },
-      {
-        "area": "vcdcodec",
-        "kind": "claim",
-        "id": "C3600004",
-        "file": "3600017-vcdcodec-input-format.md",
-        "status": "verified-offline"
-      },
-      {
-        "area": "vcdcodec",
-        "kind": "claim",
-        "id": "C3600005",
-        "file": "3600017-vcdcodec-input-format.md",
-        "status": "verified-offline"
-      },
-      {
-        "area": "vcdcodec",
-        "kind": "claim",
-        "id": "C3600006",
-        "file": "3600017-vcdcodec-input-format.md",
-        "status": "verified-offline"
-      },
-      {
-        "area": "vcdcodec",
-        "kind": "claim",
-        "id": "C3600007",
-        "file": "3600017-vcdcodec-input-format.md",
-        "status": "verified-offline"
-      },
-      {
-        "area": "vcdcodec",
-        "kind": "frontier",
-        "id": "F02",
-        "file": "3600017-vcdcodec-input-format.md"
-      }
-    ],
     "E3600024": [
       {
         "area": "vcdcodec",
@@ -42144,6 +42087,63 @@
         "kind": "frontier",
         "id": "F04",
         "file": "3600024-vcdcodec-avc-geometry.md"
+      }
+    ],
+    "E3600025": [
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "C3600019",
+        "file": "3600025-vcdcodec-input-format.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "C3600002",
+        "file": "3600025-vcdcodec-input-format.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "C3600003",
+        "file": "3600025-vcdcodec-input-format.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "C3600004",
+        "file": "3600025-vcdcodec-input-format.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "C3600005",
+        "file": "3600025-vcdcodec-input-format.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "C3600006",
+        "file": "3600025-vcdcodec-input-format.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "vcdcodec",
+        "kind": "claim",
+        "id": "C3600007",
+        "file": "3600025-vcdcodec-input-format.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "vcdcodec",
+        "kind": "frontier",
+        "id": "F02",
+        "file": "3600025-vcdcodec-input-format.md"
       }
     ],
     "E3700001": [
@@ -70991,10 +70991,10 @@
     "3600016-vcdcodec-zima-pe-vliw-wave5-replays.md": [
       "vcdcodec"
     ],
-    "3600017-vcdcodec-input-format.md": [
+    "3600024-vcdcodec-avc-geometry.md": [
       "vcdcodec"
     ],
-    "3600024-vcdcodec-avc-geometry.md": [
+    "3600025-vcdcodec-input-format.md": [
       "vcdcodec"
     ],
     "3700001-viewunified2-live-snapshot-vtable-and-rec-dag-promotion.md": [

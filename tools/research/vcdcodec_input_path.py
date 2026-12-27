@@ -470,7 +470,7 @@ class Vcd(cxd.UnicornCxdMipsRunner):
         self.initial = self._ram()
 
     def initialize_contract(self):
-        """E3600017 starts at an already open channel."""
+        """E3600025 starts at an already open channel."""
         self.call(0x800EB6AC, ADAPTOR)
         self.call(0x800ED6FC, ADAPTOR - 0xCC8)
         self.call(0x801015F4, CTRL, 6, 7, 8)

@@ -1,4 +1,4 @@
-# E3600017 — What selects the IMOLA input and internal formats
+# E3600025 — What selects the IMOLA input and internal formats
 
 2026-12-26 · ILCE-6400 2.00 updater · vcdcodec F02 · verified offline
 

@@ -1,6 +1,6 @@
 """Follow ILCE-6400 2.00 geometry from the ARM open request to native AVC headers.
 
-Python harness glue for the E3600017 ARM and CXD MIPS Unicorn runners.
+Python harness glue for the E3600025 ARM and CXD MIPS Unicorn runners.
 The hardware boundaries are separate function inputs. No device, media,
 instruction patches, synthesized completions or guest return hooks.
 """
@@ -389,7 +389,7 @@ class Codec(ip.Vcd):
         self.call(0x800F3394, via=(0x800F144C,))
         self.call(0x801628F0, ADAPTOR, via=(0x800ED6FC, 0x800EB6AC))
         self.call(0x800E2464, ip.STATE)
-        # E3600017 manager model. Channel 0 is occupied. No boot/completion
+        # E3600025 manager model. Channel 0 is occupied. No boot/completion
         # handshake is implied. Use the actual allocator for all pool sizes.
         for offset, value in ((0, 2), (0xC, ADAPTOR), (0x10, CHECKER), (0x14, 0x82042000),
                               (0x18, 1), (0x6A8, 1)):
