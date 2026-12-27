@@ -10,7 +10,7 @@ The QEMU sony-a6400 board: captured four-core boot, av-cam and CamCore sequencin
 evidence_span = "see record index"
 reviewed = "2026-12-27"
 # Reviewed from each record's short-answer / result sections.
-deep_reviewed = ["E6400005", "E6400006", "E6400007", "E6400008", "E6400009", "E6400010", "E6400011", "E2300049", "E2300045", "E2300046", "E2300048", "E0521", "E0522:qemu", "E0524:reproducible", "E0525:qemu", "E0526:qemu", "E0527:real", "E0527:task43",
+deep_reviewed = ["E6400005", "E6400006", "E6400007", "E6400008", "E6400009", "E6400010", "E6400011", "E6400012", "E2300049", "E2300045", "E2300046", "E2300048", "E0521", "E0522:qemu", "E0524:reproducible", "E0525:qemu", "E0526:qemu", "E0527:real", "E0527:task43",
   "E0528", "E0529", "E0530:qemu", "E0531", "E0532:qemu", "E0533:qemu", "E0534:qemu", "E0535-E0544",
   "E0549-E0551", "E0553", "E0557", "E0561", "E0563-E0569", "E0571-E0574", "E0591",
   "E0614-E0618", "E0636", "E0637", "E0638-E0642", "E0644", "E0650", "E0651", "E0652", "E0665", "E0700", "E0705", "E0706", "E0715", "E0729", "E0757:dfe", "E0785", "E0786", "E0789:qemu-f01", "E0791", "E0812:ilce-7rm4a", "E0813:ilce-7rm4a", "E0816", "E0817:qemu-iif1", "E0819", "E0820:ilce-7rm4a", "E0820:qemu-pc-remote", "E0821", "E0822:ilce-7rm4a", "E0823:ilce-7rm4a", "E0824:ilce-7rm4a", "E0825:ilce-7rm4a", "E0827", "E0828:ilce-7rm4a", "E0830", "E0861"]
@@ -26,6 +26,7 @@ records = [
   "E6400009",
   "E6400010",
   "E6400011",
+  "E6400012",
   "E0861",
   "E0791",
   "E0789:qemu-f01",
@@ -1257,6 +1258,13 @@ kind = "process"
 name = "ILCE-6400 static luma capture and decoded movie comparison"
 aliases = ["F01_STATIC_LUMA", "imola-static-luma", "ccnr-movie-stripes", "luma-cut", "wait-encoder", "0x27000000", "0x0419b50c", "0x040d6b94", "0x0412d74c"]
 summary = "The optional QMP sampler records the static input plane. A file check compares every decoded frame under both edit policies, including the HD intra-picture byte budget."
+
+[[entity]]
+id = "qemu.imola-cold-allocation"
+kind = "process"
+name = "ILCE-6400 cold IMOLA channel zero and rotating allocator controls"
+aliases = ["F01_COLD_CHANNEL", "cold-channel", "0x81d80100", "0x81d80140", "0x81e8fa00", "0xf4004020"]
+summary = "The optional single-encoder model reuses the control group after a full shutdown. The default allocator cycles through three picture groups."
 
 [[entity]]
 id = "qemu.avcam-sequencer"
@@ -6721,6 +6729,13 @@ entities = ["qemu.imola-static-luma", "qemu.sa1-zoom-release", "qemu.vph-cadence
 status = "verified-offline"
 text = "Four cold ILCE-6400 QEMU boots using the opt-in CCNR stripes and static IMOLA input produced 20 movies. All 1,698 pictures matched sampled luma with chroma 128 under both edit policies. All 2,426,424 stereo frames matched guest audio. A separate five-file series failed the SA1 guard with four equal interior cursors. Physical compression and moving images remain open."
 evidence = ["E6400011", "E6400010", "E6400009"]
+
+[[claim]]
+id = "C6400023"
+entities = ["qemu.imola-cold-allocation", "qemu.imola-static-luma", "qemu.imola-open"]
+status = "verified-offline"
+text = "With the cold allocator, the ILCE-6400 guest used group zero for five recordings in each of four modes. The twenty movies matched all 1,791 test pictures and 2,498,496 stereo frames. Two same-build controls used 1, 2, 3, 1, 2. All ten 75-picture 4K30 video streams matched while four of five paired PCM hashes differed. The real INIT response and physical allocation remain open."
+evidence = ["E6400012", "E6400011", "E6400007"]
 
 [[claim]]
 id = "C940"

@@ -1259,6 +1259,10 @@ with `--imola-static-luma`, GOP fidelity and a mode-specific clock.
 Add `--wait-encoder` to sample guest progress after the button hold.
 Pass the resulting `--luma-cut PLANE PLANE_SHA256` to the timeline
 verifier for a full frame comparison under both edit policies.
+For [the allocator comparison](evidence/6400012-cold-channel-series.md#inputs-and-setup),
+add `--cold-channel on` to require group zero for every clip or
+`--cold-channel off` for the rotating sequence. Both require
+`--second on --gop-fidelity` and the matching IMOLA build.
 Use `qemu_codec_report --timeline REPORT_SHA256 MP4_SHA256` with
 `--clip` for the file checks and `--audio-cut` for a pinned ring.
 See [E2300045](evidence/2300045-imola-gop-menu.md#inputs-and-setup),

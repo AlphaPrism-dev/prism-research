@@ -433,12 +433,12 @@ def export(sd, out, *, recordings=1):
     return result
 
 
-def verify_clock(cmd, uhd, field=None, second=None, *, vph_cadence=False):
+def verify_clock(cmd, uhd, field=None, second=None, *, vph_cadence=False, cold=None):
     require(
         cmd("qom-get", path="/machine", property="movie-60p-clock") is True,
         "Movie clock did not reach QEMU",
     )
-    if uhd or field or second is not None:
+    if uhd or field or second is not None or cold is not None:
         owner = "/machine/unattached"
         inventory = cmd("qom-list", path=owner)
         devices = [
@@ -459,6 +459,14 @@ def verify_clock(cmd, uhd, field=None, second=None, *, vph_cadence=False):
                 is (second == "on"),
                 "Wrong restart policy",
             )
+        if cold is not None:
+            require(
+                cold in ("on", "off")
+                and second == "on"
+                and cmd("qom-get", path=imola, property="cold-channel")
+                is (cold == "on"),
+                "Wrong cold channel policy",
+            )
         if field:
             phase = cmd(
                 "qom-get", path="/machine/peripheral/vph", property="sysv-field-phase"
@@ -478,7 +486,7 @@ def verify_clock(cmd, uhd, field=None, second=None, *, vph_cadence=False):
         )
 
 
-def split_sessions(report, out, recordings=2, *, static_luma=False):
+def split_sessions(report, out, recordings=2, *, static_luma=False, cold=None):
     """Retain the complete original and split only verified channel lifecycles."""
     from tools.research import _qemu_codec_timeline as timeline
 
@@ -494,11 +502,14 @@ def split_sessions(report, out, recordings=2, *, static_luma=False):
         len({(fmt, reordered) for fmt, _, reordered in sessions}) == 1,
         "Recording format changed",
     )
-    # C7 used a diagnostic build that reset the allocator after every END.
     channels = [json.loads(row).get("ch") for row in lines[::3]]
+    require(cold in (None, "on", "off"), "Unknown allocation policy")
+    expected = [0] * recordings if cold == "on" else [1, 2, 3, 1, 2][:recordings]
+    # C7 used a diagnostic build that reset the old allocator after each END.
+    historical = cold is None and channels == [1, 1]
     require(
         all(type(ch) is int for ch in channels)
-        and (channels == [1, 2, 3, 1, 2][:recordings] or channels == [1, 1]),
+        and (channels == expected or historical),
         "Unknown channel sequence",
     )
     for number, part in enumerate(chunks, 1):
@@ -577,6 +588,9 @@ def acquire(args):
     if args.imola_static_luma:
         policy["F01_STATIC_LUMA"] = "1"
         result["luma_cuts"] = []
+    if args.cold_channel is not None:
+        policy["F01_COLD_CHANNEL"] = args.cold_channel
+        result["cold_channel"] = args.cold_channel
     if args.wait_encoder:
         result["progress"] = []
     zoom_out = None
@@ -604,6 +618,7 @@ def acquire(args):
                 args.field_clock,
                 args.second,
                 vph_cadence=args.vph_cadence,
+                cold=args.cold_channel,
             )
         if args.thumbnail:
             thumb.verify_policy(session.qmp.command, args.thumbnail)
@@ -700,7 +715,11 @@ def acquire(args):
             "Incomplete MP4, XML and thumbnail set. Retained the observation.",
         )
         parts = split_sessions(
-            report, out, args.recordings, static_luma=args.imola_static_luma
+            report,
+            out,
+            args.recordings,
+            static_luma=args.imola_static_luma,
+            cold=args.cold_channel,
         )
         print("Individual report SHA-256 values in recording order", *parts)
         for i, label in enumerate(LATER[: args.recordings - 1], 2):
@@ -725,6 +744,11 @@ def main(argv=None):
     )
     parser.add_argument("--mode", required=True, choices=SELECTION)
     parser.add_argument("--gop-fidelity", action="store_true")
+    parser.add_argument(
+        "--cold-channel",
+        choices=("on", "off"),
+        help="verify channel zero or the rotating allocator after each movie restart",
+    )
     parser.add_argument(
         "--wait-encoder",
         action="store_true",
@@ -780,6 +804,10 @@ def main(argv=None):
         help="number of clips with --second, default two, up to five with restart",
     )
     args = parser.parse_args(argv)
+    if args.cold_channel is not None and not (
+        args.gop_fidelity and args.second == "on"
+    ):
+        parser.error("--cold-channel requires --gop-fidelity and --second on")
     if args.wait_encoder and not (args.hd_clock or args.uhd_clock or args.field_clock):
         parser.error("--wait-encoder requires a movie clock")
     if args.imola_static_luma and not (

@@ -4,7 +4,7 @@
 
 - **Scope:** The QEMU sony-a6400 board: captured four-core boot, av-cam and CamCore sequencing, CXD90045 DFE/DrvSGC0/SyncSeq/SLVS-EC/RdcW0 sensor front-end, SIO/sub-micro, display/rear panel, Ydet/CamPig, live-view frame, contributor scores, Custom OS handover guards and DMA engines.
 - **Evidence span:** see record index; last reviewed 2026-12-27.
-- **Deep review:** 96 of 1228 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 97 of 1229 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -101,6 +101,7 @@ Current knowledge:
 - **C6400020** `OFFLINE` The original ILCE-6400 guest wrote five 4K 24p movies at 60M and five at 100M on two no-plugin QEMU boots. All 612 pictures decoded with and without edits, and 1,225,224 stereo frames matched their guest rings. The media source is synthetic. Separate trials retained incomplete stops and missing resource witnesses. ([E6400009](../evidence/6400009-vph-24p-series.md), [E6400008](../evidence/6400008-vph-return-to-preview.md), [E2300049](../evidence/2300049-imola-24p.md))
 - **C6400021** `OFFLINE` At a matched HD60 first close of 150 pictures, disabling the SA1 release left signal 2 and token 9 through the second attempt. Enabling it gave signal 3, a new audio token 16 and a second encoder start. Four additional no-plugin QEMU boots with the option enabled each recorded five movies. All 1,932 neutral pictures decoded under both edit policies and all 2,666,664 stereo frames matched guest audio. The model covers terminal publication only. ([E6400010](../evidence/6400010-sa1-movie-series.md), [E6400009](../evidence/6400009-vph-24p-series.md), [E6400007](../evidence/6400007-movie-channel-sequence.md))
 - **C6400022** `OFFLINE` Four cold ILCE-6400 QEMU boots using the opt-in CCNR stripes and static IMOLA input produced 20 movies. All 1,698 pictures matched sampled luma with chroma 128 under both edit policies. All 2,426,424 stereo frames matched guest audio. A separate five-file series failed the SA1 guard with four equal interior cursors. Physical compression and moving images remain open. ([E6400011](../evidence/6400011-static-luma-series.md), [E6400010](../evidence/6400010-sa1-movie-series.md), [E6400009](../evidence/6400009-vph-24p-series.md))
+- **C6400023** `OFFLINE` With the cold allocator, the ILCE-6400 guest used group zero for five recordings in each of four modes. The twenty movies matched all 1,791 test pictures and 2,498,496 stereo frames. Two same-build controls used 1, 2, 3, 1, 2. All ten 75-picture 4K30 video streams matched while four of five paired PCM hashes differed. The real INIT response and physical allocation remain open. ([E6400012](../evidence/6400012-cold-channel-series.md), [E6400011](../evidence/6400011-static-luma-series.md), [E6400007](../evidence/6400007-movie-channel-sequence.md))
 
 ### <a id="qemu-vph-cadence"></a>ILCE-6400 VPH status and VDF release on return from 24p
 
@@ -141,6 +142,19 @@ Aliases: `F01_STATIC_LUMA`, `imola-static-luma`, `ccnr-movie-stripes`, `luma-cut
 Current knowledge:
 
 - **C6400022** `OFFLINE` Four cold ILCE-6400 QEMU boots using the opt-in CCNR stripes and static IMOLA input produced 20 movies. All 1,698 pictures matched sampled luma with chroma 128 under both edit policies. All 2,426,424 stereo frames matched guest audio. A separate five-file series failed the SA1 guard with four equal interior cursors. Physical compression and moving images remain open. ([E6400011](../evidence/6400011-static-luma-series.md), [E6400010](../evidence/6400010-sa1-movie-series.md), [E6400009](../evidence/6400009-vph-24p-series.md))
+- **C6400023** `OFFLINE` With the cold allocator, the ILCE-6400 guest used group zero for five recordings in each of four modes. The twenty movies matched all 1,791 test pictures and 2,498,496 stereo frames. Two same-build controls used 1, 2, 3, 1, 2. All ten 75-picture 4K30 video streams matched while four of five paired PCM hashes differed. The real INIT response and physical allocation remain open. ([E6400012](../evidence/6400012-cold-channel-series.md), [E6400011](../evidence/6400011-static-luma-series.md), [E6400007](../evidence/6400007-movie-channel-sequence.md))
+
+### <a id="qemu-imola-cold-allocation"></a>ILCE-6400 cold IMOLA channel zero and rotating allocator controls
+
+`qemu.imola-cold-allocation` | process
+
+The optional single-encoder model reuses the control group after a full shutdown. The default allocator cycles through three picture groups.
+
+Aliases: `F01_COLD_CHANNEL`, `cold-channel`, `0x81d80100`, `0x81d80140`, `0x81e8fa00`, `0xf4004020`
+
+Current knowledge:
+
+- **C6400023** `OFFLINE` With the cold allocator, the ILCE-6400 guest used group zero for five recordings in each of four modes. The twenty movies matched all 1,791 test pictures and 2,498,496 stereo frames. Two same-build controls used 1, 2, 3, 1, 2. All ten 75-picture 4K30 video streams matched while four of five paired PCM hashes differed. The real INIT response and physical allocation remain open. ([E6400012](../evidence/6400012-cold-channel-series.md), [E6400011](../evidence/6400011-static-luma-series.md), [E6400007](../evidence/6400007-movie-channel-sequence.md))
 
 ### <a id="qemu-avcam-sequencer"></a>av-cam mode sequencer and CamCore
 
@@ -1364,7 +1378,7 @@ Current knowledge:
 
 - **C2671** `OFFLINE` ILCE-7M3 FW 4.04 EC_REC28_V1 (0x03E7F7E2) and RECORD31_EC_SLOG3 (0x03E7D90C) are u16[96] (192 B) rather than u32[96] (384 B), so a7m3_404.toml stays fail-closed (addresses_known=false) for FilmSimulations while stock_a7m3_404.rs and FilmPost (ilce_7m3_404, WriteStill 0x07E4DD3A 0x603a, EncodeStill 0x07E4DCBC, -mfpu=vfpv3-d16) are wired; cargo test was not run on host. ([E0830](../evidence/0830-ilce-7m3-404-interactive-capture-and-film-sim-target-wiring.md))
 
-## Record index (1228 files)
+## Record index (1229 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -2541,6 +2555,7 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E6400009](../evidence/6400009-vph-24p-series.md) | 2026-12-27 | Five consecutive 4K 24p movies at both XAVC S presets | yes |  |
 | [E6400010](../evidence/6400010-sa1-movie-series.md) | 2026-12-27 | Four five-clip series with the ILCE-6400 SA1 release enabled | yes |  |
 | [E6400011](../evidence/6400011-static-luma-series.md) | 2026-12-27 | Twenty ILCE-6400 movies preserve the static luma input | yes |  |
+| [E6400012](../evidence/6400012-cold-channel-series.md) | 2026-12-27 | Reuse IMOLA channel zero for five movies per boot | yes |  |
 | [E7000](../evidence/7000-avcam-leaf-function-contracts-batch-3.md) | 2026-11-29 | Complete local contracts of 119 more av-cam leaf functions in shard 9R (batch 3) |  |  |
 | [E7001](../evidence/7001-avcam-call-dag-function-contracts-batch-1.md) | 2026-11-29 | Bottom-up Thumb-2 call-DAG contract verifier and pilot batch of 300 shard-9R functions |  |  |
 | [E7002](../evidence/7002-avcam-9r-f3c3-f50abc-mmio-and-powerstatus-replays.md) | 2026-11-29 | Shard 9R MMIO pages `0xf3c30000` and `0xf50a0000..0xf50c0000` and `PowerStatus` (`0x410a`) Unicorn replays |  |  |

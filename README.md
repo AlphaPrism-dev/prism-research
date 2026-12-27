@@ -119,11 +119,11 @@ pip install -r requirements.txt
 python -m unittest discover -s tests -q
 ```
 
-In QEMU the original ILCE-6400 firmware [recorded twenty HD and 4K movies with a static test scene (E6400011)](docs/evidence/6400011-static-luma-series.md). Every one of the 1,698 decoded pictures matched the sampled luma, and 2,426,424 stereo frames matched guest audio. The [SA1 comparison](docs/evidence/6400010-sa1-movie-series.md) traced one second-start failure to audio release. Earlier [HD 60p and 4K 30p](docs/evidence/6400007-movie-channel-sequence.md) and [4K 24p](docs/evidence/6400009-vph-24p-series.md) series documented the effects of timing and [display state](docs/evidence/6400008-vph-return-to-preview.md). The sources are synthetic. Motion, source chroma, physical timing and full audio processing remain open.
+In QEMU the original ILCE-6400 firmware [recorded five movies in a row on IMOLA channel zero (E6400012)](docs/evidence/6400012-cold-channel-series.md) at four presets. All 1,791 pictures and 2,498,496 stereo frames matched their guest inputs. Ten control movies used the rotating allocator. Earlier work checked [static luma](docs/evidence/6400011-static-luma-series.md), [audio release](docs/evidence/6400010-sa1-movie-series.md), [encoder restart](docs/evidence/6400007-movie-channel-sequence.md) and [4K24 return to preview](docs/evidence/6400009-vph-24p-series.md). The sources are synthetic. Physical INIT completion, motion and camera recording support remain open.
 
 The [2026-11-30 offline suite](docs/TOOLCHAIN.md) recorded 4616 tests, including 500 skips.
 
-![Research status: demonstrated results and remaining boundaries](docs/images/research-status.svg?v=ac708fafdbcc)
+![Research status: demonstrated results and remaining boundaries](docs/images/research-status.svg?v=060ed1562c10)
 
 [Test suite growth over time](docs/images/test-growth.svg) · [av-cam.bin deep-analysis progress](docs/images/avcam-status.svg) · [DFE output-path progress](docs/DFEOUT_RESEARCH_MAP.md) · [Current technical state](docs/CURRENT_STATE.md) · [Knowledge map](docs/map/README.md)
 

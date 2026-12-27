@@ -32,6 +32,17 @@ class GopCapture(unittest.TestCase):
         ]
         for args in (
             ["hd", "--wait-encoder"],
+            ["hd", "--cold-channel", "on", "--hd-clock", "--gop-fidelity"],
+            [
+                "hd",
+                "--cold-channel",
+                "off",
+                "--hd-clock",
+                "--thumbnail",
+                "box8",
+                "--second",
+                "on",
+            ],
             ["hd", "--imola-static-luma", "--hd-clock"],
             ["4k30", "--imola-static-luma", "--gop-fidelity"],
             ["hd", "--uhd-clock"],
@@ -186,6 +197,23 @@ class GopCapture(unittest.TestCase):
             unrelated = capture.flow.build_wbi_env(**params, extra_env=option)
         self.assertNotIn("movie-24p-cadence", original["QEMU_EXTRA"])
         self.assertNotIn("movie-24p-cadence", unrelated["QEMU_EXTRA"])
+        policy = {"F01_IIF1_MODEL": "1", "F01_MOVIE_RESTART": "1", "GOP_FIDELITY": "1"}
+        with patch.dict(capture.os.environ, {"F01_COLD_CHANNEL": "on"}, clear=True):
+            ordinary = capture.flow.build_wbi_env(**params, extra_env=policy)
+            self.assertNotIn("cold-channel", ordinary["QEMU_EXTRA"])
+            for mode in ("on", "off"):
+                selected = capture.flow.build_wbi_env(
+                    **params, extra_env=policy | {"F01_COLD_CHANNEL": mode}
+                )
+                self.assertEqual(
+                    selected["QEMU_EXTRA"],
+                    ordinary["QEMU_EXTRA"]
+                    + f" -global cxd90045-imola.cold-channel={mode}",
+                )
+            with self.assertRaisesRegex(ValueError, "Cold channel"):
+                capture.flow.build_wbi_env(
+                    **params, extra_env=policy | {"F01_COLD_CHANNEL": "yes"}
+                )
         self.assertEqual(
             enabled["QEMU_EXTRA"],
             original["QEMU_EXTRA"] + " -global cxd90014-vph.movie-24p-cadence=on",
@@ -367,6 +395,25 @@ class GopCapture(unittest.TestCase):
             "qom-get", path="/machine", property="movie-60p-clock"
         )
 
+    def test_cold_channel_requires_an_explicit_matching_boolean(self):
+        nodes = [{"type": "child<cxd90045-imola>", "name": "device[39]"}]
+        for mode, value in (("on", True), ("off", False)):
+            cmd = Mock(side_effect=[True, nodes, True, value])
+            capture.verify_clock(cmd, False, second="on", cold=mode)
+            cmd.assert_called_with(
+                "qom-get",
+                path="/machine/unattached/device[39]",
+                property="cold-channel",
+            )
+            for wrong in (not value, int(value), mode, None):
+                with self.assertRaisesRegex(ValueError, "cold channel"):
+                    capture.verify_clock(
+                        Mock(side_effect=[True, nodes, True, wrong]),
+                        False,
+                        second="on",
+                        cold=mode,
+                    )
+
     def test_field_and_restart_properties_are_independent(self):
         nodes = [{"type": "child<cxd90045-imola>", "name": "device[39]"}]
         cmd = Mock(side_effect=[True, nodes, True, False, 2])
@@ -434,6 +481,45 @@ class GopCapture(unittest.TestCase):
         full.write_bytes(lines(a + b))
         capture.split_sessions(full, reused)
         self.assertEqual((reused / "C0002.jsonl").read_bytes(), lines(b))
+
+    def test_only_the_requested_cold_allocator_can_reuse_zero(self):
+        from tests.test_qemu_codec_timeline import lines, report
+        from tools.research import _qemu_codec_timeline as audit
+
+        full = self.root / "all.jsonl"
+
+        def records(indices):
+            rows = []
+            for index in indices:
+                segment = report(audit.HD, 30, True)
+                segment[0]["ch"] = index
+                rows.extend(segment)
+            return lines(rows)
+
+        for policy, channels in (
+            (None, [0, 0]),
+            ("off", [0, 0]),
+            ("off", [1, 1]),
+            ("on", [1, 2]),
+            ("on", [0, 1]),
+            ("on", [False, 0]),
+            ("on", [0, 0, 0, 0, 1]),
+            ("unknown", [1, 2]),
+        ):
+            full.write_bytes(records(channels))
+            with (
+                self.subTest(policy=policy, channels=channels),
+                self.assertRaises(ValueError),
+            ):
+                capture.split_sessions(full, self.root, len(channels), cold=policy)
+            self.assertFalse((self.root / "C0001.jsonl").exists())
+        raw = records([0] * 5)
+        full.write_bytes(raw)
+        capture.split_sessions(full, self.root, 5, cold="on")
+        self.assertEqual(
+            b"".join((self.root / f"C{i:04d}.jsonl").read_bytes() for i in range(1, 6)),
+            raw,
+        )
 
     def test_five_recordings_wrap_after_the_three_data_slots(self):
         from tests.test_qemu_codec_timeline import lines, report

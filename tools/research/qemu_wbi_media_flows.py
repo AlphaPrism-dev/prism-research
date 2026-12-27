@@ -221,6 +221,11 @@ def build_wbi_env(
                     env['QEMU_EXTRA'] += ' -global cxd90014-vph.movie-24p-cadence=on'
             if extra_env.get('F01_MOVIE_RESTART') == '1':
                 env['QEMU_EXTRA'] += ' -global cxd90045-imola.movie-restart=on'
+                cold = extra_env.get('F01_COLD_CHANNEL')
+                if cold is not None:
+                    if cold not in ('on', 'off') or extra_env.get('GOP_FIDELITY') != '1':
+                        raise ValueError('Cold channel requires on or off and GOP fidelity')
+                    env['QEMU_EXTRA'] += f' -global cxd90045-imola.cold-channel={cold}'
             if extra_env.get('F01_STATIC_LUMA') == '1':
                 env['QEMU_EXTRA'] += ' -M ccnr-movie-stripes=on -M imola-static-luma=on'
             zoom = extra_env.get('F01_ZOOM_NR_RELEASE')

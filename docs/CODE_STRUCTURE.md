@@ -406,6 +406,7 @@ One-purpose research, analysis, probe and replay modules. Family prefixes:
 | [`_qemu_vph_cadence`](../tools/research/_qemu_vph_cadence.py), `qemu_gop_capture --vph-cadence` | Paused guest resource, mode and clock observations across the [VDF handoff](evidence/6400008-vph-return-to-preview.md) in [24p recording series](evidence/6400009-vph-24p-series.md). |
 | [`_qemu_sa_zoom_release`](../tools/research/_qemu_sa_zoom_release.py), `qemu_gop_capture --zoom-nr-release` | Match the loaded programs, producer cursors and audio driver across [four five-clip series and two HD controls](evidence/6400010-sa1-movie-series.md). |
 | `qemu_gop_capture --imola-static-luma --wait-encoder`, `qemu_codec_report --timeline --luma-cut` | [Capture a fixed luma input and compare every decoded frame](evidence/6400011-static-luma-series.md) with the recorded plane and the HD or UHD byte budget. |
+| `qemu_gop_capture --cold-channel on\|off` | [Six complete recording series](evidence/6400012-cold-channel-series.md), explicit allocation checks and thirty independent timeline receipts. |
 | `qemu_gop_capture`, `qemu_codec_report --timeline` | [Stock XAVC S acquisition and packet checks](evidence/2300045-imola-gop-menu.md). For [HD60](evidence/2300046-imola-gop-audio-origin.md) and [4K30](evidence/2300048-imola-4k-clock.md), compare the paused guest's PCM ring and the file. |
 | `probe_uvc_ptp_`, `build_uvc_`, `run_uvc_` | Track B UVC/PTP lifecycle, endpoints, queues, worker, host runs. |
 | `usb_`, `dwc3_`, `ep0_` | USB stack, debugger, descriptors, event and DMA tracing. |

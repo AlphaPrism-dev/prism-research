@@ -272,12 +272,27 @@ MOVIE_STATIC_LUMA = EvidenceRef(
 )
 
 
+MOVIE_COLD_CHANNEL = EvidenceRef(
+    evidence_id="E6400012",
+    path="docs/evidence/6400012-cold-channel-series.md",
+    date="2026-12-27",
+    title="Five consecutive movies on IMOLA channel zero",
+    demonstrated=(
+        "Four ILCE-6400 boots recorded 20 movies on channel zero. All 1,791 pictures "
+        "and 2,498,496 stereo frames matched their guest inputs. Ten control movies used rotating channels."
+    ),
+    boundary="Synthetic sources and modeled codec. Physical INIT completion and channel ownership remain open.",
+    tier="OFFLINE QEMU",
+)
+
+
 STATUS_SNAPSHOT = StatusSnapshot(
     schema_version=1,
-    as_of=MOVIE_STATIC_LUMA.date,
-    latest=MOVIE_STATIC_LUMA,
+    as_of=MOVIE_COLD_CHANNEL.date,
+    latest=MOVIE_COLD_CHANNEL,
     headline="ILCE-6400 movie sequences | ILCE-6700 kernel boot | ILCE-6400A SD boot | ILCE-6100 MLCR",
     cards=(
+        MOVIE_COLD_CHANNEL,
         MOVIE_STATIC_LUMA,
         MOVIE_SA1,
         MOVIE_24P,

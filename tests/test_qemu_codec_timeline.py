@@ -375,6 +375,56 @@ class PublicObservations(unittest.TestCase):
         for key in ("luma_sha256", "decoded_sha256"):
             self.assertEqual(len({(r["width"], r[key]) for r in cuts}), 2)
 
+    def test_cold_channel_and_rotating_controls(self):
+        runs, clips, cuts = (
+            self.rows("6400012-cold-channel-" + name)
+            for name in ("runs", "clips", "cuts")
+        )
+        self.assertEqual((len(runs), len(clips), len(cuts)), (6, 30, 30))
+        self.assertEqual(len({r["system_sha256"] for r in runs}), 1)
+        self.assertEqual(len({r["capture_sha256"] for r in runs}), 6)
+        cold = [r for r in runs if r["cold"] == "on"]
+        self.assertEqual({r["mode"] for r in cold}, {"hd", "4k30", "4k24", "4k24-100"})
+        self.assertEqual(sum(int(r["pictures"]) for r in cold), 1791)
+        self.assertEqual(sum(int(r["stereo_frames"]) for r in cold), 2498496)
+        for r in runs:
+            parts = [row for row in clips if row["run"] == r["run"]]
+            observations = [row for row in cuts if row["run"] == r["run"]]
+            expected = [0] * 5 if r["cold"] == "on" else [1, 2, 3, 1, 2]
+            self.assertEqual([int(row["channel"]) for row in parts], expected)
+            for key in (
+                "pictures",
+                "stereo_frames",
+                "mp4_bytes",
+                "decoded_bytes",
+                "video_bytes",
+            ):
+                self.assertEqual(sum(int(row[key]) for row in parts), int(r[key]))
+            for i, (part, cut) in enumerate(zip(parts, observations, strict=True), 1):
+                self.assertEqual(part["clip"], f"C{i:04d}")
+                self.assertEqual(cut["clip"], part["clip"])
+                self.assertEqual((cut["signal"], cut["progress_cuts"]), ("3", "2"))
+                self.assertTrue(
+                    0
+                    < int(cut["previous_input"])
+                    < int(cut["latest_input"])
+                    <= int(part["pictures"])
+                )
+        pairs = [
+            [r for r in clips if r["run"] == tag] for tag in ("nc-30", "nc-30-off")
+        ]
+        self.assertEqual([len(series) for series in pairs], [5, 5])
+        self.assertEqual(
+            len({r["video_sha256"] for series in pairs for r in series}), 1
+        )
+        self.assertEqual(
+            [a["pcm_sha256"] == b["pcm_sha256"] for a, b in zip(*pairs, strict=True)],
+            [False, False, False, False, True],
+        )
+        self.assertTrue(
+            all(a["mp4_sha256"] != b["mp4_sha256"] for a, b in zip(*pairs, strict=True))
+        )
+
     def test_decoded_order_and_byte_budget(self):
         menu = self.rows("2300045-imola-gop-menu")
         audio = self.rows("2300046-imola-gop-audio")

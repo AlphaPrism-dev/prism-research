@@ -6578,7 +6578,8 @@
         "C6400019",
         "C6400020",
         "C6400021",
-        "C6400022"
+        "C6400022",
+        "C6400023"
       ],
       "inactive_claims": []
     },
@@ -6656,7 +6657,27 @@
       ],
       "anchor": "qemu-a6400.md#qemu-imola-static-luma",
       "active_claims": [
-        "C6400022"
+        "C6400022",
+        "C6400023"
+      ],
+      "inactive_claims": []
+    },
+    "qemu.imola-cold-allocation": {
+      "area": "qemu-a6400",
+      "name": "ILCE-6400 cold IMOLA channel zero and rotating allocator controls",
+      "kind": "process",
+      "address": null,
+      "aliases": [
+        "F01_COLD_CHANNEL",
+        "cold-channel",
+        "0x81d80100",
+        "0x81d80140",
+        "0x81e8fa00",
+        "0xf4004020"
+      ],
+      "anchor": "qemu-a6400.md#qemu-imola-cold-allocation",
+      "active_claims": [
+        "C6400023"
       ],
       "inactive_claims": []
     },
@@ -43906,6 +43927,13 @@
         "id": "C6400021",
         "file": "6400007-movie-channel-sequence.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C6400023",
+        "file": "6400007-movie-channel-sequence.md",
+        "status": "verified-offline"
       }
     ],
     "E6400008": [
@@ -43969,6 +43997,22 @@
         "kind": "claim",
         "id": "C6400022",
         "file": "6400011-static-luma-series.md",
+        "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C6400023",
+        "file": "6400011-static-luma-series.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E6400012": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C6400023",
+        "file": "6400012-cold-channel-series.md",
         "status": "verified-offline"
       }
     ],
@@ -71590,6 +71634,9 @@
     "6400011-static-luma-series.md": [
       "qemu-a6400"
     ],
+    "6400012-cold-channel-series.md": [
+      "qemu-a6400"
+    ],
     "7000-avcam-leaf-function-contracts-batch-3.md": [
       "qemu-a6400"
     ],
@@ -74461,6 +74508,15 @@
       "platform-multidevice"
     ],
     "manifests/6400011-static-luma-runs.csv": [
+      "platform-multidevice"
+    ],
+    "manifests/6400012-cold-channel-clips.csv": [
+      "platform-multidevice"
+    ],
+    "manifests/6400012-cold-channel-cuts.csv": [
+      "platform-multidevice"
+    ],
+    "manifests/6400012-cold-channel-runs.csv": [
       "platform-multidevice"
     ],
     "manifests/8129-dfeout-driver-sequences.csv": [
