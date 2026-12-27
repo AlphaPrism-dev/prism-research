@@ -1,5 +1,6 @@
 """Hermetic fixtures for the optional E6400010 QMP movie observations."""
 
+import csv
 import json
 import struct
 import tempfile
@@ -51,6 +52,33 @@ def make_windows(*, end=False, bank=0):
 
 
 class ReleaseCapture(unittest.TestCase):
+    def test_published_position_observations(self):
+        manifest = (
+            PROJECT_ROOT / "docs/evidence/manifests/6400013-sa1-position-cuts.csv"
+        )
+        with manifest.open(encoding="ascii", newline="") as f:
+            rows = list(csv.DictReader(f))
+        self.assertEqual(len(rows), 10)
+        self.assertEqual(sum(int(v["pictures"]) for v in rows), 1185)
+        self.assertEqual(sum(int(v["stereo_frames"]) for v in rows), 1249248)
+        for mode, rate in (("hd", 60000), ("4k30", 30000)):
+            group = [r for r in rows if r["mode"] == mode]
+            self.assertEqual([int(v["token"]) for v in group], [9, 16, 23, 30, 37])
+            self.assertEqual(len({r["capture_sha256"] for r in group}), 1)
+            for row in group:
+                self.assertEqual(
+                    (row["origin"], row["channel"], row["end_signal"]),
+                    ("0x3e842400", "0", "3"),
+                )
+                self.assertEqual(int(row["bank"]) ^ int(row["end_bank"]), 1)
+                self.assertEqual(
+                    int(row["pictures"]) * 1001 * 48000,
+                    int(row["stereo_frames"]) * rate,
+                )
+                for key, value in row.items():
+                    if key.endswith("_sha256"):
+                        self.assertRegex(value, r"^[0-9a-f]{64}$")
+
     def setUp(self):
         work = PROJECT_ROOT / "artifacts/tests"
         work.mkdir(parents=True, exist_ok=True)
@@ -101,6 +129,16 @@ class ReleaseCapture(unittest.TestCase):
             "qom-get", path="/machine/unattached/device[30]", property="zoom-nr-release"
         )
         zoom.verify_policy(Mock(side_effect=ok[:-1] + [False]), "off")
+        observed = Mock(side_effect=ok + [True])
+        zoom.verify_policy(observed, "on", interior=True)
+        observed.assert_called_with(
+            "qom-get",
+            path="/machine/unattached/device[30]",
+            property="zoom-nr-interior-start",
+        )
+        for bad in (False, 1, "on", None):
+            with self.assertRaisesRegex(ValueError, "interior start"):
+                zoom.verify_policy(Mock(side_effect=ok + [bad]), "on", interior=True)
         for answers in (
             [[]],
             [[dev], 2],
@@ -213,6 +251,45 @@ class ReleaseCapture(unittest.TestCase):
         b = zoom.decode(self.root, self.cut(2, data, "record"), 2, "record")
         self.assertFalse(b["loaded"])
 
+    def test_interior_positions_need_a_matching_peer_and_a_real_release(self):
+        self.fixture_pins()
+
+        def case(offset, *, end=False, changed=None):
+            data = make_windows(end=end)
+            share = bytearray(data[zoom.SHARE])
+            base = 0x3E842400
+            for position in (0x1D8, 0x1DC, 0x1F0, 0x1F4):
+                struct.pack_into("<I", share, position, base + offset)
+            struct.pack_into("<I", share, 0x1E4, base + (offset + 3200) % 0x10E000)
+            if changed is not None:
+                share[changed] ^= 4
+            data[zoom.SHARE] = bytes(share)
+            return data
+
+        live = self.cut(1, case(6408), "record")
+        end = self.cut(1, case(6408, end=True), "end")
+        self.assertFalse(zoom.decode(self.root, live, 1, "record")["layout"])
+        a = zoom.decode(self.root, live, 1, "record", interior=True)
+        b = zoom.decode(self.root, end, 1, "end", interior=True)
+        self.assertEqual(a["origin"], 0x3E843D08)
+        self.assertTrue(zoom.released(a, b))
+        self.assertFalse(zoom.released(a, {**b, "origin": a["origin"] + 4}))
+        self.assertFalse(zoom.released({**a, "signal": 2}, b))
+        for n, (offset, bad) in enumerate(
+            ((1, None), (0x10E000, None), (6408, 0x1E4), (6408, 0x1F4)), 2
+        ):
+            sample = self.cut(n, case(offset, changed=bad), "record")
+            self.assertFalse(
+                zoom.decode(self.root, sample, n, "record", interior=True)["layout"]
+            )
+        with self.assertRaises(ValueError):
+            zoom.finish(self.root, "off", [live, end], 0, "0" * 64, interior=True)
+        receipt = zoom.finish(self.root, "on", [live, end], 0, "0" * 64, interior=True)
+        self.assertTrue(receipt["cycles"][0]["released"])
+        self.assertTrue(
+            json.loads((self.root / "capture.json").read_bytes())["interior_start"]
+        )
+
     def test_only_opted_in_wbi_launchers_receive_the_new_option(self):
         paths = {
             "run_dir": self.root,
@@ -238,3 +315,16 @@ class ReleaseCapture(unittest.TestCase):
                 )
             with self.assertRaises(ValueError):
                 capture.flow.build_wbi_env(**paths, extra_env=explicit | {key: "maybe"})
+            option = "F01_ZOOM_NR_INTERIOR_START"
+            command = capture.flow.build_wbi_env(
+                **paths, extra_env=explicit | {key: "on", option: "1"}
+            )["QEMU_EXTRA"]
+            self.assertEqual(
+                command,
+                f"{original} -global cxd90014-sa.zoom-nr-release=on"
+                " -global cxd90014-sa.zoom-nr-interior-start=on",
+            )
+            with self.assertRaises(ValueError):
+                capture.flow.build_wbi_env(
+                    **paths, extra_env=explicit | {key: "off", option: "1"}
+                )

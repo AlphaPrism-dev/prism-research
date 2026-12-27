@@ -596,6 +596,9 @@ def acquire(args):
     zoom_out = None
     if args.zoom_nr_release is not None:
         policy["F01_ZOOM_NR_RELEASE"] = args.zoom_nr_release
+        if args.zoom_nr_interior_start:
+            policy["F01_ZOOM_NR_INTERIOR_START"] = "1"
+            result["zoom_nr_interior_start"] = True
         zoom_out = out / "zoom-nr"
         zoom_out.mkdir(mode=0o700)
         result["zoom_cuts"] = []
@@ -625,7 +628,11 @@ def acquire(args):
         if args.imola_static_luma:
             verify_luma_policy(session.qmp.command)
         if zoom_out is not None:
-            zoom.verify_policy(session.qmp.command, args.zoom_nr_release)
+            zoom.verify_policy(
+                session.qmp.command,
+                args.zoom_nr_release,
+                interior=args.zoom_nr_interior_start,
+            )
         observe(
             session,
             args.mode,
@@ -646,6 +653,7 @@ def acquire(args):
             result.pop("zoom_cuts"),
             session.proc.returncode,
             args.system_sha256,
+            interior=args.zoom_nr_interior_start,
         )
     result["files"] = export(sd, out, recordings=args.recordings)
     result["codec"] = digest(report) if report.is_file() else None
@@ -781,6 +789,11 @@ def main(argv=None):
         help="observe SA1 in both states and require a verified audio release when enabled",
     )
     parser.add_argument(
+        "--zoom-nr-interior-start",
+        action="store_true",
+        help="also check a common interior position and its retained producer on SA1",
+    )
+    parser.add_argument(
         "--second",
         choices=("off", "on"),
         help="try a second movie with the restart policy disabled or enabled",
@@ -804,6 +817,8 @@ def main(argv=None):
         help="number of clips with --second, default two, up to five with restart",
     )
     args = parser.parse_args(argv)
+    if args.zoom_nr_interior_start and args.zoom_nr_release != "on":
+        parser.error("--zoom-nr-interior-start requires --zoom-nr-release on")
     if args.cold_channel is not None and not (
         args.gop_fidelity and args.second == "on"
     ):

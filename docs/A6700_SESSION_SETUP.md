@@ -1263,6 +1263,9 @@ For [the allocator comparison](evidence/6400012-cold-channel-series.md#inputs-an
 add `--cold-channel on` to require group zero for every clip or
 `--cold-channel off` for the rotating sequence. Both require
 `--second on --gop-fidelity` and the matching IMOLA build.
+Use `--zoom-nr-interior-start` with `--zoom-nr-release on`
+for [the paired SA1 position checks](evidence/6400013-sa1-position-checks.md#inputs-and-setup).
+The original release policy stays unchanged if the extra flag is omitted.
 Use `qemu_codec_report --timeline REPORT_SHA256 MP4_SHA256` with
 `--clip` for the file checks and `--audio-cut` for a pinned ring.
 See [E2300045](evidence/2300045-imola-gop-menu.md#inputs-and-setup),

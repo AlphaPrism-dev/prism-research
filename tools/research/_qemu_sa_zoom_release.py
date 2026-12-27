@@ -41,7 +41,7 @@ PRESET_PIN = "7c0863a9acb35523c9574763096e140d8f1ecea3180cf9ce02ba81c3c79de913"
 TABLE_PIN = "1a28d3ef91bc76c03f57bdf5b690bce00c110a95ebb6b5af0d2b9d40b0451a93"
 
 
-def verify_policy(cmd, selection):
+def verify_policy(cmd, selection, *, interior=False):
     """Check the device index, address and the real QOM Booleans before pressing a key."""
     require(selection in ("on", "off"), "Expected on or off for the Zoom NR release")
     owner = "/machine/unattached"
@@ -64,6 +64,13 @@ def verify_policy(cmd, selection):
         cmd("qom-get", path=path, property="zoom-nr-release") is (selection == "on"),
         "SA1 release option mismatch",
     )
+    if interior:
+        require(
+            interior is True
+            and selection == "on"
+            and cmd("qom-get", path=path, property="zoom-nr-interior-start") is True,
+            "SA1 interior start option mismatch",
+        )
 
 
 def tag(number, stage):
@@ -97,7 +104,7 @@ def sample(cmd, folder, number, stage):
     return {"tag": name, "hashes": hashes}
 
 
-def decode(folder, row, number, stage):
+def decode(folder, row, number, stage, *, interior=False):
     name = tag(number, stage)
     require(
         row["tag"] == name and row["hashes"].keys() == {hex(pa) for pa in WINDOWS},
@@ -127,15 +134,32 @@ def decode(folder, row, number, stage):
     base, size, read, start, first, second, base2, size2, read2, start2 = (
         struct.unpack_from("<10I", share, 0x1D0)
     )
+    origin_ok = read == start == read2 == start2 == base
+    if interior is True and not origin_ok:
+        origin_ok = (
+            read == start == read2 == start2
+            and base < read < base + size
+            and not read % 4
+            and size == 0x10E000
+            and second == base + (read - base + 3200) % size
+            and bank == int(stage == "end")
+            and all(
+                struct.unpack_from("<I", share, off)[0] == 0
+                for off in range(8, 0x1C4, 4)
+                if off != 0x194
+            )
+        )
     layout = (
         struct.unpack_from("<2I", share) == (9, PRESET)
         and struct.unpack_from("<I", share, 0x194)[0] == 5
-        and base == base2 == read == start == read2 == start2 == 0x3E842400
+        and base == base2 == 0x3E842400
+        and origin_ok
         and size == size2 == 0x10E000
         and all(base <= pos < base + size and pos % 4 == 0 for pos in (first, second))
     )
     return {
         "loaded": loaded,
+        **({"origin": read} if interior is True else {}),
         "layout": layout,
         "cursor": [first, second],
         "mode": mode,
@@ -170,11 +194,12 @@ def released(live, end):
         and (end["adf"], end["seq"], end["driver"], end["phase"]) == (0, 0, 0, 0)
         and end["token"] == end["pending"] == 0
         and (end["armed"], end["signal"], end["bank"]) == (0, 3, live["bank"] ^ 1)
+        and live.get("origin") == end.get("origin")
         and live["cursor"][end["bank"]] == end["cursor"][end["bank"]]
     )
 
 
-def finish(folder: Path, selection, samples, exit_code, system):
+def finish(folder: Path, selection, samples, exit_code, system, *, interior=False):
     """Write a private receipt after QEMU exits, including partial series for diagnosis."""
     require(
         type(exit_code) is int and exit_code == 0,
@@ -185,14 +210,19 @@ def finish(folder: Path, selection, samples, exit_code, system):
         "Incomplete SA1 sample pair",
     )
     cases = []
+    require(
+        type(interior) is bool and (not interior or selection == "on"),
+        "Interior start requires SA1 release",
+    )
     for index in range(0, len(samples), 2):
         number = index // 2 + 1
-        live = decode(folder, samples[index], number, "record")
-        end = decode(folder, samples[index + 1], number, "end")
+        live = decode(folder, samples[index], number, "record", interior=interior)
+        end = decode(folder, samples[index + 1], number, "end", interior=interior)
         cases.append({"record": live, "end": end, "released": released(live, end)})
     result = {
         "finished": True,
         "exit": exit_code,
+        **({"interior_start": True} if interior else {}),
         "policy": selection,
         "samples": samples,
         "qemu_sha256": system,

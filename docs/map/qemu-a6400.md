@@ -4,7 +4,7 @@
 
 - **Scope:** The QEMU sony-a6400 board: captured four-core boot, av-cam and CamCore sequencing, CXD90045 DFE/DrvSGC0/SyncSeq/SLVS-EC/RdcW0 sensor front-end, SIO/sub-micro, display/rear panel, Ydet/CamPig, live-view frame, contributor scores, Custom OS handover guards and DMA engines.
 - **Evidence span:** see record index; last reviewed 2026-12-27.
-- **Deep review:** 97 of 1229 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 98 of 1230 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -130,6 +130,7 @@ Current knowledge:
 
 - **C6400021** `OFFLINE` At a matched HD60 first close of 150 pictures, disabling the SA1 release left signal 2 and token 9 through the second attempt. Enabling it gave signal 3, a new audio token 16 and a second encoder start. Four additional no-plugin QEMU boots with the option enabled each recorded five movies. All 1,932 neutral pictures decoded under both edit policies and all 2,666,664 stereo frames matched guest audio. The model covers terminal publication only. ([E6400010](../evidence/6400010-sa1-movie-series.md), [E6400009](../evidence/6400009-vph-24p-series.md), [E6400007](../evidence/6400007-movie-channel-sequence.md))
 - **C6400022** `OFFLINE` Four cold ILCE-6400 QEMU boots using the opt-in CCNR stripes and static IMOLA input produced 20 movies. All 1,698 pictures matched sampled luma with chroma 128 under both edit policies. All 2,426,424 stereo frames matched guest audio. A separate five-file series failed the SA1 guard with four equal interior cursors. Physical compression and moving images remain open. ([E6400011](../evidence/6400011-static-luma-series.md), [E6400010](../evidence/6400010-sa1-movie-series.md), [E6400009](../evidence/6400009-vph-24p-series.md))
+- **C6400024** `OFFLINE` With the interior-start option enabled, two immutable Zoom NR requests at a common position 6,408 bytes beyond the base reproduced both original DSP results byte for byte. The original policy left the requests pending. Ten fresh control movies used the base in every recording and end cut. The earlier order of input changes and actual device timing remain open. ([E6400013](../evidence/6400013-sa1-position-checks.md), [E6400011](../evidence/6400011-static-luma-series.md), [E6400010](../evidence/6400010-sa1-movie-series.md))
 
 ### <a id="qemu-imola-static-luma"></a>ILCE-6400 static luma capture and decoded movie comparison
 
@@ -155,6 +156,19 @@ Aliases: `F01_COLD_CHANNEL`, `cold-channel`, `0x81d80100`, `0x81d80140`, `0x81e8
 Current knowledge:
 
 - **C6400023** `OFFLINE` With the cold allocator, the ILCE-6400 guest used group zero for five recordings in each of four modes. The twenty movies matched all 1,791 test pictures and 2,498,496 stereo frames. Two same-build controls used 1, 2, 3, 1, 2. All ten 75-picture 4K30 video streams matched while four of five paired PCM hashes differed. The real INIT response and physical allocation remain open. ([E6400012](../evidence/6400012-cold-channel-series.md), [E6400011](../evidence/6400011-static-luma-series.md), [E6400007](../evidence/6400007-movie-channel-sequence.md))
+- **C6400024** `OFFLINE` With the interior-start option enabled, two immutable Zoom NR requests at a common position 6,408 bytes beyond the base reproduced both original DSP results byte for byte. The original policy left the requests pending. Ten fresh control movies used the base in every recording and end cut. The earlier order of input changes and actual device timing remain open. ([E6400013](../evidence/6400013-sa1-position-checks.md), [E6400011](../evidence/6400011-static-luma-series.md), [E6400010](../evidence/6400010-sa1-movie-series.md))
+
+### <a id="qemu-sa1-interior-start"></a>ILCE-6400 synchronized initial Zoom NR positions
+
+`qemu.sa1-interior-start` | process
+
+A separate option verifies four equal interior positions and one retained producer. A start at the base uses the existing layout check.
+
+Aliases: `F01_ZOOM_NR_INTERIOR_START`, `zoom-nr-interior-start`, `0x3e843d08`, `0x3e844988`
+
+Current knowledge:
+
+- **C6400024** `OFFLINE` With the interior-start option enabled, two immutable Zoom NR requests at a common position 6,408 bytes beyond the base reproduced both original DSP results byte for byte. The original policy left the requests pending. Ten fresh control movies used the base in every recording and end cut. The earlier order of input changes and actual device timing remain open. ([E6400013](../evidence/6400013-sa1-position-checks.md), [E6400011](../evidence/6400011-static-luma-series.md), [E6400010](../evidence/6400010-sa1-movie-series.md))
 
 ### <a id="qemu-avcam-sequencer"></a>av-cam mode sequencer and CamCore
 
@@ -1378,7 +1392,7 @@ Current knowledge:
 
 - **C2671** `OFFLINE` ILCE-7M3 FW 4.04 EC_REC28_V1 (0x03E7F7E2) and RECORD31_EC_SLOG3 (0x03E7D90C) are u16[96] (192 B) rather than u32[96] (384 B), so a7m3_404.toml stays fail-closed (addresses_known=false) for FilmSimulations while stock_a7m3_404.rs and FilmPost (ilce_7m3_404, WriteStill 0x07E4DD3A 0x603a, EncodeStill 0x07E4DCBC, -mfpu=vfpv3-d16) are wired; cargo test was not run on host. ([E0830](../evidence/0830-ilce-7m3-404-interactive-capture-and-film-sim-target-wiring.md))
 
-## Record index (1229 files)
+## Record index (1230 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -2556,6 +2570,7 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E6400010](../evidence/6400010-sa1-movie-series.md) | 2026-12-27 | Four five-clip series with the ILCE-6400 SA1 release enabled | yes |  |
 | [E6400011](../evidence/6400011-static-luma-series.md) | 2026-12-27 | Twenty ILCE-6400 movies preserve the static luma input | yes |  |
 | [E6400012](../evidence/6400012-cold-channel-series.md) | 2026-12-27 | Reuse IMOLA channel zero for five movies per boot | yes |  |
+| [E6400013](../evidence/6400013-sa1-position-checks.md) | 2026-12-27 | Distinguish an interior SA1 start from a normal ring start | yes |  |
 | [E7000](../evidence/7000-avcam-leaf-function-contracts-batch-3.md) | 2026-11-29 | Complete local contracts of 119 more av-cam leaf functions in shard 9R (batch 3) |  |  |
 | [E7001](../evidence/7001-avcam-call-dag-function-contracts-batch-1.md) | 2026-11-29 | Bottom-up Thumb-2 call-DAG contract verifier and pilot batch of 300 shard-9R functions |  |  |
 | [E7002](../evidence/7002-avcam-9r-f3c3-f50abc-mmio-and-powerstatus-replays.md) | 2026-11-29 | Shard 9R MMIO pages `0xf3c30000` and `0xf50a0000..0xf50c0000` and `PowerStatus` (`0x410a`) Unicorn replays |  |  |

@@ -286,12 +286,27 @@ MOVIE_COLD_CHANNEL = EvidenceRef(
 )
 
 
+MOVIE_SA1_POSITIONS = EvidenceRef(
+    evidence_id="E6400013",
+    path="docs/evidence/6400013-sa1-position-checks.md",
+    date="2026-12-27",
+    title="Two SA1 snapshots match original DSP results",
+    demonstrated=(
+        "Two audio requests from an interior ring position reproduced both 512-byte DSP results. "
+        "All ten fresh ILCE-6400 movies used the ordinary ring base."
+    ),
+    boundary="Recorded interior inputs and synthetic movies. Physical timing and ordinary filtering remain open.",
+    tier="OFFLINE QEMU",
+)
+
+
 STATUS_SNAPSHOT = StatusSnapshot(
     schema_version=1,
-    as_of=MOVIE_COLD_CHANNEL.date,
-    latest=MOVIE_COLD_CHANNEL,
+    as_of=MOVIE_SA1_POSITIONS.date,
+    latest=MOVIE_SA1_POSITIONS,
     headline="ILCE-6400 movie sequences | ILCE-6700 kernel boot | ILCE-6400A SD boot | ILCE-6100 MLCR",
     cards=(
+        MOVIE_SA1_POSITIONS,
         MOVIE_COLD_CHANNEL,
         MOVIE_STATIC_LUMA,
         MOVIE_SA1,

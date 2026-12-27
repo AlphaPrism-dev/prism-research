@@ -32,6 +32,14 @@ class GopCapture(unittest.TestCase):
         ]
         for args in (
             ["hd", "--wait-encoder"],
+            ["hd", "--zoom-nr-interior-start"],
+            [
+                "4k30",
+                "--uhd-clock",
+                "--zoom-nr-release",
+                "off",
+                "--zoom-nr-interior-start",
+            ],
             ["hd", "--cold-channel", "on", "--hd-clock", "--gop-fidelity"],
             [
                 "hd",

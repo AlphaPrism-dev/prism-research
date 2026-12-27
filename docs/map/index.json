@@ -6635,7 +6635,8 @@
       "anchor": "qemu-a6400.md#qemu-sa1-zoom-release",
       "active_claims": [
         "C6400021",
-        "C6400022"
+        "C6400022",
+        "C6400024"
       ],
       "inactive_claims": []
     },
@@ -6677,7 +6678,25 @@
       ],
       "anchor": "qemu-a6400.md#qemu-imola-cold-allocation",
       "active_claims": [
-        "C6400023"
+        "C6400023",
+        "C6400024"
+      ],
+      "inactive_claims": []
+    },
+    "qemu.sa1-interior-start": {
+      "area": "qemu-a6400",
+      "name": "ILCE-6400 synchronized initial Zoom NR positions",
+      "kind": "process",
+      "address": null,
+      "aliases": [
+        "F01_ZOOM_NR_INTERIOR_START",
+        "zoom-nr-interior-start",
+        "0x3e843d08",
+        "0x3e844988"
+      ],
+      "anchor": "qemu-a6400.md#qemu-sa1-interior-start",
+      "active_claims": [
+        "C6400024"
       ],
       "inactive_claims": []
     },
@@ -43989,6 +44008,13 @@
         "id": "C6400022",
         "file": "6400010-sa1-movie-series.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C6400024",
+        "file": "6400010-sa1-movie-series.md",
+        "status": "verified-offline"
       }
     ],
     "E6400011": [
@@ -44005,6 +44031,13 @@
         "id": "C6400023",
         "file": "6400011-static-luma-series.md",
         "status": "verified-offline"
+      },
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C6400024",
+        "file": "6400011-static-luma-series.md",
+        "status": "verified-offline"
       }
     ],
     "E6400012": [
@@ -44013,6 +44046,15 @@
         "kind": "claim",
         "id": "C6400023",
         "file": "6400012-cold-channel-series.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E6400013": [
+      {
+        "area": "qemu-a6400",
+        "kind": "claim",
+        "id": "C6400024",
+        "file": "6400013-sa1-position-checks.md",
         "status": "verified-offline"
       }
     ],
@@ -71637,6 +71679,9 @@
     "6400012-cold-channel-series.md": [
       "qemu-a6400"
     ],
+    "6400013-sa1-position-checks.md": [
+      "qemu-a6400"
+    ],
     "7000-avcam-leaf-function-contracts-batch-3.md": [
       "qemu-a6400"
     ],
@@ -74517,6 +74562,9 @@
       "platform-multidevice"
     ],
     "manifests/6400012-cold-channel-runs.csv": [
+      "platform-multidevice"
+    ],
+    "manifests/6400013-sa1-position-cuts.csv": [
       "platform-multidevice"
     ],
     "manifests/8129-dfeout-driver-sequences.csv": [
