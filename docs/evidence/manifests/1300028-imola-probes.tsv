@@ -1,0 +1,57 @@
+av	63927134	vdpre
+av	639d2652	im_create
+av	639d2c34	im_start
+av	639d130c	picnode	r2:40
+av	639d131c	param	r1:128	r1+0x80:128	r1+0x100:128	r1+0x180:128	r1+0x200:12	r5+0x808:22
+av	639b9600	quota	r0:12
+av	639baa08	opain	r0+0x14:4
+av	639baa2a	block	r0:8	r7:12
+av	639baa6c	opacopy
+av	639baa70	aftercopy	r8:64
+av	639baac0	opanew
+av	639b9c6c	convert	r4:76
+av	639ba6be	saved	r1:76
+av	639ba702	issue	sp:56	r9:64
+av	639d2d8c	handler	sp:56
+av	639d367e	read_base
+av	63d5a828	header	r0:64
+av	639d2de2	selector
+av	639d2e0e	lock
+av	639d2e14	postlock	sp:88	sp+0x58:48
+av	639d2e1a	slot	r0:64
+av	639d2e66	control	r8:64	r9:64
+av	639d2f84	packet	r1:64
+av	639d3754	doorbell
+av	639d2f8e	ack
+av	639d1320	returned
+av	639d22a0	reply	r2:36
+av	639d213e	count
+av	63c51cb4	enc_change
+av	6375058a	mbl
+av	639b6194	response	r0:32	r2:64	r1:128	r1+0x80:12
+av	639b61dc	type	r6:64
+av	639b6a52	quota_return	r0:12
+av	639b6a86	result
+av	639bab1c	release	r0+0x14:4	r1:8
+av	63d4f154	push	r0:12	r1:8
+av	63d4f12c	pop	r0:12
+av	639bb278	initialize
+av	639b6b24	alternate
+av	639bab02	reserve	r0:8	r4:12
+av	639d2fb2	unlock
+av	639d2dde	presel	sp:112	sp+0x70:24
+av	639b6742	nonvcl	r1:64
+av	639b68c2	vcl	r1:64
+av	639be26c	report	sp+0x1c:128	sp+0x9c:12
+av	639b6a4c	finish	r4+0x4ba8:28
+av	639d2608	init_packet	r1:64
+av	639d26c0	create_packet	r1:64
+av	639d2d42	start_packet	r1:64
+av	639d2e42	nested	r8:64
+av	639d3746	system_door
+av	639d2e46	nested_done	r8:64
+av	639d35ec	bases
+av	639d2e12	relock
+av	639b97e4	auxiliary
+av	639b6746	first_result	r5:76
+av	639b68c6	second_result	r5+0x4c:64

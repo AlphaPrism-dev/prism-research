@@ -22,7 +22,7 @@
     "avcam": {
       "title": "av-cam.bin (ORIL RTOS) static index, cross-build translation, and shard maturity",
       "doc": "docs/map/avcam.md",
-      "reviewed": "2026-12-14",
+      "reviewed": "2026-12-27",
       "evidence_span": "see record index"
     },
     "bionz-xr": {
@@ -577,6 +577,7 @@
       ],
       "anchor": "avcam.md#avcam-a6400-map-build",
       "active_claims": [
+        "C1300039",
         "AVC01",
         "AVC03",
         "AVC04",
@@ -683,6 +684,33 @@
       "anchor": "avcam.md#avcam-a7m3-s1c-s2a",
       "active_claims": [
         "AVC07"
+      ],
+      "inactive_claims": []
+    },
+    "avcam.imola-picture": {
+      "area": "avcam",
+      "name": "ILCE-6400 ARM picture submission, OPA release and MP4 sample identity",
+      "kind": "process",
+      "address": null,
+      "aliases": [
+        "avcam_imola_picture",
+        "0x639b95f0",
+        "0x639baa6c",
+        "0x639d2e8a",
+        "0x639d2ea0",
+        "0x639d2f84",
+        "0x639b6194",
+        "0x639b6742",
+        "0x639b68c2",
+        "0x639be26c",
+        "0x64371b28",
+        "0x81f0fa00",
+        "0x81d80000",
+        "0xb3800000"
+      ],
+      "anchor": "avcam.md#avcam-imola-picture",
+      "active_claims": [
+        "C1300039"
       ],
       "inactive_claims": []
     },
@@ -25393,6 +25421,15 @@
         "kind": "frontier",
         "id": "F02",
         "file": "1300004-avcam-concolic-v16-s9r-upgrades.md"
+      }
+    ],
+    "E1300028": [
+      {
+        "area": "avcam",
+        "kind": "claim",
+        "id": "C1300039",
+        "file": "1300028-avcam-imola-picture.md",
+        "status": "verified-offline"
       }
     ],
     "E1600001": [
@@ -66735,6 +66772,9 @@
     "1300004-avcam-concolic-v16-s9r-upgrades.md": [
       "avcam"
     ],
+    "1300028-avcam-imola-picture.md": [
+      "avcam"
+    ],
     "1600001-dmm-f03-rule0-headroom-and-dynamic-pool-resizing.md": [
       "dmm-idt"
     ],
@@ -73876,6 +73916,12 @@
       "usb-composite"
     ],
     "manifests/0110-local-evidence-inventory.json": [
+      "platform-multidevice"
+    ],
+    "manifests/1300028-imola-probes.tsv": [
+      "platform-multidevice"
+    ],
+    "manifests/1300028-imola-runs.tsv": [
       "platform-multidevice"
     ],
     "manifests/8129-dfeout-driver-sequences.csv": [

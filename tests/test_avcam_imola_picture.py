@@ -1,0 +1,243 @@
+"""Constructed P62, MP4 and buffer controls. Optional local updater and full-system receipts."""
+
+from __future__ import annotations
+
+import csv
+import json
+import os
+import struct
+import tempfile
+import unittest
+from dataclasses import replace
+from pathlib import Path
+
+from project_paths import PROJECT_ROOT
+from tools.research import _avcam_imola_capture as capture
+from tools.research import _avcam_imola_media as media
+from tools.research import avcam_imola_picture as arm
+
+LEDGER = PROJECT_ROOT / "docs/evidence/manifests/1300028-imola-runs.tsv"
+DEV = os.environ.get("PRISM_IMOLA_DEV")
+ROOT = os.environ.get("PRISM_IMOLA_P62")
+
+
+def event(name, hit=1):
+    pc, specs = capture.definitions()[name]
+    regs = {f"r{i}": "0x00000000" for i in range(13)}
+    regs.update(sp="0x61000000", lr="0x01000001", pc="0x635c9000", cpsr="0x00000030")
+    reads = [{"addr": f"0x{int(regs[reg], 16) + off:08x}", "hex": "00" * size} for reg, off, size in specs]
+    return {
+        "type": "probe_hit",
+        "id": name,
+        "va": f"0x{pc:08x}",
+        "cpu": 2,
+        "hit": hit,
+        "regs": regs,
+        "deref": reads,
+    }
+
+
+def parse(*rows):
+    return capture.events(b"".join(json.dumps(r).encode() + b"\n" for r in rows))
+
+
+def box(kind, data):
+    return struct.pack(">I4s", 8 + len(data), kind) + data
+
+
+def movie(position=8):
+    # Two four-byte payloads in one chunk. The parser needs only these boxes.
+    config = bytes.fromhex("0164002affe100046764002a0100026880")
+    entry = box(b"avc1", bytes(78) + box(b"avcC", config))
+    table = box(b"stsd", bytes(8) + entry)
+    table += box(b"stsz", struct.pack(">5I", 0, 0, 2, 4, 4))
+    table += box(b"stsc", struct.pack(">5I", 0, 1, 1, 2, 1))
+    table += box(b"stco", struct.pack(">3I", 0, 1, position))
+    video = box(b"hdlr", bytes(8) + b"vide") + box(b"minf", box(b"stbl", table))
+    return box(b"mdat", b"abcdEFGH") + box(b"moov", box(b"trak", box(b"mdia", video)))
+
+
+def spans():
+    data = movie()
+    samples, cfg = media.video(data, 2)
+    ring = bytearray(196)
+    reports = []
+    for i, prefix in enumerate((cfg, bytes.fromhex("000000020950"))):
+        a = i * 128
+        ring[a : a + len(prefix)] = prefix
+        ring[a + 64 : a + 68] = data[8 + 4 * i : 12 + 4 * i]
+        rep = bytearray(140)
+        struct.pack_into("<H", rep, 6, i)
+        struct.pack_into("<II", rep, 12, arm.ES + a, len(prefix))
+        struct.pack_into("<II", rep, 76, arm.ES + a + 64, 4)
+        reports.append(rep)
+    return data, ring, reports, samples, cfg, 30, len(cfg) + 6 + 8
+
+
+class SourceInputs(unittest.TestCase):
+    def test_require_paired_input_and_pin(self):
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            with self.assertRaisesRegex(ValueError, "unpack_firmware"):
+                arm.ensure_ready(folder)
+            for path, digest in ((None, "0" * 64), (folder / "missing", None)):
+                with self.assertRaisesRegex(ValueError, "together"):
+                    arm.exercise(folder, path, digest)
+
+    def test_pin_and_length(self):
+        with tempfile.TemporaryDirectory() as folder:
+            p = Path(folder) / "receipt"
+            p.write_bytes(b"test")
+            self.assertEqual(arm.pinned(p, arm.sha(b"test"), 4), b"test")
+            for h, n in ((arm.sha(b"test"), 3), ("0" * 64, 4)):
+                with self.assertRaises(ValueError):
+                    arm.pinned(p, h, n)
+
+    def test_probe_layout_and_two_addresses(self):
+        profile = capture.definitions()
+        self.assertEqual(sum(len(s[1]) for s in profile.values()), 52)
+        hits = parse(event("vdpre"), event("param"))
+        self.assertEqual(len(hits["param"][0].data), 546)
+        # Sampled PC is a block location, not the triggering instruction VA.
+        self.assertNotEqual(hits["param"][0].regs["pc"], profile["param"][0])
+
+    def test_refuse_probe_mutations(self):
+        for key, value in (
+            ("hit", True),
+            ("cpu", 4),
+            ("id", "other"),
+            ("va", "0x635c9000"),
+            ("type", "sample"),
+            ("deref", []),
+        ):
+            with self.subTest(key=key), self.assertRaisesRegex(ValueError, "Trace line"):
+                parse(event("vdpre"), {**event("param"), key: value})
+        for key, value in (("addr", "0x00000001"), ("hex", "00")):
+            row = event("param")
+            row["deref"][0][key] = value
+            with self.assertRaisesRegex(ValueError, "RAM read"):
+                parse(event("vdpre"), row)
+
+    def test_incomplete_or_discontinuous(self):
+        with self.assertRaisesRegex(ValueError, "Incomplete trace"):
+            capture.events(b"{}")
+        with self.assertRaisesRegex(ValueError, "Counter gap"):
+            parse(event("vdpre"), event("vdpre", 3))
+        with self.assertRaisesRegex(ValueError, "VD gap"):
+            parse(event("vdpre"), event("vdpre", 2))
+
+    def test_acquisition_ledger_totals(self):
+        with LEDGER.open(encoding="ascii") as f:
+            entries = list(csv.DictReader(f, delimiter="\t"))
+        self.assertEqual({row["mode"] for row in entries}, set(capture.FORMATS))
+        self.assertEqual(len({row["capture_sha256"] for row in entries}), 4)
+        self.assertEqual(sum(int(row["pictures"]) for row in entries), 357)
+        self.assertEqual(sum(int(row["sample_bytes"]) for row in entries), 100222209)
+
+
+class MediaChecks(unittest.TestCase):
+    def test_separate_delimiter_and_payload(self):
+        result = media.spans(*spans())
+        self.assertEqual(result["sample_sha256"], arm.sha(b"abcdEFGH"))
+        self.assertEqual((result["sample_bytes"], result["sps_pps_pairs"], result["delimiters"]), (8, 1, 1))
+        self.assertEqual(result["outside_samples"], 20)
+
+    def test_bounds_and_sample_count(self):
+        for data, n in ((movie(4), 2), (movie(9), 2), (movie(), 1)):
+            with self.assertRaises(ValueError):
+                media.video(data, n)
+        for config in (bytes(8), bytes(64), bytes.fromhex("0164002affe100046764002a0100036880")):
+            with self.assertRaises(ValueError):
+                media.configuration(config)
+
+    def test_last_byte_in_each_region(self):
+        for at in (0, 13, 67, 133, 195):
+            inputs = spans()
+            inputs[1][at] ^= 1
+            with self.subTest(at=at), self.assertRaises(ValueError):
+                media.spans(*inputs)
+
+    def test_report_and_extent_mismatch(self):
+        for at in (6, 12, 16, 76, 80):
+            inputs = spans()
+            inputs[2][1][at] ^= 1
+            with self.subTest(at=at), self.assertRaises(ValueError):
+                media.spans(*inputs)
+        data, buf, reports, samples, cfg, period, count = spans()
+        with self.assertRaisesRegex(ValueError, "Byte total"):
+            media.spans(data, buf, reports, samples, cfg, period, count + 1)
+
+    def test_alignment_gaps_are_outside_both_spans(self):
+        inputs = spans()
+        inputs[1][80] = 9
+        altered = media.spans(*inputs)
+        original = media.spans(*spans())
+        self.assertEqual(altered["sample_sha256"], original["sample_sha256"])
+        self.assertNotEqual(altered["es_sha256"], original["es_sha256"])
+
+    def test_luma_bands(self):
+        image = media.luma(16, 8)
+        self.assertEqual(len(image), 128)
+        self.assertEqual(image[0:16:2], bytes([235, 210, 170, 145, 106, 81, 41, 16]))
+        self.assertEqual(image[96:112], bytes(range(0, 256, 17)))
+        self.assertEqual(image[-16:], bytes([235, 16]) * 8)
+
+    def test_post_close_discontinuity_is_retained(self):
+        # A tiny height exercises the HD address formula without a firmware capture.
+        def make(i, line):
+            return capture.Hit(line, {"r3": 0xF3850400, "r0": 0x27000000 + 1920 * 8 * i}, b"")
+
+        writes = [make(i, i + 1) for i in range(10)] + [make(1, 32)]
+        hits = {
+            "mbl": writes,
+            "release": [make(0, 30)],
+            "param": [capture.Hit(11, {}, bytes(12) + arm.pack(0x27000000))],
+        }
+
+        def window(tag, base, size):
+            return bytes(size) if tag == "c1before" else media.luma(1920, 8)
+
+        result = media.before_and_after(window, hits, 1920, 8)
+        self.assertEqual(result["post_close_changes"], [[32, 0, 1]])
+        writes[-1] = replace(writes[-1], line=29)
+        with self.assertRaisesRegex(ValueError, "during recording"):
+            media.before_and_after(window, hits, 1920, 8)
+
+
+@unittest.skipUnless(DEV, "Set PRISM_IMOLA_DEV to the pinned updater dev directory")
+class LocalWindows(unittest.TestCase):
+    def test_controls(self):
+        result = arm.exercise(Path(DEV))["controls"]
+        self.assertEqual(result["windows"], 77)
+        self.assertEqual(result["first_opa"], "0x81f0fa00")
+        self.assertEqual(result["preserved_offsets"], [2, 3, 13, 14, 15, *range(56, 64)])
+
+    @unittest.skipUnless(ROOT, "Set PRISM_IMOLA_P62 to the directory containing the four boot receipts")
+    def test_private_replays(self):
+        with LEDGER.open(encoding="ascii") as f:
+            entries = list(csv.DictReader(f, delimiter="\t"))
+        for row in entries:
+            manifest = Path(ROOT) / row["run"] / "capture.json"
+            with self.subTest(mode=row["mode"]):
+                result = arm.exercise(Path(DEV), manifest, row["capture_sha256"])
+                raw = (json.dumps(result, indent=2, sort_keys=True) + "\n").encode()
+                self.assertEqual(arm.sha(raw), row["report_sha256"])
+
+    @unittest.skipUnless(ROOT, "Set PRISM_IMOLA_P62 to the directory containing the four boot receipts")
+    def test_throw_out_a_replaced_picture_or_result(self):
+        with LEDGER.open(encoding="ascii") as f:
+            row = next(csv.DictReader(f, delimiter="\t"))
+        log = Path(ROOT) / row["run"] / "tcg.jsonl"
+        events = capture.events(arm.pinned(log, row["trace_sha256"], 96 << 20))
+        images = arm.ensure_ready(Path(DEV))
+        for label in ("picnode", "prior", "packet", "vcl", "report", "release"):
+            target = "slot" if label == "prior" else label
+            original = events[target][0]
+            offset = {"picnode": 16, "prior": 13, "vcl": 4}.get(label, 6)
+            data = bytearray(original.data)
+            data[offset] ^= 1
+            events[target][0] = replace(original, data=bytes(data))
+            cpu = arm.Encoder(images, watched=True, fill=0x5A)
+            with self.subTest(label=label), self.assertRaises(ValueError):
+                capture.picture(events, 0, cpu)
+            events[target][0] = original

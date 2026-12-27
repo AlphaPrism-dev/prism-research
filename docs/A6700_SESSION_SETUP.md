@@ -1233,6 +1233,11 @@ annotation ledger (section 2.12) so the derived project gets them; the shared pr
 
 ## 3. Probe conventions
 
+The earlier ILCE-6400 body has a separate [ARM picture replay](evidence/1300028-avcam-imola-picture.md#inputs-and-setup).
+Run `python -m tools.research.avcam_imola_picture --dev "$dev"` for
+the updater controls. Add `--capture` and `--capture-sha256` together
+for one complete P62 receipt. These are QEMU inputs for the older body.
+
 ### 3.0 Run controller mode (default; acceptance E9399, snapshots E9396, rules in `docs/a6700-cp/FINDINGS.md` section (e))
 
 The former run-termination plan file was removed by the owner after implementation. Its phases are now documented by
