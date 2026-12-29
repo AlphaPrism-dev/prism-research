@@ -108,6 +108,7 @@ records = [
   "E1600014",
   "E1600015",
   "E1600016",
+  "E1600017",
   "E9006",
   "external-a6000-emulator/*",
   "E1600001:dmm",
@@ -874,6 +875,13 @@ entities = ["dmm.ko", "dmm.pool", "dmm.unit"]
 status = "verified-offline"
 text = "ILCE-6400 2.00 av-cam requests eight DMM units through tail calls and object fields. 0x639bb050 and 0x639bb0b8 tail-call 0x639bae00 with 0x36d and 0x36e, and 0x639be78c calls it with 0x372. 0x639c48a2 selects 0x36a for frames of up to 0x1fa400 B and 0x639c1f50 requests it. The AedDrv constructor 0x6376a67c stores 0x3f3 (0x7d000 B) and 0x3f4 (0x80 B), and the DrtDrv constructor 0x6376ce50 stores 0x3d8 (0x80000 B) and 0x3d7 (0x66400 B); their allocate methods 0x63772124 and 0x6377225c request them. The original dmm.ko grants exactly those sizes, and 0x3c00000 B, 0xc800000 B and 0x9600000 B for 0x36d, 0x36e and 0x372. The original code runs in replay with no replay contract."
 evidence = ["E1600016"]
+
+[[claim]]
+id = "DMM2816"
+entities = ["dmm.ko", "dmm.pool", "dmm.unit"]
+status = "verified-offline"
+text = "ILCE-6400 2.00 av-cam picks six DMM units in one function and requests them in another. 0x638f79fc stores 0x341 or 0x2f0 at +0x13c and 0x2d7 at +0x134 of a task object; the task functions request +0x13c through 0x63940c50 (AllocUnitRendezvous) and +0x134 through 0x638f29e0. 0x638b6f8c maps a selected unit to 0x31e, 0x31f or 0x320, which 0x638af046 requests through 0x638b6b28 (AllocNewWait). The original dmm.ko grants 0x341 0x85200 B, 0x2f0 0x184200, 0x2d7 0x8dd800, 0x31e 0x177c900, 0x31f 0xbbe480 and 0x320 0x2ef9200, and refuses 0x229 and 0x254. That the setter and the task functions share one object is inferred from the callback registration at 0x638f68ee and the common fields."
+evidence = ["E1600017"]
 
 # --------------------------------------------------------------- frontier
 

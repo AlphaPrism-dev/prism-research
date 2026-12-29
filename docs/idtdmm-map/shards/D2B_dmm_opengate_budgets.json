@@ -4899,10 +4899,11 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E1600017"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x229 (extent id(s) 0x2a7).",
-      "note": "Config E0870: unresolved:{'extent': 679, 'missing': 679} (R0=0,R5=0,nRules=0). E0876 consumer: av-cam.bin@0x638b6f92 switch(unit_type). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: unresolved:{'extent': 679, 'missing': 679} (R0=0,R5=0,nRules=0). E0876 consumer: av-cam.bin@0x638b6f92 switch(unit_type). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E1600017: av-cam 0x638aede0 can select it and 0x63d215f8 requests the selected unit through 0x638b6b28, but the original dmm.ko refuses it (no extent on this body). Stays DECOMPILED."
     },
     {
       "id": "dmm-unit-0x22b",
@@ -5252,10 +5253,11 @@
         "E0870",
         "E0876",
         "E0878",
-        "E0886"
+        "E0886",
+        "E1600017"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x254 (extent id(s) 0x2ef).",
-      "note": "Config E0870: unresolved:{'extent': 751, 'missing': 751} (R0=0,R5=0,nRules=0). E0876 consumer: av-cam.bin@0x638b6f92 switch(unit_type). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "Config E0870: unresolved:{'extent': 751, 'missing': 751} (R0=0,R5=0,nRules=0). E0876 consumer: av-cam.bin@0x638b6f92 switch(unit_type). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E1600017: av-cam 0x638aede0 can select it and 0x63d215f8 requests the selected unit through 0x638b6b28, but the original dmm.ko refuses it (no extent on this body). Stays DECOMPILED."
     },
     {
       "id": "dmm-unit-0x256",
@@ -6926,7 +6928,7 @@
     },
     {
       "id": "dmm-unit-0x2d7",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x2d7",
       "extents": [
@@ -6937,10 +6939,11 @@
         "E0870",
         "E0884",
         "E9654",
-        "E1600011"
+        "E1600011",
+        "E1600017"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x2d7 (extent id(s) 0x3ef).",
-      "note": "owner unattributed statically; 4-body dmm.ko Unicorn budget/rules decoded (9295872B, mask=0x0000000000000001, 4/4 bodies). E9654: literal ref in firmware/extracted_Update_ILCE6400V200/firmware.tar_unpacked/0700_part_image/dev/nflasha3_unpacked/av-cam.bin@0x8673a0; dmm.ko Alloc(rule=0) -> PA 0x1a000000, size=9295872B, handle=0x403. E1600011 audit: E9654's literal match is not an owner (the value occurs as an aligned word in 30 unrelated firmware files, so the match names no owner); the dmm.ko grant stands; restored to its pre-E9654 state DECOMPILED."
+      "note": "owner unattributed statically; 4-body dmm.ko Unicorn budget/rules decoded (9295872B, mask=0x0000000000000001, 4/4 bodies). E9654: literal ref in firmware/extracted_Update_ILCE6400V200/firmware.tar_unpacked/0700_part_image/dev/nflasha3_unpacked/av-cam.bin@0x8673a0; dmm.ko Alloc(rule=0) -> PA 0x1a000000, size=9295872B, handle=0x403. E1600011 audit: E9654's literal match is not an owner (the value occurs as an aligned word in 30 unrelated firmware files, so the match names no owner); the dmm.ko grant stands; restored to its pre-E9654 state DECOMPILED. E1600017: av-cam 0x638f79fc stores it at +0x134 of a task object and the task functions request that field through 0x638f29e0 (AllocNew, rule 5); the original dmm.ko grants 0x8dd800 B at 0x1a000000 (replay of the original code, not a live QEMU row)."
     },
     {
       "id": "dmm-unit-0x2d8",
@@ -7385,7 +7388,7 @@
     },
     {
       "id": "dmm-unit-0x2f0",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x2f0",
       "extents": [
@@ -7397,10 +7400,11 @@
         "E0884",
         "E0886",
         "E9654",
-        "E1600011"
+        "E1600011",
+        "E1600017"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x2f0 (extent id(s) 0x40f).",
-      "note": "owner unattributed statically; 4-body dmm.ko Unicorn budget/rules decoded (1589760B, mask=0x0000000000000001, 4/4 bodies). E0886 strict-bar recalibration: unattributed 0B-budget leaf; dynamic size/owner open. E9654: literal ref in firmware/extracted_Update_ILCE6400V200/firmware.tar_unpacked/0700_part_image/dev/nflasha3_unpacked/av-cam.bin@0x2fab28; dmm.ko Alloc(rule=0) -> PA 0x1a000000, size=1589760B, handle=0x403. E1600011 audit: E9654's literal match is not an owner (the value occurs as an aligned word in 39 unrelated firmware files, so the match names no owner); the dmm.ko grant stands; restored to its pre-E9654 state LOCATED."
+      "note": "owner unattributed statically; 4-body dmm.ko Unicorn budget/rules decoded (1589760B, mask=0x0000000000000001, 4/4 bodies). E0886 strict-bar recalibration: unattributed 0B-budget leaf; dynamic size/owner open. E9654: literal ref in firmware/extracted_Update_ILCE6400V200/firmware.tar_unpacked/0700_part_image/dev/nflasha3_unpacked/av-cam.bin@0x2fab28; dmm.ko Alloc(rule=0) -> PA 0x1a000000, size=1589760B, handle=0x403. E1600011 audit: E9654's literal match is not an owner (the value occurs as an aligned word in 39 unrelated firmware files, so the match names no owner); the dmm.ko grant stands; restored to its pre-E9654 state LOCATED. E1600017: av-cam 0x638f79fc stores it at +0x13c of a task object and the task functions request that field through 0x63940c50 (AllocUnitRendezvous); the original dmm.ko grants 0x184200 B at 0x1a000000 (replay of the original code, not a live QEMU row)."
     },
     {
       "id": "dmm-unit-0x2f1",
@@ -8028,7 +8032,7 @@
     },
     {
       "id": "dmm-unit-0x31e",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x31e",
       "extents": [
@@ -8038,14 +8042,15 @@
         "E0035",
         "E0870",
         "E0884",
-        "E0886"
+        "E0886",
+        "E1600017"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x31e (extent id(s) 0x457).",
-      "note": "E0884 budget 24627456B mask=0xffffffffffffffff; consumer: 5-body av-cam.bin table 0x63e29e68..0x63e2aa48@0x63e2a9f8. E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open."
+      "note": "E0884 budget 24627456B mask=0xffffffffffffffff; consumer: 5-body av-cam.bin table 0x63e29e68..0x63e2aa48@0x63e2a9f8. E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E1600017: av-cam 0x638aede0 selects a unit, 0x638b6f8c maps it to this one, and 0x638af046 requests it through 0x638b6b28 (AllocNewWait, mode 1); the original dmm.ko grants 0x177c900 B at PA 0 (root 0x45a, E2783) (replay of the original code, not a live QEMU row)."
     },
     {
       "id": "dmm-unit-0x31f",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x31f",
       "extents": [
@@ -8054,14 +8059,15 @@
       "evidence": [
         "E0035",
         "E0870",
-        "E0884"
+        "E0884",
+        "E1600017"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x31f (extent id(s) 0x458).",
-      "note": "owner unattributed statically; 4-body dmm.ko Unicorn budget/rules decoded (12313728B, mask=0xffffffffffffffff, 4/4 bodies)."
+      "note": "owner unattributed statically; 4-body dmm.ko Unicorn budget/rules decoded (12313728B, mask=0xffffffffffffffff, 4/4 bodies). E1600017: av-cam 0x638aede0 selects a unit, 0x638b6f8c maps it to this one, and 0x638af046 requests it through 0x638b6b28 (AllocNewWait, mode 1); the original dmm.ko grants 0xbbe480 B at PA 0 (root 0x45a, E2783) (replay of the original code, not a live QEMU row)."
     },
     {
       "id": "dmm-unit-0x320",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x320",
       "extents": [
@@ -8073,10 +8079,11 @@
         "E0883",
         "E0886",
         "E2782",
-        "E2783"
+        "E2783",
+        "E1600017"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x320 (extent id(s) 0x459).",
-      "note": "Config E0870: 0x459->0x45b->0x45a (R0=1,R5=1,nRules=64). E0883 consumer: av-cam.bin 0x638b6174 -> 0x63d368e8 (r1, hop 2). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2782: on the same 0x45b->0x45a tail, the replay grants 0x320 at PA 0 (0x2ef9200 B) but 0x12e at 0x1b295000 (0x300000 B), so a root with no base does not explain the PA 0 grants; kept DECOMPILED. E2783: the PA 0 is explained: dmm.ko's run-time records put extent 0x459 under 0x45b under root 0x45a, which DmmConfig.bin configures at base 0x00000000 (512 MiB, attribute 0x00020000). Still DECOMPILED: its av-cam request goes through 0x63d368e8, not AllocNew, and its arguments are not checked in code."
+      "note": "Config E0870: 0x459->0x45b->0x45a (R0=1,R5=1,nRules=64). E0883 consumer: av-cam.bin 0x638b6174 -> 0x63d368e8 (r1, hop 2). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2782: on the same 0x45b->0x45a tail, the replay grants 0x320 at PA 0 (0x2ef9200 B) but 0x12e at 0x1b295000 (0x300000 B), so a root with no base does not explain the PA 0 grants; kept DECOMPILED. E2783: the PA 0 is explained: dmm.ko's run-time records put extent 0x459 under 0x45b under root 0x45a, which DmmConfig.bin configures at base 0x00000000 (512 MiB, attribute 0x00020000). Still DECOMPILED: its av-cam request goes through 0x63d368e8, not AllocNew, and its arguments are not checked in code. E1600017: av-cam 0x638aede0 selects a unit, 0x638b6f8c maps it to this one, and 0x638af046 requests it through 0x638b6b28 (AllocNewWait, mode 1); the original dmm.ko grants 0x2ef9200 B at PA 0 (root 0x45a, E2783) (replay of the original code, not a live QEMU row)."
     },
     {
       "id": "dmm-unit-0x321",
@@ -8533,7 +8540,7 @@
     },
     {
       "id": "dmm-unit-0x341",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x341",
       "extents": [
@@ -8545,10 +8552,11 @@
         "E0884",
         "E0886",
         "E9654",
-        "E1600011"
+        "E1600011",
+        "E1600017"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x341 (extent id(s) 0x482).",
-      "note": "owner unattributed statically; 4-body dmm.ko Unicorn budget/rules decoded (545280B, mask=0xffffffffffffffff, 4/4 bodies). E0886 strict-bar recalibration: unattributed 0B-budget leaf; dynamic size/owner open. E9654: literal ref in firmware/extracted_Update_ILCE6400V200/firmware.tar_unpacked/0700_part_image/dev/nflasha3_unpacked/initrd.img@0xa52b0; dmm.ko Alloc(rule=0) -> PA 0x14e90000, size=545280B, handle=0x403. E1600011 audit: E9654's literal match is not an owner (the value occurs as an aligned word in 34 unrelated firmware files, so the match names no owner); the dmm.ko grant stands; restored to its pre-E9654 state LOCATED."
+      "note": "owner unattributed statically; 4-body dmm.ko Unicorn budget/rules decoded (545280B, mask=0xffffffffffffffff, 4/4 bodies). E0886 strict-bar recalibration: unattributed 0B-budget leaf; dynamic size/owner open. E9654: literal ref in firmware/extracted_Update_ILCE6400V200/firmware.tar_unpacked/0700_part_image/dev/nflasha3_unpacked/initrd.img@0xa52b0; dmm.ko Alloc(rule=0) -> PA 0x14e90000, size=545280B, handle=0x403. E1600011 audit: E9654's literal match is not an owner (the value occurs as an aligned word in 34 unrelated firmware files, so the match names no owner); the dmm.ko grant stands; restored to its pre-E9654 state LOCATED. E1600017: av-cam 0x638f79fc stores it at +0x13c of a task object and the task functions request that field through 0x63940c50 (AllocUnitRendezvous); the original dmm.ko grants 0x85200 B at 0x14e90000 (replay of the original code, not a live QEMU row)."
     },
     {
       "id": "dmm-unit-0x342",
@@ -11092,9 +11100,9 @@
   ],
   "summary": {
     "unmapped": 0,
-    "located": 67,
-    "decompiled": 106,
-    "spec_ready": 419,
+    "located": 65,
+    "decompiled": 102,
+    "spec_ready": 425,
     "total": 592
   }
 }
