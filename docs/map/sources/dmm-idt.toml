@@ -106,6 +106,7 @@ records = [
   "E1600012",
   "E1600013",
   "E1600014",
+  "E1600015",
   "E9006",
   "external-a6000-emulator/*",
   "E1600001:dmm",
@@ -858,6 +859,13 @@ entities = ["dmm.ko", "dmm.pool", "dmm.unit"]
 status = "verified-offline"
 text = "ILCE-6400 2.00 libObj.so requests three DMM units through command objects. For 0x50b5f (0x168ae4) and 0x50d73 (0x17b7c6, 0x140298) it sends ObjMsg(0x3900, 1) to command selector 2, whose Exec 0x1950ac copies the parameters into an opcode 1 message for queue 0x0061003c. For 0x210b78 (0x2223ae) it sends a 0x18-byte block to selector 0x2d, whose Exec 0x2543c0 sets opcode 1 with ConvertCmdMid(4, 0x401). Sent from av-cam with the same field values, the original dmm.ko grants 0x50b5f 0x2bf4000 B, 0x50d73 0x80000 and 0x210b78 0x96000. That each sequence uses the registered factory is inferred. No request for 0x1dd was found in libObj.so."
 evidence = ["E1600014"]
+
+[[claim]]
+id = "DMM2814"
+entities = ["dmm.ko", "dmm.pool", "dmm.unit"]
+status = "verified-offline"
+text = "ILCE-6400 2.00 av-cam's codec diagnostic reads DMM unit, size and share tables from Backup group 0x0126: 0x6362e238 (decoder) from 0x0126000e/0x01260010/0x01260011 and 0x6362e7dc (encoder) from 0x0126000f/0x01260012/0x01260013. It requests each unit through 0x6362e974 (opcode 1, mode 1, queue 0x0061003c). With the original backup.ko, av-cam and dmm.ko in replay, 0x384 is granted 0x800000 B, 0x380 0x80000, 0x38c 0xa000, 0x387 and 0x369 0xfd2000, 0x38a 0x31800, 0x39f and 0x381 0x80000 and 0x385 0x500000, each at least the size in av-cam's table. For the second encoder core it uses the size table as units and every request is refused, so 0x91531, 0x6101c and 0x6101d are not requested there."
+evidence = ["E1600015"]
 
 # --------------------------------------------------------------- frontier
 
