@@ -1006,6 +1006,7 @@
         "DMM2814",
         "DMM2815",
         "DMM2816",
+        "DMM2817",
         "DMM2782"
       ],
       "inactive_claims": [
@@ -1119,6 +1120,7 @@
         "DMM2814",
         "DMM2815",
         "DMM2816",
+        "DMM2817",
         "DMM2782"
       ],
       "inactive_claims": []
@@ -1238,7 +1240,8 @@
         "DMM2813",
         "DMM2814",
         "DMM2815",
-        "DMM2816"
+        "DMM2816",
+        "DMM2817"
       ],
       "inactive_claims": [
         "DMM40",
@@ -25496,6 +25499,15 @@
         "kind": "claim",
         "id": "DMM2816",
         "file": "1600017-idtdmm-d2b-avcam-task-field-and-prealloc-grants.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1600018": [
+      {
+        "area": "dmm-idt",
+        "kind": "claim",
+        "id": "DMM2817",
+        "file": "1600018-idtdmm-d2b-avcam-selected-unit-grants.md",
         "status": "verified-offline"
       }
     ],
@@ -66858,6 +66870,9 @@
       "dmm-idt"
     ],
     "1600017-idtdmm-d2b-avcam-task-field-and-prealloc-grants.md": [
+      "dmm-idt"
+    ],
+    "1600018-idtdmm-d2b-avcam-selected-unit-grants.md": [
       "dmm-idt"
     ],
     "1777-avcam-compound-imaging-and-lens-correction.md": [
