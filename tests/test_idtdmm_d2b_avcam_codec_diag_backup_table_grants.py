@@ -163,8 +163,8 @@ class TestShard(unittest.TestCase):
         for unit in PROMOTED:
             self.assertEqual(items[unit]["state"], "SPEC_READY", hex(unit))
             self.assertIn(RECORD, items[unit]["evidence"], hex(unit))
-        for unit in SWAPPED_ONLY:
-            self.assertNotEqual(items[unit]["state"], "SPEC_READY", hex(unit))
+        for unit in SWAPPED_ONLY:   # this record does not prove them; E1600020 found 0x91531's owner in live QEMU
+            self.assertNotIn(RECORD, items[unit]["evidence"], hex(unit))
 
 
 class TestCodecDiagBackupTables(unittest.TestCase):
