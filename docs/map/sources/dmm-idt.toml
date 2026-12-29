@@ -110,6 +110,7 @@ records = [
   "E1600016",
   "E1600017",
   "E1600018",
+  "E1600019",
   "E9006",
   "external-a6000-emulator/*",
   "E1600001:dmm",
@@ -890,6 +891,13 @@ entities = ["dmm.ko", "dmm.pool", "dmm.unit"]
 status = "verified-offline"
 text = "ILCE-6400 2.00 av-cam selects five DMM units by a condition, an index or a getter. 0x63918db0 picks 0x2d8 over 0x293 for widths above 0x780 and requests it through 0x63940c50. 0x639be78c picks 0x373 over 0x370 and requests it through 0x639bae00. Getters 0x63d5f496 and 0x63d5f4a6 return 0x37b and 0x37c, which 0x639dc6a8 requests through 0x63c16054. 0x639ae050 requests entry 0 of the table at 0x63e220dc, 0x207. The original dmm.ko grants 0x2d8 0x1fa400 B, 0x373 0x1900000, 0x37b 0x1000, 0x37c 0x800 and 0x207 0x18000."
 evidence = ["E1600018"]
+
+[[claim]]
+id = "DMM2818"
+entities = ["dmm.ko", "dmm.pool", "dmm.unit"]
+status = "verified-offline"
+text = "Nine ILCE-6400 2.00 DMM units are requested outside av-cam. backup.ko backup_senser_malloc requests 0x1a3917; its callers ask for 0x200000 B, dmm.ko grants exactly that, and one byte more fails the function's own check. usbg_stillimage.ko requests 0x2c3 (0x400 B), and 0x27e (0x10000 B) for libInfraPtpControl.so by ioctl 0xc00ce602. libInfraMtpServer.so requests 0x252 (0x400000 B) libsencore.so 0x192 (0x1400000 B) and libInfraKikiLogGenerator.so 0x3d2 (0x100000 B). libJiritsu.so CheckUnitType picks 0x304, 0x3c8 or 0x288 for sizes below 0x500000, 0xf00000 and 0x3200000, which are their grants. The two modules' allocators run in replay; the library requests are message-equivalent."
+evidence = ["E1600019"]
 
 # --------------------------------------------------------------- frontier
 
