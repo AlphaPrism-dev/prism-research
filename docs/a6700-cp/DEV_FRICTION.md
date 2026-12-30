@@ -582,14 +582,6 @@ Count occurrences per entry (a bullet that names several runs or tasks counts ea
   - 2026-12-12 E9873: `a6700-binsearch --help` answered with a refusal instead of a usage text, so the options had to be read from the source.
 - Idea: answer `--help` with the verb list and options like the other tools.
 
-### F-275 `tools.research.elf_inventory` overwrites the tracked-by-hash inventory with an empty one when the extracted firmware is absent (also on `--help`)
-- Type: bug
-- Category: tooling
-- Status: open
-- Occurrences:
-  - 2026-12-12 E9873: `artifacts/inventory/elf-inventory.json` was an empty stub (38 B, `entries: []`) and `knowledge_map build` refused with `firmware.elf ... SHA-256 is f7362d81..., not the recorded value`; calling `python -m tools.research.elf_inventory --help` rewrote the same empty files (the tool has no help and runs on any argument). The stub was moved out of the way so the map could be built (a missing source keeps the recorded total).
-- Idea: refuse to write when zero ELF files are found, and give the tool an argument parser with `--help`.
-
 ### F-276 `a6700_disasm scan-offset` is slow on a whole image and needs `--imm` for the offset search
 - Type: improvement
 - Category: tooling
