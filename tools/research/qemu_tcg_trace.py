@@ -20,7 +20,7 @@ import tempfile
 import time
 from typing import Any
 
-from project_paths import PROJECT_ROOT
+from project_paths import emulator_dir
 from tools.research.qemu_boot_probe import Qmp, console_snapshot
 from tools.research.qemu_snapshot import (
     _build_env,
@@ -76,7 +76,7 @@ def build_plugin(out_so: Path = DEFAULT_PLUGIN_SO, qemu_dir: Path | None = None)
     if os.name != "posix":
         raise RuntimeError("TCG plugin compilation runs on macOS/WSL2/Linux")
     qdir = qemu_dir or default_qemu_dir()
-    src = PROJECT_ROOT / "emulators/qemu-a6400" / "tools" / "tcg_trace.c"
+    src = emulator_dir("qemu-a6400") / "tools" / "tcg_trace.c"
     inc_plugins = qdir / "include" / "plugins"
     if not (inc_plugins / "qemu-plugin.h").is_file():
         raise FileNotFoundError(f"Missing qemu-plugin.h under {inc_plugins}")

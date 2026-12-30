@@ -2,6 +2,30 @@
 
 For the full documentation index see [docs/INDEX.md](INDEX.md). For the verified test count and latest evidence snapshot, see [README.md](../README.md) and [UVC/PTP Status](UVC_PTP_STATUS.md).
 
+## ILCE-6400 exposure timing in QEMU (2026-12-26)
+
+[E6400004](evidence/6400004-qemu-movie-fill-predicate.md) isolates the
+thumbnail failure on one QEMU build. Restoring the old fill color
+requirement alone made the firmware wait time out. Counts remained
+at 2,2,2 at both late samples. With the current model the thumbnail
+decoded at 1280 × 720 and counts returned to 4,4,4. Both variants
+wrote an MP4 and XML, including in the controls without plugins.
+
+[E6400003](evidence/6400003-qemu-ec-grid-return.md) traces a transient
+48 × 26 grid on the return to preview-like counts. The previous EC
+job selected a multiplier of 117 while the mode word and gamma byte
+were changing. Two QEMU 11.1.3 builds differ at a thumbnail fill.
+Both produced virtual MP4 containers, including the build whose
+counts remained at 2,2,2. The counts alone cannot certify a recording.
+
+[E6400002](evidence/6400002-qemu-ec-frame-order.md) measures the original EC
+job after VD_Pre and verifies the handoff to the next selection in 2,922
+adjacent pairs. A countdown and a mode-update writer determine the selection.
+The two controls without instruction probes also show counts 4,4,4 in preview
+and 2,2,2 after the Movie button. The statistics plane was zero at all
+42 pauses. The response to a changing scene and physical panel frequency
+remain unverified.
+
 ## Active Track Summary (as of 2026-12-01 / E9344)
 
 | Track | Current Frontier | Latest Evidence | Next Step |

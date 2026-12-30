@@ -7,6 +7,7 @@ import shutil
 import struct
 import tempfile
 import unittest
+from unittest.mock import patch
 
 try:
     from PIL import Image
@@ -211,6 +212,7 @@ class QemuWbiMediaFlowUnitTests(unittest.TestCase):
 
     @unittest.skipUnless(PIL_AVAILABLE, 'Pillow not installed in this Python interpreter')
     @unittest.skipUnless(shutil.which('mdir'), 'mtools is required to list the SDHC image')
+    @patch.dict('os.environ', LC_ALL='C')
     def test_sdhc_empty_seeded_and_corrupt_export(self):
         jpg = build_high_contrast_jpeg(320, 240)
         with tempfile.TemporaryDirectory() as td:

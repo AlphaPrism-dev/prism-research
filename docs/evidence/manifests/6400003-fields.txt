@@ -1,0 +1,8 @@
+63927134 vdpre - 0
+63b92dbe mode_write r4 1 2d8 2000
+63b92dee mode_other r4 1 2d8 2000
+63b8be42 tag r7 1 b9c 2000
+63babe00 plane r8 1 af7 2000
+63bae632 select r5 1 b9c 2000
+63bae750 publish r4 1 af7 2000
+WSTORE 643f1ac4 643f1ad8 635c6000 63dd0000

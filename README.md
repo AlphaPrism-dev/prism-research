@@ -120,7 +120,7 @@ pip install -r requirements.txt
 python -m unittest discover -s tests -q
 ```
 
-The last recorded full offline suite had 4616 tests (2026-11-30, [`docs/TOOLCHAIN.md`](docs/TOOLCHAIN.md)); skips are never counted as passes. Latest Tier 1 RE record: [`E3800001`](docs/evidence/3800001-ilce-6400-8260-wbi-coverage-and-boot-loader-reload-of-av-cam.md).
+In the ILCE-6400 full-system emulator, the original exposure task supplied six values to the next frame in all [2,922 adjacent pairs (E6400002)](docs/evidence/6400002-qemu-ec-frame-order.md). A [follow-up on the return from Movie (E6400003)](docs/evidence/6400003-qemu-ec-grid-return.md) traces a one-frame grid change to the preceding job's multiplier. The measured counts do not establish physical display frequency. The earlier [warm-boot study (E3800001)](docs/evidence/3800001-ilce-6400-8260-wbi-coverage-and-boot-loader-reload-of-av-cam.md) covers a different firmware build.
 
 ![Research status: demonstrated results and remaining boundaries](docs/images/research-status.svg?v=c10574e84865)
 
