@@ -14,7 +14,7 @@
   "items": [
     {
       "id": "rcraw-page",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "mmio_page",
       "address": "0xF3030000",
       "evidence": [
@@ -22,10 +22,11 @@
         "E0871",
         "E0878",
         "E0886",
-        "E2774"
+        "E2774",
+        "E1600025"
       ],
       "goal": "Model the RCRAW/IDT page rule and its readable registers.",
-      "note": "E0871 locates 9 0xF3030000 literal sites in both ILCE-6400 (0x63778e20..9278) and ILCE-7M3 (0x6379d6a0..dc04); page rule must allow read-back (E0796). E0886 strict-bar recalibration: static ARM disassembly complete; replayable runtime contract open. E2774: on the 7-binary VM, 0x63b3bc9c requests unit 0x346 and writes its granted base 0x17AE3000 to 0xF303159C, and the IDT register +0x17C4 replays (see rcraw-idt-register). The page 0xF3030000-0xF3031FFF has about 150 literal references to dozens of registers; only these two are replayed, so the page rule stays open."
+      "note": "E0871 locates 9 0xF3030000 literal sites in both ILCE-6400 (0x63778e20..9278) and ILCE-7M3 (0x6379d6a0..dc04); page rule must allow read-back (E0796). E0886 strict-bar recalibration: static ARM disassembly complete; replayable runtime contract open. E2774: on the 7-binary VM, 0x63b3bc9c requests unit 0x346 and writes its granted base 0x17AE3000 to 0xF303159C, and the IDT register +0x17C4 replays (see rcraw-idt-register). The page 0xF3030000-0xF3031FFF has about 150 literal references to dozens of registers; only these two are replayed, so the page rule stays open. E1600025: av-cam reaches 108 registers of the page by fixed address (53 write-only, 28 read-only, 20 read-back, 7 interrupt-cause) and words 0xF3031000-0xF30317FC by number (write 0x63778e08, read 0x63779300, clear 0x637792e8). A full-system QEMU run used 62 of the 108, always in the predicted direction; the original access functions replay. Register meanings stay mostly unnamed."
     },
     {
       "id": "rcraw-idt-register",
@@ -44,7 +45,7 @@
     },
     {
       "id": "vph-ch51-buffers",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "buffer_geometry",
       "addresses": [
         "0x14E90000",
@@ -58,18 +59,19 @@
         "E0871",
         "E0878",
         "E0886",
-        "E2774"
+        "E2774",
+        "E1600025"
       ],
       "goal": "Derive the YUV layer geometry and buffer layout behind VPH channel 51.",
-      "note": "Extents 0038/0039 under root 0005, 0x12C000 each (E0796); live QEMU /proc/udm/dmm_units confirms h=0x0479 unit 0x296 at PA 0x14e90000 (0x10a400 B, 01b2 < 0038 < 0005) (E0870). E0886 strict-bar recalibration: static ARM disassembly complete; replayable runtime contract open. E2774: the original dmm.ko dmm_unit_ctrl_Alloc/Open in Unicorn (cold-module slice, no supplied behaviour) places unit 0x296 at 0x14E90000 + 0x10A400 (handle 0x405), equal to the live QEMU row of E0870. The YUV layer geometry is still not derived."
+      "note": "Extents 0038/0039 under root 0005, 0x12C000 each (E0796); live QEMU /proc/udm/dmm_units confirms h=0x0479 unit 0x296 at PA 0x14e90000 (0x10a400 B, 01b2 < 0038 < 0005) (E0870). E0886 strict-bar recalibration: static ARM disassembly complete; replayable runtime contract open. E2774: the original dmm.ko dmm_unit_ctrl_Alloc/Open in Unicorn (cold-module slice, no supplied behaviour) places unit 0x296 at 0x14E90000 + 0x10A400 (handle 0x405), equal to the live QEMU row of E0870. The YUV layer geometry is still not derived. E1600025: 0x63d76c10 computes the layer and 0x63d76a48/0x63d76a74 write it to port 57 (0xF3441200): 0x400 bytes per line, stride 0x480 (gap 0x80), 570 or 684 lines, one 8-bit plane, in unit 0x296 buffers of 0x10a400 B at 0x14E90000, 0x14FBC000 and 0x150E8000. Replay equals the live QEMU register writes in value and order. The colour plane's source is not covered."
     }
   ],
   "summary": {
     "total": 3,
     "unmapped": 0,
     "located": 0,
-    "decompiled": 2,
-    "spec_ready": 1,
+    "decompiled": 0,
+    "spec_ready": 3,
     "items": 3
   }
 }

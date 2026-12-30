@@ -1133,6 +1133,7 @@
         "DMM2821",
         "DMM2822",
         "DMM2823",
+        "DMM2824",
         "DMM2782"
       ],
       "inactive_claims": []
@@ -1259,7 +1260,8 @@
         "DMM2820",
         "DMM2821",
         "DMM2822",
-        "DMM2823"
+        "DMM2823",
+        "DMM2824"
       ],
       "inactive_claims": [
         "DMM40",
@@ -1350,7 +1352,8 @@
         "DMM13",
         "DMM25",
         "DMM35",
-        "DMM44"
+        "DMM44",
+        "DMM2824"
       ],
       "inactive_claims": [
         "DMM40"
@@ -25580,6 +25583,15 @@
         "kind": "claim",
         "id": "DMM2823",
         "file": "1600024-idtdmm-d2b-libmpr-still-ladder-largest.md",
+        "status": "verified-offline"
+      }
+    ],
+    "E1600025": [
+      {
+        "area": "dmm-idt",
+        "kind": "claim",
+        "id": "DMM2824",
+        "file": "1600025-idtdmm-d1b-register-page-and-live-view-layer.md",
         "status": "verified-offline"
       }
     ],
@@ -66963,6 +66975,9 @@
       "dmm-idt"
     ],
     "1600024-idtdmm-d2b-libmpr-still-ladder-largest.md": [
+      "dmm-idt"
+    ],
+    "1600025-idtdmm-d1b-register-page-and-live-view-layer.md": [
       "dmm-idt"
     ],
     "1777-avcam-compound-imaging-and-lens-correction.md": [

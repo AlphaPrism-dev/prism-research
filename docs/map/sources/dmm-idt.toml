@@ -116,6 +116,7 @@ records = [
   "E1600022",
   "E1600023",
   "E1600024",
+  "E1600025",
   "E9006",
   "external-a6000-emulator/*",
   "E1600001:dmm",
@@ -938,6 +939,13 @@ entities = ["dmm.ko", "dmm.pool", "dmm.unit"]
 status = "verified-offline"
 text = "libmpr.so's still-playback thread StillReader requests 6 DMM units by picture size: the function at 0x8e79f4 returns 0x2e9 to 0x2ee for largest sizes of 0x1f00000 to 0x2400000 bytes on ILCE-6400 2.00. The original dmm.ko grants each unit at least the largest size it is chosen for, and the same extents were granted live in full-system QEMU while Folder View stepped through pictures of those sizes."
 evidence = ["E1600024"]
+
+[[claim]]
+id = "DMM2824"
+entities = ["dmm.idt-f303", "dmm.pool", "dmm.unit"]
+status = "verified-offline"
+text = "On ILCE-6400 2.00 av-cam.bin accesses 108 registers of the IDT page 0xF3030000 by fixed address (53 write-only, 28 read-only, 20 read-back, 7 interrupt-cause) and the words 0xF3031000 to 0xF30317FC by number. The live-view layer on VPH channel 51 is one 8-bit plane with 0x400 bytes per line, stride 0x480 and 570 or 684 lines, read from DMM unit 0x296 buffers; the original layer code 0x63d76c10 reproduces the register writes seen live in full-system QEMU."
+evidence = ["E1600025"]
 
 # --------------------------------------------------------------- frontier
 
