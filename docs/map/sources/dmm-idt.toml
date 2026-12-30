@@ -112,6 +112,7 @@ records = [
   "E1600018",
   "E1600019",
   "E1600020",
+  "E1600021",
   "E9006",
   "external-a6000-emulator/*",
   "E1600001:dmm",
@@ -906,6 +907,13 @@ entities = ["dmm.ko", "dmm.pool", "dmm.unit"]
 status = "verified-offline"
 text = "In full-system QEMU the original ILCE-6400 2.00 firmware requests nine DMM units whose owner no static search had found. av-cam.bin requests 0x1c2, 0x297, 0x2ac, 0x2ae and 0x91531, libObj.so's InfraMovieEncod and InfraStillEncod threads 0x17b and 0x2ef, and libmpr.so's StillReader thread 0x1e7 and 0x2f6. Across ten scenarios dmm.ko answered requests for 139 units; the 116 that received memory have exactly the total sizes the offline dmm.ko replay gives, 107 of them already SPEC_READY."
 evidence = ["E1600020"]
+
+[[claim]]
+id = "DMM2820"
+entities = ["dmm.ko", "dmm.pool", "dmm.unit"]
+status = "verified-offline"
+text = "libmpr.so's still-playback thread StillReader requests 10 DMM units by picture size: the function at 0x8e79f4 returns 0x1e8 to 0x1f1 for largest sizes of 0x40000 to 0x800000 bytes on ILCE-6400 2.00. The original dmm.ko grants each unit at least the largest size it is chosen for, and the same extents were granted live in full-system QEMU while Folder View stepped through pictures of those sizes."
+evidence = ["E1600021"]
 
 # --------------------------------------------------------------- frontier
 
