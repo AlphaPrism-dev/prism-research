@@ -632,14 +632,6 @@ Count occurrences per entry (a bullet that names several runs or tasks counts ea
   - 2026-12-12 E9879: the rung runs `gate-e9879-r1` and `gate-e9880-r1` each needed a copy of `launch.sh` edited by hand (run name, gate files, stop epoch) under `notes/e9879/scripts/` (`launch.sh`, `launch2.sh`); cost a turn or two per run and a risk of a stale option.
 - Idea: one `a6700_gate_run --from-rung R --like RUN --gates FILE --stop-at-epoch N` call that writes and runs the launch script itself.
 
-### F-285 `a6700_cp_waits` joined to a run shows every task as "entry-never-ran"
-- Type: bug
-- Category: tooling
-- Status: open
-- Occurrences:
-  - 2026-12-12 E9879 follow-up: with `--run` joined, every task row said entry-never-ran although the tasks ran; the rung state without `--run` gave the correct waits. The join is misleading for a rung from a different point in time.
-- Idea: join coverage only when the run's block coverage contains the task entries, otherwise print "no coverage" instead of "never ran".
-
 ### F-286 `a6700_refs vcalls --arg1` cannot find calls whose object comes from a register
 - Type: improvement
 - Category: tooling
