@@ -120,6 +120,12 @@ def main(argv=None):
                 entries.append(entry)
         except Exception as error:
             errors.append({'path': path.relative_to(PROJECT_ROOT).as_posix(), 'error': str(error)})
+    if not entries:
+        # Zero ELF files found (all files skipped or failed) is not a verified empty inventory:
+        # keep the existing reports, as for a missing input tree.
+        print(f'elf_inventory: no ELF files found under {root} ({len(errors)} parse error(s)); '
+              'the existing reports under artifacts/inventory are left unchanged.', file=sys.stderr)
+        return 2
     output = PROJECT_ROOT / 'artifacts/inventory'
     output.mkdir(parents=True, exist_ok=True)
     summary = summarize(entries)
