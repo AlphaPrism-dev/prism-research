@@ -209,6 +209,34 @@ name = "InfMovieEncoder, MprAcsr, and ObjMovieRecorder movie bridges"
 aliases = ["InfMovieEncoder", "MprAcsr", "ObjMovieRecorder", "blogEventSequence"]
 summary = "Movie recording and playback control surface: Model*ToInstance factories, blogEventSequence type-4 OSAL queue 0x008f013a writers, ObjMovieRecorder_Create/Destroy/Init, 359+ libmpr.so MprIf imports, and [InfMovieEncoder]/[MprAcsr] diagnostic paths."
 
+[[entity]]
+id = "libobj.movie-start-readiness"
+kind = "function"
+name = "Manual movie model audio completion and automatic start readiness"
+aliases = ["INFO_STS_AUTO_REC_START_READY", "prvMwCmpEvtEeAudioStart", "0x622a44", "0x620244", "0x631910", "0x62290a", "0x3430200c"]
+summary = "The audio and video completions set separate model bytes. View guard 0x2b reads integer 0x108 from information query 0x25."
+
+[[hazard]]
+id = "HOBJ01"
+title = "Updater vs captured camera libObj.so cross-build delta"
+effect = "Updater addresses do not transfer identically to the captured camera libObj.so (20,862,756 B, e88b7e0f...): 79.89 % of matched dynamic symbols are identical, with clustered deltas (-0x78, -0x70, -0x80, 0, +0x940)."
+rule = "Always cross-translate and byte-verify target addresses against the pinned build before hooking or patching."
+evidence = ["E0795:a6400-libmpr"]
+
+[[hazard]]
+id = "HOBJ02"
+title = "Variable PLT stub stride (Thumb bx pc; nop veneers)"
+effect = "Assuming a fixed 12-byte PLT stub stride misattributes PLT call targets (as occurred in E0483) because 404 of 2,547 stubs in libObj.so carry a 4-byte Thumb bx pc; nop veneer prefix."
+rule = "Decode each PLT stub's ARM add/ldr sequence to its exact GOT r_offset and match both arm_stub and arm_stub - 4."
+evidence = ["E0483", "E0858"]
+
+[[hazard]]
+id = "HOBJ03"
+title = "Static disassembly ceiling (DECOMPILED vs SPEC_READY)"
+effect = "Promoting static Capstone/Ghidra reads to SPEC_READY overstates verified behavior without executable replay."
+rule = "Never raise static disassembly above DECOMPILED; SPEC_READY requires replayable execution (e.g., Unicorn leaf/ABI replay)."
+evidence = ["E2743", "E8519", "E0858"]
+
 [[claim]]
 id = "OBJ01"
 status = "verified-offline"
@@ -314,30 +342,6 @@ text = "The live-captured camera build of libObj.so (20,862,756 B, SHA-256 e88b7
 entities = ["libobj.camera-build", "libObj.so"]
 evidence = ["E0795:a6400-libmpr"]
 
-[[frontier]]
-id = "FOBJ01"
-state = "in-progress"
-title = "O9R residue internal function grading"
-entities = ["libobj.o9r", "libobj.shard-map"]
-evidence = ["E2754"]
-next = "Resolve remaining 41,393 UNMAPPED internal .ARM.exidx rows (register-indirect calls, TBB/TBH jump tables, A32 regions, and 3,181 witnessed rows left unmapped)."
-
-[[frontier]]
-id = "FOBJ02"
-state = "open"
-title = "Concrete DefRootView overrides in viewUnified2.so and ObjPower producer"
-entities = ["libobj.defrootview", "libobj.o1a"]
-evidence = ["E2748", "E8519"]
-next = "Decode viewUnified2.so CheckerBootState/ActionBase concrete subclasses and trace the external av-cam.bin ObjPower producer to raise def-root-view-boot above DECOMPILED."
-
-[[frontier]]
-id = "FOBJ03"
-state = "open"
-title = "Unresolved O1B/O2A/O2B runtime contracts for SPEC_READY"
-entities = ["libobj.o1b", "libobj.o2a", "libobj.o2b", "libobj.infmovieencoder", "libobj.widgetlayouter"]
-evidence = ["E2748", "E8534", "E8566", "E0858"]
-next = "Decode ux-viewbase-abi dispatch tables (O1B), ModelCamera 0x6434-byte state machine (O2A), and replayable libmpr.so MprIf/MprAcsr provider contracts (O2B)."
-
 [[claim]]
 id = "C2400001"
 status = "verified-offline"
@@ -345,26 +349,6 @@ text = "In libObj.so (60ffd2b0...), the six O9R imports E2741 left without a clo
 entities = ["libObj.so", "libobj.o9r"]
 evidence = ["E2400004", "E8518"]
 
-[[hazard]]
-id = "HOBJ01"
-title = "Updater vs captured camera libObj.so cross-build delta"
-effect = "Updater addresses do not transfer identically to the captured camera libObj.so (20,862,756 B, e88b7e0f...): 79.89 % of matched dynamic symbols are identical, with clustered deltas (-0x78, -0x70, -0x80, 0, +0x940)."
-rule = "Always cross-translate and byte-verify target addresses against the pinned build before hooking or patching."
-evidence = ["E0795:a6400-libmpr"]
-
-[[hazard]]
-id = "HOBJ02"
-title = "Variable PLT stub stride (Thumb bx pc; nop veneers)"
-effect = "Assuming a fixed 12-byte PLT stub stride misattributes PLT call targets (as occurred in E0483) because 404 of 2,547 stubs in libObj.so carry a 4-byte Thumb bx pc; nop veneer prefix."
-rule = "Decode each PLT stub's ARM add/ldr sequence to its exact GOT r_offset and match both arm_stub and arm_stub - 4."
-evidence = ["E0483", "E0858"]
-
-[[hazard]]
-id = "HOBJ03"
-title = "Static disassembly ceiling (DECOMPILED vs SPEC_READY)"
-effect = "Promoting static Capstone/Ghidra reads to SPEC_READY overstates verified behavior without executable replay."
-rule = "Never raise static disassembly above DECOMPILED; SPEC_READY requires replayable execution (e.g., Unicorn leaf/ABI replay)."
-evidence = ["E2743", "E8519", "E0858"]
 [[claim]]
 id = "OBJ16"
 entities = ["libObj.so", "libobj.shard-map"]
@@ -539,14 +523,35 @@ entities = ["libObj.so", "libobj.shard-map"]
 status = "verified-offline"
 text = "In the ILCE-6400 2.00 updater libObj.so, five O9R exports have replayed contracts. The sensor request service of the camera always listens on queue 0x4B0231 and also on 0x4B0376 only outside an update and if backup item 0x4B0000 is 1 or 2; the settings file /setting/.hasp has 0x58 bytes, and Reset_Hasp overwrites it with zeros; compass_init and compass_res have the same code. Unicorn 2.1.4 replay on objects from original constructors, with no Sony function replaced, matched the same steps run one by one in memory, call order and arguments in 22 of 22 cases. The inner behaviour of the called routines and the paths listed in E2400026 as not run are not covered."
 evidence = ["E2400026"]
-[[entity]]
-id = "libobj.movie-start-readiness"
-kind = "function"
-name = "Manual movie model audio completion and automatic start readiness"
-aliases = ["INFO_STS_AUTO_REC_START_READY", "prvMwCmpEvtEeAudioStart", "0x622a44", "0x620244", "0x631910", "0x62290a", "0x3430200c"]
-summary = "The audio and video completions set separate model bytes. View guard 0x2b reads integer 0x108 from information query 0x25."
 
+[[claim]]
 id = "C2400024"
 entities = ["libObj.so", "libobj.infmovieencoder", "libobj.movie-start-readiness"]
+status = "verified-offline"
 text = "For the ILCE-6400 v2.00 manual movie model, unsigned MWF completion values 0 and 4 reach the audio-ready branch. Operation 7 sets +0x31d independently of video at +0x31c. Two full-system HD series contain 33 successful information lookups and four selections of view action 9. On the final attempt in each series the video flag was set, the audio completion was absent and the last three queries returned integer 0 despite channel creation. Separate QMP-only controls reproduce the incomplete restart in the emulator. No physical DSP or camera claim."
 evidence = ["E2400027"]
+
+[[frontier]]
+id = "FOBJ01"
+state = "in-progress"
+title = "O9R residue internal function grading"
+entities = ["libobj.o9r", "libobj.shard-map"]
+evidence = ["E2754"]
+next = "Resolve remaining 41,393 UNMAPPED internal .ARM.exidx rows (register-indirect calls, TBB/TBH jump tables, A32 regions, and 3,181 witnessed rows left unmapped)."
+
+[[frontier]]
+id = "FOBJ02"
+state = "open"
+title = "Concrete DefRootView overrides in viewUnified2.so and ObjPower producer"
+entities = ["libobj.defrootview", "libobj.o1a"]
+evidence = ["E2748", "E8519"]
+next = "Decode viewUnified2.so CheckerBootState/ActionBase concrete subclasses and trace the external av-cam.bin ObjPower producer to raise def-root-view-boot above DECOMPILED."
+
+[[frontier]]
+id = "FOBJ03"
+state = "open"
+title = "Unresolved O1B/O2A/O2B runtime contracts for SPEC_READY"
+entities = ["libobj.o1b", "libobj.o2a", "libobj.o2b", "libobj.infmovieencoder", "libobj.widgetlayouter"]
+evidence = ["E2748", "E8534", "E8566", "E0858"]
+next = "Decode ux-viewbase-abi dispatch tables (O1B), ModelCamera 0x6434-byte state machine (O2A), and replayable libmpr.so MprIf/MprAcsr provider contracts (O2B)."
+

@@ -1,4 +1,4 @@
-# E1600017 — When a one-unit spatial change reaches the next shutter count
+# E1600031 — When a one-unit spatial change reaches the next shutter count
 
 2026-12-27. ILCE-6400 2.00. Verified offline with original ARM and Thumb code,
 the packaged kernel and modules, and saved QEMU states. No guest launch or
@@ -12,7 +12,7 @@ a different swap crosses a real count threshold and the next pending
 count stays at 4. In settled preview the same request also makes a
 previously insensitive record respond to the mask.
 
-The original [nine-bright-cell example](1600015-idtdmm-sum-dispatch-and-meter.md)
+The original [nine-bright-cell example](1600029-idtdmm-sum-dispatch-and-meter.md)
 gives a separate result. Its two codes both convert to count 3, yet lead
 to different values in a later 21-byte firmware record. The test stops
 at CPU decisions and memory transfers. No physical exposure time, optical
@@ -27,7 +27,7 @@ Codes and member offsets in backticks are hexadecimal.
 
 | Starting pause | First and second jobs | Test |
 | --- | --- | --- |
-| B1 and B2 l098, B3 l094 | 99–100 or 95–96 | Repeat the E1600015 stripe and separate A from B |
+| B1 and B2 l098, B3 l094 | 99–100 or 95–96 | Repeat the E1600029 stripe and separate A from B |
 | B1 and B2 l110, B3 l106 | 111–112 or 107–108 | Pending count at the `14e8` threshold |
 | B1 and B2 l114, B3 l110 | 115–116 or 111–112 | Rounding control at `1453` |
 | G3 previewB, G2 preview and previewB | 345–346, 307–308 and 327–328 | Settled preview with and without the manual request |
@@ -51,7 +51,7 @@ computes the new queries, records, counts and service results.
 
 ## A split in the pending count
 
-Register points 0–5 through `0x63826124` with the E1600015 qualification
+Register points 0–5 through `0x63826124` with the E1600029 qualification
 and a stamp for the incoming tag. They select cells 91–99 of the
 44 × 30 grid. Fill 91–98 with 420. Put 419 at 99 and 420 at 143.
 Exchange just the last two values for the other case. They are in the
@@ -229,7 +229,7 @@ scene byte on a held tag. No S1 input was sent.
 
 **Settled preview.** Put 484 at cells 91–98 and exchange 483 and 484
 at 99 and 143. Both unmodified-mode queries M +`13e` are `3aed`.
-On the earlier, larger E1600015 stripe they were `3ae9` and `3af0`.
+On the earlier, larger E1600029 stripe they were `3ae9` and `3af0`.
 All are below the `3ce8` end of the flat region of the tested
 table. At the separate fifth lookup the bounds from
 `0x643f07bc + 72/74` also matter. The lower bound at `0x63b59470`
@@ -331,7 +331,7 @@ Only that receive window now allows 1,100,000, with the same required exit.
 
 The constructed grid enters at the CPU reader. No reduction from
 miniRAW is assumed. The only other prior bytes admitted in the extra
-DMM pages are 26 bytes identical across all 20 E1600016 samples.
+DMM pages are 26 bytes identical across all 20 E1600030 samples.
 A read of another uninitialized byte fails. The two retained register traces
 are in the startup directory.
 
@@ -375,7 +375,7 @@ python -m unittest -v tests.test_idtdmm_sum_timing
 ```
 
 For the linked cases use the
-[E1600015 archived inputs](1600015-idtdmm-sum-dispatch-and-meter.md#inputs-and-setup)
+[E1600029 archived inputs](1600029-idtdmm-sum-dispatch-and-meter.md#inputs-and-setup)
 with the G2 directory beside G3 and producer19 and producer21 beside
 the three boot directories. The two additional G2 cuts share the
 manifest `e9ed03e6168cf2ee59eeda4223e6fbe48577decedfd0c57b508f783eb271dd2f`.

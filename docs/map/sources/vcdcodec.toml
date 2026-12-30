@@ -17,20 +17,12 @@ E3600031 traces the two INIT endpoints, service binding and channel-zero routing
 E3600033 compares the two register paths and seven ARM consumers.
 E3600034 follows late error results through both CPU consumers.
 E3600035 checks captured HLE records and return operands in the original writer."""
-(nflasha15/codec): its identity across bodies, the statically verified VBB receive path and
-its BasebandConf.InputFormat 0..6 contract, the encoder start-parameter counterpart, the
-Phase 2B Unicorn replay of that contract, and the located VENC rate-target, HRD/VBV and GOP
-setter functions with their struct offsets and hard-coded limits. This is a separate MIPS32LE
-codec CPU, NOT the ARM av-cam image and not an ARM claim; the only body with a captured image
-here is the ILCE-6400 (CXD90045), with the PXW-Z90 as its CXD90045 sibling. E3600028 and
-E3600029 cover the separate ZIMA SA1 audio loader, Zoom NR controller, scalar worker,
-stereo packing, retained PCM block and stop word."""
 not_covered = """
-End-to-end ARM to VCD transport, pixel fetches, IMOLA playback, a complete encoder,
-QEMU IMOLA model layers and physical verification of sample precision or layout."""
+Any shard/function map of the 5,445,340-byte image, the IMOLA decoder playback path, the ARM
+side of the encoder start message beyond the shared format values, the QEMU IMOLA model
+layers, and any physical capture. No camera byte was read for this area."""
 evidence_span = "see record index"
 reviewed = "2026-12-27"
-reviewed = "2026-12-26"
 records = [
   "E0815:pre-imola-donor-audit",
   "E0850",
@@ -44,9 +36,7 @@ records = [
   "E0886",
   "E0887",
   "E9566:f01-bitrate-vbv-gop",
-
   "E3600001:vcdcodec",
-
   "E3600002:vcdcodec",
   "E3600003:vcdcodec",
   "E3600004:vcdcodec",
@@ -61,7 +51,6 @@ records = [
   "E3600014:vcdcodec",
   "E3600013:vcdcodec",
   "E3600015:vcdcodec",
-  "E3600026",
   "E3600016:vcdcodec",
   "E3600025",
   "E3600024",
@@ -71,6 +60,7 @@ records = [
   "E3600033",
   "E3600034",
   "E3600035",
+  "E3600026",
   "E3600028",
   "E3600029",
   "E3600032",
@@ -91,7 +81,6 @@ deep_reviewed = [
   "E3600014:vcdcodec",
   "E3600013:vcdcodec",
   "E3600015:vcdcodec",
-  "E3600026",
   "E3600016:vcdcodec",
   "E3600025",
   "E3600024",
@@ -101,6 +90,7 @@ deep_reviewed = [
   "E3600033",
   "E3600034",
   "E3600035",
+  "E3600026",
   "E3600028",
   "E3600029",
   "E3600032",
@@ -119,13 +109,6 @@ kind = "source"
 name = "PXW-Z90 V2.03 vcd_firmware.bin (codec partition)"
 aliases = ["PXW-Z90 VCD FW", "SW_VER_12_22_00_0", "80b2cb8a"]
 summary = "The PXW-Z90 V2.03 (CXD90045) copy of the same 5,445,340-byte MIPS32LE image, version string SW_VER_12_22_00_0 and SHA-256 80b2cb8a..., with 0 VBB semantic diffs against the ILCE-6400 image."
-
-[[entity]]
-id = "vcdcodec.wave4b-diagnostics"
-kind = "process"
-name = "ILCE-6400 Wave 4b diagnostic strings and object fields"
-aliases = ["PairSeg", "FastSemTryWait", "m_parse_cmd_ptr", "sig_sem(m_count_sem)", "0x800f56e0", "0x8011b8a4", "0x80156dd8", "0x80158f00", "0x8052bcdc"]
-summary = "The original MIPS callers construct diagnostic arguments. E3600026 records the extra object fields needed to reproduce seven of the fifteen function-entry rows."
 
 [[entity]]
 id = "vcdcodec.mips32le"
@@ -247,6 +230,20 @@ aliases = ["0x800439d0", "0x80043a6c", "GopDtq", "m_config_param->GopDtq == id"]
 summary = "Template getParam check that compares the fetched parameter's type word with the incoming message type id; the only instruction that loads the GopDtq assert string. It is a proxy type assertion, not a numeric GOP setter."
 
 [[entity]]
+id = "vcdcodec.header-creator-avc"
+kind = "function"
+name = "AVC header_creator_avc and header_ctrl_avc emitters"
+aliases = ["header_creator_avc.cxx", "header_ctrl_avc.cxx", "0x80070ea8", "0x80074aec", "0x80071c38", "0x800718f0", "0x800792a8", "0x80074250", "frame_cropping", "Extended_SAR"]
+summary = "The installed queue-14 writer 0x800792a8 selects length or start-code prefixes. The SPS and VUI writers serialize dimensions, crop and sample aspect ratio. 0x80074250 has a conditional NAL index output."
+
+[[entity]]
+id = "vcdcodec.venc-ctrl-avc"
+kind = "function"
+name = "AVC venc_ctrl_avc encode control (0x8007d7a4, 0x8007e270)"
+aliases = ["venc_ctrl_avc.cxx", "venc_hrd_avc.cxx", "0x8007d7a4", "0x8007e270", "0x80099c74", "0x80099ac4", "0x8009c28c", "0x80013b48", "0x8002cc90", "0xbf073504", "0xbf073508"]
+summary = "AVC encode-control entry 0x8007d7a4 bridging to rate-apply 0x80049ba4 and downstream encode/HRD setup."
+
+[[entity]]
 id = "vcdcodec.channel-geometry"
 kind = "function"
 name = "ILCE-6400 AVC row selection and IMOLA channel allocation"
@@ -289,18 +286,11 @@ aliases = ["0x8014c948", "0x804e67b4", "0x804e5e70", "0x804e7998", "0x80533d28",
 summary = "IMG1 supplies an ES range and header reserve. IMG2 uses a per-channel cursor and a slot length at job +0xe98. Separate sequencer callbacks reach the IMG1 header writer with a two-slot total at +0xb98. Actual driver initialization, counter values and interrupt delivery remain open."
 
 [[entity]]
-id = "vcdcodec.header-creator-avc"
-kind = "function"
-name = "AVC header_creator_avc and header_ctrl_avc emitters"
-aliases = ["header_creator_avc.cxx", "header_ctrl_avc.cxx", "0x80070ea8", "0x80074aec", "0x80071c38", "0x800718f0", "0x800792a8", "0x80074250", "frame_cropping", "Extended_SAR"]
-summary = "The installed queue-14 writer 0x800792a8 selects length or start-code prefixes. The SPS and VUI writers serialize dimensions, crop and sample aspect ratio. 0x80074250 has a conditional NAL index output."
-
-[[entity]]
-id = "vcdcodec.venc-ctrl-avc"
-kind = "function"
-name = "AVC venc_ctrl_avc encode control (0x8007d7a4, 0x8007e270)"
-aliases = ["venc_ctrl_avc.cxx", "venc_hrd_avc.cxx", "0x8007d7a4", "0x8007e270", "0x80099c74", "0x80099ac4", "0x8009c28c", "0x80013b48", "0x8002cc90", "0xbf073504", "0xbf073508"]
-summary = "AVC encode-control entry 0x8007d7a4 bridging to rate-apply 0x80049ba4 and downstream encode/HRD setup."
+id = "vcdcodec.wave4b-diagnostics"
+kind = "process"
+name = "ILCE-6400 Wave 4b diagnostic strings and object fields"
+aliases = ["PairSeg", "FastSemTryWait", "m_parse_cmd_ptr", "sig_sem(m_count_sem)", "0x800f56e0", "0x8011b8a4", "0x80156dd8", "0x80158f00", "0x8052bcdc"]
+summary = "The original MIPS callers construct diagnostic arguments. E3600026 records the extra object fields needed to reproduce seven of the fifteen function-entry rows."
 
 [[entity]]
 id = "vcdcodec.sa-zoom-nr"
@@ -610,38 +600,6 @@ status = "verified-offline"
 text = "E0887 executes Unicorn 2.1.4 MIPS32LE proofs for all 7/7 anchors and 12/12 questions (SPEC_READY), builds SHA-256-pinned mips-replay-index.json with 2,614 pure-DAG SPEC_READY + 660 DECOMPILED + 6,419 LOCATED + 2,071 UNMAPPED functions (16 Unicorn mismatches excluded fail-closed), resolves 711/1,499 exact CFG string consumers (DECOMPILED), and decodes 58/58 SABIN +0x200 ZIMA sub-image headers + av-cam.bin 0x63a71be8 validator (DECOMPILED; DSP microcode open), bringing #vcdcodec to 60.21% under the strict bar."
 evidence = ["E0887"]
 
-[[frontier]]
-id = "F01"
-title = "Functional shard map of vcd_firmware.bin"
-state = "in-progress"
-entities = ["vcdcodec.bin", "vcdcodec.vbb-rx", "vcdcodec.start-param", "vcdcodec.rate-object", "vcdcodec.rate-integrator", "vcdcodec.qp-scale-table", "vcdcodec.hrd-vbv", "vcdcodec.gop-ctrl"]
-evidence = ["E0815:pre-imola-donor-audit", "E0873:vcdcodec", "E9566:f01-bitrate-vbv-gop"]
-next = "C1A/C1B/C1C/C2A/C2B/C2C/C2E questions are decoded (10/12 DECOMPILED, 36/11764 functions). Remaining boundaries: rate vtable slots +0x24/+0x30/+0x38 of 0x80047a70 and writer of +0x2f; HRD constants timebase/units; C2D non-AVC adaptors; and C9R residue functions/strings and mixed MIPS32/MIPS64 question."
-
-[[frontier]]
-id = "F02"
-title = "Whether any codec path carries more than 8 bits into the encoder"
-state = "open"
-entities = ["vcdcodec.if5-packing", "vcdcodec.reg-input-format", "vcdcodec.reg-output-format"]
-evidence = ["E0815:pre-imola-donor-audit", "E3600025"]
-next = "E3600025 connects a YC profile flag to IDs 3/6 and tests all seven staged IDs through VCD checks, queues and register writes. Which profile keys, buffers and depth byte does a stock mode supply? Physical fetch, ID 5 packing and precision remain open. Any claim of true >8-bit precision still requires tools/research/verify_10bit_lsb.py."
-
-[[frontier]]
-id = "F03"
-title = "ILCE-6100 3240x2160 4K 24p abort root cause"
-state = "in-progress"
-entities = ["vcdcodec.bin", "vcdcodec.inputformat-contract", "vcdcodec.width-align", "vcdcodec.rate-object"]
-evidence = ["E0850", "E0868:vcdcodec", "E9106:a6100-open-gate-hd-catch-all-identity-and-profile"]
-next = "E0868 proves codec start-param (0x80118c98) enforces stride >= align_up(width+xoff, 64) for InputFormat=3 (err 0x3008 -> 3240 requires stride >= 3264). Remaining open: check ARM enc_start_param stride on captured ILCE-6100 boot dump and verify on ILCE-6100 hardware."
-
-[[frontier]]
-id = "F04"
-title = "Non-stub H.264 encode path beyond SPS/PPS/VUI header emission and VBB receive"
-state = "in-progress"
-entities = ["vcdcodec.channel-geometry", "vcdcodec.header-creator-avc", "vcdcodec.venc-ctrl-avc", "vcdcodec.mbp-es", "vcdcodec.picture-opa", "vcdcodec.activation"]
-evidence = ["E0853", "E0873:vcdcodec", "E3600024", "E3600027", "E3600030", "E3600031", "E3600033", "E3600034", "E3600035"]
-next = "E3600035 checks original publication and return with the captured result order. Establish the native producer of the result records. Establish device transitions at 0xbf072010 and 0xbe000010 and observe a native CREATE exchange. E3600027 separates slot length, aggregate counts and the 0x8322 notification. Correlate actual MBP command and UCP counters with the 0x20/0x30 mailbox events, COD/CBE interrupts, BSIO and picture release. Pixel DMA, slice payloads and recording remain open."
-read_in_result = "Correlated guest buffer handles and sizes through receive, encode and header completion."
 [[claim]]
 id = "VCD42"
 entities = ["vcdcodec.bin", "vcdcodec.mips32le"]
@@ -670,6 +628,7 @@ entities = ["vcdcodec.bin"]
 status = "verified-offline"
 text = "av-cam.bin Thumb-2 0x63a71be8 validates ZIMA header magic and [r0,#4]==5 before 0x60-byte copy via 0x63d7e1ea; ILCE-6100 raw dump is absent on host so 3240x2160 ARM stride remains unverified."
 evidence = ["E3600001:vcdcodec"]
+
 [[claim]]
 id = "VCD46"
 entities = ["vcdcodec.bin", "vcdcodec.mips32le"]
@@ -767,20 +726,6 @@ entities = ["vcdcodec.bin", "vcdcodec.mips32le"]
 status = "verified-offline"
 text = "Unmodified MBP (IMG2) boot warmup in live Unicorn 2.1.4 (0x804e0424 mbp_heap_init, 0x804e0484 mbp_ctors, 0x8052a914 mbp_atexit_init -> 4 MBP RAM words) + Concolic V5 dual-engine replay (UCP ready-bit0 0x370 proven at 0x80514830, MBP exit/_exit abort_vas, dual-operand CMP_PAIR taint, 0x802EC800 .sbss patch floor; +63 LOCATED->DECOMPILED strictly capped: 28 CP0, 20 MMIO, 15 UCP; 0 Unicorn mismatches), strict pure-CPU REC_DAG_V4 closure (+144 SPEC_READY: 25 CFG_PURE + 119 live-verified LIVE_ASSERT permitting GCC div0 break 0,7 [0x000001CD] and cold-block-only 0x8011b528; 0 disallowed ops; 4,040 active SPEC_READY), and live Unicorn 2.1.4 function-entry assert-path string verification (+16: 15 FN_ENTRY_ASSERT + 1 LUI_ADDIU_W64 -> 1,507/1,533 active = 98.30%, curation_e9895.json untouched) lift vcdcodec to 76.00% raw / 87.07% curated active on the E3600013 base (functions 50.82% raw / 77.35% active; strings 82.73% raw / 98.30% active)."
 evidence = ["E3600015:vcdcodec"]
-
-[[claim]]
-id = "C3600008"
-entities = ["vcdcodec.wave4b-diagnostics", "vcdcodec.mips32le"]
-status = "verified-offline"
-text = "The Wave 4b ledger reproduces all sixteen string rows under the declared inputs in E3600026. Seven earlier recipes encounter unresolved low addresses in six functions. Supplying the missing object fields preserves the ledger bytes. The two PairSeg checks consume the same secondary counter. Initial values 0 and 1 produce assertion lines 0x53 and 0x54 respectively."
-evidence = ["E3600026", "E3600015:vcdcodec"]
-
-[[claim]]
-id = "C3600009"
-entities = ["vcdcodec.wave4b-diagnostics"]
-status = "verified-offline"
-text = "Three original message callers distinguish IDs 1 through 22 from 0, 23 and 0xffff in 75 controls. The parser helpers at 0x80156dd8 and 0x80158f00 return whether payload +8 has any bits set in 0x00000c00 and 0x01800000 respectively. A bounded window at 0x8011b8a4 calls the original semaphore routine and passes 0x80170144 to the diagnostic on count overflow."
-evidence = ["E3600026"]
 
 [[claim]]
 id = "VCD60"
@@ -1012,52 +957,121 @@ entities = ["vcdcodec.result-ring", "vcdcodec.activation"]
 status = "verified-offline"
 text = "Replaying 1,857 measured HLE results through the separate IMG1 writer at 0x800e0f44 with actual ARM return words reproduced all 1,850 notifications and the final 1,811 live slots in nine P75 recordings. Each grouped recording had a single 2 to 2 transition at STOP. The encoder manager stayed in state 1. This covers publication with supplied payloads and leaves native encoding open."
 evidence = ["E3600035", "E3600034"]
+
+[[claim]]
+id = "C3600008"
+entities = ["vcdcodec.wave4b-diagnostics", "vcdcodec.mips32le"]
+status = "verified-offline"
+text = "The Wave 4b ledger reproduces all sixteen string rows under the declared inputs in E3600026. Seven earlier recipes encounter unresolved low addresses in six functions. Supplying the missing object fields preserves the ledger bytes. The two PairSeg checks consume the same secondary counter. Initial values 0 and 1 produce assertion lines 0x53 and 0x54 respectively."
+evidence = ["E3600026", "E3600015:vcdcodec"]
+
+[[claim]]
+id = "C3600009"
+entities = ["vcdcodec.wave4b-diagnostics"]
+status = "verified-offline"
+text = "Three original message callers distinguish IDs 1 through 22 from 0, 23 and 0xffff in 75 controls. The parser helpers at 0x80156dd8 and 0x80158f00 return whether payload +8 has any bits set in 0x00000c00 and 0x01800000 respectively. A bounded window at 0x8011b8a4 calls the original semaphore routine and passes 0x80170144 to the diagnostic on count overflow."
+evidence = ["E3600026"]
+
+[[claim]]
 id = "C3600024"
 entities = ["vcdcodec.sa-zoom-nr"]
+status = "verified-offline"
 text = "The Zoom NR sub-image with mask 5 carries a controller at file +0x480 and a worker at +0x10480. Two retained HD runs match sa_integenc, sa_zoom_nr and Minna1 in full at 0xfe000000, 0xfe2cb680 and 0x23fea000. The original loader reached 0x5de00000 and selected worker entry zero in the supplied views. A separate LPCM first slot changed the loader bounds but gave the same Zoom NR results."
 evidence = ["E3600028"]
 
+[[claim]]
 id = "C3600025"
 entities = ["vcdcodec.sa-zoom-nr"]
+status = "verified-offline"
 text = "On the tested start path, 0x5de00bf2 toggles share +0x1cc. A 1 at +0x1c8 is cleared at 0x5de00c22. With the retained mode-9 settings the unmodified worker read commands 1, 3 and 2 at 0x16000 and stored zero at 0x16004 for each. The two scalar interpreters share the same scratch. WAIT scheduling and memory views are explicit inputs."
 evidence = ["E3600028"]
 
+[[claim]]
 id = "C3600026"
 entities = ["vcdcodec.sa-zoom-nr"]
+status = "verified-offline"
 text = "0x5de014b4 samples +0x1f8. With a valid selected producer, values 1 and 2 reach 0x5de00198 and the store of 3 at 0x5de00c6a without any mapped PCM. Inputs 3 and 4 leave that word untouched and set bit 1 of +0x1fc. Only 2 calls 0x5de00c94 in these active controls. Changing mode 0x09 to 0x19 also issues commands 4, 5 and 6 and writes back 4184 parameter bytes."
 evidence = ["E3600028"]
 
+[[claim]]
 id = "C3600027"
 entities = ["vcdcodec.sa-zoom-nr"]
+status = "verified-offline"
 text = "A producer one byte below the ring end passed the stop path. At the end, +0x1fc gained 0x200000 and +0x1f8 stayed 2. The next tick sampled +0x1e4 instead of +0x1e0 and acknowledged with the error retained. Under request 0 the synthetic stereo controls read and wrote 0/0, 2048/1024 and 5120/5120 bytes for distances 2047, 2048 and 6144. These counts describe the tested CPU paths only."
 evidence = ["E3600028"]
 
+[[claim]]
 id = "C3600028"
 entities = ["vcdcodec.sa-zoom-nr"]
+status = "verified-offline"
 text = "After a cold mode-9 start with a pending 2, the 512-byte share changed only at +0x1cc (0 to 1), +0x1c8 (1 to 0) and +0x1f8 (2 to 3), in that order. Re-arming selected +0x1e4, repeated 1, 3, 2 and reversed the index transition. With the identical share, fresh processors selected +0x1e0. A stop from active processing needed no new worker command. The controller retains its own index and active flag."
 evidence = ["E3600028"]
 
+[[claim]]
 id = "C3600029"
 entities = ["vcdcodec.sa-zoom-nr"]
+status = "verified-offline"
 text = "With request 0 and mode 9, 0x5de016bc counts whole 1024-byte blocks. The first transfer needs two blocks. Six offered at once caused 1024 bytes of leading zero fill, while the same six offered as two then four retained the original counters. Both advanced the input by 6144 and output by 5120. Six after priming were all copied, with bit 2 set at share +0x1fc."
 evidence = ["E3600029"]
 
+[[claim]]
 id = "C3600030"
 entities = ["vcdcodec.sa-zoom-nr"]
+status = "verified-offline"
 text = "Original controller calls 0x5de01278 and 0x5de00ef8 split and rejoin two 16-bit lanes. Three schedules with unequal rings read 22528 synthetic bytes and emitted the same 21504-byte prefix. Stop 2 returned 3 with one block retained and another unread. Control words 0x5109 and 0x5309 duplicated the high and low halfwords respectively. Those controls were not observed modes."
 evidence = ["E3600029"]
 
+[[claim]]
 id = "C3600031"
 entities = ["vcdcodec.sa-zoom-nr"]
+status = "verified-offline"
 text = "At output capacity 1024 the tested guest stored the whole block before 0x5de00548 rejected the advance. The input cursor moved 2048, the output cursor stayed put and share +0x1fc gained 0x40000. At capacity 1152 the cursor advanced 1024. Removing the input or output mapping independently reached the first unavailable word at 0x5de012f8 or 0x5de01576."
 evidence = ["E3600029"]
 
+[[claim]]
 id = "C3600040"
 entities = ["vcdcodec.sa-zoom-nr"]
+status = "verified-offline"
 text = "The two 512-byte shares from the rejected third lu2-30 attempt had four equal positions 6,408 bytes beyond the base and a peer 3,200 bytes ahead. Both original DSP iterations issued 1, 3 and 2, toggled the bank, consumed start and stored 3 without PCM access. Eight position controls and seven paired variants reproduced the writes. Three out-of-range controls gave 0x200000 at setup. Device timing remains open."
 evidence = ["E3600032", "E3600028", "E1300032"]
 
+[[claim]]
 id = "C3600032"
 entities = ["vcdcodec.sa-zoom-nr"]
+status = "verified-offline"
 text = "Retained mode 9 with share +0x194 = 5 and +0x198 = 0 took the scalar path after worker setup commands 1, 3, 2. Setting only +0x194 to 1 requested 9 and 10. The worker loaded 38 PE templates and reached 0x9e0 with 10 pending. Independent PE probes required local word 0 or rejected M1 0x209 at stream PC 0x60. No PE reply was supplied."
 evidence = ["E3600029"]
+
+[[frontier]]
+id = "F01"
+title = "Functional shard map of vcd_firmware.bin"
+state = "in-progress"
+entities = ["vcdcodec.bin", "vcdcodec.vbb-rx", "vcdcodec.start-param", "vcdcodec.rate-object", "vcdcodec.rate-integrator", "vcdcodec.qp-scale-table", "vcdcodec.hrd-vbv", "vcdcodec.gop-ctrl"]
+evidence = ["E0815:pre-imola-donor-audit", "E0873:vcdcodec", "E9566:f01-bitrate-vbv-gop"]
+next = "C1A/C1B/C1C/C2A/C2B/C2C/C2E questions are decoded (10/12 DECOMPILED, 36/11764 functions). Remaining boundaries: rate vtable slots +0x24/+0x30/+0x38 of 0x80047a70 and writer of +0x2f; HRD constants timebase/units; C2D non-AVC adaptors; and C9R residue functions/strings and mixed MIPS32/MIPS64 question."
+
+[[frontier]]
+id = "F02"
+title = "Whether any codec path carries more than 8 bits into the encoder"
+state = "open"
+entities = ["vcdcodec.if5-packing", "vcdcodec.reg-input-format", "vcdcodec.reg-output-format"]
+evidence = ["E0815:pre-imola-donor-audit", "E3600025"]
+next = "E3600025 connects a YC profile flag to IDs 3/6 and tests all seven staged IDs through VCD checks, queues and register writes. Which profile keys, buffers and depth byte does a stock mode supply? Physical fetch, ID 5 packing and precision remain open. Any claim of true >8-bit precision still requires tools/research/verify_10bit_lsb.py."
+
+[[frontier]]
+id = "F03"
+title = "ILCE-6100 3240x2160 4K 24p abort root cause"
+state = "in-progress"
+entities = ["vcdcodec.bin", "vcdcodec.inputformat-contract", "vcdcodec.width-align", "vcdcodec.rate-object"]
+evidence = ["E0850", "E0868:vcdcodec", "E9106:a6100-open-gate-hd-catch-all-identity-and-profile"]
+next = "E0868 proves codec start-param (0x80118c98) enforces stride >= align_up(width+xoff, 64) for InputFormat=3 (err 0x3008 -> 3240 requires stride >= 3264). Remaining open: check ARM enc_start_param stride on captured ILCE-6100 boot dump and verify on ILCE-6100 hardware."
+
+[[frontier]]
+id = "F04"
+title = "Non-stub H.264 encode path beyond SPS/PPS/VUI header emission and VBB receive"
+state = "in-progress"
+entities = ["vcdcodec.channel-geometry", "vcdcodec.header-creator-avc", "vcdcodec.venc-ctrl-avc", "vcdcodec.mbp-es", "vcdcodec.picture-opa", "vcdcodec.activation"]
+evidence = ["E0853", "E0873:vcdcodec", "E3600024", "E3600027", "E3600030", "E3600031", "E3600033", "E3600034", "E3600035"]
+next = "E3600035 checks original publication and return with the captured result order. Establish the native producer of the result records. Establish device transitions at 0xbf072010 and 0xbe000010 and observe a native CREATE exchange. E3600027 separates slot length, aggregate counts and the 0x8322 notification. Correlate actual MBP command and UCP counters with the 0x20/0x30 mailbox events, COD/CBE interrupts, BSIO and picture release. Pixel DMA, slice payloads and recording remain open."
+read_in_result = "Correlated guest buffer handles and sizes through receive, encode and header completion."
+

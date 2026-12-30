@@ -1,4 +1,4 @@
-"""E1600015. Original registration, IDT consumption and EC meter decisions.
+"""E1600029. Original registration, IDT consumption and EC meter decisions.
 
 PRISM_SUMMAP_UPDATER is the unpacked updater, PRISM_SUMMAP_G3 is the
 archived A6ECF005 G3 directory. PRISM_SUMMAP_STARTUP contains the three

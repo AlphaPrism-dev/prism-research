@@ -1,4 +1,4 @@
-# E1600015 — ILCE-6400 IDT row commands and spatial exposure response
+# E1600029 — ILCE-6400 IDT row commands and spatial exposure response
 
 2026-12-27. ILCE-6400 2.00, build 8.2.5.7. Offline only.
 
@@ -23,7 +23,7 @@ or change to a research grade.
 
 ## What happens before the sum row leaves the controller?
 
-[The previous record](1600016-idtdmm-sum-map.md) establishes the
+[The previous record](1600030-idtdmm-sum-map.md) establishes the
 miniRAW banks, the upload at `0xf303108c` and the stationary sum map
 at PA `0x1679a390`. The [dispatch checks](../../tests/test_idtdmm_sum_dispatch.py)
 use both its linked ARM harness and its saved jobs.
@@ -45,7 +45,7 @@ sampled jobs were zero.
 Controller locations below are file offsets or candidate local addresses
 in `idt_cam.bin`. ARM locations are labelled separately.
 [The bounded decoder](../../tests/idt_summap_dispatch.py) extends the
-[E1600016 slices](../../tests/idt_summap_fragments.py). It tests
+[E1600030 slices](../../tests/idt_summap_fragments.py). It tests
 `00bR` as a local call with a link, `00df/00cf` as save/restore of
 that link, `0003` as return and zero as padding. It treats `33SD` as
 a zero test of an AND and `2fSD/30SD` as greater-or-equal only for
@@ -58,7 +58,7 @@ budget. It never executes a wait (`0004`) or either opaque operation
    low-byte values at `0x50080`, low nibble 1 gives 15 at `0x48180`,
    2 gives 2, and the rest give 0. Every path clears `0x50080` and
    writes bit 29 to `0x48208` before the wait at `0x959c`. With the
-   E1600016 directory entry at `0x8504`, the post-wait slice describes
+   E1600030 directory entry at `0x8504`, the post-wait slice describes
    slot 11's header at `0x7a00` and waits with bit 16. **No evidence
    here connects ARM request bit 1 directly to local event bit 29.**
 2. Slot 11 enters at `0x9750`, calls `0x2528` and reads `0x5008c`.
@@ -304,7 +304,7 @@ no prediction of a physical exposure.
 
 Run from the repository root with [the pinned dependencies](../../requirements.txt)
 and assertions enabled. Both extracted ILCE-6400 2.00 updaters
-match the [E1600016 manifest](1600016-idtdmm/summap.toml).
+match the [E1600030 manifest](1600030-idtdmm/summap.toml).
 `av-cam.bin` is 16,674,456 bytes at ORIL base `0x635c6000`,
 SHA-256 `90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e`.
 `sabin/idt_cam.bin` is 176,528 bytes,
@@ -336,7 +336,7 @@ queries and raw copy. It does not construct the final records.
 and [B1–B3 startup manifest](https://github.com/AlphaPrism-dev/prism-research/blob/e7f709c9aa6a056d7cd1e052feea39a663cba4dc/docs/evidence/manifests/1300021-ec-startup.csv).
 The checks pin each capture, TCG log, 24 MiB ORIL snapshot, its
 executable range and the statistics page at PA `0x1679a000`.
-The 20 archived E1600016 descriptors match the corresponding
+The 20 archived E1600030 descriptors match the corresponding
 early, preview and recording profiles across all 32 bytes.
 
 ```sh

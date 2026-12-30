@@ -1,4 +1,4 @@
-"""E1600017. Two EC intervals in the E1300021 Python Unicorn and original LIRO harness.
+"""E1600031. Two EC intervals in the E1300021 Python Unicorn and original LIRO harness.
 
 Only imported by the opt-in test after checking the companion modules.
 The camera, QEMU, filesystem services and storage are outside the replay.
@@ -118,7 +118,7 @@ def inputs():
     for va, pair in ((0x63E0D034, (0xFC0AD004, 0)), (0x63E07B30, (0xFC0A13D8, 0x20000))):
         check(struct.unpack_from("<2I", image, va - meter.BASE), pair, "key 3 formatter program")
     # Only these 26 prior bytes may be live. They agree in all 20
-    # E1600016 samples, including both banks and the independent C1 run.
+    # E1600030 samples, including both banks and the independent C1 run.
     donors = set()
     for name in ("s2", "m1", "f1", "c1"):
         root = Path(meter.traces.RUNS) / name
@@ -402,7 +402,7 @@ class Pair(startup.Startup):
             [self.word(meter.RING + 8 + 0x68 * i) for i in range(8)], [0xFFFFFFFF] * 8, "inactive entries"
         )
         if trial.records:
-            # Use E1600015's caller layout and registration assertions. Route
+            # Use E1600029's caller layout and registration assertions. Route
             # its Thumb call through this guest's actual LIRO and clock services.
             check(len(trial.records), 1, "single point registration")
             fixture = meter.MeterReplay()

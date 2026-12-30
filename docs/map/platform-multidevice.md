@@ -148,7 +148,7 @@ Current knowledge:
 
 - **C21** `OFFLINE` Offline verification of ZVE10-Plugin (44d74f5b, GPL-3.0) across ZV-E10 2.03, ILCE-6400 2.00, and ILCE-6400A 1.01 confirms shared CXD90045 VPH 0xF3445300/0xF3445400 register counts (54 and 3), shared libObj.so GEN_CacheInsImg/sys_getInternalObject/onAnimate encodings, 32-byte avsystemsound .bin alignment, and EABI5 soft-float im.elf ABI, while proving body-specific VMAs, single-library viewUnified2.so menu layout on ILCE-6400/ILCE-6400A, and absence of isValidWifi5GHz on ILCE-6400/ILCE-6400A. ([E0812](../evidence/0812-zve10-plugin-cxd90045-cross-body-contract-verification.md))
 
-## Record index (53 files)
+## Record index (128 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -194,8 +194,83 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [uvc-modules.tsv](../evidence/cross_model/uvc-modules.tsv) |  | attachment |  |  |
 | [README.md](../evidence/external-ilce7c-usb-ids/README.md) | 2026-11-21 | External ILCE-7C USB identity receipt (Issue #60) |  |  |
 | [0110-local-evidence-inventory.json](../evidence/manifests/0110-local-evidence-inventory.json) |  | attachment |  |  |
+| [1300016-ec-next-frame.csv](../evidence/manifests/1300016-ec-next-frame.csv) |  | attachment |  |  |
+| [1300016-ec-observers.toml](../evidence/manifests/1300016-ec-observers.toml) |  | attachment |  |  |
+| [1300021-ec-startup.csv](../evidence/manifests/1300021-ec-startup.csv) |  | attachment |  |  |
+| [1300021-ec-status.toml](../evidence/manifests/1300021-ec-status.toml) |  | attachment |  |  |
+| [1300022-audio-stop.csv](../evidence/manifests/1300022-audio-stop.csv) |  | attachment |  |  |
+| [1300023-audio-delivery.csv](../evidence/manifests/1300023-audio-delivery.csv) |  | attachment |  |  |
+| [1300023-audio-probes.tsv](../evidence/manifests/1300023-audio-probes.tsv) |  | attachment |  |  |
+| [1300024-4k-start.csv](../evidence/manifests/1300024-4k-start.csv) |  | attachment |  |  |
+| [1300024-4k-start.probes](../evidence/manifests/1300024-4k-start.probes) |  | attachment |  |  |
+| [1300025-field-counter.csv](../evidence/manifests/1300025-field-counter.csv) |  | attachment |  |  |
+| [1300026-vph-probes.tsv](../evidence/manifests/1300026-vph-probes.tsv) |  | attachment |  |  |
+| [1300027-sa-zoom-probes.tsv](../evidence/manifests/1300027-sa-zoom-probes.tsv) |  | attachment |  |  |
+| [1300027-sa-zoom-runs.tsv](../evidence/manifests/1300027-sa-zoom-runs.tsv) |  | attachment |  |  |
+| [1300028-imola-probes.tsv](../evidence/manifests/1300028-imola-probes.tsv) |  | attachment |  |  |
+| [1300028-imola-runs.tsv](../evidence/manifests/1300028-imola-runs.tsv) |  | attachment |  |  |
+| [1300029-ccnr-runs.tsv](../evidence/manifests/1300029-ccnr-runs.tsv) |  | attachment |  |  |
+| [1300030-static-luma-runs.tsv](../evidence/manifests/1300030-static-luma-runs.tsv) |  | attachment |  |  |
+| [1300031-imola-create-probes.tsv](../evidence/manifests/1300031-imola-create-probes.tsv) |  | attachment |  |  |
+| [1300031-imola-create-runs.tsv](../evidence/manifests/1300031-imola-create-runs.tsv) |  | attachment |  |  |
+| [1300032-aip-position-probes.tsv](../evidence/manifests/1300032-aip-position-probes.tsv) |  | attachment |  |  |
+| [1300032-aip-position-runs.tsv](../evidence/manifests/1300032-aip-position-runs.tsv) |  | attachment |  |  |
+| [1300033-imola-irq-probes.tsv](../evidence/manifests/1300033-imola-irq-probes.tsv) |  | attachment |  |  |
+| [1300033-imola-irq-runs.tsv](../evidence/manifests/1300033-imola-irq-runs.tsv) |  | attachment |  |  |
+| [2000009-zve10-export-pairs.tsv](../evidence/manifests/2000009-zve10-export-pairs.tsv) |  | attachment |  |  |
+| [2300044-clocks.csv](../evidence/manifests/2300044-clocks.csv) |  | attachment |  |  |
+| [2300044-periods.csv](../evidence/manifests/2300044-periods.csv) |  | attachment |  |  |
+| [2300044-tracks.csv](../evidence/manifests/2300044-tracks.csv) |  | attachment |  |  |
+| [2300045-imola-gop-menu.csv](../evidence/manifests/2300045-imola-gop-menu.csv) |  | attachment |  |  |
+| [2300046-imola-gop-audio.csv](../evidence/manifests/2300046-imola-gop-audio.csv) |  | attachment |  |  |
+| [2300047-xavc-gate.csv](../evidence/manifests/2300047-xavc-gate.csv) |  | attachment |  |  |
+| [2300047-xavc-probes.tsv](../evidence/manifests/2300047-xavc-probes.tsv) |  | attachment |  |  |
+| [2300048-imola-4k-clock.csv](../evidence/manifests/2300048-imola-4k-clock.csv) |  | attachment |  |  |
+| [2300049-imola-24p.csv](../evidence/manifests/2300049-imola-24p.csv) |  | attachment |  |  |
+| [2300049-release-formats.csv](../evidence/manifests/2300049-release-formats.csv) |  | attachment |  |  |
 | [2300050-recorder-probes.tsv](../evidence/manifests/2300050-recorder-probes.tsv) |  | attachment |  |  |
 | [2300050-recordings.csv](../evidence/manifests/2300050-recordings.csv) |  | attachment |  |  |
+| [2300051-audio-carry.csv](../evidence/manifests/2300051-audio-carry.csv) |  | attachment |  |  |
+| [2300051-audio-probes.tsv](../evidence/manifests/2300051-audio-probes.tsv) |  | attachment |  |  |
+| [2300052-xavc-chunks.csv](../evidence/manifests/2300052-xavc-chunks.csv) |  | attachment |  |  |
+| [2400027-movie-start-probes.tsv](../evidence/manifests/2400027-movie-start-probes.tsv) |  | attachment |  |  |
+| [3600029-sa-pcm-recordings.tsv](../evidence/manifests/3600029-sa-pcm-recordings.tsv) |  | attachment |  |  |
+| [3600033-vcdcodec-command-results.tsv](../evidence/manifests/3600033-vcdcodec-command-results.tsv) |  | attachment |  |  |
+| [3600034-vcdcodec-result-ring.tsv](../evidence/manifests/3600034-vcdcodec-result-ring.tsv) |  | attachment |  |  |
+| [3600035-vcdcodec-observed-ring.tsv](../evidence/manifests/3600035-vcdcodec-observed-ring.tsv) |  | attachment |  |  |
+| [6400002-qemu-ec-frame-order.csv](../evidence/manifests/6400002-qemu-ec-frame-order.csv) |  | attachment |  |  |
+| [6400003-ec-grid-return.csv](../evidence/manifests/6400003-ec-grid-return.csv) |  | attachment |  |  |
+| [6400003-fields.txt](../evidence/manifests/6400003-fields.txt) |  | attachment |  |  |
+| [6400003-fill.tsv](../evidence/manifests/6400003-fill.tsv) |  | attachment |  |  |
+| [6400003-flow.tsv](../evidence/manifests/6400003-flow.tsv) |  | attachment |  |  |
+| [6400004-qemu-movie-fill.csv](../evidence/manifests/6400004-qemu-movie-fill.csv) |  | attachment |  |  |
+| [6400005-jpeg-encode.tsv](../evidence/manifests/6400005-jpeg-encode.tsv) |  | attachment |  |  |
+| [6400005-movie-observers.csv](../evidence/manifests/6400005-movie-observers.csv) |  | attachment |  |  |
+| [6400005-vfx-thumbnail.csv](../evidence/manifests/6400005-vfx-thumbnail.csv) |  | attachment |  |  |
+| [6400006-imola-allocation.csv](../evidence/manifests/6400006-imola-allocation.csv) |  | attachment |  |  |
+| [6400006-imola-held-out.csv](../evidence/manifests/6400006-imola-held-out.csv) |  | attachment |  |  |
+| [6400006-imola-restart.csv](../evidence/manifests/6400006-imola-restart.csv) |  | attachment |  |  |
+| [6400006-imola-reuse.csv](../evidence/manifests/6400006-imola-reuse.csv) |  | attachment |  |  |
+| [6400006-lifecycle.probes](../evidence/manifests/6400006-lifecycle.probes) |  | attachment |  |  |
+| [6400006-restart.probes](../evidence/manifests/6400006-restart.probes) |  | attachment |  |  |
+| [6400007-five-clips.csv](../evidence/manifests/6400007-five-clips.csv) |  | attachment |  |  |
+| [6400008-vph-cuts.csv](../evidence/manifests/6400008-vph-cuts.csv) |  | attachment |  |  |
+| [6400008-vph-probes.csv](../evidence/manifests/6400008-vph-probes.csv) |  | attachment |  |  |
+| [6400008-vph-trials.csv](../evidence/manifests/6400008-vph-trials.csv) |  | attachment |  |  |
+| [6400009-vph-clips.csv](../evidence/manifests/6400009-vph-clips.csv) |  | attachment |  |  |
+| [6400009-vph-observations.csv](../evidence/manifests/6400009-vph-observations.csv) |  | attachment |  |  |
+| [6400009-vph-series.csv](../evidence/manifests/6400009-vph-series.csv) |  | attachment |  |  |
+| [6400010-sa1-clips.csv](../evidence/manifests/6400010-sa1-clips.csv) |  | attachment |  |  |
+| [6400010-sa1-cuts.csv](../evidence/manifests/6400010-sa1-cuts.csv) |  | attachment |  |  |
+| [6400010-sa1-runs.csv](../evidence/manifests/6400010-sa1-runs.csv) |  | attachment |  |  |
+| [6400011-static-luma-clips.csv](../evidence/manifests/6400011-static-luma-clips.csv) |  | attachment |  |  |
+| [6400011-static-luma-cuts.csv](../evidence/manifests/6400011-static-luma-cuts.csv) |  | attachment |  |  |
+| [6400011-static-luma-runs.csv](../evidence/manifests/6400011-static-luma-runs.csv) |  | attachment |  |  |
+| [6400012-cold-channel-clips.csv](../evidence/manifests/6400012-cold-channel-clips.csv) |  | attachment |  |  |
+| [6400012-cold-channel-cuts.csv](../evidence/manifests/6400012-cold-channel-cuts.csv) |  | attachment |  |  |
+| [6400012-cold-channel-runs.csv](../evidence/manifests/6400012-cold-channel-runs.csv) |  | attachment |  |  |
+| [6400013-sa1-position-cuts.csv](../evidence/manifests/6400013-sa1-position-cuts.csv) |  | attachment |  |  |
+| [6400014-imola-result-cuts.csv](../evidence/manifests/6400014-imola-result-cuts.csv) |  | attachment |  |  |
 | [8129-dfeout-driver-sequences.csv](../evidence/manifests/8129-dfeout-driver-sequences.csv) |  | attachment |  |  |
 | [8135-dfeout-sensor-wire.csv](../evidence/manifests/8135-dfeout-sensor-wire.csv) |  | attachment |  |  |
 | [8155-dfeout-60p-writers.csv](../evidence/manifests/8155-dfeout-60p-writers.csv) |  | attachment |  |  |

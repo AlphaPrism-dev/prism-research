@@ -1,4 +1,4 @@
-"""E1600017. IDT exposure timing on stock ILCE-6400 code in the Python Unicorn harness.
+"""E1600031. IDT exposure timing on stock ILCE-6400 code in the Python Unicorn harness.
 
 Default checks use constructed numbers. The updater and paired saved-state
 tests are opt-in. See the evidence for the pinned E1300021 Python dependency.
@@ -107,21 +107,21 @@ def verify_harness():
     for module in files:
         spec = importlib.util.find_spec(f"tools.research.{module}")
         if spec is None or not spec.origin:
-            raise RuntimeError(f"Missing E1300021 {module}. Set PYTHONPATH as described in E1600017.")
+            raise RuntimeError(f"Missing E1300021 {module}. Set PYTHONPATH as described in E1600031.")
         path = Path(spec.origin)
         digest.update(path.name.encode() + b"\0" + hashlib.sha256(path.read_bytes()).digest())
     if digest.hexdigest() != "468fd0ede9db435b91c8b553404f40d65670759f06762d44fb62b735a758e4eb":
-        raise ValueError("Unexpected E1300021 harness. Supply the revision in E1600017.")
+        raise ValueError("Unexpected E1300021 harness. Supply the revision in E1600031.")
 
 
 @unittest.skipUnless(
-    os.environ.get("PRISM_SUMMAP_POST") == "1", "set PRISM_SUMMAP_POST=1 for the E1600017 inputs"
+    os.environ.get("PRISM_SUMMAP_POST") == "1", "set PRISM_SUMMAP_POST=1 for the E1600031 inputs"
 )
 class LinkedTiming(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         if not (meter.arm.UPDATER and meter.STARTUP and meter.G3 and meter.traces.RUNS):
-            raise RuntimeError("Set the four E1600015 input paths as described in E1600017.")
+            raise RuntimeError("Set the four E1600029 input paths as described in E1600031.")
         verify_harness()
         from tests import idt_summap_post
 

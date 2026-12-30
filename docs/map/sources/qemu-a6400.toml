@@ -9,21 +9,68 @@ scope = """
 The QEMU sony-a6400 board: captured four-core boot, av-cam and CamCore sequencing, CXD90045 DFE/DrvSGC0/SyncSeq/SLVS-EC/RdcW0 sensor front-end, SIO/sub-micro, display/rear panel, Ydet/CamPig, live-view frame, contributor scores, Custom OS handover guards and DMA engines."""
 evidence_span = "see record index"
 reviewed = "2026-12-27"
-# Reviewed from each record's short-answer / result sections.
-deep_reviewed = ["E6400004", "E6400003", "E6400002", "E6400001", "E0521", "E0522:qemu", "E0524:reproducible", "E0525:qemu", "E0526:qemu", "E0527:real", "E0527:task43",
-deep_reviewed = ["E6400005", "E6400006", "E6400007", "E6400008", "E6400009", "E6400010", "E6400011", "E6400012", "E6400013", "E6400014", "E2300049", "E2300045", "E2300046", "E2300048", "E0521", "E0522:qemu", "E0524:reproducible", "E0525:qemu", "E0526:qemu", "E0527:real", "E0527:task43",
-  "E0528", "E0529", "E0530:qemu", "E0531", "E0532:qemu", "E0533:qemu", "E0534:qemu", "E0535-E0544",
-  "E0549-E0551", "E0553", "E0557", "E0561", "E0563-E0569", "E0571-E0574", "E0591",
-  "E0614-E0618", "E0636", "E0637", "E0638-E0642", "E0644", "E0650", "E0651", "E0652", "E0665", "E0700", "E0705", "E0706", "E0715", "E0729", "E0757:dfe", "E0785", "E0786", "E0789:qemu-f01", "E0791", "E0812:ilce-7rm4a", "E0813:ilce-7rm4a", "E0816", "E0817:qemu-iif1", "E0819", "E0820:ilce-7rm4a", "E0820:qemu-pc-remote", "E0821", "E0822:ilce-7rm4a", "E0823:ilce-7rm4a", "E0824:ilce-7rm4a", "E0825:ilce-7rm4a", "E0827", "E0828:ilce-7rm4a", "E0830", "E0861"]
-records = [
+deep_reviewed = [
+  "E0521",
+  "E0522:qemu",
+  "E0524:reproducible",
+  "E0525:qemu",
+  "E0526:qemu",
+  "E0527:real",
+  "E0527:task43",
+  "E0528",
+  "E0529",
+  "E0530:qemu",
+  "E0531",
+  "E0532:qemu",
+  "E0533:qemu",
+  "E0534:qemu",
+  "E0535-E0544",
+  "E0549-E0551",
+  "E0553",
+  "E0557",
+  "E0561",
+  "E0563-E0569",
+  "E0571-E0574",
+  "E0591",
+  "E0614-E0618",
+  "E0636",
+  "E0637",
+  "E0638-E0642",
+  "E0644",
+  "E0650",
+  "E0651",
+  "E0652",
+  "E0665",
+  "E0700",
+  "E0705",
+  "E0706",
+  "E0715",
+  "E0729",
+  "E0757:dfe",
+  "E0785",
+  "E0786",
+  "E0789:qemu-f01",
+  "E0791",
+  "E0812:ilce-7rm4a",
+  "E0813:ilce-7rm4a",
+  "E0816",
+  "E0817:qemu-iif1",
+  "E0819",
+  "E0820:ilce-7rm4a",
+  "E0820:qemu-pc-remote",
+  "E0821",
+  "E0822:ilce-7rm4a",
+  "E0823:ilce-7rm4a",
+  "E0824:ilce-7rm4a",
+  "E0825:ilce-7rm4a",
+  "E0827",
+  "E0828:ilce-7rm4a",
+  "E0830",
+  "E0861",
   "E6400004",
   "E6400003",
   "E6400002",
   "E6400001",
-  "E2300045",
-  "E2300046",
-  "E2300048",
-  "E2300049",
   "E6400005",
   "E6400006",
   "E6400007",
@@ -34,6 +81,12 @@ records = [
   "E6400012",
   "E6400013",
   "E6400014",
+  "E2300049",
+  "E2300045",
+  "E2300046",
+  "E2300048",
+]
+records = [
   "E0861",
   "E0791",
   "E0789:qemu-f01",
@@ -1222,6 +1275,24 @@ records = [
   "E2667",
   "E2668",
   "E2669",
+  "E6400004",
+  "E6400003",
+  "E6400002",
+  "E6400001",
+  "E2300045",
+  "E2300046",
+  "E2300048",
+  "E2300049",
+  "E6400005",
+  "E6400006",
+  "E6400007",
+  "E6400008",
+  "E6400009",
+  "E6400010",
+  "E6400011",
+  "E6400012",
+  "E6400013",
+  "E6400014",
 ]
 
 [[entity]]
@@ -1230,66 +1301,6 @@ kind = "tool"
 name = "QEMU sony-a6400 board"
 aliases = ["qemu-a6400", "cxd90045.unmodelled", "CXD4115"]
 summary = "QEMU machine for the a6400: four Cortex-A5 cores, CXD4115 tick timers, native eMMC from captured inputs, opt-in device models and a lowest-priority unmodelled catch-all."
-
-[[entity]]
-id = "qemu.ec-frames"
-kind = "process"
-name = "ILCE-6400 EC job order and shutter countdown"
-aliases = ["qemu_ec_capture", "ilce6400-ec-trace", "UpdateModeState", "0x63924a38", "0x63927134", "0x6392330c", "0x6392338e", "0x639289ee", "0x64351dc4", "0x63b8c85c", "0x63b8c7e4", "0x63b8be42", "0x63b9f3de"]
-summary = "Full-system QEMU observation of the original ILCE-6400 2.00 frame callbacks, record stores, timer and one-frame EC handoff."
-
-[[entity]]
-id = "qemu.ec-grid"
-kind = "process"
-name = "ILCE-6400 EC grid scaling and gamma selector"
-aliases = ["0x63babd98", "0x63babe24", "0x63babe2c", "0x63babe3c", "0x63b4cfa0", "0x63bae632", "0x63bae654", "0x63bae750", "0x63b92dbe", "0x63dbbb1a", "0x643f1210", "0x643f1ad4", "0x643e9745", "0x6449df78", "0x643f5054", "0x63f7ab7b", "0x63f7b439"]
-summary = "The original EC grid, coefficient writer and gamma-byte handoff in packaged ILCE-6400 2.00 QEMU runs."
-
-[[entity]]
-id = "qemu.movie-fill"
-kind = "process"
-name = "ILCE-6400 DGI thumbnail fill and completion wait"
-aliases = ["0x639f4370", "0x639fc9e8", "0x639fc9fe", "0x639fca02", "0x639fc81c", "0x636a2302", "0x15ef8180", "sa_jpeg_fill", "0x639f87d4", "0x639f884e", "0x63d67918", "0x10801080", "0x00800080"]
-summary = "The video-range black fill descriptor, SA1 completion, firmware wait and Movie return, including a one-predicate comparison on the same QEMU 11.1.3 build."
-id = "qemu.vfx-thumbnail"
-name = "VFX area reduction and the movie JPEG"
-aliases = ["vfx-box8", "C0001T01.JPG", "0x639fb228", "0x639faac8", "0x11e54ec0", "0x15ef8000", "jpeg_encode", "0x1bcbf200"]
-summary = "The second movie JPEG receives a 160 by 90 active region between two filled bands. Compare the sampled guest plane, output span and Exif bytes."
-
-id = "qemu.imola-open"
-name = "IMOLA channel allocation after guest shutdown"
-aliases = ["movie-restart", "0xf4000080", "0xf4001004", "0x639d36ae", "0x639d28b0", "0x10002000", "second recording", "five clips"]
-summary = "The original reset check precedes the guest's boot release, common INIT, channel creation and encoder start."
-
-id = "qemu.vph-cadence"
-name = "ILCE-6400 VPH status and VDF release on return from 24p"
-aliases = ["movie-24p-cadence", "VDF::SystemCmdSysv", "0xf344011c", "0x590445", "0x6372bd78", "0x637274a0", "0x63a33038", "0x641c5b30", "0x64351890", "0x6392882e", "0x638f53de", "0x63d7987e", "0x64496025", "0x64496045", "0x6372a70c", "0x63a33066", "0x63a3306a", "PreRecStart", "0x28ebe4"]
-summary = "The 6 to 4 display switch consumes two status fields before the last display reference can drop. A pending switch can outlive a DFE preview handle."
-
-id = "qemu.sa1-zoom-release"
-name = "ILCE-6400 audio release between movie sessions"
-aliases = ["F01_ZOOM_NR_RELEASE", "zoom-nr-release", "0x3e978400", "0x0438d338", "0x041801cc", "0x0417f7cc", "sa_zoom_nr.bin"]
-summary = "The audio path requires the Zoom NR controller to publish its terminal state. An opt-in device model allows a fresh driver token at the next recording."
-
-id = "qemu.imola-static-luma"
-name = "ILCE-6400 static luma capture and decoded movie comparison"
-aliases = ["F01_STATIC_LUMA", "imola-static-luma", "ccnr-movie-stripes", "luma-cut", "wait-encoder", "0x27000000", "0x0419b50c", "0x040d6b94", "0x0412d74c"]
-summary = "The optional QMP sampler records the static input plane. A file check compares every decoded frame under both edit policies, including the HD intra-picture byte budget."
-
-id = "qemu.imola-cold-allocation"
-name = "ILCE-6400 cold IMOLA channel zero and rotating allocator controls"
-aliases = ["F01_COLD_CHANNEL", "cold-channel", "0x81d80100", "0x81d80140", "0x81e8fa00", "0xf4004020"]
-summary = "The optional single-encoder model reuses the control group after a full shutdown. The default allocator cycles through three picture groups."
-
-id = "qemu.sa1-interior-start"
-name = "ILCE-6400 synchronized initial Zoom NR positions"
-aliases = ["F01_ZOOM_NR_INTERIOR_START", "zoom-nr-interior-start", "0x3e843d08", "0x3e844988"]
-summary = "A separate option verifies four equal interior positions and one retained producer. A start at the base uses the existing layout check."
-
-id = "qemu.imola-result-cuts"
-name = "ILCE-6400 closed result cursors and live ring generations"
-aliases = ["F01_BOOT_MAILBOX", "F01_RESULT_BATCHING", "boot-mailbox", "result-batching", "result-cut", "0x044951e7", "0x04370ae4", "0x81d8c200", "0x81d881c0"]
-summary = "A single QMP pause captures both sets of four IMOLA positions and phases plus the complete mailbox area. Validation separates live records from inactive bytes and overwritten generations."
 
 [[entity]]
 id = "qemu.avcam-sequencer"
@@ -1327,6 +1338,140 @@ name = "Opt-in CXD90045 DFE sensor front-end in QEMU (dfe-sensor=on, sysv-cold=o
 aliases = ["cxd90045-dfe", "dfe-sensor", "sysv-cold", "0xFC0A1100", "0xFC080000", "0xFC0E1100"]
 related = ["qemu.board", "qemu.avcam-sequencer"]
 summary = "Opt-in QEMU model (cxd90045_dfe.c) for Leo CRG/reset (0xFC021000), DFE 64 KiB ARM mailbox + timer gates (0xFC0300F4..FC, 0xFC098808/908), DfeTop W1S/W1C + 0xFC01FF00 VIC (GIC IRQs 135/136), SYSV-qualified SyncSeq (0xFC080000) + P2S Ch 1 frame-sync gate, DrvSGC0/1 (0xFC0A1100..1BFF), SLVS-EC link lock (0xFC0F00B0), and RdcW0 14-bit RGGB Bayer RAW DMA writers (0xFC0E1100 and 0xFC0A9200)."
+
+[[entity]]
+id = "qemu.avcam-map"
+kind = "tool"
+name = "av-cam.bin Phase 0 static index and domain shards"
+aliases = ["avcam_indexer", "avcam_map.sqlite", "avcam_progress.md", "S1A", "S2B"]
+summary = "Flat ORIL scanner for av-cam.bin, a shared SQLite map of functions/calls/literals/tags/MMIO/commands, ten editable domain shards, and a five-metric progress dashboard that fails closed when shards do not cover the index."
+
+[[entity]]
+id = "qemu.a7m3-boot"
+kind = "process"
+name = "ILCE-7M3 4.04 packaged boot on sony-a7m3"
+aliases = ["sony-a7m3", "pcie-linkup", "fe-dmac-poll", "dfe-ddr-ready", "pollingWait_Denali_0E8", "pollingWait_DdyPhy_F20", "0xFC01D000", "OFF_BY_KEY", "0x034323A4", "0x63770DF0", "rear-controls", "/proc/udm/input", "first-boot wizard", "dfe-ddr-lp", "pollingWait_Denali_060", "imager-thermistor", "GetImagerTemperature", "IDT_CAM", "0x20152000", "CS0/1 combination not found", "dfe-dram-mr8", "ERR_DMM_RET_CODE", "0x646EE9C4", "idt-reg-readback", "0xF30317C4", "0x637C6B6E", "liro-kliro_80", "VPH channel 51", "Backup.bak", "BACKUP_PICK_NEWER", "Data_check", "backup_suspend", "UDIF: suspend start: hdmi", "cxd90045-f292", "hdmi-lwaitstat", "lwaitstat-done", "hdmi-phy-wait", "oLWAITSTAT", "hdmi_core_check_oLWAITSTAT", "0xF292C160", "hdmi_tx_stop_executor", "hpd_exec_on_completed", "entry_suspend", "0x300E", "CamMain", "CameraBackground", "CaptureManager", "WAIT 0x8201", "0x64685BBA", "EC_CaptureRaw_DSLRGP"]
+summary = "Packaged ILCE-7M3 4.04 boot on the sony-a7m3 machine: opt-in PCIe link-up/root port/card reader, the av-cam DFE DDR3 polling stall and the opt-in polled FE-DMAC and DDR ready models."
+
+[[entity]]
+id = "qemu.sd-media"
+kind = "tool"
+name = "Test SD card generator (create_sdhc_fat32_image)"
+aliases = ["create_sdhc_fat32_image", "qemu_media"]
+related = ["qemu.board"]
+summary = "Host builder of sparse 4 GiB MBR + FAT32 SDHC images with given files, used for the emulator's SD slot tests and media flows."
+
+[[entity]]
+id = "qemu.a7rm4a-boot"
+kind = "process"
+name = "ILCE-7RM4A 1.13 packaged boot on sony-a7rm4a"
+aliases = ["sony-a7rm4a", "ilce_7rm4a", "a7R IVA", "0x637A3328", "0x637A3368", "0x637A33A8", "0x637A4070", "0x034433A4", "pcie_slot_ctrl", "There is the latest software version", "pcie-card-reader-device", "1217:8750", "1217:8751", "pcie-sd0", "mmc_pci_sd_probe", "Not found a corresponding slot"]
+summary = "First boot of the packaged ILCE-7RM4A 1.13 firmware on the sony-a7rm4a machine: four per-body confirmed opt-in models (crcdc-model, pcie-linkup, dfe-ddr-ready, dfe-ddr-lp), the body's own sub-micro frames and its first firmware-drawn OSD screen."
+
+[[entity]]
+id = "a7m3.film-sim-404"
+kind = "module"
+name = "ILCE-7M3 FW 4.04 FilmPost & u16-EC fail-closed target"
+aliases = ["a7m3_404", "stock_a7m3_404", "ilce_7m3_404", "0x63D9348A"]
+summary = "Full-frame IMX410 ILCE-7M3 FW 4.04 ISP/libObj/libmpr target (u16[96] EC_REC28_V1 0x03E7F7E2 & RECORD31_EC_SLOG3 0x03E7D90C, FC_TBL0 0x03E80C28, STOCK_A0/A1/B2/B8, movie_cc_dispatch_va 0x63D9348A, WriteStill 0x07E4DD3A 0x603a); FilmSimulations stays fail-closed (addresses_known=false) until u16 EC patching is added."
+
+[[entity]]
+id = "qemu.ec-frames"
+kind = "process"
+name = "ILCE-6400 EC job order and shutter countdown"
+aliases = ["qemu_ec_capture", "ilce6400-ec-trace", "UpdateModeState", "0x63924a38", "0x63927134", "0x6392330c", "0x6392338e", "0x639289ee", "0x64351dc4", "0x63b8c85c", "0x63b8c7e4", "0x63b8be42", "0x63b9f3de"]
+summary = "Full-system QEMU observation of the original ILCE-6400 2.00 frame callbacks, record stores, timer and one-frame EC handoff."
+
+[[entity]]
+id = "qemu.ec-grid"
+kind = "process"
+name = "ILCE-6400 EC grid scaling and gamma selector"
+aliases = ["0x63babd98", "0x63babe24", "0x63babe2c", "0x63babe3c", "0x63b4cfa0", "0x63bae632", "0x63bae654", "0x63bae750", "0x63b92dbe", "0x63dbbb1a", "0x643f1210", "0x643f1ad4", "0x643e9745", "0x6449df78", "0x643f5054", "0x63f7ab7b", "0x63f7b439"]
+summary = "The original EC grid, coefficient writer and gamma-byte handoff in packaged ILCE-6400 2.00 QEMU runs."
+
+[[entity]]
+id = "qemu.movie-fill"
+kind = "process"
+name = "ILCE-6400 DGI thumbnail fill and completion wait"
+aliases = ["0x639f4370", "0x639fc9e8", "0x639fc9fe", "0x639fca02", "0x639fc81c", "0x636a2302", "0x15ef8180", "sa_jpeg_fill", "0x639f87d4", "0x639f884e", "0x63d67918", "0x10801080", "0x00800080"]
+summary = "The video-range black fill descriptor, SA1 completion, firmware wait and Movie return, including a one-predicate comparison on the same QEMU 11.1.3 build."
+
+[[entity]]
+id = "qemu.vfx-thumbnail"
+kind = "process"
+name = "VFX area reduction and the movie JPEG"
+aliases = ["vfx-box8", "C0001T01.JPG", "0x639fb228", "0x639faac8", "0x11e54ec0", "0x15ef8000", "jpeg_encode", "0x1bcbf200"]
+summary = "The second movie JPEG receives a 160 by 90 active region between two filled bands. Compare the sampled guest plane, output span and Exif bytes."
+
+[[entity]]
+id = "qemu.imola-open"
+kind = "process"
+name = "IMOLA channel allocation after guest shutdown"
+aliases = ["movie-restart", "0xf4000080", "0xf4001004", "0x639d36ae", "0x639d28b0", "0x10002000", "second recording", "five clips"]
+summary = "The original reset check precedes the guest's boot release, common INIT, channel creation and encoder start."
+
+[[entity]]
+id = "qemu.vph-cadence"
+kind = "process"
+name = "ILCE-6400 VPH status and VDF release on return from 24p"
+aliases = ["movie-24p-cadence", "VDF::SystemCmdSysv", "0xf344011c", "0x590445", "0x6372bd78", "0x637274a0", "0x63a33038", "0x641c5b30", "0x64351890", "0x6392882e", "0x638f53de", "0x63d7987e", "0x64496025", "0x64496045", "0x6372a70c", "0x63a33066", "0x63a3306a", "PreRecStart", "0x28ebe4"]
+summary = "The 6 to 4 display switch consumes two status fields before the last display reference can drop. A pending switch can outlive a DFE preview handle."
+
+[[entity]]
+id = "qemu.sa1-zoom-release"
+kind = "process"
+name = "ILCE-6400 audio release between movie sessions"
+aliases = ["F01_ZOOM_NR_RELEASE", "zoom-nr-release", "0x3e978400", "0x0438d338", "0x041801cc", "0x0417f7cc", "sa_zoom_nr.bin"]
+summary = "The audio path requires the Zoom NR controller to publish its terminal state. An opt-in device model allows a fresh driver token at the next recording."
+
+[[entity]]
+id = "qemu.imola-static-luma"
+kind = "process"
+name = "ILCE-6400 static luma capture and decoded movie comparison"
+aliases = ["F01_STATIC_LUMA", "imola-static-luma", "ccnr-movie-stripes", "luma-cut", "wait-encoder", "0x27000000", "0x0419b50c", "0x040d6b94", "0x0412d74c"]
+summary = "The optional QMP sampler records the static input plane. A file check compares every decoded frame under both edit policies, including the HD intra-picture byte budget."
+
+[[entity]]
+id = "qemu.imola-cold-allocation"
+kind = "process"
+name = "ILCE-6400 cold IMOLA channel zero and rotating allocator controls"
+aliases = ["F01_COLD_CHANNEL", "cold-channel", "0x81d80100", "0x81d80140", "0x81e8fa00", "0xf4004020"]
+summary = "The optional single-encoder model reuses the control group after a full shutdown. The default allocator cycles through three picture groups."
+
+[[entity]]
+id = "qemu.sa1-interior-start"
+kind = "process"
+name = "ILCE-6400 synchronized initial Zoom NR positions"
+aliases = ["F01_ZOOM_NR_INTERIOR_START", "zoom-nr-interior-start", "0x3e843d08", "0x3e844988"]
+summary = "A separate option verifies four equal interior positions and one retained producer. A start at the base uses the existing layout check."
+
+[[entity]]
+id = "qemu.imola-result-cuts"
+kind = "process"
+name = "ILCE-6400 closed result cursors and live ring generations"
+aliases = ["F01_BOOT_MAILBOX", "F01_RESULT_BATCHING", "boot-mailbox", "result-batching", "result-cut", "0x044951e7", "0x04370ae4", "0x81d8c200", "0x81d881c0"]
+summary = "A single QMP pause captures both sets of four IMOLA positions and phases plus the complete mailbox area. Validation separates live records from inactive bytes and overwritten generations."
+
+[[hazard]]
+id = "H02"
+title = "Git Bash rewrites camera paths in host commands"
+effect = "A host-side read of /tmp_bt/... failed because Git Bash converted the path, and the chained rm removed the helper, forcing a second /dev/mem page read."
+rule = "Run camera-path commands from PowerShell or with path conversion disabled, and never chain cleanup after an unverified read."
+evidence = ["E0527:real"]
+
+[[hazard]]
+id = "H01"
+title = "QEMU backs the reserved first MiB with RAM"
+effect = "A /dev/mem read that warm-rebooted the camera passes silently in the default board."
+rule = "Use lowmem-abort=on to reproduce the camera's AXI DECERR for PA 0x000F8000-0x000F8FFF before trusting a low-memory probe."
+evidence = ["E0647"]
+
+[[hazard]]
+id = "H03"
+title = "Blaming a mod for a single emulated watchdog reset"
+effect = "One of six runs on a 3,000-file card reset the emulated camera through the CXD4115 watchdog model; it was first attributed to the WiFiSync build under test, which then needed five more runs to clear."
+rule = "A user-space mod cannot starve the watchdog kick (E2761). Before attributing a cxd4115-wdt expiry to a mod, repeat the run, add a control without the mod, and look for hwtimer_on 'caught up' lines in the console."
+evidence = ["E2761"]
 
 [[claim]]
 id = "C01"
@@ -1517,13 +1662,6 @@ evidence = ["E0549"]
 superseded_by = "C07"
 note = "E0551: that store writes a different object; E0557 found the third writer in VD_Sequence."
 
-[[hazard]]
-id = "H02"
-title = "Git Bash rewrites camera paths in host commands"
-effect = "A host-side read of /tmp_bt/... failed because Git Bash converted the path, and the chained rm removed the helper, forcing a second /dev/mem page read."
-rule = "Run camera-path commands from PowerShell or with path conversion disabled, and never chain cleanup after an unverified read."
-evidence = ["E0527:real"]
-
 [[claim]]
 id = "C23"
 entities = ["qemu.board", "qemu.display", "qemu.avcam-sequencer", "qemu.submicro"]
@@ -1544,13 +1682,6 @@ entities = ["qemu.board"]
 status = "verified-offline"
 text = "A contributor port adds a separate sony-a6000 machine for the ILCE-6000 (CXD90014, firmware 3.21) to the QEMU 11.1.3 tree. It boots only from the contributor's own NAND dump and matched the source QEMU 10.1.0 build screen for screen; it makes no CXD90045 claim, and its shared-model changes are opt-in properties whose defaults keep the a6400 behaviour."
 evidence = ["doc:external-a6000-emulator/README.md"]
-
-[[entity]]
-id = "qemu.avcam-map"
-kind = "tool"
-name = "av-cam.bin Phase 0 static index and domain shards"
-aliases = ["avcam_indexer", "avcam_map.sqlite", "avcam_progress.md", "S1A", "S2B"]
-summary = "Flat ORIL scanner for av-cam.bin, a shared SQLite map of functions/calls/literals/tags/MMIO/commands, ten editable domain shards, and a five-metric progress dashboard that fails closed when shards do not cover the index."
 
 [[claim]]
 id = "C26"
@@ -1926,69 +2057,6 @@ entities = ["qemu.avcam-map"]
 status = "verified-offline"
 text = "The normal 120p and 240p timing epilogues identify separate labels and reach the same reporting helper. Bounded slices verify six original frame-record words on the stack and show the two callers supplying factors 2 and 4 on their zero-flag paths."
 evidence = ["E1812"]
-
-[[claim]]
-id = "C6400002"
-entities = ["qemu.ec-frames", "qemu.avcam-sequencer"]
-status = "verified-offline"
-text = "Across four ILCE-6400 2.00 QEMU traces, VD_Pre precedes the EC job and the timer callback for its frame number. Six words at 0x63b9f3de agree with the next selection in 2,922 adjacent pairs, including 44 changes. Two boots without the plugin also show 4,4,4 in preview and 2,2,2 after Movie."
-evidence = ["E6400002", "E6400001", "E0785"]
-
-[[claim]]
-id = "C6400003"
-entities = ["qemu.ec-frames", "qemu.display"]
-status = "verified-offline"
-text = "The original selector at 0x639289ee uses the remaining countdown. A field-only prediction misses 198 of 2,271 floor paths. Only two of those choices involve differing values, equal after clamping. UpdateModeState at 0x6392330c executes a second write to 0x64351dc4, changing 3 to 1 in five observed intervals. No physical panel frequency is inferred."
-evidence = ["E6400002"]
-
-[[claim]]
-id = "C6400004"
-entities = ["qemu.ec-grid", "qemu.ec-frames"]
-status = "verified-offline"
-text = "In the ILCE-6400 W2 trace the mode word at 0x643f1210 cleared in frame 464. The gamma path wrote 10 and then 0 to 0x643f1ad4 after coefficient selection in frames 464 and 465. Both selections therefore used the conditional store at 0x63bae654 and published 117. The grid in frame 465 consumed the preceding publication."
-evidence = ["E6400003", "E2398"]
-
-[[claim]]
-id = "C6400005"
-entities = ["qemu.ec-grid"]
-status = "verified-offline"
-text = "At 0x63babe2c the observed floor of 5 gives 226 with multiplier 113 and 234 with 117. The original zero-selector table yields 2001 and 2014 respectively. The 48 by 26 loops in G1, G3 and G4 each used 117 on all 1248 calls. The earlier v4 logs omit this byte and remain rejected at their changed prefixes."
-evidence = ["E6400003", "E1893", "E6400002"]
-
-[[claim]]
-id = "C6400006"
-entities = ["qemu.movie-fill", "qemu.ec-frames"]
-status = "verified-offline"
-text = "The same 0x10801080 thumbnail fill preceded the second Movie input on two ILCE-6400 QEMU builds. F3 returned -50 from the wait and logged jpegErr 0x24 and SDF_INTRA_ERR_TIMEOUT. F4 observed the callback and return 0. Both virtual cards contained an MP4 container. Only F4 had the thumbnail and returned to preview-like counts."
-evidence = ["E6400003"]
-
-[[claim]]
-id = "C6400007"
-entities = ["qemu.ec-frames"]
-status = "verified-offline"
-text = "R16 paused after countIn and before VD_Pre. RAM already held frame 771 and field 1 while the latest selection still represented frame 770 and field 0. The later selection agrees with RAM, but falls beyond the saved cut. The v4 grid rejection masks this separate checkpoint mismatch."
-evidence = ["E6400003", "E6400002"]
-
-[[claim]]
-id = "C6400008"
-entities = ["qemu.movie-fill"]
-status = "verified-offline"
-text = "On the newer ILCE-6400 QEMU build, restoring only the 0x00800080 color requirement in sa_jpeg_fill rejected the 0x10801080 request at PA 0x15ef8180. The first descriptor and submission matched the control. The control observed the callback at 0x639fc81c and wait return 0. With the requirement restored, the wait returned -50 and the firmware reported jpegErr 0x24 and SDF_INTRA_ERR_TIMEOUT."
-evidence = ["E6400004", "E6400003"]
-
-[[claim]]
-id = "C6400009"
-entities = ["qemu.movie-fill", "qemu.ec-frames"]
-status = "verified-offline"
-text = "With and without instruction observers, both ILCE-6400 QEMU variants wrote MP4 and XML files to fresh virtual cards. Only the current variant wrote a decodable 1280 × 720 thumbnail and reacquired resource 0x37 with handle 4 and counts 4,4,4. The restored color check left resource 0x39, handle 3 and 2,2,2 at the late samples. The counts alone cannot certify recording."
-evidence = ["E6400004", "E6400003", "E6400002"]
-
-[[claim]]
-id = "C6400001"
-entities = ["qemu.board"]
-status = "verified-offline"
-text = "With mtools 4.0.50 on macOS, the C locale added long-name slots for four lowercase names in ILCE-6400 2.00 packaged FAT images. Pinning the child locale to C.UTF-8 reproduces all eight archived inputs from both extractions and removes the 203 differing directory bytes."
-evidence = ["E6400001", "E0785"]
 
 [[claim]]
 id = "C77"
@@ -5910,28 +5978,6 @@ status = "verified-offline"
 text = "Two stock Astra callers resolve image-size presets, initialize their local result records and return the cache validity byte through both quiet geometry paths. The diagnostic branches were observed up to their original calls."
 evidence = ["E2376"]
 
-[[frontier]]
-id = "F01"
-title = "Stock playback, still capture and remaining controls in QEMU"
-state = "open"
-entities = ["qemu.board", "qemu.display"]
-evidence = ["E0591", "E0650", "E0651", "E0652", "E0715", "E0785", "E0786", "E0789:qemu-f01", "E0821", "E0822:ilce-7rm4a"]
-next = "Stock WBI 2a playback, 2b Format, 2c JPEG and RAW+JPEG capture+reopen (ARW pixels decode to the model's bars since E0822), and 2d XAVC S movie are verified offline, and both pre-CamPig1 CAIF/idtsa timing races are fixed; the kernel Oopses E0789 left open are reattributed by E0821 (osal_uipc/free_cb: the CAIF frame-length overrun, now padded by default; nfc_rsrc_event_/__migrate_enable: the NFC RF-detect deadline of E9278, now set by build_wbi_env); remaining F01 work covers additional modes/controls and residual multi-run capture stress flakiness."
-
-[[hazard]]
-id = "H01"
-title = "QEMU backs the reserved first MiB with RAM"
-effect = "A /dev/mem read that warm-rebooted the camera passes silently in the default board."
-rule = "Use lowmem-abort=on to reproduce the camera's AXI DECERR for PA 0x000F8000-0x000F8FFF before trusting a low-memory probe."
-evidence = ["E0647"]
-
-[[entity]]
-id = "qemu.a7m3-boot"
-kind = "process"
-name = "ILCE-7M3 4.04 packaged boot on sony-a7m3"
-aliases = ["sony-a7m3", "pcie-linkup", "fe-dmac-poll", "dfe-ddr-ready", "pollingWait_Denali_0E8", "pollingWait_DdyPhy_F20", "0xFC01D000", "OFF_BY_KEY", "0x034323A4", "0x63770DF0", "rear-controls", "/proc/udm/input", "first-boot wizard", "dfe-ddr-lp", "pollingWait_Denali_060", "imager-thermistor", "GetImagerTemperature", "IDT_CAM", "0x20152000", "CS0/1 combination not found", "dfe-dram-mr8", "ERR_DMM_RET_CODE", "0x646EE9C4", "idt-reg-readback", "0xF30317C4", "0x637C6B6E", "liro-kliro_80", "VPH channel 51", "Backup.bak", "BACKUP_PICK_NEWER", "Data_check", "backup_suspend", "UDIF: suspend start: hdmi", "cxd90045-f292", "hdmi-lwaitstat", "lwaitstat-done", "hdmi-phy-wait", "oLWAITSTAT", "hdmi_core_check_oLWAITSTAT", "0xF292C160", "hdmi_tx_stop_executor", "hpd_exec_on_completed", "entry_suspend", "0x300E", "CamMain", "CameraBackground", "CaptureManager", "WAIT 0x8201", "0x64685BBA", "EC_CaptureRaw_DSLRGP"]
-summary = "Packaged ILCE-7M3 4.04 boot on the sony-a7m3 machine: opt-in PCIe link-up/root port/card reader, the av-cam DFE DDR3 polling stall and the opt-in polled FE-DMAC and DDR ready models."
-
 [[claim]]
 id = "C913"
 entities = ["qemu.a7m3-boot"]
@@ -6728,118 +6774,6 @@ text = "The opt-in cxd90045-imola gop-fidelity=on layer (needs codec-limits=on) 
 evidence = ["E0815:imola-gop"]
 
 [[claim]]
-id = "C6400010"
-entities = ["qemu.board"]
-status = "verified-offline"
-text = "On the ILCE-6400 F01 board built as 98a74194, eight 4K 30p menu boots produced final_picture reports. Five had exported movies. Three of the five used GOP fidelity with eight slices per picture. Seven 24p boots reached a valid start without a stop report or a movie on the closed card. This is a finite comparison on a different build from E0817."
-evidence = ["E2300045", "E0815:imola-gop", "E0817:qemu-iif1"]
-
-[[claim]]
-id = "C6400011"
-entities = ["qemu.board"]
-status = "verified-offline"
-text = "On the opt-in split ILCE-6400 HD60 movie-clock model, subtracting 4,504 ticks from both GOP presentation and decode timestamps retains the composition offsets and prevents the 2,402-frame PCM prefix loss in the measured clips. The 210-picture runs stored 168,168 frames and the 270-picture run stored 216,216. This change is scoped to the stock HD60 timing block."
-evidence = ["E2300046"]
-
-[[claim]]
-id = "C6400012"
-entities = ["qemu.board"]
-status = "verified-offline"
-text = "In the opt-in ILCE-6400 4K30 model, 24,000 stereo frames per virtual second with a 9,009-tick GOP origin correction yielded exact 48 kHz media endpoints at 30, 45, 120, 135 and 210 coded pictures. The 210-picture run matched 336,336 stereo frames. The 4K24 start does not select this clock."
-evidence = ["E2300048", "E2300046"]
-
-[[claim]]
-id = "C6400013"
-entities = ["qemu.board"]
-status = "verified-offline"
-text = "The 120-picture clock-off 4K30 control has a 192,192-frame STOP residue, a 375,840-frame cursor and no MP4 entry. The 120-picture clock-on runs retain all 192,192 stereo frames. A separate supply-only attempt kept advancing after the requested press and has no final picture."
-evidence = ["E2300048"]
-
-[[claim]]
-id = "C6400014"
-entities = ["qemu.vfx-thumbnail", "qemu.board"]
-status = "verified-offline"
-text = "The ILCE-6400 guest's 1280x720 JPEG completed before the 160x120 encode overflowed its remaining 10,159 bytes by 94. The bounded prefix was present without callback. Four traces measured 300 VD intervals up to the mask-4 wait result -50, with jpegErr 0x24. An independent build measured 292."
-evidence = ["E6400005", "E2300048"]
-
-[[claim]]
-id = "C6400015"
-entities = ["qemu.vfx-thumbnail"]
-status = "verified-offline"
-text = "The point and 8x8 area policies both reproduced their respective observed 28,800 active bytes. They differ in 15,003 bytes at 4K30 and 5,775 at HD60. Area sampling predicted the 5,928-byte small scan in the 452,974-byte 4K thumbnail. Both JPEGs decode. The physical coefficients are unknown."
-evidence = ["E6400005"]
-
-[[claim]]
-id = "C6400016"
-entities = ["qemu.imola-open", "qemu.board"]
-status = "verified-offline"
-text = "On the second guest IMOLA open in R4, the original accessor at 0x639d36ae read zero from 0xf4000080. The branch at 0x639d28b0 returned 0x10002000 before another reset release. The opt-in drained END model admitted the next open while preserving guest ownership of reset release and INIT."
-evidence = ["E6400006", "E7016"]
-
-[[claim]]
-id = "C6400017"
-entities = ["qemu.imola-open", "qemu.vfx-thumbnail"]
-status = "verified-offline"
-text = "Eight of sixteen two-movie experiments retained only the first file. All eight changed trials had two complete movies. The 24 files held 1,710 coded and displayed pictures and each movie's audio matched its own occupied encoder ring."
-evidence = ["E6400006", "E6400005"]
-
-[[claim]]
-id = "C6400018"
-entities = ["qemu.imola-open"]
-status = "verified-offline"
-text = "The fourth Q1 open reached CREATE_CH reporting 4 with no fourth ENC_START. After wrapping the retired data channel sequence to 1,2,3,1,2, two 4K30 runs and one HD60 run saved five files each on fresh virtual cards. All 1,335 pictures and 1,585,584 stereo frames were checked. No repeatable 24p restart is established."
-evidence = ["E6400007", "E6400006", "E2300049"]
-
-[[claim]]
-id = "C6400019"
-entities = ["qemu.vph-cadence", "qemu.imola-open", "qemu.avcam-sequencer"]
-status = "verified-offline"
-text = "After the first 24p stop the guest could restore the DFE preview with display mode 6 still active. In v2-off 2,022 branch-23 samples missed the 9 and 7 pair and the next request saw 762 unavailable waits. In v2-60 all three accepted samples preceded guest control writes and VDF releases. The two counter periods and their phase are experimental."
-evidence = ["E6400008", "E6400007", "E1900"]
-
-[[claim]]
-id = "C6400020"
-entities = ["qemu.vph-cadence", "qemu.imola-open", "qemu.vfx-thumbnail"]
-status = "verified-offline"
-text = "The original ILCE-6400 guest wrote five 4K 24p movies at 60M and five at 100M on two no-plugin QEMU boots. All 612 pictures decoded with and without edits, and 1,225,224 stereo frames matched their guest rings. The media source is synthetic. Separate trials retained incomplete stops and missing resource witnesses."
-evidence = ["E6400009", "E6400008", "E2300049"]
-
-[[claim]]
-id = "C6400021"
-entities = ["qemu.sa1-zoom-release", "qemu.vph-cadence", "qemu.imola-open"]
-status = "verified-offline"
-text = "At a matched HD60 first close of 150 pictures, disabling the SA1 release left signal 2 and token 9 through the second attempt. Enabling it gave signal 3, a new audio token 16 and a second encoder start. Four additional no-plugin QEMU boots with the option enabled each recorded five movies. All 1,932 neutral pictures decoded under both edit policies and all 2,666,664 stereo frames matched guest audio. The model covers terminal publication only."
-evidence = ["E6400010", "E6400009", "E6400007"]
-
-[[claim]]
-id = "C6400022"
-entities = ["qemu.imola-static-luma", "qemu.sa1-zoom-release", "qemu.vph-cadence", "qemu.imola-open"]
-status = "verified-offline"
-text = "Four cold ILCE-6400 QEMU boots using the opt-in CCNR stripes and static IMOLA input produced 20 movies. All 1,698 pictures matched sampled luma with chroma 128 under both edit policies. All 2,426,424 stereo frames matched guest audio. A separate five-file series failed the SA1 guard with four equal interior cursors. Physical compression and moving images remain open."
-evidence = ["E6400011", "E6400010", "E6400009"]
-
-[[claim]]
-id = "C6400023"
-entities = ["qemu.imola-cold-allocation", "qemu.imola-static-luma", "qemu.imola-open"]
-status = "verified-offline"
-text = "With the cold allocator, the ILCE-6400 guest used group zero for five recordings in each of four modes. The twenty movies matched all 1,791 test pictures and 2,498,496 stereo frames. Two same-build controls used 1, 2, 3, 1, 2. All ten 75-picture 4K30 video streams matched while four of five paired PCM hashes differed. The real INIT response and physical allocation remain open."
-evidence = ["E6400012", "E6400011", "E6400007"]
-
-[[claim]]
-id = "C6400024"
-entities = ["qemu.sa1-zoom-release", "qemu.sa1-interior-start", "qemu.imola-cold-allocation"]
-status = "verified-offline"
-text = "With the interior-start option enabled, two immutable Zoom NR requests at a common position 6,408 bytes beyond the base reproduced both original DSP results byte for byte. The original policy left the requests pending. Ten fresh control movies used the base in every recording and end cut. The earlier order of input changes and actual device timing remain open."
-evidence = ["E6400013", "E6400011", "E6400010"]
-
-[[claim]]
-id = "C6400025"
-entities = ["qemu.imola-result-cuts", "qemu.imola-cold-allocation", "qemu.imola-static-luma"]
-status = "verified-offline"
-text = "Ten plugin-free HD and UHD recordings used groups 0 through 3. Both cursor arrays and both phase arrays agreed with the 2,670 results implied by the reports. The cuts retained 2,075 current records. 595 overwritten records are outside the final snapshots. All 1,320 static pictures and 1,369,368 stereo frames matched their guest inputs."
-evidence = ["E6400014", "E6400012", "E6400011"]
-
-[[claim]]
 id = "C940"
 entities = ["qemu.board"]
 status = "verified-offline"
@@ -7084,14 +7018,6 @@ status = "verified-offline"
 text = "Order-independent (ascending and descending) 7-binary linked Unicorn replay batch 4 with 4-KiB COW dirty-page rollback (tests/test_avcam_s9r_7bin_tags_batch4.py: av-cam.bin 90d515cf + vmlinux.bin + osal_uipc.ko + liro.ko + backup.ko + utimer.ko + dmm.ko + ScalarInfra/SSM/AudioIp/AedDrv/DfeMgr real firmware initializers 0x63a81cb4/0x63a7d558/0x639e8480/0x6376a67c/0x6378d490, liro.ko Cortex-A9 outer_cache/dma_ops configuration, unmodified .data code-pointer tables 0x644e33c8, 0x644e6370, 0x644f8748, 0x644fb4a0, AAPCS r4..r11 preserved, stub_hits == []) promotes 6 disjoint Shard 9R tags (67 indexed strings across 38 unique consumer functions: DFE, Debug, EDTSA, NotifyStillInfo, SMOD, Warning) from DECOMPILED to SPEC_READY (S9R tags 585 -> 591 SPEC_READY, 21 -> 15 DECOMPILED, overall maturity 95.27840647% -> 95.32653481%)."
 evidence = ["E7048", "E7046", "E7045", "E5012"]
 
-[[entity]]
-id = "qemu.sd-media"
-kind = "tool"
-name = "Test SD card generator (create_sdhc_fat32_image)"
-aliases = ["create_sdhc_fat32_image", "qemu_media"]
-related = ["qemu.board"]
-summary = "Host builder of sparse 4 GiB MBR + FAT32 SDHC images with given files, used for the emulator's SD slot tests and media flows."
-
 [[claim]]
 id = "C2762"
 entities = ["qemu.sd-media"]
@@ -7111,13 +7037,6 @@ id = "C2761-2"
 entities = ["qemu.handover"]
 status = "inference"
 text = "One cxd4115-wdt ch0 expiry (cmp 0x7A314, 500 ms) in six -icount runs on the same 3,000-file card, absent from a rerun with the same WiFiSync build and from a control without any mod, is most likely an emulator timing artifact: the kick runs in the tick interrupt, which no user thread can delay, and hwtimer_on 'caught up' lines show the guest arming timers after their expiry in these emulator runs. The cause of the expiry was not observed."
-evidence = ["E2761"]
-
-[[hazard]]
-id = "H03"
-title = "Blaming a mod for a single emulated watchdog reset"
-effect = "One of six runs on a 3,000-file card reset the emulated camera through the CXD4115 watchdog model; it was first attributed to the WiFiSync build under test, which then needed five more runs to clear."
-rule = "A user-space mod cannot starve the watchdog kick (E2761). Before attributing a cxd4115-wdt expiry to a mod, repeat the run, add a control without the mod, and look for hwtimer_on 'caught up' lines in the console."
 evidence = ["E2761"]
 
 [[claim]]
@@ -7141,13 +7060,6 @@ entities = ["qemu.avcam-map"]
 status = "verified-offline"
 text = "Linked Unicorn Function Scale Engine v11 (tools/research/avcam_linked_v11_specs.py, docs/avcam-map/linked-v11-{upgrades-1,located-1}.jsonl: 3-level vtable-equipped pImpl object graphs PIMPL_L1/PIMPL_L2 + 6-MiB COW MEGA_PIMPL arena 0x24000000, non-overlapping live osal_uipc.ko vpool arenas 0x22000000/0x22100000 + current_thread_info()->task + ARM ELF TLS DTV + RX/COW .text guard, +4/+8 polymorphic array & std::vector container modes, AAPCS stack-argument [sp_init + 0..0x40] seeding, 1-hop callee immediate extraction, relocated .data vtable discovery, tail-call/TBB/TBH CFG decoder, and 8-deep CMP-first greedy concolic hill-climber, stub_hits == []) cold-verifies 433 Slot-5-band (0x63c40000..0x63dd6000) Shard 9R contracts with 0 diffs: 427 DECOMPILED -> SPEC_READY (10,563 / 10,563 insns and 698 branches across 2,293 clean runs) and all 6 remaining strictly-uncited >=0x63dc7280 .rodata false-prologue rows UNMAPPED -> LOCATED, advancing S9R spec_ready 41,806 -> 42,233, unmapped 1,274 -> 1,268, and overall maturity 95.80845505% -> 95.89735502%."
 evidence = ["E7049", "E7047", "E7043", "E6019"]
-
-[[entity]]
-id = "qemu.a7rm4a-boot"
-kind = "process"
-name = "ILCE-7RM4A 1.13 packaged boot on sony-a7rm4a"
-aliases = ["sony-a7rm4a", "ilce_7rm4a", "a7R IVA", "0x637A3328", "0x637A3368", "0x637A33A8", "0x637A4070", "0x034433A4", "pcie_slot_ctrl", "There is the latest software version", "pcie-card-reader-device", "1217:8750", "1217:8751", "pcie-sd0", "mmc_pci_sd_probe", "Not found a corresponding slot"]
-summary = "First boot of the packaged ILCE-7RM4A 1.13 firmware on the sony-a7rm4a machine: four per-body confirmed opt-in models (crcdc-model, pcie-linkup, dfe-ddr-ready, dfe-ddr-lp), the body's own sub-micro frames and its first firmware-drawn OSD screen."
 
 [[claim]]
 id = "C812"
@@ -7253,6 +7165,7 @@ entities = ["qemu.a7rm4a-boot", "qemu.submicro"]
 status = "verified-offline"
 text = "With the default CAIF model about half of the ILCE-7RM4A presses stall before the capture starts because one sub-micro capture frame is lost, at a different frame each time: either av-cam takes the 8-byte header and never reads the body (no further SIO ch3 transfer), or it answers every CAIF strobe with slot-A exchanges and never takes the header. caif-capture-sync=on (opt-in, default off) re-strobes every 1 ms until the body starts, drops SM_REQ for one strobe in eight while a header waits, sends (3,12) EBC 500 us after CAP_DATA and keeps the 50 ms heartbeat off the shared lines while CAIF is busy; with it no frame was lost in 8/8 runs (one SM_REQ re-edge recovery observed). Default: 3/5; two partial drafts: 1/2 and 2/4."
 evidence = ["E0820:ilce-7rm4a"]
+
 [[claim]]
 id = "C983"
 entities = ["qemu.a7rm4a-boot", "qemu.submicro"]
@@ -9156,12 +9069,6 @@ entities = ["qemu.avcam-map"]
 status = "verified-offline"
 text = "The registered photographic matrix publisher returns through its original epilogue and writes signed gain-scaled matrices in byte order. Each stock extraction reproduces 421 matrices across 44 valid configurations and 15 matrices across two diagnostics, with matching hook-free controls."
 evidence = ["E2669"]
-[[entity]]
-id = "a7m3.film-sim-404"
-kind = "module"
-name = "ILCE-7M3 FW 4.04 FilmPost & u16-EC fail-closed target"
-aliases = ["a7m3_404", "stock_a7m3_404", "ilce_7m3_404", "0x63D9348A"]
-summary = "Full-frame IMX410 ILCE-7M3 FW 4.04 ISP/libObj/libmpr target (u16[96] EC_REC28_V1 0x03E7F7E2 & RECORD31_EC_SLOG3 0x03E7D90C, FC_TBL0 0x03E80C28, STOCK_A0/A1/B2/B8, movie_cc_dispatch_va 0x63D9348A, WriteStill 0x07E4DD3A 0x603a); FilmSimulations stays fail-closed (addresses_known=false) until u16 EC patching is added."
 
 [[claim]]
 id = "C2670"
@@ -9225,3 +9132,187 @@ entities = ["qemu.avcam-map"]
 status = "verified-offline"
 text = "Linked Unicorn Scale Engine v15 (tools/research/avcam_linked_v15_specs.py: compile-time constant-return callee dead-edge proof, 2-hop rich constants with Sony sentinels, iterative NULL-pointer-chain healing, non-zero hwtimer 0xF240000C, own-reads-first 4-deep frontier, genuine .data vtable 0x644e38a8, and 0x637056c0 ctor) cold reverse-order verifies 296 S9R DECOMPILED->SPEC_READY upgrades in docs/avcam-map/linked-v15-upgrades-1.jsonl (0 diffs, stub_hits == [], visited_insns == body_insns), advancing av-cam.bin overall maturity to 96.60% (45,053 SPEC_READY functions, 719/748 SPEC_READY tags)."
 evidence = ["E7060", "E7059", "E7058"]
+
+[[claim]]
+id = "C6400002"
+entities = ["qemu.ec-frames", "qemu.avcam-sequencer"]
+status = "verified-offline"
+text = "Across four ILCE-6400 2.00 QEMU traces, VD_Pre precedes the EC job and the timer callback for its frame number. Six words at 0x63b9f3de agree with the next selection in 2,922 adjacent pairs, including 44 changes. Two boots without the plugin also show 4,4,4 in preview and 2,2,2 after Movie."
+evidence = ["E6400002", "E6400001", "E0785"]
+
+[[claim]]
+id = "C6400003"
+entities = ["qemu.ec-frames", "qemu.display"]
+status = "verified-offline"
+text = "The original selector at 0x639289ee uses the remaining countdown. A field-only prediction misses 198 of 2,271 floor paths. Only two of those choices involve differing values, equal after clamping. UpdateModeState at 0x6392330c executes a second write to 0x64351dc4, changing 3 to 1 in five observed intervals. No physical panel frequency is inferred."
+evidence = ["E6400002"]
+
+[[claim]]
+id = "C6400004"
+entities = ["qemu.ec-grid", "qemu.ec-frames"]
+status = "verified-offline"
+text = "In the ILCE-6400 W2 trace the mode word at 0x643f1210 cleared in frame 464. The gamma path wrote 10 and then 0 to 0x643f1ad4 after coefficient selection in frames 464 and 465. Both selections therefore used the conditional store at 0x63bae654 and published 117. The grid in frame 465 consumed the preceding publication."
+evidence = ["E6400003", "E2398"]
+
+[[claim]]
+id = "C6400005"
+entities = ["qemu.ec-grid"]
+status = "verified-offline"
+text = "At 0x63babe2c the observed floor of 5 gives 226 with multiplier 113 and 234 with 117. The original zero-selector table yields 2001 and 2014 respectively. The 48 by 26 loops in G1, G3 and G4 each used 117 on all 1248 calls. The earlier v4 logs omit this byte and remain rejected at their changed prefixes."
+evidence = ["E6400003", "E1893", "E6400002"]
+
+[[claim]]
+id = "C6400006"
+entities = ["qemu.movie-fill", "qemu.ec-frames"]
+status = "verified-offline"
+text = "The same 0x10801080 thumbnail fill preceded the second Movie input on two ILCE-6400 QEMU builds. F3 returned -50 from the wait and logged jpegErr 0x24 and SDF_INTRA_ERR_TIMEOUT. F4 observed the callback and return 0. Both virtual cards contained an MP4 container. Only F4 had the thumbnail and returned to preview-like counts."
+evidence = ["E6400003"]
+
+[[claim]]
+id = "C6400007"
+entities = ["qemu.ec-frames"]
+status = "verified-offline"
+text = "R16 paused after countIn and before VD_Pre. RAM already held frame 771 and field 1 while the latest selection still represented frame 770 and field 0. The later selection agrees with RAM, but falls beyond the saved cut. The v4 grid rejection masks this separate checkpoint mismatch."
+evidence = ["E6400003", "E6400002"]
+
+[[claim]]
+id = "C6400008"
+entities = ["qemu.movie-fill"]
+status = "verified-offline"
+text = "On the newer ILCE-6400 QEMU build, restoring only the 0x00800080 color requirement in sa_jpeg_fill rejected the 0x10801080 request at PA 0x15ef8180. The first descriptor and submission matched the control. The control observed the callback at 0x639fc81c and wait return 0. With the requirement restored, the wait returned -50 and the firmware reported jpegErr 0x24 and SDF_INTRA_ERR_TIMEOUT."
+evidence = ["E6400004", "E6400003"]
+
+[[claim]]
+id = "C6400009"
+entities = ["qemu.movie-fill", "qemu.ec-frames"]
+status = "verified-offline"
+text = "With and without instruction observers, both ILCE-6400 QEMU variants wrote MP4 and XML files to fresh virtual cards. Only the current variant wrote a decodable 1280 × 720 thumbnail and reacquired resource 0x37 with handle 4 and counts 4,4,4. The restored color check left resource 0x39, handle 3 and 2,2,2 at the late samples. The counts alone cannot certify recording."
+evidence = ["E6400004", "E6400003", "E6400002"]
+
+[[claim]]
+id = "C6400001"
+entities = ["qemu.board"]
+status = "verified-offline"
+text = "With mtools 4.0.50 on macOS, the C locale added long-name slots for four lowercase names in ILCE-6400 2.00 packaged FAT images. Pinning the child locale to C.UTF-8 reproduces all eight archived inputs from both extractions and removes the 203 differing directory bytes."
+evidence = ["E6400001", "E0785"]
+
+[[claim]]
+id = "C6400010"
+entities = ["qemu.board"]
+status = "verified-offline"
+text = "On the ILCE-6400 F01 board built as 98a74194, eight 4K 30p menu boots produced final_picture reports. Five had exported movies. Three of the five used GOP fidelity with eight slices per picture. Seven 24p boots reached a valid start without a stop report or a movie on the closed card. This is a finite comparison on a different build from E0817."
+evidence = ["E2300045", "E0815:imola-gop", "E0817:qemu-iif1"]
+
+[[claim]]
+id = "C6400011"
+entities = ["qemu.board"]
+status = "verified-offline"
+text = "On the opt-in split ILCE-6400 HD60 movie-clock model, subtracting 4,504 ticks from both GOP presentation and decode timestamps retains the composition offsets and prevents the 2,402-frame PCM prefix loss in the measured clips. The 210-picture runs stored 168,168 frames and the 270-picture run stored 216,216. This change is scoped to the stock HD60 timing block."
+evidence = ["E2300046"]
+
+[[claim]]
+id = "C6400012"
+entities = ["qemu.board"]
+status = "verified-offline"
+text = "In the opt-in ILCE-6400 4K30 model, 24,000 stereo frames per virtual second with a 9,009-tick GOP origin correction yielded exact 48 kHz media endpoints at 30, 45, 120, 135 and 210 coded pictures. The 210-picture run matched 336,336 stereo frames. The 4K24 start does not select this clock."
+evidence = ["E2300048", "E2300046"]
+
+[[claim]]
+id = "C6400013"
+entities = ["qemu.board"]
+status = "verified-offline"
+text = "The 120-picture clock-off 4K30 control has a 192,192-frame STOP residue, a 375,840-frame cursor and no MP4 entry. The 120-picture clock-on runs retain all 192,192 stereo frames. A separate supply-only attempt kept advancing after the requested press and has no final picture."
+evidence = ["E2300048"]
+
+[[claim]]
+id = "C6400014"
+entities = ["qemu.vfx-thumbnail", "qemu.board"]
+status = "verified-offline"
+text = "The ILCE-6400 guest's 1280x720 JPEG completed before the 160x120 encode overflowed its remaining 10,159 bytes by 94. The bounded prefix was present without callback. Four traces measured 300 VD intervals up to the mask-4 wait result -50, with jpegErr 0x24. An independent build measured 292."
+evidence = ["E6400005", "E2300048"]
+
+[[claim]]
+id = "C6400015"
+entities = ["qemu.vfx-thumbnail"]
+status = "verified-offline"
+text = "The point and 8x8 area policies both reproduced their respective observed 28,800 active bytes. They differ in 15,003 bytes at 4K30 and 5,775 at HD60. Area sampling predicted the 5,928-byte small scan in the 452,974-byte 4K thumbnail. Both JPEGs decode. The physical coefficients are unknown."
+evidence = ["E6400005"]
+
+[[claim]]
+id = "C6400016"
+entities = ["qemu.imola-open", "qemu.board"]
+status = "verified-offline"
+text = "On the second guest IMOLA open in R4, the original accessor at 0x639d36ae read zero from 0xf4000080. The branch at 0x639d28b0 returned 0x10002000 before another reset release. The opt-in drained END model admitted the next open while preserving guest ownership of reset release and INIT."
+evidence = ["E6400006", "E7016"]
+
+[[claim]]
+id = "C6400017"
+entities = ["qemu.imola-open", "qemu.vfx-thumbnail"]
+status = "verified-offline"
+text = "Eight of sixteen two-movie experiments retained only the first file. All eight changed trials had two complete movies. The 24 files held 1,710 coded and displayed pictures and each movie's audio matched its own occupied encoder ring."
+evidence = ["E6400006", "E6400005"]
+
+[[claim]]
+id = "C6400018"
+entities = ["qemu.imola-open"]
+status = "verified-offline"
+text = "The fourth Q1 open reached CREATE_CH reporting 4 with no fourth ENC_START. After wrapping the retired data channel sequence to 1,2,3,1,2, two 4K30 runs and one HD60 run saved five files each on fresh virtual cards. All 1,335 pictures and 1,585,584 stereo frames were checked. No repeatable 24p restart is established."
+evidence = ["E6400007", "E6400006", "E2300049"]
+
+[[claim]]
+id = "C6400019"
+entities = ["qemu.vph-cadence", "qemu.imola-open", "qemu.avcam-sequencer"]
+status = "verified-offline"
+text = "After the first 24p stop the guest could restore the DFE preview with display mode 6 still active. In v2-off 2,022 branch-23 samples missed the 9 and 7 pair and the next request saw 762 unavailable waits. In v2-60 all three accepted samples preceded guest control writes and VDF releases. The two counter periods and their phase are experimental."
+evidence = ["E6400008", "E6400007", "E1900"]
+
+[[claim]]
+id = "C6400020"
+entities = ["qemu.vph-cadence", "qemu.imola-open", "qemu.vfx-thumbnail"]
+status = "verified-offline"
+text = "The original ILCE-6400 guest wrote five 4K 24p movies at 60M and five at 100M on two no-plugin QEMU boots. All 612 pictures decoded with and without edits, and 1,225,224 stereo frames matched their guest rings. The media source is synthetic. Separate trials retained incomplete stops and missing resource witnesses."
+evidence = ["E6400009", "E6400008", "E2300049"]
+
+[[claim]]
+id = "C6400021"
+entities = ["qemu.sa1-zoom-release", "qemu.vph-cadence", "qemu.imola-open"]
+status = "verified-offline"
+text = "At a matched HD60 first close of 150 pictures, disabling the SA1 release left signal 2 and token 9 through the second attempt. Enabling it gave signal 3, a new audio token 16 and a second encoder start. Four additional no-plugin QEMU boots with the option enabled each recorded five movies. All 1,932 neutral pictures decoded under both edit policies and all 2,666,664 stereo frames matched guest audio. The model covers terminal publication only."
+evidence = ["E6400010", "E6400009", "E6400007"]
+
+[[claim]]
+id = "C6400022"
+entities = ["qemu.imola-static-luma", "qemu.sa1-zoom-release", "qemu.vph-cadence", "qemu.imola-open"]
+status = "verified-offline"
+text = "Four cold ILCE-6400 QEMU boots using the opt-in CCNR stripes and static IMOLA input produced 20 movies. All 1,698 pictures matched sampled luma with chroma 128 under both edit policies. All 2,426,424 stereo frames matched guest audio. A separate five-file series failed the SA1 guard with four equal interior cursors. Physical compression and moving images remain open."
+evidence = ["E6400011", "E6400010", "E6400009"]
+
+[[claim]]
+id = "C6400023"
+entities = ["qemu.imola-cold-allocation", "qemu.imola-static-luma", "qemu.imola-open"]
+status = "verified-offline"
+text = "With the cold allocator, the ILCE-6400 guest used group zero for five recordings in each of four modes. The twenty movies matched all 1,791 test pictures and 2,498,496 stereo frames. Two same-build controls used 1, 2, 3, 1, 2. All ten 75-picture 4K30 video streams matched while four of five paired PCM hashes differed. The real INIT response and physical allocation remain open."
+evidence = ["E6400012", "E6400011", "E6400007"]
+
+[[claim]]
+id = "C6400024"
+entities = ["qemu.sa1-zoom-release", "qemu.sa1-interior-start", "qemu.imola-cold-allocation"]
+status = "verified-offline"
+text = "With the interior-start option enabled, two immutable Zoom NR requests at a common position 6,408 bytes beyond the base reproduced both original DSP results byte for byte. The original policy left the requests pending. Ten fresh control movies used the base in every recording and end cut. The earlier order of input changes and actual device timing remain open."
+evidence = ["E6400013", "E6400011", "E6400010"]
+
+[[claim]]
+id = "C6400025"
+entities = ["qemu.imola-result-cuts", "qemu.imola-cold-allocation", "qemu.imola-static-luma"]
+status = "verified-offline"
+text = "Ten plugin-free HD and UHD recordings used groups 0 through 3. Both cursor arrays and both phase arrays agreed with the 2,670 results implied by the reports. The cuts retained 2,075 current records. 595 overwritten records are outside the final snapshots. All 1,320 static pictures and 1,369,368 stereo frames matched their guest inputs."
+evidence = ["E6400014", "E6400012", "E6400011"]
+
+[[frontier]]
+id = "F01"
+title = "Stock playback, still capture and remaining controls in QEMU"
+state = "open"
+entities = ["qemu.board", "qemu.display"]
+evidence = ["E0591", "E0650", "E0651", "E0652", "E0715", "E0785", "E0786", "E0789:qemu-f01", "E0821", "E0822:ilce-7rm4a"]
+next = "Stock WBI 2a playback, 2b Format, 2c JPEG and RAW+JPEG capture+reopen (ARW pixels decode to the model's bars since E0822), and 2d XAVC S movie are verified offline, and both pre-CamPig1 CAIF/idtsa timing races are fixed; the kernel Oopses E0789 left open are reattributed by E0821 (osal_uipc/free_cb: the CAIF frame-length overrun, now padded by default; nfc_rsrc_event_/__migrate_enable: the NFC RF-detect deadline of E9278, now set by build_wbi_env); remaining F01 work covers additional modes/controls and residual multi-run capture stress flakiness."
+

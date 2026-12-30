@@ -1,4 +1,4 @@
-"""E1600015. Independent predictions and constructed inputs for one paused EC profile.
+"""E1600029. Independent predictions and constructed inputs for one paused EC profile.
 
 No firmware execution here. A point is a caller input to the original
 registration routine. A sample is already a sum-map halfword.

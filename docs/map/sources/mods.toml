@@ -48,7 +48,6 @@ records = [
   "E0689",
   "E0698",
   "E0740",
-  "E2600013",
   "E0741",
   "mods/*",
   "external-zve10-menu/*",
@@ -59,9 +58,6 @@ records = [
   "external-slog3-ext-retail-200/*",
   "external-wifisync-retail-200/*",
   "external-a6000-mods/*",
-  "external-a6000-silent-shutter/*",
-  "external-a6000-picture-profiles/*",
-  "external-a6000-lut/*",
   "external-a5000-mods/*",
   "external-ram-app-runtime-retail-200/*",
   "E2766",
@@ -88,15 +84,11 @@ records = [
   "E0904:ilce-7rm4a",
   "0904-filmsim-hardware/*",
   "E2600001",
+  "external-a6000-silent-shutter/*",
+  "external-a6000-picture-profiles/*",
+  "external-a6000-lut/*",
+  "E2600013",
 ]
-
-[[entity]]
-id = "mod.eshutter-speed"
-kind = "module"
-name = "EShutterSpeed (ILCE-7C FW 2.03)"
-aliases = ["EShutterSpeed.mod", "eshutter_speed", "Hybrid M+E"]
-related = ["mod.loader-v2"]
-summary = "Hardware-verified on ILCE-7C FW 2.03 only (other bodies untested): SMOD v2 + SMNU mod lifting electronic shutter to 1/8000, 1/16000, or 1/25000 s (EXIF 1/25600) with Hybrid M+E switching, v3 Variable Shutter + 2-mode Auto Scan (16,596 B Golden Patch 21ce1e61...), and zero BK4/im.elf hooks (1/32000 excluded at ~1/25600 s IMX410 floor)."
 
 [[entity]]
 id = "mod.loader-v2"
@@ -164,20 +156,6 @@ aliases = ["FilmSimulations.mod", "live picker", "Film Simulations mod"]
 related = ["mod.loader-v2"]
 summary = "SMOD v2 live-view Film Simulation cycler for the ILCE-6400: hooks EventManager::push, rewrites the ISP EC/FC/A0/A1/B2/RefAdr/CC tables in RAM, draws an OSD banner, and restores Stock on disarm."
 
-[[claim]]
-id = "C997"
-entities = ["mod.film-sims-live-picker"]
-status = "verified-offline"
-text = "The Live Picker records a Playback disarm in bit 1 of its u32 `armed` field instead of a new state byte: LIVE_ARMED (1) is capture-on and LIVE_DISARMED_BY_PLAYBACK (2) is playback-disarmed awaiting the return id, so bit 0 stays the plain capture flag, the unarmed path tests `armed != LIVE_ARMED`, and MENU/the ENTER lock/the power lever keep writing 0 so a return id cannot re-arm there. The encoding keeps `struct live_state` at exactly 48 bytes (magic 4 + status 16 + six u32 = 24 + two u16 = 4, i.e. 4+16+24+4), the loader's `--bss 48` reservation; a `_Static_assert(sizeof(struct live_state) == 48, ...)` enforces it at compile time and a unit case asserts the bss size. The rebuilt skeleton is 41,908 B (code 41,752, SHA-256 3cee83e290f9bc71ede52fc35b7dad0081f779042fe23492c3fdcc6cbfabd9f7, flags 0x14 ACTION|RELOC, one RLC1 word) and the Unicorn suite is 21/21 including the disarm-without-stock-restore, playback-return-rearm, playback-release-forwarded, forward-counter-calibration and MENU-disarm-stays-disarmed cases."
-evidence = ["E9245:bm74"]
-
-[[claim]]
-id = "C998"
-entities = ["mod.film-sims-live-picker"]
-status = "verified-offline"
-text = "The Live Picker template handles the power lever: the lever-exclusive push id 0x15010012 (E9256; no release id, the lever latches) clears `armed`, clears the OSD banner, restores the stock EC/FC/A0/A1/B2 tables and the BM-7.3 captured CC word via `apply_preset(0)`, logs `power_off_disarm`, and still forwards the event to `live_original_event_push` without adding a payload field (48-byte bss). The restore is defensive because the power-off -> Unit 0x30001 flush ordering is still open (E9256). Playback is handled too (E9245): the press 0x150100E2 disarms into a playback-marked `armed` without any stock restore (the look persists in ISP RAM; only the banner is cleared and `playback_disarm` logged), and the shooting return 0x150702A2 re-arms, re-applies the look and redraws the banner, but only after a Playback disarm. The Mode-Dial half stays emulator-input-blocked (E9276). Verified by 21/21 Unicorn cases over the rebuilt 41,908-byte skeleton (3cee83e2…)."
-evidence = ["E9257:bm74", "E9256:cp13", "E9276:bm74", "E9245:bm74"]
-
 [[entity]]
 id = "mod.remote-keypad"
 kind = "module"
@@ -185,33 +163,12 @@ name = "Remote Keypad (kpguard3)"
 aliases = ["kpguard3", "kpguard", "remote_keypad", "CtrlCode2InputKey", "MakeSupportedCodeList", "0xD2F1", "0xD2FC"]
 summary = "RAM-only ptrace-guard text patch of libInfraRemote.so (ILCE-6400 2.00, 8.2.5.7) adding PC Remote 0x9207 codes 0xD2F1-0xD2FD for MENU, Fn, C1, C2, Enter, Play, the body arrows, DISP, the control wheel and the control dial, advertised in 0x9202; v3 (E0825) replaced v2 (E0820); emulator only."
 
-[[claim]]
-id = "C942"
-entities = ["mod.remote-keypad"]
-status = "verified-offline"
-text = "The Remote Keypad guard (mods/remote_keypad, kpguard 7ec47540..., 8,664 B) adds 0x9207 codes 0xD2F1 MENU, 0xD2F2 Fn, 0xD2F3 C1, 0xD2F5 Enter, 0xD2F6 Play and 0xD2F7-0xD2FA body Up/Down/Left/Right to libInfraRemote.so (sha256 5e4685fb...) in RAM: 158 of the 274 bytes of CtrlCode2InputKey (0xb522) rewritten as a table lookup (Unicorn, 65,536 codes x 6 values: only the nine new codes differ, stock returns 0 for them), 9 tbh halfwords (0xb8f6) from the no-op 0xbc76 to the value-1 click handler 0xbbfc, and 9 entries of the heap copy of PhyKeyConfig(0x1A) (slots of indices 0x2F-0x34, never sent, and of 0x13/0x15/0x26). In QEMU sony-a6400 every key acted (menus, Fn panel, C1 dialog, Play refused by the firmware in PC Remote), stock codes behaved as without it, remove and a fresh boot gave stock, and after a VBUS cycle the text stayed patched, the heap copy came back stock and the new keys were inert until install ran again. Nothing is written to Backup, NAND, files or /tmp; power and format are excluded. Never run on a camera."
-evidence = ["E0820:qemu-pc-remote"]
-
-[[claim]]
-id = "C943"
-entities = ["mod.remote-keypad"]
-status = "verified-offline"
-text = "Remote Keypad v3 (mods/remote_keypad, kpguard3 10a63eb0..., 8,660 B) replaces v2 (C942) with a text-only patch of libInfraRemote.so (sha256 5e4685fb...): the 274-byte CtrlCode2InputKey body (0xb522) keeps the stock lookup and, for 0xD2F1-0xD2FD, posts the body-input message {phys, 0, state, 0} (id 0x016A8471) straight to InfraInput queue 0x7A0020, so no remote index, heap table or tbh entry is touched; MakeSupportedCodeList gets 13 more slots (0xd23e) and bl adv_hook instead of blx memcpy (0xd28c), so 0x9202 lists 31 controls instead of 18 from the next connection. Unicorn: the 65,523 other codes x 6 values return what stock returns with no calls, the 13 new codes x 256 values post only the expected messages and keep r4-r11 and sp. In QEMU sony-a6400 one control-wheel notch posts {0x10000016, 0, +-24, 0} then {..., 0, ...}, and 0xD2FC posts byte-identical messages; the wheel and dial moved the menu cursor and page, Fn + wheel set Drive Mode (0x5013 1 -> 2 -> 1), DISP cycled the display, C2 opened White Balance; the keys kept working after a VBUS cycle with no reinstall; stock codes behaved as without it; after remove the text mapping's MD5 equals the library file's. The stock property 0xD232 posts {0x1A000019, value, 1/0, 0} (AF frame not seen, no lens). Keys act only on value 1; power and format are not mapped; nothing is written to the heap, Backup, NAND, files or /tmp. Never run on a camera."
-evidence = ["E0825:keypad"]
-
 [[entity]]
 id = "mod.liveview-quality"
 kind = "module"
 name = "LVQ+ live-view quality (lvqguard)"
 aliases = ["lvqguard", "LVQ+", "liveview_quality", "SET_PATH", "0xFFFFC002"]
 summary = "RAM-only, data-only /dev/mem patch of av-cam's PC Remote live-view JPEG object (ILCE-6400 2.00, 8.2.5.7): ratio 5 -> 6 and quality-index cap 40 -> 80 at 1024x680; emulator only."
-
-[[claim]]
-id = "C944"
-entities = ["mod.liveview-quality"]
-status = "verified-offline"
-text = "In QEMU sony-a6400 (E0818 PC Remote session, packaged ILCE-6400 2.00 inputs, LIVEVIEW_SOURCE=pgm luma charts) the live-view JPEG (GetObject 0xFFFFC002) comes from a SET_PATH (0x2009) request Linux sends through IPC shared memory at PA 0x0883480c; JPEG open (av-cam 0x63A8293C) copies it into a static JPEG object at PA 0x043A6C8C, the selector 0x63A83080 derives the height from the width and the source aspect, and the rate controller 0x63A834A8 steps the quality index (+0x1D4) toward T = w*h*2/ratio, clamped to [5, 40] (max at +0x244). The source is the 1024x684 monitor plane: with width 1280 or 1920 the AIF copy is never issued and no frame comes out. The data-only LVQ+ guard (mods/liveview_quality, lvqguard c69613ec..., 2,656 B) writes two words through /dev/mem after a read-only preflight (ORIL build header, object fields, both words all stock or all LVQ+): ratio 5 -> 6 (+0x2B) and cap 40 -> 80 (+0x244). On the med1.5 chart frames grew from 164,986 B to 192,628-200,500 B with the index settling at 58 and the luma quant sum 825 -> 556 (IJG fit about 90 -> 93); 26/26 frames decoded, and after remove the frames were stock again (19/19). A JPEG open at USB reconnect reloads stock. Stock frames of the detail chart (339,790 B) exceed the 256,000 B encoder extent and wedge the QEMU live view (emulator behaviour). No code is loaded into im.elf and no ptrace is used; nothing is written to NAND, Backup or files. Cache coherence of the /dev/mem write on a real body is untested. Never run on a camera."
-evidence = ["E0826:lvq"]
 
 [[entity]]
 id = "mod.bitrate-boost"
@@ -253,6 +210,59 @@ aliases = ["mods/a6000/mods_menu", "mm_install.py", "Look", "LogC3", "Classic Ch
 summary = "RAM-only rows on the ILCE-6000 3.21 Setup page 6: a viewUnified2 CmnViewProcessDataMgr vtable hook serves private ProcIds 0xF0-0xF2; Look writes the a6000 look kit's ISP gamma SRAM / colour matrix (Off, LogC3, S-Log2, Black & White, Classic Chrome)."
 
 [[entity]]
+id = "mod.a5000-mods-menu"
+kind = "module"
+name = "ILCE-5000 Mods menu rows (Application tab)"
+aliases = ["mods/a5000/mods_menu", "ILCE-5000", "a5000", "viewUnified2 +0x414f70", "viewUnified2 +0x4823ec"]
+related = ["mod.a6000-mods-menu"]
+summary = "RAM-only rows on the ILCE-5000 1.10 Application tab: the a6000 Mods menu method with the a5000 CmnViewProcessDataMgr vtable (address point viewUnified2+0x414f70), property ids one lower than on the a6000, and new pages appended to the tab node. Rows keep their own value. Emulator only."
+
+[[entity]]
+id = "mod.a6000-photonbin"
+kind = "module"
+name = "PhotonBin 6MP for the ILCE-6000"
+aliases = ["mods/a6000/photon_bin_6mp", "pb_install.py", "dcf_Lib::WriteRawFile", "libmpr +0x381a18"]
+summary = "a6000 port of PhotonBin Option 1: a libmpr dcf_Lib::WriteRawFile hook bins the 6048x4024 12-bit cRAW into a 3008x2008 14-bit uncompressed ARW (+0 EV, upstream phase kernel)."
+
+[[entity]]
+id = "mod.focus-bracket-a7c"
+kind = "module"
+name = "FocusBracket.mod (ILCE-7C)"
+aliases = ["FocusBracket.mod", "focus bracketing"]
+related = ["mod.loader-v2"]
+summary = "SMOD v2 Mods-tab focus bracketing for the ILCE-7C: Landscape/Macro/Custom presets, step width 1-10, 5-100 shots, libObj step-focus plus S2 shutter events, WriteStillComp save sync; built, not run."
+
+[[entity]]
+id = "mod.ram-app-runtime"
+kind = "module"
+name = "External RAM-only app runtime (Arcade)"
+aliases = ["Arcade.mod", "Arcade 8.2.5.7", "ARC1 package", "RAM app runtime"]
+related = ["mod.loader-v2", "mod.wifisync", "mod.film-sims-live-picker"]
+summary = "Contributor's SMOD v2 mod (code not published) that runs position-independent ARC1 apps read from the SD card on one worker thread inside im.elf, draws into both OSD planes and gives everything back at exit; run on one ILCE-6400 8.2.5.7."
+
+[[entity]]
+id = "mod.menu-touch-full-a7c203"
+kind = "module"
+name = "MenuTouchFull.mod for ILCE-7C FW 2.03"
+aliases = ["mods/ilce_7c_203/MenuTouchFull.mod", "TARGET_A7C_203", "reference_layout_ilce7c_203.txt"]
+summary = "SMOD v2 + RLC1 MenuTouchFull.mod build for ILCE-7C FW 2.03 (8.2.7.6) with all 29 firmware sites verified across libObj.so, viewUnified2.so, and CautionConfig.so; verified offline in Unicorn, not yet run on physical hardware."
+
+[[entity]]
+id = "mod.ilce-7m3-catalog"
+kind = "module"
+name = "ILCE-7M3 FW 4.04 Mod Loader v2 & Mod Manager catalog"
+aliases = ["mods/ilce_7m3/", "TARGET_ILCE7M3", "MLV2_TARGET_ILCE7M3"]
+summary = "macOS -mfpu=vfpv3-d16 zero-NEON builds and Mod Manager integration for ILCE-7M3 FW 4.04 (MenuTouchFull, ModsTabLook, Arrivederci, RearLcd60fps, HelloA7M3)."
+
+[[entity]]
+id = "mod.eshutter-speed"
+kind = "module"
+name = "EShutterSpeed (ILCE-7C FW 2.03)"
+aliases = ["EShutterSpeed.mod", "eshutter_speed", "Hybrid M+E"]
+related = ["mod.loader-v2"]
+summary = "Hardware-verified on ILCE-7C FW 2.03 only (other bodies untested): SMOD v2 + SMNU mod lifting electronic shutter to 1/8000, 1/16000, or 1/25000 s (EXIF 1/25600) with Hybrid M+E switching, v3 Variable Shutter + 2-mode Auto Scan (16,596 B Golden Patch 21ce1e61...), and zero BK4/im.elf hooks (1/32000 excluded at ~1/25600 s IMX410 floor)."
+
+[[entity]]
 id = "mod.a6000-3dlut"
 kind = "module"
 name = "ILCE-6000 3D LUT write route"
@@ -273,20 +283,47 @@ name = "ILCE-6000 RAM-only silent shutter"
 aliases = ["queue 0x2804BE", "command 0x22", "0x436D6F6C"]
 summary = "Stock service message disables the shutter unit; a RAM hook in the sensor set-exposure function times stills electronically."
 
-[[entity]]
-id = "mod.a5000-mods-menu"
-kind = "module"
-name = "ILCE-5000 Mods menu rows (Application tab)"
-aliases = ["mods/a5000/mods_menu", "ILCE-5000", "a5000", "viewUnified2 +0x414f70", "viewUnified2 +0x4823ec"]
-related = ["mod.a6000-mods-menu"]
-summary = "RAM-only rows on the ILCE-5000 1.10 Application tab: the a6000 Mods menu method with the a5000 CmnViewProcessDataMgr vtable (address point viewUnified2+0x414f70), property ids one lower than on the a6000, and new pages appended to the tab node. Rows keep their own value. Emulator only."
+[[hazard]]
+id = "H01"
+title = "Two mods on im.elf's open/close GOT words (WiFiSync and the external RAM app runtime)"
+effect = "WiFiSync on main saves another mod's hook found in these GOT words as its original, does not chain to it and writes it back at OFF. With the runtime ON first, the runtime's sleep stop never runs, and if the runtime goes OFF before WiFiSync, im.elf's open and close then run through the runtime's code, which Mod Loader keeps mapped. That order was not run. The runtime refuses busy words: on 2026-12-03 it backed off at 7 ONs, probably with WiFiSync ON first; the universal WiFiSync test build refused ON next to it on 2026-12-04."
+rule = "Never switch WiFiSync and the RAM app runtime ON together. A mod that takes these words must refuse a word that is neither the lazy stub nor an address in libc, libpthread or its own hook (pending PR #1220 makes WiFiSync do this)."
+evidence = ["doc:external-ram-app-runtime-retail-200/README.md"]
 
-[[entity]]
-id = "mod.a6000-photonbin"
-kind = "module"
-name = "PhotonBin 6MP for the ILCE-6000"
-aliases = ["mods/a6000/photon_bin_6mp", "pb_install.py", "dcf_Lib::WriteRawFile", "libmpr +0x381a18"]
-summary = "a6000 port of PhotonBin Option 1: a libmpr dcf_Lib::WriteRawFile hook bins the 6048x4024 12-bit cRAW into a 3008x2008 14-bit uncompressed ARW (+0 EV, upstream phase kernel)."
+[[claim]]
+id = "C997"
+entities = ["mod.film-sims-live-picker"]
+status = "verified-offline"
+text = "The Live Picker records a Playback disarm in bit 1 of its u32 `armed` field instead of a new state byte: LIVE_ARMED (1) is capture-on and LIVE_DISARMED_BY_PLAYBACK (2) is playback-disarmed awaiting the return id, so bit 0 stays the plain capture flag, the unarmed path tests `armed != LIVE_ARMED`, and MENU/the ENTER lock/the power lever keep writing 0 so a return id cannot re-arm there. The encoding keeps `struct live_state` at exactly 48 bytes (magic 4 + status 16 + six u32 = 24 + two u16 = 4, i.e. 4+16+24+4), the loader's `--bss 48` reservation; a `_Static_assert(sizeof(struct live_state) == 48, ...)` enforces it at compile time and a unit case asserts the bss size. The rebuilt skeleton is 41,908 B (code 41,752, SHA-256 3cee83e290f9bc71ede52fc35b7dad0081f779042fe23492c3fdcc6cbfabd9f7, flags 0x14 ACTION|RELOC, one RLC1 word) and the Unicorn suite is 21/21 including the disarm-without-stock-restore, playback-return-rearm, playback-release-forwarded, forward-counter-calibration and MENU-disarm-stays-disarmed cases."
+evidence = ["E9245:bm74"]
+
+[[claim]]
+id = "C998"
+entities = ["mod.film-sims-live-picker"]
+status = "verified-offline"
+text = "The Live Picker template handles the power lever: the lever-exclusive push id 0x15010012 (E9256; no release id, the lever latches) clears `armed`, clears the OSD banner, restores the stock EC/FC/A0/A1/B2 tables and the BM-7.3 captured CC word via `apply_preset(0)`, logs `power_off_disarm`, and still forwards the event to `live_original_event_push` without adding a payload field (48-byte bss). The restore is defensive because the power-off -> Unit 0x30001 flush ordering is still open (E9256). Playback is handled too (E9245): the press 0x150100E2 disarms into a playback-marked `armed` without any stock restore (the look persists in ISP RAM; only the banner is cleared and `playback_disarm` logged), and the shooting return 0x150702A2 re-arms, re-applies the look and redraws the banner, but only after a Playback disarm. The Mode-Dial half stays emulator-input-blocked (E9276). Verified by 21/21 Unicorn cases over the rebuilt 41,908-byte skeleton (3cee83e2…)."
+evidence = ["E9257:bm74", "E9256:cp13", "E9276:bm74", "E9245:bm74"]
+
+[[claim]]
+id = "C942"
+entities = ["mod.remote-keypad"]
+status = "verified-offline"
+text = "The Remote Keypad guard (mods/remote_keypad, kpguard 7ec47540..., 8,664 B) adds 0x9207 codes 0xD2F1 MENU, 0xD2F2 Fn, 0xD2F3 C1, 0xD2F5 Enter, 0xD2F6 Play and 0xD2F7-0xD2FA body Up/Down/Left/Right to libInfraRemote.so (sha256 5e4685fb...) in RAM: 158 of the 274 bytes of CtrlCode2InputKey (0xb522) rewritten as a table lookup (Unicorn, 65,536 codes x 6 values: only the nine new codes differ, stock returns 0 for them), 9 tbh halfwords (0xb8f6) from the no-op 0xbc76 to the value-1 click handler 0xbbfc, and 9 entries of the heap copy of PhyKeyConfig(0x1A) (slots of indices 0x2F-0x34, never sent, and of 0x13/0x15/0x26). In QEMU sony-a6400 every key acted (menus, Fn panel, C1 dialog, Play refused by the firmware in PC Remote), stock codes behaved as without it, remove and a fresh boot gave stock, and after a VBUS cycle the text stayed patched, the heap copy came back stock and the new keys were inert until install ran again. Nothing is written to Backup, NAND, files or /tmp; power and format are excluded. Never run on a camera."
+evidence = ["E0820:qemu-pc-remote"]
+
+[[claim]]
+id = "C943"
+entities = ["mod.remote-keypad"]
+status = "verified-offline"
+text = "Remote Keypad v3 (mods/remote_keypad, kpguard3 10a63eb0..., 8,660 B) replaces v2 (C942) with a text-only patch of libInfraRemote.so (sha256 5e4685fb...): the 274-byte CtrlCode2InputKey body (0xb522) keeps the stock lookup and, for 0xD2F1-0xD2FD, posts the body-input message {phys, 0, state, 0} (id 0x016A8471) straight to InfraInput queue 0x7A0020, so no remote index, heap table or tbh entry is touched; MakeSupportedCodeList gets 13 more slots (0xd23e) and bl adv_hook instead of blx memcpy (0xd28c), so 0x9202 lists 31 controls instead of 18 from the next connection. Unicorn: the 65,523 other codes x 6 values return what stock returns with no calls, the 13 new codes x 256 values post only the expected messages and keep r4-r11 and sp. In QEMU sony-a6400 one control-wheel notch posts {0x10000016, 0, +-24, 0} then {..., 0, ...}, and 0xD2FC posts byte-identical messages; the wheel and dial moved the menu cursor and page, Fn + wheel set Drive Mode (0x5013 1 -> 2 -> 1), DISP cycled the display, C2 opened White Balance; the keys kept working after a VBUS cycle with no reinstall; stock codes behaved as without it; after remove the text mapping's MD5 equals the library file's. The stock property 0xD232 posts {0x1A000019, value, 1/0, 0} (AF frame not seen, no lens). Keys act only on value 1; power and format are not mapped; nothing is written to the heap, Backup, NAND, files or /tmp. Never run on a camera."
+evidence = ["E0825:keypad"]
+
+[[claim]]
+id = "C944"
+entities = ["mod.liveview-quality"]
+status = "verified-offline"
+text = "In QEMU sony-a6400 (E0818 PC Remote session, packaged ILCE-6400 2.00 inputs, LIVEVIEW_SOURCE=pgm luma charts) the live-view JPEG (GetObject 0xFFFFC002) comes from a SET_PATH (0x2009) request Linux sends through IPC shared memory at PA 0x0883480c; JPEG open (av-cam 0x63A8293C) copies it into a static JPEG object at PA 0x043A6C8C, the selector 0x63A83080 derives the height from the width and the source aspect, and the rate controller 0x63A834A8 steps the quality index (+0x1D4) toward T = w*h*2/ratio, clamped to [5, 40] (max at +0x244). The source is the 1024x684 monitor plane: with width 1280 or 1920 the AIF copy is never issued and no frame comes out. The data-only LVQ+ guard (mods/liveview_quality, lvqguard c69613ec..., 2,656 B) writes two words through /dev/mem after a read-only preflight (ORIL build header, object fields, both words all stock or all LVQ+): ratio 5 -> 6 (+0x2B) and cap 40 -> 80 (+0x244). On the med1.5 chart frames grew from 164,986 B to 192,628-200,500 B with the index settling at 58 and the luma quant sum 825 -> 556 (IJG fit about 90 -> 93); 26/26 frames decoded, and after remove the frames were stock again (19/19). A JPEG open at USB reconnect reloads stock. Stock frames of the detail chart (339,790 B) exceed the 256,000 B encoder extent and wedge the QEMU live view (emulator behaviour). No code is loaded into im.elf and no ptrace is used; nothing is written to NAND, Backup or files. Cache coherence of the /dev/mem write on a real body is untested. Never run on a camera."
+evidence = ["E0826:lvq"]
 
 [[claim]]
 id = "C01"
@@ -418,13 +455,6 @@ text = "Rear LCD hardware scan-out on ILCE-6400 / ILCE-6400A (JDI and Innolux 3.
 evidence = ["E0740"]
 
 [[claim]]
-id = "C2600013"
-entities = ["mod.rear-lcd-60fps", "mod.loader-v2"]
-status = "verified-offline"
-text = "ILCE-6400 2.00 updater only. High rear LCD key 0x01071489 selects resolution (0x172, 0x4033), while 0x0107147d selects still EE frame-rate mode (0x28e, 0x40e1). The no-adapter reapply helper posts resolution alone. The E0740 consumer leaves byte 2 intact with the measured Backup_read result 1. Its zero-return fixture changes the byte to 1. Physical cadence, captured builds and other bodies remain open."
-evidence = ["E2600013", "E0740"]
-
-[[claim]]
 id = "C18"
 entities = ["mod.open-gate-32", "mod.loader-v2"]
 status = "retracted"
@@ -459,43 +489,6 @@ entities = ["mod.a6000-mods-menu"]
 status = "verified-physical"
 text = "On the ILCE-6000 with OpenMemories-Tweak, busybox telnetd keeps the shell of a connection the client just closes: one command per connection without exit left about 470 shells and the camera stopped forking (743 tasks) until a power cycle; ending each command with exit kept the task count flat over 20 commands. Raw telnet file transfer mangles binary bytes; adb transfer works (uid 2000), while root commands stay on telnet."
 evidence = ["doc:external-a6000-mods/README.md"]
-
-[[claim]]
-id = "C2600001"
-entities = ["mod.a6000-3dlut"]
-status = "verified-physical"
-text = "On a physical ILCE-6000 3.21, writing REF0 (VA 0x43F9943E) and inverting the controller's cached control byte at work+idx+0x8C4 rebuilt and published the 3D LUT in live view; REF0 survived a battery pull (Backup.bin offset 0x1ad18). Owners' tests confirmed the same on ILCE-6300 2.01, ILCE-7M2 4.01 and ILCE-6500 1.06."
-evidence = ["doc:external-a6000-lut/README.md"]
-
-[[claim]]
-id = "C2600002"
-entities = ["mod.a6000-isp-persist"]
-status = "verified-physical"
-text = "On a physical ILCE-6000 3.21, ISP init rewrites gamma 30-60 s after boot past a patched setter; a boot-receiver loop that reapplies every 2 s for about 2 minutes keeps gamma and matrix after a power cycle."
-evidence = ["doc:external-a6000-picture-profiles/README.md"]
-
-[[claim]]
-id = "C2600003"
-entities = ["mod.a6000-silent-shutter"]
-status = "verified-physical"
-text = "On one physical ILCE-6000 3.21, command 0x22 {0,0} on queue 0x2804BE plus a stills-mode-only exposure hook gave silent, well exposed photos (10 of 10 at 1/250, judged by eye); a battery pull restored stock."
-evidence = ["doc:external-a6000-silent-shutter/README.md"]
-
-[[frontier]]
-id = "F01"
-title = "36-exposure FilmRoll.mod counter and zero-scratch roll streaming"
-state = "not-started"
-entities = ["mod.film-roll-36", "mod.loader-v2"]
-evidence = ["E0680:photonbin", "E0681", "E0688", "E0689"]
-next = "Prototype an SMNU stock-selector (with fitted 5x9x9 RefAdr[0] EVF preview restoring 0x6444a044 on exit) and MakeRawInfoArea 36-shot roll manifest in QEMU, and extend card_read.c for 2-level DCIM/100MSDCF traversal + 16 KiB-aligned zero-scratch USTAR/ZIP-STORE streaming over a backpressured socket within the 8 MiB MemFree floor."
-
-[[entity]]
-id = "mod.focus-bracket-a7c"
-kind = "module"
-name = "FocusBracket.mod (ILCE-7C)"
-aliases = ["FocusBracket.mod", "focus bracketing"]
-related = ["mod.loader-v2"]
-summary = "SMOD v2 Mods-tab focus bracketing for the ILCE-7C: Landscape/Macro/Custom presets, step width 1-10, 5-100 shots, libObj step-focus plus S2 shutter events, WriteStillComp save sync; built, not run."
 
 [[claim]]
 id = "C19"
@@ -701,14 +694,6 @@ status = "verified-offline"
 text = "The ILCE-7RM4A 1.13 SD-card first-install path is wired end to end in tools/research/jiritsu_ram_install.py and the card-reading libJit.so is upload-ready, with the on-camera effect QEMU-revalidated; only the Senser service-auth level and the USB SET_FILE2 wire transport remain hardware-only. The E0896 libJit.so was 66,316 B -- 780 B over the 64 KiB single-SET_FILE2 cap (E0846) -- purely because of a 64 KiB page-alignment gap (RW LOAD at file offset 0xff7c; loadable content ~23 KiB). Relinking with -z max-page-size=4096 (arm-linux-gnueabi-gcc 14.2, -nostdlib -fPIC -shared, strip -s) gives 25,340 B (sha256 4628aa29...) with identical .text(0x3f8)/.rodata(0x5495)/.init_array. volatile_run.py inject on sony-a7rm4a re-validated it: guard hooks stock->v2, shim installed, A7RM4A_RAM_INSTALLED + A7RM4A_RAM_PERSISTENT_UNCHANGED (same as E0896), exit 0. The installer now models the 7RM4A as card_route=True: stage 2 uploads only libJit.so via SET_FILE2 (the E0897 dlopen trigger) and pushes no p000..pNNN chunks (MLV2.TAR is read from the card); markers are per-target (success A7RM4A_RAM_INSTALLED) and the receipt preamble strip accepts A7M3_RAM_ and A7RM4A_RAM_. A new fail-closed --probe enters service mode and sends JIRITSU_MOUNT then unmount only (uploads/dlopens nothing) to test whether the body's auth level permits the Jiritsu layer (E0898), its only effect the RAM marker /tmp/jmode cleared by a power cycle. 12 offline unit tests cover the card-route preflight (route=card, chunk_count=0, cmd_mask 0x4000, markers), A7RM4A receipt parsing, and the probe sequence (MOUNT 0x4002 then unmount, no SET_FILE2). Not run on a camera: the service-auth level for @JIRITSU_MODE and the USB SET_FILE2 wire transport are unverified (QEMU has no Senser device; E0896/E0899 used an LD_PRELOAD stand-in). One QEMU run; no camera; no firmware or camera binary committed."
 evidence = ["E0899"]
 
-[[frontier]]
-id = "F02"
-title = "WiFiSync across the camera's power-save suspend"
-state = "open"
-entities = ["mod.wifisync"]
-evidence = ["E2760"]
-next = "The pre-suspend teardown through im.elf's /sys/power/state writer is proposed with the WiFiSync code; a test build synced about 400 photos and resumed after a real sleep on an ILCE-6400 8.2.5.7 (owner observation, no /log captured). Capture /log (presuspends, wakes, last_presuspend_rc) across one supervised sleep, and measure the delay the teardown adds before the suspend write."
-
 [[claim]]
 id = "C0894W"
 entities = ["mod.wifisync"]
@@ -750,14 +735,6 @@ entities = ["mod.open-gate-32"]
 status = "verified-offline"
 text = "ILCE-6100 1.00 libmpr.so B3 write set for 4K at 3200x2160 (E9107): two id-map rows (0x96AC34/0x96AC40, 3840 -> 3200), five cmp.w #0xF00 -> #0xC80 immediates in CreateNewMovieResource, AddVideoSampleDes and MakeVideoSampleDesInfo, and one GetAspectRatio branch (0x7BF392) so every h=2160 width writes aspect 1. In Unicorn on the original library, 100 attribute inputs: stock+3840 and B3+3200 run the same instructions except the skipped 0x7BF3AA, the record object, profile and box-writer inputs differ only in the width, the avcC matches a real stock clip except level, every site is asserted executed and each per-site ablation is asserted; the repair path keeps a stock 4K clip byte-identical. Offline only: no camera run; residual risks R1-R26 (encoder, av-cam request, vtable callers, real SPS and attribute values) are listed in E9107. No firmware is committed."
 evidence = ["E9107"]
-
-[[entity]]
-id = "mod.ram-app-runtime"
-kind = "module"
-name = "External RAM-only app runtime (Arcade)"
-aliases = ["Arcade.mod", "Arcade 8.2.5.7", "ARC1 package", "RAM app runtime"]
-related = ["mod.loader-v2", "mod.wifisync", "mod.film-sims-live-picker"]
-summary = "Contributor's SMOD v2 mod (code not published) that runs position-independent ARC1 apps read from the SD card on one worker thread inside im.elf, draws into both OSD planes and gives everything back at exit; run on one ILCE-6400 8.2.5.7."
 
 [[claim]]
 id = "C42"
@@ -822,41 +799,12 @@ status = "inference"
 text = "The runtime leaks no memory between ONs: every OFF unmapped its mappings (off_worker_gone on camera; the same mapping list after 7 ON/OFF cycles in the contributor's simulation), the next-ON changes in one boot were +56 kB and -64 kB, and the drop after a boot is mostly Sony's file cache becoming active (91 % matched by Active(file)). The 940 kB AnonPages rise after that boot and the +12 kB in another pair are not attributed."
 evidence = ["doc:external-ram-app-runtime-retail-200/README.md"]
 
-[[hazard]]
-id = "H01"
-title = "Two mods on im.elf's open/close GOT words (WiFiSync and the external RAM app runtime)"
-effect = "WiFiSync on main saves another mod's hook found in these GOT words as its original, does not chain to it and writes it back at OFF. With the runtime ON first, the runtime's sleep stop never runs, and if the runtime goes OFF before WiFiSync, im.elf's open and close then run through the runtime's code, which Mod Loader keeps mapped. That order was not run. The runtime refuses busy words: on 2026-12-03 it backed off at 7 ONs, probably with WiFiSync ON first; the universal WiFiSync test build refused ON next to it on 2026-12-04."
-rule = "Never switch WiFiSync and the RAM app runtime ON together. A mod that takes these words must refuse a word that is neither the lazy stub nor an address in libc, libpthread or its own hook (pending PR #1220 makes WiFiSync do this)."
-evidence = ["doc:external-ram-app-runtime-retail-200/README.md"]
-
-[[frontier]]
-id = "F03"
-title = "One RAM app contract across bodies and builds, with more memory per app"
-state = "open"
-entities = ["mod.ram-app-runtime", "mod.loader-v2"]
-evidence = ["doc:external-ram-app-runtime-retail-200/README.md"]
-next = "The runtime ran only on one ILCE-6400 8.2.5.7. Run its built 8.2.6.0 package and an ILCE-6400A target; read the 12 EventManager::push bytes and the two im.elf GOT words before ON and after OFF with read-only debugger reads; exercise the watchdog, memory-floor, sleep and OFF-during-app exits on the camera; measure how much more than the 25-26 MiB arena left by the runtime's 16 MiB reserve an app can use with Sony running (Sony's DMM units or a larger Linux memory were only studied offline); run the pthread_create worker before any GPU (SMAPH-S30) use."
-
-[[entity]]
-id = "mod.menu-touch-full-a7c203"
-kind = "module"
-name = "MenuTouchFull.mod for ILCE-7C FW 2.03"
-aliases = ["mods/ilce_7c_203/MenuTouchFull.mod", "TARGET_A7C_203", "reference_layout_ilce7c_203.txt"]
-summary = "SMOD v2 + RLC1 MenuTouchFull.mod build for ILCE-7C FW 2.03 (8.2.7.6) with all 29 firmware sites verified across libObj.so, viewUnified2.so, and CautionConfig.so; verified offline in Unicorn, not yet run on physical hardware."
-
 [[claim]]
 id = "C9110"
 entities = ["mod.loader-v2", "mod.menu-touch-full-a7c203"]
 status = "verified-offline"
 text = "MLV2_TARGET_A7C_203 passes Unicorn guard verification (including cross-target refusal of a7c FW 2.00 and ilce_6400 guards) and Unicorn shim+core verification against unpacked ILCE-7C FW 2.03 libraries; MenuTouchFull.mod (TARGET_A7C_203, 40 RLC1 relocations across libObj.so, viewUnified2.so, and CautionConfig.so) passes Unicorn hook and .live_touch_cb verification at two bases, and Mod Manager exposes ilce_7c (FW 2.00, FocusBracket.mod) and ilce_7c_203 (FW 2.03, sd_boot_only, MenuTouchFull.mod)."
 evidence = ["E0831"]
-
-[[entity]]
-id = "mod.ilce-7m3-catalog"
-kind = "module"
-name = "ILCE-7M3 FW 4.04 Mod Loader v2 & Mod Manager catalog"
-aliases = ["mods/ilce_7m3/", "TARGET_ILCE7M3", "MLV2_TARGET_ILCE7M3"]
-summary = "macOS -mfpu=vfpv3-d16 zero-NEON builds and Mod Manager integration for ILCE-7M3 FW 4.04 (MenuTouchFull, ModsTabLook, Arrivederci, RearLcd60fps, HelloA7M3)."
 
 [[claim]]
 id = "C9111"
@@ -979,3 +927,56 @@ entities = ["mod.loader-v2", "mod.eshutter-speed"]
 status = "verified-physical"
 text = "On a physical ILCE-7C FW 2.03 only (a7c_203, ORIL 0x64588400; other bodies such as ILCE-6400 untested and require migration/testing), EShutterSpeed.mod (initial v1/v2 7,924 B sha256:df65a78873a7d6e1..., updated 2026-12-24 to v3 14-Pass Golden Patch 16,596 B sha256:21ce1e61f7aa6811..., -44.2%, SMOD v2 + SMNU, zero im.elf hooks, zero BK4 mutation, lock-free av-cam.bin cave at PA 0x035c6600) is verified physically via automated PC Remote .ARW linearity sweeps at ISO 8000 and outdoor daylight ISO 100 across 1/8000, 1/16000, 1/20000, and 1/25600 s (1/25000 dial, ~4.5-4.9 us pulse offset, sub-1 DN banding, zero daylight charge-leakage gradient), confirms Mechanical/EFCS stays strictly capped at 1/4000 s when Silent Shooting is Off, excludes 1/32000 s at the measured ~1/25600 s (~41.6 us) IMX410 physical floor, verifies live Auto On/Off and Hybrid M+E switching in A and M modes over MlBusApi BUS1, and verifies v3 16-site ESS2 v4 cave + 2-mode Auto Scan v3 (scan_120_fast lock 1/122.135, 92.7% drop, clean disable/enable with zero warm reboots). Shorter electronic exposure does not reduce rolling-shutter distortion (~36 ms readout) or LED/PWM banding."
 evidence = ["E2600001"]
+
+[[claim]]
+id = "C2600002"
+entities = ["mod.a6000-3dlut"]
+status = "verified-physical"
+text = "On a physical ILCE-6000 3.21, writing REF0 (VA 0x43F9943E) and inverting the controller's cached control byte at work+idx+0x8C4 rebuilt and published the 3D LUT in live view; REF0 survived a battery pull (Backup.bin offset 0x1ad18). Owners' tests confirmed the same on ILCE-6300 2.01, ILCE-7M2 4.01 and ILCE-6500 1.06."
+evidence = ["doc:external-a6000-lut/README.md"]
+
+[[claim]]
+id = "C2600003"
+entities = ["mod.a6000-isp-persist"]
+status = "verified-physical"
+text = "On a physical ILCE-6000 3.21, ISP init rewrites gamma 30-60 s after boot past a patched setter; a boot-receiver loop that reapplies every 2 s for about 2 minutes keeps gamma and matrix after a power cycle."
+evidence = ["doc:external-a6000-picture-profiles/README.md"]
+
+[[claim]]
+id = "C2600004"
+entities = ["mod.a6000-silent-shutter"]
+status = "verified-physical"
+text = "On one physical ILCE-6000 3.21, command 0x22 {0,0} on queue 0x2804BE plus a stills-mode-only exposure hook gave silent, well exposed photos (10 of 10 at 1/250, judged by eye); a battery pull restored stock."
+evidence = ["doc:external-a6000-silent-shutter/README.md"]
+
+[[claim]]
+id = "C2600013"
+entities = ["mod.rear-lcd-60fps", "mod.loader-v2"]
+status = "verified-offline"
+text = "ILCE-6400 2.00 updater only. High rear LCD key 0x01071489 selects resolution (0x172, 0x4033), while 0x0107147d selects still EE frame-rate mode (0x28e, 0x40e1). The no-adapter reapply helper posts resolution alone. The E0740 consumer leaves byte 2 intact with the measured Backup_read result 1. Its zero-return fixture changes the byte to 1. Physical cadence, captured builds and other bodies remain open."
+evidence = ["E2600013", "E0740"]
+
+[[frontier]]
+id = "F01"
+title = "36-exposure FilmRoll.mod counter and zero-scratch roll streaming"
+state = "not-started"
+entities = ["mod.film-roll-36", "mod.loader-v2"]
+evidence = ["E0680:photonbin", "E0681", "E0688", "E0689"]
+next = "Prototype an SMNU stock-selector (with fitted 5x9x9 RefAdr[0] EVF preview restoring 0x6444a044 on exit) and MakeRawInfoArea 36-shot roll manifest in QEMU, and extend card_read.c for 2-level DCIM/100MSDCF traversal + 16 KiB-aligned zero-scratch USTAR/ZIP-STORE streaming over a backpressured socket within the 8 MiB MemFree floor."
+
+[[frontier]]
+id = "F02"
+title = "WiFiSync across the camera's power-save suspend"
+state = "open"
+entities = ["mod.wifisync"]
+evidence = ["E2760"]
+next = "The pre-suspend teardown through im.elf's /sys/power/state writer is proposed with the WiFiSync code; a test build synced about 400 photos and resumed after a real sleep on an ILCE-6400 8.2.5.7 (owner observation, no /log captured). Capture /log (presuspends, wakes, last_presuspend_rc) across one supervised sleep, and measure the delay the teardown adds before the suspend write."
+
+[[frontier]]
+id = "F03"
+title = "One RAM app contract across bodies and builds, with more memory per app"
+state = "open"
+entities = ["mod.ram-app-runtime", "mod.loader-v2"]
+evidence = ["doc:external-ram-app-runtime-retail-200/README.md"]
+next = "The runtime ran only on one ILCE-6400 8.2.5.7. Run its built 8.2.6.0 package and an ILCE-6400A target; read the 12 EventManager::push bytes and the two im.elf GOT words before ON and after OFF with read-only debugger reads; exercise the watchdog, memory-floor, sleep and OFF-during-app exits on the camera; measure how much more than the 25-26 MiB arena left by the runtime's 16 MiB reserve an app can use with Sony running (Sony's DMM units or a larger Linux memory were only studied offline); run the pthread_create worker before any GPU (SMAPH-S30) use."
+

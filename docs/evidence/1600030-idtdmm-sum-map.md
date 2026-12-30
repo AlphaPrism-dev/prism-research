@@ -1,4 +1,4 @@
-# E1600016 — The ILCE-6400 IDT sum map and its miniRAW input
+# E1600030 — The ILCE-6400 IDT sum map and its miniRAW input
 
 2026-12-26. ILCE-6400 2.00, packaged build 8.2.5.7. Offline only.
 
@@ -327,7 +327,7 @@ reached through the candidate `0x24fe` call at `0xaa38` was not simulated.
 ## QEMU observations and model gap
 
 Four measured boots, private overlays and generated sparse virtual media.
-The [manifest](1600016-idtdmm/summap.toml) pins the inputs, the three
+The [manifest](1600030-idtdmm/summap.toml) pins the inputs, the three
 64-site profiles, receipts, launch environments and traces. Each receipt
 pins its individual RAM samples. C1 ran without a plugin. No debugger,
 forced probes, guest writes by the observer, network or camera.
