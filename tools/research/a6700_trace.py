@@ -1268,7 +1268,14 @@ def epoch_mapper(run_dir: Optional[Path], side: str, total: Optional[int]):
 # ---- CLI ---------------------------------------------------------------------------------------
 
 def parse_hex_range(text: str) -> Tuple[int, int]:
-    """``LO-HI`` (hex, HI exclusive) for an address range filter (F-190)."""
+    """``LO-HI`` (hex, HI exclusive) for an address range filter (F-190); a single ``ADDR``
+    (F-248) matches the 4-byte word at ``ADDR``."""
+    if "-" not in text:
+        try:
+            lo = int(text, 16)
+        except ValueError:
+            raise TraceError(f"{text!r}: expected ADDR or LO-HI in hex") from None
+        return lo, lo + 4
     lo_s, _, hi_s = text.partition("-")
     try:
         lo, hi = int(lo_s, 16), int(hi_s, 16)
@@ -1403,8 +1410,10 @@ def main(argv: Optional[List[str]] = None) -> int:
         "slice: PC (hex, the last traced execution) or ic:N"))
     ap.add_argument("--file", help="never-ran: one address or LO-HI per line (first token)")
     ap.add_argument("--top", type=int, default=50)
-    ap.add_argument("--range", default="-1", help="watch: range index (decimal); mmio: address range LO-HI (hex, F-190)")
-    ap.add_argument("--addr", help="mmio: only registers in this address range LO-HI (hex); same as --range LO-HI")
+    ap.add_argument("--range", default="-1", help="watch: range index (decimal); mmio: address range LO-HI or one ADDR "
+                                                 "(hex, F-190, F-248)")
+    ap.add_argument("--addr", help="mmio: only registers at one ADDR or in the address range LO-HI (hex); "
+                                   "same as --range LO-HI")
     ap.add_argument("--ic", help="sends: only records inside this icount window LO..HI (plugin icounts, F-213)")
     ap.add_argument("--limit", type=int, default=100, help="rows shown (watch, diff lists; 0 = all)")
     ap.add_argument("--enabled-never-raised", action="store_true",
