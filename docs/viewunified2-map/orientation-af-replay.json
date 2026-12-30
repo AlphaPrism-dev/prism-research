@@ -1,0 +1,455 @@
+{
+  "schema": "viewunified2-orientation-af-replay/2",
+  "evidence": "E3700002",
+  "inputs": {
+    "viewUnified2.so": "1e2867b6bff2d4fd4d3b93bacf8c7da0b9a86f266b4ba1763230e33badb6e7f2",
+    "CautionConfig.so": "bfd1bd7bad0ab3478b894da5dbb51c15464b1bedc4201240ccb61cd743150ef7",
+    "libObj.so": "60ffd2b0f31f4bc139a7c13a4f62c25cdeb6a531ad5ef35df48471e6e36e88b1",
+    "libMWF.so": "a79dc0d558e6454e31e57ea3b026364be924d0e78c1b6101015125a249f7e274",
+    "libbackup.so": "ab3ad7b492a1654bfa3f1468106785f933539fffcbe709f808af8dc2c59bbc15",
+    "libosal_uipc.so": "b6ded35add9582413b401cf4db78ec2c9a201b632e78c2731d6bbb379249b3eb",
+    "libosal_utm.so": "dcdb2ac0cae38fe6a1960e3bc9d9aca9cfdf117068db06fecf76ffbaab1023e8",
+    "libosal_ulogio.so": "41d7e6c96537cb50619a733cf8732428c9ce2f0cbc7800d16792ae66d48a0f86",
+    "libpthread-2.11.2.so": "938387093567f5721bdeafa5bf68275d3a8705c8c6536745358e229af27fcab8",
+    "libc-2.11.2.so": "bceb5cfb7769b54bf9c9d178b8a5f4579531c0f60e673cbcae872a8c7a3508fb",
+    "libstdc++.so.6.0.14": "aee778e0f0d6a4dc6031d3e50940ff831a4222d9efa438fcdd28599e07e75918",
+    "libm-2.11.2.so": "242ead6d18e4daf0654e77dacab176a6bda111e2471295a90c41e1808e01dcf2",
+    "libgcc_s.so.1": "8bd5d5090857668a81b23077a662a7749279ff1c729fb205b9c886d2178a51a9",
+    "libdl-2.11.2.so": "ec86a3438cf7df1951be3023b3ddc90d5b6360fa48e60d20cc8b497a6345ef35"
+  },
+  "init_array": {
+    "libstdc++.so.6.0.14": {
+      "returned": 11,
+      "rolled_back": 0
+    },
+    "libObj.so": {
+      "returned": 253,
+      "rolled_back": 16
+    },
+    "CautionConfig.so": {
+      "returned": 4,
+      "rolled_back": 2
+    },
+    "viewUnified2.so": {
+      "returned": 1360,
+      "rolled_back": 69
+    }
+  },
+  "host_services": [
+    "_ZdlPv",
+    "_Znaj",
+    "_Znwj",
+    "calloc",
+    "free",
+    "pthread_mutex_init",
+    "pthread_mutex_lock",
+    "pthread_mutex_unlock"
+  ],
+  "sony_functions_replaced": 0,
+  "model_id": 11,
+  "singleton": "0x00b2eff4",
+  "impl_vtable": "0x008e6228",
+  "control_without_stored_value": "fault:0x18 at libObj.so+0x8448f8",
+  "cases_passed": 320,
+  "getters": [
+    {
+      "symbol": "_ZN27CmnWrpOrientationRegisterAF20getCameraOrientationEv",
+      "vaddr": "0x0035f494",
+      "size": 16,
+      "vtable_slot": "0x8",
+      "target": "0x0030c9f4",
+      "model_info": "0xdb",
+      "params": [
+        "0x612"
+      ],
+      "absent_param_result": 1,
+      "result_mask": "0xffffffff",
+      "cases": 6
+    },
+    {
+      "symbol": "_ZN27CmnWrpOrientationRegisterAF26getRecallRegisteredAfFrameEv",
+      "vaddr": "0x0035f66c",
+      "size": 18,
+      "vtable_slot": "0x94",
+      "target": "0x0030c578",
+      "model_info": "0xd9",
+      "params": [
+        "0x5cd"
+      ],
+      "absent_param_result": 0,
+      "result_mask": "0xffffffff",
+      "cases": 6
+    },
+    {
+      "symbol": "_ZN27CmnWrpOrientationRegisterAF23getStsCameraOrientationEv",
+      "vaddr": "0x0035f75e",
+      "size": 18,
+      "vtable_slot": "0xac",
+      "target": "0x0030c524",
+      "model_info": "0xda",
+      "params": [
+        "0x62d"
+      ],
+      "absent_param_result": 1,
+      "result_mask": "0xffffffff",
+      "cases": 6
+    },
+    {
+      "symbol": "_ZN27CmnWrpOrientationRegisterAF26getStsRecallRegisteredModeEv",
+      "vaddr": "0x0035f770",
+      "size": 18,
+      "vtable_slot": "0xb0",
+      "target": "0x0030c4d4",
+      "model_info": "0xda",
+      "params": [
+        "0x621"
+      ],
+      "absent_param_result": 0,
+      "result_mask": "0xffffffff",
+      "cases": 6
+    },
+    {
+      "symbol": "_ZN27CmnWrpOrientationRegisterAF22getFocusAreaHorizontalEv",
+      "vaddr": "0x0035f782",
+      "size": 18,
+      "vtable_slot": "0xb4",
+      "target": "0x0030c484",
+      "model_info": "0x18",
+      "params": [
+        "0x155"
+      ],
+      "absent_param_result": 0,
+      "result_mask": "0xffffffff",
+      "cases": 6
+    },
+    {
+      "symbol": "_ZN27CmnWrpOrientationRegisterAF22getFocusAreaVertical90Ev",
+      "vaddr": "0x0035f794",
+      "size": 18,
+      "vtable_slot": "0xb8",
+      "target": "0x0030c434",
+      "model_info": "0x18",
+      "params": [
+        "0x5d0"
+      ],
+      "absent_param_result": 0,
+      "result_mask": "0xffffffff",
+      "cases": 6
+    },
+    {
+      "symbol": "_ZN27CmnWrpOrientationRegisterAF23getFocusAreaVertical270Ev",
+      "vaddr": "0x0035f7a6",
+      "size": 18,
+      "vtable_slot": "0xbc",
+      "target": "0x0030c3e4",
+      "model_info": "0x18",
+      "params": [
+        "0x5f1"
+      ],
+      "absent_param_result": 0,
+      "result_mask": "0xffffffff",
+      "cases": 6
+    },
+    {
+      "symbol": "_ZN27CmnWrpOrientationRegisterAF25getTrackingModeHorizontalEv",
+      "vaddr": "0x0035f7b8",
+      "size": 18,
+      "vtable_slot": "0xc0",
+      "target": "0x0030c390",
+      "model_info": "0x18",
+      "params": [
+        "0x4b0"
+      ],
+      "absent_param_result": 2,
+      "result_mask": "0xffffffff",
+      "cases": 6
+    },
+    {
+      "symbol": "_ZN27CmnWrpOrientationRegisterAF25getTrackingModeVertical90Ev",
+      "vaddr": "0x0035f7ca",
+      "size": 18,
+      "vtable_slot": "0xc4",
+      "target": "0x0030c33c",
+      "model_info": "0x18",
+      "params": [
+        "0x5eb"
+      ],
+      "absent_param_result": 2,
+      "result_mask": "0xffffffff",
+      "cases": 6
+    },
+    {
+      "symbol": "_ZN27CmnWrpOrientationRegisterAF26getTrackingModeVertical270Ev",
+      "vaddr": "0x0035f7dc",
+      "size": 18,
+      "vtable_slot": "0xc8",
+      "target": "0x0030c2e8",
+      "model_info": "0x18",
+      "params": [
+        "0x60c"
+      ],
+      "absent_param_result": 2,
+      "result_mask": "0xffffffff",
+      "cases": 6
+    },
+    {
+      "symbol": "_ZN27CmnWrpOrientationRegisterAF29getFlexibleSpotSizeHorizontalEv",
+      "vaddr": "0x0035f7ee",
+      "size": 18,
+      "vtable_slot": "0xcc",
+      "target": "0x0030c294",
+      "model_info": "0x18",
+      "params": [
+        "0x446"
+      ],
+      "absent_param_result": 3,
+      "result_mask": "0xffffffff",
+      "cases": 6
+    },
+    {
+      "symbol": "_ZN27CmnWrpOrientationRegisterAF29getFlexibleSpotSizeVertical90Ev",
+      "vaddr": "0x0035f800",
+      "size": 18,
+      "vtable_slot": "0xd4",
+      "target": "0x0030c240",
+      "model_info": "0x18",
+      "params": [
+        "0x5e8"
+      ],
+      "absent_param_result": 3,
+      "result_mask": "0xffffffff",
+      "cases": 6
+    },
+    {
+      "symbol": "_ZN27CmnWrpOrientationRegisterAF30getFlexibleSpotSizeVertical270Ev",
+      "vaddr": "0x0035f812",
+      "size": 18,
+      "vtable_slot": "0xd8",
+      "target": "0x0030c1ec",
+      "model_info": "0x18",
+      "params": [
+        "0x609"
+      ],
+      "absent_param_result": 3,
+      "result_mask": "0xffffffff",
+      "cases": 6
+    },
+    {
+      "symbol": "_ZN27CmnWrpOrientationRegisterAF27getFocusAreaHorizontalPhaseEv",
+      "vaddr": "0x0035f824",
+      "size": 18,
+      "vtable_slot": "0xdc",
+      "target": "0x0030c18c",
+      "model_info": "0x18",
+      "params": [
+        "0x155"
+      ],
+      "absent_param_result": 0,
+      "result_mask": "0xffffffff",
+      "cases": 24,
+      "phase_param": "0x2f7"
+    },
+    {
+      "symbol": "_ZN27CmnWrpOrientationRegisterAF27getFocusAreaVertical90PhaseEv",
+      "vaddr": "0x0035f836",
+      "size": 18,
+      "vtable_slot": "0xe0",
+      "target": "0x0030c12c",
+      "model_info": "0x18",
+      "params": [
+        "0x5d0"
+      ],
+      "absent_param_result": 0,
+      "result_mask": "0xffffffff",
+      "cases": 24,
+      "phase_param": "0x5df"
+    },
+    {
+      "symbol": "_ZN27CmnWrpOrientationRegisterAF28getFocusAreaVertical270PhaseEv",
+      "vaddr": "0x0035f848",
+      "size": 18,
+      "vtable_slot": "0xe4",
+      "target": "0x0030c0cc",
+      "model_info": "0x18",
+      "params": [
+        "0x5f1"
+      ],
+      "absent_param_result": 0,
+      "result_mask": "0xffffffff",
+      "cases": 24,
+      "phase_param": "0x600"
+    },
+    {
+      "symbol": "_ZN27CmnWrpOrientationRegisterAF30getTrackingModeHorizontalPhaseEv",
+      "vaddr": "0x0035f85a",
+      "size": 18,
+      "vtable_slot": "0xe8",
+      "target": "0x0030c068",
+      "model_info": "0x18",
+      "params": [
+        "0x4b0"
+      ],
+      "absent_param_result": 2,
+      "result_mask": "0xffffffff",
+      "cases": 24,
+      "phase_param": "0x4e3"
+    },
+    {
+      "symbol": "_ZN27CmnWrpOrientationRegisterAF30getTrackingModeVertical90PhaseEv",
+      "vaddr": "0x0035f86c",
+      "size": 18,
+      "vtable_slot": "0xec",
+      "target": "0x0030c004",
+      "model_info": "0x18",
+      "params": [
+        "0x5eb"
+      ],
+      "absent_param_result": 2,
+      "result_mask": "0xffffffff",
+      "cases": 24,
+      "phase_param": "0x5ee"
+    },
+    {
+      "symbol": "_ZN27CmnWrpOrientationRegisterAF31getTrackingModeVertical270PhaseEv",
+      "vaddr": "0x0035f87e",
+      "size": 18,
+      "vtable_slot": "0xf0",
+      "target": "0x0030bfa0",
+      "model_info": "0x18",
+      "params": [
+        "0x60c"
+      ],
+      "absent_param_result": 2,
+      "result_mask": "0xffffffff",
+      "cases": 24,
+      "phase_param": "0x60f"
+    },
+    {
+      "symbol": "_ZN27CmnWrpOrientationRegisterAF35getZoneAreaPosHorizontalOrientationEv",
+      "vaddr": "0x0035f8fe",
+      "size": 16,
+      "vtable_slot": "0x48",
+      "target": "0x0030bef8",
+      "model_info": "0x18",
+      "params": [
+        "0x317"
+      ],
+      "absent_param_result": 1,
+      "result_mask": "0xff",
+      "cases": 6
+    },
+    {
+      "symbol": "_ZN27CmnWrpOrientationRegisterAF35getZoneAreaPosVertical90OrientationEv",
+      "vaddr": "0x0035f90e",
+      "size": 16,
+      "vtable_slot": "0x4c",
+      "target": "0x0030bea4",
+      "model_info": "0x18",
+      "params": [
+        "0x5e1"
+      ],
+      "absent_param_result": 1,
+      "result_mask": "0xff",
+      "cases": 6
+    },
+    {
+      "symbol": "_ZN27CmnWrpOrientationRegisterAF36getZoneAreaPosVertical270OrientationEv",
+      "vaddr": "0x0035f91e",
+      "size": 16,
+      "vtable_slot": "0x50",
+      "target": "0x0030be50",
+      "model_info": "0x18",
+      "params": [
+        "0x602"
+      ],
+      "absent_param_result": 1,
+      "result_mask": "0xff",
+      "cases": 6
+    },
+    {
+      "symbol": "_ZN27CmnWrpOrientationRegisterAF21getModelInfoRegAFAreaEi",
+      "vaddr": "0x0035f93e",
+      "size": 20,
+      "vtable_slot": "0x70",
+      "target": "0x0030bd18",
+      "model_info": "0xd8",
+      "params": [
+        "0x569",
+        "0x58a",
+        "0x5ab",
+        "0x569"
+      ],
+      "absent_param_result": 0,
+      "result_mask": "0xffffffff",
+      "cases": 16
+    },
+    {
+      "symbol": "_ZN27CmnWrpOrientationRegisterAF27getModelInfoRegTrackingModeEi",
+      "vaddr": "0x0035f952",
+      "size": 20,
+      "vtable_slot": "0x74",
+      "target": "0x0030bd80",
+      "model_info": "0xd8",
+      "params": [
+        "0x584",
+        "0x5a5",
+        "0x5c6",
+        "0x584"
+      ],
+      "absent_param_result": 2,
+      "result_mask": "0xffffffff",
+      "cases": 16
+    },
+    {
+      "symbol": "_ZN27CmnWrpOrientationRegisterAF27getModelInfoRegFlexSpotSizeEi",
+      "vaddr": "0x0035f966",
+      "size": 20,
+      "vtable_slot": "0x78",
+      "target": "0x0030bde8",
+      "model_info": "0xd8",
+      "params": [
+        "0x581",
+        "0x5a2",
+        "0x5c3",
+        "0x581"
+      ],
+      "absent_param_result": 0,
+      "result_mask": "0xffffffff",
+      "cases": 16
+    },
+    {
+      "symbol": "_ZN27CmnWrpOrientationRegisterAF20getRegAFAreaForPhaseEi",
+      "vaddr": "0x0035f97a",
+      "size": 22,
+      "vtable_slot": "0x88",
+      "target": "0x0030bc48",
+      "model_info": "0xd8",
+      "params": [
+        "0x578",
+        "0x599",
+        "0x5ba",
+        "0x578"
+      ],
+      "absent_param_result": 0,
+      "result_mask": "0xffffffff",
+      "cases": 16
+    },
+    {
+      "symbol": "_ZN27CmnWrpOrientationRegisterAF26getRegTrackingModeForPhaseEi",
+      "vaddr": "0x0035f990",
+      "size": 22,
+      "vtable_slot": "0x8c",
+      "target": "0x0030bcb0",
+      "model_info": "0xd8",
+      "params": [
+        "0x587",
+        "0x5a8",
+        "0x5c9",
+        "0x587"
+      ],
+      "absent_param_result": 2,
+      "result_mask": "0xffffffff",
+      "cases": 16
+    }
+  ]
+}

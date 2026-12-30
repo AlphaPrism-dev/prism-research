@@ -1284,7 +1284,10 @@ def check_e9902_artifacts(map_dir: Path = MAP_DIR) -> dict[str, Any]:
     v9r_ledger_spec = len(spec_vas - non_v9r_vas)
     if v9r["functions"]["spec_ready"] < v9r_ledger_spec:
         raise RuntimeError(f"V9R spec_ready ({v9r['functions']['spec_ready']}) < ledger ({v9r_ledger_spec})")
-    if int(idx.get("v9r_spec_ready_total", -1)) != int(v9r["functions"]["spec_ready"]):
+    # Exports that a later replay record (lane 37) finished are counted on top of the pinned total.
+    later = {ex["vaddr"] for ex in v9r["exports"]
+             if ex["state"] == "SPEC_READY" and any(e.startswith("E37") and e != EVIDENCE for e in ex["evidence"])}
+    if int(idx.get("v9r_spec_ready_total", -1)) + len(later) != int(v9r["functions"]["spec_ready"]):
         raise RuntimeError("V9R spec_ready mismatch with E3700001 index")
 
     return {
