@@ -1333,6 +1333,49 @@ For the ILCE-6400 AP audio list use
 `python -m tools.research.libmpr_xavc_audio_window DEV`, where `DEV` is
 the unpacked updater's `0700_part_image/dev` directory. See
 [E2300047](evidence/2300047-xavc-audio-window.md#inputs-and-setup).
+The separate ILCE-6400 movie collector uses
+`python -m tools.research.qemu_gop_capture --mode hd|4k24|4k24-100|4k30` with
+explicit paths and an executable digest. The optional switches are
+`--gop-fidelity`, `--hold`, `--settle` and either `--hd-clock` for HD
+or `--uhd-clock` for 4K 30p. The latter also accepts `--hold 50`.
+For [4K24](evidence/2300049-imola-24p.md#inputs-and-setup) use
+`--field-clock even|odd`. The [VFX check](evidence/6400005-vfx-thumbnail.md#inputs-and-setup)
+uses `--thumbnail point|box8`. For [two starts](evidence/6400006-imola-restart.md#inputs-and-setup)
+add `--second off|on`. The [series option](evidence/6400007-movie-channel-sequence.md#inputs-and-setup)
+accepts `--recordings 2..5` with the clock and thumbnail checks.
+Three or more require `--second on`. For [24p series](evidence/6400009-vph-24p-series.md#inputs-and-setup)
+also select `--vph-cadence` with `--field-clock even|odd`. This opts
+into the experimental VPH counters and records the display transition
+for every clip. The other modes keep their existing checks.
+Add `--zoom-nr-release on` with [the optional SA1 model](https://github.com/AlphaPrism-dev/emulators/pull/23)
+to check the original program images and the audio release for every
+attempt. Use `--zoom-nr-release off` for the same observations with the
+model disabled. A missing file still fails the series. Omitting the
+option keeps the existing device configuration. See the [four modes
+and replay commands](evidence/6400010-sa1-movie-series.md#inputs-and-setup).
+Keep the `zoom-nr` folder private. It contains firmware windows.
+Use [the static movie setup](evidence/6400011-static-luma-series.md#inputs-and-setup)
+with `--imola-static-luma`, GOP fidelity and a mode-specific clock.
+Add `--wait-encoder` to sample guest progress after the button hold.
+Pass the resulting `--luma-cut PLANE PLANE_SHA256` to the timeline
+verifier for a full frame comparison under both edit policies.
+For [the allocator comparison](evidence/6400012-cold-channel-series.md#inputs-and-setup),
+add `--cold-channel on` to require group zero for every clip or
+`--cold-channel off` for the rotating sequence. Both require
+`--second on --gop-fidelity` and the matching IMOLA build.
+Use `--zoom-nr-interior-start` with `--zoom-nr-release on`
+for [the paired SA1 position checks](evidence/6400013-sa1-position-checks.md#inputs-and-setup).
+The original release policy stays unchanged if the extra flag is omitted.
+For [the final result rings](evidence/6400014-imola-result-cuts.md#inputs-and-setup),
+pass `--boot-mailbox on` or `off` and `--result-batching on` or `off`
+independently with a movie clock. Either explicit choice records the
+terminal IMOLA windows for each clip. Keep them private and supply
+`--result-cut DIRECTORY CUT_SHA256` to the timeline verifier.
+Use `qemu_codec_report --timeline REPORT_SHA256 MP4_SHA256` with
+`--clip` for the file checks and `--audio-cut` for a pinned ring.
+See [E2300045](evidence/2300045-imola-gop-menu.md#inputs-and-setup),
+[E2300046](evidence/2300046-imola-gop-audio-origin.md#inputs-and-setup)
+and [E2300048](evidence/2300048-imola-4k-clock.md#inputs-and-setup).
 
 ### 3.0 Run controller mode (default; acceptance E9399, snapshots E9396, rules in `docs/a6700-cp/FINDINGS.md` section (e))
 

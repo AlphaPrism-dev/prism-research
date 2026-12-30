@@ -205,6 +205,45 @@ def build_wbi_env(
         env.pop('IDT_CAM', None)
     if extra_env:
         env.update(extra_env)
+        if extra_env.get('F01_IIF1_MODEL') == '1':
+            # E0817. Only a caller opting in through extra_env gets this
+            # additional model. Keep the existing QMP socket and icount.
+            env['QEMU_EXTRA'] += ' -net none -global cxd90045-campig.iif1-model=on'
+            if extra_env.get('F01_VFX_BOX8') == '1':
+                env['QEMU_EXTRA'] += ' -global cxd90045-aif.vfx-box8=on'
+            field = extra_env.get('F01_SYSV_FIELD')
+            if field is not None:
+                if field not in ('even', 'odd'):
+                    raise ValueError('Expected even or odd SYSV field phase')
+                phase = 1 if field == 'even' else 2
+                env['QEMU_EXTRA'] += f' -global cxd90014-vph.sysv-field-phase={phase}'
+                env['QEMU_EXTRA'] += ' -global cxd90045-imola.movie-4k24-clock=on'
+                if extra_env.get('F01_VPH_24P_CADENCE') == '1':
+                    env['QEMU_EXTRA'] += ' -global cxd90014-vph.movie-24p-cadence=on'
+            if extra_env.get('F01_MOVIE_RESTART') == '1':
+                env['QEMU_EXTRA'] += ' -global cxd90045-imola.movie-restart=on'
+                cold = extra_env.get('F01_COLD_CHANNEL')
+                if cold is not None:
+                    if cold not in ('on', 'off') or extra_env.get('GOP_FIDELITY') != '1':
+                        raise ValueError('Cold channel requires on or off and GOP fidelity')
+                    env['QEMU_EXTRA'] += f' -global cxd90045-imola.cold-channel={cold}'
+            for key, prop in (('F01_BOOT_MAILBOX', 'boot-mailbox'), ('F01_RESULT_BATCHING', 'result-batching')):
+                selected = extra_env.get(key)
+                if selected is not None:
+                    if selected not in ('on', 'off'):
+                        raise ValueError(f'Expected an explicit IMOLA {prop} policy')
+                    env['QEMU_EXTRA'] += f' -global cxd90045-imola.{prop}={selected}'
+            if extra_env.get('F01_STATIC_LUMA') == '1':
+                env['QEMU_EXTRA'] += ' -M ccnr-movie-stripes=on -M imola-static-luma=on'
+            zoom = extra_env.get('F01_ZOOM_NR_RELEASE')
+            if zoom is not None:
+                if zoom not in ('on', 'off'):
+                    raise ValueError('Expected on or off for the SA1 Zoom NR release')
+                env['QEMU_EXTRA'] += f' -global cxd90014-sa.zoom-nr-release={zoom}'
+                if extra_env.get('F01_ZOOM_NR_INTERIOR_START') == '1':
+                    if zoom != 'on':
+                        raise ValueError('Interior start requires SA1 Zoom NR release')
+                    env['QEMU_EXTRA'] += ' -global cxd90014-sa.zoom-nr-interior-start=on'
     # Last, so neither the caller's environment nor extra_env can reopen the force probes.
     for forbidden in ('GATE_FORCE_PROBE', 'ENTRY_FORCE_PROBE'):
         env.pop(forbidden, None)

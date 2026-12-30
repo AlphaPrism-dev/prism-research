@@ -230,7 +230,6 @@ MOVIE_FILL_PREDICATE = EvidenceRef(
     tier="OFFLINE QEMU",
 )
 
-
 EC_GRID_RETURN = EvidenceRef(
     evidence_id="E6400003",
     path="docs/evidence/6400003-qemu-ec-grid-return.md",
@@ -243,7 +242,6 @@ EC_GRID_RETURN = EvidenceRef(
     boundary="The thumbnail wait differs between builds. EC counts alone cannot certify recording or physical display timing.",
     tier="OFFLINE QEMU",
 )
-
 
 EC_FRAME_ORDER = EvidenceRef(
     evidence_id="E6400002",
@@ -258,13 +256,111 @@ EC_FRAME_ORDER = EvidenceRef(
     tier="OFFLINE QEMU",
 )
 
+MOVIE_SERIES = EvidenceRef(
+    evidence_id="E6400007",
+    path="docs/evidence/6400007-movie-channel-sequence.md",
+    date="2026-12-27",
+    title="ILCE-6400 in QEMU records five successive movies",
+    demonstrated=(
+        "The original guest wrote five MP4, XML and JPEG sets per card in two 4K30 series and one HD60 series. "
+        "All 1,335 pictures and 1,585,584 stereo frames were checked."
+    ),
+    boundary="Synthetic sensor and microphone. These series cover HD60 and 4K30 only.",
+    tier="OFFLINE QEMU",
+)
+
+MOVIE_24P = EvidenceRef(
+    evidence_id="E6400009",
+    path="docs/evidence/6400009-vph-24p-series.md",
+    date="2026-12-27",
+    title="Five consecutive 4K 24p movies at 60M and 100M",
+    demonstrated=(
+        "Two ILCE-6400 boots wrote ten MP4, XML and JPEG sets. All 612 pictures decoded "
+        "and all 1,225,224 stereo frames matched the guest's audio buffers."
+    ),
+    boundary="Synthetic sources. The VPH counters are experimental and physical timing remains open.",
+    tier="OFFLINE QEMU",
+)
+
+MOVIE_SA1 = EvidenceRef(
+    evidence_id="E6400010",
+    path="docs/evidence/6400010-sa1-movie-series.md",
+    date="2026-12-27",
+    title="Four five-clip series with SA1 release enabled",
+    demonstrated=(
+        "The original ILCE-6400 guest wrote 20 movies across four presets. All 1,932 pictures "
+        "decoded and all 2,666,664 stereo frames matched their guest buffers."
+    ),
+    boundary="Synthetic sources. The terminal SA1 operation is modeled. Full signal processing and physical timing remain open.",
+    tier="OFFLINE QEMU",
+)
+
+MOVIE_STATIC_LUMA = EvidenceRef(
+    evidence_id="E6400011",
+    path="docs/evidence/6400011-static-luma-series.md",
+    date="2026-12-27",
+    title="Twenty HD and 4K movies match the static luma input",
+    demonstrated=(
+        "Four ILCE-6400 boots produced 1,698 decoded pictures matching the measured scene. "
+        "All 2,426,424 stereo frames matched the guest audio buffers."
+    ),
+    boundary="Synthetic monochrome scene and modeled codec. Motion, source chroma and physical timing remain open.",
+    tier="OFFLINE QEMU",
+)
+
+MOVIE_COLD_CHANNEL = EvidenceRef(
+    evidence_id="E6400012",
+    path="docs/evidence/6400012-cold-channel-series.md",
+    date="2026-12-27",
+    title="Five consecutive movies on IMOLA channel zero",
+    demonstrated=(
+        "Four ILCE-6400 boots recorded 20 movies on channel zero. All 1,791 pictures "
+        "and 2,498,496 stereo frames matched their guest inputs. Ten control movies used rotating channels."
+    ),
+    boundary="Synthetic sources and modeled codec. Physical INIT completion and channel ownership remain open.",
+    tier="OFFLINE QEMU",
+)
+
+MOVIE_SA1_POSITIONS = EvidenceRef(
+    evidence_id="E6400013",
+    path="docs/evidence/6400013-sa1-position-checks.md",
+    date="2026-12-27",
+    title="Two SA1 snapshots match original DSP results",
+    demonstrated=(
+        "Two audio requests from an interior ring position reproduced both 512-byte DSP results. "
+        "All ten fresh ILCE-6400 movies used the ordinary ring base."
+    ),
+    boundary="Recorded interior inputs and synthetic movies. Physical timing and ordinary filtering remain open.",
+    tier="OFFLINE QEMU",
+)
+
+MOVIE_RESULT_CURSORS = EvidenceRef(
+    evidence_id="E6400014",
+    path="docs/evidence/6400014-imola-result-cuts.md",
+    date="2026-12-27",
+    title="Four IMOLA groups checked across ten movies",
+    demonstrated=(
+        "Both cursor arrays matched every close. The final rings retained 2,075 records. "
+        "All 1,320 pictures and 1,369,368 stereo frames matched their guest inputs."
+    ),
+    boundary="Synthetic sources and modeled codec. The final cuts omit 595 overwritten results. Physical timing remains open.",
+    tier="OFFLINE QEMU",
+)
+
 
 STATUS_SNAPSHOT = StatusSnapshot(
     schema_version=1,
-    as_of=MOVIE_FILL_PREDICATE.date,
-    latest=MOVIE_FILL_PREDICATE,
-    headline="ILCE-6700 kernel boot & partitions | ILCE-6400A SD boot & 10 mods | ILCE-6100 MLCR & Film Sims",
+    as_of=MOVIE_RESULT_CURSORS.date,
+    latest=MOVIE_RESULT_CURSORS,
+    headline="ILCE-6400 movie sequences | ILCE-6700 kernel boot | ILCE-6400A SD boot | ILCE-6100 MLCR",
     cards=(
+        MOVIE_RESULT_CURSORS,
+        MOVIE_SA1_POSITIONS,
+        MOVIE_COLD_CHANNEL,
+        MOVIE_STATIC_LUMA,
+        MOVIE_SA1,
+        MOVIE_24P,
+        MOVIE_SERIES,
         MOVIE_FILL_PREDICATE,
         EC_GRID_RETURN,
         EC_FRAME_ORDER,

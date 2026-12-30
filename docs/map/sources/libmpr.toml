@@ -35,6 +35,10 @@ records = [
   "E2300051",
   "E2300052",
   "E2300044",
+  "E2300045",
+  "E2300046",
+  "E2300048",
+  "E2300049",
   "E2941",
   "E2942",
   "E2944",
@@ -328,6 +332,10 @@ deep_reviewed = [
   "E2300051",
   "E2300052",
   "E2300044",
+  "E2300045",
+  "E2300046",
+  "E2300048",
+  "E2300049",
   "E0795:a6400-libmpr",
   "E0803",
   "E0813:a6400",
@@ -646,6 +654,10 @@ kind = "process"
 name = "ILCE-6400 XAVC S video, stereo PCM and real-time metadata durations"
 aliases = ["movie_clock", "aud_stop_sample", "cxd90045_movie_pcm_rate", "COMMAND_STOP_ENCODE", "rtmd", "24016", "libmpr_stock_media_timeline"]
 summary = "Compare media and track timescales, chunk boundaries and edit lists before attributing an MP4 duration to the video. The offline clock experiment varies the QEMU audio period and the existing stop-sample mechanism."
+id = "libmpr.movie-composition"
+name = "ILCE-6400 XAVC S coded and displayed samples"
+aliases = ["ctts", "composition offset", "GOP_FIDELITY", "qemu_gop_capture", "qemu_codec_report", "audio prefix", "4504 ticks", "9009 ticks", "4K30 audio", "MOVIE_4K30_CLOCK", "uhd-clock", "field-clock", "4K24 audio", "11261 ticks"]
+summary = "The IMOLA model produces AVC slices. The guest stores them in MP4 samples with edit and composition times. Compare both host presentation policies, then compare the occupied audio ring with the PCM bytes in the file."
 
 [[entity]]
 id = "libmpr.mp4-trak-writer"
@@ -2537,3 +2549,37 @@ id = "C2300044"
 entities = ["libmpr.movie-clocks", "libmpr.m2b"]
 text = "On the split emulator build 03bf06a1, the three stock WBI recordings with the ILCE-6400 movie clock enabled match the video, metadata and PCM track durations at 90, 1710 and 2850 coded pictures. The 90-picture off control contains 138,240 stereo frames against the matched 72,072. In this synthetic source, only the 45 unmatched files have a final all-zero 1,440-frame unit."
 evidence = ["E2300044"]
+id = "C2300045"
+entities = ["libmpr.movie-composition", "libmpr.m2b"]
+text = "Three stock-menu QEMU 4K 30p files with modeled GOP fidelity have 45 coded and 45 displayed pictures, 30 ctts rows and sync samples 1 and 31. Two I/P controls have 45 coded and 44 displayed pictures with the same one-picture edit. The reordered display sequence starts B B I while the coded sequence starts I B B."
+evidence = ["E2300045"]
+
+id = "C2300046"
+entities = ["libmpr.movie-composition", "libmpr.m2b"]
+text = "The 4K30 encoder model reports 18,205,695 bytes for 45 pictures in both policies. Each reordered IDR is 77 bytes smaller in the MP4, accounting for the two length-prefixed parameter sets. Each non-IDR differs by six bytes. The entire 412-byte difference is accounted for. No image content or throughput claim follows."
+evidence = ["E2300045"]
+
+id = "C2300047"
+entities = ["libmpr.movie-composition"]
+text = "At 60 HD60 pictures the guest requests and the encoder ring contains 48,048 stereo frames. With the original GOP lead, all stored PCM matches the suffix starting at frame 2,402. An extra 4,504 ticks moves the beginning to 4,804. Aligned PTS and DTS retain the entire input span with identical coded video bytes in the matched 60-picture cases."
+evidence = ["E2300046"]
+
+id = "C2300048"
+entities = ["libmpr.movie-composition"]
+text = "At 45 pictures in a stock-menu 4K 30p 100M recording, the 9,009-tick initial coded PTS lead omits the first 4,804 of 72,072 stereo frames. Shifting both timestamps restores all PCM with the same stored AVC bytes and composition offsets. Each file independently matches its own encoder ring suffix."
+evidence = ["E2300048", "E2300046"]
+
+id = "C2300049"
+entities = ["libmpr.movie-composition"]
+text = "In ten additional complete 4K30 QEMU files the decoder checks 930 coded pictures, 929 edited pictures and 7,125 VCL slices. The only omitted display picture comes from the I/P control. All ten have XML and none has a thumbnail on the closed card."
+evidence = ["E2300048", "E2300045"]
+
+id = "C2300052"
+entities = ["libmpr.movie-composition"]
+text = "With the modeled 4K24 supply aligned at 30,000 stereo frames per virtual second, a 36-picture clip missed 6,005 of 72,072 frames at the front. Removing the 11,261-tick coded PTS and DTS lead retained the complete PCM with identical stored video. The 24p movie time scale was 48,000."
+evidence = ["E2300049", "E2300048"]
+
+id = "C2300053"
+entities = ["libmpr.movie-composition", "libmpr.m2b"]
+text = "On the combined ILCE-6400 model, 4K 24p 60M and 100M produced 36 coded and displayed pictures and exactly 72,072 stereo frames each. Four held-out boots produced six MP4, XML and JPEG sets including two successive files in HD60 and 4K30. The 447 pictures and six PCM spans passed the byte checks."
+evidence = ["E2300049"]
