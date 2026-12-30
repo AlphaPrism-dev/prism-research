@@ -114,6 +114,7 @@ records = [
   "E1600020",
   "E1600021",
   "E1600022",
+  "E1600023",
   "E9006",
   "external-a6000-emulator/*",
   "E1600001:dmm",
@@ -922,6 +923,13 @@ entities = ["dmm.ko", "dmm.pool", "dmm.unit"]
 status = "verified-offline"
 text = "libmpr.so's still-playback thread StillReader requests 10 DMM units by picture size: the function at 0x8e79f4 returns 0x1f2 to 0x1fb for largest sizes of 0x900000 to 0x1200000 bytes on ILCE-6400 2.00. The original dmm.ko grants each unit at least the largest size it is chosen for, and the same extents were granted live in full-system QEMU while Folder View stepped through pictures of those sizes."
 evidence = ["E1600022"]
+
+[[claim]]
+id = "DMM2822"
+entities = ["dmm.ko", "dmm.pool", "dmm.unit"]
+status = "verified-offline"
+text = "libmpr.so's still-playback thread StillReader requests 10 DMM units by picture size: the function at 0x8e79f4 returns 0x1fc to 0x2e8 for largest sizes of 0x1300000 to 0x1e00000 bytes on ILCE-6400 2.00. The original dmm.ko grants each unit at least the largest size it is chosen for, and the same extents were granted live in full-system QEMU while Folder View stepped through pictures of those sizes."
+evidence = ["E1600023"]
 
 # --------------------------------------------------------------- frontier
 
