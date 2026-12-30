@@ -639,6 +639,10 @@ Count occurrences per entry (a bullet that names several runs or tasks counts ea
 - Occurrences:
   - 2026-12-12 E9879: `vcalls --offset 0x408 --arg1 5` found the three `movs r1,#5` sites, but a call whose object (or argument) comes from a register or a callee result is not listed; the 0x6BFA5E site was found only because r1 was an immediate.
 - Idea: report vtable-slot calls with an unresolved argument as their own list so that they are not read as "none".
+### F-285 `a6700_cp_waits` joined to a run shows every task as "entry-never-ran"
+- Type: bug
+  - 2026-12-12 E9879 follow-up: with `--run` joined, every task row said entry-never-ran although the tasks ran; the rung state without `--run` gave the correct waits. The join is misleading for a rung from a different point in time.
+- Idea: join coverage only when the run's block coverage contains the task entries, otherwise print "no coverage" instead of "never ran".
 
 ### F-287 no tool lists the call sites of a vtable-slot forwarder with the tag argument
 - Type: improvement
