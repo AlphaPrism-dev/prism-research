@@ -212,6 +212,23 @@ answer. Effort is quoted as the measured scope, not as an estimate.
 
 ### 2B — IMX284 sensor, readout timing and P2S
 
+[E1300018](evidence/1300018-avcam-finder-transition.md) separates the finder request,
+the applied timing word and the retained EC choice. On the observed QEMU route
+the old mode lasts four intervals and the next selector consumes the resulting
+pair one interval later. The guest deadline and the panel clock are distinct.
+
+[E1300010](evidence/1300010-avcam-preview-shutter-floor.md) finds command 0x102 in a
+saved QEMU preview. The existing request and a second lower bound hold its next shutter
+count at 4 under both AUTO and MAX. Physical timing remains unmeasured.
+
+[E1300009](evidence/1300009-avcam-cs-command-rows.md) traces the 12-byte frame controls
+to a 96-row table indexed by the low byte of mode-sequencer slot zero.
+
+[E1300008](evidence/1300008-avcam-still-ee-profile-and-shutter-count.md) follows two display
+settings into the IMX284 and DFE records. The tested quality choices preserve H and V
+while selecting different geometry fields. The still EE setting feeds a separate
+shutter-count decision. The active frame state and physical cadence remain open.
+
 - **Shard:** `S2B_sensor_readout` — 167 functions, 6 tags (`[IDT]` 391 strings,
   `[NSX_OPD]` 59, `[SENS]` 34, `[GENLOCK]` 30), 53 MMIO pages.
 - **Measured entry points:** `0x63951bf6`, `0x63b3756c`, `0x63951742`,
