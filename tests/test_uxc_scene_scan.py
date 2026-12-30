@@ -159,9 +159,6 @@ class SceneScanTests(unittest.TestCase):
                 scan.scan(Path(tmp))
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 
 class SceneDecodeTests(unittest.TestCase):
     def test_decode_scene_body_and_compare(self) -> None:
@@ -196,3 +193,44 @@ class SceneDecodeTests(unittest.TestCase):
             cmp = dec.compare_bodies(p1, p2)
             self.assertEqual(cmp["shared_scene_containers"], 1)
             self.assertEqual(cmp["byte_for_byte_decoded_identical_containers"], 1)
+
+    def test_expand_scene_parent_and_layout_master(self) -> None:
+        from tools.research import uxc_scene_decode as dec
+
+        def q16(v: int) -> bytes:
+            return bytes([0x08]) + struct.pack("<i", v << 16)
+
+        def node(cls: int, inst: int, parent: int, x: int, y: int, extra: bytes = b"", nextra: int = 0) -> bytes:
+            body = struct.pack("<III", cls, inst, parent) + bytes([0, 2 + nextra])
+            body += struct.pack("<I", dec.PROP_POSITION) + bytes([1, 0x0E]) + q16(x) + q16(y)
+            body += struct.pack("<I", dec.PROP_SIZE) + bytes([2]) + q16(10) + q16(5)
+            return body + extra
+
+        def scene(*nodes: bytes) -> bytes:
+            offs, pos = [], 4 + 2 * len(nodes) + 1
+            for n in nodes:
+                offs.append(pos)
+                pos += len(n)
+            head = bytes([0, 0, 0, 0, len(nodes), 2 * len(nodes) + 1, 0])
+            head += b"".join(struct.pack("<H", o - 4) for o in offs[1:])
+            return head + b"".join(nodes)
+
+        ref = struct.pack("<I", dec.PROP_LAYOUT_REF) + bytes([2, 0x02]) + struct.pack("<I", 0xAAAA0001)
+        ref += bytes([0x02]) + struct.pack("<I", 0xBBBB0002)
+        view = scene(node(0x11, 0x100, 0, 0, 0),
+                     node(dec.CLASS_LAYOUT_MASTER, 0x101, 0, 100, 50, ref, 1))
+        sub = scene(node(0x22, 0x200, 0, 5, 6), node(0x33, 0x201, 0x200, 1, 2))
+        index = {0x7E000001: ("v.uxc", dec.decode_scene_body(view)["nodes"]),
+                 0x7E000002: ("m.uxc", dec.decode_scene_body(sub)["nodes"])}
+        rows = dec.expand_scene(index, 0x7E000001, {(0xAAAA0001, 0xBBBB0002): 0x7E000002},
+                                {0x22: "ACT_Child", 0x33: "PAS_Leaf"})
+        self.assertEqual(rows[1]["opens"], "0x7e000002")
+        leaf = [r for r in rows if r["class"] == "PAS_Leaf"][0]
+        self.assertEqual((leaf["x"], leaf["y"], leaf["depth"]), (106.0, 58.0, 1))
+        self.assertEqual(leaf["parent"], "0x00000200")
+        child = [r for r in rows if r["class"] == "ACT_Child"][0]
+        self.assertEqual((child["x"], child["y"], child["parent"]), (105.0, 56.0, None))
+
+
+if __name__ == "__main__":
+    unittest.main()
