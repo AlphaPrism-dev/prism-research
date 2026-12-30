@@ -1212,6 +1212,12 @@ VCALL_LIMITS = ("static narrowing types a site's object only when it is the resu
                 "`this` of a method in that vtable. Objects passed as arguments, or loaded from "
                 "globals and fields that hold a base-class pointer, cannot be typed statically: "
                 "gate the method entry in a run instead (a6700_gate_run, section 3.2).")
+CONST_ARG_RE = re.compile(r"0x[0-9A-F]+(?:\+0x[0-9A-F]+)*")
+
+
+def arg1_is_constant(desc: str) -> bool:
+    """True when an ``obj_source`` description of r1 is a static constant expression."""
+    return bool(desc and CONST_ARG_RE.fullmatch(desc))
 
 
 def cmd_vcalls(ix: Index, offset: int, cls: str | None, local: bool, *,
@@ -1227,8 +1233,6 @@ def cmd_vcalls(ix: Index, offset: int, cls: str | None, local: bool, *,
         s["obj_source"] = ix.obj_source(s["function"], s["vptr_ldr"], s["obj_reg"])
         s["obj_kind"] = obj_kind(s["obj_source"])
         s["arg1"] = ix.obj_source(s["function"], s["blx"], 1)   # F-037: r1 (tag) at the blx
-    if arg1 is not None:
-        sites = [s for s in sites if s["arg1"] == f"0x{arg1:X}"]
     if obj:
         sites = [s for s in sites if obj == s["obj_kind"] or obj in s["obj_source"]]
     res: dict = {"offset": offset, "total_sites": total, "limits": VCALL_LIMITS}
@@ -1263,6 +1267,10 @@ def cmd_vcalls(ix: Index, offset: int, cls: str | None, local: bool, *,
         if not local and not narrow:
             # F-180: --class alone only annotates the sites; say so instead of looking like a filter
             print("note: --class does not filter the site list; add --local or --narrow", file=sys.stderr)
+    if arg1 is not None:
+        # F-286: keep non-constant r1 sites visible; otherwise a register/tag filter reads as "none"
+        res["arg1_unresolved"] = [s for s in sites if not arg1_is_constant(s["arg1"])]
+        sites = [s for s in sites if s["arg1"] == f"0x{arg1:X}"]
     groups: dict = {}
     kinds: dict = {}
     for s in sites:
@@ -2509,6 +2517,12 @@ def format_result(cmd: str, res: dict) -> str:
                          if s.get(k)]
                 lines.append(f"    blx {_h(s['blx'])} obj r{s['obj_reg']} = {s['obj_source']}"
                              f" r1 = {s.get('arg1', '?')}{_conf(s)}{' ' + ' '.join(marks) if marks else ''}")
+        unresolved = res.get("arg1_unresolved") or []
+        if unresolved:
+            lines.append(f"  r1 not a static constant (not matched by --arg1): {len(unresolved)} site(s)")
+            for s in unresolved:
+                lines.append(f"    blx {_h(s['blx'])} fn {_h(s['function'])} obj r{s['obj_reg']} = "
+                             f"{s['obj_source']} r1 = {s.get('arg1', '?')}{_conf(s)}")
         lines.append("  limits: " + res["limits"])
     elif cmd == "switch":
         for t in res["tables"]:
@@ -2708,7 +2722,9 @@ def main(argv: Sequence[str] | None = None) -> int:
                    help="with --class: only sites whose object is statically of the class "
                         "(returned by a materializing function, or `this` of a class method)")
     p.add_argument("--in-function", type=_int, help="only sites in the function containing ADDR")
-    p.add_argument("--arg1", type=_int, help="only sites whose r1 at the blx is this constant (tag)")
+    p.add_argument("--arg1", type=_int,
+                   help="only sites whose r1 at the blx is this constant (tag); sites with a non-constant "
+                        "r1 (register, call result, memory load) are listed separately as unresolved")
     p.add_argument("--obj", help="object source: a kind (this/arg0, argument, global, "
                                  "call-result, other) or a substring such as 0x1A79BE0 or +0x1C]")
     p = sub.add_parser("switch", parents=[common],

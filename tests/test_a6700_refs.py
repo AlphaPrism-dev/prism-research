@@ -25,6 +25,7 @@ POOL = 0x180
 TINFO, NAME, VTGROUP = 0x400, 0x420, 0x500
 VT = VTGROUP + 8                # address point (first slot)
 FN_G, FN_H, FN_I = 0x280, 0x2C0, 0x300   # TBB switch; string references; MMIO accessor
+FN_J, J_POOL = 0x340, 0x380               # vcall with constant r1 at slot +0x10 (F-286)
 STR1, STR2, STR3, H_POOL = 0x600, 0x610, 0x620, 0x2F0
 MMIO = 0xF5410000
 
@@ -97,6 +98,11 @@ def make_blob() -> bytes:
     #    str r0,[r3,#4]; pop {r4,pc}
     put(FN_I, hw(0xB510) + _mov16(False, 3, MMIO & 0xFFFF) + _mov16(True, 3, MMIO >> 16)
         + hw(0x6858, 0x6098, 0x3310, 0x6058, 0xBD10))
+    # J: push {r4,lr}; ldr r0,[pc,#lit] (object); ldr r1,[r0]; ldr r2,[r1,#0x10];
+    #    movs r1,#5; blx r2; pop {r4,pc}
+    lit_imm = (J_POOL - ((FN_J + 2 + 4) & ~3)) // 4
+    put(FN_J, hw(0xB510, 0x4800 | lit_imm, 0x6801, 0x690A, 0x2105, 0x4790, 0xBD10))
+    put(J_POOL, struct.pack("<I", BASE + 0x700))
     return bytes(b)
 
 
@@ -252,6 +258,22 @@ class RefsTest(unittest.TestCase):
             self.assertEqual(len(refs.cmd_vcalls(self.ix, 0x8, None, False,
                                                  arg1=int(site["arg1"], 16))["sites"]), 1)
         self.assertEqual(refs.cmd_vcalls(self.ix, 0x8, None, False, arg1=0x7777)["sites"], [])
+
+    def test_vcalls_arg1_reports_unresolved_arguments(self) -> None:  # F-286
+        res = refs.cmd_vcalls(self.ix, 0x8, None, False, arg1=0x7777)
+        self.assertEqual(res["sites"], [])
+        (unresolved,) = res["arg1_unresolved"]
+        self.assertEqual(unresolved["function"], BASE + FN_D)
+        self.assertFalse(refs.arg1_is_constant(unresolved["arg1"]))
+        self.assertIn("r1 not a static constant", refs.format_result("vcalls", res))
+        # a constant r1 that is not the queried tag is filtered out, not called unresolved
+        match = refs.cmd_vcalls(self.ix, 0x10, None, False, arg1=5)
+        (site,) = match["sites"]
+        self.assertEqual((site["function"], site["arg1"]), (BASE + FN_J, "0x5"))
+        self.assertEqual(match["arg1_unresolved"], [])
+        other = refs.cmd_vcalls(self.ix, 0x10, None, False, arg1=6)
+        self.assertEqual((other["sites"], other["arg1_unresolved"]), ([], []))
+        self.assertNotIn("arg1_unresolved", refs.cmd_vcalls(self.ix, 0x8, None, False))
 
     def test_demangle(self) -> None:
         self.assertEqual(refs.demangle("N3VDF25DevCmdSetLineOutSequencerE"),
