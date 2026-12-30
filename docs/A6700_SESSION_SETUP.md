@@ -1380,6 +1380,10 @@ For the separate ILCE-6400 [SYSV field study](evidence/1300025-sysv-field-and-pa
 `avcam_4k_capture` accepts `--sysv-field off|even|odd` together with
 `--system-sha256`. Use `avcam_4k_start --field-trials` for the
 matching isolated controls.
+The [ILCE-6400 VPH experiment](evidence/1300026-avcam-vph-register-sequence.md#inputs-and-setup)
+is separate from AP/CP captures. `avcam_vph_transition` takes `--image`
+and an optional `--reverse`. Add `--qemu-dir` with `--system-sha256` for
+qtest, or `--tcg-log`, `--tcg-sha256` and `--cycles` for a recorded series.
 
 ### 3.0 Run controller mode (default; acceptance E9399, snapshots E9396, rules in `docs/a6700-cp/FINDINGS.md` section (e))
 
