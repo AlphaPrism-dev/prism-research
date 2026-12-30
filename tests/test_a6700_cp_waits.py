@@ -90,6 +90,32 @@ class DecodeTest(unittest.TestCase):
                              names=({}, {}), include_all=False, runnable_only=True)
         self.assertEqual([r["id"] for r in rep["tasks"]], [3])
 
+    def test_task_entry_join_omitted_without_task_entries_in_coverage(self):
+        # F-285: a rung joined to a trace window that contains no task entry must not
+        # label every task "entry-never-ran".
+        spec, m = build()
+        coverage = {"functions": {0x00DEAD00}, "irqs": set(), "source": "fixture"}
+        rep = w.build_report(w.Mem(m.read), spec, gic=None, signals=None, coverage=coverage,
+                             names=({}, {}), include_all=False)
+        self.assertEqual(rep["task_entry_coverage"], "no coverage")
+        self.assertTrue(all("entry_ran" not in r for r in rep["tasks"]))
+        text = "\n".join(w.format_report(rep, "head"))
+        self.assertIn("task entry coverage: no coverage", text)
+        self.assertNotIn("entry-never-ran", text)
+
+    def test_task_entry_join_marks_present_entries(self):
+        spec, m = build()
+        coverage = {"functions": {0x00100020}, "irqs": set(), "source": "fixture"}
+        rep = w.build_report(w.Mem(m.read), spec, gic=None, signals=None, coverage=coverage,
+                             names=({}, {}), include_all=False)
+        self.assertEqual(rep["task_entry_coverage"], "joined")
+        rows = {r["id"]: r for r in rep["tasks"]}
+        self.assertFalse(rows[1]["entry_ran"])
+        self.assertTrue(rows[2]["entry_ran"])
+        text = "\n".join(w.format_report(rep, "head"))
+        self.assertNotIn("task entry coverage: no coverage", text)
+        self.assertIn("entry-never-ran", text)
+
     def test_gic_layout_from_vmdesc(self):
         st = {"vmsd_name": "arm_gic_irq_state", "fields": [
             {"name": n, "size": 1} for n in ("enabled", "pending", "active", "level", "model",
