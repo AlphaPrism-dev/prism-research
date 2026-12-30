@@ -234,6 +234,20 @@ class LogParseTests(unittest.TestCase):
             lines = gr.format_table("AP", summary["components"]["ap"]["rows"])
             self.assertTrue(any("10+" in ln for ln in lines))
 
+    def test_format_table_lists_every_zero_hit_label_without_cap(self):
+        rows = [{"label": f"ZERO_{i:02d}", "hits": 0, "source": "exit", "first_epoch": None,
+                 "last_epoch": None, "last_deref": None, "logged": 0} for i in range(20)]
+        rows.append({"label": "HIT", "hits": 3, "source": "exit", "first_epoch": 1,
+                     "last_epoch": 2, "last_deref": None, "logged": 3})
+        lines = gr.format_table("CP", rows)
+        self.assertTrue(any("HIT" in ln and "3" in ln for ln in lines))
+        zero_line = next(ln for ln in lines if ln.strip().startswith("zero hits"))
+        self.assertIn("(20)", zero_line)
+        self.assertIn("ZERO_19", zero_line)
+        self.assertNotIn("more)", zero_line)
+        for i in range(20):
+            self.assertIn(f"ZERO_{i:02d}", zero_line)
+
 
 class ClassifyTests(unittest.TestCase):
     def _run(self, harness_log="", out="", rc=0, hung=None):
