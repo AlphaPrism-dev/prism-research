@@ -87,7 +87,8 @@ REOWNED = {0x285: "E1600012", 0x325: "E1600012", 0x3EF: "E1600012", 0x3F5: "E160
            0x1FC: "E1600023", 0x1FD: "E1600023", 0x1FE: "E1600023", 0x1FF: "E1600023", 0x2E3: "E1600023",
            0x2E4: "E1600023", 0x2E5: "E1600023", 0x2E6: "E1600023", 0x2E7: "E1600023", 0x2E8: "E1600023",
            0x2E9: "E1600024", 0x2EA: "E1600024", 0x2EB: "E1600024", 0x2EC: "E1600024", 0x2ED: "E1600024",
-           0x2EE: "E1600024"}
+           0x2EE: "E1600024",
+           0x2D9: "E1600026", 0x126: "E1600026", 0x127: "E1600026"}
 # Units whose only caller is on another body (E0886 "cross-body caller lead").
 CROSS_BODY = frozenset({0x1EE, 0x1FD, 0x240, 0x2C7, 0x339})
 

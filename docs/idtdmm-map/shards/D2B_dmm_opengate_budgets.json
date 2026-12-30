@@ -2628,7 +2628,7 @@
     },
     {
       "id": "dmm-unit-0x126",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x126",
       "extents": [
@@ -2640,14 +2640,15 @@
         "E0884",
         "E0886",
         "E9654",
-        "E1600011"
+        "E1600011",
+        "E1600026"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x126 (extent id(s) 0x164).",
-      "note": "owner unattributed statically; 4-body dmm.ko Unicorn budget/rules decoded (4608000B, mask=0xffffffffffffffff, 4/4 bodies). E0886 strict-bar recalibration: unattributed 0B-budget leaf; dynamic size/owner open. E9654: literal ref in firmware/extracted_Update_ILCE6400V200/firmware.tar_unpacked/0700_part_image/dev/nflasha3_unpacked/av-cam.bin@0x8175f0; dmm.ko Alloc(rule=0) -> PA 0x24000000, size=4608000B, handle=0x403. E1600011 audit: E9654's literal match is not an owner (the value occurs as an aligned word in 52 unrelated firmware files, so the match names no owner); the dmm.ko grant stands; restored to its pre-E9654 state LOCATED."
+      "note": "owner unattributed statically; 4-body dmm.ko Unicorn budget/rules decoded (4608000B, mask=0xffffffffffffffff, 4/4 bodies). E0886 strict-bar recalibration: unattributed 0B-budget leaf; dynamic size/owner open. E9654: literal ref in firmware/extracted_Update_ILCE6400V200/firmware.tar_unpacked/0700_part_image/dev/nflasha3_unpacked/av-cam.bin@0x8175f0; dmm.ko Alloc(rule=0) -> PA 0x24000000, size=4608000B, handle=0x403. E1600011 audit: E9654's literal match is not an owner (the value occurs as an aligned word in 52 unrelated firmware files, so the match names no owner); the dmm.ko grant stands; restored to its pre-E9654 state LOCATED. E1600026: av-cam's picture table (0x638ee394) row 20 (1920x1080) holds it as the first buffer; 0x63d3b4b4 copies the row and 0x638f29e0 (AllocUnitNew) requests the unit; the original dmm.ko grants 0x465000 B at 0x24000000 (replay of the original code, not a live QEMU row)."
     },
     {
       "id": "dmm-unit-0x127",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x127",
       "extents": [
@@ -2659,10 +2660,11 @@
         "E0884",
         "E0886",
         "E9654",
-        "E1600011"
+        "E1600011",
+        "E1600026"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x127 (extent id(s) 0x165).",
-      "note": "owner unattributed statically; 4-body dmm.ko Unicorn budget/rules decoded (4147200B, mask=0xffffffffffffffff, 4/4 bodies). E0886 strict-bar recalibration: unattributed 0B-budget leaf; dynamic size/owner open. E9654: literal ref in firmware/extracted_Update_ILCE6400V200/firmware.tar_unpacked/0700_part_image/dev/nflasha3_unpacked/av-cam.bin@0x35e4b0; dmm.ko Alloc(rule=0) -> PA 0x1a000000, size=4147200B, handle=0x403. E1600011 audit: E9654's literal match is not an owner (the value occurs as an aligned word in 69 unrelated firmware files, so the match names no owner); the dmm.ko grant stands; restored to its pre-E9654 state LOCATED."
+      "note": "owner unattributed statically; 4-body dmm.ko Unicorn budget/rules decoded (4147200B, mask=0xffffffffffffffff, 4/4 bodies). E0886 strict-bar recalibration: unattributed 0B-budget leaf; dynamic size/owner open. E9654: literal ref in firmware/extracted_Update_ILCE6400V200/firmware.tar_unpacked/0700_part_image/dev/nflasha3_unpacked/av-cam.bin@0x35e4b0; dmm.ko Alloc(rule=0) -> PA 0x1a000000, size=4147200B, handle=0x403. E1600011 audit: E9654's literal match is not an owner (the value occurs as an aligned word in 69 unrelated firmware files, so the match names no owner); the dmm.ko grant stands; restored to its pre-E9654 state LOCATED. E1600026: av-cam's picture table (0x638ee394) row 20 (1920x1080) holds it as the second buffer; 0x63d3b4b4 copies the row and 0x63940c50 (AllocUnitRendezvous) requests the unit; the original dmm.ko grants 0x3f4800 B at 0x1a000000 (replay of the original code, not a live QEMU row)."
     },
     {
       "id": "dmm-unit-0x12d",
@@ -7005,7 +7007,7 @@
     },
     {
       "id": "dmm-unit-0x2d9",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x2d9",
       "extents": [
@@ -7017,10 +7019,11 @@
         "E0884",
         "E0886",
         "E9654",
-        "E1600011"
+        "E1600011",
+        "E1600026"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x2d9 (extent id(s) 0x3f1).",
-      "note": "owner unattributed statically; 4-body dmm.ko Unicorn budget/rules decoded (8294400B, mask=0x0000000000000001, 4/4 bodies). E0886 strict-bar recalibration: unattributed 0B-budget leaf; dynamic size/owner open. E9654: literal ref in firmware/extracted_Update_ILCE6400V200/firmware.tar_unpacked/0700_part_image/dev/nflasha3_unpacked/av-cam.bin@0x84ef28; dmm.ko Alloc(rule=0) -> PA 0x1a000000, size=8294400B, handle=0x403. E1600011 audit: E9654's literal match is not an owner (the value occurs as an aligned word in 26 unrelated firmware files, so the match names no owner); the dmm.ko grant stands; restored to its pre-E9654 state LOCATED."
+      "note": "owner unattributed statically; 4-body dmm.ko Unicorn budget/rules decoded (8294400B, mask=0x0000000000000001, 4/4 bodies). E0886 strict-bar recalibration: unattributed 0B-budget leaf; dynamic size/owner open. E9654: literal ref in firmware/extracted_Update_ILCE6400V200/firmware.tar_unpacked/0700_part_image/dev/nflasha3_unpacked/av-cam.bin@0x84ef28; dmm.ko Alloc(rule=0) -> PA 0x1a000000, size=8294400B, handle=0x403. E1600011 audit: E9654's literal match is not an owner (the value occurs as an aligned word in 26 unrelated firmware files, so the match names no owner); the dmm.ko grant stands; restored to its pre-E9654 state LOCATED. E1600026: av-cam's picture table (0x638ee394) row 1 (3840x2160) holds it as the second buffer; 0x63d3b4b4 copies the row and 0x63940c50 (AllocUnitRendezvous) requests the unit; the original dmm.ko grants 0x7e9000 B at 0x1a000000 (replay of the original code, not a live QEMU row). A live 4K clip requested only the row's first unit, 0x2d7."
     },
     {
       "id": "dmm-unit-0x2db",
@@ -11159,9 +11162,9 @@
   ],
   "summary": {
     "unmapped": 0,
-    "located": 50,
+    "located": 47,
     "decompiled": 58,
-    "spec_ready": 484,
+    "spec_ready": 487,
     "total": 592
   }
 }
