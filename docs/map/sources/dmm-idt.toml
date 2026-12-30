@@ -119,6 +119,7 @@ records = [
   "E1600025",
   "E1600026",
   "E1600027",
+  "E1600028",
   "E9006",
   "external-a6000-emulator/*",
   "E1600001:dmm",
@@ -962,6 +963,13 @@ entities = ["dmm.ko", "dmm.pool", "dmm.unit"]
 status = "verified-offline"
 text = "On ILCE-6400 2.00 PTPT_open_remote in libInfraPtpControl.so requests DMM unit 0x289 through usbg_stillimage.ko, and libObj.so's ObjRenderer requests 0x1dd (STL_YC_HISTOGRAM) or 0x32f (STL_YC_1920P_HISTOGRAM) for the playback histogram display. 0x289 and 0x1dd were granted 0x200000 and 0x96000 bytes live in full-system QEMU, as in replay. The original dmm.ko grants 0x3fc000 bytes for 0x32f, and 0x2ffc00 bytes for av-cam's 0x14b when its handle is opened."
 evidence = ["E1600027"]
+
+[[claim]]
+id = "DMM2827"
+entities = ["dmm.ko", "dmm.config", "dmm.unit"]
+status = "verified-offline"
+text = "Of the 592 DmmConfig.bin units on ILCE-6400 2.00, 101 have no proven owner. Asked in mode 1, the original dmm.ko refuses 25 of them under rule 0 and under every rule av-cam can set, grants 28 under rule 0 only and grants 48 under every rule. 56 full-system QEMU sessions requested 206 units, all SPEC_READY and none of the 101."
+evidence = ["E1600028"]
 
 # --------------------------------------------------------------- frontier
 
