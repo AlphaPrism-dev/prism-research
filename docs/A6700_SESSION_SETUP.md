@@ -1376,6 +1376,10 @@ Use `qemu_codec_report --timeline REPORT_SHA256 MP4_SHA256` with
 See [E2300045](evidence/2300045-imola-gop-menu.md#inputs-and-setup),
 [E2300046](evidence/2300046-imola-gop-audio-origin.md#inputs-and-setup)
 and [E2300048](evidence/2300048-imola-4k-clock.md#inputs-and-setup).
+For the separate ILCE-6400 [SYSV field study](evidence/1300025-sysv-field-and-parity.md#inputs-and-setup),
+`avcam_4k_capture` accepts `--sysv-field off|even|odd` together with
+`--system-sha256`. Use `avcam_4k_start --field-trials` for the
+matching isolated controls.
 
 ### 3.0 Run controller mode (default; acceptance E9399, snapshots E9396, rules in `docs/a6700-cp/FINDINGS.md` section (e))
 

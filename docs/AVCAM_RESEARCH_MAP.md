@@ -291,6 +291,9 @@ the codec in both the completed and empty cases.
 [E2300047](evidence/2300047-xavc-audio-window.md) identifies the AP
 audio reader and the 80-entry list that limits which end markers the
 multiplexer can see. The physical audio clock remains open.
+For the ILCE-6400 4K 24p start, [E1300024](evidence/1300024-avcam-4k-start-timing.md)
+traces the zero target. [E1300025](evidence/1300025-sysv-field-and-parity.md)
+separates the timecode change from a counter-parity fallback.
 
 - **Shard:** `S2D_codecs_raw_aif` — 95 functions, 17 tags (`[SFRS]` 209,
   `[SFRA]` 107, `[SFR]` 34, `[IMLENCSTAT]` 26, `[RATECONTROL]` 26, `[SEG]` 24),
