@@ -585,6 +585,7 @@
         "C1300002",
         "C1300003",
         "C1300004",
+        "C1300046",
         "C1300008",
         "C1300009",
         "C1300010",
@@ -16432,6 +16433,10 @@
       {"area": "avcam", "kind": "claim", "id": "C1300044", "file": "1300033-avcam-imola-irq.md", "status": "verified-offline"},
       {"area": "avcam", "kind": "claim", "id": "C1300045", "file": "1300033-avcam-imola-irq.md", "status": "verified-offline"}
     ],
+    "E1300034": [
+      {"area": "avcam", "kind": "claim", "id": "C1300046", "file": "1300034-avcam-concolic-v16-s2b-seeded.md", "status": "verified-offline"},
+      {"area": "avcam", "kind": "frontier", "id": "F02", "file": "1300034-avcam-concolic-v16-s2b-seeded.md"}
+    ],
     "E1500001": [
       {"area": "dfeout", "kind": "claim", "id": "C1500001", "file": "1500001-dfeout-ofsgc-diagnostics.md", "status": "verified-offline"},
       {"area": "dfeout", "kind": "claim", "id": "C1500002", "file": "1500001-dfeout-ofsgc-diagnostics.md", "status": "verified-offline"},
@@ -25504,6 +25509,7 @@
     "1300031-avcam-imola-cold-channel.md": ["avcam"],
     "1300032-avcam-aip-positions.md": ["avcam"],
     "1300033-avcam-imola-irq.md": ["avcam"],
+    "1300034-avcam-concolic-v16-s2b-seeded.md": ["avcam"],
     "1500001-dfeout-ofsgc-diagnostics.md": ["dfeout"],
     "1600001-dmm-f03-rule0-headroom-and-dynamic-pool-resizing.md": ["dmm-idt"],
     "1600002-idtdmm-d2b-mass-dmm-ko-grant-verification.md": ["dmm-idt"],

@@ -1,9 +1,10 @@
-"""Ledger and accounting tests of the v16 contracts in shards 1C and 2B (E1300002)."""
+"""Ledger and accounting tests of the v16 contracts in shards 1C and 2B (E1300002, E1300034)."""
 
 from __future__ import annotations
 
 import json
 from pathlib import Path
+import tempfile
 import unittest
 
 try:
@@ -19,6 +20,9 @@ CASES = {
     "1C": ("concolic-v16-s1c-upgrades-1.jsonl", "S1C_memory_dma.json", 51, 176, 160),
     "2B": ("concolic-v16-s2b-upgrades-1.jsonl", "S2B_sensor_readout.json", 39, 88, 79),
 }
+#: Later ledgers of the same shards (E1300034): shard -> (ledger, promoted)
+LATER = {"2B": ("concolic-v16-s2b-upgrades-2.jsonl", 5)}
+SEEDS = MAP_DIR / "concolic-v16-s2b-seeds-2.json"
 
 
 def _addresses(value) -> set[int]:
@@ -63,10 +67,31 @@ class ConcolicV16S1cS2bLedgerTest(unittest.TestCase):
             with self.subTest(shard):
                 self.assertEqual((len(spec), len(owned - spec)), (sr_before, dec_before))
                 rows = {int(r["va"], 16) for r in leaf_specs.read_ledger(MAP_DIR / ledger)}
+                if shard in LATER:
+                    rows |= {int(r["va"], 16) for r in leaf_specs.read_ledger(MAP_DIR / LATER[shard][0])}
                 self.assertFalse(rows & spec)
+
+    def test_seeded_rows_are_new_and_owned_by_the_shard(self) -> None:
+        owners = v16.read_owners(MAP_DIR / "function-owners.tsv")
+        ledger, promoted = LATER["2B"]
+        rows = leaf_specs.read_ledger(MAP_DIR / ledger)
+        self.assertEqual(v16.check_ledger(rows), {"2B": promoted})
+        vas = {int(r["va"], 16) for r in rows}
+        self.assertEqual({owners.get(va) for va in vas}, {"2B"})
+        self.assertFalse(vas & {int(r["va"], 16) for r in leaf_specs.read_ledger(MAP_DIR / CASES["2B"][0])})
+        self.assertEqual(set(v16.read_seeds(SEEDS)), vas)
+
+    def test_seeds_must_not_supply_code(self) -> None:
+        row = {"0x63b3f418": {"inputs": [{"boot": 1, "vpool": 1, "r": ["0x0"] * 4, "mem": {"0x63a00000": "0x0"}}]}}
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "seeds.json"
+            path.write_text(json.dumps(row), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                v16.read_seeds(path)
 
     def test_shard_counters_move_by_the_ledger(self) -> None:
         for shard, (_l, name, promoted, dec_before, sr_before) in CASES.items():
+            promoted += LATER.get(shard, ("", 0))[1]
             data = json.loads((MAP_DIR / "shards" / name).read_text(encoding="utf-8"))
             fn = data["functions"]
             with self.subTest(shard):
