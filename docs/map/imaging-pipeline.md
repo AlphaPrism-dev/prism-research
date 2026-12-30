@@ -4,7 +4,7 @@
 
 - **Scope:** av-cam CC 3D LUT and gamma, the Arrivederci/ARRI color work, debayer/PSF/detail stages, RAW develop, IMX284, CXD90045 DFE sensor front-end (DrvSGC0, SyncSeq, DfeTop, SLVS-EC, RdcW0), Open Gate and high-bit-depth paths, AIF DMA, the RCRAW probes, and the candidate mobile GPU 36-exposure ARW roll pipelines (SpektraFilm and fotufilm-engine).
 - **Evidence span:** see record index; last reviewed 2026-12-01.
-- **Deep review:** 1 of 800 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 5 of 804 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -49,10 +49,44 @@ The evidence records are authoritative; follow the links before acting on a clai
 | `0x63ab48e8` | [Binary64 square root used by the magnitude kernel](#img-photometric-square-root) |
 | `0x63acac20` | [Two-axis color classifier](#img-color-axis-classifier) |
 | `0x63acad40` | [Four-lane color score dispatcher](#img-color-score-dispatch) |
+| `0x63ad0930` | [ILCE-6400 color grid conversion and bank transfer](#img-cc-grid-submission) |
+| `0x63ad2178` | [ILCE-6400 eight-term chroma publication](#img-dynamic-chroma) |
 | `0x63c01ad4` | [Binary64 photometric vector magnitude](#img-photometric-magnitude) |
 | `0x63d8e63a` | [Unsigned Q18 color conversion](#img-color-q18) |
 
 ## Entities
+
+### <a id="img-dynamic-chroma"></a>ILCE-6400 eight-term chroma publication
+
+`img.dynamic-chroma` | function | address `0x63ad2178`
+
+The CC consumer publishes eight halfwords into the shared mode record. Compact assembly and stage copies supply the signed word writer.
+
+Aliases: `dynamic chroma`, `coef24`, `0x63ad217a`, `0x63d8fec6`, `0x63ae8fd8`, `0x63d93020`, `0x63cc778e`, `0x63ace524`, `0x63acd294`, `stl_mov_select`, `0x64407d80`, `0x6442e068`, `0x644997d9`, `0x63af2044`
+
+Current knowledge:
+
+- **C2000001** `OFFLINE` On the ILCE-6400 2.00 updater, both the callback and SetDevelopParam route each of 24 staged input terms to one of eight CPU stores. The constructors make output +0x36 and mode record +0x4a point to the same eight halfwords. Scene 26 can change the target before the rounded output changes. Snapshot value 0x040d retains the previous vector on the tested callback path. ([E2000001](../evidence/2000001-ilce6400-dynamic-chroma-publication.md))
+- **C2000004** `OFFLINE` With the E8146 ILCE-6400 QEMU calibration, changing stl_mov_select alone switches chroma and matrix row 0 to 4 and grid reference 2 to 0. Original updater replay from empty slots reproduces 829 selected bytes in preview and both REC samples. The packed banks lie outside the captures and remain CPU predictions. ([E2000004](../evidence/2000004-ilce6400-qemu-color-selection.md))
+- **C2000009** `OFFLINE` On five ILCE-6400 2.00 QEMU boots, bank 0 matches all 1,620 predicted bytes in each of 20 preview and REC samples. Only the Y field changes in the 276 differing grid words. A TCG trace verifies both builds and all 810 CPU writes to the eight CamPig windows. ISP use remains open. ([E2000008](../evidence/2000008-ilce6400-qemu-grid-stores.md))
+
+Related: [av-cam CC 3D LUT, color matrix and EC gamma](#img-cc-lut), [Eight-lane color coefficient calculation](#img-color-coefficient-q8-blends)
+
+### <a id="img-cc-grid-submission"></a>ILCE-6400 color grid conversion and bank transfer
+
+`img.cc-grid-submission` | function | address `0x63ad0930`
+
+The callback and develop paths select a three-plane reference, pack 405 words and issue CPU stores to eight windows.
+
+Aliases: `ConvSD`, `0x63ad08c8`, `0x63ad0fc8`, `0x63d91ed0`, `0x63d9307c`, `0x63bea654`, `0x63cc5cd4`, `0x6440a22a`, `0x63ad04dc`, `0x643b5320`, `0x76c8ab20`, `0x16c8ab20`, `0xf3017000`
+
+Current knowledge:
+
+- **C2000002** `OFFLINE` With LutMode 0x12, only the tested ILCE-6400 updater callback applies ConvSD. SetDevelopParam packs the plain reference. The integer model matches all 405 words, including the zero-displacement shortcut. In repeated callbacks the write request can precede enablement and the same bank can be sent again without rebuilding. ([E2000002](../evidence/2000002-ilce6400-grid-conversion-and-submission.md))
+- **C2000004** `OFFLINE` With the E8146 ILCE-6400 QEMU calibration, changing stl_mov_select alone switches chroma and matrix row 0 to 4 and grid reference 2 to 0. Original updater replay from empty slots reproduces 829 selected bytes in preview and both REC samples. The packed banks lie outside the captures and remain CPU predictions. ([E2000004](../evidence/2000004-ilce6400-qemu-color-selection.md))
+- **C2000009** `OFFLINE` On five ILCE-6400 2.00 QEMU boots, bank 0 matches all 1,620 predicted bytes in each of 20 preview and REC samples. Only the Y field changes in the 276 differing grid words. A TCG trace verifies both builds and all 810 CPU writes to the eight CamPig windows. ISP use remains open. ([E2000008](../evidence/2000008-ilce6400-qemu-grid-stores.md))
+
+Related: [av-cam CC 3D LUT, color matrix and EC gamma](#img-cc-lut), [ILCE-6400 eight-term chroma publication](#img-dynamic-chroma)
 
 ### <a id="img-color-q18"></a>Unsigned Q18 color conversion
 
@@ -238,6 +272,10 @@ Current knowledge:
 - **C2613** `OFFLINE` All 256 selector bytes are checked at four stock color callers. The 24 supported layouts return the exact packed strategy record, and rejected values stop before the original diagnostic calls. ([E2613](../evidence/2613-avcam-packed-color-strategy-record-selection.md))
 - **C2629** `OFFLINE` The stock color power routine passes 840 checked division results to its original multiplication and subtraction across 300 two-lane windows. An exact integer oracle verifies the binary64 divider through subnormal rounding, overflow and special operands. ([E2629](../evidence/2629-avcam-binary64-division-in-photographic-color-powers.md))
 - **C2633** `OFFLINE` Across all 131,073 Q13 exponents on the complementary-lane sweep, the stock power result differs from the nearest-even binary64 reference by at most one encoding step, and every packed photographic halfword matches. ([E2633](../evidence/2633-avcam-q13-photographic-color-powers-and-packed-halfwords.md))
+- **C2000001** `OFFLINE` On the ILCE-6400 2.00 updater, both the callback and SetDevelopParam route each of 24 staged input terms to one of eight CPU stores. The constructors make output +0x36 and mode record +0x4a point to the same eight halfwords. Scene 26 can change the target before the rounded output changes. Snapshot value 0x040d retains the previous vector on the tested callback path. ([E2000001](../evidence/2000001-ilce6400-dynamic-chroma-publication.md))
+- **C2000002** `OFFLINE` With LutMode 0x12, only the tested ILCE-6400 updater callback applies ConvSD. SetDevelopParam packs the plain reference. The integer model matches all 405 words, including the zero-displacement shortcut. In repeated callbacks the write request can precede enablement and the same bank can be sent again without rebuilding. ([E2000002](../evidence/2000002-ilce6400-grid-conversion-and-submission.md))
+- **C2000004** `OFFLINE` With the E8146 ILCE-6400 QEMU calibration, changing stl_mov_select alone switches chroma and matrix row 0 to 4 and grid reference 2 to 0. Original updater replay from empty slots reproduces 829 selected bytes in preview and both REC samples. The packed banks lie outside the captures and remain CPU predictions. ([E2000004](../evidence/2000004-ilce6400-qemu-color-selection.md))
+- **C2000009** `OFFLINE` On five ILCE-6400 2.00 QEMU boots, bank 0 matches all 1,620 predicted bytes in each of 20 preview and REC samples. Only the Y field changes in the 276 differing grid words. A TCG trace verifies both builds and all 810 CPU writes to the eight CamPig windows. ISP use remains open. ([E2000008](../evidence/2000008-ilce6400-qemu-grid-stores.md))
 - **C2660** `OFFLINE` Both original color paths reproduce the three signed Q8 blend stages and the eight packed outputs. The correction reader selects four signed and four unsigned source bytes. The calculator and reader return through their stock callers under staged calibration. ([E2660](../evidence/2660-avcam-color-coefficient-vectors-q8-blends-and-sample-corrections.md))
 - **C2662** `OFFLINE` Both original color paths publish eight transformed coefficients and return from their consumer. The direct caller also writes eight Q16 history words. Two original calls establish the three-valued selector on populated records. ([E2662](../evidence/2662-avcam-color-coefficient-publication-and-three-valued-selector.md))
 - **C2665** `OFFLINE` Both color-correction callers publish a signed 3 by 3 matrix from calibration and history. Replacing the eight preceding coefficients preserves both matrix copies and all ordered output stores in the paired controls. ([E2665](../evidence/2665-avcam-photographic-color-matrix-selection-and-dual-publication.md))
@@ -1821,7 +1859,7 @@ Current knowledge:
 
 Related: [Open Gate user-space recording gates and XAVC S muxer](#img-opengate-user-space-gates)
 
-## Record index (800 files)
+## Record index (804 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -2006,6 +2044,10 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E1997](../evidence/1997-avcam-capture-exposure-split-and-residual.md) |  | Capture exposure components and signed residual |  | Use Python, Unicorn 2.1.4, Capstone 5.0.7 and the corrected project SQLite index. Set PACKET to the directory holding both scripts. Run from the checkout root with independently extracted inputs. |
 | [E1998](../evidence/1998-avcam-astra-output-size-and-geometry-transfer.md) |  | Astra output size and geometry transfer |  | Stock ILCE-6400 v2.00 ORIL is 16,674,456 bytes at `0x635c6000`, SHA-256 `90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e`. The corrected 58,144-row index assigns the unique 504-byte prologue `0x63b1e5f4`… / Run from the repository root with pinned main `e888e0ba`. Use Python, Unicorn 2.1.4, Capstone 5.0.7 and the corrected first-party index with xrefs. Set `PACKET` to the directory containing both scripts. E9105 concerns a… |
 | [E2000](../evidence/2000-avcam-capture-exposure-reference-predicate.md) |  | Capture exposure reference predicate |  | The corrected index gives the predicate one 56-byte S9R row. Its index span extends beyond the last reachable return at `0x63db5774`; / Use Python, Unicorn 2.1.4, Capstone 5.0.7 and the corrected stock project index. Set PACKET to the directory containing both scripts, then run from the repository root. |
+| [E2000001](../evidence/2000001-ilce6400-dynamic-chroma-publication.md) | 2026-12-26 | ILCE-6400 dynamic chroma from input records to eight CPU stores | yes |  |
+| [E2000002](../evidence/2000002-ilce6400-grid-conversion-and-submission.md) | 2026-12-26 | ILCE-6400 nonlinear grid conversion and eight-window submission | yes |  |
+| [E2000004](../evidence/2000004-ilce6400-qemu-color-selection.md) | 2026-12-26 | ILCE-6400 color selection in QEMU preview and recording | yes | the corrected base plus the first delta. Four signed and four unsigned adjustment bytes come from `0x6442fb48`. Both the calculated and published vectors match, including all eight ordered Q16 stores and the signed CPU s… |
+| [E2000008](../evidence/2000008-ilce6400-qemu-grid-stores.md) | 2026-12-26 | ILCE-6400 packed grids in full-system QEMU | yes |  |
 | [E2001](../evidence/2001-avcam-panorama-callback-registration-and-consumers.md) |  | Panorama callback arguments and saved-result consumers |  |  |
 | [E2002](../evidence/2002-avcam-photo-geometry-selection-scaling-and-clipping.md) |  | Photo geometry selection, scaling and clipping |  | The stock ILCE-6400 v2.00 ORIL image contains 16,674,456 bytes at `0x635c6000` with SHA-256 `90d515cfec8b936f1ba9a69dcac462816b880297752a652474d67c4bba39125e`. The corrected SQLite index places these three exact Thumb en… / Place the accompanying scripts together under `PACKET`. Run from the repository root with Python, Unicorn 2.1.4 and Capstone 5.0.7. Supply two local original extractions and the corrected SQLite index. Membership default… |
 | [E2003](../evidence/2003-avcam-panorama-row-overlap-and-allowance.md) |  | Panorama row overlap and allowance |  | The corrected index assigns both exact prologues to S9R. The membership audit checked merged main `dbc5b7e5`, #412, #419 and #421, including the merged exact leaf ledger. E1996 references `0x63d2a1a2` only as the exclusi… / Place the two scripts together under `PACKET`. Run from the repository root with Unicorn 2.1.4, Capstone 5.0.7 and the image-matched corrected index. Optional revisions after the index add local overlap checks. |
