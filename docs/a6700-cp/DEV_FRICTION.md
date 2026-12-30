@@ -151,13 +151,6 @@ Count occurrences per entry (a bullet that names several runs or tasks counts ea
 - Occurrences:
   - 2026-12-12 E9862/E9863: functions entered at boot (0xBCC1C8, 0xBABF4E, 0xBDC4C2..) show NEVER RAN though their callees ran; each claim needed a manual caveat. Idea: print an 'entered before window' hint when a callee ran or the rung shows the task alive.
 
-### F-248 `a6700_trace mmio --addr` rejects a single address
-- Type: bug
-- Category: tooling
-- Status: open
-- Occurrences:
-  - 2026-12-12 E9863: a one-address query had to be written as a one-page `--range`.
-
 ### F-249 the stderr UNMAPPED log caps silently at 64 addresses (CP_MAX_LOGGED)
 - Type: improvement
 - Category: tooling

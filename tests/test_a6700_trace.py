@@ -347,6 +347,7 @@ class TraceV2(unittest.TestCase):
             tr.parse_ic_window("9..3")
         # F-190: LO-HI address ranges
         self.assertEqual(tr.parse_hex_range("f0000000-f0000100"), (0xF0000000, 0xF0000100))
+        self.assertEqual(tr.parse_hex_range("f0000000"), (0xF0000000, 0xF0000004))   # F-248
         self.assertEqual(tr.parse_addr_len("1000-1008"), (0x1000, 0x1008))
         self.assertEqual(tr.parse_addr_len("1000+8"), (0x1000, 0x1008))
         with self.assertRaises(tr.TraceError):
@@ -425,6 +426,20 @@ class LedgerNameTest(unittest.TestCase):
             res = tr._dispatch(args, FIX, None, {}, eng, lambda ic: "-", None)
         self.assertEqual(len(eng.calls), 2)
         self.assertEqual([r["tbs"] for r in res["ranges"]], [1, 0])
+
+    def test_mmio_single_address(self):
+        # F-248: --addr accepts one address, not only LO-HI
+        base = dict(cmd="mmio", targets=[], range="-1", unmodelled=False, side="cp", proc=None, json=True,
+                    no_ledger_names=True, limit=100, file=None, module=None, value=None, pc=None, at=None)
+        build_fixture(FIX)
+        eng = tr.PyEngine(FIX)
+        meta = {"devices": ["RAM", "unimp-x"]}
+        one = tr._dispatch(argparse.Namespace(**dict(base, addr="0xF0000000")), FIX, None, meta, eng,
+                           lambda ic: "-", None)
+        self.assertEqual([r["addr"] for r in one["regs"]], [0xF0000000])
+        none = tr._dispatch(argparse.Namespace(**dict(base, addr="0xF0000100")), FIX, None, meta, eng,
+                            lambda ic: "-", None)
+        self.assertEqual(none["regs"], [])
 
     def test_code_namer_cp_only(self):
         from unittest import mock

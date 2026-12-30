@@ -1678,8 +1678,9 @@ Rules from the friction log:
   groups every watched store in the range by (pc, size, address) with counts and first/last value, next to the `lastw` row.
   [I] until run on a real AP trace: tested on constructed tables only.
 - **Trace queries added for the friction batch C (F-190, F-198, F-199, F-201, F-204, F-208, F-213, F-218).**
-  - *Address ranges (F-190, F-199).* `a6700_trace mmio --addr LO-HI` (or `--range LO-HI`; for `watch`, `--range N` stays the watch
-    range index) keeps the registers in the range; `who-wrote LO-HI` takes a hex range as well as `ADDR+LEN`. A `watch` on a run
+  - *Address ranges (F-190, F-199, F-248).* `a6700_trace mmio --addr LO-HI` (or `--range LO-HI`; for `watch`, `--range N` stays the watch
+    range index) keeps the registers in the range; a single `--addr ADDR` matches the 4-byte register at `ADDR`;
+    `who-wrote LO-HI` takes a hex range as well as `ADDR+LEN`. A `watch` on a run
     without `watch.bin` now says that the file exists only when the run started with `a6700_gate_run --watch SIDE:ADDR+LEN:r|w|rw`.
   - *Value and icount filters (F-213).* `a6700_trace who-wrote ADDR[+LEN] --value V[,V...]` keeps the `lastw` rows whose last value
     is V and the `watch` stores of value V (watch keeps every store, `lastw` only the last). `a6700_trace sends --ic LO..HI`
