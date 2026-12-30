@@ -133,6 +133,8 @@ For subject lookups (an address, symbol, device, or "is E0xxx still valid?") use
 | [ILCE-6400 QEMU packed grids](evidence/2000008-ilce6400-qemu-grid-stores.md) | Preview and REC grid contents, callback timing, CPU stores to RAM and the eight CamPig windows |
 | [ROADMAP.md](ROADMAP.md) | Long-term project roadmap |
 | [opengate-7m3/README.md](opengate-7m3/README.md) | ILCE-7M3 4.04 Open Gate (`OpenGate7M3.mod`) hub: v17-v27 timeline, R726 full 3:2 open gate at 4K 23.976p (camera-verified in v26), failures and retracted claims, safety rules, desqueeze, research-note index |
+| [ILCE-6400 exposure and frame selection](evidence/1300015-avcam-ec-shutter-selection.md) | Original EC [count conversion](evidence/1300013-avcam-ec-count-table.md), [timer dispatch](evidence/1300014-avcam-ec-timer-and-queues.md) and [48 next-frame comparisons](evidence/1300016-avcam-next-ec-frame.md) |
+| [ILCE-6400 EC startup](evidence/1300021-avcam-ec-startup.md) | Paired observations of the mode sequencer, AF delivery and four frames with suppressed exposure writes |
 | [WIFISYNC_MOD.md](WIFISYNC_MOD.md) | Camera-side WiFiSync mod design: 5 GHz AP, read-only Sony Fsys transfer, HTTP `:8765`, Smart Single-Best, power states, Phase 0–2 gates |
 | [WIFISYNC_PORTING.md](WIFISYNC_PORTING.md) | Cross-body porting guide and verification checklist for WiFiSync |
 | [CODEC_DESIGN.md](CODEC_DESIGN.md) | High-bit-depth Cortex-A5 codec architecture and constraints (`E0758`) |
