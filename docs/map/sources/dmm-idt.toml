@@ -28,8 +28,12 @@ OSD A/B unit 0x4092e, the ILCE-7M3 4.04 config parse and its ERR_DMM 0xe0b00 loo
 six-body package extent/rule matrix including ILCE-6400A 1.01 and ILCE-7C 2.03, the
 static AllocNew caller scan on the ILCE-6400 and ILCE-7C av-cam images, the
 sabin/idt_cam.bin preload and the 0xF3030000 IDT/RCRAW read-back that couples to that
-allocation failure, and the ILCE-6000 synthetic DmmConfig.bin rebuild. Not covered:
-the semantic meanings of idt_cam.bin's +0x20..+0x7C header words and 37 section payloads beyond structural header/directory layout (E0849), av-cam's
+allocation failure, the ILCE-6400 sum map and miniRAW banks, and the ILCE-6000
+synthetic DmmConfig.bin rebuild. Beyond the structural work (E0849, E2759), E1600016
+and E1600015 test the IDT row commands and the ARM exposure path from the sum map.
+E1600017 follows the records into later timing and shutter-count decisions.
+Still open are the full controller
+semantics, the numeric reduction from miniRAW to the sum map, av-cam's
 allocation consumers that are not statically resolved here (the 4.04 call site is not
 imaged on this host), GRM allocator internals (see the
 l3-userspace area), DMM code on the CXD90057 (BIONZ XR) bodies, the /setting writer or
@@ -131,6 +135,10 @@ records = [
   "E1600007",
   "E1600008",
   "E1600009",
+  "E1600016",
+  "1600016-idtdmm/summap.toml",
+  "E1600015",
+  "E1600017",
 ]
 # Read in full and checked claim by claim (see docs/map/CURATION_PLAN.md).
 deep_reviewed = [
@@ -280,6 +288,32 @@ summary = """
 The 4 KiB MMIO page at PA 0xF3030000 shared by the RCRAW/IDT driver. The ILCE-6400 rule
 table marks +0x17C4 write-only (the firmware writes 0x16796000); the ILCE-7M3 4.04 av-cam
 reads that word back as a buffer address, so a zero read becomes a NULL base at 0xB0."""
+
+[[entity]]
+id = "dmm.idt-summap"
+kind = "process"
+name = "ILCE-6400 2.00 IDT sum map and miniRAW banks"
+aliases = [
+  "summap.adrs", "smap", "miniRAW", "44x30", "48x26", "S_KickFOPD", "S_SetIDTSA", "S_KickIDTSA",
+  "0x20600", "0x80020500", "0x1679a390", "0x7679a390", "0x643d1b58", "0x643f5054", "0x63babd98", "0x63babe12",
+  "0xfe413e80", "0xfe442e80", "0x63b384ec", "0xf3020280", "0xf302051c", "0xf3020d44", "0xf30317c0",
+  "0xf30317c8", "0xf303108c", "0xf3031098", "0xf30310b0", "0xf303000c", "0x4a004390",
+  "0x63db2100", "0x63db2104", "0x63b33daa", "0xf3031094", "0x50094", "0x40288", "0x9b14",
+  "0x63826124", "0x640d2310", "0x63b63934", "0x63b64d08", "0x63b64b4c", "0x63b6550a",
+  "0x643ea174", "0x6449c6bc", "0x6442fd48", "0x643e89f4", "0x643f09bc", "0x643f0a3c",
+  "0x643f09c8", "0x64353588", "0x64353630", "0x64351954", "0x642fd83c", "0x642fde82",
+  "0x63b77294", "0x63db8a48", "0x63db8290", "0x63928b74", "0x63864824",
+  "IDT row clamp", "spatial exposure response", "point mask", "pending shutter count",
+]
+summary = """
+The CPU posts a miniRAW input and the sum-map PA in alternating IDT records.
+It publishes the preceding descriptor on the next active kick. The observed
+Movie transition changes the published geometry while the caller skips the reader.
+The candidate slot-11 row addresses and clamp are inferred from the packaged
+controller image. In bounded ARM replays, a mask built from registered point
+inputs selects logarithmic grid cells for a signed exposure correction. The
+countdown selects the timing lane. A separate exposure entry can change the
+next pending count even when the main timing field stays fixed."""
 
 [[entity]]
 id = "dmm.err-dmm"
@@ -1085,3 +1119,44 @@ entities = ["dmm.ko"]
 status = "verified-offline"
 text = "dmm.ko K2D (105/106 SPEC_READY; dmm_udm_procfs_ReadLocalQue DECOMPILED): Unicorn replay verifies 11 /proc/udm/dmm_* entries created by CreateProcfs, proc_write ASCII limit parsing (ret=3 for '42\\n'), c_dmm_log_* objects, 6 vmlinux.bin imports, 61 strings, and live sony-a6400 QEMU snap-ready read-only cross-check confirms 11/11 procfs schemas (157,654 B)."
 evidence = ["E1600009"]
+id = "C1600011"
+entities = ["dmm.idt-summap", "dmm.unit", "dmm.idt-f303"]
+text = "ILCE-6400 2.00 av-cam names unit 0x20600 + 0x4390 (PA 0x1679a390) as the IDT sum map. FOPD programs AIF channel 18 for a half of 0x80020500. The 0xf303108c upload pairs the staged miniRAW address at +0x120 with the sum map at +0x158. The tested QEMU build models FOPD status without the miniRAW payload and has no handler for IDT request bit 1 at 0xf303000c. After Movie the published shape becomes 48 x 26 while the reader cache remains 44 x 30. M1 records 29 full reads of 1,320 zero halfwords at 0x63babe12. Synthetic values were checked only in Unicorn."
+evidence = ["E1600016"]
+
+id = "C1600012"
+entities = ["dmm.idt-summap", "dmm.idt-cam"]
+status = "inference"
+text = "Under a partial decode of idt_cam.bin, slot 11 pairs miniRAW lines at local 0xe800 and 0xf000. It derives a work window from upload +0x150, replaces +0x158 with 0x4a004390 and describes rows at that alias plus 2 x width x (row - 1). The other endpoint selects local 0xf980 or 0x10180. Slots 14 and 12 independently reference the same alias. Dispatch, bus routing, pixel arithmetic and transfer execution remain unverified."
+evidence = ["E1600016"]
+
+id = "C1600008"
+entities = ["dmm.idt-summap"]
+text = "ILCE-6400 2.00 ARM store 0x63db2104 clears upload byte +0x168 in both banks and leaves the pad and +0x16a halfword intact. All 40 saved jobs have the flag clear. In 17 sections of idt_cam.bin, 54 local r4 literal references match all 43 command starts predicted from table delimiters. Only the three-array split into eight-byte elements gives common entries for both keys 0 and 1 across all 17 sections."
+evidence = ["E1600015"]
+
+id = "C1600009"
+entities = ["dmm.idt-summap", "dmm.idt-cam"]
+status = "inference"
+text = "Under the bounded scalar decode, slot 11 selects command 0x221c via 0x24fe. The sum-row pointer operand at file 0x9b14 selects key 100. Flag 1 at +0x168 would cap local unsigned halfwords at +0x16a before row submission. The last look-ahead starts just beyond the active miniRAW image. Event routing, transfer execution and the arithmetic that first fills the row remain open."
+evidence = ["E1600015"]
+
+id = "C1600010"
+entities = ["dmm.idt-summap"]
+text = "Original ILCE-6400 2.00 ARM code registers constructed point records at 0x63826124. The reducer at 0x63b6550a reads 1,320 logarithmic cells under a 5 x 5 closing of the projected mask. Moving nine identical high samples into the selected row changed halfwords +4 and +28 of both exposure records from 0x14dc to 0x14e3 in three startup replays. In settled preview the queries changed and the records did not. No sensor or shutter response was measured."
+evidence = ["E1600015"]
+
+id = "C1600013"
+entities = ["dmm.idt-summap"]
+text = "The E1600015 startup codes 0x14dc and 0x14e3 both give EC count 3. The first post publishes distinct exponent values at 0x64353630 but retains the previous timing lane. With countdown zero one interval later, the original code selects the rewritten main entry and packs 0x7e2f or 0x80bd into an indexed 21-byte record. A late scene request can replace the alternate entry and change the following floor decision without changing that pair. Physical delivery remains open."
+evidence = ["E1600017"]
+
+id = "C1600014"
+entities = ["dmm.idt-summap"]
+text = "With the original 0x40ac handler setting byte 1, swapping sum cells 99 and 143 between 419 and 420 changes 0x643f09c8 from 0x14e7 to 0x14e8 on B1/B2 frame 111 and B3 frame 107. The fourth conversion gives 3 or 2. At 0x63928b74 one interval later the pending count becomes 4 or 2. Bias requests -1 and +1 move the same split to 333/334 and 527/528. The later 41/42 control gives 4 or 3 before rounding and 4 in both cases afterwards."
+evidence = ["E1600017"]
+
+id = "C1600015"
+entities = ["dmm.idt-summap"]
+text = "In the saved G2 and G3 preview profiles, 483/484 on opposite sides of the nine-cell mask leaves the default record unchanged. Original dispatch of 0x40ac with byte 1 routes through 0x63db8290. The swap then moves the main halfword from 0x13e8 to 0x13e9 and the next packed field from 0xec to 0xf0. On B1 the 0x4038 meter input before the update removes the 419/420 difference. The same input before the equal-tag job leaves the earlier decision intact."
+evidence = ["E1600017"]
