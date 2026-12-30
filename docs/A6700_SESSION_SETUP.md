@@ -497,6 +497,32 @@ use `-processor AARCH64:LE:64:v8A -loader BinaryLoader`; never import these file
 - **ILCE-6400 only.** [The two still EE verifiers](evidence/1300009-avcam-cs-command-rows.md#inputs-and-setup)
   accept an updater image. `--reverse` changes the replay order. `--delay-latch` permits exactly one
   guest delay store and readback. Neither tool uses the ILCE-6700 setup.
+- **ILCE-6400 codec replay.** [The IMOLA input verifier](evidence/3600025-vcdcodec-input-format.md#inputs-and-setup)
+  and [the AVC geometry verifier](evidence/3600024-vcdcodec-avc-geometry.md#inputs-and-setup)
+  accept the ILCE-6400 updater files with `--avcam` and `--vcd`. For
+  `vcdcodec_avc_geometry`, `--reverse` reverses both the size and seed order
+  for a second run with the same expected receipt. The [MBP length verifier](evidence/3600027-vcdcodec-mbp-lengths.md#inputs-and-setup)
+  accepts the same image arguments and uses `--reverse` to reverse the eight
+  main cases and the two controls with identical slot lengths.
+  The [PICTURE verifier](evidence/3600030-vcdcodec-picture-opa.md#inputs-and-setup)
+  takes `--vcd` and `--captures`. The latter selects an existing private
+  P62 archive with `m64-hd` and `m64-30` directories. The verifier
+  starts no emulator process and does not recreate missing captures.
+  The [INIT and channel verifier](evidence/3600031-vcdcodec-activation.md#inputs-and-setup)
+  takes `--dev` for the four updater images and `--captures` for the
+  same P62 directories plus the two model readback logs under `status/`.
+  For [the seven response consumers](evidence/3600033-vcdcodec-command-results.md#inputs-and-setup),
+  add `--channel-comparison` to the PICTURE verifier. Supply `--avcam`
+  or keep the stock sibling layout under `dev/`. Use the separate
+  `--captures` archive with all six P72/P73 sessions.
+  [The result ring verifier](evidence/3600034-vcdcodec-result-ring.md#inputs-and-setup)
+  uses the same six `--captures` sessions and `--dev` for the four
+  updater components. Add `--reverse` to change the order of the
+  recordings without changing the order of commands within each.
+  [The observed result replay](evidence/3600035-vcdcodec-observed-ring.md#inputs-and-setup)
+  takes `--vcd` and `--captures` for the separate nine-run P75 archive.
+  Its `--reverse` changes the recording order and retains the measured
+  delivery order inside each recording.
 - **Ghidra jar output:** no `buildGhidraJar` target exists in the working tree (searched
   2026-12-01). An uncommitted `.gitignore` entry describes `/ghidra.jar` as build output copied
   to the repository root; no tool in the tree writes it. The MCP jar builds to
