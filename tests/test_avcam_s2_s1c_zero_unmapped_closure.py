@@ -307,8 +307,8 @@ class SyntheticS1cZeroUnmappedAccountingTests(unittest.TestCase):
         self.assertEqual(shard["domain"], "1C")
         fn = shard["functions"]
         self.assertEqual(fn["total"], 336)
-        # E1300002 promotes 51 1C / 39 2B DECOMPILED functions to SPEC_READY.
-        self.assertEqual((fn["unmapped"], fn["located"], fn["decompiled"], fn["spec_ready"]), (0, 0, 125, 211))
+        # E1300002 promotes 51 and E1300035 promotes 8 1C DECOMPILED functions to SPEC_READY.
+        self.assertEqual((fn["unmapped"], fn["located"], fn["decompiled"], fn["spec_ready"]), (0, 0, 117, 219))
         self.assertEqual(fn["unmapped"] + fn["located"] + fn["decompiled"] + fn["spec_ready"], 336)
         self.assertTrue(any("E4012" in note for note in shard["notes"]))
 
