@@ -23,6 +23,8 @@ For subject lookups (an address, symbol, device, or "is E0xxx still valid?") use
 
 | Document | Purpose |
 | --- | --- |
+| [Mode transitions](evidence/1300011-avcam-mode-directory-and-replies.md) | ILCE-6400 mode scripts, response gates and [checks against the E8146 QEMU frames](evidence/1300012-avcam-mode-history.md). |
+| [S1 half press](evidence/1300020-avcam-s1-half-press.md) | ILCE-6400 S1 input, the 0x111 → 0x103 transition, the EC source and the gated shutter comparison. |
 | [CURRENT_STATE.md](CURRENT_STATE.md) | Dated checkpoints for L2 boot, L3 user space, physical UVC/PTP, QEMU and multi-device research |
 | [LCD resolution and still EE rate](evidence/2600013-a6400-display-quality-and-still-ee.md) | ILCE-6400 2.00 updater replay, E0740 correction, [Backup return values and SetSave](evidence/3100001-a6400-panel-backup-returns-and-set-save.md), [native finder and monitor controls in QEMU](evidence/3100002-a6400-native-finder-and-still-preview.md), [why Display Quality is dimmed at High](evidence/3700026-a6400-display-quality-power-predicate.md), [battery input, capture inhibition and panel requests](evidence/3700027-a6400-display-quality-battery-and-inhibit.md) |
 | [AVCAM_RESEARCH_MAP.md](AVCAM_RESEARCH_MAP.md) | `av-cam.bin` Phase 0 output: measured ORIL profile, ten domain shards, and the deep research required per area (`E0759`) |
