@@ -1384,6 +1384,21 @@ The [ILCE-6400 VPH experiment](evidence/1300026-avcam-vph-register-sequence.md#i
 is separate from AP/CP captures. `avcam_vph_transition` takes `--image`
 and an optional `--reverse`. Add `--qemu-dir` with `--system-sha256` for
 qtest, or `--tcg-log`, `--tcg-sha256` and `--cycles` for a recorded series.
+**ILCE-6400 audio DSP companion.** The [SA1 Zoom NR verifier](evidence/3600028-vcdcodec-sa-zoom.md#inputs-and-setup)
+accepts `--sabin-dir` for the three ILCE-6400 audio programs. Use `--lpcm-first`
+for the first-slot comparison. The optional `--capture` and `--capture-sha256`
+pair selects an existing c1c checkpoint. These addresses belong to the older body.
+The [ARM and SA1 comparison](evidence/1300027-avcam-sa1-handoff.md#inputs-and-setup)
+uses `python -m tools.research.avcam_sa_handoff --dev "$dev"` for the
+updater-only sweep. Its optional `--capture` and `--capture-sha256` pair
+selects a P55 log and matching RAM windows from the same emulated process.
+Add `--positions` for the [AIP controls and P74 traces](evidence/1300032-avcam-aip-positions.md#inputs-and-setup).
+For the [paired interior observation](evidence/3600032-sa-interior-start.md#inputs-and-setup),
+use `--positions --terminal-cycle 3` and the separate Zoom NR manifest.
+The [PCM verifier](evidence/3600029-vcdcodec-sa-pcm.md#inputs-and-setup)
+accepts `--sabin-dir` and uses `--capture` with `--capture-sha256` for
+`c1record` metadata. Use `--attempt 1..5` to select one matching recording
+cut in a series. Without a capture it runs the mode-0x28 controls.
 
 ### 3.0 Run controller mode (default; acceptance E9399, snapshots E9396, rules in `docs/a6700-cp/FINDINGS.md` section (e))
 

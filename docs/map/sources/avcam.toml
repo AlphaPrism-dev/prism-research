@@ -53,6 +53,8 @@ records = [
   "E1300025",
   "E1300026",
   "manifests/1300026-vph-probes.tsv",
+  "E1300027",
+  "E1300032",
 ]
 deep_reviewed = [
   "E0759",
@@ -86,6 +88,8 @@ deep_reviewed = [
   "E1300024",
   "E1300025",
   "E1300026",
+  "E1300027",
+  "E1300032",
 ]
 not_covered = """
 DMM kernel driver internals (dmm-idt area), per-mod FilmSimulations/SLog3Ext userland
@@ -239,6 +243,15 @@ name = "ILCE-6400 XAVC S 4K first picture selection"
 address = "0x6369bfa0"
 aliases = ["ABCDFrameConverterImpl", "judge_start", "4K 24p", "0x636f2148", "0x6369c554", "0x63c3d2d0", "0x6412d74c"]
 summary = "The normal 24p and 30p timing routines arm the YC and audio inputs. A successful YC frame comparison precedes the first 0x103 video request."
+id = "avcam.sa1-handoff"
+name = "SA1 program table and Zoom NR release receiver"
+aliases = ["avcam_sa_handoff", "0x639eef50", "0x639eefb0", "0x639eefec", "0x63d661a4", "0x63d661be", "0x63a7d24e", "0x63a7d27c", "0x639ef290", "0x639ef24e"]
+summary = "The ARM loader resolves three SABINs. The driver posts 2 through the noncached mapping and uses different consumers for re-arm and final close."
+
+id = "avcam.aip-positions"
+name = "ILCE-6400 AIP position query and initial Zoom NR cursors"
+aliases = ["GetEeAp", "0x639ef20c", "0x63d65e7a", "0x63d65016", "0x63d6440c", "0x639e467c", "0xf3421014", "0xf342101c", "0x639ef242", "0x639ef286", "0x639eedd4", "0x6438ae34", "0x6438d348", "0x3e843d08", "P74"]
+summary = "AIP supplies a last-word address. The ARM driver stores an exclusive position independently of the allocation base before initializing four share positions."
 
 # ---------------------------------------------------------------- claims
 
@@ -262,6 +275,15 @@ entities = ["avcam.vph_service"]
 status = "verified-offline"
 text = "With the original guest driving an empty qtest board, the optional VPH cadence allowed preview return at virtual tick 39 and at 79 with tick 39 omitted. With the option off, 81 service invocations retained output 6. Advancing virtual time between the five loads at ticks 27 through 31 also restored 4. This tests the modeled device and a deliberately varied read schedule. The physical cadence remains open."
 evidence = ["E1300026"]
+id = "C1300038"
+entities = ["avcam.a6400_map_build", "avcam.sa1-handoff"]
+text = "The ILCE-6400 v2.00 ARM program table selects the integrated encoder and Zoom NR. With the original kernel conversions, both driver branches post 2. Of 261 tested words, only the value 3 admits the phase-5 close command. The re-arm test admits 0 and 3. Across four QEMU movie modes, 25 ARM and scalar replays matched all 512 bytes at the first receiving load and all 12 close messages. The 13 early stops include two intervening ARM cursor stores each. Wake timing remains an emulator assumption."
+evidence = ["E1300027", "E3600028"]
+
+id = "C1300043"
+entities = ["avcam.sa1-handoff", "avcam.aip-positions"]
+text = "Across 1,289 AIP queries the original ILCE-6400 ARM windows matched the driver and producer stores for 1,240 live values, twelve first-use base selections and 37 inactive calls. All twelve captured starts used the ring base. In independent inputs with the next sampled word supplied before start, the four positions followed the exclusive address and both producers were one 3,200-byte step ahead. Actual scheduling of the earlier interior case is unobserved."
+evidence = ["E1300032", "E1300027"]
 
 [[claim]]
 id = "AVC01"

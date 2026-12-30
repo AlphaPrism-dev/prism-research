@@ -242,6 +242,10 @@ progress dashboards and JSONL ledgers. The generated SQLite databases live under
 | IMOLA command responses | [E3600033](evidence/3600033-vcdcodec-command-results.md) | [Two-channel ledger](evidence/manifests/3600033-vcdcodec-command-results.tsv) | `vcdcodec_picture_opa --channel-comparison` | `test_vcdcodec_picture_opa` |
 | IMOLA result ring | [E3600034](evidence/3600034-vcdcodec-result-ring.md) | [Two schedules](evidence/manifests/3600034-vcdcodec-result-ring.tsv) | `vcdcodec_result_ring` | `test_vcdcodec_result_ring` |
 | IMOLA observed publication order | [E3600035](evidence/3600035-vcdcodec-observed-ring.md) | [Return and cursor ledger](evidence/manifests/3600035-vcdcodec-observed-ring.tsv) | `vcdcodec_observed_ring` | `test_vcdcodec_observed_ring` |
+| SA1 Zoom NR | [E3600028](evidence/3600028-vcdcodec-sa-zoom.md) | `C9R_residue.json` | `vcdcodec_sa_zoom` | `test_vcdcodec_sa_zoom` |
+| ARM and SA1 exchange | [E1300027](evidence/1300027-avcam-sa1-handoff.md) | [P55 records](evidence/manifests/1300027-sa-zoom-runs.tsv) | `avcam_sa_handoff`, `_avcam_sa_trace` | `test_avcam_sa_handoff` |
+| AIP position and terminal pair | [E1300032](evidence/1300032-avcam-aip-positions.md) and [E3600032](evidence/3600032-sa-interior-start.md) | [P74 probes](evidence/manifests/1300032-aip-position-probes.tsv) and [runs](evidence/manifests/1300032-aip-position-runs.tsv) | `avcam_sa_handoff --positions`, `_avcam_sa_position` | `test_avcam_sa_handoff` |
+| SA1 PCM | [E3600029](evidence/3600029-vcdcodec-sa-pcm.md) | `C9R_residue.json` | `vcdcodec_sa_pcm` | `test_vcdcodec_sa_pcm` |
 | `SPICA` / `CCNR` (`#spica`) | `docs/SPICA_RESEARCH_MAP.md` | `docs/spica-map/` (7 shards) | `spica_` | `test_spica_` |
 | `IDT_CAM` & `DMM` (`#dmm-ko`/`#idtdmm`) | `docs/IDTDMM_RESEARCH_MAP.md` | `docs/idtdmm-map/` (7 shards) | `idtdmm_`, `dmm_`, `idt_` | `test_idtdmm_`, `test_dmm_`, `test_idt_` |
 | `dmm.ko` kernel module (`#dmm-ko`) | `docs/DMMKO_RESEARCH_MAP.md` | `docs/dmmko-map/` (8 shards, 1 JSONL ledger) | `dmmko_` | `test_dmmko_` |

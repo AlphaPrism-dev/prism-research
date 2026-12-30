@@ -1,0 +1,45 @@
+av	63927134	vdpre
+av	639ef20c	request	r0+0x24:28	r1+0x1c8:56
+av	63d65e9e	get_ap	r0+0x58:88	r0+0x610:8	r1:16
+av	63d6441c	check_mode	r5+0x58:88
+av	63d64436	check_ready
+av	639e8d86	wp0
+av	639e8d90	wp1
+av	639e8d9a	wp2
+av	639e8da4	status1
+av	639e8dac	status2
+av	639e8dbc	log_select	sp:24	r4:64
+av	639e8dc6	log_level
+av	63d63392	ready0
+av	63d6339a	ready1
+av	63d633a2	ready2
+av	63d64440	pointers	sp:15
+av	63d64460	service	r4:12
+av	63d65ea0	returned	sp+0x4:16
+av	639ef228	observed	r5+0x24:28	sp+0x10:8
+av	639ef242	saved_wp	r5+0x24:28
+av	639ef286	saved_base	r5+0x24:28	sp+0x4:20
+av	63d66312	step_factor	sp:20
+av	63d6631e	step_bytes	sp:20
+av	63d66332	step_out
+av	639ef24e	cursor_write	r6+0x1c8:56
+av	639ef290	alternate_write	r6+0x1c8:56	sp+0x4:20
+av	639ef2a0	reply	r5+0x24:28	r6+0x1c8:56
+av	63d66482	configured	r4+0x24:28
+av	639eedba	begin_nr	r4+0x1c8:56	r5+0x24:28
+av	639eedd4	read_origin	r4+0x1c8:56	r5+0x24:28
+av	639eede6	all_positions	r4+0x1c8:56
+av	639eee14	live_op	r4+0x1c8:56
+av	63d661a4	write_flag	r0+0x1c8:56
+av	63d661be	read_flag	r0+0x1c8:56
+av	63d65df6	bounds	sp+0x4:16
+av	63d65e60	lanes	sp+0x4:12
+av	63d64486	program	r0+0x610:8
+av	63d64174	channels	r0+0x7c:4
+av	63d661e6	signal
+av	639eef50	stop_path	r0:64
+av	639eefec	progress5
+av	639eeff2	terminate_ok
+av	639eefe6	progress4
+av	639eef86	shortcut
+av	639ef1ce	close_result

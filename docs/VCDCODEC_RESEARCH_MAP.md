@@ -90,6 +90,18 @@ container with evidence; the shard file records the move.
 C2C carries only research questions in Phase 0: no SABIN container proves that
 SPS/PPS/VUI emission lives in one, so none is claimed.
 
+[E3600028](evidence/3600028-vcdcodec-sa-zoom.md) follows the SA1 Zoom NR
+audio controller and worker in C9R. The stock code writes 3 to shared word
++0x1f8 for requests 1 and 2 after checking the selected producer. The
+offline runs schedule the two processors explicitly. The two retained HD
+runs identify the three files. Hardware wakeups and the full noise reduction
+path remain open.
+
+[E3600029](evidence/3600029-vcdcodec-sa-pcm.md) follows request 0 across
+successive SA1 iterations. It separates the first block held by the
+controller, zero fill on a large initial backlog, stereo transfers over
+independently wrapping rings, and the worker's alternate PE path.
+
 ## 4. Seeding and state discipline
 
 Every item cites its source: E0815, the committed map source, the Phase-0 recipe,
