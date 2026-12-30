@@ -120,6 +120,8 @@ For subject lookups (an address, symbol, device, or "is E0xxx still valid?") use
 | [ILCE-6400 PMIC regression](../tests/test_qemu_clkrst_pmic_uhs_hdmi.py) | QMP event ownership and reason for warm reset and GPIO power-off under qtest |
 | [TOOLCHAIN.md](TOOLCHAIN.md) | Qualified current/legacy research tools, dependency pins, QEMU compatibility checks and rollback |
 | [DEPENDENCY_WORKFLOW.md](DEPENDENCY_WORKFLOW.md) | Create a separate ELF inventory and trace bounded ARM module dependencies on Windows, macOS or Linux |
+| [WBI card export checks](../tests/test_qemu_wbi_media_flows.py) | Directory spelling and binary file identity on synthetic SDHC images, including zero-length files and repeat exports |
+| [DEPENDENCY_WORKFLOW.md](DEPENDENCY_WORKFLOW.md) | Dependency and call-chain tracing workflow |
 | [A6700_ADDRESS_MAP.md](A6700_ADDRESS_MAP.md) | Canonical table translating ELF virtual addresses, file offsets and Ghidra addresses for the ILCE-6700 artifacts; converter `tools.research.a6700_address_map`. |
 | [A6700_DUMPING_GUIDE.md](A6700_DUMPING_GUIDE.md) | User how-to for an ILCE-6700 owner: why a full dump is needed, the step-by-step capture with the repo's tool, checking the result, placing files for the emulator, sharing without publishing firmware, FAQ and troubleshooting, with an evidence appendix |
 | [REPRODUCE_A6700.md](REPRODUCE_A6700.md) | Reproducing the ILCE-6700 environment from inputs alone: firmware 2.00 / dump (A), Sony GPL kernel source (B), host tools (C) with paths, sizes and SHA-256 (manifest `tools/research/a6700_inputs.toml`), and the one bootstrap command that runs every tool's `ensure_ready()` (`tools.research.a6700_setup`) |
