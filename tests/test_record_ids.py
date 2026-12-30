@@ -6,6 +6,7 @@ registry and map sources of this checkout.
 from __future__ import annotations
 
 import os
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -230,6 +231,70 @@ class KnowledgeMapIdsTest(unittest.TestCase):
             self.assertIn("next claim:    C2300001", text)
             with self.assertRaises(km.MapError):
                 km.next_ids("no-such-area", root)
+
+    def test_next_ids_includes_multiple_commits_without_changing_the_checkout(self):
+        work = PROJECT_ROOT / "artifacts" / "tests"
+        work.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=work) as tmp, _NoRuns():
+            root = make_root(tmp)
+
+            def git(*args):
+                result = subprocess.run(
+                    ["git", "-C", str(root), "-c", "user.name=Test",
+                     "-c", "user.email=test@example.invalid", "-c", "commit.gpgSign=false",
+                     "-c", f"core.hooksPath={root / 'empty-hooks'}", *args],
+                    check=True, capture_output=True, text=True,
+                )
+                return result.stdout.strip()
+
+            git("init", "--quiet", "--template=")
+            source = root / km.SOURCES_DIR_REL / "qemu-a6700.toml"
+            original = source.read_text(encoding="utf-8")
+            # The first ref supplies the record, the second ref the claim.
+            record = root / km.EVIDENCE_DIR_REL / "6700023-test.md"
+            record.write_text("# E6700023\n", encoding="utf-8")
+            git("add", "-f", ".")
+            git("commit", "-qm", "Record")
+            first = git("rev-parse", "HEAD")
+            record.unlink()
+            source.write_text(original + "[[claim]]\n  id='C6700030'\n", encoding="utf-8")
+            nested = root / km.EVIDENCE_DIR_REL / "attachments"
+            nested.mkdir()
+            (nested / "6700098-test.md").write_text("", encoding="utf-8")
+            for directory, name in ((km.GATES_DIR_REL, "e2300012-gate.txt"),
+                                    (km.NOTES_DIR_REL, "e2300015-note.txt")):
+                (root / directory).mkdir(parents=True, exist_ok=True)
+                (root / directory / name).write_text("", encoding="utf-8")
+            git("add", "-f", ".")
+            git("commit", "-qm", "Claim and observations")
+            git("branch", "second")
+            source.write_text(original + '[[claim]]\nid = "C2300040"\n', encoding="utf-8")
+            for directory in (km.GATES_DIR_REL, km.NOTES_DIR_REL):
+                for path in (root / directory).iterdir():
+                    path.unlink()
+            untracked = root / km.EVIDENCE_DIR_REL / "6700008-local.md"
+            untracked.write_text("# E6700008\n", encoding="utf-8")
+            state = git("status", "--porcelain")
+            local = km.next_ids("qemu-a6700", root)
+            self.assertIn("E6700009", local)
+            self.assertIn("C6700004", local)
+            refs = [first, "second", "HEAD"]
+            both = km.next_ids("qemu-a6700", root, also_refs=refs)
+            self.assertIn("E6700024", both)
+            self.assertIn("C6700031", both)
+            other = km.next_ids("libmpr", root, also_refs=refs)
+            self.assertIn("E2300016", other)
+            self.assertIn("C2300041", other)
+            self.assertEqual(km.next_ids("qemu-a6700", root), local)
+            self.assertEqual(git("status", "--porcelain"), state)
+            for ref in ("no-such-ref", "--help", "HEAD:docs", ""):
+                with self.subTest(ref=ref), self.assertRaises(km.MapError):
+                    km.next_ids("qemu-a6700", root, also_refs=[first, ref])
+            source.write_text("[[claim", encoding="utf-8")
+            git("add", "-f", ".")
+            git("commit", "-qm", "Malformed source")
+            with self.assertRaisesRegex(km.MapError, "qemu-a6700.toml"):
+                km.next_ids("qemu-a6700", root, also_refs=["HEAD"])
 
     def test_find_matches_both_forms(self):
         self.assertEqual(km.NAME_EID_RE.findall("e9641_cp_gates.txt"), ["9641"])

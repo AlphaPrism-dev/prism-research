@@ -2221,6 +2221,11 @@ check` refuses a new one ([docs/map/README.md](map/README.md#ids)). Names of exi
 and notes (`e9883-*`) stay as they are. Implementer and test runs use their own prefixes
 (`det-*`, `mb-*`, `lay-*`, `p003*`), never a bare E-id (F-089).
 
+For parallel work in this lane, add `--also-ref REF` to `knowledge_map next-ids`
+for each [local branch or commit](map/README.md#choosing-ids-across-open-branches)
+whose committed ids should also count. This does not inspect another checkout's
+untracked files.
+
 ### 5.1 Agent rules moved from `emulators/qemu-a6700/AGENTS.md` (full text; the AGENTS file links here)
 
 These rules apply exactly as written; the AGENTS file keeps a one-line pointer to each.
