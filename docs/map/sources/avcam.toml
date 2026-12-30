@@ -35,6 +35,7 @@ records = [
   "E1300009",
   "E1300010",
   "E1300018",
+  "E1300019",
 ]
 deep_reviewed = [
   "E0759",
@@ -56,6 +57,7 @@ deep_reviewed = [
   "E1300009",
   "E1300010",
   "E1300018",
+  "E1300019",
 ]
 not_covered = """
 DMM kernel driver internals (dmm-idt area), per-mod FilmSimulations/SLog3Ext userland
@@ -106,6 +108,14 @@ name = "ORIL v4 header, ARM stub, and service table"
 address = "0x635c6000"
 aliases = ["0x635c6030", "0x635c60b4", "0x635c60d8"]
 summary = "9 vector words (+0x0c..+0x2c), 20-byte ARM entry stub (+0x30..+0x44), loader descriptor (+0x14 -> 0x635c60b4), and 209-word runtime service table at 0x635c60d8."
+
+[[entity]]
+id = "avcam.ec_adc"
+kind = "module"
+name = "ILCE-6400 2.00 EC client and synchronous ADC service"
+address = "0x63a59708"
+aliases = ["ADC_GET_DATA", "TSK_ADC", "avcam_ec_adc", "0x00720018", "0x63864184", "0x63864188", "0x638641b2", "0x63a59a1a", "0x63a596a8", "0x64438964"]
+summary = "The ADC service registers a synchronous cache reader through the ORIL service table. EC consumes the halfword at message +6 even when the send fails."
 
 [[entity]]
 id = "avcam.xbuild"
@@ -284,6 +294,10 @@ entities = ["avcam.still-ee", "avcam.a6400_map_build"]
 status = "verified-offline"
 text = "In the observed ILCE-6400 QEMU preview with CS ID 0x102, an active finder skips the still EE rate load. Across two builds the EC worker retained the previous mode for four intervals on all 18 exits from fast finder mode, publishing (0,1) instead of (4,0). The next selector can then produce 2/4/4. An independent phase test explains 1/1/1. Standard kept 4/4/4 for all 3416 complete intervals. The guest deadline is relative to the following task input. Physical refresh rate remains unknown."
 evidence = ["E1300018", "E1300010", "E1300009", "E8146"]
+id = "C1300022"
+entities = ["avcam.a6400_map_build", "avcam.ec_adc"]
+text = "On ILCE-6400 2.00 updater 90d515cf, EC client 0x63864184 sends ADC_GET_DATA (0xfff0) to 0x00720018. Original UIPC dispatches to 0x63a59708. For preset unit 0, channel 2, 0x63a596cc copies the halfword at 0x64438968 to message +6. Initialization and all three E8146 QEMU states agree on 0xffff. Without registration, send returns 0xfffffc04 and 0x638641b2 reads the previous block contents. Sample freshness and live scheduling remain open."
+evidence = ["E1300019", "E8146"]
 
 # ---------------------------------------------------------------- frontier
 
