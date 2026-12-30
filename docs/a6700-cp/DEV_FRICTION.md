@@ -207,18 +207,6 @@ Count occurrences per entry (a bullet that names several runs or tasks counts ea
 - Occurrences:
   - 2026-12-12: the checker cannot load an edited pi extension because the module is not resolvable from the tool directory; the extension load stays unchecked.
 
-### F-256 the launcher prints only the first 12 zero-hit gate labels ("+N more") and only labels with hits in the hit table
-- Type: improvement
-- Category: tooling
-- Status: open
-- Occurrences:
-  - 2026-12-12 E9865: "+1 more" hid the 14th zero-hit label of the first SIO cold run; the hit table prints only labels with hits, so a zero was read from the log by hand.
-  - 2026-12-12 E9865c: 4 labels hidden (`+4 more`); counts re-read from `pc_gates.log`.
-  - 2026-12-12 E9870: "+10 more" (22 of 36 labels zero); the missing labels were listed by hand.
-  - 2026-12-12 E9873: the summary again showed only 12 zero-hit labels; the full per-label counts needed `zcat pc_gates.log.gz | grep ^GATE`.
-  - 2026-12-12 E9877: `grep -c` on `pc_gates.log` counts the HIT, REGS and GATE lines of a label together (a gate with 2 hits showed 6); only `GATE` lines give the hit count, and the E9877 reader tripped on it again. The per-label table of the idea above would remove the grep.
-- Idea: print every gate label with its hit count (0 included) in the verdict, or write them to the gate receipt.
-
 ### F-257 `a6700_trace` ignores a positional trace directory and needs `--dir`
 - Type: bug
 - Category: tooling
