@@ -2870,7 +2870,7 @@
     },
     {
       "id": "dmm-unit-0x14b",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x14b",
       "extents": [
@@ -2882,10 +2882,11 @@
         "E0871",
         "E0878",
         "E0886",
-        "E2784"
+        "E2784",
+        "E1600027"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x14b (extent id(s) 0x189).",
-      "note": "Config E0870: 0x189->0x39->0x3a6 (R0=1,R5=1,nRules=64). E0871 av-cam AllocNew callers: 0x638f5e9e(wrapper). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2784: site 0x638f5e9e in 0x638f5e50 fixes count 0, flag 0, rule 5 on the path from 0x638f5e8e (0x638f5e92 is a join where another path brings a different unit); C++ AllocNew wrapper 0x63940be4 -> AllocNew 0x63940284 -> original dmm.ko returns 0 with handle 0x403 and no extent, so no budget is granted; kept DECOMPILED."
+      "note": "Config E0870: 0x189->0x39->0x3a6 (R0=1,R5=1,nRules=64). E0871 av-cam AllocNew callers: 0x638f5e9e(wrapper). E0886 strict-bar recalibration: static consumer / Unicorn budget decoded; live QEMU runtime verification open. E2784: site 0x638f5e9e in 0x638f5e50 fixes count 0, flag 0, rule 5 on the path from 0x638f5e8e (0x638f5e92 is a join where another path brings a different unit); C++ AllocNew wrapper 0x63940be4 -> AllocNew 0x63940284 -> original dmm.ko returns 0 with handle 0x403 and no extent, so no budget is granted; kept DECOMPILED. E1600027: after E2784's mode 0 request at 0x638f5e9e, Open 0x63940978 of the handle with (0, 0xffffffff, rule 5) (E2791) places 0x2ffc00 B at 0x84000000. Replay, not a live QEMU row."
     },
     {
       "id": "dmm-unit-0x14c",
@@ -3774,7 +3775,7 @@
     },
     {
       "id": "dmm-unit-0x1dd",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x1dd",
       "extents": [
@@ -3786,10 +3787,11 @@
         "E0884",
         "E0886",
         "E9654",
-        "E1600011"
+        "E1600011",
+        "E1600027"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x1dd (extent id(s) 0x227).",
-      "note": "owner unattributed statically; 4-body dmm.ko Unicorn budget/rules decoded (614400B, mask=0xffffffffffffffff, 4/4 bodies). E0886 strict-bar recalibration: unattributed 0B-budget leaf; dynamic size/owner open. E9654: literal ref in firmware/extracted_Update_ILCE6400V200/firmware.tar_unpacked/0700_part_image/dev/nflasha3_unpacked/av-cam.bin@0x866920; dmm.ko Alloc(rule=0) -> PA 0x162daf00, size=614400B, handle=0x403. E1600011 audit: E9654's literal match is not an owner (the value occurs as an aligned word in 37 unrelated firmware files, so the match names no owner); the dmm.ko grant stands; restored to its pre-E9654 state LOCATED."
+      "note": "owner unattributed statically; 4-body dmm.ko Unicorn budget/rules decoded (614400B, mask=0xffffffffffffffff, 4/4 bodies). E0886 strict-bar recalibration: unattributed 0B-budget leaf; dynamic size/owner open. E9654: literal ref in firmware/extracted_Update_ILCE6400V200/firmware.tar_unpacked/0700_part_image/dev/nflasha3_unpacked/av-cam.bin@0x866920; dmm.ko Alloc(rule=0) -> PA 0x162daf00, size=614400B, handle=0x403. E1600011 audit: E9654's literal match is not an owner (the value occurs as an aligned word in 37 unrelated firmware files, so the match names no owner); the dmm.ko grant stands; restored to its pre-E9654 state LOCATED. E1600027: libObj.so's ObjRenderer stores it at 0x24c7de (Sony's log name STL_YC_HISTOGRAM) and requests it. Seen live in full-system QEMU with the playback histogram display: 0x96000 B at 0x162daf00, as in replay."
     },
     {
       "id": "dmm-unit-0x1de",
@@ -5859,7 +5861,7 @@
     },
     {
       "id": "dmm-unit-0x289",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x289",
       "extents": [
@@ -5870,10 +5872,11 @@
         "E0870",
         "E0884",
         "E9654",
-        "E1600011"
+        "E1600011",
+        "E1600027"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x289 (extent id(s) 0x37d).",
-      "note": "owner unattributed statically; 4-body dmm.ko Unicorn budget/rules decoded (2097152B, mask=0xffffffffffffffff, 4/4 bodies). E9654: literal ref in firmware/extracted_Update_ILCE6400V200/firmware.tar_unpacked/0700_part_image/dev/nflasha3_unpacked/av-cam.bin@0x8498c0; dmm.ko Alloc(rule=0) -> PA 0x15f15000, size=2097152B, handle=0x403. E1600011 audit: E9654's literal match is not an owner (the value occurs as an aligned word in 37 unrelated firmware files, so the match names no owner); the dmm.ko grant stands; restored to its pre-E9654 state DECOMPILED."
+      "note": "owner unattributed statically; 4-body dmm.ko Unicorn budget/rules decoded (2097152B, mask=0xffffffffffffffff, 4/4 bodies). E9654: literal ref in firmware/extracted_Update_ILCE6400V200/firmware.tar_unpacked/0700_part_image/dev/nflasha3_unpacked/av-cam.bin@0x8498c0; dmm.ko Alloc(rule=0) -> PA 0x15f15000, size=2097152B, handle=0x403. E1600011 audit: E9654's literal match is not an owner (the value occurs as an aligned word in 37 unrelated firmware files, so the match names no owner); the dmm.ko grant stands; restored to its pre-E9654 state DECOMPILED. E1600027: libInfraPtpControl.so PTPT_open_remote passes it to usbg_stillimage.ko (ioctl 0xc00ce602), which requests it. Seen live in full-system QEMU when a PC Remote session opens: 0x200000 B at 0x15f15000, as in replay."
     },
     {
       "id": "dmm-unit-0x28a",
@@ -8358,7 +8361,7 @@
     },
     {
       "id": "dmm-unit-0x32f",
-      "state": "LOCATED",
+      "state": "SPEC_READY",
       "kind": "unit",
       "unit": "0x32f",
       "extents": [
@@ -8370,10 +8373,11 @@
         "E0884",
         "E0886",
         "E9654",
-        "E1600011"
+        "E1600011",
+        "E1600027"
       ],
       "goal": "Determine the owner and allocation budget of DMM unit 0x32f (extent id(s) 0x46c).",
-      "note": "owner unattributed statically; 4-body dmm.ko Unicorn budget/rules decoded (4177920B, mask=0xffffffffffffffff, 4/4 bodies). E0886 strict-bar recalibration: unattributed 0B-budget leaf; dynamic size/owner open. E9654: literal ref in firmware/extracted_Update_ILCE6400V200/firmware.tar_unpacked/0700_part_image/dev/nflasha3_unpacked/initrd.img@0x2b5fc; dmm.ko Alloc(rule=0) -> PA 0x3c000000, size=4177920B, handle=0x403. E1600011 audit: E9654's literal match is not an owner (the value occurs as an aligned word in 28 unrelated firmware files, so the match names no owner); the dmm.ko grant stands; restored to its pre-E9654 state LOCATED."
+      "note": "owner unattributed statically; 4-body dmm.ko Unicorn budget/rules decoded (4177920B, mask=0xffffffffffffffff, 4/4 bodies). E0886 strict-bar recalibration: unattributed 0B-budget leaf; dynamic size/owner open. E9654: literal ref in firmware/extracted_Update_ILCE6400V200/firmware.tar_unpacked/0700_part_image/dev/nflasha3_unpacked/initrd.img@0x2b5fc; dmm.ko Alloc(rule=0) -> PA 0x3c000000, size=4177920B, handle=0x403. E1600011 audit: E9654's literal match is not an owner (the value occurs as an aligned word in 28 unrelated firmware files, so the match names no owner); the dmm.ko grant stands; restored to its pre-E9654 state LOCATED. E1600027: libObj.so's ObjRenderer stores it at 0x24c7bc (Sony's log name STL_YC_1920P_HISTOGRAM) when its field +0xb8 is 1; the original dmm.ko grants 0x3fc000 B at 0x3c000000 (message-equivalent replay, not a live QEMU row)."
     },
     {
       "id": "dmm-unit-0x331",
@@ -11162,9 +11166,9 @@
   ],
   "summary": {
     "unmapped": 0,
-    "located": 47,
-    "decompiled": 58,
-    "spec_ready": 487,
+    "located": 45,
+    "decompiled": 56,
+    "spec_ready": 491,
     "total": 592
   }
 }

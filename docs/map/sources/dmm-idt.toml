@@ -118,6 +118,7 @@ records = [
   "E1600024",
   "E1600025",
   "E1600026",
+  "E1600027",
   "E9006",
   "external-a6000-emulator/*",
   "E1600001:dmm",
@@ -954,6 +955,13 @@ entities = ["dmm.ko", "dmm.pool", "dmm.unit"]
 status = "verified-offline"
 text = "On ILCE-6400 2.00 av-cam.bin's table of video picture buffers, built by 0x638ee394, names DMM units 0x2d7 and 0x2d9 for 3840x2160 and 0x126 and 0x127 for a 1920x1080 row chosen by setting 3. 0x63d3b4b4 copies the chosen row into a work object, and av-cam requests the first unit through 0x638f29e0 and the second through 0x63940c50. The original dmm.ko grants 0x7e9000, 0x465000 and 0x3f4800 bytes for 0x2d9, 0x126 and 0x127 in replay."
 evidence = ["E1600026"]
+
+[[claim]]
+id = "DMM2826"
+entities = ["dmm.ko", "dmm.pool", "dmm.unit"]
+status = "verified-offline"
+text = "On ILCE-6400 2.00 PTPT_open_remote in libInfraPtpControl.so requests DMM unit 0x289 through usbg_stillimage.ko, and libObj.so's ObjRenderer requests 0x1dd (STL_YC_HISTOGRAM) or 0x32f (STL_YC_1920P_HISTOGRAM) for the playback histogram display. 0x289 and 0x1dd were granted 0x200000 and 0x96000 bytes live in full-system QEMU, as in replay. The original dmm.ko grants 0x3fc000 bytes for 0x32f, and 0x2ffc00 bytes for av-cam's 0x14b when its handle is opened."
+evidence = ["E1600027"]
 
 # --------------------------------------------------------------- frontier
 
