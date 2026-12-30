@@ -97,6 +97,10 @@ inputs against `tools/research/a6700_inputs.toml`.
 
 ## 1. Checklist
 
+For a separate ELF inventory of a project-local extraction, use
+`python -m tools.research.elf_inventory --root firmware/EXTRACTION --report-dir artifacts/analysis/NEW_ELF`.
+The [default inventory](DEPENDENCY_WORKFLOW.md#inputs-and-setup) is pinned to ILCE-6400.
+
 Commands below use the macOS/Linux interpreter path `venv/bin/python`. On the Windows host use
 `venv\Scripts\python.exe` (Git Bash: `venv/Scripts/python.exe`); WSL-side tools (QEMU runs,
 `a6700_gate_run`) use the WSL venv. See the Windows box in section 2.8.
