@@ -4,6 +4,12 @@
 The entries below are dated history: their test counts and boundaries describe the state at
 the time of writing and are not updated retroactively.
 
+## ILCE-6400 display requests (2026-12-26)
+
+[E2600013](evidence/2600013-a6400-display-quality-and-still-ee.md) separates the resolution and still EE
+mode requests in the updater. Trace the consumers of `0x64407cec` and `0x64407cfc`,
+then qualify the captured libraries independently before testing physical frame cadence.
+
 ## Custom OS prerequisites (QEMU / hardware fidelity before physical RAM/`kexec` boot)
 
 Before attempting a RAM-only (`kexec` or loader-module) boot of a standalone custom Linux OS on a physical `ILCE-6400`, the following QEMU and hardware-contract gaps must be resolved first:
