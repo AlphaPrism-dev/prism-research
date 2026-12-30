@@ -1059,6 +1059,26 @@ def area_records(root: Path, areas: list[Area]) -> dict[str, list[str]]:
     return {area.name: sorted(expand_records(area.data.get("meta", {}).get("records"), files, catalog)[0]) for area in areas}
 
 
+def render_index(index: dict) -> str:
+    """Keep long lists diffable and the generated file below the repository size limit."""
+    def section(name, value):
+        if name not in ("evidence", "records") or not value:
+            return json.dumps(value, indent=2).replace("\n", "\n  ")
+        lines = []
+        for key, entries in value.items():
+            if name == "evidence" and len(entries) > 1:
+                # One reference per line, even for evidence used by hundreds of claims.
+                rows = ",\n".join("      " + json.dumps(item) for item in entries)
+                body = "[\n" + rows + "\n    ]"
+            else:
+                body = json.dumps(entries)
+            lines.append(f"    {json.dumps(key)}: {body}")
+        return "{\n" + ",\n".join(lines) + "\n  }"
+
+    fields = [f"  {json.dumps(key)}: {section(key, value)}" for key, value in index.items()]
+    return "{\n" + ",\n".join(fields) + "\n}\n"
+
+
 def generate(root: Path = PROJECT_ROOT) -> dict[Path, str]:
     """Validate every source and return {absolute output path: text}."""
     evidence_dir = root / EVIDENCE_DIR_REL
@@ -1083,8 +1103,7 @@ def generate(root: Path = PROJECT_ROOT) -> dict[Path, str]:
             deep_by_area[area.name])
         for area in areas
     }
-    outputs[root / MAP_DIR_REL / INDEX_NAME] = (
-        json.dumps(build_index(areas, catalog, per_area), indent=2, sort_keys=False) + "\n")
+    outputs[root / MAP_DIR_REL / INDEX_NAME] = render_index(build_index(areas, catalog, per_area))
     # Last gate: a rendered row must not leave a Markdown code span open.
     lint = odd_backtick_problems(
         [(path.relative_to(root).as_posix(), text)

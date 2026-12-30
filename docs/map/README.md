@@ -63,6 +63,9 @@ area page for the whole picture. `index.json` is the same data for tools.
 
 - `sources/<area>.toml`: the hand-curated source of truth.
 - `<area>.md` and `index.json`: generated. Do not edit them by hand.
+  The index keeps one reference per line for evidence shared by several
+  claims. Record owners share a line with their path. The schema and
+  lookup order are unchanged. Read it with a JSON parser.
 
 Each source has these tables:
 
