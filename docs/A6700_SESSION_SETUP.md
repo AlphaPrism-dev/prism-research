@@ -1315,6 +1315,11 @@ of Ghidra's load address (0x28 apart for `osal_uipc.ko`). Read instructions from
 code with no Ghidra function, add `[[program.<module>.function]]` entries for the targets to the
 annotation ledger (section 2.12) so the derived project gets them; the shared projects stay read-only.
 
+For the separate ILCE-6400 XAVC S work, use
+`python -m tools.research.libmpr_stock_media_timeline CLIP --tracks SHA256`
+on a pinned QEMU clip with FFprobe and FFmpeg on PATH. It checks all three
+tracks and decodes the video twice. See [E2300044](evidence/2300044-ilce6400-movie-track-clocks.md#inputs-and-setup).
+
 ## 3. Probe conventions
 
 For the separate ILCE-6400 2.00 movie experiment, run

@@ -152,6 +152,7 @@ For subject lookups (an address, symbol, device, or "is E0xxx still valid?") use
 | [ZV-E10 Bayer files and CinemaDNG strips (E2000006)](evidence/2000006-zve10-bayer-files-and-cinemadng.md) | [Offline checker](../tools/native/zve10-dng-check/README.md) for still extraction, frame boundaries, TIFF declarations and sample equality on synthetic data |
 | [ZV-E10 corrected CinemaDNG export (E2000009)](evidence/2000009-zve10-cinemadng-export-comparison.md) | Compare forty exported UHD files across both bit depths and storage shifts, including the incomplete source control. |
 | [A6400_VIDEO_QUALITY_GOALS.md](A6400_VIDEO_QUALITY_GOALS.md) | Video bitrate, noise reduction, log profile, and sensor-readout targets |
+| [ILCE-6400 XAVC S track clocks](evidence/2300044-ilce6400-movie-track-clocks.md) | Video, sound and metadata timing, edit-list controls and a paired QEMU clock experiment |
 | [MOD_OPPORTUNITIES_CXD90045.md](MOD_OPPORTUNITIES_CXD90045.md) | Ranked `CXD90045` multi-body runtime mod opportunities and feasibility boundaries |
 | [MAIN_MENU_TOUCH_PROTOTYPE.md](MAIN_MENU_TOUCH_PROTOTYPE.md) | Main-menu touch navigation prototype and `viewUnified2.so` hook design |
 | [ILCE-7C FW 2.03 EShutterSpeed & Hybrid M+E (E2600001)](evidence/2600001-ilce-7c-203-eshutter-speed-and-hybrid-auto.md) | Hardware-verified `1/8000`–`1/25600 s` electronic shutter (`1/32000` excluded at `IMX410` floor), Mechanical/EFCS `1/4000 s` safety control, and live `Hybrid M+E` switching; retains rolling-shutter distortion & LED-banding physics warning |
