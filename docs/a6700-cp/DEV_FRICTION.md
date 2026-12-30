@@ -186,13 +186,6 @@ Count occurrences per entry (a bullet that names several runs or tasks counts ea
 - Occurrences:
   - 2026-12-12 E9862: 0x730BBA appeared as 'pointer word 0xD324B4'; finding that it was fn1 of a 16-byte record table with base 0xD3220C and four accessors took the ad-hoc `dump.py/grid.py/tbl.py`. Idea: a 'which function reads this table' query (record base, stride, accessor functions).
 
-### F-253 `a6700_disasm --cp` needs a dummy positional file argument
-- Type: bug
-- Category: tooling
-- Status: open
-- Occurrences:
-  - 2026-12-12 E9862: `disasm --cp --addr A --len N x` only works with a throwaway positional.
-
 ### F-254 evidence slugs over about 190 characters break on the Windows path limit
 - Type: improvement
 - Category: docs

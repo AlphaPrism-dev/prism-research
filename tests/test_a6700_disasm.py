@@ -9,10 +9,12 @@ Run only this module:
     ./venv/bin/python -m unittest tests.test_a6700_disasm -q
 """
 import contextlib
+import dataclasses
 import io
 import json
 import struct
 import unittest
+from unittest import mock
 
 from project_paths import PROJECT_ROOT
 from tools.research import a6700_disasm as d
@@ -340,6 +342,64 @@ class MainTests(_FixtureCase):
             text = out.getvalue()
             self.assertEqual("--space ghidra" in text, expect, text)
             self.assertEqual("no matches" in text, argv[2] == "0x400020", text)
+
+
+class CpWithoutFileTests(_FixtureCase):
+    """F-253: ``--cp`` alone selects the CP image; no dummy FILE positional is needed."""
+
+    CP_FIXTURE = "artifacts/tests/a6700_disasm/fixture_cp_alias.bin"
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.cp_file = PROJECT_ROOT / cls.CP_FIXTURE
+        # thumb nop; bx lr; "hello\0"
+        cls.cp_file.write_bytes(bytes.fromhex("00bf") + bytes.fromhex("7047") + b"hello\x00")
+
+    def _cp_main(self, argv):
+        base = d.amap.PROGRAMS["cpapp-b.bin"]
+        resolved = dataclasses.replace(base, path=self.CP_FIXTURE, image_size=self.cp_file.stat().st_size)
+        with mock.patch.object(d.amap, "resolve", return_value=resolved):
+            return d.main(argv)
+
+    def test_disasm_cp_without_file(self):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            rc = self._cp_main(["disasm", "--cp", "--addr", "0x108000", "--count", "2",
+                                "--arch", "thumb", "--json"])
+        self.assertEqual(rc, 0)
+        rows = json.loads(out.getvalue())["instructions"]
+        self.assertEqual([r["mnemonic"] for r in rows], ["nop", "bx"])
+
+    def test_scan_offset_cp_without_file(self):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            rc = self._cp_main(["scan-offset", "--cp", "--imm", "0x38", "--arch", "thumb",
+                                "--no-names", "--json"])
+        self.assertEqual(rc, 0)
+        self.assertEqual(json.loads(out.getvalue())["hits"], [])
+
+    def test_xrefs_cp_single_positional_is_the_target(self):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            rc = self._cp_main(["xrefs", "--cp", "0x108000", "--arch", "thumb", "--json"])
+        self.assertEqual(rc, 0)
+        self.assertEqual(json.loads(out.getvalue())["matches"], [])
+
+    def test_strings_at_cp_without_file(self):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            rc = self._cp_main(["strings-at", "--cp", "0x108004", "--json"])
+        self.assertEqual(rc, 0)
+        rows = json.loads(out.getvalue())["rows"]
+        self.assertEqual([(r["address"], r["string"]) for r in rows], [(0x108004, "hello")])
+
+    def test_missing_file_without_cp_is_refused(self):
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err), self.assertRaises(SystemExit) as ctx:
+            d.main(["disasm", "--addr", "0x108000"])
+        self.assertEqual(ctx.exception.code, 2)
+        self.assertIn("needs a FILE (or --cp for the CP image)", err.getvalue())
 
 
 class RawBlobXrefTests(unittest.TestCase):
