@@ -1,0 +1,76 @@
+site	pc	focus	post	t1-stock	t2-link	t3-short	t4-long
+target	0x6369ffcc	1 r1:16	1 r1:16	1	1	1	1
+target_set	0x63c3b7e6	2 r0+0xc0:24	2 r0+0xc0:24	1	1	1	1
+trigger	0x63c3bbfe	3 r6+0xc0:24	3 r6+0xc0:24	1	1	1	1
+stop	0x63672794	4 r0+0x63c0:32	4 r0+0x63c0:32	1	1	1	1
+stop_send	0x63672832	5 r2+0x24:24	5 r2+0x24:24	1	1	1	1
+stop_ret	0x63672836	6	6	1	1	1	1
+task	0x639dfa9c	7 r1:24	7 r1:24	904	1071	731	1187
+stop_rx	0x639dc2c2	8 r5:24	8 r5:24	1	1	1	1
+stop_sm	0x639de7ca	9 r0:12 r1:16	9 r0:12 r1:16	1	1	1	1
+stop_out	0x639de83c	10 r4:12	10 r4:12	1	1	1	1
+append	0x639d6e98	11 r1:16	11 r1:16	7	7	7	7
+flush	0x639d71ca	12 r1:24	12 r1:24	2	2	2	2
+published	0x639d71ec	13 r5:24 r4+0x1c:12	13 r5:24 r4+0x1c:12	2	2	2	2
+notify	0x639d725e	14 r0:20 r4+0x8:32	14 r0:20 r4+0x8:32	21	146	9	17
+notify_ret	0x639d7262	15	15	21	146	9	17
+slot	0x63d5d68e	16 r5:32 r4+0x24:4	16 r5:32 r4+0x24:4	3	3	3	3
+taken	0x63d5d6a4	17 r0:32 r4+0x24:4	17 r0:32 r4+0x24:4	3	3	3	3
+get_id	0x63d5e0ba	18 r0:12	18 r0:12	3	3	3	3
+decode	0x639db3aa	19 r6:12	19 r6:12	3	3	3	3
+skip	0x639db3bc	20	20	3	3	3	3
+hit44	0x639db3d2	21	21	0	0	0	0
+hit42	0x639db426	22	-	0	0	-	-
+hit24	0x639db464	23	-	0	0	-	-
+hit36	0x639db4bc	24	-	0	0	-	-
+aaug	0x63d5f308	25 r1:32	22 r1:32	297	151	63	264
+copied	0x63d5f30c	26 r6:32	23 r6:32	297	151	63	264
+es	0x63d5f336	27	24	297	151	63	264
+status	0x63d5f45a	28 r1:76	25 r1:76	490	288	72	812
+status_ret	0x63d5f79a	29	-	488	282	-	-
+codec	0x6367171e	30 r5:76	26 r5:76	490	288	72	812
+stop_done	0x6367151a	31	27	0	0	0	0
+overflow	0x6367161e	32	-	0	0	-	-
+codec_au	0x63671676	33 r0+0x10:16	28 r0+0x10:16	297	151	63	264
+output_action	0x6367bd7c	34 r1:12	29 r1:12	297	151	63	264
+output_defer	0x6367da30	35 r4:32	-	0	0	-	-
+output_write	0x6367daa4	36 r6:32	30 r6:32	297	151	63	264
+output_end	0x6367dab2	37 r6:32 r4+0x33980:8	31 r6:32 r4+0x33980:8	1	1	1	1
+output_saved	0x6367daf4	38 r4+0x29410:64	32 r4+0x29410:64	1	1	1	1
+codec_end	0x63671334	39 sp+0x18:8	33 sp+0x18:8	1	1	1	1
+audio_event	0x6367137a	40	34	1	1	1	1
+read_idx	0x6367d214	41 r3:16 r4+0x33980:8	35 r3:16 r4+0x33980:8	277	282	67	247
+read_cmp	0x6367d234	42	-	8	8	-	-
+read_end	0x6367d24c	43	36	0	0	0	0
+read_type	0x6367d248	44	-	0	0	-	-
+write_info	0x6367cf62	45 r1:24	37 r1:24	298	152	64	265
+output_final	0x6367d5d8	46	38 r0+0x33980:8 r0+0x29410:16	2	1	2	2
+output_stop	0x6367ce4e	47	-	0	0	-	-
+write_err	0x6367cf7e	48	-	0	0	-	-
+timing_final	0x6369ec90	49	39	0	1	1	0
+audio_final	0x63673198	50 r0+0x6080:16 r0+0x639c:4	40 r0+0x6080:16 r0+0x639c:4	0	1	1	0
+inact_send	0x6367323a	51 r2+0x24:16	41 r2+0x24:16	0	1	1	0
+inact_ret	0x6367323e	52	42	0	1	1	0
+inact_rx	0x639dc1ba	53 r5:16	43 r5:16	0	1	1	0
+inact_sm	0x639de61a	54 r0:12 r1:8	44 r0:12 r1:8	0	1	1	0
+inact_out	0x639de68c	55 r4:12	45 r4:12	0	1	1	0
+idle_check	0x639db2ca	56 r5+0x48:4	46 r5+0x48:4	0	1	1	0
+idle_wait	0x639db2f8	57	-	0	0	-	-
+sa_close	0x639d7172	58 r0:20	47 r0:20	0	1	1	0
+sa_close_ret	0x639d7176	59	48	0	1	1	0
+sa_closed	0x639d7370	60	49	0	1	1	0
+codec_response	0x636714fc	61	50	1	2	2	1
+close_rx	0x639dc498	62 r5:12	51 r5:12	0	1	1	0
+close_out	0x639de4dc	63 r4:12	52 r4:12	0	1	1	0
+state6_poll	0x63d60aca	64 r0:12	53 r0:12	217	11	5	569
+enc_msg	0x63698984	-	54 r0:16 r1:16	-	-	7	5
+post_branch	0x636991ea	-	55 r6:16	-	-	1	0
+post_route	0x63699262	-	56 r1:8	-	-	1	0
+post_dequeued	0x63699a5e	-	57 r1:8	-	-	0	0
+post_enter	0x636926c0	-	58 r0:12 r1:8	-	-	1	0
+post_action	0x636927f6	-	59 r0:12 r1:8	-	-	1	0
+enc_change	0x63c51cb4	-	60 r0:12	-	-	15	11
+final_call	0x63c57344	-	61 r4:16 r5:8	-	-	1	0
+post_reply	0x63695348	-	62 r2+0x24:12	-	-	1	0
+post_ret	0x6369534c	-	63	-	-	1	0
+output_clear	0x6367d630	-	64 r4+0x33980:8	-	-	2	2

@@ -1,0 +1,80 @@
+image	va	site	p85	p86	p87
+mpr	5856b0	ask	1 r0:8	-	-
+mpr	59ae74	check	2 r0+0xb4:12 r0+0x12c:24	2 r0+0xb4:12 r0+0x12c:24	2 r0+0xb4:12 r0+0x12c:24
+mpr	59b078	v_end	3 r3:28	3 r3:28	3 r3:28
+mpr	59b094	v_latch	4	4	-
+mpr	59b39c	get_call	5 r1:20	5 r1:20	-
+mpr	56a390	a_copy	6 sp+0x8:16 r8:4 r9:4	6 sp+0x8:16 r8:4 r9:4	6 sp+0x8:16 r8:4 r9:4
+av	639d2d42	arm_act	7 r1:32	7 r1:32	7 r1:32
+mpr	56a3a2	a_out	8 r11:20	8 r11:20	8 r11:20
+mpr	59b626	get_last	9 r0:20	9 r0:20	9 r0:20
+mpr	59b63c	last_ptr	10 r2:24 r4+0x12c:4 r4+0xb8:4	10 r2:24 r4+0x12c:4 r4+0xb8:4	10 r2:24 r4+0x12c:4 r4+0xb8:4
+mpr	59b63e	last_test	11	11	11
+mpr	59b644	grant	12	12	12
+mpr	59b8a6	defer	13	13	13
+mpr	59b8ce	enable	14 r7+0x4:12	14 r7+0x4:12	14 r7+0x4:12
+mpr	59b904	disabled	15	15	15
+mpr	59bebc	availability	16 r4+0x28:1	-	-
+mpr	59bf38	no_drain	17	-	-
+mpr	59c32a	negative	18	18	18
+mpr	59c352	attempts	19 r4+0x140:4	19 r4+0x140:4	19 r4+0x140:4
+mpr	59c358	timed	20	-	-
+mpr	59c57c	positive	21 r4+0x100:12	21 r4+0x100:12 r4+0x160:20 r4+0xf0:8	21 r4+0x100:12 r4+0x160:20 r4+0xf0:8
+mpr	5856b2	after_check	22 r7:8	22 r7:8	22 r7:8
+mpr	5856ca	do_mux	23 r7:8	23 r7:8	23 r7:8
+mpr	5856cc	after_mux	24 r7:8	24 r7:8	24 r7:8
+av	63927134	vdpre	25 r7:8	25	25
+mpr	5857e4	duration	26	-	-
+mpr	59cf80	mux	27 r0+0x100:12 r0+0x12c:4	27 r0+0x100:12 r0+0x12c:4	27 r0+0x100:12 r0+0x12c:4
+mpr	59d754	v_publish	28	28	28
+mpr	59d778	a_publish	29	29	29
+mpr	8c830c	plug	30	30	30
+mpr	56b1c8	a_set	31	31	31
+mpr	56b27e	a_codec	32 r6:4 r9:8	-	-
+mpr	56b460	a_store	33 r6:4	33 r6:4	33 r6:4
+mpr	56b46e	a_record	34 r6:4 r2:24	34 r6:4 r2:24	34 r6:4 r2:24
+mpr	56b8cc	v_set	35	35	35
+mpr	56bd92	v_store	36 r10:4	36 r10:4	36 r10:4
+mpr	56bd9c	v_record	37 r10:4 r5:28	37 r10:4 r5:28	37 r10:4 r5:28
+mpr	59d840	mux_end	38	38	38
+mpr	51b158	fea_accept	39	-	-
+mpr	51c54c	fea_dispatch	40	40	40
+mpr	51b468	fea_reply	41	-	-
+mpr	532aac	fea_gate	42 r0+0x2bc:4	42 r0+0x2bc:4	42 r0+0x2bc:4
+mpr	87f3e8	core_post	43	43	43
+mpr	35f574	mpr_post	44	44	44
+mpr	35aed4	mpr_build	45	45	-
+mpr	3571f0	mpr_send	46 r0:36	46 r0:36	-
+mpr	35b890	mpr_reply	47 r0:36	47 r0:36	-
+mpr	5ec09e	filter_stop	48 r0:8	48 r0:8	48 r0:8
+mpr	6223bc	xavc_stop	49 r0:8	49 r0:8	49 r0:8
+mpr	62029e	xavc_wait	50 r7+0x1c:4	50 r7+0x1c:4	50 r7+0x1c:4
+mpr	7f456e	moov	51	51	51
+obj	27a12c	obj_init	52 r1:44	52 r1:44	-
+obj	2870fc	obj_exec	53 r1:44	53 r1:44	-
+obj	28718e	obj_send	54 r2:12 r4:28	54 r2:12 r4:28	54 r2:12 r4:28
+obj	287192	obj_ret	55	55	55
+av	63698984	enc_msg	56 r1:16	56 r1:16	56 r1:16
+av	636991ea	post_branch	57	57	57
+av	63c51cb4	enc_change	58 r0:12	58 r0:12	58 r0:12
+av	6369ec90	timing_final	59	59	59
+av	6367323a	inact_send	60 r2+0x24:16	60 r2+0x24:16	60 r2+0x24:16
+av	639dc1ba	inact_rx	61 r5:16	61 r5:16	61 r5:16
+av	6367cf62	write_info	62 r1:24	62 r1:24	62 r1:24
+av	6367137a	audio_event	63	63	63
+av	63672832	stop_send	64 r2+0x24:24	64 r2+0x24:24	64 r2+0x24:24
+mpr	59b5e2	quota_in	-	1 r4+0xb8:80 r7+0x20:32	1 r4+0xb8:80 r7+0x20:32
+mpr	59b60a	quota_checked	-	16 r7+0x20:32	16 r7+0x20:32
+mpr	59b602	quota_out	-	17 r7+0x20:32	17 r7+0x20:32
+mpr	59d736	a_bytes	-	20	20
+mpr	59b852	partial	-	26	26
+mpr	59b56a	previous	-	32 r7+0x20:32	32 r7+0x20:32
+mpr	59b8b4	decision	-	39 r7+0x8:56	39 r7+0x8:56
+mpr	59c548	commit	-	41 r7+0x20:32	41 r7+0x20:32
+mpr	59b99e	have_video	-	-	4 r7+0x40:4
+mpr	59b99a	need_video	-	-	5 r1:20
+mpr	59c44e	sufficient	-	-	45
+mpr	599706	span	-	-	46 r7:8
+mpr	59ba7a	short_audio	-	-	47
+mpr	59ba4c	need_audio	-	-	52 r1:20 r4+0x368:4 r7+0xc:4 r7+0x30:4
+mpr	59ba50	have_audio	-	-	53 r7+0x40:4

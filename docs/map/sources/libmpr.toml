@@ -31,6 +31,9 @@ records = [
   "E2300042",
   "E2300043",
   "E2300050",
+  "E2300047",
+  "E2300051",
+  "E2300052",
   "E2941",
   "E2942",
   "E2944",
@@ -321,6 +324,8 @@ records = [
 ]
 deep_reviewed = [
   "E2300050",
+  "E2300051",
+  "E2300052",
   "E0795:a6400-libmpr",
   "E0803",
   "E0813:a6400",
@@ -618,6 +623,22 @@ kind = "process"
 name = "im.elf process lookup scope"
 aliases = ["im.elf", "866729eb", "dlopen 0x101"]
 summary = "The process that loads libmpr.so: im.elf (21,868 B, SHA-256 866729eb...) dlopens libObj.so at 0xb21c with mode 0x101 (RTLD_LAZY | RTLD_GLOBAL), and libmpr.so is only a DT_NEEDED entry of libObj.so. The global lookup scope has 45 objects."
+
+[[entity]]
+id = "libmpr.xavc-audio-carry"
+kind = "function"
+name = "XAVC S partial PCM units and byte availability"
+address = "0x59ba30"
+aliases = ["0x59b5e2", "0x59b602", "0x59b852", "0x59b8ce", "0x59c57c", "0x59ba4c", "0x59971c", "0x5996de", "0x59d736", "audio chunk carry"]
+summary = "The audio check distinguishes released descriptors and previously consumed stereo frames. The byte-list comparison requires the next transfer plus the prefix already used from the current unit."
+
+[[entity]]
+id = "libmpr.xavc-audio-window"
+kind = "function"
+name = "ILCE-6400 XAVC S multiplex readiness and audio reader"
+address = "0x59ae74"
+aliases = ["XavcMultiplexFilter", "audioInfoListCount", "ENC_POSTPROC", "PostRecStop", "0x5856b0", "0x59b63c", "0x59b63e", "0x59b640", "0x59b8a6", "0x59d778", "0x565df0", "0x56b460", "0x1bac0004", "0x28718e", "0x63698984"]
+summary = "The XAVC S multiplexer checks the last visible audio record after video termination. Its transfer path advances the shared reader. The recorder requests postprocessing after the observed file close acknowledgment."
 
 [[entity]]
 id = "libmpr.mp4-trak-writer"
@@ -2471,3 +2492,22 @@ entities = ["libmpr.recording-handoff", "libmpr.record-attributes", "libmpr.tkhd
 status = "verified-offline"
 text = "Four ILCE-6400 updater QEMU recordings carry the selected 460-byte record through Multi, BNI and Line to the 56-byte RecAttr. The ARM START dimensions agree with cropped SPS, avc1, tkhd and XML. At two load bases, original recorder calls with the observed attributes, parameter sets and explicit timing fixtures recreate three tkhd and three stsd boxes per clip. Aspect-only inputs 0 and 3 preserve those bytes. The paired 3:2 edits fail before the stores. Coded pictures are modeled."
 evidence = ["E2300050", "E2300043", "E9816:libmpr", "E9830:libmpr", "E9845:libmpr"]
+id = "C2300050"
+entities = ["libmpr.xavc-audio-window", "libmpr.m2b"]
+text = "The ILCE-6400 updater AP fills an 80-entry list from the 820-slot audio ring. With the video end flag set and audioCodingType equal to 1, the last visible type must be 7. A short virtual recording reached slot 64 and transferred the remaining 48 records. With reader 116 and writer 264, the longer run read slot 196, type 5, on 183 checks and skipped each transfer. A separate TCG memory watch identifies libmpr.so+0x56b460 as the store advancing guest PA 0x1bac0004."
+evidence = ["E2300047"]
+
+id = "C2300051"
+entities = ["libmpr.xavc-audio-window", "libmpr.fea-core", "libmpr.m2d"]
+text = "After the short XAVC S recording's close acknowledgment, FeaCore dispatched 0x40000099. The 36-byte 0x210/0x8002 request matched the libObj.so input payload. The 12-byte ENC_POSTPROC at libObj.so+0x28718e matched the av-cam receiver at 0x63698984. The longer recording had no such close or postprocess sequence in the observed window."
+evidence = ["E2300047", "E1300023"]
+
+id = "C2300055"
+entities = ["libmpr.xavc-audio-carry", "libmpr.xavc-audio-window", "libmpr.m2b"]
+text = "In eleven ILCE-6400 UHD 24p 60M virtual recordings the first audio chunk holds 46,045 stereo frames. The nine traced recordings release 31 whole 1,440-frame units and carry 1,405 frames into the next byte check. In m90a the original byte-list caller asks for 184,184 plus 5,620 bytes on the second transfer and accepts final equality at 141,216 bytes. All 41 chunks match the respective guest audio rings."
+evidence = ["E2300051", "E2300047"]
+
+id = "C2300056"
+entities = ["libmpr.xavc-audio-carry", "libmpr.xavc-audio-window"]
+text = "Across 477 closed ILCE-6400 virtual movies with the reordered GOP policy, truncating one less than a full video group to 90 kHz ticks and then converting the accumulated position to 48 kHz matches all 863 interior PCM boundaries. Repeating the first chunk misses 326 positions. Final counts use the full picture duration. An independent FFprobe 9.0.2 packet grouping matches both edit policies, including 473 cases with excess stream-level duration when ignoring edits."
+evidence = ["E2300052", "E2300051"]

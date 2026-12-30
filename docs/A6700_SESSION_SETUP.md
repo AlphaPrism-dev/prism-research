@@ -1317,6 +1317,18 @@ annotation ledger (section 2.12) so the derived project gets them; the shared pr
 
 ## 3. Probe conventions
 
+For the separate ILCE-6400 2.00 movie experiment, run
+`python -m tools.research.avcam_audio_stop IMAGE [COUNT ...]` with the
+original ORIL file. The default counts include both truncation boundaries
+and longer recordings. See [E1300022](evidence/1300022-avcam-audio-stop-request.md#inputs-and-setup).
+For the related report-slot controls use
+`python -m tools.research.avcam_audio_report IMAGE` with that same
+file. See [E1300023](evidence/1300023-avcam-audio-stop-delivery.md#inputs-and-setup).
+For the ILCE-6400 AP audio list use
+`python -m tools.research.libmpr_xavc_audio_window DEV`, where `DEV` is
+the unpacked updater's `0700_part_image/dev` directory. See
+[E2300047](evidence/2300047-xavc-audio-window.md#inputs-and-setup).
+
 ### 3.0 Run controller mode (default; acceptance E9399, snapshots E9396, rules in `docs/a6700-cp/FINDINGS.md` section (e))
 
 The former run-termination plan file was removed by the owner after implementation. Its phases are now documented by

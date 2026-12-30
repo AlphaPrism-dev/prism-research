@@ -42,6 +42,11 @@ records = [
   "E1300016",
   "E1300021",
   "E1300017",
+  "E1300022",
+  "manifests/1300022-audio-stop.csv",
+  "E1300023",
+  "manifests/1300023-audio-delivery.csv",
+  "manifests/1300023-audio-probes.tsv",
 ]
 deep_reviewed = [
   "E0759",
@@ -70,6 +75,8 @@ deep_reviewed = [
   "E1300016",
   "E1300021",
   "E1300017",
+  "E1300022",
+  "E1300023",
 ]
 not_covered = """
 DMM kernel driver internals (dmm-idt area), per-mod FilmSimulations/SLog3Ext userland
@@ -193,6 +200,17 @@ id = "avcam.ec-shutter"
 name = "EC input publication and next shutter count"
 aliases = ["0x643f09c0", "0x643f09c8", "0x643f0a40", "0x643f0a48", "0x63b79d58", "0x63b9dc38", "0x64353570", "0x63b9dd2e", "0x63b9dd42", "0x6416fab0", "0x63928c62", "0x64351dd4", "shutter count"]
 summary = "Original task code converts upstream exposure inputs into active and pending counts and two floors. The field bit chooses the prior or new count before the next-count store."
+id = "avcam.audio-stop"
+name = "ILCE-6400 XAVC S audio stop request"
+address = "0x63c3bb74"
+aliases = ["COMMAND_STOP_ENCODE", "EncodeStopSampleNum", "send_yc_pin_a", "0x6369ffcc", "0x63678c78", "0x63678974", "0x63672794", "0x63d5f416", "0x639d6a9a", "0x639d7194", "0x640d76cc", "0x6412d74c"]
+summary = "The audio input counts YC events, compares against the frame target and converts through a 90 kHz clock. The audio resource task packs the exclusive sample position into a 16-byte SA command."
+
+id = "avcam.audio-report"
+name = "ILCE-6400 SA audio report consumer and recording teardown"
+address = "0x639db384"
+aliases = ["AUDIO_ENC_STOP_DONE", "AUDIO_ENC_INACTIVATE", "ENC_POSTPROC", "0x63d5d672", "0x63d5e0ba", "0x639db3d2", "0x6367137a", "0x63698984", "0x6369ec90", "0x63673198", "0x639dc1ba", "0x640d6b94", "0x6419b50c"]
+summary = "The resource task consumes SA report slots and audio descriptors separately. The normal encoder's postprocess action enters timing finalize, which sends the audio inactivate message."
 
 # ---------------------------------------------------------------- claims
 
@@ -389,6 +407,20 @@ id = "C1300020"
 entities = ["avcam.a6400_ec_records", "avcam.a6400_map_build"]
 text = "The original ILCE-6400 2.00 stores at 0x63b5b5ce and 0x63b59220 reproduce the E8146 preview and REC records. With equal tags, the first pair uses the two retained values while the second pair uses the current calculation. Raising the preview query at 0x643e8b32 to 0x3ee8 changes the first and third halfwords to 0x15e8 on a controlled update and only the third on a hold. The complete caller still reaches an unset service. Scheduling and physical exposure remain open."
 evidence = ["E1300017", "E8146"]
+id = "C1300028"
+entities = ["avcam.a6400_map_build", "avcam.audio-stop"]
+text = "For progressive 60000/1001 video, unmarked YC events, equal initial PTS words and 48 kHz audio, the original stop request is floor(floor(N × 90000 × 1001 / 60000) × 48000 / 90000) within the replay bounds. Five events give 4003 samples. The stock replay uses caller fixtures and a cut across OS transport. Video input counts select matching SA command residues in 14 short and seven long saved QEMU runs. Six of 18 nonempty MP4s contain exactly the requested PCM count. Three other entries have length zero."
+evidence = ["E1300022"]
+
+id = "C1300029"
+entities = ["avcam.a6400_map_build", "avcam.audio-report"]
+text = "In four traced ILCE-6400 updater boots the guest cleared the ready flag on the model's 0x44 STOP report slot and advanced its cursor. The model puts the ID at +4. The getter at 0x63d5e0ba read zero from +8. No 0x4005 result appeared, including in two completed clips. In isolated Unicorn controls, putting 0x44 at +8 with ready 1 produces 0x4005, a local 0x23 command and the codec STOP_DONE diagnostic."
+evidence = ["E1300023"]
+
+id = "C1300030"
+entities = ["avcam.audio-stop", "avcam.audio-report"]
+text = "Four traced virtual boots accepted 0x305, published command 0x43 and processed the end descriptor through event 0x1d. Only the two nonempty clips showed timing finalize and 0x302 INACTIVATE delivery. Two traces also followed the normal encoder on the same baseline executable. The short clip closed after ENC_POSTPROC despite excess PCM. The longer run retained a zero-byte entry and ENC_STOPPED with no observed ENC_POSTPROC. The cause remains open."
+evidence = ["E1300023"]
 
 # ---------------------------------------------------------------- frontier
 
