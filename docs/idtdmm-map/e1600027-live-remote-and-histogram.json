@@ -1,0 +1,12 @@
+{
+ "record": "E1600027",
+ "machine": "QEMU 11.1.3 sony-a6400 (full system, original ILCE-6400 2.00 firmware)",
+ "requests": [
+  {"unit": "0x289", "scenario": "PC Remote session over the virtual USB host", "thread": "InfraRemoteUsbt",
+   "message": "010000008902000000000000ffffffff0000000000000100", "pa": "0x15f15000", "size": "0x200000"},
+  {"unit": "0x1dd", "scenario": "playback, histogram display on the camera screen", "thread": "ObjRenderer",
+   "message": "01000000dd01000000000000c8000000000000000d000100", "pa": "0x162daf00", "size": "0x96000"},
+  {"unit": "0x1dd", "scenario": "playback, histogram display over HDMI", "thread": "ObjRenderer",
+   "message": "01000000dd01000000000000c8000000000000000f000100", "pa": "0x162daf00", "size": "0x96000"}
+ ]
+}
