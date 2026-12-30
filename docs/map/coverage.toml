@@ -57,10 +57,11 @@ map_area = "spica"
 backlog_area = "#spica"
 backlog_phrase = "4K 3:2 Open Gate `YC_PIN` handoff"
 verdict = "partial"
-evidence = ["E0845:avcam", "E0863", "E0869:spica", "E0874", "E0880", "E0886", "E0901"]
-claims = ["SPC17", "SPC24", "SPC25", "SPC35", "SPC28", "SPC36", "SPC34"]
+evidence = ["E0845:avcam", "E0863", "E0869:spica", "E0874", "E0880", "E0886", "E0901", "E3000004", "E3000005", "E3000006", "E3000007"]
+claims = ["SPC17", "SPC24", "SPC25", "SPC35", "SPC28", "SPC36", "SPC34", "C3000014", "C3000015", "C3000016", "C3000017", "C3000018", "C3000019", "C3000020",
+          "C3000021", "C3000022", "C3000023", "C3000024", "C3000025", "C3000026", "C3000027", "C3000028", "C3000030"]
 frontiers = ["F03"]
-gap = "E0845, E0863, E0869, E0874, E0880, and E0886 decode P1A/P2A/P2B Thumb-2 handlers (spica 60.75% strict-bar: 3 SPEC_READY, 62 DECOMPILED, 2 LOCATED), while the ENC_WAIT_ENCODE hardware release trigger and 21 open hardware questions remain open (F03)."
+gap = "E3000007 separates the paired 4K output programs, buffer width and image width. E3000006 verifies the DMM binding through the input at 0x639d131c. Physical transfer, byte pitch, plane layout and any 3:2 producer remain open (F03)."
 
 [[outcome]]
 id = "U-05"
@@ -68,10 +69,10 @@ map_area = "spica"
 backlog_area = "#spica"
 backlog_phrase = "6K→4K oversampling taps"
 verdict = "partial"
-evidence = ["E0602:sabin", "E0604", "E0846:avcam", "E0863", "E0869:spica", "E0880", "E0886"]
-claims = ["SPC08", "SPC16", "SPC23", "SPC27", "SPC34"]
+evidence = ["E0602:sabin", "E0604", "E0846:avcam", "E0863", "E0869:spica", "E3000001", "E3000002", "E3000003"]
+claims = ["SPC08", "SPC23", "SPC27", "C3000001", "C3000002", "C3000003", "C3000004", "C3000005", "C3000006", "C3000007", "C3000008", "C3000009", "C3000010", "C3000011"]
 frontiers = ["F01"]
-gap = "E0863, E0869, E0880, and E0886 decode P1C/P9R 4K tap paths (0x64351e44 -> [r4+0x5ac]; spica 60.75% strict-bar), while the downstream DSP/DMA 4K consumer of [r4+0x5ac] remains open (F01)."
+gap = "Scheduled HD and 4K calls program the selected tap pair in QEMU, but a device-side read of that span and its effect on the image remain unverified (F01)."
 
 [[outcome]]
 id = "U-06"
@@ -79,10 +80,10 @@ map_area = "spica"
 backlog_area = "#spica"
 backlog_phrase = "video sharpening/CCNR control"
 verdict = "partial"
-evidence = ["E0825:7rm4a", "E0851", "E0856", "E0863", "E0874", "E0880", "E0886"]
-claims = ["SPC05", "SPC06", "SPC07", "SPC19", "SPC20", "SPC21", "SPC22", "SPC29", "SPC31", "SPC34"]
+evidence = ["E0825:7rm4a", "E0851", "E0856", "E0863", "E0874", "E0880", "E0886", "E3000007"]
+claims = ["SPC05", "SPC06", "SPC07", "SPC19", "SPC20", "SPC21", "SPC22", "SPC29", "SPC31", "SPC34", "C3000029"]
 frontiers = ["F04"]
-gap = "E0856, E0863, E0874, E0880, and E0886 decode 65/67 spica objects (3 SPEC_READY, 62 DECOMPILED, 2 LOCATED; 60.75% strict-bar), leaving live visual sharpening/NR output quality (HLE) and 21 open hardware questions open (F04)."
+gap = "E3000007 identifies the alternating eSRAM addresses programmed at +0x418 and +0x428. Device-side use, seam processing, sharpening and noise-reduction effects remain open (F04)."
 
 [[outcome]]
 id = "U-07"
