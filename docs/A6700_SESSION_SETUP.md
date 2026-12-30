@@ -1399,6 +1399,29 @@ The [PCM verifier](evidence/3600029-vcdcodec-sa-pcm.md#inputs-and-setup)
 accepts `--sabin-dir` and uses `--capture` with `--capture-sha256` for
 `c1record` metadata. Use `--attempt 1..5` to select one matching recording
 cut in a series. Without a capture it runs the mode-0x28 controls.
+The earlier ILCE-6400 body has a separate [ARM picture replay](evidence/1300028-avcam-imola-picture.md#inputs-and-setup).
+Run `python -m tools.research.avcam_imola_picture --dev "$dev"` for
+the updater controls. Add `--capture` and `--capture-sha256` together
+for one complete P62 receipt. These are QEMU inputs for the older body.
+The [CCNR checks](evidence/1300029-avcam-ccnr-movie-stripes.md#inputs-and-setup)
+add `--ccnr-movie-stripes on|off` for the six E1300029 captures. The two
+QMP controls need both register banks and the complete movie planes.
+Only the instrumented runs support a comparison with the ARM trace.
+The [static movie experiment](evidence/1300030-avcam-imola-static-luma.md#inputs-and-setup)
+requires `--ccnr-movie-stripes on --imola-static-luma` together,
+the P62 receipt and FFmpeg on PATH. The verification compares each
+decoded picture to the sampled luma plane under both edit policies.
+For the [first encoder and result-ring comparison](evidence/1300031-avcam-imola-cold-channel.md#inputs-and-setup),
+add `--cold-channel off` for P72 or `--cold-channel on` for P73.
+The two profiles observe different lock sites. Both need the seven
+extra probes, two snapshots of the result rings and both free pools.
+
+For the [P75 interrupt comparison](evidence/1300033-avcam-imola-irq.md#inputs-and-setup),
+run `avcam_imola_irq` with `--dev`, `--capture` and the original
+`--capture-sha256`. Specify the expected `--cold-channel`,
+`--boot-mailbox` and `--result-batching` as `on` or `off` individually.
+P75 uses a separate 64-site profile, five cursor cuts, both result
+snapshots and the complete clip. It requires FFmpeg on PATH.
 
 ### 3.0 Run controller mode (default; acceptance E9399, snapshots E9396, rules in `docs/a6700-cp/FINDINGS.md` section (e))
 
