@@ -48,6 +48,11 @@ also requires the three archived E8146 QEMU observations.
 banks, the CamE buffer and the change in tone history between REC samples.
 [E2000007](../evidence/2000007-ilce6400-ec-gamma-publication.md) compares
 the observed QEMU job order and PQD writes with a replay from preview alone.
+**EC exposure records.** [E1300017](../evidence/1300017-ilce6400-ec-record-writers.md)
+traces the two 32-byte records at `0x643f09bc` and `0x643f0a3c` from the
+updater's five-slot selection through the original writers. The
+[replay](../../tools/research/avcam_ec_writers.py) separates a tag change
+from an equal-tag hold using archived QEMU data. It does not change shard grades.
 
 `camera-build-xrefs.jsonl` holds the Open Gate (camera build `dd8f8d0c`) addresses translated into
 this map's build, with method, `usable` flag and citations (E1883). Regenerate it with

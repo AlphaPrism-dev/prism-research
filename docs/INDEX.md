@@ -58,6 +58,7 @@ For subject lookups (an address, symbol, device, or "is E0xxx still valid?") use
 | [ILCE-6700 AP queue-0 stall & snapshots (E9566, E9567)](evidence/9567-a6700-ap-ui-stall-is-a-queue-0-sequence-blocked-in-a-cp-request.md) | Co-sim `process_power_on` stall root cause (`sequence_boot` queued behind queue-0 `send_and_wait_cmp_i` waiting on CP reply; closes `E9553` boundary) and Setting Backup-generation check ([E9566](evidence/9566-a6700-live-state-snapshots-and-backup-generation-check.md)) |
 | [DFEOUT_CALL_CONTEXT.md](DFEOUT_CALL_CONTEXT.md) | DFE output-path call-context and register-sequencing reference companion to `DFEOUT_RESEARCH_MAP.md` |
 | [ILCE-6400 OfSgc and OutSgc diagnostics](evidence/1500001-dfeout-ofsgc-diagnostics.md) | DFE-F1 offline replay of the frame and still callers, bank-two counter reads, and the conditions for timing and selector access |
+| [ILCE-6400 EC exposure records](evidence/1300017-ilce6400-ec-record-writers.md) | Original writers of four halfwords, retained and current values, and an offline replay against the E8146 preview and recording states |
 | [DEVELOPERS.md](DEVELOPERS.md) | Developer entry point: quick start, the two emulators, what does not work yet, and where to go next |
 | [REPOSITORY.md](REPOSITORY.md) | Repository layout, module launch paths, and structural CI checks |
 | [TESTING_STANDARD.md](TESTING_STANDARD.md) | Six-tier BIONZ Verification & Test Standard and stdlib-only `src/a6400/testing/` helpers |
