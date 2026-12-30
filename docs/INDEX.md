@@ -117,6 +117,7 @@ For subject lookups (an address, symbol, device, or "is E0xxx still valid?") use
 | [Original ILCE-6400 EC frame order](evidence/6400002-qemu-ec-frame-order.md) | Full-system QMP and TCG observations of the two record writers, timer, countdown and next frame. |
 | [Packaged ILCE-6400 FAT images](evidence/6400001-qemu-packaged-fat-locale.md) | Locale control and byte-for-byte reconstruction of the QEMU inputs. |
 | [QEMU workflow](../emulators/qemu-a6400/README.md) | Reproducible captured boot inputs (`ILCE-6400` and `ILCE-6400A` [E0678](evidence/0678-qemu-ilce-6400a-captured-firmware-boot.md)), native eMMC regression checks, and the later device-model records through the viewfinder console |
+| [ILCE-6400 PMIC regression](../tests/test_qemu_clkrst_pmic_uhs_hdmi.py) | QMP event ownership and reason for warm reset and GPIO power-off under qtest |
 | [TOOLCHAIN.md](TOOLCHAIN.md) | Qualified current/legacy research tools, dependency pins, QEMU compatibility checks and rollback |
 | [DEPENDENCY_WORKFLOW.md](DEPENDENCY_WORKFLOW.md) | Create a separate ELF inventory and trace bounded ARM module dependencies on Windows, macOS or Linux |
 | [A6700_ADDRESS_MAP.md](A6700_ADDRESS_MAP.md) | Canonical table translating ELF virtual addresses, file offsets and Ghidra addresses for the ILCE-6700 artifacts; converter `tools.research.a6700_address_map`. |

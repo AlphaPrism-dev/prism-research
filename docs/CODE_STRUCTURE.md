@@ -612,6 +612,10 @@ Preserved prototypes and probes; nothing here is needed to install mods.
 - Subdirectories: `emulator/`, `qemu_integration/`, `scenarios/` (camera comparison
   cases; `TEMPLATE.md`; hardware runs are opt-in).
 - Primary check: `python -m unittest discover -s tests -q`. Skips never count as passes.
+- [The PMIC qtest](../tests/test_qemu_clkrst_pmic_uhs_hdmi.py) checks guest
+  RESET and SHUTDOWN events. Its [machine fixture](../tests/test_qemu_media.py)
+  starts the virtual clock by default. Use `start=False` for prelaunch
+  register checks and issue QMP `cont` before using timed peripherals.
 - Tests are bounded contracts, not camera equivalence; no test may touch USB or a camera.
 - New tests follow the six-tier standard in `docs/TESTING_STANDARD.md` (invariants, state
   matrix/putback, cross-body fail-closed, simulated transport guard, emulation contract,
