@@ -48,6 +48,19 @@ snapshot or its recorded test count.
   Classic Chrome in the ISP gamma/matrix) and PhotonBin 6MP (RAW binning hook in libmpr
   `dcf_Lib::WriteRawFile`) were verified in the `sony-a6000` emulator and on one physical body.
   LogC3 and PhotonBin output were checked on the camera; no CXD90045 claim.
+- [ILCE-6000 ISP gamma and matrix power-cycle receipt, 2026-11-20](external-a6000-picture-profiles/README.md):
+  on one physical 3.21 body, ISP init rewrites gamma 30-60 s after boot; a PMCA boot receiver that
+  checks and reapplies every 2 s for about 2 minutes keeps gamma and matrix after a power cycle.
+  App code is not included; no CXD90045 claim.
+- [ILCE-6000 3D LUT receipt, 2026-12-16/26](external-a6000-lut/README.md):
+  RAM write and rebuild of the 3x405 delta table on a physical 3.21 body, seen in live view, a photo
+  and a video. The firmware saves the table to Backup at power-off, so it survives a battery pull
+  until the original is written back. Owners' tests on ILCE-6300, ILCE-7M2 and ILCE-6500; other
+  bodies are static only. No CXD90045 claim.
+- [ILCE-6000 RAM-only silent shutter receipt, 2026-12-23](external-a6000-silent-shutter/README.md):
+  a stock service message disables the shutter unit and a RAM hook times stills electronically on one
+  physical 3.21 body; exposure judged by eye, fixed speed, bursts and movies not tried. A battery
+  pull restores stock. No CXD90045 claim.
 - [ILCE-5000 Mods menu receipt, 2026-12-12](external-a5000-mods/README.md):
   RAM-only rows on the ILCE-5000 1.10 Application tab, the a6000 Mods menu method ported to the
   a5000 (vtable address point, node and property ids differ). Emulator only (`sony-a5000`): rows,

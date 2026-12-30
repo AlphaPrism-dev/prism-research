@@ -162,7 +162,8 @@ The SRAM holds the 10-bit output at each knot. `mods/a6000/look/make_hwgamma.py`
 * Low free RAM: keep buffers small; never run big scans with large files on `/android`.
 * Writing `-F` outside `0xF3215300..0xF321547F` is blocked by default in `hwrd/hwdump/hwwr`; the other tables in section
   4 are untested and must be read first.
-* Battery pull = stock. SRAM is volatile; nothing persists.
+* Battery pull = stock. SRAM is volatile; nothing written to it persists. This does not cover the 3D LUT source table (REF0) in DRAM:
+  the firmware saves it to Backup at power-off ([external-a6000-lut](../evidence/external-a6000-lut/README.md)).
 
 ## 9. Open items
 

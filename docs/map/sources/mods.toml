@@ -6,7 +6,7 @@
 area = "mods"
 title = "Mod Loader and firmware mods"
 scope = """
-Mod Loader v2 in QEMU and on cameras, command items, nested SMNU submenus, standalone SD auto-boot, the ILCE-6100 Picture Profile unlock and Mod Loader port, mod qualification, candidate 36-exposure film-roll tracking, the external ZV-E10 adapted menu, the external ILCE-6000 (CXD90014) Mods menu rows (Look, PhotonBin 6MP), the external ILCE-5000 Mods menu rows (emulator only), and the external RAM-only app runtime that runs ARC1 packages from the SD card inside im.elf."""
+Mod Loader v2 in QEMU and on cameras, command items, nested SMNU submenus, standalone SD auto-boot, the ILCE-6100 Picture Profile unlock and Mod Loader port, mod qualification, candidate 36-exposure film-roll tracking, the external ZV-E10 adapted menu, the external ILCE-6000 (CXD90014) Mods menu rows (Look, PhotonBin 6MP), 3D LUT write route, ISP gamma/matrix reapply and RAM-only silent shutter, the external ILCE-5000 Mods menu rows (emulator only), and the external RAM-only app runtime that runs ARC1 packages from the SD card inside im.elf."""
 evidence_span = "see record index"
 reviewed = "2026-12-07"
 records = [
@@ -58,6 +58,9 @@ records = [
   "external-slog3-ext-retail-200/*",
   "external-wifisync-retail-200/*",
   "external-a6000-mods/*",
+  "external-a6000-silent-shutter/*",
+  "external-a6000-picture-profiles/*",
+  "external-a6000-lut/*",
   "external-a5000-mods/*",
   "external-ram-app-runtime-retail-200/*",
   "E2766",
@@ -249,6 +252,27 @@ aliases = ["mods/a6000/mods_menu", "mm_install.py", "Look", "LogC3", "Classic Ch
 summary = "RAM-only rows on the ILCE-6000 3.21 Setup page 6: a viewUnified2 CmnViewProcessDataMgr vtable hook serves private ProcIds 0xF0-0xF2; Look writes the a6000 look kit's ISP gamma SRAM / colour matrix (Off, LogC3, S-Log2, Black & White, Classic Chrome)."
 
 [[entity]]
+id = "mod.a6000-3dlut"
+kind = "module"
+name = "ILCE-6000 3D LUT write route"
+aliases = ["jni/rlisp", "REF0", "0x43F9943E", "lutload", "luttrig"]
+summary = "RAM write of the 3x405 REF0 table through /dev/mem, rebuilt by inverting one cached control byte; saved to the backup at power-off."
+
+[[entity]]
+id = "mod.a6000-isp-persist"
+kind = "module"
+name = "ILCE-6000 ISP gamma/matrix reapply at power-on"
+aliases = ["BootReceiver", "0xF3215300", "0xF321550C"]
+summary = "PMCA boot receiver plus a 2-minute foreground reapply loop keeps ISP gamma and matrix across a cold start."
+
+[[entity]]
+id = "mod.a6000-silent-shutter"
+kind = "module"
+name = "ILCE-6000 RAM-only silent shutter"
+aliases = ["queue 0x2804BE", "command 0x22", "0x436D6F6C"]
+summary = "Stock service message disables the shutter unit; a RAM hook in the sensor set-exposure function times stills electronically."
+
+[[entity]]
 id = "mod.a5000-mods-menu"
 kind = "module"
 name = "ILCE-5000 Mods menu rows (Application tab)"
@@ -426,6 +450,27 @@ entities = ["mod.a6000-mods-menu"]
 status = "verified-physical"
 text = "On the ILCE-6000 with OpenMemories-Tweak, busybox telnetd keeps the shell of a connection the client just closes: one command per connection without exit left about 470 shells and the camera stopped forking (743 tasks) until a power cycle; ending each command with exit kept the task count flat over 20 commands. Raw telnet file transfer mangles binary bytes; adb transfer works (uid 2000), while root commands stay on telnet."
 evidence = ["doc:external-a6000-mods/README.md"]
+
+[[claim]]
+id = "C2600001"
+entities = ["mod.a6000-3dlut"]
+status = "verified-physical"
+text = "On a physical ILCE-6000 3.21, writing REF0 (VA 0x43F9943E) and inverting the controller's cached control byte at work+idx+0x8C4 rebuilt and published the 3D LUT in live view; REF0 survived a battery pull (Backup.bin offset 0x1ad18). Owners' tests confirmed the same on ILCE-6300 2.01, ILCE-7M2 4.01 and ILCE-6500 1.06."
+evidence = ["doc:external-a6000-lut/README.md"]
+
+[[claim]]
+id = "C2600002"
+entities = ["mod.a6000-isp-persist"]
+status = "verified-physical"
+text = "On a physical ILCE-6000 3.21, ISP init rewrites gamma 30-60 s after boot past a patched setter; a boot-receiver loop that reapplies every 2 s for about 2 minutes keeps gamma and matrix after a power cycle."
+evidence = ["doc:external-a6000-picture-profiles/README.md"]
+
+[[claim]]
+id = "C2600003"
+entities = ["mod.a6000-silent-shutter"]
+status = "verified-physical"
+text = "On one physical ILCE-6000 3.21, command 0x22 {0,0} on queue 0x2804BE plus a stills-mode-only exposure hook gave silent, well exposed photos (10 of 10 at 1/250, judged by eye); a battery pull restored stock."
+evidence = ["doc:external-a6000-silent-shutter/README.md"]
 
 [[frontier]]
 id = "F01"
