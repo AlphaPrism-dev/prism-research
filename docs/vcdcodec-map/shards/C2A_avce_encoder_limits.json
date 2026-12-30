@@ -97,7 +97,7 @@
         "address": "0x80118c98",
         "state": "SPEC_READY",
         "goal": "Determine the sa_avce_* encoder macroblock and maximum-height limits (slice/MB row bounds, level constraints) and where they are enforced.",
-        "note": "E0868 decodes 0x80118c98: width [0x20..0x1000] even (err 0x3006), height [0x10..0x1000] even (err 0x3007), stride >= align_up(width+xoff, align) & %16==0 (err 0x3008). E0886 strict-bar recalibration: static answer verified; full runtime replay proof open. E0887 Unicorn 2.1.4 MIPS32LE + structural proof verified (crt0 0x80004368, assert_pkt 0x8011c8b4, CmdNum 0x8019d490 75/75, start-param 3240x2160 stride=3240->0x3008 vs 3264->0x0).",
+        "note": "E3600024 separates CREATE 0x80118aac (96..4096 by 96..2160) from E0868 START 0x80118c98 (even 32..4096 by 16..4096). At widths 4082 and 4096 the VBB halfword was 256 columns, the SPS minus-one field was 255 and the first MES width byte was zero. Its hardware meaning, slice limits and level conformance remain open.",
         "source": [
           "recipe/vcdcodec-phase0",
           "E0868",
@@ -108,7 +108,8 @@
         },
         "evidence": [
           "E0886",
-          "E0887"
+          "E0887",
+          "E3600024"
         ]
       },
       {
@@ -117,7 +118,7 @@
         "address": "0x80118c98",
         "state": "SPEC_READY",
         "goal": "Establish whether a 3:2 Open Gate frame (HD 1996x1332 or 6000x4000 -> 3840x2160) is accepted by the sa_avce_* limits or clamped/rejected.",
-        "note": "E0868 proves 1996x1332 (with InputFormat=3 stride >= 2048) and 3840x2160 pass start-param [32..4096]x[16..4096]; 3240x2160 requires stride >= 3264 (else 0x3008); 6000x4000 exceeds 4096 (err 0x3006). E0886 strict-bar recalibration: static answer verified; full runtime replay proof open. E0887 Unicorn 2.1.4 MIPS32LE + structural proof verified (crt0 0x80004368, assert_pkt 0x8011c8b4, CmdNum 0x8019d490 75/75, start-param 3240x2160 stride=3240->0x3008 vs 3264->0x0).",
+        "note": "E3600024 counts 60 frame headers, 82 ARM misses and six rejected CREATE sizes across 148 keys staged at 3240x2160. The emitted samples follow YC width and scan independently of channel allocation. No rows matched 1996x1332 or 1998x1332. Each reached SPS from an independent active size on an HD key. Width 6000 failed START with 0x3706. No sensor conversion was tested.",
         "source": [
           "recipe/vcdcodec-phase0",
           "handoff/OPEN_GATE",
@@ -129,7 +130,8 @@
         },
         "evidence": [
           "E0886",
-          "E0887"
+          "E0887",
+          "E3600024"
         ]
       }
     ]

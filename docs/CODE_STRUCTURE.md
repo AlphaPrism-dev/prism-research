@@ -138,8 +138,8 @@ distinct IDs**, **133 IDs shared by 2-4 records**.
   - `notes/` - unnumbered dated notes (motion sensor, L3 OSD progress, a6100 Picture
     Profiles, a6400 menu inventory, ILCE-7C telemetry/USB ground truth, ILCE-7RM3A
     QEMU, macOS patch notes...).
-  - `external-*/` - contributor receipts (ZV-E10 menu, ILCE-6000 emulator/mods, retail
-    FW 2.00 mods, WiFiSync, ILCE-7C USB IDs, SMAPH-S30 driver map...). External
+  - `external-*/` - contributor receipts (ZV-E10 menu, ILCE-6000 emulator/mods/3D
+    LUT/ISP persistence/silent shutter, retail FW 2.00 mods, WiFiSync, ILCE-7C USB IDs, SMAPH-S30 driver map...). External
     receipts are not upstream milestones.
 - Format guidance: `docs/evidence/README.md`. A material record carries input/tool
   identity, exact command/policy, original-code behavior, serviced operations,
@@ -170,8 +170,10 @@ still valid?".
 - `coverage.toml` & `CLAIM_DISCIPLINE.md`: delivery ledger for Tier-1 backlog outcomes
   (`U-01`..`U-14`), validated by `python -m tools.research.claim_coverage --check` (`"mapped"`
   is not `"delivered"`).
-- Commands: `query`, `build`, `check` (CI guardrail; also `tests/test_knowledge_map.py`),
-  `todo` (deep-curation progress).
+- Commands include `query`, `build`, `check` (CI guardrail), `todo` (deep-curation
+  progress) and `next-ids --area AREA`. Repeat `--also-ref REF` to include unmerged
+  work in the [same lane](map/README.md#choosing-ids-across-open-branches).
+  See `tests/test_knowledge_map.py` and `tests/test_record_ids.py`.
 - Generated pages reflect the last `build`. If counts look stale against `sources/` or
   the evidence log, trust the TOMLs and run `check`/`build`.
 - **Maintenance rule:** when new evidence changes a mapped area, update the area TOML
@@ -230,16 +232,40 @@ progress dashboards and JSONL ledgers. The generated SQLite databases live under
 | Subject | Hub doc | Data / ledgers | Tool prefix | Test prefix |
 | --- | --- | --- | --- | --- |
 | `av-cam.bin` (ILCE-6400) | `docs/AVCAM_RESEARCH_MAP.md` | `docs/avcam-map/` (10 shards, 208 JSONL) | `avcam_` | `test_avcam_` |
+| ILCE-6400 IMOLA pictures | [E1300028](evidence/1300028-avcam-imola-picture.md) | [P62 receipts](evidence/manifests/1300028-imola-runs.tsv) | `avcam_imola_picture`, `_avcam_imola_capture`, `_avcam_imola_media` | `test_avcam_imola_picture` |
+| ILCE-6400 CCNR movie planes | [E1300029](evidence/1300029-avcam-ccnr-movie-stripes.md) | [Register and plane checks](evidence/manifests/1300029-ccnr-runs.tsv) | `avcam_imola_picture --ccnr-movie-stripes` | `test_avcam_imola_picture` |
+| ILCE-6400 decoded movie luma | [E1300030](evidence/1300030-avcam-imola-static-luma.md) | [P62 and decoder receipts](evidence/manifests/1300030-static-luma-runs.tsv) | `avcam_imola_picture --imola-static-luma` | `test_avcam_imola_picture` |
+| ILCE-6400 cold channel and result handling | [E1300031](evidence/1300031-avcam-imola-cold-channel.md) | [Register probes](evidence/manifests/1300031-imola-create-probes.tsv) and [six runs](evidence/manifests/1300031-imola-create-runs.tsv) | `avcam_imola_picture --cold-channel`, `_avcam_imola_results` | `test_avcam_imola_picture` |
+| ILCE-6400 IRQ 58 and OS result messages | [E1300033](evidence/1300033-avcam-imola-irq.md) | [P75 probes](evidence/manifests/1300033-imola-irq-probes.tsv) and [nine runs](evidence/manifests/1300033-imola-irq-runs.tsv) | `avcam_imola_irq` | `test_avcam_imola_irq` |
 | `av-cam.bin` (ILCE-7M3 4.04) | - (progress files in dir) | `docs/avcam-map-a7m3/` (10 shards, 3 JSONL) | `avcam_a7m3_` | `test_avcam_a7m3_` |
 | DFE output path | `docs/DFEOUT_RESEARCH_MAP.md` | `docs/dfeout-map/` (9 shards, 1 JSONL) | `dfeout_` | `test_dfeout_` |
 | `vcd_firmware.bin` (`#vcdcodec`) | `docs/VCDCODEC_RESEARCH_MAP.md` | `docs/vcdcodec-map/` (9 shards, 1 JSONL) | `vcdcodec_` | `test_vcdcodec_` |
+| `SPICA` / `CCNR` (`#spica`) | [SPICA research map](SPICA_RESEARCH_MAP.md), [movie tap replay](evidence/3000001-spica-movie-tap-aif.md), [VD_Pre frame selection](evidence/3000002-spica-vd-pre-frame-selection.md), [scheduled HD and 4K calls](evidence/3000003-spica-scheduled-movie-taps.md), [RC overlap and APL outputs](evidence/3000004-spica-stripe-geometry.md), [movie REC ownership and callbacks](evidence/3000005-spica-movie-yc-handoff.md), [DMM image binding and metadata reuse](evidence/3000006-spica-movie-yc-binding.md) and [APL output widths and paired starts](evidence/3000007-spica-apl-output.md) | `docs/spica-map/` (7 shards) | `spica_` | `test_spica_` |
+| `vcd_firmware.bin` (`#vcdcodec`) | [Research map](VCDCODEC_RESEARCH_MAP.md), [ARM/VCD inputs](evidence/3600025-vcdcodec-input-format.md), [AVC geometry](evidence/3600024-vcdcodec-avc-geometry.md) and [MBP lengths and header notifications](evidence/3600027-vcdcodec-mbp-lengths.md) | `docs/vcdcodec-map/` (9 shards and replay ledgers) | `vcdcodec_` including `vcdcodec_avc_geometry` and `vcdcodec_input_path` | `test_vcdcodec_` |
+| IMOLA PICTURE receipt | [E3600030](evidence/3600030-vcdcodec-picture-opa.md) | `C1C_imola_mailbox_ipc.json`, `C2B_vbb_input_format.json` | `vcdcodec_picture_opa` | `test_vcdcodec_picture_opa` |
+| IMOLA INIT and channel binding | [E3600031](evidence/3600031-vcdcodec-activation.md) | `C1B_exception_isr_tasks.json`, `C1C_imola_mailbox_ipc.json` | `vcdcodec_activation` | `test_vcdcodec_activation` |
+| IMOLA command responses | [E3600033](evidence/3600033-vcdcodec-command-results.md) | [Two-channel ledger](evidence/manifests/3600033-vcdcodec-command-results.tsv) | `vcdcodec_picture_opa --channel-comparison` | `test_vcdcodec_picture_opa` |
+| IMOLA result ring | [E3600034](evidence/3600034-vcdcodec-result-ring.md) | [Two schedules](evidence/manifests/3600034-vcdcodec-result-ring.tsv) | `vcdcodec_result_ring` | `test_vcdcodec_result_ring` |
+| IMOLA observed publication order | [E3600035](evidence/3600035-vcdcodec-observed-ring.md) | [Return and cursor ledger](evidence/manifests/3600035-vcdcodec-observed-ring.tsv) | `vcdcodec_observed_ring` | `test_vcdcodec_observed_ring` |
+| SA1 Zoom NR | [E3600028](evidence/3600028-vcdcodec-sa-zoom.md) | `C9R_residue.json` | `vcdcodec_sa_zoom` | `test_vcdcodec_sa_zoom` |
+| ARM and SA1 exchange | [E1300027](evidence/1300027-avcam-sa1-handoff.md) | [P55 records](evidence/manifests/1300027-sa-zoom-runs.tsv) | `avcam_sa_handoff`, `_avcam_sa_trace` | `test_avcam_sa_handoff` |
+| AIP position and terminal pair | [E1300032](evidence/1300032-avcam-aip-positions.md) and [E3600032](evidence/3600032-sa-interior-start.md) | [P74 probes](evidence/manifests/1300032-aip-position-probes.tsv) and [runs](evidence/manifests/1300032-aip-position-runs.tsv) | `avcam_sa_handoff --positions`, `_avcam_sa_position` | `test_avcam_sa_handoff` |
+| SA1 PCM | [E3600029](evidence/3600029-vcdcodec-sa-pcm.md) | `C9R_residue.json` | `vcdcodec_sa_pcm` | `test_vcdcodec_sa_pcm` |
 | `SPICA` / `CCNR` (`#spica`) | `docs/SPICA_RESEARCH_MAP.md` | `docs/spica-map/` (7 shards) | `spica_` | `test_spica_` |
 | `IDT_CAM` & `DMM` (`#dmm-ko`/`#idtdmm`) | `docs/IDTDMM_RESEARCH_MAP.md` | `docs/idtdmm-map/` (7 shards) | `idtdmm_`, `dmm_`, `idt_` | `test_idtdmm_`, `test_dmm_`, `test_idt_` |
+| `dmm.ko` kernel module (`#dmm-ko`) | `docs/DMMKO_RESEARCH_MAP.md` | `docs/dmmko-map/` (8 shards, 1 JSONL ledger) | `dmmko_` | `test_dmmko_` |
+| `IDT_CAM` & `DMM` (`#dmm-ko`/`#idtdmm`) | `docs/IDTDMM_RESEARCH_MAP.md`, [sum-map banks](evidence/1600030-idtdmm-sum-map.md), [row commands and metering](evidence/1600029-idtdmm-sum-dispatch-and-meter.md) and [the next shutter count](evidence/1600031-idtdmm-next-shutter.md) | `docs/idtdmm-map/` (7 shards) | `idtdmm_`, `dmm_`, `idt_` | `test_idtdmm_`, `test_dmm_`, `test_idt_` |
 | `.uxc`/`.uxd` scenes (`#uxcscn`) | `docs/UXCSCN_RESEARCH_MAP.md` | `docs/uxcscn-map/` (7 shards) | `uxcscn_` | `test_uxcscn_` |
 | `libmpr.so` (`#libmpr`) | `docs/LIBMPR_RESEARCH_MAP.md` ([Trace XAVC, MCF and DCF chapter position handling](evidence/2300022-chapter-position-width-and-status.md)) | `docs/libmpr-map/` (10 shards, 75 JSONL) | `libmpr_` | `test_libmpr_` |
 | `libObj.so` (`#libobj`) | `docs/LIBOBJ_RESEARCH_MAP.md` | `docs/libobj-map/` (10 shards, 70 JSONL) | `libobj_` | `test_libobj_` |
+| Movie start readiness | [E2400027](evidence/2400027-movie-start-readiness.md) | [TCG profile](evidence/manifests/2400027-movie-start-probes.tsv) | `movie_start_readiness`, `_movie_readiness_trace` | `test_movie_start_readiness` |
 | `viewUnified2.so` (`#viewunified2`) | `docs/VIEWUNIFIED2_RESEARCH_MAP.md` | `docs/viewunified2-map/` (10 shards, 1 JSONL) | `viewunified2_` | `test_viewunified2_` |
 | ILCE-6700 CP (`cpapp-b.bin`) | `docs/A6700_CP_RESEARCH_MAP.md` | `docs/a6700-cp/cp-map/` (13 domain shards, contracts) | `cpmap_`, `a6700_` | `test_cpmap_`, `test_a6700_` |
+
+The [Wave 4b codec audit](evidence/3600026-vcdcodec-diagnostic-replay.md)
+uses `vcdcodec_e9900_promote --replay-strings` in read-only mode.
+`_vcdcodec_string_replay.py` runs the two MIPS engines and
+`_vcdcodec_wave4b_controls.py` checks the object and semaphore inputs.
 
 Cross-track planning, strict-bar calibration, and delivery ledgers: `docs/mass_research_backlog.md`
 (12-row binary maturity & Tier 1-4 breakdown), `docs/remaining_opens.md` (open items mapped to
@@ -334,6 +360,9 @@ Feature & domain synthesis handoffs (read before implementing in these areas):
 | --- | --- |
 | Open Gate & sensor / DFE | `docs/OPEN_GATE_RESEARCH_HANDOFF.md`, `docs/QEMU_OPENGATE_WORKFLOW.md`, `docs/DFEOUT_CALL_CONTEXT.md`, `docs/plans/open-gate/README.md` |
 | ISP color, Look Lab & codecs | `docs/ISP_TRANSFORM_CATALOG.md`, `docs/BIONZ_LOOK_LAB.md`, `docs/fuji_official_luts.md`, `docs/CODEC_DESIGN.md`, `docs/A6400_VIDEO_QUALITY_GOALS.md` |
+| ILCE-6400 EC gamma | [E2000003](evidence/2000003-ilce6400-ec-gamma-routing.md) and the [Unicorn replay](../tools/research/avcam_gamma_replay.py), [integer reference](../tools/research/_avcam_gamma_oracle.py), [VM bounds](../tools/research/_avcam_gamma_vm.py) and [fixture tests](../tests/test_avcam_gamma_replay.py). |
+| ILCE-6400 EC gamma history | [E2000005](evidence/2000005-ilce6400-ec-gamma-history.md), [optional replay](../tools/research/avcam_gamma_history.py), [E8146 inputs and bounds](../tools/research/_avcam_gamma_qemu.py) and [fixture tests](../tests/test_avcam_gamma_history.py). |
+| ILCE-6400 EC gamma timing | [E2000007](evidence/2000007-ilce6400-ec-gamma-publication.md) adds `--transition` to the history replay and `--tcg` for the two complete v7 memory traces. |
 | Mod Loader v2, GUI & porting | `docs/MOD_LOADER_V2_DESIGN.md`, `docs/MOD_MANAGER_GUI.md`, `docs/MOD_OPPORTUNITIES_CXD90045.md`, `docs/FIRMWARE_BATCH_MAP.md`, `docs/ILCE7C_FAST_DEV.md`, `docs/MAIN_MENU_TOUCH_PROTOTYPE.md` |
 | WiFiSync & remote transfer | `docs/WIFISYNC_MOD.md`, `docs/WIFISYNC_PORTING.md`, `docs/CINEMAHUD_STOCK_PTP.md` |
 | Emulator, UVC/PTP & container RE | `docs/EMULATOR_ENHANCEMENT_GUIDE.md`, `docs/UVC_A5KU_DEV_GUIDE.md`, `docs/UVC_HANDOVER_PLAN.md`, `docs/F8_REPEAT_PROBE_RUNBOOK.md`, `docs/CONTAINER_WORKFLOW.md` |
@@ -390,21 +419,54 @@ One-purpose research, analysis, probe and replay modules. Family prefixes:
 
 | Prefix | Domain |
 | --- | --- |
+| [`avcam_mode_sequencer`](../tools/research/avcam_mode_sequencer.py) | Original ORIL and kernel calls for the mode directory and module replies. [E1300011](evidence/1300011-avcam-mode-directory-and-replies.md) gives inputs and [E1300012](evidence/1300012-avcam-mode-history.md) covers the optional history comparison. |
+| [`qemu_s1_capture`](../tools/research/qemu_s1_capture.py) and [`ilce6400-s1`](../tools/native/ilce6400-s1/README.md) | QMP collection and independent Rust verification of S1, CS, EC and HS. The [`--s1` mode replay](../tools/research/_avcam_mode_s1.py) and [frame controls](../tools/research/_avcam_mode_s1_frame.py) run the original ARM windows in [E1300020](evidence/1300020-avcam-s1-half-press.md). |
 | `a6400a_` | ILCE-6400A acquisition, Jiritsu/Senser, MSC/read-only transports. |
 | `a6700_` | ILCE-6700 AP/CP: env, run, snapshots, state compare, disassembly, link harness, address map, strmap, verdict, preflight. |
 | `cp_`, `cpmap_` | CP image/volume parsing and static census (indexer, domains, shards, dashboard, query, fieldscan, reach). |
+| [`avcam_ee_history`](../tools/research/avcam_ee_history.py) | Replay three pinned QEMU states using updater code. [E1300010](evidence/1300010-avcam-preview-shutter-floor.md) traces the shutter floor. [E1300018](evidence/1300018-avcam-finder-transition.md) checks independent finder settings and reads three QEMU probe profiles. |
+| [`avcam_ee_commands`](../tools/research/avcam_ee_commands.py) | All 96 packaged CS command rows and the frame fields they select. [E1300009](evidence/1300009-avcam-cs-command-rows.md) distinguishes reads from completed updates. |
+| [`avcam_still_ee`](../tools/research/avcam_still_ee.py) | ILCE-6400 frame selection in bounded Unicorn windows. [E1300008](evidence/1300008-avcam-still-ee-profile-and-shutter-count.md) lists command handlers, fixtures and service boundaries. |
 | `avcam_` | av-cam.bin indexing, shards, domains, xrefs, spec engines (`linked_v12..v15`, `concolic_v16`), dashboard, Ghidra import, cross-build translation. |
+| [`avcam_cc_replay`](../tools/research/avcam_cc_replay.py) | ILCE-6400 2.00 updater color replay in Unicorn. The [integer oracle](../tools/research/_avcam_cc_oracle.py) checks [eight chroma outputs](evidence/2000001-ilce6400-dynamic-chroma-publication.md) and [405 grid words](evidence/2000002-ilce6400-grid-conversion-and-submission.md) through CPU submission. Optional second and third arguments select the [E8146 QEMU comparison](evidence/2000004-ilce6400-qemu-color-selection.md) and [full-system RAM and CPU trace checks](evidence/2000008-ilce6400-qemu-grid-stores.md). |
+| [`avcam_ec_adc`](../tools/research/avcam_ec_adc.py) | Original ILCE-6400 EC client, ADC cache and UIPC registration lifecycle. [Inputs and setup](evidence/1300019-avcam-ec-adc-sync.md#inputs-and-setup). |
+| `avcam_ec_counts`, `avcam_ec_dispatch` | [EC conversion](evidence/1300013-avcam-ec-count-table.md), [frame replay](evidence/1300014-avcam-ec-timer-and-queues.md) and [comparison with the next observed frame](evidence/1300016-avcam-next-ec-frame.md). The private `_avcam_ec_` modules separate the guest, event schedule and QMP evidence. |
+| `_avcam_ec_startup*` | [Two pauses per startup frame](evidence/1300021-avcam-ec-startup.md) with separate trace validation, original CPU execution and cross-frame comparison. |
+| [`avcam_audio_stop`](../tools/research/avcam_audio_stop.py) | [E1300022](evidence/1300022-avcam-audio-stop-request.md) replays the ILCE-6400 timing target, YC events and SA audio stop command from the stock updater image. |
+| [`avcam_audio_report`](../tools/research/avcam_audio_report.py) | [E1300023](evidence/1300023-avcam-audio-stop-delivery.md) checks which SA report word the original ILCE-6400 reader uses and follows its status record into the codec. |
+| [`libmpr_xavc_audio_window`](../tools/research/libmpr_xavc_audio_window.py) | [E2300047](evidence/2300047-xavc-audio-window.md) replays the AP audio list, terminal marker test and conditional reader updates on the ILCE-6400 updater. |
+| [`libmpr_xavc_audio_carry`](../tools/research/libmpr_xavc_audio_carry.py) | [E2300051](evidence/2300051-xavc-audio-carry.md) verifies partial PCM units and byte-list decisions. [E2300052](evidence/2300052-xavc-audio-boundaries.md) adds an HD and UHD table check with no third-party imports, a single-movie comparison and an optional FFprobe pass. [Tests](../tests/test_libmpr_xavc_audio_carry.py). |
+| [`avcam_4k_capture`](../tools/research/avcam_4k_capture.py), [`avcam_4k_start`](../tools/research/avcam_4k_start.py) | [E1300024](evidence/1300024-avcam-4k-start-timing.md) follows SYSV, the timecode rate and the first YC input in stock ILCE-6400 QEMU boots and isolated Unicorn replays. See [the field and parity controls](evidence/1300025-sysv-field-and-parity.md). |
+| `avcam_vph_transition` | [E1300026](evidence/1300026-avcam-vph-register-sequence.md) runs the original Thumb request writer and service against declared samples, a qtest board or a recorded VPH sequence. Tests live in `tests/test_avcam_vph_transition.py`. |
 | `dfeout_` | DFE output-path indexing, shards, domains, scans, dashboard. |
+| `dfeout_` | DFE output-path indexing, shards, scans and dashboard. [E1500001](evidence/1500001-dfeout-ofsgc-diagnostics.md) uses `dfeout_ofsgc` and the cold `dfeout_replay` guest to check formatter callers, counter diagnostics and selector inputs. |
 | `dmm_`, `idt_`, `idtdmm_` | `idt_cam.bin` container decode, `DmmConfig` multi-body budgets (`dmm_bodies`), DMM unit consumer scans, dashboard. |
-| `spica_`, `uxcscn_`, `vcdcodec_` | SPICA/CCNR, `.uxc`/`.uxd` scene containers, and MIPS32LE VCD codec indexers, Unicorn replays (`vcdcodec_mips_replay`), dashboards. |
+| `spica_`, `uxcscn_`, `uxc_`, `vcdcodec_` | SPICA/CCNR, `.uxc`/`.uxd` scene containers (`uxc_scene_scan`, `uxc_scene_decode` incl. `--expand` LayoutMaster trees, name table from the Rust crate `tools/native/uxc-class-names`), and MIPS32LE VCD codec indexers, Unicorn replays (`vcdcodec_mips_replay`), dashboards. |
+| `spica_`, `uxcscn_`, `vcdcodec_` | SPICA/CCNR, `.uxc`/`.uxd` scene containers, and MIPS32LE VCD codec indexers, Unicorn replays ([`spica_tap_replay`](../tools/research/spica_tap_replay.py), [`spica_frame_replay`](../tools/research/spica_frame_replay.py), [`spica_stripe_replay`](../tools/research/spica_stripe_replay.py), [`spica_yc_replay`](../tools/research/spica_yc_replay.py), [`spica_yc_binding`](../tools/research/spica_yc_binding.py), [`spica_apl_output`](../tools/research/spica_apl_output.py), `vcdcodec_mips_replay`), dashboards. [`spica_qemu_capture`](../tools/research/spica_qemu_capture.py) drives the WBI session. [`spica-wbi`](../tools/native/spica-wbi/README.md) checks its traces. |
 | `libmpr_`, `libobj_`, `viewunified2_` | Per-library image indexing, process scope, shards, Unicorn object replay (`libmpr_object_replay`), tail witnesses, dashboard. |
+| `lcd_` | [ILCE-6400 panel replay](evidence/2600013-a6400-display-quality-and-still-ee.md) across original Backup IPC, view events, model state and av-cam dispatch. [Native menu replay](evidence/3100002-a6400-native-finder-and-still-preview.md) uses `qemu_wbi_media_flows` and `qemu_tcg_trace`. [Display Quality](evidence/3700026-a6400-display-quality-power-predicate.md) follows the power report to the gray row and Center warning. [Linked UI replay](evidence/3700027-a6400-display-quality-battery-and-inhibit.md) uses `lcd_quality` and `lcd_power` for the battery and capture checks, setting nodes and display requests. |
+| [`libmpr_recording_handoff`](../tools/research/libmpr_recording_handoff.py) | [E2300050](evidence/2300050-libmpr-recording-handoff.md) joins the [guest trace](../tools/research/_libmpr_recording_trace.py), [Unicorn recorder](../tools/research/_libmpr_recording_replay.py) and [track and decoder checks](../tools/research/_libmpr_recording_media.py). [Synthetic tests](../tests/test_libmpr_recording_handoff.py). |
+| [`libmpr_record_attributes`](../tools/research/libmpr_record_attributes.py) | Bounded ILCE-6400 XAVC request, recorder, MP4 and clip metadata checks. [E2300043](evidence/2300043-libmpr-xavc-record-attributes.md) gives inputs and limits. [Hermetic tests](../tests/test_libmpr_record_attributes.py) use constructed bytes. |
+| `libmpr_stock_media_timeline` | [MP4 clocks and frame checks](evidence/2300044-ilce6400-movie-track-clocks.md) using the existing box reader, FFprobe and paired FFmpeg decodes. |
 | `elf_` | Generic ELF inventory, `[TAG]` tables, entry-witness locator, ABI tables, symbols, DAG/leaf/linked specs. |
 | `render_` | Tier-1, per-track, and knowledge-map status SVG / Markdown renderers (`render_tier1_svg.py`, `render_idtdmm_status.py`, `render_spica_status.py`, `render_uxcscn_status.py`, `render_vcdcodec_status.py`, `render_research_status.py`). |
 | `wbi_` | WBI memory/pagewalk/GRM/GLES/log clients & `ILCE-7M3` WBI mapper (`wbi_map_ilce7m3.py`). |
+| [`qemu_ec_capture`](../tools/research/qemu_ec_capture.py) | ILCE-6400 WBI and QMP capture with optional TCG events. The [native reader](../tools/native/ilce6400-ec-trace/README.md) checks the EC frame sequence and can join a [second observer](evidence/6400003-qemu-ec-grid-return.md) for the grid coefficient and every lookup argument. |
+| [ILCE-6400 Movie fill experiment](evidence/6400004-qemu-movie-fill-predicate.md) | Private QEMU relink recipe, paired controls, separate SA1 and firmware observations, and checks on the closed virtual card. The fill diagnostics use a different second observer from the grid verifier. |
+| `qemu_` | QEMU runners, snapshots, TCG trace, [packaged FAT inputs](evidence/6400001-qemu-packaged-fat-locale.md), device checks, USB/DWC3/EP0 helpers. |
 | `qemu_` | QEMU runners, snapshots, TCG trace, boot inputs, device checks, USB/DWC3/EP0 helpers. |
+| `qemu_gop_capture --thumbnail`, `--second`, `--recordings` | [UYVY and Exif byte checks](evidence/6400005-vfx-thumbnail.md), [IMOLA reopen](evidence/6400006-imola-restart.md) and [multi-clip validation](evidence/6400007-movie-channel-sequence.md). [4K24](evidence/2300049-imola-24p.md) has its own field and audio timing. |
+| [`_qemu_vph_cadence`](../tools/research/_qemu_vph_cadence.py), `qemu_gop_capture --vph-cadence` | Paused guest resource, mode and clock observations across the [VDF handoff](evidence/6400008-vph-return-to-preview.md) in [24p recording series](evidence/6400009-vph-24p-series.md). |
+| [`_qemu_sa_zoom_release`](../tools/research/_qemu_sa_zoom_release.py), `qemu_gop_capture --zoom-nr-release` | Match the loaded programs, producer cursors and audio driver across [four five-clip series and two HD controls](evidence/6400010-sa1-movie-series.md). |
+| `qemu_gop_capture --imola-static-luma --wait-encoder`, `qemu_codec_report --timeline --luma-cut` | [Capture a fixed luma input and compare every decoded frame](evidence/6400011-static-luma-series.md) with the recorded plane and the HD or UHD byte budget. |
+| `qemu_gop_capture --cold-channel on\|off` | [Six complete recording series](evidence/6400012-cold-channel-series.md), explicit allocation checks and thirty independent timeline receipts. |
+| `qemu_gop_capture --zoom-nr-interior-start` | [Verify SA1 origins and bank transitions](evidence/6400013-sa1-position-checks.md) on the paired recording and end cuts. |
+| `qemu_gop_capture --boot-mailbox`, `--result-batching` | [Check the terminal IMOLA rings](evidence/6400014-imola-result-cuts.md) using `_qemu_imola_cut` and `qemu_codec_report --timeline --result-cut`. |
+| `qemu_gop_capture`, `qemu_codec_report --timeline` | [Stock XAVC S acquisition and packet checks](evidence/2300045-imola-gop-menu.md). For [HD60](evidence/2300046-imola-gop-audio-origin.md) and [4K30](evidence/2300048-imola-4k-clock.md), compare the paused guest's PCM ring and the file. |
 | `probe_uvc_ptp_`, `build_uvc_`, `run_uvc_` | Track B UVC/PTP lifecycle, endpoints, queues, worker, host runs. |
 | `usb_`, `dwc3_`, `ep0_` | USB stack, debugger, descriptors, event and DMA tracing. |
 | `sd_` | SD/SDHCI/DMA/transfer profiling and bounds. |
+| `qemu_wbi_media_flows.export_sd_tree` | Export a closed FAT image using the names listed by `mdir` and binary streams from `mtype`. The WBI tests cover distinct `DCIM` and `DCIM_` paths. |
 | `menu_`, `native_` | Menu model, touch, widget and native snapshot probes. |
 | `disasm_`, `find_`, `inspect_`, `analyze_` | Focused disassembly / discovery helpers. |
 
@@ -417,6 +479,10 @@ Cross-cutting tools worth knowing (all under `tools/research/`): `knowledge_map.
 `render_tier1_svg.py`, `artifacts_gc.py`, `ci_check.py`, `devmem_policy.py` (mandatory for
 any `/dev/mem` access).
 
+For the ILCE-6400 EC exposure records, [avcam_ec_writers.py](../tools/research/avcam_ec_writers.py)
+uses the [E8146 data adapter](../tools/research/_avcam_ec_state.py) and updater instructions.
+[E1300017](evidence/1300017-ilce6400-ec-record-writers.md) lists the inputs, controls and first faults.
+
 ### 6.2 Other tool directories
 
 | Path | Contents |
@@ -425,6 +491,8 @@ any `/dev/mem` access).
 | `tools/kits/` | Installable diagnostic kits (`camera_lab.py`, `opengate_a6400.py`). |
 | `tools/fw_profiles/` | Firmware profile ingest/resolve/report plus `profiles/*.json` per body/build (e.g. `ilce6400-fw200-8257.json`). |
 | `tools/codec10/` | High-bit-depth Cortex-A5 codec work (E0758). |
+| [`tools/native/zve10-dng-check/`](../tools/native/zve10-dng-check/README.md) | Offline Rust comparison of saved Bayer words with a still extraction or single-strip 12/16-bit DNGs ([E2000006](evidence/2000006-zve10-bayer-files-and-cinemadng.md)). |
+| [ZV-E10 host export comparison](../tools/native/zve10-dng-check/tests/exporters.rs) | [E2000009](evidence/2000009-zve10-cinemadng-export-comparison.md) checks two pinned host scripts against [the file pair ledger](evidence/manifests/2000009-zve10-export-pairs.tsv). |
 | `tools/mod_manager_ui/` | Web UI (HTML/JS/CSS) for the Mod Manager. |
 | `tools/mod_manager_gui.py` | Desktop GUI entry point (logic in `src/a6400/mod_manager/`). |
 | `tools/camera_debugger.py`, `camera_link.py`, `camera_shell.py`, `usb_*.py` | Camera connection, native USB/TCP debugger (`info`, `ps`, `read`, `exec`, `mem`, `push`, `dmesg`, `dump-ring`, `usb-state`, `recover`), and terminal entry points. |
@@ -545,6 +613,10 @@ Preserved prototypes and probes; nothing here is needed to install mods.
 - Subdirectories: `emulator/`, `qemu_integration/`, `scenarios/` (camera comparison
   cases; `TEMPLATE.md`; hardware runs are opt-in).
 - Primary check: `python -m unittest discover -s tests -q`. Skips never count as passes.
+- [The PMIC qtest](../tests/test_qemu_clkrst_pmic_uhs_hdmi.py) checks guest
+  RESET and SHUTDOWN events. Its [machine fixture](../tests/test_qemu_media.py)
+  starts the virtual clock by default. Use `start=False` for prelaunch
+  register checks and issue QMP `cont` before using timed peripherals.
 - Tests are bounded contracts, not camera equivalence; no test may touch USB or a camera.
 - New tests follow the six-tier standard in `docs/TESTING_STANDARD.md` (invariants, state
   matrix/putback, cross-body fail-closed, simulated transport guard, emulation contract,
@@ -617,7 +689,7 @@ Rules that save time here:
 | Port a hook or constant across bodies | `docs/TCG_TRACE_WORKFLOW.md` §4 | `signature_scanner` (13 bodies + ILCE-6400A) |
 | Prove a stop without perturbing the guest | `docs/TCG_TRACE_WORKFLOW.md` §5 | `a6700_run` observer-free (E9211 rule) |
 | Read or compress huge run logs | `docs/TCG_TRACE_WORKFLOW.md` §6 | `log_store` (`compress`, `verify`, `open_log`) |
-| Plan a module call-chain analysis | `docs/DEPENDENCY_WORKFLOW.md`, `docs/REA_WORKFLOW.md` | `dependency_plan`, `rea_wsl_batch`, `artifacts/cache/dependency-planner/` |
+| Inventory extracted ELF files and plan an ARM module call chain | [Dependency workflow](DEPENDENCY_WORKFLOW.md#inputs-and-setup) | `elf_inventory --report-dir`, `dependency_plan --inventory`, `artifacts/cache/dependency-planner/` |
 | Compare an emulator run against a camera; define a valid run | `docs/VALIDATION.md` | run definition, seven observation dimensions, required negative cases |
 | Do live read-only camera work and execute original code in the emulator | `docs/LIVE_CAMERA_EMULATOR_WORKFLOW.md` | `camera_debugger.py`, `devmem_policy`, menu snapshot probes |
 

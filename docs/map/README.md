@@ -143,6 +143,26 @@ different areas, in different checkouts, cannot get the same id. Nobody register
 the lane comes from the area. A new map area adds one `[[lane]]` row with the lowest free
 number.
 
+### Choosing ids across open branches
+
+Two branches in the same lane can pick the same numbers before either merges.
+If you have the other work locally, include its commit or branch when asking
+for ids. Repeat `--also-ref` for additional revisions.
+
+```sh
+python -m tools.research.knowledge_map next-ids --area libmpr --also-ref origin/main --also-ref other-recording-study
+```
+
+Replace the example refs with locally available names or commit hashes.
+The command considers the current checkout, including untracked files and
+local run names, plus the tracked top-level evidence, gate and note names
+and map claims in the selected commits. It reads no other working directories
+and makes no reservation. Fetch any missing revisions separately. A bad ref
+fails the request without printing a candidate. The current checkout's
+lane registry determines which numbers belong to the requested area.
+
+### Earlier identifiers
+
 Four-digit ids (`E0468`, `C9383`) are the legacy form. Every legacy id that existed when the
 lanes were introduced stays valid in every tool and is never renamed. `id-lanes.toml`
 freezes that set: the legacy record numbers in use (`legacy_records`), the numbers that

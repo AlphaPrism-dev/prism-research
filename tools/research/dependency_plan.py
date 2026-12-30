@@ -7,14 +7,16 @@ import argparse
 import hashlib
 import io
 import json
+import os
 from pathlib import Path
+import shlex
 
 import capstone
 import elftools
 from elftools.elf.elffile import ELFFile
 
 from project_paths import PROJECT_ROOT
-from tools.research.rea_wsl_batch import checked_input
+from tools.research.rea_wsl_batch import checked_input, wsl_path
 from tools.research.rea_evidence_cache import EvidenceCache, bounded_json
 from tools.research.storage_trace import module_relocations, decode_arm_range
 
@@ -164,7 +166,18 @@ class Planner:
                 'limits': {'depth': depth, 'max_nodes': max_nodes, 'cross_module': cross_module}}
 
 
-def main():
+def batch_command(root, arguments, *, windows):
+    """Render a reviewable command for the host shell without starting REA."""
+    invocation = 'python3 -u -m tools.research.rea_wsl_batch'
+    if windows:
+        def quote(value):
+            return "'" + value.replace("'", "''") + "'"
+        args = ' '.join(quote(value) for value in arguments)
+        return f'wsl.exe --cd {quote(root)} --exec {invocation} {args}'
+    return f'cd {shlex.quote(root)} && {invocation} {shlex.join(arguments)}'
+
+
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--target', required=True)
     parser.add_argument('--inventory', default='artifacts/inventory/elf-inventory.json')
@@ -174,13 +187,18 @@ def main():
     parser.add_argument('--max-nodes', type=int, default=32)
     parser.add_argument('--cross-module', action='store_true')
     parser.add_argument('--report-dir', required=True)
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     output = (PROJECT_ROOT / args.report_dir).resolve()
     if not output.is_relative_to(PROJECT_ROOT / 'artifacts'):
         parser.error('Reports must remain under artifacts')
-    inventory_path=(PROJECT_ROOT/args.inventory).resolve()
-    if not inventory_path.is_relative_to((PROJECT_ROOT/'artifacts').resolve()):
+    inventory_path = (PROJECT_ROOT / args.inventory).resolve()
+    artifacts = (PROJECT_ROOT / 'artifacts').resolve()
+    if not inventory_path.is_relative_to(artifacts):
         parser.error('Inventory must remain under artifacts')
+    if not inventory_path.is_file():
+        parser.error(f'Missing inventory {inventory_path}. Run python -m tools.research.elf_inventory '
+                     'for the default tree, or use --inventory with a separate report.')
+    inventory_name = (Path('artifacts') / inventory_path.relative_to(artifacts)).as_posix()
     entries = bounded_json(inventory_path, 64 * 1024 * 1024)['entries']
     planner = Planner(PROJECT_ROOT, entries, PROJECT_ROOT / 'artifacts/cache/dependency-planner')
     if args.target not in planner.entries:
@@ -208,20 +226,20 @@ def main():
             hit = retained.lookup(node['sha256'], operation, node['name'])
             queries.append({'target': node['target'], 'procedure': node['name'], 'operation': operation,
                             'retained': {k: v for k, v in hit.items() if k != 'data'} if hit else None})
-    def quote(value):
-        return "'" + value.replace("'", "''") + "'"
+    windows = os.name == 'nt'
+    script = 'rea-commands.ps1' if windows else 'rea-commands.sh'
+    batch_root = wsl_path(PROJECT_ROOT)
     commands = []
     for target, names in groups.items():
         for start in range(0, len(names), 24):
             names_chunk = names[start:start + 24]
             plan_id = hashlib.sha256(output.relative_to(PROJECT_ROOT).as_posix().encode()).hexdigest()[:16]
             batch_dir = 'artifacts/tools/rea/plan-' + plan_id + '-' + str(len(commands))
-            args_list = ['--target', target, '--inventory', args.inventory,
+            args_list = ['--target', target, '--inventory', inventory_name,
                          '--report-dir', batch_dir, '--reuse-evidence']
             for name in names_chunk:
                 args_list += ['--procedure', name, '--instructions', name]
-            prefix = "wsl.exe --cd " + quote('/mnt/' + PROJECT_ROOT.drive[0].lower() + PROJECT_ROOT.as_posix()[2:])
-            commands.append(prefix + ' --exec python3 -u -m tools.research.rea_wsl_batch ' + ' '.join(quote(v) for v in args_list))
+            commands.append(batch_command(batch_root, args_list, windows=windows))
     report = {'target': args.target, 'seeds': seeds, 'graph': graph, 'rea_queries': queries,
               'cache': {'static_hits': planner.hits, 'static_misses': planner.misses, 'rejected': planner.rejected,
                         'analyzer_fingerprint': planner.fingerprint},
@@ -231,7 +249,7 @@ def main():
                   'Provider candidates are symbol definitions, not verified module exports/load order.',
                   'Cached REA results retain their original provenance; reuse is not a fresh Ghidra analysis.']}
     (output / 'plan.json').write_text(json.dumps(report, indent=2), encoding='utf-8')
-    (output / 'rea-commands.ps1').write_text('\n'.join(commands) + '\n', encoding='utf-8')
+    (output / script).write_text('\n'.join(commands) + '\n', encoding='utf-8')
     lines = ['# Dependency plan', '', 'Static research only; no guest behavior supplied.', '',
              f'Target: `{args.target}`', f'Seeds: {", ".join(seeds)}', '',
              f'Functions: {len(graph["nodes"])}; truncated: {graph["truncated"]}.',
@@ -241,7 +259,7 @@ def main():
     for node in graph['nodes']:
         lines.append(f'| {node["name"]} | {len(node["calls"])} | {len(node["data_references"])} | {len(node["unresolved"])} |')
     lines += ['', 'See plan.json for original instruction offsets, provider candidates and evidence references.',
-              'rea-commands.ps1 contains bounded shared-session commands; it is prepared, not automatically executed.']
+              f'Review the optional static queries in {script}. The planner did not execute them.']
     (output / 'summary.md').write_text('\n'.join(lines) + '\n', encoding='utf-8')
     print(output / 'summary.md')
     print('functions:', len(graph['nodes']), 'static cache:', planner.hits, 'hits,', planner.misses, 'misses')

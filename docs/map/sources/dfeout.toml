@@ -8,7 +8,7 @@ title = "DFE output path (ILCE-6400 2.00 av-cam.bin)"
 scope = """
 Static and replay-verified census of the ILCE-6400 2.00 av-cam.bin (16,674,456 B, SHA-256 90d515cf..., ORIL v4 at 0x635c6000) DFE sensor front-end and formatter output path (formatter -> Ofmt_OutSgc/Ofmt_Mwrap -> RdcW0/AIF -> IIF/MIF): the 9-shard 96.07% map (O1A-O2E, O9R), 592/592 register sites, 66/66 accessor functions, 28/29 pages, 460/477 strings, 13/21 SPEC_READY and 8/21 DECOMPILED contracts, objbase-replay/objbase-script origins, cross-body DfeTop/DrvSGC0/SyncSeq/SLVS-EC/RdcW0/SYSV pipeline, physical M-mode and bofwatch receipts, and the 3.93% open frontier (8 contracts, 0xfc0e1000, 17 strings). Not covered: av-cam.bin general module census (see avcam) or physical camera writes."""
 evidence_span = "see record index"
-reviewed = "2026-12-06"
+reviewed = "2026-12-26"
 records = [
   "E0757:dfe",
   "E8100",
@@ -53,6 +53,7 @@ records = [
   "E8156",
   "E8157",
   "E8158",
+  "E1500001",
 ]
 deep_reviewed = [
   "E0757:dfe",
@@ -98,6 +99,7 @@ deep_reviewed = [
   "E8156",
   "E8157",
   "E8158",
+  "E1500001",
 ]
 
 [[entity]]
@@ -144,16 +146,16 @@ id = "dfeout.o2a"
 kind = "device"
 address = "0xFC0A3000"
 name = "O2A Formatter core (0xFC038000, 0xFC0A3000..0xFC0A6000) and Ofmt_OfSgc (0xFC0AD000..0xFC0AF000)"
-aliases = ["0xFC038000", "0xFC0A5000", "0xFC0AD000", "0xFC0AF000", "0x6378a3e0"]
-summary = "Formatter core and Ofmt_OfSgc banks 0..2: 0x6378a3e0 readiness wait verified through warm-boot Linux scheduler and IRQ 158; OfSgc bank 0 (0xFC0AD000) programmed across still/60p/120p while bank 2 (0xFC0AF000) receives zero observed writes."
+aliases = ["0xFC038000", "0xFC0A5000", "0xFC0AD000", "0xFC0AF000", "0x6378a3e0", "0xFC0AF614", "0xFC0AF618", "0xFC0AF620", "0x6377df9c", "0x6377e1a8"]
+summary = "The readiness wait at 0x6378a3e0 uses the warm-boot scheduler and IRQ 158. Still, 60p and 120p traces program OfSgc0. A separate ZpdPre diagnostic reaches OfSgc2 in replay. Its timing source remains open."
 
 [[entity]]
 id = "dfeout.o2b"
 kind = "device"
 address = "0xFC0A7000"
 name = "O2B Ofmt_OutSgc (0xFC0A7C00/7D00), Ofmt_Mwrap (0xFC0A7000/7400), and TrsSgc (0xFC0A1500/2500/AB500)"
-aliases = ["0xFC0A7C00", "0xFC0A7D00", "0xFC00A000", "0xFC0A1500", "0xFC0A2500", "0xFC0AB500"]
-summary = "Formatter output blocks: Ofmt_Mwrap (12 scripts, DfeTop 0xFC0A0200/0204), Ofmt_OutSgc (Swrap0/1 selector byte omitted in all 26 stock masks), and TrsSgc (3 register windows; 0xFC00A000 is id-2 bias, never accessed)."
+aliases = ["0xFC0A7C00", "0xFC0A7D00", "0xFC00A000", "0xFC0A1500", "0xFC0A2500", "0xFC0AB500", "0xFC0A7C1C", "0xFC0A7D1C", "0xFC0AD61C"]
+summary = "Ofmt_Mwrap has 12 scripts and DfeTop gates 0xFC0A0200/0204. All 26 stock masks omit Swrap bits 11/12, while direct diagnostics can sample both OutSgc counters. TrsSgc has three windows with 0xFC00A000 as the id-2 bias."
 
 [[entity]]
 id = "dfeout.o2c"
@@ -189,7 +191,7 @@ summary = "477 keyword-matched DFE strings: 460 SPEC_READY (including 68 diagnos
 id = "dfeout.tooling"
 kind = "tool"
 name = "dfeout_scan, dfeout_objbase, and bofwatch_readonly"
-aliases = ["dfeout_indexer", "dfeout_objbase", "bofwatch_readonly.c"]
+aliases = ["dfeout_indexer", "dfeout_objbase", "bofwatch_readonly.c", "dfeout_ofsgc", "dfeout_replay"]
 summary = "Indexer combining Thumb-2 literal scan, Unicorn objbase-replay, header-driven objbase-script, and sub-page REGISTER_WINDOWS, plus static read-only /dev/mem helper bofwatch_readonly.c."
 
 # --- Claims ---
@@ -308,6 +310,27 @@ entities = ["dfeout.strings"]
 text = "460/477 DFE-path strings are SPEC_READY (including 68 diagnostic callers at 0x63abea24); the remaining 17 strings (16 E8141 literals + O2B 0x63ef28ad, 811 bytes total) have zero pointer/PIC matches in av-cam.bin, 535 WBI ranges (145 MB), two 24 MiB live ORIL snapshots, and two QEMU CPU read-observer sessions (108.3 s and 98.3 s)."
 evidence = ["E8137", "E8139", "E8140", "E8141", "E8145", "E8154"]
 
+[[claim]]
+id = "C1500001"
+status = "verified-offline"
+entities = ["dfeout.o2a", "dfeout.o2b", "dfeout.tooling"]
+text = "With the original resource masks, the SetZpdPreOutParams diagnostic at 0x6377ead4 tests 0xfc099110 bit 0. If retained, 0x6377df9c writes 1 to 0xfc0af614 and samples 0xfc0af618 and both OutSgc counters. The tail at 0x6377e1a8 samples status and start bits. All five counter markers reach the original formatter. The separate 0xfc0af620 read needs the detailed-report option, a drive change and fixture bit 10."
+evidence = ["E1500001", "E8131", "E8146"]
+
+[[claim]]
+id = "C1500002"
+status = "verified-offline"
+entities = ["dfeout.o1b", "dfeout.o2e", "dfeout.o2a"]
+text = "Across 19 default keys, the full HS producer 0x63923c1c calls the ZpdPre branch immediately for seven, publishes a pair at 0x6431d5b4 for nine and omits the transfer for three. HS_Main consumes the pending byte 0x6448f9ac via 0x638a6168. The replay derives 0xfff92780 from 0x63e22064. A separate still caller uses literal 0xfff60000 at 0x6380e820. Its 11 ordered stores, including the eight from E8143, match the captured Start with LR 0x638cba83."
+evidence = ["E1500001", "E8143", "E8146", "E8155"]
+
+[[claim]]
+id = "C1500003"
+status = "verified-offline"
+entities = ["dfeout.o2b", "dfeout.o2e"]
+text = "0x63921294 and 0x63921474 supply zero at sync+6 in three E8146 memory fixtures. 0x63d1fff2 copies that byte to r2+0x30 for 0x6377d57c. The key is in the separate r1 packet. The byte reaches OfSgc0 at 0xfc0ad61c. Adding mask bits 10-12 as a control also reaches 0xfc0af61c and 0xfc0a7c1c/7d1c. No active stock OutSgc destination follows."
+evidence = ["E1500001", "E8126", "E8146"]
+
 # --- Hazards ---
 
 [[hazard]]
@@ -339,8 +362,8 @@ state = "open"
 entities = ["dfeout.o1a", "dfeout.o1b", "dfeout.o1c", "dfeout.o2a", "dfeout.o2b", "dfeout.o2d", "dfeout.o2e"]
 title = "Eight DECOMPILED contracts (3.04762 weighted points remaining)"
 verified = "13 of 21 contracts are SPEC_READY; remaining 8 (formatter-bof-semantics, p2s-sensor-mode-commands, slvsec-link-window, ifmt-rcv-framing, ofmt-ofsgc-timing, outsgc-routing, mif-handoff, standalone-diff-checklist) are DECOMPILED."
-next = "Capture an ILCE-6400 bof latch event, time-correlated P2S-to-first-frame and receiver packet/line boundaries, bank-2 OfSgc (0xFC0AF000) producer, active OutSgc selector, MIF-to-receiver frame correlation, and matched working/stalled standalone sequence."
-evidence = ["E8128", "E8129", "E8131", "E8146", "E8148", "E8150", "E8157", "E8158"]
+next = "Identify a mode-qualified OfSgc2 timing writer or initial state beyond the diagnostic strobe at 0xfc0af614, and an enabled OutSgc selector with a known receiver. Also open are the ILCE-6400 bof latch event, P2S-to-first-frame and packet/line timing, MIF-to-receiver frame correlation and a matched working/stalled standalone sequence."
+evidence = ["E8128", "E8129", "E8131", "E8146", "E8148", "E8150", "E8157", "E8158", "E1500001"]
 
 [[frontier]]
 id = "DFE-F2"

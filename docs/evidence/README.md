@@ -8,7 +8,7 @@ Use the [knowledge map](../map/README.md) to check which conclusions still hold.
 
 ## Reading earlier records
 
-These corrections (2026-12-12) apply to the cited builds. They preserve the original logs.
+These corrections apply to the cited builds. They preserve the original logs.
 See also the [USB timing and dispatcher notes](../UVC_PTP_STATUS.md#earlier-runs),
 [av-cam build and replay notes](../avcam-map/README.md) and
 [ILCE-6700 corrections](../a6700-cp/README.md#reading-earlier-cp-records).
@@ -22,7 +22,9 @@ See also the [USB timing and dispatcher notes](../UVC_PTP_STATUS.md#earlier-runs
 | [E0511](0511-viewsettingmenu-uxc-and-node-architecture.md) | The 228 `.uxc` files include 220 `uxc` and eight `uxd` version-7 headers ([E0857](0857-uxcscn-container-taxonomy-and-scene-decode.md)). |
 | [E0712](0712-qemu-ui-liveview-window-and-sdio-cmd5.md) | A plane spans `569 × 0x480 + 0x400 = 0xa0480` bytes. The exclusive ends are `0xfe100480` and `0xfe20a880`. Both exceed the old window. |
 | [E0723](0723-a6400-open-gate-camout-v-plus24-root-cause.md) | The Thumb ADD at `0x63907e06` reads PC as `0x63907e0a`. Adding `0x00a5fb9e` gives `0x643679a8`. |
+| [E0740](0740-rear-lcd-60fps-high-quality-mod.md) | [E2600013](2600013-a6400-display-quality-and-still-ee.md) separates the resolution and still EE mode keys on the ILCE-6400 updater. [E3100001](3100001-a6400-panel-backup-returns-and-set-save.md) distinguishes the read byte count from the wrapper status. |
 | [E0852](0852-dmm-rule0-rule5-static-pool-capacity-budgets.md) | The 60 MiB child `0x21` starts at `0x20200000` ([E0866](0866-dmm-live-proc-udm-extents-margins-and-d1c-d2c-decode.md)). |
+| [E0860](0860-viewunified2-v2f-external-ui-and-v2a-panel-contracts.md) | The no-adapter caller reads pairs in `0x01071479..7e` and `0x01071485..8a`. [E2600013](2600013-a6400-display-quality-and-still-ee.md) replays both quality settings on each device selector. |
 
 ## External contributor receipts
 
@@ -48,6 +50,19 @@ snapshot or its recorded test count.
   Classic Chrome in the ISP gamma/matrix) and PhotonBin 6MP (RAW binning hook in libmpr
   `dcf_Lib::WriteRawFile`) were verified in the `sony-a6000` emulator and on one physical body.
   LogC3 and PhotonBin output were checked on the camera; no CXD90045 claim.
+- [ILCE-6000 ISP gamma and matrix power-cycle receipt, 2026-11-20](external-a6000-picture-profiles/README.md):
+  on one physical 3.21 body, ISP init rewrites gamma 30-60 s after boot; a PMCA boot receiver that
+  checks and reapplies every 2 s for about 2 minutes keeps gamma and matrix after a power cycle.
+  App code is not included; no CXD90045 claim.
+- [ILCE-6000 3D LUT receipt, 2026-12-16/26](external-a6000-lut/README.md):
+  RAM write and rebuild of the 3x405 delta table on a physical 3.21 body, seen in live view, a photo
+  and a video. The firmware saves the table to Backup at power-off, so it survives a battery pull
+  until the original is written back. Owners' tests on ILCE-6300, ILCE-7M2 and ILCE-6500; other
+  bodies are static only. No CXD90045 claim.
+- [ILCE-6000 RAM-only silent shutter receipt, 2026-12-23](external-a6000-silent-shutter/README.md):
+  a stock service message disables the shutter unit and a RAM hook times stills electronically on one
+  physical 3.21 body; exposure judged by eye, fixed speed, bursts and movies not tried. A battery
+  pull restores stock. No CXD90045 claim.
 - [ILCE-5000 Mods menu receipt, 2026-12-12](external-a5000-mods/README.md):
   RAM-only rows on the ILCE-5000 1.10 Application tab, the a6000 Mods menu method ported to the
   a5000 (vtable address point, node and property ids differ). Emulator only (`sony-a5000`): rows,
@@ -118,6 +133,45 @@ snapshot or its recorded test count.
 
 | ID | Date | Claim |
 | --- | --- | --- |
+| [E2000008](2000008-ilce6400-qemu-grid-stores.md) | 2026-12-26 | ILCE-6400 packed preview and REC grids in QEMU RAM, with the original CPU writers and eight-window transfers. |
+| [E2000004](2000004-ilce6400-qemu-color-selection.md) | 2026-12-26 | ILCE-6400 preview and REC color selection from QEMU calibration, with both slots and shared stages checked against E8146. |
+| [E2000002](2000002-ilce6400-grid-conversion-and-submission.md) | 2026-12-26 | ILCE-6400 updater grid conversion, delayed enablement and eight-window CPU transfer in Unicorn. |
+| [E2000001](2000001-ilce6400-dynamic-chroma-publication.md) | 2026-12-26 | ILCE-6400 updater chroma from input records through mode selection and Q16 history to eight signed word stores in Unicorn. |
+| [E1300018](1300018-avcam-finder-transition.md) | 2026-12-26 | Why the ILCE-6400 finder keeps its previous timing for four intervals and when the next shutter count changes in QEMU. |
+| [E1300010](1300010-avcam-preview-shutter-floor.md) | 2026-12-26 | Two inputs independently mask the rate difference in the E8146 QEMU preview data. |
+| [E1300009](1300009-avcam-cs-command-rows.md) | 2026-12-26 | All 96 packaged CS command rows, four display requests each, with explicit event and imager boundaries. |
+| [E1300008](1300008-avcam-still-ee-profile-and-shutter-count.md) | 2026-12-26 | ILCE-6400 updater display quality, profile keys 1 and 3 and the next shutter count consumed by ZAF. |
+| [E1300020](1300020-avcam-s1-half-press.md) | 2026-12-26 | ILCE-6400 half press through 0x111, its successor, EC lower bounds and the gated HS comparison. |
+| [E1300012](1300012-avcam-mode-history.md) | 2026-12-26 | Three QEMU state comparisons, original HS report aggregation and all 392 path selectors. |
+| [E1300011](1300011-avcam-mode-directory-and-replies.md) | 2026-12-26 | Original ILCE-6400 Backup initialization of 341 transitions and the effect of stored replies at 854 wait markers. |
+| [E3600026](3600026-vcdcodec-diagnostic-replay.md) | 2026-12-26 | Wave 4b diagnostic arguments, corrected object inputs and independent rediscovery of all sixteen codec strings. |
+| [E1300019](1300019-avcam-ec-adc-sync.md) | 2026-12-26 | The EC client reads the ADC cache through original synchronous UIPC. A failed send can leave the same halfword as a valid reply. |
+| [E1300013](1300013-avcam-ec-count-table.md) | 2026-12-26 | All 262,144 input and flag combinations through the original EC count converter. |
+| [E1300014](1300014-avcam-ec-timer-and-queues.md) | 2026-12-26 | Timer 0, the 28-byte EC message and real LIRO event delivery on packaged buffers. |
+| [E1300015](1300015-avcam-ec-shutter-selection.md) | 2026-12-26 | Two upstream halfwords and the frame field determine whether the still display hints lead to different next counts. |
+| [E1300016](1300016-avcam-next-ec-frame.md) | 2026-12-26 | The original EC queue, worker and release produce both 32-byte records for 48 later QEMU intervals. Four omissions leave the same counts. |
+| [E1300021](1300021-avcam-ec-startup.md) | 2026-12-26 | Two pauses per frame in three QEMU startups distinguish a mode transition, AF delivery and an IDT hold in the original ILCE-6400 exposure worker. |
+| [E1300017](1300017-ilce6400-ec-record-writers.md) | 2026-12-26 | Two original EC workers publish separate exposure records. A tag change distinguishes retained from current inputs. |
+| [E2000009](2000009-zve10-cinemadng-export-comparison.md) | 2026-12-27 | Verified both CinemaDNG header corrections and all 20 paired image strips. The incomplete input control yields four valid files and a rejected clip. |
+| [E2000006](2000006-zve10-bayer-files-and-cinemadng.md) | 2026-12-26 | Checked the ZV-E10 file layout from PR #1651 and isolated two header errors from the lossless Bayer strip cases. |
+| [E6400004](6400004-qemu-movie-fill-predicate.md) | 2026-12-26 | Restoring one color check in QEMU reproduces the ILCE-6400 thumbnail timeout and late 2,2,2 counts. Both variants write an MP4. |
+| [E6400003](6400003-qemu-ec-grid-return.md) | 2026-12-26 | On the return from Movie the previous exposure job supplies 117 to a transient 48 × 26 grid. Two QEMU builds differ at the thumbnail fill. |
+| [E6400002](6400002-qemu-ec-frame-order.md) | 2026-12-26 | All six EC outputs match the following selector in 2,922 adjacent emulator frames. The original countdown can change during mode updates. |
+| [E6400001](6400001-qemu-packaged-fat-locale.md) | 2026-12-26 | The child locale changes 203 FAT directory bytes in a packaged ILCE-6400 QEMU image. |
+| [E2300047](2300047-xavc-audio-window.md) | 2026-12-26 | ILCE-6400 XAVC S multiplex decision, AP audio reader and postprocess request after file close |
+| [E1300023](1300023-avcam-audio-stop-delivery.md) | 2026-12-26 | ILCE-6400 audio descriptor delivery, report-slot selection and the observed postprocessing boundary |
+| [E1300022](1300022-avcam-audio-stop-request.md) | 2026-12-26 | ILCE-6400 XAVC S exclusive PCM stop request, two integer conversions and 21 saved command comparisons |
+| [E2300044](2300044-ilce6400-movie-track-clocks.md) | 2026-12-26 | ILCE-6400 XAVC S audio overrun, three-track timing checks and the effect of PCM supply and final-block handling in QEMU. |
+| [E6400007](6400007-movie-channel-sequence.md) | 2026-12-27 | Five consecutive original-guest 4K30 and HD60 movies on one virtual card |
+| [E6400006](6400006-imola-restart.md) | 2026-12-27 | IMOLA reset, the second open and the drained shutdown experiment |
+| [E6400005](6400005-vfx-thumbnail.md) | 2026-12-27 | VFX reduction, the 94-byte JPEG overflow and the Exif thumbnail |
+| [E2300049](2300049-imola-24p.md) | 2026-12-27 | ILCE-6400 4K 24p 60M and 100M media, time bases and PCM origin |
+| [E2300048](2300048-imola-4k-clock.md) | 2026-12-26 | ILCE-6400 4K 30p clock, exact PCM ring comparison and the 4,804-frame prefix |
+| [E2300046](2300046-imola-gop-audio-origin.md) | 2026-12-26 | ILCE-6400 HD60 GOP timestamp origin, missing PCM prefix and exact encoder-ring comparisons |
+| [E2300045](2300045-imola-gop-menu.md) | 2026-12-26 | Guest-authored XAVC S 4K 30p movies in QEMU, H.264 sample accounting and composition offsets |
+| [E1300025](1300025-sysv-field-and-parity.md) | 2026-12-27 | Alternating SYSV field, applied 24 Hz and counter-parity controls in the ILCE-6400 guest |
+| [E1300024](1300024-avcam-4k-start-timing.md) | 2026-12-26 | ILCE-6400 timing operands behind the 4K first-picture miss in QEMU |
+| [E1300026](1300026-avcam-vph-register-sequence.md) | 2026-12-27 | The ILCE-6400 VPH service tests the third and fifth loads. Replay the complete format programs and the pending request across preview return. |
 | [E3800001](3800001-ilce-6400-8260-wbi-coverage-and-boot-loader-reload-of-av-cam.md) | 2026-12-14 | ILCE-6400 2.00 (8.2.6.0), static, one owner's dump: the WBI saves 78.48 MiB of Linux low memory and 60.04 MiB at `0x20021000..0x24000000` but not av-cam (`0x035C6000..0x048C6000`) or the second DRAM bank. The EXBL loader reads its file table from backup item `0x00FA0080` and, in boot modes 10 to 12, loads only the three flag-`0x05` files (av-cam, idt_cam, bonobo), the table's files the WBI does not hold. `liro.ko` saves the av-cam service table and data range only for a pm state 4 (snapshot) suspend and restores them only after DRAM loss, so a battery pull reverts av-cam patches; a power-switch OFF does not. Closes E1908's `liro_suspend` save-path item for this build; prompted by issue #1259 |
 | [E0902](0902-zve10-chroma-grid-entry-and-tables.md) | 2026-12-12 | ZV-E10 2.02 grid entry and offline comparison of the chroma tables and readers with ILCE-6400 2.00. |
 | [E0901](0901-yc-clamp-diagnostic-arguments.md) | 2026-12-12 | Original logger arguments distinguish ARC from NR_STL clamp values in E0869 and E0880. |
@@ -1057,6 +1111,9 @@ snapshot or its recorded test count.
 | [E2405](2405-avcam-metering-state-and-binary32-position.md) | 2026-11-30 | Metering-state predicates and binary32 position publication |
 | [E2406](2406-avcam-lens-calibration-numerics.md) | 2026-11-30 | Lens calibration curve scaling and reciprocal normalization |
 | [E2407](2407-avcam-photometric-table-arithmetic.md) | 2026-11-30 | Packaged EC gamma curves and signed threshold interpolation |
+| [E2000003](2000003-ilce6400-ec-gamma-routing.md) | 2026-12-26 | ILCE-6400 2.00 EC gamma from settings and bank selection to the CamE and capture packets, with independent spacing and interpolation checks. |
+| [E2000005](2000005-ilce6400-ec-gamma-history.md) | 2026-12-26 | ILCE-6400 EC gamma in saved QEMU preview and REC state, temporal filter controls and private RAM replay of the two PQD setters. |
+| [E2000007](2000007-ilce6400-ec-gamma-publication.md) | 2026-12-26 | ILCE-6400 EC gamma timing in QEMU, bank publication, CamE execution, PQD stores and a two-stage fit to the archived filter history. |
 | [E2408](2408-avcam-panorama-composition-initialization.md) | 2026-11-30 | Panorama composition initialization and scratch partition |
 | [E2409](2409-avcam-makernote-ordering-and-metering-history.md) | 2026-11-30 | MakerNote ordering, typed exchange and metering history assignment |
 | [E2410](2410-avcam-pending-photographic-credit-reconciliation.md) | 2026-11-30 | Six prior photographic credits in the pending S9R ledgers |

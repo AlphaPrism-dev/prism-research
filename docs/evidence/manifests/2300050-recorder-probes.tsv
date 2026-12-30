@@ -1,0 +1,64 @@
+av	639d2cd6	start_blocks	r9:64	r8:128
+av	639d26c0	arm_create	r1:64
+av	639d2d42	arm_start	r1:64
+av	639d2f84	arm_picture	r1:64
+av	639be26c	arm_report
+mpr	531e70	rec_start	r2:48
+mpr	3db644	convert	r2:48
+mpr	3db70a	def_switch
+mpr	3db7bc	converted	r4:32
+mpr	401ae8	multi_entry
+mpr	401b0e	multi_in	r1:128	r1+0x80:128	r1+0x100:128	r1+0x180:76
+mpr	401b12	multi_out	r0:128	r0+0x80:128	r0+0x100:128	r0+0x180:76
+mpr	3e8f14	bni_entry
+mpr	3e8f3a	bni_in	r1:128	r1+0x80:128	r1+0x100:128	r1+0x180:76
+mpr	3e8f3e	bni_out	r0:128	r0+0x80:128	r0+0x100:128	r0+0x180:76
+mpr	3f0f28	line_request
+mpr	3f0f48	line_in	r1:128	r1+0x80:128	r1+0x100:128	r1+0x180:76
+mpr	3f0f4c	line_out	r0:128	r0+0x80:128	r0+0x100:128	r0+0x180:76
+mpr	3f6644	line	r2:128
+mpr	3e87c8	manager	r2:128
+mpr	3e8838	widen
+mpr	3e88fa	set_writer
+mpr	61f52c	writer	r1:88
+mpr	61f55a	copy	r1:88
+mpr	61f55e	copied	r4+0x250:88
+mpr	61ed82	pack_b	r2:56
+mpr	93da6c	sequence	r2:56
+mpr	936978	sequence_route
+mpr	942e38	set_attr
+mpr	921a58	attr_method	r2:56
+mpr	921ada	attr_call
+mpr	407cba	bni_call	r0:4	r1:32
+mpr	7d86ec	setter	r0+0x58:56	r1:56
+mpr	7d8d04	gate
+mpr	7d8c60	store_pair
+mpr	7d8c64	store_aspect
+mpr	7e35a4	accepted
+mpr	7d8f58	track	r0+0x58:56	sp:4
+mpr	7d92c2	geometry
+mpr	7d9356	coded
+mpr	7d9830	display
+mpr	7d985a	track_call	r1:96
+mpr	7d985e	track_return
+mpr	7d9dae	profile_record	r4+0xb8:48
+mpr	921494	sps_call	r3:64
+mpr	7dad3c	sps_recorder	r0+0x58:56	r3:64
+mpr	7da708	sample	r0+0x58:56
+mpr	7dab30	sample_add	r2:48
+mpr	7dab34	sample_return
+mpr	7dab6c	sample_config	r3:16
+mpr	7dac88	sps_list	r3:8
+mpr	7dc7cc	pps_list	r3:8	r4+0x232:32
+mpr	7dc4d8	close	r0+0x58:56
+mpr	7f456e	file
+mpr	837268	tkhd	r4:104
+mpr	7d9e9e	media_offset
+mpr	82e7d4	stsd
+mpr	82c654	visual	r6:96
+mpr	82ab18	avcc	r5:40
+mpr	921e4c	close_meta	r7+0x3a8:92
+mpr	921ec8	xml
+mpr	912ea4	video	r1:32
+mpr	7d851c	recorder_init
+mpr	7db108	pps_input	r3:32

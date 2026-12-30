@@ -4,7 +4,7 @@
 
 - **Scope:** Storage tables, ring-buffer write pipeline, backup service and presets, SD/SDHCI/ADMA2 stack, mmca/ms character devices and SD recovery.
 - **Evidence span:** see record index; last reviewed 2026-11-27.
-- **Deep review:** 0 of 22 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 0 of 24 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -49,6 +49,8 @@ Aliases: `Backup.bin`, `/setting/Backup`
 Current knowledge:
 
 - **C03** `OFFLINE` The backup service is guarded with a bounded LIRO entry; original backup dispatch, packaged preset lookups, boot parameters, kernel address conversion and the write pipeline run, and preset-backed RAM mutations are verified. ([E0029](../evidence/0029-backup-service-guard-and-liro-entry.md), [E0030](../evidence/0030-rea-backup-dispatch-and-preset-state.md), [E0031](../evidence/0031-backup-boot-parameters-and-ram-mapping.md), [E0032](../evidence/0032-preset-backed-backup-service-and-liro-module-parameters.md))
+- **C3100001** `OFFLINE` In the ILCE-6400 2.00 updater the original one-byte Backup_read returns 1 for 13 tested keys. BackupManager::Bkup_Read normalizes it to 0. The missing control returns -1 then 1. CmnViewMgrSetSave makes 760 original Backup_get_datasize requests at first initialization and none in a warm constructor. Its width sum is 508 and the final total is 1268. A single idempotent byte store is confined to a private RAM copy. ([E3100001](../evidence/3100001-a6400-panel-backup-returns-and-set-save.md))
+- **C3100002** `OFFLINE` On the ILCE-6400 2.00 updater in QEMU, FINDER/MONITOR switches 0x40e1 and 0x40ec with eye contact held. The firmware reads 0x01071483 and 0x01071477 for the monitor, 0x01071481 and 0x01071475 for the finder. Viewfinder(Manual) without contact changes resolution (0x4033) as head 0 goes black. Finder Frame Rate selects 0x410d. Display Quality shows High and refuses input while 0x01070c8a stays 1 at the checkpoints. No physical timing or persistence claim. ([E3100002](../evidence/3100002-a6400-native-finder-and-still-preview.md))
 - **C05** `OFFLINE` Backup_read_multi and the WBI /dev/stream log area at 0x20030000 lead to /dev/mmca-char; the mmca-char and ms-char driver contracts are modelled. ([E0078](../evidence/0078-backup-read-multi-wbi-stream-log-and-mmca-char-boundary.md), [E0079](../evidence/0079-mmca-char-ms-char-contracts-and-102m-urandom-fstat64-boundary.md))
 - **C06** `PHYSICAL` A cold boot with a forced 1080p NVRAM/Backup.bin configuration stalled recording and USB; recovery used an emergency SD card reset procedure. ([E0138](../evidence/0138-emergency-sd-reset-card-recovery.md))
 - **C08** `OFFLINE` A reversible emulator prototype (emunand_guard.ko + freestanding FAT32/exFAT emunand_vdisk_ctl.elf + emunand_session.sh) mounts an ext2 CFW_VDISK.IMG zero-copy from raw /dev/mmca1 without a Linux VFS SD mount, sinks user/MPR/WBI/B0/B1 eMMC writes into a 2 MiB RAM CoW table with 0 QMP block writes and Backup_save=0, and restores original prologues, BLKFLSBUF caches and settings on stop in Unicorn and 4-core QEMU. ([E0742](../evidence/0742-reversible-emunand-vdisk-and-emmc-cow-prototype.md))
@@ -81,7 +83,7 @@ Current knowledge:
 - **C08** `OFFLINE` A reversible emulator prototype (emunand_guard.ko + freestanding FAT32/exFAT emunand_vdisk_ctl.elf + emunand_session.sh) mounts an ext2 CFW_VDISK.IMG zero-copy from raw /dev/mmca1 without a Linux VFS SD mount, sinks user/MPR/WBI/B0/B1 eMMC writes into a 2 MiB RAM CoW table with 0 QMP block writes and Backup_save=0, and restores original prologues, BLKFLSBUF caches and settings on stop in Unicorn and 4-core QEMU. ([E0742](../evidence/0742-reversible-emunand-vdisk-and-emmc-cow-prototype.md))
 - **C09** `OFFLINE` Extracted Sony flashable partition packages (0700_part_image/dev/nflasha3 vfat, nflasha7/nflasha15 ext2, 0400_updater/dev/nflasha1 vfat + nested ext2/cramfs initrd.img) and Custom-OS ext2 rootfs packages mount simultaneously zero-copy from a 64 MiB exFAT SD card across loop0..loop5 in 4-core QEMU (overmounting /system, executing chroot ARM binaries, and rejecting non-FS WBI1 blobs with rc=6), whereas switching the active kernel/av-cam in DRAM still requires a ramboot/kexec handover. ([E0742](../evidence/0742-reversible-emunand-vdisk-and-emmc-cow-prototype.md))
 
-## Record index (22 files)
+## Record index (24 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -109,3 +111,5 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E0138](../evidence/0138-emergency-sd-reset-card-recovery.md) | 2026-11-07 | Emergency SD Reset Card Recovery |  |  |
 | [E0689](../evidence/0689-fotufilm-engine-mobile-gpu-film-roll-architecture.md) | 2026-11-24 | Candidate `fotufilm-engine` Mobile GPU & 36-Exposure Film Roll Architecture |  | Iterative chemical reaction-diffusion PDEs or Metal compute shaders inside LayeredMetalTransport.swift were hypothesized prior to source inspection and refuted by reading Sources/FotufilmCore/, Sources/FotufilmHalide/, a… |
 | [E0742](../evidence/0742-reversible-emunand-vdisk-and-emmc-cow-prototype.md) | 2026-11-27 | Reversible SD VDisk (`ext2` over FAT32/exFAT) and Internal eMMC Copy-on-Write Guard Prototype |  |  |
+| [E3100001](../evidence/3100001-a6400-panel-backup-returns-and-set-save.md) | 2026-12-26 | ILCE-6400 display setting reads and the SetSave size table |  |  |
+| [E3100002](../evidence/3100002-a6400-native-finder-and-still-preview.md) | 2026-12-26 | Which still preview requests reach av-cam from the ILCE-6400 menu? |  |  |

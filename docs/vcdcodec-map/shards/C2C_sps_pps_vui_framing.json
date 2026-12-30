@@ -21,7 +21,7 @@
         "address": "0x80071c38",
         "state": "SPEC_READY",
         "goal": "Locate the H.264 SPS/PPS/VUI emission path and recover how pic_height_in_map_units, frame_cropping and the VUI aspect flags are written.",
-        "note": "E0853 locates the Annex-B bitstream writer and 0x80074aec dispatch; E0862 resolves concrete vtables 0x8019933c slot +0x1c = 0x80071c38 (SPS NAL 7: profile/level, pic_width_in_mbs_minus1, pic_height_in_map_units_minus1, frame_cropping offsets, VUI 0x800718f0), 0x80199314 +0x1c = 0x80072108 (PPS), and 0x801992ec +0x1c = 0x80072840 (slice header). E0886 strict-bar recalibration: static answer verified; full runtime replay proof open. E0887 Unicorn 2.1.4 MIPS32LE + structural proof verified (crt0 0x80004368, assert_pkt 0x8011c8b4, CmdNum 0x8019d490 75/75, start-param 3240x2160 stride=3240->0x3008 vs 3264->0x0).",
+        "note": "E3600024 runs the installed queue-14 method 0x800792a8 with the destination computed separately by IMG2 at 0x804e7998. It emits length-prefixed SPS/PPS/AUD or Annex B AUD/SPS/PPS, followed by SEI on row 0. SPS and VUI entries are 0x80071c38 and 0x800718f0. Slice production and the originating completion event remain open. E3600027 follows guest-produced 0x8321 and 0x8322 through the same job pointer to the pre-copy header writer. Sequencer callbacks are separate units. Actual UCP counts and mailbox delivery are open.",
         "source": [
           "recipe/vcdcodec-phase0",
           "E0853",
@@ -33,7 +33,9 @@
         },
         "evidence": [
           "E0886",
-          "E0887"
+          "E0887",
+          "E3600024",
+          "E3600027"
         ]
       },
       {
@@ -42,7 +44,7 @@
         "address": "0x80099ac4",
         "state": "SPEC_READY",
         "goal": "Determine how a 3:2 Open Gate aspect is signalled (SPS/VUI or container only) and whether frame_cropping describes the 3:2 canvas.",
-        "note": "E0873 decodes SPS 0x80071c38, VUI 0x800718f0, and populators 0x80099ac4 / 0x8009c28c / 0x8009a77c: frame_cropping_flag + frame_crop_{right,bottom}_offset (u8 +0x34/+0x35) and VUI aspect_ratio_idc/sar_width/sar_height (+0x31..+0x33) are driven directly from host open-params; 1996x1332, 3240x2160, and 3840x2160 are supported without 16:9 clamping. E0886 strict-bar recalibration: static answer verified; full runtime replay proof open. E0887 Unicorn 2.1.4 MIPS32LE + structural proof verified (crt0 0x80004368, assert_pkt 0x8011c8b4, CmdNum 0x8019d490 75/75, start-param 3240x2160 stride=3240->0x3008 vs 3264->0x0).",
+        "note": "E3600024 corrects E0873. The ordinary bit-0 attachment uses 0x80099c74. The bit-3 update uses 0x80099ac4. At 3240x2160, coded width 3248 and right crop 4 gave square-sample 3:2. At 1996x1332 bottom crop was 6 for 4:2:0 and 12 for 4:2:2. A separate recorder rejected all twelve exact 3:2 sizes in the emitted set. A signalling result does not establish a recording mode.",
         "source": [
           "recipe/vcdcodec-phase0",
           "handoff/OPEN_GATE",
@@ -55,7 +57,8 @@
         },
         "evidence": [
           "E0886",
-          "E0887"
+          "E0887",
+          "E3600024"
         ]
       }
     ]

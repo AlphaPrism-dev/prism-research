@@ -8,7 +8,7 @@ title = "libmpr.so: the ILCE-6400 2.00 media-processing library"
 scope = """
 The ILCE-6400 firmware 2.00 libmpr.so shared library as a subject: its build identity and ELF shape, the tracked ten-shard map and its maturity, the dynamic-linking tables and import providers, the OSAL/UIPC, FeaIf/FeaCore and WFS/MprFileIf contracts, the internal function-row grading, the im.elf process lookup scope, and the user-space MP4/tkhd geometry gates and writers. Covers the updater nflasha15 build (40a86215...) and, where a cited record translates it, the captured camera build (bb31351c...). Not covered: libObj.so analysis (see l3-userspace), av-cam.bin or kernel-side behaviour, physical recording outcomes, the encoder implementation itself, and any libmpr.so build other than those two."""
 evidence_span = "see record index"
-reviewed = "2026-12-11"
+reviewed = "2026-12-26"
 records = [
   "E2300022",
   "E2300023",
@@ -316,6 +316,16 @@ records = [
   "E2300034",
   "E2300035",
   "external-a6400-8260-libmpr-replay-map/*",
+  "E2300043",
+  "E2300050",
+  "E2300047",
+  "E2300051",
+  "E2300052",
+  "E2300044",
+  "E2300045",
+  "E2300046",
+  "E2300048",
+  "E2300049",
 ]
 deep_reviewed = [
   "E0795:a6400-libmpr",
@@ -502,6 +512,14 @@ deep_reviewed = [
   "E9880:libmpr",
   "E9881:libmpr",
   "E9882:libmpr",
+  "E2300050",
+  "E2300051",
+  "E2300052",
+  "E2300044",
+  "E2300045",
+  "E2300046",
+  "E2300048",
+  "E2300049",
 ]
 
 [[entity]]
@@ -643,6 +661,57 @@ kind = "function"
 name = "MprLibCore::GetPictureSize (gate A)"
 aliases = ["+0x87F6AC", "gate A", "VResolution"]
 summary = "A tbb over 13 MPR::VResolution values that returns fixed (width,height) pairs: enum 3 is 3840x2160, enums 4, 10 and 11 log and write nothing, and the comparison bound is 0xc."
+
+[[entity]]
+id = "libmpr.recording-handoff"
+kind = "function"
+name = "XAVC track construction and sample descriptions"
+aliases = ["0x7d8f58", "0x401b0e", "0x407cba", "0x3e8f14", "0x3ef058", "0x3f0f28", "0x3f6644", "0x61ed82", "0x7d9e9e", "0x7db108", "0x7dc7cc", "0x8246b2", "0x82e884", "0x639d2cd6", "0x639d2d42", "Multi to BNI", "START dimensions"]
+summary = "The original recorder creates video, sound and timed metadata tracks, publishes offset 192 and reads each track's media time scale when translating its sample description."
+
+[[entity]]
+id = "libmpr.record-attributes"
+kind = "field"
+name = "XAVC recorder geometry and mp4FileLib_Rec::SetRecAttribute"
+aliases = ["MovieRecorder::ConvMovieRecParam", "RecAttr", "0x3db644", "0x7d86ec", "0x7d8c60", "0x7d8d04", "0x7da608", "0x8fafb0", "0x8fb0b0", "libmpr:F02", "U-13"]
+summary = "The updater recorder copies a validated width/height pair to +0x64/+0x66 and the independent aspect to +0x68. Track, AVC and clip metadata decisions follow separately."
+
+[[entity]]
+id = "libmpr.xavc-audio-carry"
+kind = "function"
+name = "XAVC S partial PCM units and byte availability"
+address = "0x59ba30"
+aliases = ["0x59b5e2", "0x59b602", "0x59b852", "0x59b8ce", "0x59c57c", "0x59ba4c", "0x59971c", "0x5996de", "0x59d736", "audio chunk carry"]
+summary = "The audio check distinguishes released descriptors and previously consumed stereo frames. The byte-list comparison requires the next transfer plus the prefix already used from the current unit."
+
+[[entity]]
+id = "libmpr.xavc-audio-window"
+kind = "function"
+name = "ILCE-6400 XAVC S multiplex readiness and audio reader"
+address = "0x59ae74"
+aliases = ["XavcMultiplexFilter", "audioInfoListCount", "ENC_POSTPROC", "PostRecStop", "0x5856b0", "0x59b63c", "0x59b63e", "0x59b640", "0x59b8a6", "0x59d778", "0x565df0", "0x56b460", "0x1bac0004", "0x28718e", "0x63698984"]
+summary = "The XAVC S multiplexer checks the last visible audio record after video termination. Its transfer path advances the shared reader. The recorder requests postprocessing after the observed file close acknowledgment."
+
+[[entity]]
+id = "libmpr.movie-clocks"
+kind = "process"
+name = "ILCE-6400 XAVC S video, stereo PCM and real-time metadata durations"
+aliases = ["movie_clock", "aud_stop_sample", "cxd90045_movie_pcm_rate", "COMMAND_STOP_ENCODE", "rtmd", "24016", "libmpr_stock_media_timeline"]
+summary = "Compare media and track timescales, chunk boundaries and edit lists before attributing an MP4 duration to the video. The offline clock experiment varies the QEMU audio period and the existing stop-sample mechanism."
+
+[[entity]]
+id = "libmpr.movie-composition"
+kind = "process"
+name = "ILCE-6400 XAVC S coded and displayed samples"
+aliases = ["ctts", "composition offset", "GOP_FIDELITY", "qemu_gop_capture", "qemu_codec_report", "audio prefix", "4504 ticks", "9009 ticks", "4K30 audio", "MOVIE_4K30_CLOCK", "uhd-clock", "field-clock", "4K24 audio", "11261 ticks"]
+summary = "The IMOLA model produces AVC slices. The guest stores them in MP4 samples with edit and composition times. Compare both host presentation policies, then compare the occupied audio ring with the PCM bytes in the file."
+
+[[hazard]]
+id = "H01"
+title = "A patched live recording can power-cycle the body"
+effect = "In the E0813 a6400 session, applying og_hd_m10_only.spec produced a torn live-view frame (top about 35 percent black, 1-pixel green tear) and the next b_rec run failed with a COMError immediately after SDIOConnect(1,2,3); both TCP 192.168.100.17:4640 and USB WPD became unreachable, indicating the camera rebooted or powered off, so all further live tests were halted."
+rule = "Wrap every RAM-spec apply in try/finally so restore always runs, and treat a failed patched recording as a possible power-off: require monotonic /proc/uptime and a PTP/WPD reply before another run, and never retry a failed patched recording blind."
+evidence = ["E0813:a6400"]
 
 [[claim]]
 id = "MPR1"
@@ -931,58 +1000,6 @@ status = "retracted"
 superseded_by = "MPR41"
 text = "Promoting all 9,012 DECOMPILED .ARM.exidx functions across M1A-M9R to SPEC_READY reaches 10,435/37,576 SPEC_READY (27.77 %) and advances #libmpr from 50.09 % to 77.15 % while strictly preserving M9R.functions.unmapped == 27,141 and the pinned linked-internal-* ledgers."
 evidence = ["E0882"]
-
-[[frontier]]
-id = "F01"
-title = "Tier 1 shard advancement: M2D, M1C, M2B and M2C"
-state = "open"
-entities = ["libmpr.m2d", "libmpr.m1c", "libmpr.m2b", "libmpr.m2c", "libmpr.shard-map"]
-evidence = ["E2747", "E0795:a6400-libmpr", "E0803", "E0813:a6400", "E0814", "E9568", "E9569", "E9570", "E9571", "E0848", "E0854"]
-next = "Take the next ungraded item in each Tier 1 shard under the same fail-closed discipline: M2D's remaining encoder-parameter tags and MprLibCore callers, M1C's DFB/CPR buffer and Fsys leaves, M2B's avc1 writer and the remaining tkhd literal sites, and M2C's AVCHD/M2PS strings. Promote an item only with a complete row decode and an original-code replay, and update the shard ledger and dashboard in the same change."
-read_in_result = "Per-item state moves in docs/libmpr-map/shards with the evidence list naming the new record; no maturity change without a complete decode, and no row lowered."
-
-[[frontier]]
-id = "F02"
-title = "Native coded geometry through the runtime stsd and encoder path"
-state = "open"
-entities = ["libmpr.tkhd-serializer", "libmpr.mp4-trak-writer", "libmpr.m2b"]
-evidence = ["E0803", "E0893:a6400-opengate", "E0894:a6400-opengate", "E0895:a6400-opengate", "E0896:a6400-opengate", "E9816:libmpr", "E9826", "E9830:libmpr", "E9838:libmpr", "E9840:libmpr", "E9845:libmpr"]
-next = "The captured-build tkhd path has been observed at clip close, and the 3:2 display-height rewrite has recorded on camera. E9830 identifies the updater AVC description width guard. E9838 observes the original standard muxer in a stock 1920x1080 recording. E9840 verifies that its separate clip XML writer receives supplied dimensions and aspect selector independently. E9845 joins the stock recorder object to both video-track and AVC sample-entry creation and identifies the original SPS caller. Establish the recorded captured-build stbl path and the initial producer of the recorder geometry before the gate. Compare avc1, SPS and clip XML against the encoder start and a completed non-16:9 clip."
-read_in_result = "The original writer and geometry producer PCs, with matching coded dimensions in the encoder, avc1 and SPS of a closed non-16:9 clip."
-
-[[frontier]]
-id = "F03"
-title = "M9R residue: 3,322 located functions"
-state = "open"
-entities = ["libmpr.m9r", "libmpr.function-rows", "libmpr.import-providers"]
-evidence = ["E2741", "E2751", "E2752", "E2753", "E9651", "E9844:libmpr", "E9869:libmpr"]
-next = "Extend the independent Thumb entry witnesses for remaining rows. E9827 follows direct transfers through entries absent from the original index. Continue with independently verified instruction-mode and indirect address evidence, retaining precise indexed body ownership and local control flow."
-read_in_result = "Independent entry witnesses, full local decompilation receipts for admitted rows, and original-code behavior when provider contracts support a replay."
-
-[[frontier]]
-id = "F04"
-title = "M2C resolution categories and the numbering-mode field"
-state = "open"
-entities = ["libmpr.m2c"]
-evidence = ["E9569", "E0855"]
-next = "Decode +0x6820B8 to name the four categories GetVideoResolutionSub consumes, then find the callers that select resolution codes 0..3 and the consumer of the [obj+0xC08] numbering-mode field, so the AVCHD and M2PS record paths can be tied to the same four-category contract or separated."
-read_in_result = "The category meanings behind the four 0x6820B8 calls and the reader of [obj+0xC08], with the record path that uses each resolution code."
-
-[[frontier]]
-id = "F05"
-title = "Cross-body encoder parameters beyond the 5-body M2D matrix and Gate 6"
-state = "in-progress"
-entities = ["libmpr.m2d", "libmpr.get-picture-size"]
-evidence = ["E9570", "E0848", "E0855", "E0865", "E0867:libmpr"]
-next = "E0865 and E0867 extend M2D + Gate 6 to ILCE-7C 2.03 and ZV-E10 2.03 (5 bodies total: ILCE-6400, ILCE-7M3, DSC-ZV1, ILCE-7C, ZV-E10) and verify ENC_START bitrate/CPB/GOP propagation in QEMU sony-a6400 (CODEC_LIMITS=1, ratio 0.999936). Extend M2D comparison to remaining CXD90045 bodies (e.g. ILCE-6100) once their libmpr.so binaries are staged."
-read_in_result = "Cross-body M2D parameter tables for remaining CXD90045 bodies."
-
-[[hazard]]
-id = "H01"
-title = "A patched live recording can power-cycle the body"
-effect = "In the E0813 a6400 session, applying og_hd_m10_only.spec produced a torn live-view frame (top about 35 percent black, 1-pixel green tear) and the next b_rec run failed with a COMError immediately after SDIOConnect(1,2,3); both TCP 192.168.100.17:4640 and USB WPD became unreachable, indicating the camera rebooted or powered off, so all further live tests were halted."
-rule = "Wrap every RAM-spec apply in try/finally so restore always runs, and treat a failed patched recording as a possible power-off: require monotonic /proc/uptime and a PTP/WPD reply before another run, and never retry a failed patched recording blind."
-evidence = ["E0813:a6400"]
 
 [[claim]]
 id = "MPR41"
@@ -2419,3 +2436,189 @@ entities = ["libmpr.so"]
 status = "verified-offline"
 text = "Ten adjacent M9R functions select the receiver at object +0x34 + 4 times the word at +0x30. They preserve incoming R1 and R2 for the call and load consecutive slots +0x08 through +0x2c from the table at receiver +0. The callback result returns unchanged in R0, including after the nonzero status path with mask bit 1 clear."
 evidence = ["E2300042"]
+
+[[claim]]
+id = "C2300036"
+entities = ["libmpr.record-attributes", "libmpr.fea-core", "libmpr.get-picture-size"]
+status = "verified-offline"
+text = "Updater RecStart and EncStart dispatch to MovieRecorder::ConvMovieRecParam at 0x3db644. All 13 definition IDs produce u16 pairs at +0x1c/+0x1e, including IDs 4, 10 and 11 that GetPictureSize leaves unwritten. In separate line fixtures, manager 0x3e87c8 widens those fields and the XAVC writer calls at 0x61eca8 and 0x61ed82 pack the same pair into RecAttr +0xc/+0xe and aspect into +0x10. The asynchronous transfer remains open."
+evidence = ["E2300043", "E2921", "E2923", "E2932", "E9838:libmpr"]
+
+[[claim]]
+id = "C2300037"
+entities = ["libmpr.record-attributes", "libmpr.m2b"]
+status = "verified-offline"
+text = "Updater SetRecAttribute at 0x7d86ec checks eight packed dimension pairs before 0x7d8c60 stores the pair at recorder +0x64/+0x66. All 1,440 3:2 requests at 1920x1280, 3840x2560, 1620x1080 and 3240x2160 report 0xb0810001 at line 0x1a0 before that store. Independent templates reject widths 1620 and 3240 at track line 0x616 and AVC line 0x1760. Both memory requests are reached for 99 cases at 1920x1280 and 36 at 3840x2560. Across 2,880 XAVC mode/rate/size fixtures, 1,665 reach both track and AVC memory requests, 1,070 only the AVC request and 145 neither."
+evidence = ["E2300043", "E2300021", "E9830:libmpr", "E9845:libmpr"]
+
+[[claim]]
+id = "C2300038"
+entities = ["libmpr.record-attributes", "libmpr.m2b"]
+status = "verified-offline"
+text = "Updater GetProfileInfoForRec 0x7da440 derives a profile aspect separately from the request. CloseRecFile 0x921e4c uses that profile to build the 32-byte NRT video record. M4MainRec 0x8fafb0 tests 1280x720, 1920x1080 and 3840x2160 before profile selection. M4SubRec 0x8fb0b0 has different checks. The main copy request reaches 0x912ea4 in 189 matrix cases. The XML input cuts preserve the prepared dimensions and select 16:9."
+evidence = ["E2300043", "E9840:libmpr"]
+
+[[claim]]
+id = "C2300039"
+entities = ["libmpr.record-attributes", "libmpr.m2b"]
+status = "verified-offline"
+text = "With the updater recorder fixed at 1920x1080, the first SPS path 0x7dad3c calls 0x7da608 and passes chroma and depth extensions to 0x7da708. Nine host-generated SPS controls change crop, dimensions, chroma and bit depth. The AVC template keeps the recorder dimensions, including with a 1920x1280 SPS. No camera encoding or acceptance of mismatched streams is established."
+evidence = ["E2300043", "E9830:libmpr", "E9845:libmpr"]
+
+[[claim]]
+id = "C2300054"
+entities = ["libmpr.recording-handoff", "libmpr.record-attributes", "libmpr.tkhd-serializer"]
+status = "verified-offline"
+text = "Four ILCE-6400 updater QEMU recordings carry the selected 460-byte record through Multi, BNI and Line to the 56-byte RecAttr. The ARM START dimensions agree with cropped SPS, avc1, tkhd and XML. At two load bases, original recorder calls with the observed attributes, parameter sets and explicit timing fixtures recreate three tkhd and three stsd boxes per clip. Aspect-only inputs 0 and 3 preserve those bytes. The paired 3:2 edits fail before the stores. Coded pictures are modeled."
+evidence = ["E2300050", "E2300043", "E9816:libmpr", "E9830:libmpr", "E9845:libmpr"]
+
+[[claim]]
+id = "C2300050"
+entities = ["libmpr.xavc-audio-window", "libmpr.m2b"]
+status = "verified-offline"
+text = "The ILCE-6400 updater AP fills an 80-entry list from the 820-slot audio ring. With the video end flag set and audioCodingType equal to 1, the last visible type must be 7. A short virtual recording reached slot 64 and transferred the remaining 48 records. With reader 116 and writer 264, the longer run read slot 196, type 5, on 183 checks and skipped each transfer. A separate TCG memory watch identifies libmpr.so+0x56b460 as the store advancing guest PA 0x1bac0004."
+evidence = ["E2300047"]
+
+[[claim]]
+id = "C2300051"
+entities = ["libmpr.xavc-audio-window", "libmpr.fea-core", "libmpr.m2d"]
+status = "verified-offline"
+text = "After the short XAVC S recording's close acknowledgment, FeaCore dispatched 0x40000099. The 36-byte 0x210/0x8002 request matched the libObj.so input payload. The 12-byte ENC_POSTPROC at libObj.so+0x28718e matched the av-cam receiver at 0x63698984. The longer recording had no such close or postprocess sequence in the observed window."
+evidence = ["E2300047", "E1300023"]
+
+[[claim]]
+id = "C2300055"
+entities = ["libmpr.xavc-audio-carry", "libmpr.xavc-audio-window", "libmpr.m2b"]
+status = "verified-offline"
+text = "In eleven ILCE-6400 UHD 24p 60M virtual recordings the first audio chunk holds 46,045 stereo frames. The nine traced recordings release 31 whole 1,440-frame units and carry 1,405 frames into the next byte check. In m90a the original byte-list caller asks for 184,184 plus 5,620 bytes on the second transfer and accepts final equality at 141,216 bytes. All 41 chunks match the respective guest audio rings."
+evidence = ["E2300051", "E2300047"]
+
+[[claim]]
+id = "C2300056"
+entities = ["libmpr.xavc-audio-carry", "libmpr.xavc-audio-window"]
+status = "verified-offline"
+text = "Across 477 closed ILCE-6400 virtual movies with the reordered GOP policy, truncating one less than a full video group to 90 kHz ticks and then converting the accumulated position to 48 kHz matches all 863 interior PCM boundaries. Repeating the first chunk misses 326 positions. Final counts use the full picture duration. An independent FFprobe 9.0.2 packet grouping matches both edit policies, including 473 cases with excess stream-level duration when ignoring edits."
+evidence = ["E2300052", "E2300051"]
+
+[[claim]]
+id = "C2300040"
+entities = ["libmpr.movie-clocks", "libmpr.m2b"]
+status = "verified-offline"
+text = "On 30 earlier ILCE-6400 QEMU exports, sound is longer than video and real-time metadata. Across 63 complete HD 60p files, all 1,113 nonfinal PCM chunks contain 24,016 stereo frames each. Honoring the first-picture edit displays 35,217 of 35,280 coded pictures. Every decoded YUV420P byte is 128 under this encoder model."
+evidence = ["E2300044", "E9890"]
+
+[[claim]]
+id = "C2300041"
+entities = ["libmpr.movie-clocks", "libmpr.m2b"]
+status = "verified-offline"
+text = "A linked 24,000-frame supply plus exclusive STOP handling aligns the short ILCE-6400 HD 60p clips in a1 through a4. In a5 the same build overshoots by 388.5 ms at 1,890 coded pictures. The rate change alone can leave a clip short or long. This experiment varies the QEMU model and leaves the muxer unchanged."
+evidence = ["E2300044"]
+
+[[claim]]
+id = "C2300043"
+entities = ["libmpr.movie-clocks"]
+status = "verified-offline"
+text = "The four a7 builds keep the IMOLA link fixed. Rearming both timers relative to callback time gives a 380.5 ms audio excess. Preserving only the audio phase gives 750 ms. Preserving the SYSV phase with either audio schedule reaches the requested 1,489,488 stereo frames. The aligned builds drain 25,008 or 4,848 frames respectively. This is a bounded model comparison."
+evidence = ["E2300044"]
+
+[[claim]]
+id = "C2300044"
+entities = ["libmpr.movie-clocks", "libmpr.m2b"]
+status = "verified-offline"
+text = "On the split emulator build 03bf06a1, the three stock WBI recordings with the ILCE-6400 movie clock enabled match the video, metadata and PCM track durations at 90, 1710 and 2850 coded pictures. The 90-picture off control contains 138,240 stereo frames against the matched 72,072. In this synthetic source, only the 45 unmatched files have a final all-zero 1,440-frame unit."
+evidence = ["E2300044"]
+
+[[claim]]
+id = "C2300045"
+entities = ["libmpr.movie-composition", "libmpr.m2b"]
+status = "verified-offline"
+text = "Three stock-menu QEMU 4K 30p files with modeled GOP fidelity have 45 coded and 45 displayed pictures, 30 ctts rows and sync samples 1 and 31. Two I/P controls have 45 coded and 44 displayed pictures with the same one-picture edit. The reordered display sequence starts B B I while the coded sequence starts I B B."
+evidence = ["E2300045"]
+
+[[claim]]
+id = "C2300046"
+entities = ["libmpr.movie-composition", "libmpr.m2b"]
+status = "verified-offline"
+text = "The 4K30 encoder model reports 18,205,695 bytes for 45 pictures in both policies. Each reordered IDR is 77 bytes smaller in the MP4, accounting for the two length-prefixed parameter sets. Each non-IDR differs by six bytes. The entire 412-byte difference is accounted for. No image content or throughput claim follows."
+evidence = ["E2300045"]
+
+[[claim]]
+id = "C2300047"
+entities = ["libmpr.movie-composition"]
+status = "verified-offline"
+text = "At 60 HD60 pictures the guest requests and the encoder ring contains 48,048 stereo frames. With the original GOP lead, all stored PCM matches the suffix starting at frame 2,402. An extra 4,504 ticks moves the beginning to 4,804. Aligned PTS and DTS retain the entire input span with identical coded video bytes in the matched 60-picture cases."
+evidence = ["E2300046"]
+
+[[claim]]
+id = "C2300048"
+entities = ["libmpr.movie-composition"]
+status = "verified-offline"
+text = "At 45 pictures in a stock-menu 4K 30p 100M recording, the 9,009-tick initial coded PTS lead omits the first 4,804 of 72,072 stereo frames. Shifting both timestamps restores all PCM with the same stored AVC bytes and composition offsets. Each file independently matches its own encoder ring suffix."
+evidence = ["E2300048", "E2300046"]
+
+[[claim]]
+id = "C2300049"
+entities = ["libmpr.movie-composition"]
+status = "verified-offline"
+text = "In ten additional complete 4K30 QEMU files the decoder checks 930 coded pictures, 929 edited pictures and 7,125 VCL slices. The only omitted display picture comes from the I/P control. All ten have XML and none has a thumbnail on the closed card."
+evidence = ["E2300048", "E2300045"]
+
+[[claim]]
+id = "C2300052"
+entities = ["libmpr.movie-composition"]
+status = "verified-offline"
+text = "With the modeled 4K24 supply aligned at 30,000 stereo frames per virtual second, a 36-picture clip missed 6,005 of 72,072 frames at the front. Removing the 11,261-tick coded PTS and DTS lead retained the complete PCM with identical stored video. The 24p movie time scale was 48,000."
+evidence = ["E2300049", "E2300048"]
+
+[[claim]]
+id = "C2300053"
+entities = ["libmpr.movie-composition", "libmpr.m2b"]
+status = "verified-offline"
+text = "On the combined ILCE-6400 model, 4K 24p 60M and 100M produced 36 coded and displayed pictures and exactly 72,072 stereo frames each. Four held-out boots produced six MP4, XML and JPEG sets including two successive files in HD60 and 4K30. The 447 pictures and six PCM spans passed the byte checks."
+evidence = ["E2300049"]
+
+[[frontier]]
+id = "F01"
+title = "Tier 1 shard advancement: M2D, M1C, M2B and M2C"
+state = "open"
+entities = ["libmpr.m2d", "libmpr.m1c", "libmpr.m2b", "libmpr.m2c", "libmpr.shard-map"]
+evidence = ["E2747", "E0795:a6400-libmpr", "E0803", "E0813:a6400", "E0814", "E9568", "E9569", "E9570", "E9571", "E0848", "E0854"]
+next = "Take the next ungraded item in each Tier 1 shard under the same fail-closed discipline: M2D's remaining encoder-parameter tags and MprLibCore callers, M1C's DFB/CPR buffer and Fsys leaves, M2B's avc1 writer and the remaining tkhd literal sites, and M2C's AVCHD/M2PS strings. Promote an item only with a complete row decode and an original-code replay, and update the shard ledger and dashboard in the same change."
+read_in_result = "Per-item state moves in docs/libmpr-map/shards with the evidence list naming the new record; no maturity change without a complete decode, and no row lowered."
+
+[[frontier]]
+id = "F02"
+title = "Native coded geometry through the runtime stsd and encoder path"
+state = "open"
+entities = ["libmpr.tkhd-serializer", "libmpr.mp4-trak-writer", "libmpr.m2b", "libmpr.record-attributes", "libmpr.recording-handoff"]
+evidence = ["E0803", "E0893:a6400-opengate", "E0894:a6400-opengate", "E0895:a6400-opengate", "E0896:a6400-opengate", "E9816:libmpr", "E9826", "E9830:libmpr", "E9838:libmpr", "E9840:libmpr", "E9845:libmpr", "E9848:libmpr", "E2300021", "E2300043", "E2300050"]
+next = "E2300050 follows the asynchronous transfer and ARM START parameters for four updater 16:9 settings. Identify the separate captured-build stbl route. Find a supported non-16:9 acquisition path and compare native sensor and encoder output, SPS crop, avc1, tkhd and XML on one closed clip."
+read_in_result = "One trace tying the selected recorder fields and original encoder input to a closed non-16:9 clip, with coded size, visible crop and display geometry checked independently."
+
+[[frontier]]
+id = "F03"
+title = "M9R residue: 3,322 located functions"
+state = "open"
+entities = ["libmpr.m9r", "libmpr.function-rows", "libmpr.import-providers"]
+evidence = ["E2741", "E2751", "E2752", "E2753", "E9651", "E9844:libmpr", "E9869:libmpr"]
+next = "Extend the independent Thumb entry witnesses for remaining rows. E9827 follows direct transfers through entries absent from the original index. Continue with independently verified instruction-mode and indirect address evidence, retaining precise indexed body ownership and local control flow."
+read_in_result = "Independent entry witnesses, full local decompilation receipts for admitted rows, and original-code behavior when provider contracts support a replay."
+
+[[frontier]]
+id = "F04"
+title = "M2C resolution categories and the numbering-mode field"
+state = "open"
+entities = ["libmpr.m2c"]
+evidence = ["E9569", "E0855"]
+next = "Decode +0x6820B8 to name the four categories GetVideoResolutionSub consumes, then find the callers that select resolution codes 0..3 and the consumer of the [obj+0xC08] numbering-mode field, so the AVCHD and M2PS record paths can be tied to the same four-category contract or separated."
+read_in_result = "The category meanings behind the four 0x6820B8 calls and the reader of [obj+0xC08], with the record path that uses each resolution code."
+
+[[frontier]]
+id = "F05"
+title = "Cross-body encoder parameters beyond the 5-body M2D matrix and Gate 6"
+state = "in-progress"
+entities = ["libmpr.m2d", "libmpr.get-picture-size"]
+evidence = ["E9570", "E0848", "E0855", "E0865", "E0867:libmpr"]
+next = "E0865 and E0867 extend M2D + Gate 6 to ILCE-7C 2.03 and ZV-E10 2.03 (5 bodies total: ILCE-6400, ILCE-7M3, DSC-ZV1, ILCE-7C, ZV-E10) and verify ENC_START bitrate/CPB/GOP propagation in QEMU sony-a6400 (CODEC_LIMITS=1, ratio 0.999936). Extend M2D comparison to remaining CXD90045 bodies (e.g. ILCE-6100) once their libmpr.so binaries are staged."
+read_in_result = "Cross-body M2D parameter tables for remaining CXD90045 bodies."
+

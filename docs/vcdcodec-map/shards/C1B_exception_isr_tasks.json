@@ -46,7 +46,7 @@
         "address": "0x80004aec",
         "state": "SPEC_READY",
         "goal": "Scope exception/SPU-ISR dispatch, task and IPC primitives (including sa_aes_sha2) and which handlers serve VBB/IMOLA commands.",
-        "note": "E0873 decodes unified exception/ISR dispatcher 0x80004aec (trampoline installed by 0x80004480): saves context (0x80004964), handles CP0 IP7 timer (0x0032a8c0 ticks -> 0x800f046c), indexes exception table 0x8019e618 (ExcCode=0 -> 0x8000400c scanning IP0..IP7 table 0x8019e570, IP4 -> 0x80007e5c(4)); RTOS init 0x800f2348 sets up 22 tasks at 0x8019da98. E0886 strict-bar recalibration: static answer verified; full runtime replay proof open. E0887 Unicorn 2.1.4 MIPS32LE + structural proof verified (crt0 0x80004368, assert_pkt 0x8011c8b4, CmdNum 0x8019d490 75/75, start-param 3240x2160 stride=3240->0x3008 vs 3264->0x0).",
+        "note": "E0873 decodes unified exception/ISR dispatcher 0x80004aec (trampoline installed by 0x80004480): saves context (0x80004964), handles CP0 IP7 timer (0x0032a8c0 ticks -> 0x800f046c), indexes exception table 0x8019e618 (ExcCode=0 -> 0x8000400c scanning IP0..IP7 table 0x8019e570, IP4 -> 0x80007e5c(4)); RTOS init 0x800f2348 sets up 22 tasks at 0x8019da98. E0886 strict-bar recalibration: static answer verified; full runtime replay proof open. E0887 Unicorn 2.1.4 MIPS32LE + structural proof verified (crt0 0x80004368, assert_pkt 0x8011c8b4, CmdNum 0x8019d490 75/75, start-param 3240x2160 stride=3240->0x3008 vs 3264->0x0). E3600031 separates the IMG2 startup pair (0x10000, 0) routed through IMG1 queues 22 and 3 from (0, 0) producing tag 0x242 on queue 21. Both transfers are independent decoder inputs. The early task-21 callback asserts at line 0xaa.",
         "source": [
           "recipe/vcdcodec-phase0",
           "E0873",
@@ -57,7 +57,8 @@
         },
         "evidence": [
           "E0886",
-          "E0887"
+          "E0887",
+          "E3600031"
         ]
       }
     ]

@@ -25,7 +25,9 @@ Report sections:
 The trace join is pluggable: ``--coverage`` takes a JSON file ``{"functions": [addr, ...],
 "irqs": [intid, ...]}`` (executed function entries, raised INTIDs); ``--run`` asks
 ``tools.research.a6700_trace`` for ``coverage(run)`` returning the same shape, when that module
-exists.
+exists. The per-task entry join is made only when the block coverage contains at least one task
+entry; otherwise the report prints "no coverage" (a rung from another point in time has no task
+entries in the window, so "entry-never-ran" would be misleading).
 
 Python, not Rust: the walk reads about 300 TCBs and a few hundred control blocks (tens of KiB)
 from the cached page index, so there is no hot path.
@@ -480,6 +482,14 @@ def build_report(mem: Mem, spec: dict, *, gic: dict | None, signals: Signals | N
         queues, osal_err = {}, str(exc)
     tid_q = {tid: qid for qid, q in queues.items() for tid in q["waiters"]}
     state_of = {t.id: t.state for t in tasks}
+    # A run joined to a rung from a different point in time has block coverage from the
+    # window only: no task entry may appear in it even though every task ran before the
+    # rung. Join per-task entry hits only when the coverage contains at least one task
+    # entry; otherwise report "no coverage" instead of claiming every task never ran.
+    task_entry_cov = None
+    if coverage is not None and "error" not in coverage:
+        if {t.entry for t in tasks} & coverage["functions"]:
+            task_entry_cov = coverage["functions"]
 
     def mark(sig: dict) -> dict:
         for s in sig["const"]:
@@ -508,8 +518,8 @@ def build_report(mem: Mem, spec: dict, *, gic: dict | None, signals: Signals | N
             o = objs.get(t.wobj)
             r["wait"] = {"kind": t.kind, "cb": t.wobj, "id": o.id if o else None,
                          "arg": list(t.wdata), "obj": o.info if o else {}}
-        if coverage is not None:
-            r["entry_ran"] = t.entry in coverage["functions"]
+        if task_entry_cov is not None:
+            r["entry_ran"] = t.entry in task_entry_cov
         rows.append(r)
     objrows = []
     for o in sorted(objs.values(), key=lambda o: (o.kind, o.id)):
@@ -559,6 +569,8 @@ def build_report(mem: Mem, spec: dict, *, gic: dict | None, signals: Signals | N
             "osal_queues": qrows, "osal_queue_count": len(queues), "osal_error": osal_err,
             "sleep_wakers": wup, "sleep_wakers_traced": wup_traced, "irqs": irq,
             "signals_error": signals.err if signals else "disabled",
+            "task_entry_coverage": None if coverage is None else
+            ("joined" if task_entry_cov is not None else "no coverage"),
             "coverage": None if coverage is None else
             ({"error": coverage["error"]} if "error" in coverage else {"source": coverage["source"]})}
 
@@ -571,6 +583,9 @@ def format_report(rep: dict, head: str) -> list[str]:
         L.append(f"note: static signal sites unavailable ({rep['signals_error']})")
     if rep["coverage"]:
         L.append(f"coverage: {rep['coverage']}")
+    if rep.get("task_entry_coverage") == "no coverage":
+        L.append("task entry coverage: no coverage (no task entry in the joined block coverage; "
+                 "tasks may have entered before the window, so no never-ran label is shown)")
     L += ["", "== tasks (waiting; --all for every task) ==",
           "id    entry       prio state             wait"]
     for r in rep["tasks"]:

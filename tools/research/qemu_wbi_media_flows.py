@@ -16,7 +16,7 @@ import tempfile
 import threading
 import time
 
-from project_paths import PROJECT_ROOT
+from project_paths import emulator_dir
 from tools.research.inventory import digest
 from tools.research.qemu_headless_receipt import (
     BSS_SCAN_PA,
@@ -44,7 +44,7 @@ def _load_rear_panel():
     """Load emulators/qemu-a6400/tools/rear_panel.py without leaving sys.path mutated."""
     global _REAR_PANEL_MOD
     if _REAR_PANEL_MOD is None:
-        rp_path = PROJECT_ROOT / 'emulators/qemu-a6400/tools/rear_panel.py'
+        rp_path = emulator_dir('qemu-a6400') / 'tools/rear_panel.py'
         tools_dir = str(rp_path.parent)
         spec = importlib.util.spec_from_file_location('a6400_rear_panel', rp_path)
         if spec is None or spec.loader is None:
@@ -70,7 +70,7 @@ def _resolve_data_dir(data_dir: Path | None) -> Path:
         val = os.environ.get(var)
         if val:
             return Path(val).resolve()
-    return (PROJECT_ROOT / 'emulators/qemu-a6400/data').resolve()
+    return (emulator_dir('qemu-a6400') / 'data').resolve()
 
 
 def build_high_contrast_jpeg(width: int = 640, height: int = 480) -> bytes:
@@ -140,6 +140,7 @@ def build_wbi_env(
     submicro_sha256: str | None = None,
     icount: bool = True,
     extra_env: dict[str, str] | None = None,
+    base_env: dict[str, str] | None = None,
 ) -> dict[str, str]:
     """Build opt-in QEMU environment for F01 WBI capture/playback/movie flows."""
     qdir = qemu_dir or Path(os.environ.get('A6400_QEMU_DIR', str(Path.home() / 'sony-a6400-qemu-11.1.3')))
@@ -152,7 +153,7 @@ def build_wbi_env(
     if icount:
         extra = f'-icount shift=0,sleep=on {extra}'
     env = dict(
-        os.environ,
+        os.environ if base_env is None else base_env,
         A6400_QEMU_DIR=str(qdir),
         RUN_DIR=str(run_dir),
         TIMEOUT='0',
@@ -204,6 +205,45 @@ def build_wbi_env(
         env.pop('IDT_CAM', None)
     if extra_env:
         env.update(extra_env)
+        if extra_env.get('F01_IIF1_MODEL') == '1':
+            # E0817. Only a caller opting in through extra_env gets this
+            # additional model. Keep the existing QMP socket and icount.
+            env['QEMU_EXTRA'] += ' -net none -global cxd90045-campig.iif1-model=on'
+            if extra_env.get('F01_VFX_BOX8') == '1':
+                env['QEMU_EXTRA'] += ' -global cxd90045-aif.vfx-box8=on'
+            field = extra_env.get('F01_SYSV_FIELD')
+            if field is not None:
+                if field not in ('even', 'odd'):
+                    raise ValueError('Expected even or odd SYSV field phase')
+                phase = 1 if field == 'even' else 2
+                env['QEMU_EXTRA'] += f' -global cxd90014-vph.sysv-field-phase={phase}'
+                env['QEMU_EXTRA'] += ' -global cxd90045-imola.movie-4k24-clock=on'
+                if extra_env.get('F01_VPH_24P_CADENCE') == '1':
+                    env['QEMU_EXTRA'] += ' -global cxd90014-vph.movie-24p-cadence=on'
+            if extra_env.get('F01_MOVIE_RESTART') == '1':
+                env['QEMU_EXTRA'] += ' -global cxd90045-imola.movie-restart=on'
+                cold = extra_env.get('F01_COLD_CHANNEL')
+                if cold is not None:
+                    if cold not in ('on', 'off') or extra_env.get('GOP_FIDELITY') != '1':
+                        raise ValueError('Cold channel requires on or off and GOP fidelity')
+                    env['QEMU_EXTRA'] += f' -global cxd90045-imola.cold-channel={cold}'
+            for key, prop in (('F01_BOOT_MAILBOX', 'boot-mailbox'), ('F01_RESULT_BATCHING', 'result-batching')):
+                selected = extra_env.get(key)
+                if selected is not None:
+                    if selected not in ('on', 'off'):
+                        raise ValueError(f'Expected an explicit IMOLA {prop} policy')
+                    env['QEMU_EXTRA'] += f' -global cxd90045-imola.{prop}={selected}'
+            if extra_env.get('F01_STATIC_LUMA') == '1':
+                env['QEMU_EXTRA'] += ' -M ccnr-movie-stripes=on -M imola-static-luma=on'
+            zoom = extra_env.get('F01_ZOOM_NR_RELEASE')
+            if zoom is not None:
+                if zoom not in ('on', 'off'):
+                    raise ValueError('Expected on or off for the SA1 Zoom NR release')
+                env['QEMU_EXTRA'] += f' -global cxd90014-sa.zoom-nr-release={zoom}'
+                if extra_env.get('F01_ZOOM_NR_INTERIOR_START') == '1':
+                    if zoom != 'on':
+                        raise ValueError('Interior start requires SA1 Zoom NR release')
+                    env['QEMU_EXTRA'] += ' -global cxd90014-sa.zoom-nr-interior-start=on'
     # Last, so neither the caller's environment nor extra_env can reopen the force probes.
     for forbidden in ('GATE_FORCE_PROBE', 'ENTRY_FORCE_PROBE'):
         env.pop(forbidden, None)
@@ -230,12 +270,25 @@ def _mbr_part1_offset(sd_image: Path) -> int:
     return part_offset
 
 
+def _export_entries(listing: str) -> list[tuple[str, bool]]:
+    """Keep the exact paths reported by mdir -b -/ including empty directories."""
+    entries = []
+    seen = set()
+    for line in listing.splitlines():
+        name = line[3:].removesuffix('/')
+        if (not line.startswith('::/') or any(part in ('', '.', '..') for part in name.split('/'))
+                or any(c in name for c in '\\:*?\x00') or name in seen):
+            raise RuntimeError(f'Unexpected FAT directory entry: {line!r}')
+        seen.add(name)
+        entries.append((name, line.endswith('/')))
+    return entries
+
+
 def export_sd_tree(sd_image: Path, dest_dir: Path) -> list[str]:
     """Export all files from MBR partition 1 of a FAT SD image into dest_dir."""
-    if dest_dir.exists():
-        shutil.rmtree(dest_dir)
-    dest_dir.mkdir(parents=True, exist_ok=True)
-    mtools_env = {**os.environ, 'MTOOLS_SKIP_CHECK': '1'}
+    if dest_dir.is_symlink() or sd_image.resolve().is_relative_to(dest_dir.resolve()):
+        raise ValueError('Use a separate SD export directory')
+    mtools_env = {**os.environ, 'MTOOLS_SKIP_CHECK': '1', 'LC_ALL': 'C.UTF-8'}
     spec = f'{sd_image}@@{_mbr_part1_offset(sd_image)}'
     ls_res = subprocess.run(
         ['mdir', '-b', '-/', '-i', spec, '::/'],
@@ -248,11 +301,27 @@ def export_sd_tree(sd_image: Path, dest_dir: Path) -> list[str]:
         )
         if not is_empty_err:
             raise RuntimeError(f'mdir failed (rc={ls_res.returncode}): {err.strip()}')
-    if ls_res.stdout.strip():
-        subprocess.run(
-            ['mcopy', '-n', '-s', '-i', spec, '::/*', str(dest_dir)],
-            check=True, capture_output=True, text=True, env=mtools_env,
-        )
+    # On macOS recursive mcopy can export DCIM as DCIM_, conflating two
+    # distinct directories. Use the listing to name each file ourselves.
+    entries = _export_entries(ls_res.stdout)
+    dest_dir.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=dest_dir.parent) as temp:
+        tree = Path(temp) / 'tree'
+        tree.mkdir()
+        for name, directory in entries:
+            target = tree / name
+            if directory:
+                target.mkdir(parents=True, exist_ok=True)
+                continue
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with target.open('xb') as output:
+                subprocess.run(
+                    ['mtype', '-i', spec, f'::/{name}'],
+                    check=True, stdout=output, stderr=subprocess.PIPE, env=mtools_env,
+                )
+        if dest_dir.exists():
+            shutil.rmtree(dest_dir)
+        tree.rename(dest_dir)
     return [
         p.relative_to(dest_dir).as_posix()
         for p in sorted(dest_dir.rglob('*'))
@@ -330,14 +399,9 @@ class WbiQemuSession:
         self._rear_panel = None
         self._table_va, _ = find_sequencer_table_va(self.data_dir / 'av-cam.bin')
 
-    def __enter__(self) -> 'WbiQemuSession':
-        rear_panel = _load_rear_panel()
-        self._rear_panel = rear_panel
-        self.sock_dir = socket_dir('a6400-f01')
-        self.qmp_sock = self.sock_dir / 'qmp.sock'
-        self.ser_sock = self.sock_dir / 'ser.sock'
-
-        env = build_wbi_env(
+    def launch_environment(self, *, base_env: dict[str, str] | None = None) -> dict[str, str]:
+        """Build the child environment once the private QMP and serial paths are known."""
+        return build_wbi_env(
             run_dir=self.out_dir / 'qemu-run',
             sd_image=self.sd_image,
             sd_sha256=self.sd_sha256,
@@ -347,8 +411,17 @@ class WbiQemuSession:
             data_dir=self.data_dir,
             idt_cam=self.idt_cam,
             extra_env=self.extra_env,
+            base_env=base_env,
         )
+
+    def __enter__(self) -> 'WbiQemuSession':
+        rear_panel = _load_rear_panel()
+        self._rear_panel = rear_panel
+        self.sock_dir = socket_dir('a6400-f01')
+        self.qmp_sock = self.sock_dir / 'qmp.sock'
+        self.ser_sock = self.sock_dir / 'ser.sock'
         try:
+            env = self.launch_environment()
             self._stdout_f = open(self.out_dir / 'stdout.log', 'wb')
             self._stderr_f = open(self.out_dir / 'stderr.log', 'wb')
             self.proc = subprocess.Popen(

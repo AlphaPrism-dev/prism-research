@@ -1,0 +1,125 @@
+{
+  "schema": "viewunified2-widget-replay-v1",
+  "evidence": "E3700012",
+  "inputs": {
+    "viewUnified2.so": "1e2867b6bff2d4fd4d3b93bacf8c7da0b9a86f266b4ba1763230e33badb6e7f2",
+    "CautionConfig.so": "bfd1bd7bad0ab3478b894da5dbb51c15464b1bedc4201240ccb61cd743150ef7",
+    "libObj.so": "60ffd2b0f31f4bc139a7c13a4f62c25cdeb6a531ad5ef35df48471e6e36e88b1",
+    "libMWF.so": "a79dc0d558e6454e31e57ea3b026364be924d0e78c1b6101015125a249f7e274",
+    "libbackup.so": "ab3ad7b492a1654bfa3f1468106785f933539fffcbe709f808af8dc2c59bbc15",
+    "libosal_uipc.so": "b6ded35add9582413b401cf4db78ec2c9a201b632e78c2731d6bbb379249b3eb",
+    "libosal_utm.so": "dcdb2ac0cae38fe6a1960e3bc9d9aca9cfdf117068db06fecf76ffbaab1023e8",
+    "libosal_ulogio.so": "41d7e6c96537cb50619a733cf8732428c9ce2f0cbc7800d16792ae66d48a0f86",
+    "libpthread-2.11.2.so": "938387093567f5721bdeafa5bf68275d3a8705c8c6536745358e229af27fcab8",
+    "libc-2.11.2.so": "bceb5cfb7769b54bf9c9d178b8a5f4579531c0f60e673cbcae872a8c7a3508fb",
+    "libstdc++.so.6.0.14": "aee778e0f0d6a4dc6031d3e50940ff831a4222d9efa438fcdd28599e07e75918",
+    "libm-2.11.2.so": "242ead6d18e4daf0654e77dacab176a6bda111e2471295a90c41e1808e01dcf2",
+    "libgcc_s.so.1": "8bd5d5090857668a81b23077a662a7749279ff1c729fb205b9c886d2178a51a9",
+    "libdl-2.11.2.so": "ec86a3438cf7df1951be3023b3ddc90d5b6360fa48e60d20cc8b497a6345ef35"
+  },
+  "sony_functions_replaced": 0,
+  "stand_ins": [
+    "display driver size 640x480",
+    "clock_gettime",
+    "read-only resource files of the updater",
+    "two resource loader threads not started",
+    "log messages off",
+    "empty table of registered models"
+  ],
+  "widgets_built_by_original_constructors": [
+    "CmnSettingNodeUtil",
+    "PAS_IconLevelBarAndSetting",
+    "PAS_BtnImageTpBalloon",
+    "PAS_FocusWindow",
+    "PAS_BtnFnMenu",
+    "PAS_SelectListTab",
+    "PAS_SelectListItem",
+    "PAS_ZoneArea_C",
+    "PAS_MenuPopup"
+  ],
+  "cases_passed": 86,
+  "exports": [
+    {
+      "symbol": "_ZN17PAS_SelectListTab16closeLevel2PopupEv",
+      "shard": "V1C",
+      "vaddr": "0x005b558c",
+      "size": 80,
+      "cases": 10,
+      "not_run": "",
+      "bytes_not_executed": []
+    },
+    {
+      "symbol": "_ZN18PAS_SelectListItem16closeLevel2PopupEv",
+      "shard": "V1C",
+      "vaddr": "0x005c0164",
+      "size": 80,
+      "cases": 10,
+      "not_run": "",
+      "bytes_not_executed": [
+        [
+          74,
+          80
+        ]
+      ]
+    },
+    {
+      "symbol": "_ZN17PAS_SelectListTab15openLevel2PopupEP18CmnViewSettingNode",
+      "shard": "V1C",
+      "vaddr": "0x005b6a50",
+      "size": 196,
+      "cases": 24,
+      "not_run": "closing the popup again when it could not be filled",
+      "bytes_not_executed": [
+        [
+          168,
+          174
+        ]
+      ]
+    },
+    {
+      "symbol": "_ZN18PAS_SelectListItem15openLevel2PopupEP18CmnViewSettingNode",
+      "shard": "V1C",
+      "vaddr": "0x005c02d0",
+      "size": 196,
+      "cases": 24,
+      "not_run": "closing the popup again when it could not be filled",
+      "bytes_not_executed": [
+        [
+          164,
+          170
+        ],
+        [
+          192,
+          196
+        ]
+      ]
+    },
+    {
+      "symbol": "_ZN18CmnSettingNodeUtil10getProcValEv",
+      "shard": "V1C",
+      "vaddr": "0x002fea8a",
+      "size": 90,
+      "cases": 6,
+      "not_run": "",
+      "bytes_not_executed": []
+    },
+    {
+      "symbol": "_ZN18CmnSettingNodeUtil17getGuideTitleTextEv",
+      "shard": "V1C",
+      "vaddr": "0x002fed78",
+      "size": 102,
+      "cases": 6,
+      "not_run": "",
+      "bytes_not_executed": []
+    },
+    {
+      "symbol": "_ZN18CmnSettingNodeUtil12getGuideTextEv",
+      "shard": "V1C",
+      "vaddr": "0x002fedde",
+      "size": 102,
+      "cases": 6,
+      "not_run": "",
+      "bytes_not_executed": []
+    }
+  ]
+}

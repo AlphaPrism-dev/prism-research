@@ -278,7 +278,7 @@ def extract_dfe_mode5(resource=0x2F, *, force_zpd=False):
     )
 
 
-def extract_dfe(resource, drive, native_param, geometry, dma_base, dma_bytes, *, mode5=False, force_zpd=False):
+def extract_dfe(resource, drive, native_param, geometry, dma_base, dma_bytes, *, mode5=False, force_zpd=False, after_start=None):
     harness = Harness()
     harness.u.mem_map(0xFC000000, 0x400000)
     seed_dfe_idle(harness)
@@ -364,6 +364,9 @@ def extract_dfe(resource, drive, native_param, geometry, dma_base, dma_bytes, *,
         (0xFC0A0018, 0x80000),
         (0xFC0A0030, 0x1000),
     ]
+    if after_start is not None:
+        current = []  # Keep diagnostic writes out of generated tables.
+        after_start(harness, operation, token, table, current)
     return clock_sgc_writes, setup_writes, (irq_writes if mode5 else []) + start_writes
 
 

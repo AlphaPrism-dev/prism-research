@@ -1,0 +1,64 @@
+readback 63d674da
+bit1 63d674e8
+shadow 636d8960 sp+4:12
+tcfield 636ea2e6 sp+6:2
+first 63c88928
+delay 63c88938
+field 63c8c6b0
+vsync 63c9623a r1:10
+rate 63c8d880 r2:12
+decode 63c8d88e
+mode 63c8d89e
+route 63c8d8b4
+req 63c88334
+change 63c88344
+notify 636e42a6
+proxy 63c881d6
+committer 63c85156 r1:10
+decision 63c85158
+commit 63c85162
+applied 63c9619c
+register 63c825be r1:10
+push 63c82608 sp:28
+pop 63c91424 r1:4
+fifo 63c91426 r4+0x8:28
+found 63c91bf4 sp+0x2c:12
+conv 636f2148
+write 63c91c24
+payload 63d86c6e
+arg10 63c165b2 sp+0x50:8
+pin 63c3cf8a r4+0xd0:76
+getyc 6369fd4c sp+0xc8:8
+load 6369fe48 sp+0xc8:8
+select 63c5763c r1:128
+phase 6369c046 sp+0x20:12
+fallback 6369c070
+test 6369c07a
+adjust 6369c08c
+lead 6369c09a
+candidate 6369c0b6
+normalize 6369c0ca
+result 6369c0e8 r8:12
+t30s 6369c568 sp+0x18:12
+t30a 6369c580
+result30 6369c5c6 r6:12
+copy 6369fdf8 r1:12
+handoff 6369fc98
+setyc 63c3ce7c
+storeaudio 63c3b8b0
+cmp 63c3d2d0 r0+0x24:8
+gate 6367af02
+accept 6367af7a
+send 63c3a61c
+yc 63c3b7be
+timing 6369ffcc r1:40
+check 639d1f8e
+count 639d213e
+whistle 639d226c
+append 639d6e98 r1:8
+clear 639d722a
+vd 639295a0
+spica 63919438
+fail 638f8b20
+iif 63cc2e60
+dispatch 639e2da4 r1:36

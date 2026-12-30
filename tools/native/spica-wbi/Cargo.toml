@@ -1,0 +1,10 @@
+[package]
+name = "spica-wbi"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Check ILCE-6400 v2.00 WBI movie dispatch, SPICA selection and RAM trace receipts"
+
+[dependencies]
+serde_json = "=1.0.157"
+sha2 = "=0.10.9"

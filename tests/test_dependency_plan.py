@@ -1,11 +1,17 @@
 """Constructed dependency and cache identity checks; no original firmware needed."""
+import contextlib
 import hashlib
+import io
 import json
+import os
+import shlex
 import unittest
+from unittest import mock
 import uuid
 
 from project_paths import PROJECT_ROOT
-from tools.research.dependency_plan import Planner, analyze_function
+from tools.research import dependency_plan, elf_inventory
+from tools.research.dependency_plan import Planner, analyze_function, batch_command
 from tools.research.rea_evidence_cache import EvidenceCache
 from tools.research.toolchain import rea_profile
 try:
@@ -27,6 +33,45 @@ class DependencyPlannerTests(unittest.TestCase):
 
     def planner(self):
         return Planner(self.root, self.entries, self.root / 'artifacts/cache')
+
+    def test_isolated_inventory_feeds_a_native_plan_and_warm_cache(self):
+        separate = "artifacts/analyst's first scan"
+        inventory = self.root / separate / 'elf-inventory.json'
+        with mock.patch.object(elf_inventory, 'PROJECT_ROOT', self.root), \
+                mock.patch.object(dependency_plan, 'PROJECT_ROOT', self.root), \
+                contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(elf_inventory.main(['--root', 'firmware', '--report-dir', separate]), 0)
+            row, = json.loads(inventory.read_bytes())['entries']
+            self.assertEqual((row['path'], row['sha256']), (self.target, self.entries[0]['sha256']))
+            self.assertFalse((self.root / 'artifacts/inventory').exists())
+            for attempt in range(2):
+                folder = self.root / 'artifacts' / f'plan-{attempt}'
+                dependency_plan.main(['--target', self.target, '--inventory', str(inventory),
+                                      '--pc-offset', '0x0', '--report-dir', str(folder)])
+                plan = json.loads((folder / 'plan.json').read_bytes())
+                self.assertEqual(plan['seeds'], ['probe'])
+                self.assertEqual(plan['cache']['static_hits'], attempt)
+                self.assertEqual(len(plan['rea_queries']), 2)
+                line, = plan['rea_commands']
+                script = 'rea-commands.ps1' if os.name == 'nt' else 'rea-commands.sh'
+                self.assertEqual((folder / script).read_text().strip(), line)
+                self.assertIn(script, (folder / 'summary.md').read_text())
+                if os.name == 'posix':
+                    self.assertEqual(shlex.split(line)[:7],
+                                     ['cd', self.root.as_posix(), '&&', 'python3', '-u', '-m',
+                                      'tools.research.rea_wsl_batch'])
+                    self.assertEqual(shlex.split(line)[7:11],
+                                     ['--target', self.target, '--inventory', separate + '/elf-inventory.json'])
+
+    def test_batch_quoting_keeps_root_and_symbol_as_single_arguments(self):
+        root = "/mnt/c/engineer's dir"
+        arguments = ['--procedure', "a'b $example"]
+        posix = batch_command(root, arguments, windows=False)
+        self.assertEqual(shlex.split(posix), ['cd', root, '&&', 'python3', '-u', '-m',
+                                             'tools.research.rea_wsl_batch', *arguments])
+        windows = batch_command(root, arguments, windows=True)
+        self.assertEqual(windows, "wsl.exe --cd '/mnt/c/engineer''s dir' --exec python3 -u -m "
+                         "tools.research.rea_wsl_batch '--procedure' 'a''b $example'")
 
     def test_original_call_relocation_and_data_literal_remain_distinct(self):
         result = analyze_function(self.raw, 'probe')

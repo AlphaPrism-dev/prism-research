@@ -52,6 +52,7 @@ Usage, from the repository root:
     python -m tools.research.a6700_disasm xrefs <file> 0x402500 --max-bytes 8388608
     python -m tools.research.a6700_disasm disasm backup.ko --addr 0x120 --count 32   # calls by name
     python -m tools.research.a6700_disasm disasm cp --addr 0x19DA1B8 --count 8
+    python -m tools.research.a6700_disasm disasm --cp --addr 0x19DA1B8 --count 8   # F-253: no FILE needed
     python -m tools.research.a6700_disasm scan-offset cp --imm 0x11c       # F-158, names when known
     python -m tools.research.a6700_disasm strings-at cp 0x591F04 --words 2
 """
@@ -1143,8 +1144,9 @@ def _add_common(sub: argparse.ArgumentParser) -> None:
     sub.add_argument("--json", action="store_true", help="print JSON instead of text")
     sub.add_argument("--cp", action="store_true",
                      help="the CP image: file cpapp-b.bin, --base 0x108000 --arch thumb --space ghidra "
-                          "(also when the file is given as 'cp'). Needed for CP addresses such as "
-                          "0x1BE59C: without it the file-space decode fails as undecodable (F-178)")
+                          "(also when the file is given as 'cp'; the FILE positional may be omitted, F-253). "
+                          "Needed for CP addresses such as 0x1BE59C: without it the file-space decode fails "
+                          "as undecodable (F-178)")
 
 
 CP_ALIAS = {"base": 0x108000, "arch": "thumb", "space": "ghidra"}
@@ -1220,7 +1222,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     sub = parser.add_subparsers(dest="command", required=True)
 
     dis = sub.add_parser("disasm", help="disassemble from an address")
-    dis.add_argument("file")
+    dis.add_argument("file", nargs="?", default=None)
     dis.add_argument("--addr", "--start", dest="addr", required=True, type=_parse_int,
                      help="start address in the chosen space")
     dis.add_argument("--count", type=_parse_int,
@@ -1238,8 +1240,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     _add_common(dis)
 
     xr = sub.add_parser("xrefs", help="find BL/B and ADRP+ADD references to a target")
-    xr.add_argument("file")
-    xr.add_argument("target", type=_parse_int, help="target address in the chosen space")
+    xr.add_argument("file", nargs="?", default=None)
+    xr.add_argument("target", nargs="?", default=None, type=_parse_int,
+                    help="target address in the chosen space")
     xr.add_argument("--max-bytes", type=_parse_int, default=None,
                     help="total executable bytes to scan (default: all with --engine fast, "
                          "8 MiB with --engine capstone)")
@@ -1253,14 +1256,14 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     so = sub.add_parser("scan-offset", help="every load/store with a given immediate (struct field "
                                             "offset), with the function name when known (F-158)")
-    so.add_argument("file")
+    so.add_argument("file", nargs="?", default=None)
     so.add_argument("--imm", required=True, type=_parse_int, help="memory-operand displacement")
     so.add_argument("--no-names", action="store_true",
                     help="skip the function-name lookup (a6700_refs index + ledger)")
     _add_common(so)
 
     sa = sub.add_parser("strings-at", help="NUL-terminated string (and words) at addresses (F-158)")
-    sa.add_argument("file")
+    sa.add_argument("file", nargs="?", default=None)
     sa.add_argument("addrs", nargs="*", type=_parse_int, help="addresses in the chosen space")
     sa.add_argument("--addr", "--addrs", dest="addr_opt", nargs="+", type=_parse_int, default=[],
                     metavar="ADDR", help="the same addresses as an option (F-164)")
@@ -1269,6 +1272,31 @@ def main(argv: Sequence[str] | None = None) -> int:
     _add_common(sa)
 
     args = parser.parse_args(argv)
+
+    if args.command == "xrefs" and args.target is None:
+        # F-253: with --cp the FILE is fixed (cpapp-b.bin), so a lone positional is the TARGET.
+        if args.cp and args.file not in (None, "cp"):
+            try:
+                args.target, args.file = _parse_int(args.file), "cp"
+            except argparse.ArgumentTypeError as exc:
+                parser.error(str(exc))
+        else:
+            parser.error("xrefs needs a TARGET (with --cp: xrefs --cp TARGET)" if args.cp
+                         else "xrefs needs FILE and TARGET: xrefs FILE TARGET [options]")
+    elif args.command == "strings-at" and args.cp and args.file not in (None, "cp"):
+        # F-253: with --cp a leading address may be the first positional; a non-integer is still a
+        # (now ignored) dummy FILE, kept for callers that pass one.
+        try:
+            args.addrs.insert(0, _parse_int(args.file))
+            args.file = "cp"
+        except argparse.ArgumentTypeError as exc:
+            if not (args.addrs or args.addr_opt):
+                parser.error(str(exc))
+    if args.file is None:
+        if args.cp:
+            args.file = "cp"
+        else:
+            parser.error(f"{args.command} needs a FILE (or --cp for the CP image)")
     if args.command == "strings-at":
         args.addrs = [*args.addrs, *args.addr_opt]
         if not args.addrs:

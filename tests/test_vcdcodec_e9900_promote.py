@@ -4,7 +4,6 @@ from __future__ import annotations
 import contextlib
 import hashlib
 import io
-import json
 from pathlib import Path
 import struct
 import sys
@@ -200,101 +199,19 @@ class LiveUnicornE9900SpotTests(unittest.TestCase):
                     live_checked += 1
         self.assertGreater(live_checked, 0)
 
-        # 3. Live Unicorn 2.1.4 spot-check of strings-e9900-01.jsonl rows
-        _sidx, srows = e9900.read_e9900_str_ledger(map_dir)
-        self.assertGreaterEqual(len(srows), 10)
-        from unicorn import UC_ARCH_MIPS, UC_HOOK_CODE, UC_MODE_LITTLE_ENDIAN, UC_MODE_MIPS32, Uc
-        from unicorn.mips_const import (
-            UC_MIPS_REG_A0, UC_MIPS_REG_A1, UC_MIPS_REG_A2, UC_MIPS_REG_A3,
-            UC_MIPS_REG_AT, UC_MIPS_REG_FP, UC_MIPS_REG_GP, UC_MIPS_REG_HI,
-            UC_MIPS_REG_LO, UC_MIPS_REG_PC, UC_MIPS_REG_RA, UC_MIPS_REG_S0,
-            UC_MIPS_REG_S1, UC_MIPS_REG_S2, UC_MIPS_REG_S3, UC_MIPS_REG_S4,
-            UC_MIPS_REG_S5, UC_MIPS_REG_S6, UC_MIPS_REG_S7, UC_MIPS_REG_SP,
-            UC_MIPS_REG_T0, UC_MIPS_REG_T1, UC_MIPS_REG_T2, UC_MIPS_REG_T3,
-            UC_MIPS_REG_T4, UC_MIPS_REG_T5, UC_MIPS_REG_T6, UC_MIPS_REG_T7,
-            UC_MIPS_REG_T8, UC_MIPS_REG_T9, UC_MIPS_REG_V0, UC_MIPS_REG_V1,
-        )
-        uc_gprs = {
-            1: UC_MIPS_REG_AT, 2: UC_MIPS_REG_V0, 3: UC_MIPS_REG_V1,
-            4: UC_MIPS_REG_A0, 5: UC_MIPS_REG_A1, 6: UC_MIPS_REG_A2, 7: UC_MIPS_REG_A3,
-            8: UC_MIPS_REG_T0, 9: UC_MIPS_REG_T1, 10: UC_MIPS_REG_T2, 11: UC_MIPS_REG_T3,
-            12: UC_MIPS_REG_T4, 13: UC_MIPS_REG_T5, 14: UC_MIPS_REG_T6, 15: UC_MIPS_REG_T7,
-            16: UC_MIPS_REG_S0, 17: UC_MIPS_REG_S1, 18: UC_MIPS_REG_S2, 19: UC_MIPS_REG_S3,
-            20: UC_MIPS_REG_S4, 21: UC_MIPS_REG_S5, 22: UC_MIPS_REG_S6, 23: UC_MIPS_REG_S7,
-            24: UC_MIPS_REG_T8, 25: UC_MIPS_REG_T9, 28: UC_MIPS_REG_GP, 29: UC_MIPS_REG_SP,
-            30: UC_MIPS_REG_FP, 31: UC_MIPS_REG_RA,
-        }
-        uc = Uc(UC_ARCH_MIPS, UC_MODE_MIPS32 | UC_MODE_LITTLE_ENDIAN)
-        uc.mem_map(0x00000000, 0x04000000)
-        uc.mem_write(0x00000000, raw)
-        uc.mem_map(0x1E000000, 0x02000000)
-        uc.mem_map(0x11000000, 0x01000000)
-        hit_box = [False, 0]
-        st_box = [cxd.CxdCpuState(ic=1, ucp_regs=dict(ucp_ready), ucp_strict=True, ucp_fifo_ready_regs=e9900.READY_BIT0_UCP_REGS_V5)]
-
-        def _hook(u, addr, _sz, _ud):
-            if addr in e9900.FN_ENTRY_ASSERT_HOOKS:
-                for rid in (UC_MIPS_REG_A0, UC_MIPS_REG_A1, UC_MIPS_REG_A2, UC_MIPS_REG_A3):
-                    if (u.reg_read(rid) & cxd.MASK) == hit_box[1]:
-                        hit_box[0] = True
-                if addr in (0x80006CEC, 0x804E11EC):
-                    u.emu_stop()
-                    return
-            off = addr - cxd.IMAGE_BASE
-            if 0 <= off <= raw_len - 4 and (off & 3) == 0:
-                cxd_i = cxd.decode_cxd_insn(words[off >> 2], addr)
-                if cxd_i is not None:
-                    ok_c = cxd.execute_cxd_on_regs(
-                        cxd_i,
-                        lambda r: 0 if r == 0 else (u.reg_read(uc_gprs[r]) & cxd.MASK),
-                        lambda r, v: u.reg_write(uc_gprs[r], v & cxd.MASK) if r in uc_gprs else None,
-                        lambda: u.reg_read(UC_MIPS_REG_HI) & cxd.MASK,
-                        lambda v: u.reg_write(UC_MIPS_REG_HI, v & cxd.MASK),
-                        lambda: u.reg_read(UC_MIPS_REG_LO) & cxd.MASK,
-                        lambda v: u.reg_write(UC_MIPS_REG_LO, v & cxd.MASK),
-                        st_box[0],
-                    )
-                    if ok_c:
-                        u.reg_write(UC_MIPS_REG_PC, addr + 4)
-                    else:
-                        u.emu_stop()
-
-        hh = uc.hook_add(UC_HOOK_CODE, _hook)
-        fn_str_checked = 0
-        for r in srows:
-            if r[1] != "FN_ENTRY_ASSERT":
-                continue
-            str_va = int(r[0], 16)
-            fn_va = int(r[2], 16)
-            parts = dict(kv.split("=", 1) for kv in r[3].split(";"))
-            bfill = int(parts["fill"], 16)
-            args_t = [int(x, 16) for x in parts["args"].split(",")]
-            bpat = struct.pack("<I", bfill) * 0x1000
-            uc.mem_write(0x02000000, bpat)
-            uc.mem_write(0x02010000, bpat)
-            uc.mem_write(0x02020000, bpat)
-            uc.mem_write(0x03FEF000, b"\x00" * 0x2000)
-            for addr, blob in base_writes:
-                uc.mem_write(addr & 0x1FFFFFFF, blob)
-            hit_box[0], hit_box[1] = False, str_va
-            st_box[0] = cxd.CxdCpuState(
-                ic=1, ucp_regs=dict(ucp_ready), ucp_strict=True, ucp_fifo_ready_regs=e9900.READY_BIT0_UCP_REGS_V5
-            )
-            uc.reg_write(UC_MIPS_REG_GP, cxd.REAL_GP2 if fn_va >= cxd.IMG2_SPLIT else cxd.REAL_GP1)
-            uc.reg_write(UC_MIPS_REG_SP, 0x83FF0000)
-            uc.reg_write(UC_MIPS_REG_RA, cxd.SENTINEL)
-            uc.reg_write(UC_MIPS_REG_A0, args_t[0])
-            uc.reg_write(UC_MIPS_REG_A1, args_t[1])
-            uc.reg_write(UC_MIPS_REG_A2, args_t[2])
-            uc.reg_write(UC_MIPS_REG_A3, args_t[3])
-            try:
-                uc.emu_start(fn_va, cxd.SENTINEL, count=6000)
-            except Exception:
-                pass
-            self.assertTrue(hit_box[0], f"FN_ENTRY_ASSERT replay failed for 0x{str_va:08x} via 0x{fn_va:08x}")
-            fn_str_checked += 1
-        uc.hook_del(hh)
-        self.assertGreaterEqual(fn_str_checked, 10)
+        # 3. Recheck all string rows in both engines, including the direct
+        # materialization and the incomplete historical objects as negative controls.
+        from tools.research import _vcdcodec_wave4b_controls as checks
+        _, rows = e9900.read_e9900_str_ledger(map_dir)
+        reader = checks.Reader(raw, ucp_ready, e9900.READY_BIT0_UCP_REGS_V5)
+        receipt = checks.audit(reader, base_writes, rows)
+        self.assertEqual(len(receipt["observed"]), 16)
+        self.assertEqual(sum(r[1] == "FN_ENTRY_ASSERT" for r in rows), 15)
+        self.assertEqual(receipt["observed"]["0x80170144"]["pc"], "0x8011b8c0")
+        self.assertEqual([x["pc"] for x in receipt["pairs"]],
+                         ["0x80006cec"] * 2 + ["0x800f5a4c"] * 2)
+        self.assertEqual(sum(receipt["message_ids"].values()), 75)
+        self.assertEqual(sum(c["trials"] for c in receipt["parse_flags"].values()), 72)
 
 
 if __name__ == "__main__":

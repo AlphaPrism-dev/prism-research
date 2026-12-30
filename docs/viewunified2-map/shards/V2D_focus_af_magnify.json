@@ -428,9 +428,10 @@
       "vaddr": "0x002d1618",
       "size": 120,
       "cpp_class": "CmnViewFocus",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700015"
       ]
     },
     {
@@ -673,9 +674,10 @@
       "vaddr": "0x00353ac8",
       "size": 22,
       "cpp_class": "CmnViewFocusMagnificationCoordinateMgr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700015"
       ]
     },
     {
@@ -683,9 +685,10 @@
       "vaddr": "0x00353b30",
       "size": 12,
       "cpp_class": "CmnViewFocusMagnificationCoordinateMgr",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700015"
       ]
     },
     {
@@ -871,9 +874,10 @@
       "vaddr": "0x0035f494",
       "size": 16,
       "cpp_class": "CmnWrpOrientationRegisterAF",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700002"
       ]
     },
     {
@@ -881,9 +885,10 @@
       "vaddr": "0x0035f568",
       "size": 20,
       "cpp_class": "CmnWrpOrientationRegisterAF",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700003"
       ]
     },
     {
@@ -891,9 +896,10 @@
       "vaddr": "0x0035f57c",
       "size": 20,
       "cpp_class": "CmnWrpOrientationRegisterAF",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700003"
       ]
     },
     {
@@ -901,9 +907,10 @@
       "vaddr": "0x0035f590",
       "size": 40,
       "cpp_class": "CmnWrpOrientationRegisterAF",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700003"
       ]
     },
     {
@@ -911,9 +918,10 @@
       "vaddr": "0x0035f5e8",
       "size": 16,
       "cpp_class": "CmnWrpOrientationRegisterAF",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700003"
       ]
     },
     {
@@ -921,9 +929,10 @@
       "vaddr": "0x0035f656",
       "size": 22,
       "cpp_class": "CmnWrpOrientationRegisterAF",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700003"
       ]
     },
     {
@@ -931,9 +940,10 @@
       "vaddr": "0x0035f66c",
       "size": 18,
       "cpp_class": "CmnWrpOrientationRegisterAF",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700002"
       ]
     },
     {
@@ -941,9 +951,10 @@
       "vaddr": "0x0035f67e",
       "size": 22,
       "cpp_class": "CmnWrpOrientationRegisterAF",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700003"
       ]
     },
     {
@@ -951,9 +962,10 @@
       "vaddr": "0x0035f6a4",
       "size": 16,
       "cpp_class": "CmnWrpOrientationRegisterAF",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700003"
       ]
     },
     {
@@ -961,9 +973,10 @@
       "vaddr": "0x0035f6b4",
       "size": 16,
       "cpp_class": "CmnWrpOrientationRegisterAF",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700003"
       ]
     },
     {
@@ -971,9 +984,10 @@
       "vaddr": "0x0035f6c4",
       "size": 16,
       "cpp_class": "CmnWrpOrientationRegisterAF",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700003"
       ]
     },
     {
@@ -981,9 +995,10 @@
       "vaddr": "0x0035f6d4",
       "size": 16,
       "cpp_class": "CmnWrpOrientationRegisterAF",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700003"
       ]
     },
     {
@@ -991,9 +1006,10 @@
       "vaddr": "0x0035f6e4",
       "size": 18,
       "cpp_class": "CmnWrpOrientationRegisterAF",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700003"
       ]
     },
     {
@@ -1001,9 +1017,10 @@
       "vaddr": "0x0035f6f6",
       "size": 18,
       "cpp_class": "CmnWrpOrientationRegisterAF",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700003"
       ]
     },
     {
@@ -1011,9 +1028,10 @@
       "vaddr": "0x0035f75e",
       "size": 18,
       "cpp_class": "CmnWrpOrientationRegisterAF",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700002"
       ]
     },
     {
@@ -1021,9 +1039,10 @@
       "vaddr": "0x0035f770",
       "size": 18,
       "cpp_class": "CmnWrpOrientationRegisterAF",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700002"
       ]
     },
     {
@@ -1031,9 +1050,10 @@
       "vaddr": "0x0035f782",
       "size": 18,
       "cpp_class": "CmnWrpOrientationRegisterAF",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700002"
       ]
     },
     {
@@ -1041,9 +1061,10 @@
       "vaddr": "0x0035f794",
       "size": 18,
       "cpp_class": "CmnWrpOrientationRegisterAF",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700002"
       ]
     },
     {
@@ -1051,9 +1072,10 @@
       "vaddr": "0x0035f7a6",
       "size": 18,
       "cpp_class": "CmnWrpOrientationRegisterAF",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700002"
       ]
     },
     {
@@ -1061,9 +1083,10 @@
       "vaddr": "0x0035f7b8",
       "size": 18,
       "cpp_class": "CmnWrpOrientationRegisterAF",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700002"
       ]
     },
     {
@@ -1071,9 +1094,10 @@
       "vaddr": "0x0035f7ca",
       "size": 18,
       "cpp_class": "CmnWrpOrientationRegisterAF",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700002"
       ]
     },
     {
@@ -1081,9 +1105,10 @@
       "vaddr": "0x0035f7dc",
       "size": 18,
       "cpp_class": "CmnWrpOrientationRegisterAF",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700002"
       ]
     },
     {
@@ -1091,9 +1116,10 @@
       "vaddr": "0x0035f7ee",
       "size": 18,
       "cpp_class": "CmnWrpOrientationRegisterAF",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700002"
       ]
     },
     {
@@ -1101,9 +1127,10 @@
       "vaddr": "0x0035f800",
       "size": 18,
       "cpp_class": "CmnWrpOrientationRegisterAF",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700002"
       ]
     },
     {
@@ -1111,9 +1138,10 @@
       "vaddr": "0x0035f812",
       "size": 18,
       "cpp_class": "CmnWrpOrientationRegisterAF",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700002"
       ]
     },
     {
@@ -1121,9 +1149,10 @@
       "vaddr": "0x0035f824",
       "size": 18,
       "cpp_class": "CmnWrpOrientationRegisterAF",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700002"
       ]
     },
     {
@@ -1131,9 +1160,10 @@
       "vaddr": "0x0035f836",
       "size": 18,
       "cpp_class": "CmnWrpOrientationRegisterAF",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700002"
       ]
     },
     {
@@ -1141,9 +1171,10 @@
       "vaddr": "0x0035f848",
       "size": 18,
       "cpp_class": "CmnWrpOrientationRegisterAF",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700002"
       ]
     },
     {
@@ -1151,9 +1182,10 @@
       "vaddr": "0x0035f85a",
       "size": 18,
       "cpp_class": "CmnWrpOrientationRegisterAF",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700002"
       ]
     },
     {
@@ -1161,9 +1193,10 @@
       "vaddr": "0x0035f86c",
       "size": 18,
       "cpp_class": "CmnWrpOrientationRegisterAF",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700002"
       ]
     },
     {
@@ -1171,9 +1204,10 @@
       "vaddr": "0x0035f87e",
       "size": 18,
       "cpp_class": "CmnWrpOrientationRegisterAF",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700002"
       ]
     },
     {
@@ -1181,9 +1215,10 @@
       "vaddr": "0x0035f8fe",
       "size": 16,
       "cpp_class": "CmnWrpOrientationRegisterAF",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700002"
       ]
     },
     {
@@ -1191,9 +1226,10 @@
       "vaddr": "0x0035f90e",
       "size": 16,
       "cpp_class": "CmnWrpOrientationRegisterAF",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700002"
       ]
     },
     {
@@ -1201,9 +1237,10 @@
       "vaddr": "0x0035f91e",
       "size": 16,
       "cpp_class": "CmnWrpOrientationRegisterAF",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700002"
       ]
     },
     {
@@ -1211,9 +1248,10 @@
       "vaddr": "0x0035f92e",
       "size": 16,
       "cpp_class": "CmnWrpOrientationRegisterAF",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700003"
       ]
     },
     {
@@ -1221,9 +1259,10 @@
       "vaddr": "0x0035f93e",
       "size": 20,
       "cpp_class": "CmnWrpOrientationRegisterAF",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700002"
       ]
     },
     {
@@ -1231,9 +1270,10 @@
       "vaddr": "0x0035f952",
       "size": 20,
       "cpp_class": "CmnWrpOrientationRegisterAF",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700002"
       ]
     },
     {
@@ -1241,9 +1281,10 @@
       "vaddr": "0x0035f966",
       "size": 20,
       "cpp_class": "CmnWrpOrientationRegisterAF",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700002"
       ]
     },
     {
@@ -1251,9 +1292,10 @@
       "vaddr": "0x0035f97a",
       "size": 22,
       "cpp_class": "CmnWrpOrientationRegisterAF",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700002"
       ]
     },
     {
@@ -1261,9 +1303,10 @@
       "vaddr": "0x0035f990",
       "size": 22,
       "cpp_class": "CmnWrpOrientationRegisterAF",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700002"
       ]
     },
     {
@@ -1445,9 +1488,10 @@
       "vaddr": "0x00521a98",
       "size": 12,
       "cpp_class": "ACT_BarFocus_MF",
-      "state": "DECOMPILED",
+      "state": "SPEC_READY",
       "evidence": [
-        "E9401"
+        "E9401",
+        "E3700015"
       ]
     },
     {
@@ -1743,8 +1787,8 @@
     "total": 163,
     "unmapped": 0,
     "located": 0,
-    "decompiled": 45,
-    "spec_ready": 118,
+    "decompiled": 1,
+    "spec_ready": 162,
     "sample_entries": [
       {
         "vaddr": "0x002c03a4",

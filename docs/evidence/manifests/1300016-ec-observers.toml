@@ -1,0 +1,256 @@
+# Additional v7 observations. E1300016 explains the limits on each profile.
+
+[profile.P1]
+trace = "7694a19d54b0ee58b4537fd36ae28a600be43a4c3d057b33997dde0df312d3c1"
+plugin = "05b0368626d5bfbe37604807b2d6ede1050a78b8a3e5146c99b8f2b1b4c18c89"
+capture = "c22ae38d306842b74491591fd8cb3ba7a5e993b043525c1cc3082f6937ed1e49"
+sites = [
+  "arm:0x63924a38", "post:0x6392542c", "down:0x63921ad4", "lookup:0x63db5676",
+  "vdpre:0x63927134", "shutter:0x63928d5c", "ecvd:0x639293a2", "issue:0x63929600",
+  "submit:0x63b8c8b6", "submitted:0x63b8c8ba", "job:0x63b8c7e4", "wrapper:0x63b8c694",
+  "work:0x63b8ce5c", "tag:0x63b8be42", "dispatch:0x63b8cf78", "plane:0x63babe00",
+  "query:0x63db8316", "first:0x63b5b5ce", "toggle:0x63b8c814", "release:0x63b8c81a",
+  "callback:0x63d3cecc", "main:0x6392527c", "converted:0x63b9f3de", "inputTag:0x63b8be2c",
+  "hold:0x63b8be50", "countdown:0x639289ee", "sensor:0x63b392b6", "receives:0x63b3943e",
+  "producer:0x63b2eba4", "port:0x63b2ebce", "bank:0x63b2ebea", "index:0x63b2ecb2",
+  "source:0x63b2ed0c", "laneA:0x63b2ed70", "writeA:0x63b2ed74", "fiber:0x63b2edb8",
+  "laneB:0x63b2edea", "writeB:0x63b2edec", "publish:0x63b2ee16", "complete:0x63b39442",
+  "getBank:0x63b2e16c", "rows:0x63b2e19a", "readTag:0x63b2e1c0", "receiveTag:0x63b2e1c6",
+  "use:0x63bacab6", "afterUse:0x63bacaba", "entry:0x63bac764", "question:0x63b37f0c",
+  "handler:0x63769534", "readyStatus:0x637695e6", "stageNext:0x63769562", "stageNext2:0x63769574",
+  "changePort:0x63778e08", "preset:0x63b2dcbe", "system:0x63b8be2e", "head:0x63b8c806",
+  "transport:0x63b8c7fe", "temp:0x63b2ee18", "copy:0x63b2ed5e", "ringTarget:0x63b2ed56",
+  "via:0x63b2ec9c", "slotA:0x63b2ed78", "slotB:0x63b2edf0",
+]
+reads = [
+  "shutter:r3+0xa44:16", "shutter:r3+0xed0:4", "shutter:r3+0x948:16", "shutter:r3+0x266c:36",
+  "shutter:r3+0xa24:4", "shutter:r3+0xecd:1", "shutter:r3+0xed8:4", "issue:r0+0:16",
+  "issue:r1+0:20", "submit:r1+0:20", "tag:r7+0x2d8:4", "tag:r7+0x7f8:1",
+  "dispatch:r3+0x200:16", "dispatch:r3+0x280:16", "plane:r0+0:16", "query:r4+0x130:40",
+  "release:r0+0:20", "converted:r5+0:36", "inputTag:r4+0xa91:2", "countdown:r6+0xec0:4",
+  "countdown:r6+0xa24:4", "bank:r4+0:56", "index:r3+0:12", "source:r8+0:4",
+  "source:r7+0:56", "source:r7+0x38:56", "laneA:r7+0:12", "laneA:r6+0:12",
+  "laneB:r2+0:12", "laneB:r6+0:12", "publish:r3+0:4", "getBank:r4+0:4",
+  "rows:r3+0:8", "readTag:r2+0x84c:12", "use:r1+0:12", "use:r0+0:12",
+  "afterUse:r4+0xa90:12",
+]
+
+[profile.P2]
+trace = "3d946bb71bc76fd9616139bfeb8961fd83fd6f57ce1b06846e81b5ffafc2ab7c"
+plugin = "b323e6b081098728da91468c8821498b7b4f9362a14a141cdba24cc1e772a73d"
+capture = "7f20fcd34ab8a71d1b31ceb48d1fc949512d2f836a3227a0e2e40bb329995f80"
+sites = [
+  "arm:0x63924a38", "post:0x6392542c", "down:0x63921ad4", "lookup:0x63db5676",
+  "vdpre:0x63927134", "shutter:0x63928d5c", "ecvd:0x639293a2", "issue:0x63929600",
+  "submitted:0x63b8c8ba", "job:0x63b8c7e4", "wrapper:0x63b8c694", "work:0x63b8ce5c",
+  "tag:0x63b8be42", "dispatch:0x63b8cf78", "plane:0x63babe00", "query:0x63db8316",
+  "first:0x63b5b5ce", "toggle:0x63b8c814", "release:0x63b8c81a", "callback:0x63d3cecc",
+  "main:0x6392527c", "converted:0x63b9f3de", "inputTag:0x63b8be2c", "hold:0x63b8be50",
+  "countdown:0x639289ee", "sensor:0x63b392b6", "producer:0x63b2eba4", "port:0x63b2ebce",
+  "bank:0x63b2ebea", "index:0x63b2ecb2", "source:0x63b2ed0c", "laneA:0x63b2ed70",
+  "writeA:0x63b2ed74", "laneB:0x63b2edea", "writeB:0x63b2edec", "publish:0x63b2ee16",
+  "complete:0x63b39442", "readTag:0x63b2e1c0", "afterUse:0x63bacaba", "entry:0x63bac764",
+  "timer:0x637635bc", "status:0x637634ee", "fire:0x637635e6", "sub1:0x63925480",
+  "sub0:0x639253e0", "run2:0x63926104", "run3:0x63922a50", "run4:0x63929cc4",
+  "VDpost:0x639258c4", "VDwait:0x63925906", "VDret:0x6392590a", "drivePost:0x63925f0a",
+  "drive:0x63922d40", "wait:0x63922d74", "wret:0x63922d78", "applyMode:0x63922f08",
+  "FDwait:0x63926282", "afterW:0x63926286", "invoke:0x6394002c", "setting:0x635dcf40",
+  "clearing:0x635dcf5c", "release2:0x63940076", "callback2:0x63d3ce9e", "nextjob:0x63923064",
+]
+reads = [
+  "shutter:r3+0xa44:16", "shutter:r3+0xed0:4", "shutter:r3+0x948:16", "shutter:r3+0x266c:36",
+  "shutter:r3+0xa24:4", "shutter:r3+0xecd:1", "shutter:r3+0xed8:4", "issue:r0+0:16",
+  "issue:r1+0:20", "tag:r7+0x2d8:4", "tag:r7+0x7f8:1", "dispatch:r3+0x200:16",
+  "dispatch:r3+0x280:16", "plane:r0+0:16", "query:r4+0x130:40", "release:r0+0:20",
+  "converted:r5+0:36", "inputTag:r4+0xa91:2", "countdown:r6+0xec0:4", "countdown:r6+0xa24:4",
+  "bank:r4+0:56", "index:r3+0:12", "source:r8+0:4", "source:r7+0:56",
+  "source:r7+0x38:56", "laneA:r7+0:12", "laneA:r6+0:12", "laneB:r2+0:12",
+  "laneB:r6+0:12", "publish:r3+0:4", "readTag:r2+0x84c:12", "afterUse:r4+0xa90:12",
+  "fire:r5+0:28", "drivePost:r0+0:16", "drivePost:r1+0:20", "applyMode:r3+0x34:16",
+  "invoke:r0+0:16", "nextjob:r0+0:16", "nextjob:r1+0:20",
+]
+
+[profile.P3]
+trace = "b8e82bf4e90f255f4b2b9dd7451b41580c8927fa04d5e59ca8c801a6e1acbe66"
+plugin = "bf86a7bde6b308e8f00fdcd2af5b0c882e478621895bab702967d39c190fb7e5"
+capture = "7347f9815ef5e7d0a3a77a052b76205d637bac0d08cfd15640707d0d2c7b4ddd"
+sites = [
+  "arm:0x63924a38", "post:0x6392542c", "down:0x63921ad4", "vdpre:0x63927134",
+  "shutter:0x63928d5c", "job:0x63b8c7e4", "tag:0x63b8be42", "main:0x6392527c",
+  "converted:0x63b9f3de", "sensor:0x63b392b6", "producer:0x63b2eba4", "port:0x63b2ebce",
+  "bank:0x63b2ebea", "index:0x63b2ecb2", "laneA:0x63b2ed70", "writeA:0x63b2ed74",
+  "publish:0x63b2ee16", "readTag:0x63b2e1c0", "afterUse:0x63bacaba", "status:0x637634ee",
+  "fire:0x637635e6", "sub1:0x63925480", "sub0:0x639253e0", "run2:0x63926104",
+  "VDpost:0x639258c4", "drivePost:0x63925f0a", "drive:0x63922d40", "data:0x63cdc64a",
+  "HSstop:0x63926f9a", "over:0x6393f364", "overBack:0x63926f72", "overCmp:0x6393f39c",
+  "dfe0:0x63cdc4d4", "dfe1:0x63cdc4e0", "dfe2:0x63cdc4ec", "dfe3:0x63cdc4f8",
+  "dfe4:0x63cdc504", "dfe5:0x63cdc510", "dfe6:0x63cdc51c", "dfe7:0x63cdc528",
+  "dfe8:0x63cdc534", "dfe9:0x63cdc540", "dfe10:0x63cdc54c", "dfe11:0x63cdc558",
+  "dfe12:0x63cdc564", "dfe13:0x63cdc570", "dfe14:0x63cdc57c", "dfe15:0x63cdc588",
+  "dfe16:0x63cdc594", "dfe17:0x63cdc5a0", "dfe18:0x63cdc5ac", "dfe19:0x63cdc5b8",
+  "dfe20:0x63cdc5c4", "dfe21:0x63cdc5d0", "dfe22:0x63cdc5dc", "dfe23:0x63cdc5e8",
+  "dfe24:0x63cdc5f4", "dfe25:0x63cdc600", "dfe26:0x63cdc60c", "dfe27:0x63cdc618",
+  "dfe28:0x63cdc624", "dfe29:0x63cdc630", "dfe30:0x63cdc63c", "dfe31:0x63cdc648",
+]
+reads = [
+  "shutter:r3+0xa44:16", "shutter:r3+0xed0:4", "shutter:r3+0x948:16", "shutter:r3+0x266c:36",
+  "shutter:r3+0xa24:4", "shutter:r3+0xecd:1", "shutter:r3+0xed8:4", "tag:r7+0x2d8:4",
+  "tag:r7+0x7f8:1", "converted:r5+0:36", "bank:r4+0:56", "index:r3+0:12",
+  "laneA:r7+0:12", "laneA:r6+0:12", "publish:r3+0:4", "readTag:r2+0x84c:12",
+  "afterUse:r4+0xa90:12", "fire:r5+0:28", "drivePost:r0+0:16", "drivePost:r1+0:20",
+  "data:r5+0:32", "data:r5+0x20:32", "data:r5+0x40:32", "data:r5+0x60:32",
+]
+
+[profile.P4]
+trace = "e5fcb78e6984d6b15788dc3fa89c7a388179f27a271d87145d87c2ccb0619610"
+plugin = "1f9398f0ef078afe7beb0136c805662cf4c92f7879fe64b248a0f507751f3012"
+capture = "15ed2d114e1cb1aa9c6a5bf266a290659b213def060b832decb0a11793116eec"
+sites = [
+  "arm:0x63924a38", "post:0x6392542c", "down:0x63921ad4", "vdpre:0x63927134",
+  "shutter:0x63928d5c", "job:0x63b8c7e4", "tag:0x63b8be42", "main:0x6392527c",
+  "converted:0x63b9f3de", "sensor:0x63b392b6", "producer:0x63b2eba4", "port:0x63b2ebce",
+  "bank:0x63b2ebea", "index:0x63b2ecb2", "laneA:0x63b2ed70", "writeA:0x63b2ed74",
+  "publish:0x63b2ee16", "readTag:0x63b2e1c0", "afterUse:0x63bacaba", "status:0x637634ee",
+  "fire:0x637635e6", "run2:0x63926104", "VDpost:0x639258c4", "drive:0x63922d40",
+  "overCmp:0x6393f39c", "camRead:0x63cbf6ce", "pcDone:0x63cbfb6e", "statusWords:0x63cdc64a",
+  "driveStop:0x63922f76", "driverWord:0x63778e0a", "ready:0x63779306", "HSstop:0x63926f9a",
+  "dfe0:0x637888cc", "dfe1:0x637888d8", "dfe2:0x637888ec", "dfe3:0x637888f8",
+  "dfe4:0x6378890c", "dfe5:0x63788918", "dfe6:0x63cdbfca", "dfe7:0x6378892c",
+  "dfe8:0x63788940", "dfe9:0x6378894c", "dfe10:0x63788960", "dfe11:0x6378896c",
+  "dfe12:0x63788980", "dfe13:0x6378898c", "dfe14:0x63cdbfd6", "dfe15:0x637889a0",
+  "dfe16:0x637889b4", "dfe17:0x637889c0", "dfe18:0x637889d4", "dfe19:0x637889e0",
+  "dfe20:0x637889f4", "dfe21:0x63788a00", "dfe22:0x63cdbfe2", "dfe23:0x63788a14",
+  "dfe24:0x63788a28", "dfe25:0x63788a34", "dfe26:0x63788a48", "dfe27:0x63788a54",
+  "dfe28:0x63788a68", "dfe29:0x63788a74", "dfe30:0x63cdbfee", "dfe31:0x63788a88",
+]
+reads = [
+  "shutter:r3+0xa44:16", "shutter:r3+0xed0:4", "shutter:r3+0x948:16", "shutter:r3+0x266c:36",
+  "shutter:r3+0xa24:4", "shutter:r3+0xecd:1", "shutter:r3+0xed8:4", "tag:r7+0x2d8:4",
+  "tag:r7+0x7f8:1", "converted:r5+0:36", "bank:r4+0:56", "index:r3+0:12",
+  "laneA:r7+0:12", "laneA:r6+0:12", "publish:r3+0:4", "readTag:r2+0x84c:12",
+  "afterUse:r4+0xa90:12", "fire:r5+0:28", "statusWords:r5+0:32", "statusWords:r5+0x20:32",
+  "statusWords:r5+0x40:32", "statusWords:r5+0x60:32",
+]
+
+[profile.P9]
+trace = "c85f66ee2cbd01816223b82709f95ecaf37694b7188e78c84fd1c3e8b69eed3c"
+plugin = "d042e79b758d14cda1a5c9a051cfd536ff3367075e2c8ecadfeca3c3058a503d"
+capture = "86839d59d45a3762573dbeb3279830a50027e20931d8dcd050de4ff8fc33630f"
+sites = [
+  "arm:0x63924a38", "post:0x6392542c", "down:0x63921ad4", "vdpre:0x63927134",
+  "shutter:0x63928d5c", "job:0x63b8c7e4", "tag:0x63b8be42", "query:0x63db8316",
+  "main:0x6392527c", "converted:0x63b9f3de", "sensor:0x63b392b6", "producer:0x63b2eba4",
+  "port:0x63b2ebce", "laneA:0x63b2ed70", "publish:0x63b2ee16", "run2:0x63926104",
+  "VDpost:0x639258c4", "drive:0x63922d40", "wret:0x63922d78", "rot:0x639242d8",
+  "rot0:0x63924388", "mid:0x639244d4", "altSeq:0x639247cc", "seq:0x63923874",
+  "seqFlag:0x63923b0e", "driveStop:0x63922f76", "seqEnd:0x63923b8c", "idtArg:0x63b39390",
+  "ready:0x63779306", "gateMode:0x63922f32", "paramNew:0x63922f48", "paramTest:0x63922f4c",
+  "sampleSwitch:0x63b2e1c0", "tagCopy:0x63bacab6", "tagRead:0x63b8be2c", "go:0x63922f6a",
+  "getSelector:0x63b5d078", "inputMode:0x63b5d07c", "modeResult:0x63b5d080", "secondMode:0x63b58e6e",
+  "point:0x63b5ceac", "word:0x63b5cf22", "writeD:0x63b5b5ce", "writeE:0x63b59220",
+  "old:0x63b9315e", "other:0x63b9b3b2", "far:0x63b95d6a", "immediate:0x63b963b8",
+]
+reads = [
+  "shutter:r3+0xa44:16", "shutter:r3+0xed0:4", "shutter:r3+0x948:16", "shutter:r3+0x266c:36",
+  "shutter:r3+0xa24:4", "shutter:r3+0xecd:1", "shutter:r3+0xed8:4", "tag:r7+0x2d8:4",
+  "tag:r7+0x7f8:1", "query:r4+0x130:40", "converted:r5+0:36", "laneA:r7+0:12",
+  "laneA:r6+0:12", "publish:r3+0:4", "rot0:r0+0:16", "rot0:r1+0:20",
+  "altSeq:r0+0:16", "altSeq:r1+0:20", "gateMode:r9+0x60:20", "sampleSwitch:r2+0x84c:12",
+  "tagCopy:r1+0:12", "tagRead:r4+0xa91:2", "getSelector:r2+0:8", "secondMode:r9+0:8",
+]
+vmem = "0x643e9abc:0x643e9ac0"
+
+[profile.P10]
+trace = "72d21883955abdef73230f38f4043c318236d5ce012782eef6f98f544e7b6039"
+plugin = "8b4504510de5de8852798ec2ab58f3167f894806de5a643b2d51f063a4e72b90"
+capture = "662d9bb935204c4d4455936cae895f6f5b593b3d769892580018a6deccfe9c16"
+sites = [
+  "arm:0x63924a38", "post:0x6392542c", "down:0x63921ad4", "vdpre:0x63927134",
+  "shutter:0x63928d5c", "job:0x63b8c7e4", "tag:0x63b8be42", "query:0x63db8316",
+  "main:0x6392527c", "converted:0x63b9f3de", "sensor:0x63b392b6", "producer:0x63b2eba4",
+  "port:0x63b2ebce", "laneA:0x63b2ed70", "publish:0x63b2ee16", "run2:0x63926104",
+  "VDpost:0x639258c4", "drive:0x63922d40", "wret:0x63922d78", "rot:0x639242d8",
+  "rot0:0x63924388", "mid:0x639244d4", "altSeq:0x639247cc", "seq:0x63923874",
+  "seqFlag:0x63923b0e", "driveStop:0x63922f76", "seqEnd:0x63923b8c", "idtArg:0x63b39390",
+  "ready:0x63779306", "gateMode:0x63922f32", "paramNew:0x63922f48", "paramTest:0x63922f4c",
+  "sampleSwitch:0x63b2e1c0", "tagCopy:0x63bacab6", "tagRead:0x63b8be2c", "go:0x63922f6a",
+  "getSelector:0x63b5d078", "inputMode:0x63b5d07c", "modeResult:0x63b5d080", "secondMode:0x63b58e6e",
+  "point:0x63b5ceac", "word:0x63b5cf22", "writeD:0x63b5b5ce", "writeE:0x63b59220",
+  "old:0x63b9315e", "other:0x63b9b3b2", "far:0x63b95d6a", "immediate:0x63b963b8",
+  "setOp:0x63dbba26", "modeBackup:0x63dbb980", "modeEntry:0x63b90d40", "modeOut:0x63dbba30",
+  "modeIn:0x63b8cd74", "newAim:0x63b5cfb0", "led:0x63b5cefc", "wFrame:0x63b5b5da",
+  "wShadow:0x63b5922a",
+]
+reads = [
+  "shutter:r3+0xa44:16", "shutter:r3+0xed0:4", "shutter:r3+0x948:16", "shutter:r3+0x266c:36",
+  "shutter:r3+0xa24:4", "shutter:r3+0xecd:1", "shutter:r3+0xed8:4", "tag:r7+0x2d8:4",
+  "tag:r7+0x7f8:1", "query:r4+0x130:40", "converted:r5+0:36", "laneA:r7+0:12",
+  "laneA:r6+0:12", "publish:r3+0:4", "rot0:r0+0:16", "rot0:r1+0:20",
+  "altSeq:r0+0:16", "altSeq:r1+0:20", "gateMode:r9+0x60:20", "sampleSwitch:r2+0x84c:12",
+  "tagCopy:r1+0:12", "tagRead:r4+0xa91:2", "getSelector:r2+0:8", "secondMode:r9+0:8",
+  "setOp:r6+0:20", "setOp:r8+0x2c0:16", "modeBackup:r2+0:20", "modeEntry:r1+0:20",
+  "modeOut:r8+0x2c0:16", "newAim:r2+0:8", "wFrame:r4+0x200:16", "wShadow:r4+0x280:16",
+]
+vmem = "0x643ec404:0x643ec418"
+
+[profile.P11]
+trace = "9dbe1f4b769d010aa7e8d2ba8572224c51f0c672e4ee8f76a30e14de7b87f772"
+plugin = "69c021d2c33bc374975bf21cdfcd717ab810871e0a37740aa75ffb910dd09d4b"
+capture = "6527373d0aa566522c515631614f6eacf2f7645c4024f5b5a2976fd04efca4e3"
+sites = [
+  "arm:0x63924a38", "post:0x6392542c", "down:0x63921ad4", "vdpre:0x63927134",
+  "shutter:0x63928d5c", "job:0x63b8c7e4", "tag:0x63b8be42", "query:0x63db8316",
+  "main:0x6392527c", "converted:0x63b9f3de", "sensor:0x63b392b6", "producer:0x63b2eba4",
+  "port:0x63b2ebce", "laneA:0x63b2ed70", "publish:0x63b2ee16", "run2:0x63926104",
+  "VDpost:0x639258c4", "drive:0x63922d40", "seq:0x63923874", "driveStop:0x63922f76",
+  "idtArg:0x63b39390", "ready:0x63779306", "gateMode:0x63922f32", "sampleSwitch:0x63b2e1c0",
+  "go:0x63922f6a", "getSelector:0x63b5d078", "inputMode:0x63b5d07c", "modeResult:0x63b5d080",
+  "writeD:0x63b5b5ce", "writeE:0x63b59220", "setOp:0x63dbba26", "modeBackup:0x63dbb980",
+  "wFrame:0x63b5b5da", "wShadow:0x63b5922a", "startHS:0x63926996", "hs:0x63b8c744",
+  "transfer:0x63b8d5bc", "select:0x63ba6418", "origin:0x63ba7bf6", "switched:0x63ba7c04",
+  "fallback:0x63ba59c4", "out:0x63b8c75a", "endHS:0x6392699a", "range0:0x63cc6738",
+  "range1:0x63cc6748", "range2:0x63cc6768", "rangeAlt:0x63cc6758", "rangeDone:0x6375cac0",
+  "camRead:0x63cbf6ce", "rcraw:0x637792d4", "armCtrl:0x63783ac0", "armOut:0x63783ac4",
+  "rcraw2:0x637792e0", "two:0x63b39398", "hsGate:0x63ba7c02", "hsMode:0x63ba7b88",
+  "preWord:0x63dbba24", "ctx:0x63b5ceac",
+]
+reads = [
+  "shutter:r3+0xa44:16", "shutter:r3+0xed0:4", "shutter:r3+0x948:16", "shutter:r3+0x266c:36",
+  "shutter:r3+0xa24:4", "shutter:r3+0xecd:1", "shutter:r3+0xed8:4", "tag:r7+0x2d8:4",
+  "tag:r7+0x7f8:1", "query:r4+0x130:40", "converted:r5+0:36", "laneA:r7+0:12",
+  "laneA:r6+0:12", "publish:r3+0:4", "gateMode:r9+0x60:20", "sampleSwitch:r2+0x84c:12",
+  "getSelector:r2+0:8", "setOp:r6+0:20", "setOp:r8+0x2c0:16", "modeBackup:r2+0:20",
+  "wFrame:r4+0x200:16", "wShadow:r4+0x280:16", "select:r3+0:20", "switched:r8+0:20",
+  "switched:r0+0x30:8", "rangeDone:r4+0:6",
+]
+
+[profile.P12]
+trace = "610417b1c673fdede60a3c75a264a8cf70471c171f171e88201efe20b48c776e"
+plugin = "963145ab869fa69e1cbc38e78931672a5acb1f3f9216ec2f3b64046a425d557b"
+capture = "726406100b4f59de19b86452a9eeca90f90b22586178385c4ce085a695ead0a9"
+sites = [
+  "arm:0x63924a38", "post:0x6392542c", "down:0x63921ad4", "vdpre:0x63927134",
+  "shutter:0x63928d5c", "job:0x63b8c7e4", "tag:0x63b8be42", "query:0x63db8316",
+  "main:0x6392527c", "converted:0x63b9f3de", "sensor:0x63b392b6", "producer:0x63b2eba4",
+  "port:0x63b2ebce", "laneA:0x63b2ed70", "publish:0x63b2ee16", "run2:0x63926104",
+  "VDpost:0x639258c4", "drive:0x63922d40", "driveStop:0x63922f76", "idtArg:0x63b39390",
+  "sampleSwitch:0x63b2e1c0", "getSelector:0x63b5d078", "inputMode:0x63b5d07c", "modeResult:0x63b5d080",
+  "writeD:0x63b5b5ce", "writeE:0x63b59220", "setOp:0x63dbba26", "modeBackup:0x63dbb980",
+  "wFrame:0x63b5b5da", "wShadow:0x63b5922a", "startHS:0x63926996", "hs:0x63b8c744",
+  "transfer:0x63b8d5bc", "select:0x63ba6418", "switched:0x63ba7c04", "fallback:0x63ba59c4",
+  "out:0x63b8c75a", "endHS:0x6392699a", "range0:0x63cc6738", "range1:0x63cc6748",
+  "range2:0x63cc6768", "rangeAlt:0x63cc6758", "camRead:0x63cbf6ce", "rcraw:0x637792d4",
+  "hsGate:0x63ba7c02", "hsMode:0x63ba7b88", "preWord:0x63dbba24", "range4:0x63cc6778",
+  "range5:0x63cc6788", "range6:0x63cc6794", "range7:0x63cc67a4", "range8:0x63cc67b4",
+  "range9:0x63cc67c0", "getIDT:0x63b39386", "idt2:0x63b3938a", "lower:0x63b5cefc",
+  "setReady:0x63b8be50", "irq1:0x637635e6", "hs0:0x63925480", "armPoll:0x637634ee",
+]
+reads = [
+  "shutter:r3+0xa44:16", "shutter:r3+0xed0:4", "shutter:r3+0x948:16", "shutter:r3+0x266c:36",
+  "shutter:r3+0xa24:4", "shutter:r3+0xecd:1", "shutter:r3+0xed8:4", "tag:r7+0x2d8:4",
+  "tag:r7+0x7f8:1", "query:r4+0x130:40", "converted:r5+0:36", "laneA:r7+0:12",
+  "laneA:r6+0:12", "publish:r3+0:4", "sampleSwitch:r2+0x84c:12", "getSelector:r2+0:8",
+  "setOp:r6+0:20", "setOp:r8+0x2c0:16", "modeBackup:r2+0:20", "wFrame:r4+0x200:16",
+  "wShadow:r4+0x280:16", "select:r3+0:20", "switched:r8+0:20", "switched:r0+0x30:8",
+  "irq1:r5+0:28",
+]

@@ -869,12 +869,9 @@ def format_values(label: str, dist: Dict[str, Dict[str, Dict[str, int]]], top: i
     return lines
 
 
-ZERO_NAMES_SHOWN = 12
-
-
 def format_table(title: str, rows: List[dict]) -> List[str]:
     """One compact table: label, hits, first/last epoch, last dereferenced bytes. Labels without hits are
-    folded into one line (the JSON summary keeps every row)."""
+    folded into one untruncated line (F-256; the JSON summary keeps every row)."""
     def deref_text(d: Optional[dict]) -> str:
         if not d:
             return "-"
@@ -892,8 +889,7 @@ def format_table(title: str, rows: List[dict]) -> List[str]:
         last = "-" if r["last_epoch"] is None else str(r["last_epoch"])
         lines.append(f"  {r['label'].ljust(width)}  {hits:>8}  {first:>9}  {last:>9}  {deref_text(r['last_deref'])}")
     if zero:
-        more = f" (+{len(zero) - ZERO_NAMES_SHOWN} more)" if len(zero) > ZERO_NAMES_SHOWN else ""
-        lines.append(f"  zero hits ({len(zero)}): {', '.join(zero[:ZERO_NAMES_SHOWN])}{more}")
+        lines.append(f"  zero hits ({len(zero)}): {', '.join(zero)}")
     return lines
 
 

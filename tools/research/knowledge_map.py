@@ -1126,13 +1126,18 @@ def id_rule_problems(root: Path, areas: list[Area]) -> list[str]:
                                   area_records(root, areas), _area_claim_ids(areas))
 
 
-def _git_lines(root: Path, *args: str) -> list[str]:
+def _git_output(root: Path, *args: str, local_only: bool = False) -> str:
     import subprocess
+    env = {**os.environ, "GIT_NO_LAZY_FETCH": "1"} if local_only else None
     done = subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True,
-                          encoding="utf-8", errors="replace")
+                          encoding="utf-8", errors="replace", env=env, check=False)
     if done.returncode != 0:
         raise MapError([f"git {' '.join(args)}: {done.stderr.strip() or 'failed'}"])
-    return done.stdout.splitlines()
+    return done.stdout
+
+
+def _git_lines(root: Path, *args: str) -> list[str]:
+    return _git_output(root, *args).splitlines()
 
 
 def base_ref_problems(base: str, root: Path = PROJECT_ROOT) -> list[str]:
@@ -1797,14 +1802,60 @@ def allocate(area: str, root: Path = PROJECT_ROOT, taken=(), taken_claims=()) ->
                     f"{record_ids.REGISTRY_REL.as_posix()}"])
 
 
-def next_ids(area: str, root: Path = PROJECT_ROOT) -> str:
+def _ref_numbers(root: Path, refs) -> tuple[set[int], set[int]]:
+    """Include committed records, gates, notes and claims without checking out another tree."""
+    records: set[int] = set()
+    claims: set[int] = set()
+    seen = set()
+    blobs: dict[str, str] = {}
+    dirs = (EVIDENCE_DIR_REL, GATES_DIR_REL, NOTES_DIR_REL, SOURCES_DIR_REL)
+    for ref in dict.fromkeys(refs):
+        if not ref.strip():
+            raise MapError(["--also-ref requires a local Git revision"])
+        commit = _git_output(root, "rev-parse", "--verify", "--end-of-options",
+                             f"{ref}^{{commit}}", local_only=True).strip()
+        if commit in seen:
+            continue
+        seen.add(commit)
+        # A trailing slash lists immediate children. As in used_numbers, nested
+        # attachments do not reserve ids. Read only the map source blobs.
+        listing = _git_output(root, "ls-tree", "-z", commit, "--",
+                              *(d.as_posix() + "/" for d in dirs), local_only=True)
+        for line in listing.split("\0"):
+            if not line:
+                continue
+            header, name = line.split("\t", 1)
+            path = Path(name)
+            if path.parent == EVIDENCE_DIR_REL:
+                if key := record_ids.file_key(path.name):
+                    records.add(int(key))
+            elif path.parent in (GATES_DIR_REL, NOTES_DIR_REL):
+                records.update(int(n) for n in NAME_EID_RE.findall(path.name))
+            elif path.parent == SOURCES_DIR_REL and path.suffix == ".toml":
+                blobs.setdefault(header.split()[2], f"{ref}:{name}")
+    for blob, location in blobs.items():
+        text = _git_output(root, "cat-file", "blob", blob, local_only=True)
+        try:
+            data = tomllib.loads(text)
+        except tomllib.TOMLDecodeError as exc:
+            raise MapError([f"{location}: {exc}"]) from exc
+        for claim in _as_list(data.get("claim")):
+            if not isinstance(claim, dict):
+                raise MapError([f"{location}: expected a claim table"])
+            if match := record_ids.CLAIM_NUMBER_RE.fullmatch(str(claim.get("id"))):
+                claims.add(int(match[1]))
+    return records, claims
+
+
+def next_ids(area: str, root: Path = PROJECT_ROOT, *, also_refs=()) -> str:
     """Next free evidence and claim id for ``area``, in the area's lane.
 
-    Reads the working tree, untracked files included. Another map area can never produce the
-    same id. It reserves nothing inside one area: two agents asking at once get the same
-    answer, and ``knowledge_map check`` refuses a lane id that names two records.
+    Reads the working tree, untracked files included, plus optional local commits.
+    Areas have disjoint lanes. Two agents with the same inputs can still get
+    identical suggestions. This operation reserves nothing.
     """
-    lane, evidence, claim = allocate(area, root)
+    records, claims = _ref_numbers(root, also_refs)
+    lane, evidence, claim = allocate(area, root, records, claims)
     return (f"next evidence: {record_ids.format_eid(evidence)}  "
             f"(file docs/evidence/{evidence}-<slug>.md)\n"
             f"next claim:    C{claim}\n"
@@ -2031,6 +2082,8 @@ def main(argv: list[str] | None = None) -> int:
                         help="do not read or write artifacts/cache/knowledge-map (slower, always fresh)")
     n = sub.add_parser("next-ids", help="next free evidence and claim IDs (not a reservation)")
     n.add_argument("--area", default="qemu-a6700", help="map source area (default qemu-a6700)")
+    n.add_argument("--also-ref", action="append", default=[], metavar="REF",
+                   help="also consider ids in a local Git commit or branch (repeatable)")
     n.add_argument("--series", type=int, help=argparse.SUPPRESS)  # legacy option, ignored
     rn = sub.add_parser("renumber", help="give every fresh legacy id (records and claims added "
                         "after the cut-over) a lane id and rewrite its citations")
@@ -2081,7 +2134,7 @@ def main(argv: list[str] | None = None) -> int:
             sys.stdout.write(todo(args.area))
             return 0
         if args.command == "next-ids":
-            sys.stdout.write(next_ids(args.area))
+            sys.stdout.write(next_ids(args.area, also_refs=args.also_ref))
             return 0
         if args.command == "renumber":
             sys.stdout.write(renumber(base=args.base, dry_run=args.dry_run))

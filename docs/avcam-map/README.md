@@ -37,6 +37,23 @@ set beyond the corrected ORIL row. The replay uses the 4,085,888-byte kernel
 `0110_backup` preset. See the [linked harness](../../tools/research/avcam_linked_v2_specs.py).
 The original runs' other input identities remain unresolved.
 
+[EC gamma routing](../evidence/2000003-ilce6400-ec-gamma-routing.md) follows command fields into the
+updater's 96-word curves and compares the CamE and capture inputs to PQD.
+The [replay](../../tools/research/avcam_gamma_replay.py) requires only the
+manifest-matched updater image. The results leave the shard grades unchanged.
+
+The separate [gamma history replay](../../tools/research/avcam_gamma_history.py)
+also requires the three archived E8146 QEMU observations.
+[E2000005](../evidence/2000005-ilce6400-ec-gamma-history.md) checks both
+banks, the CamE buffer and the change in tone history between REC samples.
+[E2000007](../evidence/2000007-ilce6400-ec-gamma-publication.md) compares
+the observed QEMU job order and PQD writes with a replay from preview alone.
+**EC exposure records.** [E1300017](../evidence/1300017-ilce6400-ec-record-writers.md)
+traces the two 32-byte records at `0x643f09bc` and `0x643f0a3c` from the
+updater's five-slot selection through the original writers. The
+[replay](../../tools/research/avcam_ec_writers.py) separates a tag change
+from an equal-tag hold using archived QEMU data. It does not change shard grades.
+
 `camera-build-xrefs.jsonl` holds the Open Gate (camera build `dd8f8d0c`) addresses translated into
 this map's build, with method, `usable` flag and citations (E1883). Regenerate it with
 `python -m tools.research.avcam_camera_xrefs`.

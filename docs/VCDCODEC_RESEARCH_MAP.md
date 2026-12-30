@@ -90,6 +90,18 @@ container with evidence; the shard file records the move.
 C2C carries only research questions in Phase 0: no SABIN container proves that
 SPS/PPS/VUI emission lives in one, so none is claimed.
 
+[E3600028](evidence/3600028-vcdcodec-sa-zoom.md) follows the SA1 Zoom NR
+audio controller and worker in C9R. The stock code writes 3 to shared word
++0x1f8 for requests 1 and 2 after checking the selected producer. The
+offline runs schedule the two processors explicitly. The two retained HD
+runs identify the three files. Hardware wakeups and the full noise reduction
+path remain open.
+
+[E3600029](evidence/3600029-vcdcodec-sa-pcm.md) follows request 0 across
+successive SA1 iterations. It separates the first block held by the
+controller, zero fill on a large initial backlog, stereo transfers over
+independently wrapping rings, and the worker's alternate PE path.
+
 ## 4. Seeding and state discipline
 
 Every item cites its source: E0815, the committed map source, the Phase-0 recipe,
@@ -183,15 +195,47 @@ Curated active denominator (E9668 + E9895):
 
 ## 7. Next boundaries
 
-- **C2A:** whether `sa_avce_*` accepts a 3:2 Open Gate frame (HD 1996x1332 or
-  6000x4000 into a 3840x2160 canvas) or clamps/rejects it.
-- **C2B:** the full `InputFormat` 0..6 dispatch beyond VBB_RX, including the
-  `InputFormat = 5` 40-bit packing question that E0815 leaves to VBB DMA.
-- **C2C:** whether the 3:2 aspect is signalled in SPS/VUI or only in the
-  container, and what `frame_cropping` describes.
-- **C1C:** the encoder open-parameter struct shared by ARM
-  `create_imola_enc_start_param` and VCD `0x80118c98` (field order, offsets,
-  units).
+- **C2A:** [E3600024](evidence/3600024-vcdcodec-avc-geometry.md) separates
+  ARM row selection, CREATE allocation, START validation and the first MES
+  command. The hardware meaning of the zero column byte at widths 4082
+  and 4096 and the slice and level limits of `sa_avce_*` remain open.
+- **C2B:** [E3600025](evidence/3600025-vcdcodec-input-format.md) connects
+  two original YC profiles to IDs 3 and 6. All seven staged input IDs reach
+  channel-dependent address checks, the VBB driver and an AVC queue consumer.
+  [E3600030](evidence/3600030-vcdcodec-picture-opa.md) follows 225
+  WBI HD and UHD PICTURE inputs with ID 3 through independent channel-1
+  calls. The RX handle reaches the driver before the first `0xbf073100`
+  load. Physical profile selection, ID 5 packing and precision remain open.
+- **C2C:** [E3600024](evidence/3600024-vcdcodec-avc-geometry.md) measures
+  the IMG2 header destination, original SPS crop and VUI fields, both
+  prefix formats and a separate recorder consumer. A square-sample
+  3240×2160 SPS coexists with rejection of that recording attribute.
+  [E3600027](evidence/3600027-vcdcodec-mbp-lengths.md) separates the slot
+  length at job +0xe98 from the two-slot total copied to +0xb98.
+  Direct sequencer calls produce 0x8322. Actual counter values, interrupt
+  delivery, slice data and file output remain open.
+- **C1C:** [E3600025](evidence/3600025-vcdcodec-input-format.md) separates
+  the two command checks and the ARM and VCD parameter blocks.
+  [E3600024](evidence/3600024-vcdcodec-avc-geometry.md) adds channel creation
+  and the queued third picture.
+  [E3600030](evidence/3600030-vcdcodec-picture-opa.md) exercises the
+  group-1 ISR and slot reader. The primary response precedes a manager
+  state error. INIT lacks the task-21 report at the first `0xbf072010`
+  read. [E3600031](evidence/3600031-vcdcodec-activation.md) separates
+  the queue-22 startup notice from the queue-21 INIT callback. Using
+  the cold allocator's index 0 throughout selects a different OPA pool
+  and preserves the HD and UHD image tokens in independent driver calls.
+  [E3600033](evidence/3600033-vcdcodec-command-results.md) compares
+  1,104 responses at both groups. All 543 START and PICTURE cases
+  acknowledge receipt before the pending-INIT state error. Independent
+  driver calls retain all 537 source tokens and both channel indices.
+  [E3600034](evidence/3600034-vcdcodec-result-ring.md) traces the
+  versioned boot word and 543 late errors to the ARM allocation call.
+  A separate continuation consumes grouped returns across slot 255.
+  [E3600035](evidence/3600035-vcdcodec-observed-ring.md) replays
+  1,857 captured HLE records with actual ARM acknowledgements. The
+  original writer reproduces 1,850 notifications with INIT pending.
+  Physical transport, release and cache coherence remain open.
 - **C2E / F01:** the rate vtable slots `+0x24`/`+0x30`/`+0x38` of `0x80047a70`
   and the producer of parameter `+0x2f`; the HRD timebase/units and the
   `$s4+0x6cc`/`$s4+0xa98` caller tables; the shipped range of the parameter `+5`

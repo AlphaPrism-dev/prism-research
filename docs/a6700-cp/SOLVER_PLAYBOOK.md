@@ -1016,7 +1016,7 @@ quick index; this section is the full list. Read it when you need a tool the qui
 | `a6700_calls` | direct call-graph sidecars for the strmaps | `build`, `build-ghidra`, `summary`, `sample`, `sample-data` | S2.10 |
 | `derived_ghidra` | derived Ghidra projects, strmaps, CP reference index | `ensure`, `status`, `bsim` | port 8093; S2.12 |
 | `a6700_dump_index` | address to decompile-dump (`.c`) index | `build`, `lookup` | |
-| `elf_inventory` | inventory of ELF files | none | has no `--help`: any call runs the whole inventory and writes `artifacts/inventory` |
+| `elf_inventory` | ELF inventory of an extracted tree | `--root`, `--report-dir` | [Use a separate report](../DEPENDENCY_WORKFLOW.md#inputs-and-setup) for other trees. The default destination checks the ILCE-6400 inventory hash. |
 
 ### 13.4 Static analysis of the AP images and `av-cam.bin`
 

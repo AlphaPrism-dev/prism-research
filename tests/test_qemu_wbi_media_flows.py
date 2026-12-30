@@ -5,8 +5,10 @@ import io
 from pathlib import Path
 import shutil
 import struct
+import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 
 try:
     from PIL import Image
@@ -20,6 +22,7 @@ from tools.research.qemu_media import (
     encode_firmware_compliant_jpeg,
 )
 from tools.research.qemu_wbi_media_flows import (
+    _export_entries,
     _mbr_part1_offset,
     build_high_contrast_jpeg,
     build_wbi_env,
@@ -211,6 +214,7 @@ class QemuWbiMediaFlowUnitTests(unittest.TestCase):
 
     @unittest.skipUnless(PIL_AVAILABLE, 'Pillow not installed in this Python interpreter')
     @unittest.skipUnless(shutil.which('mdir'), 'mtools is required to list the SDHC image')
+    @patch.dict('os.environ', LC_ALL='C')
     def test_sdhc_empty_seeded_and_corrupt_export(self):
         jpg = build_high_contrast_jpeg(320, 240)
         with tempfile.TemporaryDirectory() as td:
@@ -234,6 +238,54 @@ class QemuWbiMediaFlowUnitTests(unittest.TestCase):
             corrupt_img.write_bytes(b'\x00' * 4096)
             with self.assertRaises(RuntimeError):
                 export_sd_tree(corrupt_img, root / 'out_corrupt')
+
+    def test_short_listing_preserves_spaces_and_directory_markers(self):
+        names = _export_entries('::/DCIM/\n::/DCIM_/\n::/Other Photos/\n::/Other Photos/A B.JPG\n')
+        self.assertEqual(names, [
+            ('DCIM', True), ('DCIM_', True), ('Other Photos', True), ('Other Photos/A B.JPG', False),
+        ])
+        for invalid in ('DCIM/', '::/', ':://D', '::/D//X', '::/D/../X', '::/D/./X',
+                        '::/A\\B', '::/D/*', '::/D/?', '::/D/\n::/D/'):
+            with self.subTest(invalid=invalid), self.assertRaises(RuntimeError):
+                _export_entries(invalid)
+
+    def test_export_failure_preserves_the_previous_tree(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            card = root / 'card.img'
+            create_sdhc_fat32_image(card)
+            export = root / 'known-good'
+            export.mkdir()
+            receipt = export / 'existing'
+            receipt.write_bytes(b'prior')
+            listing = subprocess.CompletedProcess(['mdir'], 0, '::/empty/\n::/DCIM/file.jpg\n', '')
+            with patch('tools.research.qemu_wbi_media_flows.subprocess.run',
+                       side_effect=[listing, subprocess.CalledProcessError(1, 'mtype')]), \
+                    self.assertRaises(subprocess.CalledProcessError):
+                export_sd_tree(card, export)
+            self.assertEqual(receipt.read_bytes(), b'prior')
+            self.assertEqual(sorted(p.name for p in root.iterdir()), ['card.img', 'known-good'])
+            with self.assertRaisesRegex(ValueError, 'separate'):
+                export_sd_tree(card, root)
+            self.assertTrue(card.is_file())
+
+    @unittest.skipUnless(shutil.which('mdir'), 'mtools is required for the SDHC export')
+    def test_export_keeps_distinct_fat_names_and_untranslated_bytes(self):
+        files = {
+            'DCIM/100MSDCF/DSC00001.JPG': bytes(range(256)) * 257,
+            'DCIM_/100MSDCF/DSC00001.JPG': b'other directory',
+            'MISC/README': bytes(range(256)),
+            'MISC/EMPTY': b'',
+            'PRIVATE/M4ROOT/CLIP/C0001.MP4': b'\x00\r\n\x1a\xff',
+        }
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            card, dest = root / 'input.img', root / 'tree'
+            create_sdhc_fat32_image(card, files=files)
+            for _ in range(2):
+                self.assertEqual(export_sd_tree(card, dest), sorted(files))
+                self.assertEqual({name: (dest / name).read_bytes() for name in files}, files)
+                (dest / 'stale').write_bytes(b'unrelated')
 
     def test_count_nonblack_pixels_handles_comments_whitespace_and_truncation(self):
         with tempfile.TemporaryDirectory() as td:

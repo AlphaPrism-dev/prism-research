@@ -1,0 +1,154 @@
+{
+  "schema": "libobj-widget-replay-v1",
+  "evidence": "E2400014",
+  "inputs": {
+    "viewUnified2.so": "1e2867b6bff2d4fd4d3b93bacf8c7da0b9a86f266b4ba1763230e33badb6e7f2",
+    "CautionConfig.so": "bfd1bd7bad0ab3478b894da5dbb51c15464b1bedc4201240ccb61cd743150ef7",
+    "libObj.so": "60ffd2b0f31f4bc139a7c13a4f62c25cdeb6a531ad5ef35df48471e6e36e88b1",
+    "libMWF.so": "a79dc0d558e6454e31e57ea3b026364be924d0e78c1b6101015125a249f7e274",
+    "libbackup.so": "ab3ad7b492a1654bfa3f1468106785f933539fffcbe709f808af8dc2c59bbc15",
+    "libosal_uipc.so": "b6ded35add9582413b401cf4db78ec2c9a201b632e78c2731d6bbb379249b3eb",
+    "libosal_utm.so": "dcdb2ac0cae38fe6a1960e3bc9d9aca9cfdf117068db06fecf76ffbaab1023e8",
+    "libosal_ulogio.so": "41d7e6c96537cb50619a733cf8732428c9ce2f0cbc7800d16792ae66d48a0f86",
+    "libpthread-2.11.2.so": "938387093567f5721bdeafa5bf68275d3a8705c8c6536745358e229af27fcab8",
+    "libc-2.11.2.so": "bceb5cfb7769b54bf9c9d178b8a5f4579531c0f60e673cbcae872a8c7a3508fb",
+    "libstdc++.so.6.0.14": "aee778e0f0d6a4dc6031d3e50940ff831a4222d9efa438fcdd28599e07e75918",
+    "libm-2.11.2.so": "242ead6d18e4daf0654e77dacab176a6bda111e2471295a90c41e1808e01dcf2",
+    "libgcc_s.so.1": "8bd5d5090857668a81b23077a662a7749279ff1c729fb205b9c886d2178a51a9",
+    "libdl-2.11.2.so": "ec86a3438cf7df1951be3023b3ddc90d5b6360fa48e60d20cc8b497a6345ef35"
+  },
+  "sony_functions_replaced": 0,
+  "stand_ins": [
+    "display driver size 640x480",
+    "clock_gettime",
+    "read-only resource files of the updater",
+    "two resource loader threads not started",
+    "log messages off",
+    "empty table of registered models"
+  ],
+  "widgets_built_by_original_constructors": [
+    "GEN_Label",
+    "GEN_Panel",
+    "GEN_IconLoop",
+    "GEN_GridList",
+    "GEN_Index",
+    "GEN_IndexTp",
+    "GEN_Calendar",
+    "GEN_Balloon",
+    "GEN_IconBalloon",
+    "GEN_CacheInsImg",
+    "LayoutableWidgetBaseCustom"
+  ],
+  "cases_passed": 208,
+  "exports": [
+    {
+      "symbol": "_ZN9GEN_Label9stopBlinkEv",
+      "shard": "O1C",
+      "vaddr": "0x003c8770",
+      "size": 68,
+      "cases": 4,
+      "not_run": "",
+      "bytes_not_executed": [
+        [
+          60,
+          68
+        ]
+      ]
+    },
+    {
+      "symbol": "_ZN9GEN_Label7setSizeEff",
+      "shard": "O1C",
+      "vaddr": "0x003c93f8",
+      "size": 72,
+      "cases": 20,
+      "not_run": "the branch for a set backup flag",
+      "bytes_not_executed": [
+        [
+          54,
+          60
+        ],
+        [
+          68,
+          72
+        ]
+      ]
+    },
+    {
+      "symbol": "_ZN9GEN_Label14setAutoHScrollEb",
+      "shard": "O1C",
+      "vaddr": "0x003c973c",
+      "size": 64,
+      "cases": 10,
+      "not_run": "",
+      "bytes_not_executed": [
+        [
+          54,
+          64
+        ]
+      ]
+    },
+    {
+      "symbol": "_ZN9GEN_Panel12setEdgeColorEj",
+      "shard": "O1C",
+      "vaddr": "0x004148b0",
+      "size": 62,
+      "cases": 12,
+      "not_run": "",
+      "bytes_not_executed": []
+    },
+    {
+      "symbol": "_ZN9GEN_Panel8setColorEj",
+      "shard": "O1C",
+      "vaddr": "0x004148ee",
+      "size": 20,
+      "cases": 12,
+      "not_run": "",
+      "bytes_not_executed": []
+    },
+    {
+      "symbol": "_ZN12GEN_IconLoop8setImageEj",
+      "shard": "O1C",
+      "vaddr": "0x003e8134",
+      "size": 110,
+      "cases": 20,
+      "not_run": "",
+      "bytes_not_executed": []
+    },
+    {
+      "symbol": "_ZN11GEN_Balloon23setBalloonPointWorldPosEN2ux4core7Vector2E",
+      "shard": "O1C",
+      "vaddr": "0x003d6f88",
+      "size": 174,
+      "cases": 60,
+      "not_run": "",
+      "bytes_not_executed": []
+    },
+    {
+      "symbol": "_ZN15GEN_IconBalloon23setBalloonPointWorldPosEN2ux4core7Vector2E",
+      "shard": "O1C",
+      "vaddr": "0x003c7ef0",
+      "size": 206,
+      "cases": 30,
+      "not_run": "",
+      "bytes_not_executed": []
+    },
+    {
+      "symbol": "_ZN15GEN_CacheInsImg21setReadingImageCenterEj",
+      "shard": "O1C",
+      "vaddr": "0x0040359a",
+      "size": 14,
+      "cases": 20,
+      "not_run": "",
+      "bytes_not_executed": []
+    },
+    {
+      "symbol": "_ZN15GEN_CacheInsImg19setErrorImageCenterEj",
+      "shard": "O1C",
+      "vaddr": "0x004035a8",
+      "size": 14,
+      "cases": 20,
+      "not_run": "",
+      "bytes_not_executed": []
+    }
+  ]
+}

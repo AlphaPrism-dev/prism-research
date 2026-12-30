@@ -1,11 +1,30 @@
-# Targeted dependency analysis and cached REA
+# Targeted ARM module dependency analysis
 
 Use this workflow before substantial new module call-chain analysis. It is static research; it does not execute firmware or supply a guest response.
 
-For the configured WSL/Ghidra environment and the explicit
-`A6400_REA_LAUNCHER` / `A6400_REA_WSL_DISTRO` selection used by the batch
-launcher, see [REA_WORKFLOW.md](REA_WORKFLOW.md). A target profile does not
-select a tool installation or establish provider readiness.
+## Inputs and setup
+
+Run the tools from the project root with the packages in
+[`requirements.txt`](../requirements.txt). The static graph needs only the local
+extraction and its inventory. No Ghidra session is required.
+
+For the standard ILCE-6400 extraction in `firmware/extracted_a6400`, run
+`python -m tools.research.elf_inventory`. Include both `firmware.tar_unpacked` and
+`updater.img_unpacked`. The default report in `artifacts/inventory/` uses the
+original Windows path ordering and CRLF bytes on every host. The tool checks the
+result against [the firmware.elf pin](map/inventories.toml) before writing either
+file. Missing inputs, zero parsed ELFs and a different digest leave both files intact.
+
+For another extraction directory or a partial tree, choose a new report directory
+under `artifacts/`. This example uses the packaged ILCE-6400 2.00 Backup module.
+
+```sh
+python -m tools.research.elf_inventory --root firmware/extracted_ILCE6400V200 --report-dir artifacts/analysis/NEW_ELF
+python -m tools.research.dependency_plan --inventory artifacts/analysis/NEW_ELF/elf-inventory.json --target firmware/extracted_ILCE6400V200/firmware.tar_unpacked/0700_part_image/dev/nflasha15_unpacked/kmod/backup.ko --function Backup_read --depth 1 --max-nodes 12 --report-dir artifacts/analysis/NEW_BACKUP_PLAN
+```
+
+Inspect the parse errors and input identities before using a separate inventory.
+Its paths reflect that extraction. An absent provider in a partial tree is unknown.
 
 ## Start from a known boundary
 
@@ -21,7 +40,10 @@ The tool writes:
 
 - `summary.md`: function counts, bounds and cache reuse.
 - `plan.json`: original instruction evidence, direct-call edges, data literals/strings, unresolved calls, candidate provider modules, input hashes and retained REA references.
-- `rea-commands.ps1`: targeted, safely quoted WSL batches, at most 48 queries per batch, using the existing provider. Review the target/function list, then run this generated script to materialize cached evidence and analyze missing queries.
+- `rea-commands.sh` (macOS and Linux) or `rea-commands.ps1` (Windows via WSL) lists
+  optional legacy REA batches with at most 48 queries each. The planner only writes
+  the commands. Review the targets, procedures and local provider configuration
+  before using any batch.
 
 Default traversal stays in the selected module. `--cross-module` follows a uniquely named candidate function definition across module files; it does **not** prove exports, module load state or successful linking. Ambiguous providers remain candidates. Depth is limited to 0–5; the graph allows 1–128 functions and reports truncation explicitly. Each decoded function is capped at 16 KiB.
 
@@ -33,7 +55,10 @@ Static function analysis lives under `artifacts/cache/dependency-planner/`. Its 
 
 REA evidence is reused from successful retained batches under `artifacts/tools/rea/`. Reuse requires completed status, verified unchanged source, exact subject digest, operation, procedure, the selected Ghidra version and one unambiguous analysis profile. The current toolchain uses Ghidra 12.2; `rea_wsl_batch --toolchain legacy` selects 12.1.4 and its retained results. Versions are never silently interchanged. Changed evidence files, failed batches, subject/query mismatches, incompatible profiles and escaping references are rejected. Reused results keep their original evidence/profile and receive a `reused_evidence` provenance record in the new manifest. A cache hit is not a new decompilation. See [toolchain qualification and rollback](TOOLCHAIN.md).
 
-The generated commands use the existing stdlib-only launcher directly within WSL with `--reuse-evidence`. That optional flag can also be supplied to manual `rea_wsl_batch` calls. Missing results share one MCP session per batch. If every query is cached, the launcher starts **no REA/Ghidra process**. All runs still create a new report directory and recheck the target hash afterward.
+The [legacy launcher](REA_WORKFLOW.md) runs natively on POSIX or inside WSL with
+`--reuse-evidence`. Missing results share one MCP session per batch. With a full
+cache hit the launcher starts no REA/Ghidra process. Each run creates a new report
+directory and rechecks the target hash afterward.
 
 ## Verified example
 

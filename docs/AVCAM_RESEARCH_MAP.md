@@ -196,14 +196,23 @@ answer. Effort is quoted as the measured scope, not as an estimate.
 
 ### 2A — Mode sequencer, camera state machine and diagnostics
 
+[E1300011](evidence/1300011-avcam-mode-directory-and-replies.md) verifies all 341
+transition rows with the original reply predicate. [E1300012](evidence/1300012-avcam-mode-history.md)
+checks the active preview and recording state against three saved QEMU frames.
+[E1300020](evidence/1300020-avcam-s1-half-press.md) follows the QEMU S1 input through the
+0x3012 and 0x3015 requests. It distinguishes the CS row switch from the
+later EC publication and the phase gate on the next shutter count.
+The full timing and individual producer schedules remain open.
+
 - **Shard:** `S2A_mode_sequencer` — 25 tags (`[DBGCMD]` 89, `[CDIAG]` 37,
   `[STATECACHE]` 31, `[RE]` 30, `[PMV]` 16), 20 attributed functions, no MMIO
   page of its own.
 - **Measured entry points:** `0x6368eb5c`, `0x6368ec34` (functions whose
-  `[STATECACHE]`/`[DBGCMD]` strings made them attributable). Still weak: the
-  sequencer is observed through its effects (steps 12/26/32/42), so the
-  remaining step functions must be found from their strings and from callers of
-  the 1B handlers.
+  `[STATECACHE]`/`[DBGCMD]` strings made them attributable). The original
+  assignment at `0x63d38122`, reply check at `0x638e85a0` and completion
+  reader at `0x638e851e` are now exercised on the preview S1 route.
+  The state-cache readers for the earlier 12/26/32/42 observations
+  still need separate attribution.
 - **Deep research:** step numbering, guards, timeouts and the healthy stop
   point; state-cache readers that gate steps 32/42; which `[CDIAG]`/`[DBGCMD]`
   commands mutate state; `VD_Sequence` versus VPH frames; the Ydet wait.
@@ -211,6 +220,23 @@ answer. Effort is quoted as the measured scope, not as an estimate.
   live view. **Blocks M3.**
 
 ### 2B — IMX284 sensor, readout timing and P2S
+
+[E1300018](evidence/1300018-avcam-finder-transition.md) separates the finder request,
+the applied timing word and the retained EC choice. On the observed QEMU route
+the old mode lasts four intervals and the next selector consumes the resulting
+pair one interval later. The guest deadline and the panel clock are distinct.
+
+[E1300010](evidence/1300010-avcam-preview-shutter-floor.md) finds command 0x102 in a
+saved QEMU preview. The existing request and a second lower bound hold its next shutter
+count at 4 under both AUTO and MAX. Physical timing remains unmeasured.
+
+[E1300009](evidence/1300009-avcam-cs-command-rows.md) traces the 12-byte frame controls
+to a 96-row table indexed by the low byte of mode-sequencer slot zero.
+
+[E1300008](evidence/1300008-avcam-still-ee-profile-and-shutter-count.md) follows two display
+settings into the IMX284 and DFE records. The tested quality choices preserve H and V
+while selecting different geometry fields. The still EE setting feeds a separate
+shutter-count decision. The active frame state and physical cadence remain open.
 
 - **Shard:** `S2B_sensor_readout` — 167 functions, 6 tags (`[IDT]` 391 strings,
   `[NSX_OPD]` 59, `[SENS]` 34, `[GENLOCK]` 30), 53 MMIO pages.
@@ -227,6 +253,17 @@ answer. Effort is quoted as the measured scope, not as an estimate.
 
 ### 2C — ISP, imaging pipeline and AE/AF/AWB front end
 
+- The [EC count table](evidence/1300013-avcam-ec-count-table.md),
+  [timer and message delivery](evidence/1300014-avcam-ec-timer-and-queues.md)
+  and [shutter selection](evidence/1300015-avcam-ec-shutter-selection.md)
+  connect original ILCE-6400 inputs to the frame stores. The three
+  archived QEMU observations constrain the replay. The
+  [next-frame comparison](evidence/1300016-avcam-next-ec-frame.md)
+  also checks the submitted exposure job, its two output records and the
+  earlier HS and IDT inputs against eight newer QEMU boots. The
+  [paired startup samples](evidence/1300021-avcam-ec-startup.md)
+  show how a mode report, AF delivery and two IDT publications affect
+  the records. The complete scheduler and physical timing remain open.
 - **Shard:** `S2C_isp_imaging` — 156 functions, 30 tags (`[TRK]` 339,
   `[FACE]` 72, `[GOLFSHOT]` 64, `[Staple]` 49, `[Astra]` 43, `[ADJ]` 27),
   24 MMIO pages.
@@ -243,6 +280,20 @@ answer. Effort is quoted as the measured scope, not as an estimate.
   live-view pipeline. **Blocks M3.**
 
 ### 2D — Still/video encoders, RAW develop and AIF DMA
+
+[E1300022](evidence/1300022-avcam-audio-stop-request.md) follows the
+ILCE-6400 progressive XAVC S audio stop request from YC events to
+the 16-byte SA command. It distinguishes the previous codec position,
+the requested exclusive end and the PCM frames stored in the movie.
+[E1300023](evidence/1300023-avcam-audio-stop-delivery.md) follows the
+STOP command, descriptor and report loop in QEMU. The end marker reaches
+the codec in both the completed and empty cases.
+[E2300047](evidence/2300047-xavc-audio-window.md) identifies the AP
+audio reader and the 80-entry list that limits which end markers the
+multiplexer can see. The physical audio clock remains open.
+For the ILCE-6400 4K 24p start, [E1300024](evidence/1300024-avcam-4k-start-timing.md)
+traces the zero target. [E1300025](evidence/1300025-sysv-field-and-parity.md)
+separates the timecode change from a counter-parity fallback.
 
 - **Shard:** `S2D_codecs_raw_aif` — 95 functions, 17 tags (`[SFRS]` 209,
   `[SFRA]` 107, `[SFR]` 34, `[IMLENCSTAT]` 26, `[RATECONTROL]` 26, `[SEG]` 24),
@@ -367,6 +418,11 @@ registrations add further roots. The live camera runs exactly those 137 task ids
 `liro-kliro_<id>` threads, and 94 of its 95 `liro-N` interrupt lines come from the table.
 `docs/avcam-map/service-roots.tsv` lists every thunk and root at map-build addresses, with the live
 wait channel per task ([E1895](evidence/1895-avcam-service-thunks-config-roots-live-tasks-and-avlog-state.md)).
+
+The [EC to ADC replay](evidence/1300019-avcam-ec-adc-sync.md) follows one of those
+roots through original queue registration, synchronous dispatch and removal on the
+ILCE-6400 2.00 updater. Queue `0x00720018` supplies cached ADC samples. A failed
+send can leave exactly the same halfword as a successful read.
 
 ### 5.1d Activity by camera mode
 

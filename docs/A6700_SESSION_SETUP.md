@@ -50,6 +50,14 @@ they are.
   contains the emulator directory (pre-split), then a sibling named `prism-research` or
   `bionz-x-research`. No match is an error.
 
+The [ILCE-6400 SPICA capture](../tools/native/spica-wbi/README.md) pins
+the pre-split launcher for its own invocation. Its `--updater`, `--data-dir`,
+`--qemu-dir`, `--out`, `--mode`, `--profile`, `--zoom` and optional `--plugin`
+belong to `tools.research.spica_qemu_capture` only. Its
+[`--profile stripe`](evidence/3000004-spica-stripe-geometry.md#inputs-and-setup)
+compares the two movie regions. Keep the ILCE-6700 resolver settings
+above when returning to AP/CP work.
+
 **Keeping the boundary.** While upstream `prism-research` still tracks `emulators/`, its
 `emulators/qemu-a6700/` is a frozen pre-split copy that nothing builds or tests once the emulators
 checkout is found. To hide that copy in a full checkout, use the following command. It replaces
@@ -95,7 +103,23 @@ evidence never go to the emulators repository.
 `ensure_ready()` in dependency order. `python -m tools.research.a6700_inputs [--verify]` checks the
 inputs against `tools/research/a6700_inputs.toml`.
 
+**Separate ILCE-6400 experiment.** The shared QEMU tools also support
+[`qemu_ec_capture UPDATER OUT`](../tools/native/ilce6400-ec-trace/README.md).
+`--qemu-dir` selects the sony-a6400 build, `--data-dir` reuses verified
+packaged inputs and `--trace` adds EC probes to a fresh QMP session.
+Use `--trace-grid` to collect the EC probes together with a second
+observer for the grid writer and lookup arguments. Read that profile
+with `ilce6400-ec-trace --grid OUT` ([E6400003](evidence/6400003-qemu-ec-grid-return.md)).
+Use `--trace-startup` separately to collect 52 private QMP samples in
+frames 90–115, without inserting a card or pressing Movie. This is a
+different acquisition schema for the original-code replay.
+These options apply only to the ILCE-6400 experiment.
+
 ## 1. Checklist
+
+For a separate ELF inventory of a project-local extraction, use
+`python -m tools.research.elf_inventory --root firmware/EXTRACTION --report-dir artifacts/analysis/NEW_ELF`.
+The [default inventory](DEPENDENCY_WORKFLOW.md#inputs-and-setup) is pinned to ILCE-6400.
 
 Commands below use the macOS/Linux interpreter path `venv/bin/python`. On the Windows host use
 `venv\Scripts\python.exe` (Git Bash: `venv/Scripts/python.exe`); WSL-side tools (QEMU runs,
@@ -170,6 +194,12 @@ test modules that import them fail under it. Agents run focused modules only
 runs the full suite (about 4 min) unless it is absolutely necessary, for example a change to
 shared infrastructure that many modules import; then say why in the report. New tests only where real logic could regress; wording, labels and
 doc changes get a manual check, not a test (keeps the suite lean).
+
+**ILCE-6400 gamma companion.** The offline
+[`avcam_gamma_history` study](evidence/2000007-ilce6400-ec-gamma-publication.md)
+uses `--transition` to fit the preview and movie filter counts and
+`--tcg LOG` to check a pinned ILCE-6400 trace. Both are independent of
+the ILCE-6700 preflight.
 
 ## 2. Ghidra MCP
 
@@ -465,10 +495,64 @@ use `-processor AARCH64:LE:64:v8A -loader BinaryLoader`; never import these file
   `--overwrite` is given, and returns 1 on `Import failed` even though analyzeHeadless exits 0.
 - **LLVM:** `llvm-objdump`, `llvm-nm` and `llvm-readelf` are in `/opt/homebrew/opt/llvm/bin`
   (not on `PATH`).
+- **ILCE-6400 only.** The [EC conversion](evidence/1300013-avcam-ec-count-table.md#inputs-and-setup)
+  and [dispatch](evidence/1300014-avcam-ec-timer-and-queues.md#inputs-and-setup) replays accept
+  `--reverse` to check order independence. Dispatch uses the archived E8146 `run60` directory
+  by default. [The next-frame comparison](evidence/1300016-avcam-next-ec-frame.md#inputs-and-setup)
+  uses `--next-frame` with a v4 QMP capture directory. For a new, independently checked local
+  capture, also pass `--capture-sha256` with its manifest digest. Use
+  [`--startup`](evidence/1300021-avcam-ec-startup.md#inputs-and-setup) separately with a
+  paired `A6ECU001` capture from `qemu_ec_capture --trace-startup`.
 - **gdb:** not installed. Use `tools/research/gdb_rsp.py` for the QEMU gdbstub.
+- **ILCE-6400 only.** The [Wave 4b codec audit](evidence/3600026-vcdcodec-diagnostic-replay.md#inputs-and-setup)
+  accepts `--replay-strings forward`, `reverse` or `rediscover`. It uses `VCD_FIRMWARE_BIN`.
+  Rediscovery also reads `VCD_MAP_SQLITE`.
 - **Not used for A6700:** REA and `tools.research.rea_wsl_batch` (dropped), and the
   `symbol_index` Tier-2 daemon (Linux/WSL paths, a6400 bodies). Use the Ghidra servers, the
   strmaps and `a6700_disasm` (section 2.10) instead.
+- **ILCE-6400 only.** The [DFE output verifier](evidence/1500001-dfeout-ofsgc-diagnostics.md#inputs-and-setup)
+  accepts the v2.00 updater directory via `--dev` and optional E8146 captures via `--history`.
+- **ILCE-6400 history.** [The saved-state comparison](evidence/1300010-avcam-preview-shutter-floor.md#inputs-and-setup)
+  requires `--history` for the E8146 capture directory and accepts the same two replay options below.
+  [The finder extension](evidence/1300018-avcam-finder-transition.md#inputs-and-setup) uses
+  `--finder` for the independent preview controls. Add `--finder-log FILE` to verify one of
+  the four pinned QEMU logs. These are ILCE-6400 inputs only.
+- **ILCE-6400 only.** [The two still EE verifiers](evidence/1300009-avcam-cs-command-rows.md#inputs-and-setup)
+  accept an updater image. `--reverse` changes the replay order. `--delay-latch` permits exactly one
+  guest delay store and readback. Neither tool uses the ILCE-6700 setup.
+- **ILCE-6400 codec replay.** [The IMOLA input verifier](evidence/3600025-vcdcodec-input-format.md#inputs-and-setup)
+  and [the AVC geometry verifier](evidence/3600024-vcdcodec-avc-geometry.md#inputs-and-setup)
+  accept the ILCE-6400 updater files with `--avcam` and `--vcd`. For
+  `vcdcodec_avc_geometry`, `--reverse` reverses both the size and seed order
+  for a second run with the same expected receipt. The [MBP length verifier](evidence/3600027-vcdcodec-mbp-lengths.md#inputs-and-setup)
+  accepts the same image arguments and uses `--reverse` to reverse the eight
+  main cases and the two controls with identical slot lengths.
+  The [PICTURE verifier](evidence/3600030-vcdcodec-picture-opa.md#inputs-and-setup)
+  takes `--vcd` and `--captures`. The latter selects an existing private
+  P62 archive with `m64-hd` and `m64-30` directories. The verifier
+  starts no emulator process and does not recreate missing captures.
+  The [INIT and channel verifier](evidence/3600031-vcdcodec-activation.md#inputs-and-setup)
+  takes `--dev` for the four updater images and `--captures` for the
+  same P62 directories plus the two model readback logs under `status/`.
+  For [the seven response consumers](evidence/3600033-vcdcodec-command-results.md#inputs-and-setup),
+  add `--channel-comparison` to the PICTURE verifier. Supply `--avcam`
+  or keep the stock sibling layout under `dev/`. Use the separate
+  `--captures` archive with all six P72/P73 sessions.
+  [The result ring verifier](evidence/3600034-vcdcodec-result-ring.md#inputs-and-setup)
+  uses the same six `--captures` sessions and `--dev` for the four
+  updater components. Add `--reverse` to change the order of the
+  recordings without changing the order of commands within each.
+  [The observed result replay](evidence/3600035-vcdcodec-observed-ring.md#inputs-and-setup)
+  takes `--vcd` and `--captures` for the separate nine-run P75 archive.
+  Its `--reverse` changes the recording order and retains the measured
+  delivery order inside each recording.
+- **ILCE-6400 mode verifier.** [The updater replay](evidence/1300011-avcam-mode-directory-and-replies.md#inputs-and-setup)
+  uses `--dev` for the unpacked inputs, `--reverse` for order controls and `--timer-counter` for a
+  fixed guest timer. Optional `--history` adds [the E8146 QEMU comparison](evidence/1300012-avcam-mode-history.md#inputs-and-setup).
+  Use `--s1` for the separate [ILCE-6400 half-press experiment](evidence/1300020-avcam-s1-half-press.md#inputs-and-setup).
+  Its [QMP driver](../tools/native/ilce6400-s1/README.md) uses `--tree`, `--data`,
+  `--updater`, `--out` and `--role press|idle`. Choose the default S1 contact profile or one of
+  `--response`, `--records`, `--compare` and `--plain`. The separate Rust reader takes a capture directory.
 - **Ghidra jar output:** no `buildGhidraJar` target exists in the working tree (searched
   2026-12-01). An uncommitted `.gitignore` entry describes `/ghidra.jar` as build output copied
   to the repository root; no tool in the tree writes it. The MCP jar builds to
@@ -1231,7 +1315,113 @@ of Ghidra's load address (0x28 apart for `osal_uipc.ko`). Read instructions from
 code with no Ghidra function, add `[[program.<module>.function]]` entries for the targets to the
 annotation ledger (section 2.12) so the derived project gets them; the shared projects stay read-only.
 
+For the separate ILCE-6400 XAVC S work, use
+`python -m tools.research.libmpr_stock_media_timeline CLIP --tracks SHA256`
+on a pinned QEMU clip with FFprobe and FFmpeg on PATH. It checks all three
+tracks and decodes the video twice. See [E2300044](evidence/2300044-ilce6400-movie-track-clocks.md#inputs-and-setup).
+
 ## 3. Probe conventions
+
+For the separate ILCE-6400 2.00 movie experiment, run
+`python -m tools.research.avcam_audio_stop IMAGE [COUNT ...]` with the
+original ORIL file. The default counts include both truncation boundaries
+and longer recordings. See [E1300022](evidence/1300022-avcam-audio-stop-request.md#inputs-and-setup).
+For the related report-slot controls use
+`python -m tools.research.avcam_audio_report IMAGE` with that same
+file. See [E1300023](evidence/1300023-avcam-audio-stop-delivery.md#inputs-and-setup).
+For the ILCE-6400 AP audio list use
+`python -m tools.research.libmpr_xavc_audio_window DEV`, where `DEV` is
+the unpacked updater's `0700_part_image/dev` directory. See
+[E2300047](evidence/2300047-xavc-audio-window.md#inputs-and-setup).
+The separate ILCE-6400 movie collector uses
+`python -m tools.research.qemu_gop_capture --mode hd|4k24|4k24-100|4k30` with
+explicit paths and an executable digest. The optional switches are
+`--gop-fidelity`, `--hold`, `--settle` and either `--hd-clock` for HD
+or `--uhd-clock` for 4K 30p. The latter also accepts `--hold 50`.
+For [4K24](evidence/2300049-imola-24p.md#inputs-and-setup) use
+`--field-clock even|odd`. The [VFX check](evidence/6400005-vfx-thumbnail.md#inputs-and-setup)
+uses `--thumbnail point|box8`. For [two starts](evidence/6400006-imola-restart.md#inputs-and-setup)
+add `--second off|on`. The [series option](evidence/6400007-movie-channel-sequence.md#inputs-and-setup)
+accepts `--recordings 2..5` with the clock and thumbnail checks.
+Three or more require `--second on`. For [24p series](evidence/6400009-vph-24p-series.md#inputs-and-setup)
+also select `--vph-cadence` with `--field-clock even|odd`. This opts
+into the experimental VPH counters and records the display transition
+for every clip. The other modes keep their existing checks.
+Add `--zoom-nr-release on` with [the optional SA1 model](https://github.com/AlphaPrism-dev/emulators/pull/23)
+to check the original program images and the audio release for every
+attempt. Use `--zoom-nr-release off` for the same observations with the
+model disabled. A missing file still fails the series. Omitting the
+option keeps the existing device configuration. See the [four modes
+and replay commands](evidence/6400010-sa1-movie-series.md#inputs-and-setup).
+Keep the `zoom-nr` folder private. It contains firmware windows.
+Use [the static movie setup](evidence/6400011-static-luma-series.md#inputs-and-setup)
+with `--imola-static-luma`, GOP fidelity and a mode-specific clock.
+Add `--wait-encoder` to sample guest progress after the button hold.
+Pass the resulting `--luma-cut PLANE PLANE_SHA256` to the timeline
+verifier for a full frame comparison under both edit policies.
+For [the allocator comparison](evidence/6400012-cold-channel-series.md#inputs-and-setup),
+add `--cold-channel on` to require group zero for every clip or
+`--cold-channel off` for the rotating sequence. Both require
+`--second on --gop-fidelity` and the matching IMOLA build.
+Use `--zoom-nr-interior-start` with `--zoom-nr-release on`
+for [the paired SA1 position checks](evidence/6400013-sa1-position-checks.md#inputs-and-setup).
+The original release policy stays unchanged if the extra flag is omitted.
+For [the final result rings](evidence/6400014-imola-result-cuts.md#inputs-and-setup),
+pass `--boot-mailbox on` or `off` and `--result-batching on` or `off`
+independently with a movie clock. Either explicit choice records the
+terminal IMOLA windows for each clip. Keep them private and supply
+`--result-cut DIRECTORY CUT_SHA256` to the timeline verifier.
+Use `qemu_codec_report --timeline REPORT_SHA256 MP4_SHA256` with
+`--clip` for the file checks and `--audio-cut` for a pinned ring.
+See [E2300045](evidence/2300045-imola-gop-menu.md#inputs-and-setup),
+[E2300046](evidence/2300046-imola-gop-audio-origin.md#inputs-and-setup)
+and [E2300048](evidence/2300048-imola-4k-clock.md#inputs-and-setup).
+For the separate ILCE-6400 [SYSV field study](evidence/1300025-sysv-field-and-parity.md#inputs-and-setup),
+`avcam_4k_capture` accepts `--sysv-field off|even|odd` together with
+`--system-sha256`. Use `avcam_4k_start --field-trials` for the
+matching isolated controls.
+The [ILCE-6400 VPH experiment](evidence/1300026-avcam-vph-register-sequence.md#inputs-and-setup)
+is separate from AP/CP captures. `avcam_vph_transition` takes `--image`
+and an optional `--reverse`. Add `--qemu-dir` with `--system-sha256` for
+qtest, or `--tcg-log`, `--tcg-sha256` and `--cycles` for a recorded series.
+**ILCE-6400 audio DSP companion.** The [SA1 Zoom NR verifier](evidence/3600028-vcdcodec-sa-zoom.md#inputs-and-setup)
+accepts `--sabin-dir` for the three ILCE-6400 audio programs. Use `--lpcm-first`
+for the first-slot comparison. The optional `--capture` and `--capture-sha256`
+pair selects an existing c1c checkpoint. These addresses belong to the older body.
+The [ARM and SA1 comparison](evidence/1300027-avcam-sa1-handoff.md#inputs-and-setup)
+uses `python -m tools.research.avcam_sa_handoff --dev "$dev"` for the
+updater-only sweep. Its optional `--capture` and `--capture-sha256` pair
+selects a P55 log and matching RAM windows from the same emulated process.
+Add `--positions` for the [AIP controls and P74 traces](evidence/1300032-avcam-aip-positions.md#inputs-and-setup).
+For the [paired interior observation](evidence/3600032-sa-interior-start.md#inputs-and-setup),
+use `--positions --terminal-cycle 3` and the separate Zoom NR manifest.
+The [PCM verifier](evidence/3600029-vcdcodec-sa-pcm.md#inputs-and-setup)
+accepts `--sabin-dir` and uses `--capture` with `--capture-sha256` for
+`c1record` metadata. Use `--attempt 1..5` to select one matching recording
+cut in a series. Without a capture it runs the mode-0x28 controls.
+The earlier ILCE-6400 body has a separate [ARM picture replay](evidence/1300028-avcam-imola-picture.md#inputs-and-setup).
+Run `python -m tools.research.avcam_imola_picture --dev "$dev"` for
+the updater controls. Add `--capture` and `--capture-sha256` together
+for one complete P62 receipt. These are QEMU inputs for the older body.
+The [CCNR checks](evidence/1300029-avcam-ccnr-movie-stripes.md#inputs-and-setup)
+add `--ccnr-movie-stripes on|off` for the six E1300029 captures. The two
+QMP controls need both register banks and the complete movie planes.
+Only the instrumented runs support a comparison with the ARM trace.
+The [static movie experiment](evidence/1300030-avcam-imola-static-luma.md#inputs-and-setup)
+requires `--ccnr-movie-stripes on --imola-static-luma` together,
+the P62 receipt and FFmpeg on PATH. The verification compares each
+decoded picture to the sampled luma plane under both edit policies.
+For the [first encoder and result-ring comparison](evidence/1300031-avcam-imola-cold-channel.md#inputs-and-setup),
+add `--cold-channel off` for P72 or `--cold-channel on` for P73.
+The two profiles observe different lock sites. Both need the seven
+extra probes, two snapshots of the result rings and both free pools.
+
+For the [P75 interrupt comparison](evidence/1300033-avcam-imola-irq.md#inputs-and-setup),
+run `avcam_imola_irq` with `--dev`, `--capture` and the original
+`--capture-sha256`. Specify the expected `--cold-channel`,
+`--boot-mailbox` and `--result-batching` as `on` or `off` individually.
+P75 uses a separate 64-site profile, five cursor cuts, both result
+snapshots and the complete clip. It requires FFmpeg on PATH.
 
 ### 3.0 Run controller mode (default; acceptance E9399, snapshots E9396, rules in `docs/a6700-cp/FINDINGS.md` section (e))
 
@@ -1678,8 +1868,9 @@ Rules from the friction log:
   groups every watched store in the range by (pc, size, address) with counts and first/last value, next to the `lastw` row.
   [I] until run on a real AP trace: tested on constructed tables only.
 - **Trace queries added for the friction batch C (F-190, F-198, F-199, F-201, F-204, F-208, F-213, F-218).**
-  - *Address ranges (F-190, F-199).* `a6700_trace mmio --addr LO-HI` (or `--range LO-HI`; for `watch`, `--range N` stays the watch
-    range index) keeps the registers in the range; `who-wrote LO-HI` takes a hex range as well as `ADDR+LEN`. A `watch` on a run
+  - *Address ranges (F-190, F-199, F-248).* `a6700_trace mmio --addr LO-HI` (or `--range LO-HI`; for `watch`, `--range N` stays the watch
+    range index) keeps the registers in the range; a single `--addr ADDR` matches the 4-byte register at `ADDR`;
+    `who-wrote LO-HI` takes a hex range as well as `ADDR+LEN`. A `watch` on a run
     without `watch.bin` now says that the file exists only when the run started with `a6700_gate_run --watch SIDE:ADDR+LEN:r|w|rw`.
   - *Value and icount filters (F-213).* `a6700_trace who-wrote ADDR[+LEN] --value V[,V...]` keeps the `lastw` rows whose last value
     is V and the `watch` stores of value V (watch keeps every store, `lastw` only the last). `a6700_trace sends --ic LO..HI`
@@ -2220,6 +2411,11 @@ run directory `~/a6700-runs/`). Do not continue the four-digit numbers (`E9884`)
 check` refuses a new one ([docs/map/README.md](map/README.md#ids)). Names of existing runs, gates
 and notes (`e9883-*`) stay as they are. Implementer and test runs use their own prefixes
 (`det-*`, `mb-*`, `lay-*`, `p003*`), never a bare E-id (F-089).
+
+For parallel work in this lane, add `--also-ref REF` to `knowledge_map next-ids`
+for each [local branch or commit](map/README.md#choosing-ids-across-open-branches)
+whose committed ids should also count. This does not inspect another checkout's
+untracked files.
 
 ### 5.1 Agent rules moved from `emulators/qemu-a6700/AGENTS.md` (full text; the AGENTS file links here)
 

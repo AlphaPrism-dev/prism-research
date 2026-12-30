@@ -151,13 +151,6 @@ Count occurrences per entry (a bullet that names several runs or tasks counts ea
 - Occurrences:
   - 2026-12-12 E9862/E9863: functions entered at boot (0xBCC1C8, 0xBABF4E, 0xBDC4C2..) show NEVER RAN though their callees ran; each claim needed a manual caveat. Idea: print an 'entered before window' hint when a callee ran or the rung shows the task alive.
 
-### F-248 `a6700_trace mmio --addr` rejects a single address
-- Type: bug
-- Category: tooling
-- Status: open
-- Occurrences:
-  - 2026-12-12 E9863: a one-address query had to be written as a one-page `--range`.
-
 ### F-249 the stderr UNMAPPED log caps silently at 64 addresses (CP_MAX_LOGGED)
 - Type: improvement
 - Category: tooling
@@ -186,13 +179,6 @@ Count occurrences per entry (a bullet that names several runs or tasks counts ea
 - Occurrences:
   - 2026-12-12 E9862: 0x730BBA appeared as 'pointer word 0xD324B4'; finding that it was fn1 of a 16-byte record table with base 0xD3220C and four accessors took the ad-hoc `dump.py/grid.py/tbl.py`. Idea: a 'which function reads this table' query (record base, stride, accessor functions).
 
-### F-253 `a6700_disasm --cp` needs a dummy positional file argument
-- Type: bug
-- Category: tooling
-- Status: open
-- Occurrences:
-  - 2026-12-12 E9862: `disasm --cp --addr A --len N x` only works with a throwaway positional.
-
 ### F-254 evidence slugs over about 190 characters break on the Windows path limit
 - Type: improvement
 - Category: docs
@@ -206,18 +192,6 @@ Count occurrences per entry (a bullet that names several runs or tasks counts ea
 - Status: open
 - Occurrences:
   - 2026-12-12: the checker cannot load an edited pi extension because the module is not resolvable from the tool directory; the extension load stays unchecked.
-
-### F-256 the launcher prints only the first 12 zero-hit gate labels ("+N more") and only labels with hits in the hit table
-- Type: improvement
-- Category: tooling
-- Status: open
-- Occurrences:
-  - 2026-12-12 E9865: "+1 more" hid the 14th zero-hit label of the first SIO cold run; the hit table prints only labels with hits, so a zero was read from the log by hand.
-  - 2026-12-12 E9865c: 4 labels hidden (`+4 more`); counts re-read from `pc_gates.log`.
-  - 2026-12-12 E9870: "+10 more" (22 of 36 labels zero); the missing labels were listed by hand.
-  - 2026-12-12 E9873: the summary again showed only 12 zero-hit labels; the full per-label counts needed `zcat pc_gates.log.gz | grep ^GATE`.
-  - 2026-12-12 E9877: `grep -c` on `pc_gates.log` counts the HIT, REGS and GATE lines of a label together (a gate with 2 hits showed 6); only `GATE` lines give the hit count, and the E9877 reader tripped on it again. The per-label table of the idea above would remove the grep.
-- Idea: print every gate label with its hit count (0 included) in the verdict, or write them to the gate receipt.
 
 ### F-257 `a6700_trace` ignores a positional trace directory and needs `--dir`
 - Type: bug
@@ -582,14 +556,6 @@ Count occurrences per entry (a bullet that names several runs or tasks counts ea
   - 2026-12-12 E9873: `a6700-binsearch --help` answered with a refusal instead of a usage text, so the options had to be read from the source.
 - Idea: answer `--help` with the verb list and options like the other tools.
 
-### F-275 `tools.research.elf_inventory` overwrites the tracked-by-hash inventory with an empty one when the extracted firmware is absent (also on `--help`)
-- Type: bug
-- Category: tooling
-- Status: open
-- Occurrences:
-  - 2026-12-12 E9873: `artifacts/inventory/elf-inventory.json` was an empty stub (38 B, `entries: []`) and `knowledge_map build` refused with `firmware.elf ... SHA-256 is f7362d81..., not the recorded value`; calling `python -m tools.research.elf_inventory --help` rewrote the same empty files (the tool has no help and runs on any argument). The stub was moved out of the way so the map could be built (a missing source keeps the recorded total).
-- Idea: refuse to write when zero ELF files are found, and give the tool an argument parser with `--help`.
-
 ### F-276 `a6700_disasm scan-offset` is slow on a whole image and needs `--imm` for the offset search
 - Type: improvement
 - Category: tooling
@@ -666,14 +632,6 @@ Count occurrences per entry (a bullet that names several runs or tasks counts ea
   - 2026-12-12 E9879: the rung runs `gate-e9879-r1` and `gate-e9880-r1` each needed a copy of `launch.sh` edited by hand (run name, gate files, stop epoch) under `notes/e9879/scripts/` (`launch.sh`, `launch2.sh`); cost a turn or two per run and a risk of a stale option.
 - Idea: one `a6700_gate_run --from-rung R --like RUN --gates FILE --stop-at-epoch N` call that writes and runs the launch script itself.
 
-### F-285 `a6700_cp_waits` joined to a run shows every task as "entry-never-ran"
-- Type: bug
-- Category: tooling
-- Status: open
-- Occurrences:
-  - 2026-12-12 E9879 follow-up: with `--run` joined, every task row said entry-never-ran although the tasks ran; the rung state without `--run` gave the correct waits. The join is misleading for a rung from a different point in time.
-- Idea: join coverage only when the run's block coverage contains the task entries, otherwise print "no coverage" instead of "never ran".
-
 ### F-286 `a6700_refs vcalls --arg1` cannot find calls whose object comes from a register
 - Type: improvement
 - Category: tooling
@@ -681,6 +639,10 @@ Count occurrences per entry (a bullet that names several runs or tasks counts ea
 - Occurrences:
   - 2026-12-12 E9879: `vcalls --offset 0x408 --arg1 5` found the three `movs r1,#5` sites, but a call whose object (or argument) comes from a register or a callee result is not listed; the 0x6BFA5E site was found only because r1 was an immediate.
 - Idea: report vtable-slot calls with an unresolved argument as their own list so that they are not read as "none".
+### F-285 `a6700_cp_waits` joined to a run shows every task as "entry-never-ran"
+- Type: bug
+  - 2026-12-12 E9879 follow-up: with `--run` joined, every task row said entry-never-ran although the tasks ran; the rung state without `--run` gave the correct waits. The join is misleading for a rung from a different point in time.
+- Idea: join coverage only when the run's block coverage contains the task entries, otherwise print "no coverage" instead of "never ran".
 
 ### F-287 no tool lists the call sites of a vtable-slot forwarder with the tag argument
 - Type: improvement

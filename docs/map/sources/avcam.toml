@@ -8,10 +8,11 @@ scope = """
 The Sony BIONZ X (CXD90045) av-cam.bin ORIL v4 flat RTOS image across ILCE-6400 2.00
 (indexed updater build 90d515cf... at 97.43 % dashboard maturity and physical camera build
 dd8f8d0c... with cross-build translation, indirect call edges, and reverse-translated
-Open Gate findings) and ILCE-7M3 4.04 (e1b0f84e..., 322 commands, cc_buf_idx_pa and
-real-body mod validation, and S1C/S2A static decode reaching 64.50 % overall maturity)."""
+Open Gate findings), ILCE-6400 SYSV and movie start timing, and ILCE-7M3 4.04
+(e1b0f84e..., 322 commands, cc_buf_idx_pa and real-body mod validation, and S1C/S2A
+static decode reaching 64.50 % overall maturity)."""
 evidence_span = "see record index"
-reviewed = "2026-12-14"
+reviewed = "2026-12-27"
 records = [
   "E0759",
   "E0765",
@@ -26,6 +27,38 @@ records = [
   "E1300004",
   "E1300002",
   "E1300003",
+  "E1300008",
+  "E1300009",
+  "E1300010",
+  "E1300018",
+  "E1300011",
+  "E1300012",
+  "E1300020",
+  "avcam/1300020-s1-runs.csv",
+  "avcam/1300020-s1-holdout.csv",
+  "E1300019",
+  "E1300013",
+  "E1300014",
+  "E1300015",
+  "E1300016",
+  "E1300021",
+  "E1300017",
+  "E1300022",
+  "manifests/1300022-audio-stop.csv",
+  "E1300023",
+  "manifests/1300023-audio-delivery.csv",
+  "manifests/1300023-audio-probes.tsv",
+  "E1300024",
+  "E1300025",
+  "E1300026",
+  "manifests/1300026-vph-probes.tsv",
+  "E1300027",
+  "E1300032",
+  "E1300028",
+  "E1300029",
+  "E1300030",
+  "E1300031",
+  "E1300033",
 ]
 deep_reviewed = [
   "E0759",
@@ -40,13 +73,37 @@ deep_reviewed = [
   "E1300004",
   "E1300002",
   "E1300003",
+  "E1300008",
+  "E1300009",
+  "E1300010",
+  "E1300018",
+  "E1300011",
+  "E1300012",
+  "E1300020",
+  "E1300019",
+  "E1300013",
+  "E1300014",
+  "E1300015",
+  "E1300016",
+  "E1300021",
+  "E1300017",
+  "E1300022",
+  "E1300023",
+  "E1300024",
+  "E1300025",
+  "E1300026",
+  "E1300027",
+  "E1300032",
+  "E1300028",
+  "E1300029",
+  "E1300030",
+  "E1300031",
+  "E1300033",
 ]
 not_covered = """
 DMM kernel driver internals (dmm-idt area), per-mod FilmSimulations/SLog3Ext userland
 injection details (mods area), and live QEMU/physical-body av-cam boot loops (qemu-a6400
 and hardware-live areas)."""
-
-# ---------------------------------------------------------------- entities
 
 [[entity]]
 id = "avcam.a6400_map_build"
@@ -99,7 +156,176 @@ name = "ILCE-7M3 4.04 Shards S1C (DMM/DMA) and S2A (Mode Sequencer)"
 aliases = ["S1C_memory_dma.json", "S2A_mode_sequencer.json"]
 summary = "Shard 1C (8 functions, 3 tags, 5 MMIO pages; 58.75 %) and Shard 2A (27 functions, 25 tags; 53.56 %) in docs/avcam-map-a7m3/."
 
+[[entity]]
+id = "avcam.still-ee"
+kind = "process"
+name = "ILCE-6400 display resolution and still EE shutter selection"
+aliases = ["still EE", "display resolution", "VD_Pre", "UpdateModeState", "shut(next)", "0x4033", "0x40e1", "0x40ec", "0x410d", "0x64407cec", "0x64407cfc", "0x63927bba", "0x638f6216", "0x639233c2", "0x63928c62", "0x63923f96", "0x63f17d14", "0xf340203c", "CS_Command", "0x638f54a4", "0x63e1f978", "0x6392776c", "0x64351f1c", "0x64330600", "0x64353574", "0x64353584", "0x64353588", "0x63928c32", "shutter floor", "finder frame rate", "0x63927b70", "0x63927b78", "0x638e91ec", "0x63b9dc38", "0x63ba15ba", "0x63c12eda", "0x64191ef0", "0x638f53bc", "0x6433f4f4", "0x63b98b90", "0x63b98eae", "0x638fb668"]
+summary = "Two independent updater command bytes reach the imager profile and the next shutter count under explicit frame-state conditions. The original finder path can skip the rate load and keep using the previous timing state for four intervals."
+
 # ---------------------------------------------------------------- claims
+
+[[entity]]
+id = "avcam.mode-sequencer"
+kind = "process"
+name = "ILCE-6400 mode directory, path selection and module replies"
+aliases = ["mode sequencer", "mode directory", "path selector", "0x638e7eec", "0x63be269c", "0x644086cc", "0x6457b5f0", "0x643305e4", "0x64330600", "0x63d39796", "0x638e81f0", "0x638e82dc", "0x63d3813e", "0x638e85a0", "0x638e8444", "0x638e8518", "0x64353597", "0x64330680"]
+summary = "The original initializer links mode-transition scripts to the path selector. Unmodified polling code tests the per-step mask against thirteen reported values."
+
+[[entity]]
+id = "avcam.s1-half"
+kind = "process"
+name = "ILCE-6400 S1 half press, CS row and EC frame counts"
+aliases = ["S1 HALF", "half press", "S1 half-press", "CS 0x111", "0x111", "0x103", "0x3012", "0x3015", "0x3026", "0x638a4a20", "0x638ed820", "0x63be3bd8", "0x63e80c84", "0x638ec800", "0x638fada4", "0x63928c32", "0x63928c62", "0x63bb2c56", "0x63b7910a", "0x63db8e18", "0x63b9c640", "0x63bb33b6", "0x63923fd6", "SVD", "ZAF"]
+summary = "The original S1 request and its completion select different mode scripts. The EC index selects an eight-byte record. The CS row selects which previously published lower bound feeds the next shutter count."
+
+[[entity]]
+id = "avcam.ec_adc"
+kind = "module"
+name = "ILCE-6400 2.00 EC client and synchronous ADC service"
+address = "0x63a59708"
+aliases = ["ADC_GET_DATA", "TSK_ADC", "avcam_ec_adc", "0x00720018", "0x63864184", "0x63864188", "0x638641b2", "0x63a59a1a", "0x63a596a8", "0x64438964"]
+summary = "The ADC service registers a synchronous cache reader through the ORIL service table. EC consumes the halfword at message +6 even when the send fails."
+
+[[entity]]
+id = "avcam.ec-counts"
+kind = "function"
+name = "ILCE-6400 EC halfword to count and secondary code"
+aliases = ["0x63db5676", "0x63b4d32c", "0x63b4da24", "0x63e6ac2a", "0x63b4d6e0", "EC count table"]
+summary = "The converter selects one of three six-byte-stride halfword columns or produces a separate code above a set of immediate thresholds."
+
+[[entity]]
+id = "avcam.ec-startup"
+kind = "process"
+name = "ILCE-6400 startup exposure, mode reports and two IDT status banks"
+aliases = ["0x63ace524", "0x644997d9", "0x63926b68", "0x6433061c", "0x64330638", "0x63bdf9a4", "0x64408170", "0x402a", "SET_AF_MODE", "0x63b306fc", "0x63b30bd0", "0x643d02f0", "0x63b8bf62", "0x643f1171", "0x63bb3bce", "0x63b8cf7c", "A6ECU001"]
+summary = "The paired startup trace separates an original status report, an external AF command and a four-frame hold caused by the two IDT status objects. The replay compares each successor with the original code and with both pauses of the next frame."
+
+[[entity]]
+id = "avcam.ec-dispatch"
+kind = "process"
+name = "ILCE-6400 frame handler, timer 0 and EC task delivery"
+aliases = ["EC_VD_Post_ForBL", "EC::VD_Pos1", "EC::VD_Pos2", "0x63924a38", "0x637635bc", "0x6392542c", "0x6394002c", "0x63921ad4", "0x641dcdd4", "0x6453964c", "0xf3c30114", "0x63b8c7e4", "0x63b8be42", "0x63b2eba4", "0x63b2ed74", "0x643d0128", "0x6449df12", "0x643ec410", "0x643e9abc", "0x63ba7c04", "0x63dbba26", "0x63b8c744", "0x63db67a6", "0x63b5ceac"]
+summary = "The original frame handler programs an alarm. The guest dispatcher replaces its callback and posts to the EC task in a separate, explicitly scheduled worker replay."
+
+[[entity]]
+id = "avcam.ec-shutter"
+kind = "process"
+name = "EC input publication and next shutter count"
+aliases = ["0x643f09c0", "0x643f09c8", "0x643f0a40", "0x643f0a48", "0x63b79d58", "0x63b9dc38", "0x64353570", "0x63b9dd2e", "0x63b9dd42", "0x6416fab0", "0x63928c62", "0x64351dd4", "shutter count"]
+summary = "Original task code converts upstream exposure inputs into active and pending counts and two floors. The field bit chooses the prior or new count before the next-count store."
+
+# ---------------------------------------------------------------- claims
+
+[[entity]]
+id = "avcam.a6400_ec_records"
+kind = "field"
+name = "ILCE-6400 EC exposure records before the post reader"
+address = "0x643f07bc"
+aliases = [
+  "0x643f09bc", "0x643f09c0", "0x643f09c8", "0x643f0a3c", "0x643f0a40", "0x643f0a48",
+  "0x643f0938", "0x645909cc", "0x643e8b32", "0x643e8b36", "0x643e8b38", "0x643e8b28",
+  "0x643e8a4c", "0x643e8b26", "0x63b63934", "0x63b54f4c", "0x63b5a504", "0x63b5916c",
+  "0x63b5b5ce", "0x63b59220", "avcam_ec_writers",
+]
+summary = "Two 32-byte records at +0x200 and +0x280 in the updater's 0x330-byte EC object."
+
+[[entity]]
+id = "avcam.audio-stop"
+kind = "function"
+name = "ILCE-6400 XAVC S audio stop request"
+address = "0x63c3bb74"
+aliases = ["COMMAND_STOP_ENCODE", "EncodeStopSampleNum", "send_yc_pin_a", "0x6369ffcc", "0x63678c78", "0x63678974", "0x63672794", "0x63d5f416", "0x639d6a9a", "0x639d7194", "0x640d76cc", "0x6412d74c"]
+summary = "The audio input counts YC events, compares against the frame target and converts through a 90 kHz clock. The audio resource task packs the exclusive sample position into a 16-byte SA command."
+
+[[entity]]
+id = "avcam.audio-report"
+kind = "function"
+name = "ILCE-6400 SA audio report consumer and recording teardown"
+address = "0x639db384"
+aliases = ["AUDIO_ENC_STOP_DONE", "AUDIO_ENC_INACTIVATE", "ENC_POSTPROC", "0x63d5d672", "0x63d5e0ba", "0x639db3d2", "0x6367137a", "0x63698984", "0x6369ec90", "0x63673198", "0x639dc1ba", "0x640d6b94", "0x6419b50c"]
+summary = "The resource task consumes SA report slots and audio descriptors separately. The normal encoder's postprocess action enters timing finalize, which sends the audio inactivate message."
+
+# ---------------------------------------------------------------- claims
+
+[[entity]]
+id = "avcam.sysv-field"
+kind = "field"
+name = "SYSV field input to the ILCE-6400 timecode rate change"
+address = "0xF3402028"
+aliases = ["sysv-field-phase", "field-trials", "TCUB", "TBFieldSequencerImpl", "FrameRateTrue24HzCommiterProxy", "0x641b08fc", "0x641b12cc", "0x641b1330", "0x641b1334", "0x63c884cc"]
+summary = "IRQ 98 captures bit 1. The timecode subsystem tests the resulting field before committing a pending frame rate."
+
+[[entity]]
+id = "avcam.movie-start"
+kind = "function"
+name = "ILCE-6400 XAVC S 4K first picture selection"
+address = "0x6369bfa0"
+aliases = ["ABCDFrameConverterImpl", "judge_start", "4K 24p", "0x636f2148", "0x6369c554", "0x63c3d2d0", "0x6412d74c"]
+summary = "The normal 24p and 30p timing routines arm the YC and audio inputs. A successful YC frame comparison precedes the first 0x103 video request."
+
+# ---------------------------------------------------------------- claims
+
+[[entity]]
+id = "avcam.vph_service"
+kind = "function"
+name = "ILCE-6400 VPH display format request and service"
+aliases = ["0x63a32d4c", "0x63a33c10", "0x63a33038", "0x63a32d6c", "0x63a34dd0", "0x6439d064", "0x64496026", "0x6439ced4", "0x6439ced8", "0xf3440118", "0xf344011c", "avcam_vph_transition"]
+summary = "The original ARM service consumes one pending slot. Its movie entry, return to preview and side writes can be tested independently of a camera."
+
+[[entity]]
+id = "avcam.sa1-handoff"
+kind = "function"
+name = "SA1 program table and Zoom NR release receiver"
+aliases = ["avcam_sa_handoff", "0x639eef50", "0x639eefb0", "0x639eefec", "0x63d661a4", "0x63d661be", "0x63a7d24e", "0x63a7d27c", "0x639ef290", "0x639ef24e"]
+summary = "The ARM loader resolves three SABINs. The driver posts 2 through the noncached mapping and uses different consumers for re-arm and final close."
+
+[[entity]]
+id = "avcam.aip-positions"
+kind = "process"
+name = "ILCE-6400 AIP position query and initial Zoom NR cursors"
+aliases = ["GetEeAp", "0x639ef20c", "0x63d65e7a", "0x63d65016", "0x63d6440c", "0x639e467c", "0xf3421014", "0xf342101c", "0x639ef242", "0x639ef286", "0x639eedd4", "0x6438ae34", "0x6438d348", "0x3e843d08", "P74"]
+summary = "AIP supplies a last-word address. The ARM driver stores an exclusive position independently of the allocation base before initializing four share positions."
+
+# ---------------------------------------------------------------- claims
+
+[[entity]]
+id = "avcam.imola-picture"
+kind = "process"
+name = "ILCE-6400 ARM picture submission, OPA release and MP4 sample identity"
+aliases = ["avcam_imola_picture", "0x639b95f0", "0x639baa6c", "0x639d2e8a", "0x639d2ea0", "0x639d2f84", "0x639b6194", "0x639b6742", "0x639b68c2", "0x639be26c", "0x64371b28", "0x81f0fa00", "0x81d80000", "0xb3800000"]
+summary = "The ARM encoder owns eleven parameter blocks per picture. An independent result callback returns them and reports two elementary-stream ranges."
+
+[[entity]]
+id = "avcam.imola-static-luma"
+kind = "process"
+name = "ILCE-6400 static movie input and decoded luma comparison"
+aliases = ["imola-static-luma", "ccnr-movie-stripes", "P62", "avcam_imola_picture", "I_PCM", "0x271fa400", "0x287bb000", "0x2978d000", "0x277e9000"]
+summary = "A fixed monochrome HLE scene isolates the transfer from the original ARM picture operand to the decoded MP4 and the per-picture byte budget."
+
+[[entity]]
+id = "avcam.imola-cold-channel"
+kind = "process"
+name = "ILCE-6400 first encoder selection and bidirectional IMOLA mailbox"
+aliases = ["cold-channel", "P72", "P73", "0x639d26ca", "0x639d37ee", "0x639d37f8", "0x639d380e", "0x639d2dec", "0x639d3078", "0x639d26ec", "0x639d27a8", "0x639bad0a", "0x639d2908", "0x639d2c04", "0x64385694", "0x81d80100", "0x81d80140", "0x64370b14", "0x81e8fa00", "0xf4004020"]
+summary = "The ARM response decoder separates the command status from the channel index. Two QMP snapshots and the device log cover the wrapped result ring through the original interrupt-side translation."
+
+[[entity]]
+id = "avcam.imola-irq"
+kind = "process"
+name = "ILCE-6400 IMOLA IRQ 58 and OS result delivery"
+aliases = ["P75", "avcam_imola_irq", "boot-mailbox", "result-batching", "0x639babf0", "0x639bac08", "0x639bac22", "0x639d2932", "0x639bab82", "0x639baba8", "0x639babac", "0x639d3974", "0x639d3982", "0x6800f3", "0xf4004104", "0x81221310"]
+summary = "The original ARM interrupt handler reads the versioned boot word through group 255 and sends 76-byte messages via the guest OS. Under grouped delivery it consumes two final records and acknowledges their endpoint."
+
+# ---------------------------------------------------------------- claims
+
+[[hazard]]
+id = "H01"
+title = "Cross-build VA mismatch between ILCE-6400 updater and physical camera"
+severity = "high"
+effect = "Reading 90d515cf... map VAs directly from physical ILCE-6400 /dev/mem lands on unrelated static data or shifted code."
+rule = "Translate 90d515cf... VAs to dd8f8d0c... via tools.research.avcam_xbuild before live reads, and read only on function-exact, function-aligned, data-anchor, or data-bracketed + bytes-equal."
+evidence = ["E1880", "E1881", "E1883"]
 
 [[claim]]
 id = "AVC01"
@@ -178,7 +404,290 @@ status = "verified-offline"
 text = "A second engine v16 pass with a larger search limit promotes 272 more shard 9R functions of av-cam.bin 90d515cf... from DECOMPILED to SPEC_READY (docs/avcam-map/concolic-v16-s9r-upgrades-4.jsonl, 0 differences in three replays). Failing the OSAL send through the genuine osal_uipc.ko API was tried and is not reachable in the VM, so no OSAL failure state was supplied. The overall score rises from 97.37 % to 97.43 %."
 evidence = ["E1300003"]
 
+[[claim]]
+id = "AVC08"
+entities = ["avcam.a7m3_404"]
+status = "verified-offline"
+text = "ILCE-7M3 4.04 av-cam.bin (e1b0f84e...) Thumb-2 PIC consumer scan and Unicorn replay resolved 4 S2C tags (CC, CCNR, face_priority_tracking_mode, face_record_on) and 6 S2F tags (BLSeq, SPI, glee_reg, lens_chroma_aberr_data, lens_distortion_data, sio_hibiki), leaving 6 unreferenced tags UNMAPPED."
+evidence = ["E1300001"]
+
+[[claim]]
+id = "C1300008"
+entities = ["avcam.still-ee", "avcam.a6400_map_build"]
+status = "verified-offline"
+text = "The ILCE-6400 updater copies command 0x4033 to frame+0xac. In matched VD_Pre fixtures its two values select IMX284 keys 1 and 3, geometry fields 1996x570 and 1996x800, identical H/V fields 619/1940, and DFE drives 0x15 and 0x1e. Both rates preserve those fields. With policy 0 at 0x6442ec9e both resolutions select key 3. The heat branch can suppress the resolution load."
+evidence = ["E1300008"]
+
+[[claim]]
+id = "C1300009"
+entities = ["avcam.still-ee", "avcam.a6400_map_build"]
+status = "verified-offline"
+text = "In the paired stage-2 fixtures the updater reads 0x40e1 at 0x63927bba and writes hint 2 or 0. A separate post-event window carries the active clamp result 2 or 1 to frame+0xed0. Both HS descriptor paths expose it as shut(next) in the ZAF window. Flag and timing controls remove the difference. Physical cadence and event delivery remain unverified."
+evidence = ["E1300008"]
+
+[[claim]]
+id = "C1300010"
+entities = ["avcam.still-ee", "avcam.a6400_map_build"]
+status = "verified-offline"
+text = "The ILCE-6400 updater uses the low byte of mode-sequencer slot zero to select one of 96 packaged 12-byte CS records at 0x63e1f978. The replay exercises all four quality/rate pairs at every row. Thirteen rows reach all four ZAF comparisons under the supplied state. Six of those rows distinguish both settings, five only quality, one only rate and one neither. This does not establish which row the camera schedules."
+evidence = ["E1300009", "E1300008"]
+
+[[claim]]
+id = "C1300011"
+entities = ["avcam.still-ee", "avcam.a6400_map_build"]
+status = "verified-offline"
+text = "The E8146 QEMU preview capture contains command 0x102, IMX284 key 3 and shutter count 4. In independent original-code windows AUTO and MAX change the hint to 2 or 0 but both leave the next count at 4. A request at 0x64353574 and the floor at 0x64353584 independently mask the difference. Eight of 53 input triples distinguish the two rates. Recording controls stop at an event before the tested loads. No physical panel rate is established."
+evidence = ["E1300010", "E1300009", "E1300008", "E8146"]
+
+[[claim]]
+id = "C1300021"
+entities = ["avcam.still-ee", "avcam.a6400_map_build"]
+status = "verified-offline"
+text = "In the observed ILCE-6400 QEMU preview with CS ID 0x102, an active finder skips the still EE rate load. Across two builds the EC worker retained the previous mode for four intervals on all 18 exits from fast finder mode, publishing (0,1) instead of (4,0). The next selector can then produce 2/4/4. An independent phase test explains 1/1/1. Standard kept 4/4/4 for all 3416 complete intervals. The guest deadline is relative to the following task input. Physical refresh rate remains unknown."
+evidence = ["E1300018", "E1300010", "E1300009", "E8146"]
+
 # ---------------------------------------------------------------- frontier
+
+[[claim]]
+id = "C1300012"
+entities = ["avcam.mode-sequencer", "avcam.a6400_map_build"]
+status = "verified-offline"
+text = "The ILCE-6400 initializer at 0x638e7eec runs six original four-byte Backup reads and builds the same 341-entry directory on eleven presets. The 235 script pointers have 190 distinct contents. Of 11,102 single-slot mismatches at 854 per-row markers, 2,490 block. Seven markers change readiness between two supplied reply histories. The startup poll advances from cursor 26 to 28 without a fresh report."
+evidence = ["E1300011"]
+
+[[claim]]
+id = "C1300013"
+entities = ["avcam.mode-sequencer"]
+status = "verified-offline"
+text = "From supplied prior states 0 and 0x77 the original caller accepts 0x3003 but selects different first commands, 0x0105 and 0x0102. State 8 with 0x3001 selects 0x0109. The original setter and poll advance on explicit matching responses and the completion reader clears after one read. No full worker schedule is inferred."
+evidence = ["E1300011", "E0550", "E0557"]
+
+[[claim]]
+id = "C1300014"
+entities = ["avcam.mode-sequencer"]
+status = "verified-offline"
+text = "The preview and recording fixtures independently reproduce 124 state bytes and three flags in the E8146 QEMU captures. A separate HS replay reads twelve reported words from individual inputs. A stale first module holds both transitions. A changed final module holds only recording. Ten of 392 path decisions change between the contexts, isolated to two fields by 480 controls."
+evidence = ["E1300012", "E1300011", "E8146"]
+
+[[claim]]
+id = "C1300023"
+entities = ["avcam.s1-half", "avcam.mode-sequencer", "avcam.a6400_map_build"]
+status = "verified-offline"
+text = "On the tested ILCE-6400 2.00 QEMU route S1 alone produces request 0x3012 from state 2. Row 25 selects CS 0x111 and EC 0x303. Its completion produces an internal 0x3015 while S1 is still down. Row 34 selects 0x103 and 0x304. The first CS row lasts one or two complete MAIN intervals in these traces. Release requests 0x3026. Slot 2 can retain 0x304 while CS is already 0x102."
+evidence = ["E1300020", "E1300011", "E1300012"]
+
+[[claim]]
+id = "C1300024"
+entities = ["avcam.s1-half", "avcam.a6400_map_build"]
+status = "verified-offline"
+text = "CS byte 2 bit 7 selects the active EC pair and the lower bound. On 0x111 the bound at +0x20 is 2. EC index 4 selects the second record for +0x14, so the first 0x103 still gives 4/4/2. Index 5 restores +0x14 to 4 for the following interval. When the observed HS comparison runs it uses the next field and unit factors. These are firmware counts on a model. Panel and exposure rates remain unverified."
+evidence = ["E1300020"]
+
+[[claim]]
+id = "C1300022"
+entities = ["avcam.a6400_map_build", "avcam.ec_adc"]
+status = "verified-offline"
+text = "On ILCE-6400 2.00 updater 90d515cf, EC client 0x63864184 sends ADC_GET_DATA (0xfff0) to 0x00720018. Original UIPC dispatches to 0x63a59708. For preset unit 0, channel 2, 0x63a596cc copies the halfword at 0x64438968 to message +6. Initialization and all three E8146 QEMU states agree on 0xffff. Without registration, send returns 0xfffffc04 and 0x638641b2 reads the previous block contents. Sample freshness and live scheduling remain open."
+evidence = ["E1300019", "E8146"]
+
+# ---------------------------------------------------------------- frontier
+
+[[claim]]
+id = "C1300015"
+entities = ["avcam.ec-counts", "avcam.a6400_map_build"]
+status = "verified-offline"
+text = "At 0x63db5676 all 262,144 unsigned halfword and flag combinations match the count and secondary-code model. The ordinary lookup reads at most 63 rows and saturates at 64. Three of 192 stored values differ by +3 from the empirical logarithmic comparison, changing nine ordinary conversion results."
+evidence = ["E1300013"]
+
+[[claim]]
+id = "C1300016"
+entities = ["avcam.ec-dispatch", "avcam.a6400_map_build"]
+status = "verified-offline"
+text = "The ILCE-6400 handler at 0x63924a38 rebuilds the 28-byte slot 0 record. The first state matches E8146 preview60 and rec60b. The rearmed state matches rec60a. With pending bit zero set, 0x637635bc dispatches the first callback, which publishes 28 bytes to MBF 0x44. An explicit receiver iteration invokes 0x63921ad4. The captured waiters are unresolved, so positive trials register the updater's 76 static MBF records."
+evidence = ["E1300014", "E8146", "E1906", "E1916", "E7002"]
+
+[[claim]]
+id = "C1300017"
+entities = ["avcam.ec-counts", "avcam.ec-dispatch", "avcam.ec-shutter"]
+status = "verified-offline"
+text = "In the E8146 preview replay, changing 0x643f09c0 and 0x643f0a40 from 0x13e8 to 0x15e8 gives AUTO/MAX next counts 2/1 with the field bit clear and 2/2 with it set. Unchanged preview inputs give 4/4. The two recording states give 2/2 before the changes and 1/1 or 2/2 afterwards. The store is at 0x63928c62. These are CPU counts and do not establish panel FPS."
+evidence = ["E1300015", "E1300014", "E1300013", "E8146"]
+
+[[claim]]
+id = "C1300018"
+entities = ["avcam.ec-counts", "avcam.ec-shutter"]
+status = "verified-offline"
+text = "The timing selector supplies both the EC table column and the original frame timing operands. Column 0 thresholds 0x10eb and 0x11eb change the measured next count by two. At column 2 threshold 0x12cb, rounding leaves the next count at eight on either side. An earlier memory-observer perturbation at 0x63b9dd2e is excluded by checking the next load, both shadow words and agreement across observation profiles."
+evidence = ["E1300015", "E1300013", "E1300014"]
+
+[[claim]]
+id = "C1300019"
+entities = ["avcam.ec-dispatch", "avcam.ec-counts", "avcam.ec-shutter"]
+status = "verified-offline"
+text = "From 48 ILCE-6400 QMP pauses, the original VD_Pre submits to MBF 0x26, the real job alternates slots and calls its release, and the original timer and EC receiver convert the new records. Both 32-byte records match the next QEMU interval in all 48 cases. Skipping a prior HS callback changes the table and two halfwords. Skipping the IDT publication loses a tag transition. Skipping a partial job loses the slot. All four omissions preserve the final counts. This is a declared partial schedule, including negative UIPC results and 44 HS jump diagnostics."
+evidence = ["E1300016", "E1300015", "E1300014", "E1300013"]
+
+[[claim]]
+id = "C1300025"
+entities = ["avcam.ec-startup", "avcam.ec-dispatch"]
+status = "verified-offline"
+text = "Across three stock ILCE-6400 QEMU startups, the original slot-3 report of 0x481 releases the 0x8a3c wait. The script advances from 32 to 42 and changes slot 2 from 0x32e to 0x302. Omitting the report alters both exposure records even though the four conversion arguments and three shutter counts still agree."
+evidence = ["E1300021", "E1300016"]
+
+[[claim]]
+id = "C1300026"
+entities = ["avcam.ec-startup", "avcam.ec-shutter"]
+status = "verified-offline"
+text = "Replaying the intervening 0x402a request through the original dispatcher with mode word 1 changes AF mode 4 to 0. Without it the first record's +12 code is 0x14e8 instead of 0x13e8 and the later auxiliary count is 2 instead of 4. The three earlier stores are unchanged."
+evidence = ["E1300021", "E1300015", "E1901"]
+
+[[claim]]
+id = "C1300027"
+entities = ["avcam.ec-startup", "avcam.ec-dispatch"]
+status = "verified-offline"
+text = "The status 4 at two IDT results leads to the byte at 0x643f1171 and four consecutive holds in each startup. Even the first changed tag can retain the records. The two independent pauses for each of 78 successors agree, and all 75 available adjacent checks reproduce the early and late auxiliary words, both records, counts, gate, slot and tag."
+evidence = ["E1300021", "E1300016"]
+
+# ---------------------------------------------------------------- frontier
+
+[[claim]]
+id = "C1300020"
+entities = ["avcam.a6400_ec_records", "avcam.a6400_map_build"]
+status = "verified-offline"
+text = "The original ILCE-6400 2.00 stores at 0x63b5b5ce and 0x63b59220 reproduce the E8146 preview and REC records. With equal tags, the first pair uses the two retained values while the second pair uses the current calculation. Raising the preview query at 0x643e8b32 to 0x3ee8 changes the first and third halfwords to 0x15e8 on a controlled update and only the third on a hold. The complete caller still reaches an unset service. Scheduling and physical exposure remain open."
+evidence = ["E1300017", "E8146"]
+
+# ---------------------------------------------------------------- frontier
+
+[[claim]]
+id = "C1300028"
+entities = ["avcam.a6400_map_build", "avcam.audio-stop"]
+status = "verified-offline"
+text = "For progressive 60000/1001 video, unmarked YC events, equal initial PTS words and 48 kHz audio, the original stop request is floor(floor(N × 90000 × 1001 / 60000) × 48000 / 90000) within the replay bounds. Five events give 4003 samples. The stock replay uses caller fixtures and a cut across OS transport. Video input counts select matching SA command residues in 14 short and seven long saved QEMU runs. Six of 18 nonempty MP4s contain exactly the requested PCM count. Three other entries have length zero."
+evidence = ["E1300022"]
+
+[[claim]]
+id = "C1300029"
+entities = ["avcam.a6400_map_build", "avcam.audio-report"]
+status = "verified-offline"
+text = "In four traced ILCE-6400 updater boots the guest cleared the ready flag on the model's 0x44 STOP report slot and advanced its cursor. The model puts the ID at +4. The getter at 0x63d5e0ba read zero from +8. No 0x4005 result appeared, including in two completed clips. In isolated Unicorn controls, putting 0x44 at +8 with ready 1 produces 0x4005, a local 0x23 command and the codec STOP_DONE diagnostic."
+evidence = ["E1300023"]
+
+[[claim]]
+id = "C1300030"
+entities = ["avcam.audio-stop", "avcam.audio-report"]
+status = "verified-offline"
+text = "Four traced virtual boots accepted 0x305, published command 0x43 and processed the end descriptor through event 0x1d. Only the two nonempty clips showed timing finalize and 0x302 INACTIVATE delivery. Two traces also followed the normal encoder on the same baseline executable. The short clip closed after ENC_POSTPROC despite excess PCM. The longer run retained a zero-byte entry and ENC_STOPPED with no observed ENC_POSTPROC. The cause remains open."
+evidence = ["E1300023"]
+
+# ---------------------------------------------------------------- frontier
+
+[[claim]]
+id = "C1300031"
+entities = ["avcam.a6400_map_build", "avcam.sysv-field"]
+status = "verified-offline"
+text = "In four packaged ILCE-6400 v2.00 F01 boots the guest requested 24 Hz while SYSV +0x28 bit 1 stayed clear. With creation delay 2 the TCUB field was 1 and all 1,609 true-24 proxy tests returned zero. The request stayed pending and the video-field FIFO still carried 30. In isolated stock Unicorn windows, setting bit 1 reaches the committer and clears pending. A separate mode-2 fixture updates the applied rate only when the rejector byte is clear. The live transition and physical recording waveform remain open."
+evidence = ["E1300024"]
+
+[[claim]]
+id = "C1300032"
+entities = ["avcam.a6400_map_build", "avcam.sysv-field", "avcam.movie-start"]
+status = "verified-offline"
+text = "The 30 Hz TCUB records produce ABCD value 4. With the observed even counters and field flag zero, normal 24p timing converts that value to 0xffffff then arms YC and audio for zero. In four F01 runs at 24p all 736 incoming YC pairs missed, with no 0x103 dispatch. Normal 30p used a different calculation, matched the fifth pair in d30 and issued 45 requests. Neither ENC_START nor the 0x6412d74c request count establishes file closure."
+evidence = ["E1300024"]
+
+[[claim]]
+id = "C1300033"
+entities = ["avcam.sysv-field", "avcam.movie-start"]
+status = "verified-offline"
+text = "Both alternating SYSV bit 1 policies admitted the requested 24 Hz timecode rate on the ILCE-6400 F01 board. Five traced 24p trials observed ABCD 0 and matched the first picture at comparison 4 or 8. An uninstrumented repeat reached 24/24/0 and 48 picture requests. No physical polarity is inferred."
+evidence = ["E1300025", "E1300024"]
+
+[[claim]]
+id = "C1300034"
+entities = ["avcam.sysv-field", "avcam.movie-start"]
+status = "verified-offline"
+text = "With the rate still at 30 and ABCD 4, odd current counters 0x2c5 and 0x2bf with top flag zero produced 24p targets 0x2d0 and 0x2c8, matching inputs 7 and 6. Changing only that flag or the current count by one restored a zero target in the original code. Picture requests alone do not prove a 24 Hz timecode change."
+evidence = ["E1300025", "E1300024"]
+
+# ---------------------------------------------------------------- frontier
+
+[[claim]]
+id = "C1300035"
+entities = ["avcam.vph_service", "avcam.a6400_map_build"]
+status = "verified-offline"
+text = "During a busy 6 to 4 handoff, the original writer can post 6 again. That value stays pending at 0x6439ced8 until the invocation after the return. Branch 8 checks bit 28 at VPH +0x118 on entry. Branch 23 checks +0x11c bits 2:0 of load five against 7, then bits 11:8 of load three against 9. Two of 256 steady trials returned to preview. A split read can also satisfy the two comparisons."
+evidence = ["E1300026"]
+
+[[claim]]
+id = "C1300036"
+entities = ["avcam.vph_service"]
+status = "verified-offline"
+text = "At 0x63a334d2 the observed 1 from 0x6439d064 skipped two side stores. Values 0 and 2 each added both. The first 4 to 6 transition changed VPH +0x1e4 from 0 to 0x10000 to 0x10002. Subsequent transitions started at 2. Original Thumb replay matched all 516 selected writes and their issuing PCs across six 4K 24p cycles at 60M and 100M. None of the 150 five-load observations crossed a modeled status change."
+evidence = ["E1300026"]
+
+[[claim]]
+id = "C1300037"
+entities = ["avcam.vph_service"]
+status = "verified-offline"
+text = "With the original guest driving an empty qtest board, the optional VPH cadence allowed preview return at virtual tick 39 and at 79 with tick 39 omitted. With the option off, 81 service invocations retained output 6. Advancing virtual time between the five loads at ticks 27 through 31 also restored 4. This tests the modeled device and a deliberately varied read schedule. The physical cadence remains open."
+evidence = ["E1300026"]
+
+[[claim]]
+id = "C1300038"
+entities = ["avcam.a6400_map_build", "avcam.sa1-handoff"]
+status = "verified-offline"
+text = "The ILCE-6400 v2.00 ARM program table selects the integrated encoder and Zoom NR. With the original kernel conversions, both driver branches post 2. Of 261 tested words, only the value 3 admits the phase-5 close command. The re-arm test admits 0 and 3. Across four QEMU movie modes, 25 ARM and scalar replays matched all 512 bytes at the first receiving load and all 12 close messages. The 13 early stops include two intervening ARM cursor stores each. Wake timing remains an emulator assumption."
+evidence = ["E1300027", "E3600028"]
+
+[[claim]]
+id = "C1300043"
+entities = ["avcam.sa1-handoff", "avcam.aip-positions"]
+status = "verified-offline"
+text = "Across 1,289 AIP queries the original ILCE-6400 ARM windows matched the driver and producer stores for 1,240 live values, twelve first-use base selections and 37 inactive calls. All twelve captured starts used the ring base. In independent inputs with the next sampled word supplied before start, the four positions followed the exclusive address and both producers were one 3,200-byte step ahead. Actual scheduling of the earlier interior case is unobserved."
+evidence = ["E1300032", "E1300027"]
+
+[[claim]]
+id = "C1300039"
+entities = ["avcam.a6400_map_build", "avcam.imola-picture"]
+status = "verified-offline"
+text = "At ILCE-6400 v2.00 picture command 0x1f, ARM writes just one byte at +0x0c and a full OPA address at +0x10. The image address is the first word of that block. In four emulated recordings, original ARM windows reproduced all 357 commands and 140-byte reports, including the nonsequential return of the ninth and tenth blocks. All 100,222,209 bytes in the second reported spans matched the corresponding MP4 video samples. The 2,994 other bytes were parameter sets and delimiters."
+evidence = ["E1300028"]
+
+[[claim]]
+id = "C1300040"
+entities = ["avcam.a6400_map_build", "avcam.imola-picture"]
+status = "verified-offline"
+text = "With the opt-in CCNR stripe layout, the two 1920-wide active banks cover the full 3840-column test scene in each of six 4K movie planes. The disabled controls retain the 4,007,040-byte tail. In four additional P62 boots the original ARM windows reproduced all 348 picture commands and result reports. Both 4K30 QMP-only controls retained the same neutral encoded video. Physical layout and overlap filtering remain unverified."
+evidence = ["E1300029", "E1300028"]
+
+[[claim]]
+id = "C1300041"
+entities = ["avcam.imola-picture", "avcam.imola-static-luma"]
+status = "verified-offline"
+text = "With the opt-in static luma model and CCNR stripes, all 330 decoded pictures across HD and three 4K modes reproduced the recorded luma planes with chroma 128. All 88,085,309 MP4 sample bytes matched the second ARM-reported spans. The larger HD intra pictures and their immediate successors each use twice the single-picture budget in total. The two 24p captures have post-close index gaps. These QEMU checks leave physical compression and moving images open."
+evidence = ["E1300030", "E1300029", "E1300028"]
+
+[[claim]]
+id = "C1300042"
+entities = ["avcam.imola-picture", "avcam.imola-cold-channel"]
+status = "verified-offline"
+text = "Four ILCE-6400 QEMU boots with the cold encoder policy selected group 0 from CREATE readback 0x80000000. Two controls on the same binary used group 1 from 0x00010000. Across 1,104 register reads, original ARM windows reproduced all 537 picture commands and releases and translated 1,092 result slots, including 46 overwritten entries from an earlier snapshot. Every type-2 record matched its callback input. The modeled INIT handshake, actual interrupt timing and physical allocation remain open."
+evidence = ["E1300031", "E1300030", "E1300028"]
+
+[[claim]]
+id = "C1300044"
+entities = ["avcam.imola-irq", "avcam.imola-cold-channel"]
+status = "verified-offline"
+text = "Nine cold QEMU runs give 1,859 IMOLA IRQ 58 entries and 1,866 original ARM allocation and send calls for 1,857 results and nine boot messages. All 76 bytes and each nonzero allocation pointer match the send operands. Every observed allocator and send returned 0. Seven versioned boots read 0x81221310 at 0xf4004104 with mask 0x100. Two controls used group zero."
+evidence = ["E1300033", "E1300031"]
+
+[[claim]]
+id = "C1300045"
+entities = ["avcam.imola-irq", "avcam.imola-static-luma", "avcam.imola-picture"]
+status = "verified-offline"
+text = "Seven runs with the result policy on paired the last type-2 result with STOP under one acknowledgement. The four matched 120-picture HD runs had identical command streams, result bodies, reports and video sample bytes across both policies. All 915 pictures across nine runs retained the static luma scene through the modeled encoder and MP4. Physical IRQ timing and native encoding remain open."
+evidence = ["E1300033", "E1300031", "E1300030"]
 
 [[frontier]]
 id = "F01"
@@ -198,16 +707,3 @@ evidence = ["E1300004", "E1300002", "E1300003"]
 
 # ---------------------------------------------------------------- hazards
 
-[[hazard]]
-id = "H01"
-title = "Cross-build VA mismatch between ILCE-6400 updater and physical camera"
-severity = "high"
-effect = "Reading 90d515cf... map VAs directly from physical ILCE-6400 /dev/mem lands on unrelated static data or shifted code."
-rule = "Translate 90d515cf... VAs to dd8f8d0c... via tools.research.avcam_xbuild before live reads, and read only on function-exact, function-aligned, data-anchor, or data-bracketed + bytes-equal."
-evidence = ["E1880", "E1881", "E1883"]
-[[claim]]
-id = "AVC08"
-entities = ["avcam.a7m3_404"]
-status = "verified-offline"
-text = "ILCE-7M3 4.04 av-cam.bin (e1b0f84e...) Thumb-2 PIC consumer scan and Unicorn replay resolved 4 S2C tags (CC, CCNR, face_priority_tracking_mode, face_record_on) and 6 S2F tags (BLSeq, SPI, glee_reg, lens_chroma_aberr_data, lens_distortion_data, sio_hibiki), leaving 6 unreferenced tags UNMAPPED."
-evidence = ["E1300001"]
