@@ -468,25 +468,6 @@ Count occurrences per entry (a bullet that names several runs or tasks counts ea
   --stop-at-epoch 130000`), matching the prior round. A guard in `a6700_runspec from-env` could
   detect `name.startswith(prefix)` and strip it (or warn) so the double-prefix cannot happen.
 
-### F-241: adding a field to a machine struct changes the layout identity - the `a6700-layout` drift check refuses the build; reuse an existing counter to keep a fix layout-neutral
-
-- 2026-12-12 E9855: the twin-match scanout-tap fix first added a `twin` field to the
-  `refused` counter struct in `sony-a6700.c` (to dedup the two slot-1 refusal messages).
-  The build-time layout check (`a6700-layout`, part of `build_qemu.sh`) reported
-  `struct A6700Scanout: definition changed` for BOTH ap and cp, so the fix's layout identity
-  drifted from every pinned rung (e9590, e9768k-*, e9770r/e9771r/e9772c-*, f085-e81501,
-  f142-*) and the existing pair rungs would no longer load. Fix: revert the field addition,
-  reuse the EXISTING `refused.third` counter for both refusal kinds and branch the log message
-  inside the existing `idx < 0` refusal (`surf[0].latched && !surf[1].latched` -> "not the
-  double-buffer twin ... slot 1 reserved"; else -> "no free surface (two windows latched)").
-  The layout-neutral build (`e9855-twinfix2`) reported `grep -c "A6700Scanout" <build-log>` = 0
-  and loaded `pair:e9581-e38000` with `layout_rebind: None`.
-- Idea: before adding a field to a machine struct in `sony-a6700*.c`, check whether an existing
-  counter/field can be reused (branch a message inside an existing refusal path). If a new field
-  is genuinely required, treat it as a layout-changing change: bump the rung / pair snapshot or
-  add a `layout-rebind.json` (the E9848 default-off-no-blob pattern). Verify layout neutrality
-  with `grep -c "<StructName>" <build-log>` == 0 before launching a run.
-
 ### F-242: the ap-keys schedule event cap (256 = 128 pairs, A6700_AP_KEYS_MAX) is undocumented in the schedule tooling; an over-dense schedule fails only at QEMU startup
 
 - 2026-12-12 E9856: the density-step-5 first launch targeted a 500 ms schedule (175 pairs
@@ -498,8 +479,9 @@ Count occurrences per entry (a bullet that names several runs or tasks counts ea
   discovered only by burning one launch. Workaround: 700 ms (125 pairs = 250 events) is the
   densest step that fits the cap AND keeps the full window; a 500 ms full-window step needs
   the cap raised (A6700ApKeys is heap-only and NOT a vmstate struct, so raising it is
-  snapshot-layout-neutral - contrast F-241, where a STRUCT-FIELD change to a snapshot struct
-  drifted the layout identity).
+  snapshot-layout-neutral - contrast adding a field to a snapshot struct, which drifts the
+  layout identity and makes `a6700-layout` refuse every pinned rung; reuse an existing
+  counter/field or treat the change as layout-changing).
 - Idea: `gen_schedule.py` should assert/warn against the event cap at generation time (it
   now does: `assert events <= 256`, added in E9856). Ideally the cap would be read from the
   machine code (or a shared constant) rather than hardcoded, and the schedule-tool docs would
