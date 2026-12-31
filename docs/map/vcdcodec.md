@@ -49,7 +49,7 @@ Aliases: `ILCE-7RM2`, `CXD90014`, `Beaune`, `Zoom NR`, `0x5de00c6a`
 
 Current knowledge:
 
-- **C3600046** `OFFLINE` The external ILCE-7RM2 4.01 model recorded two 36-frame UHD 25p clips with moving bars and silent LPCM in one boot. Three offline Zoom NR replays changed share +0x1f8 from 2 to 3 at 0x5de00c6a. Separate tests verified a 24 s recording and 36 ordered display surfaces during short playback. Reliable player exit and sustained recording remain open. ([E3600036](../evidence/3600036-ilce-7rm2-beaune-recording.md))
+- **C3600046** `OFFLINE` The external ILCE-7RM2 4.01 model recorded two 36-frame UHD 25p clips with moving bars and silent LPCM in one boot. Three offline Zoom NR replays changed share +0x1f8 from 2 to 3 at 0x5de00c6a. Separate runs verified a 24 s recording and 36 ordered playback surfaces with a return to the gallery after 48 silent audio blocks. Repeat playback and sustained recording remain open. ([E3600036](../evidence/3600036-ilce-7rm2-beaune-recording.md))
 
 ### <a id="vcdcodec-bin"></a>ILCE-6400 vcd_firmware.bin (codec partition)
 

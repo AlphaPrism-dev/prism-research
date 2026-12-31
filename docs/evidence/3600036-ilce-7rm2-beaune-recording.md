@@ -81,10 +81,35 @@ a reference decode in presentation order. All 36 complete channel 51
 surfaces matched the expected 1024 × 576 UYVY conversion. The 640 × 480
 panel showed 36 distinct interiors and the counter passed one second.
 
+## Playback close after the last picture
+
 The clip-end acknowledgement (`0x03220000`) precedes player teardown.
-Pressing P to exit can still trigger event `0x8509` in audio manager state 2.
-Seeking, speaker output, repeat playback and long-clip playback remain open.
-This test ran slower than real time.
+In the earlier run, pressing P triggered an assertion on event `0x8509`
+while the audio manager was still in state 2. A late `0x032b0000` also
+returned error `0x13` in a timing control.
+
+In the [subsequent audio test](https://github.com/frozencaviar/a7r2-emulator/blob/272d16c587e58b5e66d5db98e256c469f330a3d1/docs/MOVIES.md#playback-audio-and-shutdown),
+the peer consumed one 5,760-byte PCM output block per submitted descriptor
+and advanced the modeled output clock by 2,700 ticks per block. Repeating
+the interrupt without a submitted block overflowed the task queue in a
+control. Leaving the clock at zero produced repeated timing reports.
+
+The isolated test consumed 48 silent blocks (69,120 stereo pairs) and the
+audio manager returned from state 3 to 1. The controller required timer
+and scheduler ticks after the close request `0x02040000`. The controller
+firmware returned `0x02020000` with no output descriptors left queued.
+To repeat this test, use the published playback fixture instructions,
+keep `--pcm` enabled on the peer and run the following in the standalone
+checkout at `272d16c587e58b5e66d5db98e256c469f330a3d1` with local inputs.
+
+```sh
+python3 -B -m unittest discover -s tests -p 'test_a7r2_beaune.py' -k player_pcm_drain
+```
+
+On a separate full-system cold boot the 36 panel surfaces matched, the
+ARM guest acknowledged both clip end and player close, and P returned to
+gallery entry 2/2. Returning to live view, seeking, speaker output, repeat
+playback and long clips remain open. The player ran below real time.
 
 ## Separate Zoom NR replay
 

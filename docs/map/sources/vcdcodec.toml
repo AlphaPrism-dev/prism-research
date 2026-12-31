@@ -110,7 +110,7 @@ summary = "External PCIe codec on ILCE-7RM2 4.01 and a separate scalar replay of
 id = "C3600046"
 entities = ["vcdcodec.ilce7rm2-beaune"]
 status = "verified-offline"
-text = "The external ILCE-7RM2 4.01 model recorded two 36-frame UHD 25p clips with moving bars and silent LPCM in one boot. Three offline Zoom NR replays changed share +0x1f8 from 2 to 3 at 0x5de00c6a. Separate tests verified a 24 s recording and 36 ordered display surfaces during short playback. Reliable player exit and sustained recording remain open."
+text = "The external ILCE-7RM2 4.01 model recorded two 36-frame UHD 25p clips with moving bars and silent LPCM in one boot. Three offline Zoom NR replays changed share +0x1f8 from 2 to 3 at 0x5de00c6a. Separate runs verified a 24 s recording and 36 ordered playback surfaces with a return to the gallery after 48 silent audio blocks. Repeat playback and sustained recording remain open."
 evidence = ["E3600036"]
 
 [[entity]]
