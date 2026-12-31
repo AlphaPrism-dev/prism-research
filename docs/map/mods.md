@@ -4,7 +4,7 @@
 
 - **Scope:** Mod Loader v2 in QEMU and on cameras, command items, nested SMNU submenus, standalone SD auto-boot, the ILCE-6100 Picture Profile unlock and Mod Loader port, mod qualification, candidate 36-exposure film-roll tracking, the external ZV-E10 adapted menu, the external ILCE-6000 (CXD90014) Mods menu rows (Look, PhotonBin 6MP), 3D LUT write route, ISP gamma/matrix reapply and RAM-only silent shutter, the external ILCE-5000 Mods menu rows (emulator only), and the external RAM-only app runtime that runs ARC1 packages from the SD card inside im.elf.
 - **Evidence span:** see record index; last reviewed 2026-12-07.
-- **Deep review:** 0 of 84 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 0 of 85 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -462,6 +462,7 @@ Aliases: `jni/rlisp`, `REF0`, `0x43F9943E`, `lutload`, `luttrig`
 Current knowledge:
 
 - **C2600002** `PHYSICAL` On a physical ILCE-6000 3.21, writing REF0 (VA 0x43F9943E) and inverting the controller's cached control byte at work+idx+0x8C4 rebuilt and published the 3D LUT in live view; REF0 survived a battery pull (Backup.bin offset 0x1ad18). Owners' tests confirmed the same on ILCE-6300 2.01, ILCE-7M2 4.01 and ILCE-6500 1.06. ([README](../evidence/external-a6000-lut/README.md))
+- **C2600014** `PHYSICAL` On one physical ILCE-6000 3.21, writing the 8 parity SRAM banks (0xF3217000..0xF3217880) under 0xF3215D40=1 plus an 8-byte movw/movt r3 pointer redirect at the single bl lut_3d_wr callsite (+0x2dc2f8, shift 2) to a 4K-aligned .rodata buffer (+0x6e4000) achieved Live View and 24MP Still Capture parity across 9 handheld RAW+JPEG shots (median CIEDE2000 2.14-2.56) without modifying REF0 or Backup.bin; battery pull restored stock. Static updater scans locate the matching callsite on 15 additional CXD90014 rows (untested on hardware). ([README](../evidence/external-a6000-lut-ram-only/README.md))
 
 ### <a id="mod-a6000-isp-persist"></a>ILCE-6000 ISP gamma/matrix reapply at power-on
 
@@ -487,7 +488,7 @@ Current knowledge:
 
 - **C2600004** `PHYSICAL` On one physical ILCE-6000 3.21, command 0x22 {0,0} on queue 0x2804BE plus a stills-mode-only exposure hook gave silent, well exposed photos (10 of 10 at 1/250, judged by eye); a battery pull restored stock. ([README](../evidence/external-a6000-silent-shutter/README.md))
 
-## Record index (92 files)
+## Record index (93 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -563,6 +564,7 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E9316](../evidence/9316-m4-filmsims-round4-hardening-and-qemu-follow-ipc.md) | 2026-12-01 | M4 FilmSims Round-4 Hardening, Per-Recipe `film_post_cfg` Wiring, and Packaged QEMU Follow-Mode IPC |  | 3. **M4 per-recipe `film_post_cfg` producer + host wiring (supersedes E9283 pre-wiring note):** `struct live_payload` (`mods/film_sims/live_picker/film_sim_live_payload.h`) carries `film_post_cfg[LIVE_MAX_SLOTS][4]` (`LI`… |
 | [E9317](../evidence/9317-a6400-8257-physical-hardware-filmsims-and-mlv2-post-menu-fix.md) | 2026-12-02 | Physical ILCE-6400 (8.2.5.7) Hardware Verification of `FilmSimulations.mod` (13 Looks) & `mlv2` `post_menu_key` 8.2.5.7 Fix |  |  |
 | [README.md](../evidence/external-a5000-mods/README.md) | 2026-12-12 | External receipt: a5000 Mods menu rows on ILCE-5000 FW 1.10 — 2026-12-12 |  |  |
+| [README.md](../evidence/external-a6000-lut-ram-only/README.md) | 2026-12-22 | External receipt: A6000 RAM-only 3D LUT pointer-redirect hook & CXD90014 static map (ILCE-6000 FW 3.21) — 2026-12-22 to 2026-12-30 |  |  |
 | [README.md](../evidence/external-a6000-lut/README.md) | 2026-12-16 | External receipt: A6000 3D LUT write and persistence (ILCE-6000 FW 3.21) — 2026-12-16 to 2026-12-26 |  | body the table is one fixed correction, built at boot. |
 | [README.md](../evidence/external-a6000-mods/README.md) | 2026-11-30 | External receipt: a6000 Mods menu (Look, PhotonBin 6MP) on ILCE-6000 FW 3.21 — 2026-11-30 / 2026-12-01 |  |  |
 | [README.md](../evidence/external-a6000-picture-profiles/README.md) | 2026-11-20 | External receipt: keeping ISP gamma and matrix across a power cycle (ILCE-6000 FW 3.21) — 2026-11-20 |  |  |
