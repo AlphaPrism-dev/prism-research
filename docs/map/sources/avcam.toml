@@ -30,6 +30,7 @@ records = [
   "E1300008",
   "E1300009",
   "E1300010",
+  "E1300036",
   "E1300018",
   "E1300011",
   "E1300012",
@@ -76,6 +77,7 @@ deep_reviewed = [
   "E1300008",
   "E1300009",
   "E1300010",
+  "E1300036",
   "E1300018",
   "E1300011",
   "E1300012",
@@ -417,6 +419,13 @@ entities = ["avcam.still-ee", "avcam.a6400_map_build"]
 status = "verified-offline"
 text = "The ILCE-6400 updater copies command 0x4033 to frame+0xac. In matched VD_Pre fixtures its two values select IMX284 keys 1 and 3, geometry fields 1996x570 and 1996x800, identical H/V fields 619/1940, and DFE drives 0x15 and 0x1e. Both rates preserve those fields. With policy 0 at 0x6442ec9e both resolutions select key 3. The heat branch can suppress the resolution load."
 evidence = ["E1300008"]
+
+[[claim]]
+id = "C1300048"
+entities = ["avcam.a6400_map_build"]
+status = "verified-offline"
+text = "Engine v16 with hand-derived start inputs promotes nine more shard 9R functions of av-cam.bin 90d515cf... from DECOMPILED to SPEC_READY: 0x63603068, 0x636a66a4, 0x63828214, 0x639d5ce0, 0x63cec33c, 0x63d06372, 0x63d6b1ba, 0x63d89bec and 0x63dbb980 (docs/avcam-map/concolic-v16-s9r-upgrades-5.jsonl, 0 differences in a fresh-process replay). 7,938 shard 9R functions stay DECOMPILED. The supplied words are assumptions about the caller and globals."
+evidence = ["E1300036"]
 
 [[claim]]
 id = "C1300009"

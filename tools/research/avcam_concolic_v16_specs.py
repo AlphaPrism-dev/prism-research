@@ -170,12 +170,17 @@ class ConcolicHarness(lv15.LinkedHarnessV15):
             self.trace_run = False
 
     def search(
-        self, entry_va: int, local_pcs: set[int], req: set[tuple[int, int]], max_runs: int, max_seconds: float
+        self, entry_va: int, local_pcs: set[int], req: set[tuple[int, int]], max_runs: int, max_seconds: float,
+        extra: tuple[Cfg, ...] = (),
     ) -> tuple[bool, list[tuple[Cfg, int]], dict]:
-        """Look for clean runs that cover `local_pcs` and `req`. Returns (complete, minimal runs, info)."""
+        """Look for clean runs that cover `local_pcs` and `req`. Returns (complete, minimal runs, info).
+
+        `extra` inputs run first. They are proposals like the solver's and count only through their runs.
+        """
         p = (self.p0, self.p1, self.p2, self.p3)
         mega = tuple(MEGA + 0x10000 + 0x20000 * i for i in range(4))
         seeds: list[Cfg] = [
+            *extra,
             (True, True, p, ()), (False, False, p, ()), (True, True, mega, ()), (True, True, (p[0], 0, 0, 0), ()),
             (False, True, p, ()), (True, True, (0, 0, 0, 0), ()), (True, True, (p[0], 1, 1, 1), ()),
             (False, False, (p[0], 0, 0, 0), ()),
@@ -368,6 +373,19 @@ def cfg_from_json(o: dict) -> tuple[Cfg, int]:
     return (bool(o["boot"]), bool(o["vpool"]), tuple(int(x, 16) for x in o["r"]), mem), int(o["ret"], 16)
 
 
+def read_seeds(path: Path) -> dict[int, tuple[Cfg, ...]]:
+    """Hand-derived start inputs per function: `{va: {"why": ..., "inputs": [{boot, vpool, r, mem}, ...]}}`."""
+    out: dict[int, tuple[Cfg, ...]] = {}
+    for va, row in json.loads(path.read_text(encoding="utf-8")).items():
+        cfgs = tuple(cfg_from_json({**o, "ret": "0x0"})[0] for o in row["inputs"])
+        for cfg in cfgs:
+            for a, _s, _v in cfg[3]:
+                if a & 3 or not in_supply_range(a, STACK_ARGS):
+                    raise ValueError(f"{va}: {a:#010x} must not be supplied")
+        out[int(va, 16)] = cfgs
+    return out
+
+
 def runs_receipt(runs: list[dict]) -> str:
     return hashlib.sha256(json.dumps(runs, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
@@ -431,8 +449,8 @@ def _init(tar: str, db: str, root: str) -> None:
     )
 
 
-def _build_one(item: tuple[int, int, float]) -> dict:
-    va, max_runs, max_seconds = item
+def _build_one(item: tuple[int, int, float, tuple[Cfg, ...]]) -> dict:
+    va, max_runs, max_seconds, extra = item
     h, index, book = _W["h"], _W["index"], _W["book"]
     res = resolve_row(h, index, book, _W["vas"], va)
     if isinstance(res, str):
@@ -440,7 +458,7 @@ def _build_one(item: tuple[int, int, float]) -> dict:
     entry_va, _wit, (local_pcs, raw, _c, _i, _b) = res
     req, dead = required_edges(h.img, book.md_strict, local_pcs, raw)
     try:
-        ok, keep, info = h.search(entry_va, local_pcs, req, max_runs, max_seconds)
+        ok, keep, info = h.search(entry_va, local_pcs, req, max_runs, max_seconds, extra)
     except UcError as exc:
         return {"va": va, "reason": f"uc:{exc}"}
     finally:
@@ -535,9 +553,10 @@ def cmd_build(args: argparse.Namespace) -> int:
             done[o["va"]] = o
     todo = [v for v in vas if v not in done]
     print(f"v16: {len(vas)} candidates, {len(todo)} to run, {args.jobs} workers", flush=True)
+    seeds = read_seeds(args.seed_file) if args.seed_file else {}
     log = args.progress.open("a", encoding="utf-8") if args.progress else None
     with _pool(args) as pool:
-        for n, r in enumerate(pool.imap(_build_one, [(v, args.max_runs, args.max_seconds) for v in todo], chunksize=4), 1):
+        for n, r in enumerate(pool.imap(_build_one, [(v, args.max_runs, args.max_seconds, seeds.get(v, ())) for v in todo], chunksize=4), 1):
             done[r["va"]] = r
             if log:
                 log.write(json.dumps(r, separators=(",", ":")) + "\n")
@@ -589,6 +608,7 @@ def main(argv: list[str] | None = None) -> int:
     b.add_argument("--max-runs", type=int, default=260)
     b.add_argument("--max-seconds", type=float, default=8.0)
     b.add_argument("--progress", type=Path, help="resumable per-function log")
+    b.add_argument("--seed-file", type=Path, help="JSON of hand-derived start inputs per function")
     b.add_argument("--out", type=Path)
     b.set_defaults(func=cmd_build)
     v.add_argument("--prune", action="store_true", help="drop rows that do not replay")
