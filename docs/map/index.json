@@ -64,7 +64,7 @@
     "imaging-pipeline": {
       "title": "Imaging pipeline: color, RAW, RCRAW and recording paths",
       "doc": "docs/map/imaging-pipeline.md",
-      "reviewed": "2026-12-27",
+      "reviewed": "2026-12-31",
       "evidence_span": "see record index"
     },
     "l2-kernel-boot": {
@@ -2853,6 +2853,26 @@
         "C63",
         "C64",
         "C66"
+      ],
+      "inactive_claims": []
+    },
+    "imaging.ilce7rm2-capture": {
+      "area": "imaging-pipeline",
+      "name": "ILCE-7RM2 SIO4 and still capture",
+      "kind": "module",
+      "address": null,
+      "aliases": [
+        "ILCE-7RM2",
+        "SIO4",
+        "CAIF",
+        "0x43730990",
+        "0xf2405800",
+        "0xf3121410",
+        "IBIS"
+      ],
+      "anchor": "imaging-pipeline.md#imaging-ilce7rm2-capture",
+      "active_claims": [
+        "C2000011"
       ],
       "inactive_claims": []
     },
@@ -17200,6 +17220,7 @@
     "E2000007": [{"area": "imaging-pipeline", "kind": "claim", "id": "C2000008", "file": "2000007-ilce6400-ec-gamma-publication.md", "status": "verified-offline"}],
     "E2000008": [{"area": "imaging-pipeline", "kind": "claim", "id": "C2000009", "file": "2000008-ilce6400-qemu-grid-stores.md", "status": "verified-offline"}],
     "E2000009": [{"area": "imaging-pipeline", "kind": "claim", "id": "C2000010", "file": "2000009-zve10-cinemadng-export-comparison.md", "status": "verified-offline"}],
+    "E2000010": [{"area": "imaging-pipeline", "kind": "claim", "id": "C2000011", "file": "2000010-ilce-7rm2-sio-capture.md", "status": "verified-offline"}],
     "E2001": [
       {"area": "imaging-pipeline", "kind": "claim", "id": "C114", "file": "2001-avcam-panorama-callback-registration-and-consumers.md", "status": "verified-offline"},
       {"area": "qemu-a6400", "kind": "claim", "id": "C232", "file": "2001-avcam-panorama-callback-registration-and-consumers.md", "status": "verified-offline"},
@@ -25783,6 +25804,7 @@
     "2000007-ilce6400-ec-gamma-publication.md": ["imaging-pipeline"],
     "2000008-ilce6400-qemu-grid-stores.md": ["imaging-pipeline"],
     "2000009-zve10-cinemadng-export-comparison.md": ["imaging-pipeline"],
+    "2000010-ilce-7rm2-sio-capture.md": ["imaging-pipeline"],
     "2001-avcam-panorama-callback-registration-and-consumers.md": ["imaging-pipeline", "qemu-a6400"],
     "2002-avcam-photo-geometry-selection-scaling-and-clipping.md": ["imaging-pipeline", "qemu-a6400"],
     "2003-avcam-panorama-row-overlap-and-allowance.md": ["imaging-pipeline", "qemu-a6400"],

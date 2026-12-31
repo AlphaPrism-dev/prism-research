@@ -103,6 +103,7 @@ For subject lookups (an address, symbol, device, or "is E0xxx still valid?") use
 | [External ILCE-6000 emulator receipt](evidence/external-a6000-emulator/README.md) | `sony-a6000` (CXD90014) machine, observations against the source build and boundaries; not an a6400 milestone |
 | [ILCE-7RM2 updater-only boot](evidence/2800002-ilce-7rm2-updater-boot.md) | Windows package, kernel identity, UC2 boot assumptions and offline checks |
 | ILCE-6000 look and shutter receipts: [3D LUT](evidence/external-a6000-lut/README.md), [gamma/matrix across a power cycle](evidence/external-a6000-picture-profiles/README.md), [silent shutter](evidence/external-a6000-silent-shutter/README.md) | External contributor results on physical ILCE-6000 3.21 (CXD90014), with hazards and limits; not an a6400 milestone |
+| [ILCE-7RM2 SIO4 and still capture](evidence/2000010-ilce-7rm2-sio-capture.md) | Stabilization replies, SIO3 packet sizes, event ordering and file-level checks |
 | [LIVE_CAMERA_EMULATOR_WORKFLOW.md](LIVE_CAMERA_EMULATOR_WORKFLOW.md) | Safe read-only live camera observation and emulator handoff workflow |
 | [NATIVE_USB_DEBUGGER.md](NATIVE_USB_DEBUGGER.md) | Native USB debugger protocol, per-body qualification and safety rules |
 | [MOD_LOADER_V2_DESIGN.md](MOD_LOADER_V2_DESIGN.md) | Mod Loader v2 guard, `ML2Q` v2 ASLR relocations, `core.bin`, and `SMOD v2` runtime specification |

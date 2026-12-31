@@ -198,7 +198,7 @@ the full record index. The **31** area pages at indexing time:
 | `storage-sd-backup` | Storage, SD card and backup service |
 | `menu-touch-ui` | Menu model and touch UI |
 | `mods` | Mod Loader and firmware mods |
-| `imaging-pipeline` | Color, RAW, RCRAW and recording paths |
+| `imaging-pipeline` | Color, RAW, RCRAW and recording paths plus [ILCE-7RM2 SIO4 and still capture](evidence/2000010-ilce-7rm2-sio-capture.md) |
 | `wifi-and-remote` | Wi-Fi and remote control |
 | `platform-multidevice` | `CXD90045` multi-device platform plus [ILCE-7RM2 updater-only boot](evidence/2800002-ilce-7rm2-updater-boot.md) (CXD90014) |
 | `a6400a-acquisition` | ILCE-6400A qualification and firmware acquisition |

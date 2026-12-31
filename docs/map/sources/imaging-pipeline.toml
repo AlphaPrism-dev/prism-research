@@ -6,10 +6,11 @@
 area = "imaging-pipeline"
 title = "Imaging pipeline: color, RAW, RCRAW and recording paths"
 scope = """
-av-cam CC 3D LUT and gamma, the Arrivederci/ARRI color work, debayer/PSF/detail stages, RAW develop, IMX284, CXD90045 DFE sensor front-end (DrvSGC0, SyncSeq, DfeTop, SLVS-EC, RdcW0), Open Gate and high-bit-depth paths, AIF DMA, the RCRAW probes, and the candidate mobile GPU 36-exposure ARW roll pipelines (SpektraFilm and fotufilm-engine)."""
+av-cam CC 3D LUT and gamma, the Arrivederci/ARRI color work, debayer/PSF/detail stages, RAW develop, IMX284, CXD90045 DFE sensor front-end (DrvSGC0, SyncSeq, DfeTop, SLVS-EC, RdcW0), Open Gate and high-bit-depth paths, AIF DMA, the RCRAW probes, and the candidate mobile GPU 36-exposure ARW roll pipelines (SpektraFilm and fotufilm-engine). ILCE-7RM2 4.01 adds a CXD90014 serial and still capture comparison."""
 evidence_span = "see record index"
-reviewed = "2026-12-27"
+reviewed = "2026-12-31"
 records = [
+  "E2000010",
   "E0898:a6400",
   "E0897:a6400",
   "E0896:a6400",
@@ -793,6 +794,7 @@ records = [
   "E2000009",
 ]
 deep_reviewed = [
+  "E2000010",
   "E0902:zve10",
   "E2000001",
   "E2000002",
@@ -801,6 +803,20 @@ deep_reviewed = [
   "E2000006",
   "E2000009",
 ]
+
+[[entity]]
+id = "imaging.ilce7rm2-capture"
+kind = "module"
+name = "ILCE-7RM2 SIO4 and still capture"
+aliases = ["ILCE-7RM2", "SIO4", "CAIF", "0x43730990", "0xf2405800", "0xf3121410", "IBIS"]
+summary = "Body-specific runtime reply checks, SIO3 shutter packets and the boundary between modeled events and saved images."
+
+[[claim]]
+id = "C2000011"
+entities = ["imaging.ilce7rm2-capture"]
+status = "verified-offline"
+text = "On ILCE-7RM2 4.01 the av-cam loop at 0x43730990 XORs 50 halfwords and tests against 0x0f0f. Seven external qtests cover the SIO4 reply fixture, SIO3 single-shot sequence, interrupts, second input, preview and compressed mosaic. This establishes no physical stabilization or sensor performance."
+evidence = ["E2000010"]
 
 [[entity]]
 id = "img.color-q18"
