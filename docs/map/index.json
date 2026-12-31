@@ -172,7 +172,7 @@
     "vcdcodec": {
       "title": "vcd_firmware.bin: IMOLA codec CPU firmware (MIPS32LE)",
       "doc": "docs/map/vcdcodec.md",
-      "reviewed": "2026-12-27",
+      "reviewed": "2026-12-31",
       "evidence_span": "see record index"
     },
     "viewunified2": {
@@ -12670,6 +12670,24 @@
       ],
       "inactive_claims": []
     },
+    "vcdcodec.ilce7rm2-beaune": {
+      "area": "vcdcodec",
+      "name": "ILCE-7RM2 Beaune recording and SA3 restart",
+      "kind": "module",
+      "address": null,
+      "aliases": [
+        "ILCE-7RM2",
+        "CXD90014",
+        "Beaune",
+        "Zoom NR",
+        "0x5de00c6a"
+      ],
+      "anchor": "vcdcodec.md#vcdcodec-ilce7rm2-beaune",
+      "active_claims": [
+        "C3600046"
+      ],
+      "inactive_claims": []
+    },
     "vcdcodec.bin": {
       "area": "vcdcodec",
       "name": "ILCE-6400 vcd_firmware.bin (codec partition)",
@@ -20344,6 +20362,7 @@
       {"area": "vcdcodec", "kind": "claim", "id": "C3600045", "file": "3600035-vcdcodec-observed-ring.md", "status": "verified-offline"},
       {"area": "vcdcodec", "kind": "frontier", "id": "F04", "file": "3600035-vcdcodec-observed-ring.md"}
     ],
+    "E3600036": [{"area": "vcdcodec", "kind": "claim", "id": "C3600046", "file": "3600036-ilce-7rm2-beaune-recording.md", "status": "verified-offline"}],
     "E3700001": [{"area": "viewunified2", "kind": "claim", "id": "VWU08", "file": "3700001-viewunified2-live-snapshot-vtable-and-rec-dag-promotion.md", "status": "verified-offline"}],
     "E3700002": [{"area": "viewunified2", "kind": "claim", "id": "C3700001", "file": "3700002-viewunified2-orientation-af-getters-replay.md", "status": "verified-offline"}],
     "E3700003": [{"area": "viewunified2", "kind": "claim", "id": "C3700002", "file": "3700003-viewunified2-orientation-af-setters-and-resets-replay.md", "status": "verified-offline"}],
@@ -26794,6 +26813,7 @@
     "3600033-vcdcodec-command-results.md": ["vcdcodec"],
     "3600034-vcdcodec-result-ring.md": ["vcdcodec"],
     "3600035-vcdcodec-observed-ring.md": ["vcdcodec"],
+    "3600036-ilce-7rm2-beaune-recording.md": ["vcdcodec"],
     "3700001-viewunified2-live-snapshot-vtable-and-rec-dag-promotion.md": ["viewunified2"],
     "3700002-viewunified2-orientation-af-getters-replay.md": ["viewunified2"],
     "3700003-viewunified2-orientation-af-setters-and-resets-replay.md": ["viewunified2"],

@@ -16,13 +16,14 @@ through MIPS queue 3 and separate channel, VBB controller and driver calls.
 E3600031 traces the two INIT endpoints, service binding and channel-zero routing.
 E3600033 compares the two register paths and seven ARM consumers.
 E3600034 follows late error results through both CPU consumers.
-E3600035 checks captured HLE records and return operands in the original writer."""
+E3600035 checks captured HLE records and return operands in the original writer.
+E3600036 compares a separate ILCE-7RM2 external Beaune path and Zoom NR replay."""
 not_covered = """
 Any shard/function map of the 5,445,340-byte image, the IMOLA decoder playback path, the ARM
 side of the encoder start message beyond the shared format values, the QEMU IMOLA model
 layers, and any physical capture. No camera byte was read for this area."""
 evidence_span = "see record index"
-reviewed = "2026-12-27"
+reviewed = "2026-12-31"
 records = [
   "E0815:pre-imola-donor-audit",
   "E0850",
@@ -64,6 +65,7 @@ records = [
   "E3600028",
   "E3600029",
   "E3600032",
+  "E3600036",
 ]
 deep_reviewed = [
   "E0815:pre-imola-donor-audit",
@@ -94,7 +96,22 @@ deep_reviewed = [
   "E3600028",
   "E3600029",
   "E3600032",
+  "E3600036",
 ]
+
+[[entity]]
+id = "vcdcodec.ilce7rm2-beaune"
+kind = "module"
+name = "ILCE-7RM2 Beaune recording and SA3 restart"
+aliases = ["ILCE-7RM2", "CXD90014", "Beaune", "Zoom NR", "0x5de00c6a"]
+summary = "External PCIe codec on ILCE-7RM2 4.01 and a separate scalar replay of the audio stop response."
+
+[[claim]]
+id = "C3600046"
+entities = ["vcdcodec.ilce7rm2-beaune"]
+status = "verified-offline"
+text = "The external ILCE-7RM2 4.01 model recorded two 36-frame UHD 25p clips with moving bars and silent LPCM in one boot. Three offline Zoom NR replays changed share +0x1f8 from 2 to 3 at 0x5de00c6a. Separate tests verified a 24 s recording and 36 ordered display surfaces during short playback. Reliable player exit and sustained recording remain open."
+evidence = ["E3600036"]
 
 [[entity]]
 id = "vcdcodec.bin"
