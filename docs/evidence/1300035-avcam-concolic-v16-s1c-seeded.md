@@ -97,8 +97,8 @@ registers, object fields and words of `.data` and `.bss`:
   (`0x0021fe00..0x0021fe3f`).
 - `0x63a5a846` gets one MMIO word: `0xf0102110 = 1`, bit 0 of the channel register
   that the function polls, in the run that returns -3.
-- `0x638d29a8` gets one word of heap memory, at `0x0001a724` or `0x240d0724`,
-  which is the field `+0x6724` of its context object in that run.
+- `0x638d29a8` gets one word in one of the VM's scratch objects, at `0x0001a724` or
+  `0x240d0724`, which is the field `+0x6724` of its context object in that run.
 
 No code, constant or link-time pointer is supplied.
 
