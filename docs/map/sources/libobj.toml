@@ -52,6 +52,7 @@ records = [
   "E2400025",
   "E2400026",
   "E2400027",
+  "E2400028",
 ]
 deep_reviewed = [
   "E0483",
@@ -95,6 +96,7 @@ deep_reviewed = [
   "E2400025",
   "E2400026",
   "E2400027",
+  "E2400028",
 ]
 
 [[entity]]
@@ -530,6 +532,13 @@ entities = ["libObj.so", "libobj.infmovieencoder", "libobj.movie-start-readiness
 status = "verified-offline"
 text = "For the ILCE-6400 v2.00 manual movie model, unsigned MWF completion values 0 and 4 reach the audio-ready branch. Operation 7 sets +0x31d independently of video at +0x31c. Two full-system HD series contain 33 successful information lookups and four selections of view action 9. On the final attempt in each series the video flag was set, the audio completion was absent and the last three queries returned integer 0 despite channel creation. Separate QMP-only controls reproduce the incomplete restart in the emulator. No physical DSP or camera claim."
 evidence = ["E2400027"]
+
+[[claim]]
+id = "C2400025"
+entities = ["libObj.so", "libobj.shard-map"]
+status = "verified-offline"
+text = "In the ILCE-6400 2.00 updater libObj.so, five O9R exports have replayed contracts. rm_reg_init maps the graphics registers once through the graphics driver and /dev/mem and closes both files after a failure; rm_reg_exit undoes it only if they are in use; rm_kick_thread_init registers its end routine once; CEC_init makes a new object at each call but starts the service only if it does not run; CEC_exit deletes the object without clearing the pointer to it. Unicorn 2.1.4 replay with no Sony function replaced matched the same steps run one by one in memory, call order and arguments in 22 of 22 cases. The driver answers were made up, and the path with a graphics memory pool was not run."
+evidence = ["E2400028"]
 
 [[frontier]]
 id = "FOBJ01"

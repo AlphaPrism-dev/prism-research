@@ -6497,7 +6497,8 @@
         "C2400021",
         "C2400022",
         "C2400023",
-        "C2400024"
+        "C2400024",
+        "C2400025"
       ],
       "inactive_claims": [
         "OBJ14"
@@ -6557,7 +6558,8 @@
         "C2400020",
         "C2400021",
         "C2400022",
-        "C2400023"
+        "C2400023",
+        "C2400025"
       ],
       "inactive_claims": []
     },
@@ -18597,6 +18599,7 @@
     "E2400025": [{"area": "libobj", "kind": "claim", "id": "C2400022", "file": "2400025-libobj-dial-service-replay.md", "status": "verified-offline"}],
     "E2400026": [{"area": "libobj", "kind": "claim", "id": "C2400023", "file": "2400026-libobj-sensor-service-replay.md", "status": "verified-offline"}],
     "E2400027": [{"area": "libobj", "kind": "claim", "id": "C2400024", "file": "2400027-movie-start-readiness.md", "status": "verified-offline"}],
+    "E2400028": [{"area": "libobj", "kind": "claim", "id": "C2400025", "file": "2400028-libobj-device-service-replay.md", "status": "verified-offline"}],
     "E2401": [
       {"area": "imaging-pipeline", "kind": "claim", "id": "C2401", "file": "2401-avcam-panorama-sweep-end-record-producer.md", "status": "verified-offline"},
       {"area": "qemu-a6400", "kind": "claim", "id": "C626", "file": "2401-avcam-panorama-sweep-end-record-producer.md", "status": "verified-offline"}
@@ -26223,6 +26226,7 @@
     "2400025-libobj-dial-service-replay.md": ["libobj"],
     "2400026-libobj-sensor-service-replay.md": ["libobj"],
     "2400027-movie-start-readiness.md": ["libobj"],
+    "2400028-libobj-device-service-replay.md": ["libobj"],
     "2401-avcam-panorama-sweep-end-record-producer.md": ["imaging-pipeline", "qemu-a6400"],
     "2402-avcam-panorama-composition-geometry.md": ["imaging-pipeline", "qemu-a6400"],
     "2403-avcam-gamma-inverse-interpolation-scalar.md": ["imaging-pipeline", "qemu-a6400"],

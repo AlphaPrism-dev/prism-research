@@ -329,7 +329,7 @@ class BackupMachine(base.UpdaterMachine):
         if len(leaves) != len(KERNEL_LEAVES):
             raise ReplayError("the stock kernel leaf set differs")
         kernel.symbols.update(leaves)
-        backup.BackupBridge.initialize_backup(SimpleNamespace(kernel=kernel), preset)
+        backup.BackupBridge.initialize_kernel_backup(kernel, preset)
         self.preset_span = (backup.PRESET, len(preset))
         self.layout = backup.BK4PresetState(preset, backup.DEFAULT_PRESET_SHA256)  # item offsets
         kernel.cpu.mem_protect(backup.PRESET, (len(preset) + 0xFFF) & ~0xFFF, stock.RW)
