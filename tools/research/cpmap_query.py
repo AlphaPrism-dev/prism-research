@@ -12,6 +12,8 @@ Every answer prints the item's state label (UNMAPPED/LOCATED/DECODED/CONTRACT/RE
 with ``needs-runtime`` where set) and the verifier mark (PASS/FAIL/unverified). The map is
 static: ``LOCATED`` is a tool-found lead, never a runtime observation. The command writes
 nothing. Without ``artifacts/analysis/cpmap/cpmap.sqlite`` only the shard fields are shown.
+An address missing from the census falls back to the annotation ledger
+(``docs/map/annotations/cp.toml``, F-177).
 """
 from __future__ import annotations
 
@@ -21,6 +23,8 @@ from pathlib import Path
 import re
 import sqlite3
 import sys
+
+from project_paths import PROJECT_ROOT
 
 try:
     from tools.research import cpmap_domains as domains
@@ -51,7 +55,9 @@ def _hx(v: int) -> str:
 
 
 class Index:
-    def __init__(self, map_dir: Path, db_path: Path):
+    def __init__(self, map_dir: Path, db_path: Path, root: Path = PROJECT_ROOT):
+        self.root = root
+        self._ledger: dict[int, list[dict]] | None = None
         self.items: dict[str, dict[str, tuple[str, dict]]] = {m: {} for m in shards.METRICS}
         for did, s in shards.load_all(map_dir).items():
             for m, f, k in shards.METRIC_FIELDS:
@@ -73,6 +79,16 @@ class Index:
     def get(self, metric: str, key: str) -> tuple[str | None, dict | None]:
         v = self.items[metric].get(key)
         return (v[0], v[1]) if v else (None, None)
+
+    def ledger_entries(self, addr: int) -> list[dict]:
+        """Annotation-ledger entries for ``addr`` (F-177); empty when the ledger has none."""
+        if self._ledger is None:
+            try:
+                from tools.research import annotations
+                self._ledger = annotations.ledger_entries(self.root).get("cp", {})
+            except Exception:   # a ledger error is reported by `annotations check`, not here
+                self._ledger = {}
+        return self._ledger.get(addr & ~1, [])
 
     def q(self, sql: str, args: tuple = ()) -> list[sqlite3.Row]:
         return self.db.execute(sql, args).fetchall() if self.db else []
@@ -117,6 +133,28 @@ def _head(kind: str, key: str, domain: str | None, item: dict | None) -> list[st
 def _state_of(ix: Index, metric: str, key: str) -> str:
     _, it = ix.get(metric, key)
     return label(it) if it else "not in the map"
+
+
+def _ledger_lines(entries: list[dict]) -> list[str]:
+    out: list[str] = []
+    for e in entries:
+        if e["kind"] == "comment":
+            line = f"  annotation ledger cp comment: {e['text']}"
+        else:
+            line = f"  annotation ledger cp {e['kind']}: {e['name']}"
+            if e.get("slot"):
+                line += f" ({e['slot']})"
+            if e.get("comment"):
+                line += f" - {e['comment']}"
+        if e.get("evidence"):
+            line += f" [{', '.join(e['evidence'])}]"
+        out.append(line)
+    return out
+
+
+def _missing(prefix: str) -> str:
+    return (f"{prefix} not in the map (no site, page or function); "
+            "annotation ledger cp has no entry (see docs/map/annotations/cp.toml)")
 
 
 def describe_register(ix: Index, addr: int) -> list[str] | None:
@@ -295,7 +333,14 @@ def answer(ix: Index, arg: str) -> list[str]:
         v = int(m.group(2), 16) if m.group(2).startswith("0x") else int(m.group(2), 16)
         kind = (m.group(1) or "fn").lower()
         r = describe_register(ix, v) if kind.startswith("reg") else describe_function(ix, v)
-        return r or [f"[{kind.upper()} {a}] not in the map"]
+        if r:
+            return r
+        if kind.startswith("reg"):
+            return [f"[{kind.upper()} {a}] not in the map (no register entry)"]   # no ledger holds registers
+        ledger = _ledger_lines(ix.ledger_entries(v))
+        if ledger:
+            return [f"[{kind.upper()} {a}] not in the CP census shards; annotation ledger cp:"] + ledger
+        return [_missing(f"[{kind.upper()} {a}]")]
     r = describe_text(ix, a)
     if r:
         return r
@@ -310,7 +355,12 @@ def answer(ix: Index, arg: str) -> list[str]:
                 r = describe_page(ix, domains.page_of(v))
                 if r:
                     out += r
-            return out or [f"[ADDRESS {a}] not in the map (no site, page or function)"]
+            if out:
+                return out
+            ledger = _ledger_lines(ix.ledger_entries(v))
+            if ledger:
+                return [f"[ADDRESS {a}] not in the CP census shards; annotation ledger cp:"] + ledger
+            return [_missing(f"[ADDRESS {a}]")]
         for fn in (describe_intid, describe_task):
             r = fn(ix, v)
             if r:

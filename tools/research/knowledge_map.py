@@ -1175,8 +1175,9 @@ ADDR_FIELDS = ("entry", "record", "stack_addr", "addr", "address", "base", "key"
 
 
 def address_hits(value: int, root: Path = PROJECT_ROOT, limit: int = 20) -> list[str]:
-    """F-043: cp-map shard records and annotation ledger names that carry ``value`` (an
-    address term) in an address field (``entry``, ``record``, ``stack_addr``, ``key``, ...)."""
+    """F-043/F-177: cp-map shard records and annotation ledger entries (names and
+    comments) that carry ``value`` (an address term) in an address field (``entry``,
+    ``record``, ``stack_addr``, ``key``, ...)."""
     def as_int(text) -> int | None:
         m = re.search(r"0x([0-9a-fA-F]+)$", str(text))
         return int(m.group(1), 16) if m else None
@@ -1206,11 +1207,13 @@ def address_hits(value: int, root: Path = PROJECT_ROOT, limit: int = 20) -> list
             continue
     try:
         from tools.research import annotations
-        for program, names in annotations.ledger_names(root).items():
-            for addr in (value, value & ~1):
-                if addr in names:
-                    lines.append(f"[ledger {program}] {addr:#x} {names[addr]}")
-                    break
+        addr = value & ~1
+        for program, entries in annotations.ledger_entries(root).items():
+            for entry in entries.get(addr, []):
+                if entry["kind"] == "comment":
+                    lines.append(f"[ledger {program}] {addr:#x} comment: {entry['text']}")
+                else:
+                    lines.append(f"[ledger {program}] {addr:#x} {entry['name']}")
     except Exception:   # a ledger error is reported by `annotations check`, not here
         pass
     return lines[:limit]
@@ -1280,12 +1283,22 @@ def query(term: str, root: Path = PROJECT_ROOT, *, short: bool = False, limit: i
     if eid_match:
         files = catalog.get(f"E{eid_match.group(1)}", [])
         lines.append("Evidence files: " + (", ".join(files) if files else "none"))
-    if re.fullmatch(r"0x[0-9a-f]+", needle):
+    is_hex_addr = bool(re.fullmatch(r"0x[0-9a-f]+", needle))
+    if is_hex_addr:
         extra = address_hits(int(needle, 16), root)
         if extra:
             lines += extra + ["(details: python -m tools.research.cpmap_query; a6700_refs who <addr>)"]
     if not lines:
-        return f"No map entry for {term!r}. Areas mapped: {', '.join(a.name for a in areas)}.\n"
+        message = f"No map entry for {term!r}. Areas mapped: {', '.join(a.name for a in areas)}."
+        if is_hex_addr:
+            try:
+                from tools.research import annotations
+                ledgers = [f"docs/map/annotations/{p}.toml" for p in annotations.ledger_programs(root)]
+            except Exception:   # a ledger error is reported by `annotations check`, not here
+                ledgers = []
+            if ledgers:
+                message += f" No annotation ledger entry either; see {', '.join(ledgers)}."
+        return message + "\n"
     return "\n".join(lines).rstrip() + "\n"
 
 

@@ -321,14 +321,6 @@ Count occurrences per entry (a bullet that names several runs or tasks counts ea
 - Idea: render and test against a pinned `STATUS_SNAPSHOT` (as the sync test's name suggests) instead of the live
   coverage, or drop the committed-equals-live assertions.
 
-### F-177 CP addresses are "not in the map" for `knowledge_map query` and `cpmap_query`
-- Type: improvement
-- Category: docs/map
-- Status: proposed
-- Occurrences:
-  - 2026-12-10 E9750 (E9746, E9747 notes): `knowledge_map query 0x1C0EF0 / 0x1BE66C / 0x1CBD5C / 0x68EE1E / 0x1D3CF4` and `cpmap_query 0x1BE66C 0x1C0EF0` all print "No map entry"; the only CP names are in `docs/map/annotations/cp.toml`. Cost: two wasted calls per agent.
-- Idea: when the address is a CP address, fall back to the ledger (`annotations export cp`) and print the ledger name, or say "no map entry; see the ledger".
-
 ### F-192 Timer and event-unit registers are read one helper call at a time
 - Type: improvement
 - Category: turn-sink

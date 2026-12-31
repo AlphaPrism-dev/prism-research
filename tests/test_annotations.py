@@ -274,6 +274,28 @@ class MultiProgramTest(AnnotationsTest):
         vt = tomllib.loads(path.read_text(encoding="utf-8"))["vtable"][0]
         self.assertEqual([s["name"] for s in vt["slot"]], ["getFlag", "run"])
 
+    def test_ledger_entries_covers_names_and_comments(self):
+        path = Path(self.tmp.name) / "docs" / "map" / "annotations" / "cp.toml"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        text = (LEDGER.replace('program = "fx"', 'program = "cp"').replace("note:E0002", "E0001")
+                .replace('prototype = "u32 getFlag(Obj * this)"',
+                         'prototype = "u32 getFlag(Obj * this)"\nevidence = ["E0001"]'))
+        text += ('\n[[label]]\naddr = 0x1210\nname = "NS::Obj::data"\nevidence = ["E0001"]\n'
+                 '\n[[comment]]\naddr = 0x1208\ntext = "flag byte"\nevidence = ["E0001"]\n'
+                 '\n[[comment]]\naddr = 0x120B\ntext = "odd address comment"\nevidence = ["E0001"]\n')
+        path.write_text(text, encoding="utf-8")
+        entries = an.ledger_entries(Path(self.tmp.name))["cp"]
+        self.assertEqual([e["kind"] for e in entries[0x1100]], ["vtable slot"])
+        self.assertEqual(entries[0x1100][0]["slot"], "NS::Obj+0x4")
+        self.assertEqual(entries[0x1100][0]["evidence"], ["E0001"])   # slot evidence is kept
+        self.assertEqual(entries[0x1200][0]["name"], "NS::Obj::execute")
+        self.assertEqual(entries[0x1210][0]["kind"], "label")
+        self.assertEqual(entries[0x1210][0]["evidence"], ["E0001"])   # label evidence is kept
+        self.assertEqual(entries[0x1208][0]["text"], "flag byte")
+        # An odd address in a comment is stored under its Thumb-cleared key.
+        self.assertEqual(entries[0x120A][0]["text"], "odd address comment")
+        self.assertNotIn(0x120B, entries)
+
     def test_base_key_ignores_ledger_changes(self):
         ex = an.export(tomllib.loads(LEDGER), index_entries=[1, 2])
         ex2 = an.export(tomllib.loads(LEDGER.replace("execute", "run")), index_entries=[1, 2])

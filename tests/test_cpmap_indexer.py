@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import shutil
 import sqlite3
+import tempfile
 import unittest
 from unittest import mock
 
@@ -345,6 +346,53 @@ class QueryTests(IndexerTestCase):
         self.assertIn("not in the map", self.text("0xF42AFFFC"))
         self.assertIn("cannot parse", self.text("hello world"))
         self.assertIn("not in the INTNO table", self.text("intid:0x7ff"))
+
+    def test_ledger_fallback_for_addresses_outside_the_census(self):   # F-177
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "docs" / "evidence").mkdir(parents=True)
+            (root / "docs" / "evidence" / "0001-fixture.md").write_text("# x\n", encoding="utf-8")
+            ann = root / "docs" / "map" / "annotations"
+            ann.mkdir(parents=True)
+            (ann / "cp.toml").write_text(
+                'schema = 1\nprogram = "cp"\nimage = "missing.bin"\nbase = 0x0\n'
+                'language = "ARM:LE:32:v7"\narch = "arm32"\n'
+                '[[function]]\naddr = 0x1C0EF0\n'
+                'name = "ThroughEventExec::Dispatch"\nevidence = ["E0001"]\n'
+                '[[vtable]]\naddr = 0xCF621C\nclass = "InfraBB::Function::ExecModeHandler"\n'
+                'slots = 12\nevidence = ["E0001"]\n'
+                '[[vtable.slot]]\noffset = 0x14\nname = "executeEvent"\nimpl = 0x1BE66C\n'
+                'evidence = ["E0001"]\n'
+                '[[label]]\naddr = 0x1C15C2\nname = "ThroughEventExec::Evt_B1"\nevidence = ["E0001"]\n'
+                '[[comment]]\naddr = 0x68EE1E\ntext = "flag byte"\nevidence = ["E0001"]\n',
+                encoding="utf-8")
+            ix = q.Index(self.map, self.db, root=root)
+            try:
+                t = "\n".join(q.answer(ix, "0x1BE66C"))
+                self.assertIn("annotation ledger cp vtable slot", t)
+                self.assertIn("InfraBB::Function::ExecModeHandler::executeEvent", t)
+                self.assertIn("[E0001]", t)
+                self.assertNotIn("not in the map", t)
+                t = "\n".join(q.answer(ix, "fn:0x1BE66D"))
+                self.assertIn("annotation ledger cp vtable slot", t)
+                t = "\n".join(q.answer(ix, "0x1C0EF0"))
+                self.assertIn("annotation ledger cp function", t)
+                self.assertIn("[E0001]", t)
+                t = "\n".join(q.answer(ix, "0x1C15C2"))
+                self.assertIn("annotation ledger cp label", t)
+                self.assertIn("[E0001]", t)
+                t = "\n".join(q.answer(ix, "0x68EE1E"))
+                self.assertIn("annotation ledger cp comment: flag byte", t)
+                self.assertIn("[E0001]", t)
+                t = "\n".join(q.answer(ix, "0x1D3CF4"))
+                self.assertIn("not in the map", t)
+                self.assertIn("has no entry", t)
+                self.assertIn("see docs/map/annotations/cp.toml", t)
+                t = "\n".join(q.answer(ix, "reg:0xF42AFFFC"))
+                self.assertIn("not in the map (no register entry)", t)
+                self.assertNotIn("annotation ledger", t)
+            finally:
+                ix.db.close()
 
     def test_cli_without_db_still_answers_from_shards(self):
         buf = io.StringIO()
