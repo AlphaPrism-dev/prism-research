@@ -175,6 +175,23 @@ class KoRelocTests(unittest.TestCase):
         self.assertEqual(d.region_arch(blob, 0x10)[0], "thumb")
         self.assertEqual(d.region_arch(blob, 0x400 + 0x20), ("arm", 1.0))
 
+    def test_region_arch_ignores_literal_pool_words(self):   # F-263
+        # Thumb code loading a 130-word literal pool whose values all look like A32 "always"
+        # condition words. The raw ratio is above the A32 threshold, but the pool is data.
+        pool = 130
+        block = bytearray(1024)
+        for i in range(pool):
+            addr = 2 * i
+            target = 4 * (80 + i)
+            imm = target - ((addr + 4) & ~3)
+            block[addr:addr + 2] = struct.pack("<H", 0x4800 | (imm // 4))
+        for i in range(pool):
+            block[4 * (80 + i):4 * (80 + i) + 4] = struct.pack("<I", 0xE0000000 + i)
+        block = bytes(block)
+        raw = sum(1 for w in struct.unpack("<256I", block) if w >> 28 == 0xE) / 256
+        self.assertGreaterEqual(raw, d.A32_AL_RATIO)
+        self.assertEqual(d.region_arch(block, 0), ("thumb", 0.0))
+
 
 class _FixtureCase(unittest.TestCase):
     @classmethod

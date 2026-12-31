@@ -40,8 +40,8 @@ defined in the module's own ``.text``, its ``target``. Section-relative relocati
 
 ``cp`` as the file (or ``--cp``) is ``cpapp-b.bin`` with ``--base 0x108000 --space ghidra`` unless
 those options are given. Without ``--arch``, ``disasm`` takes the mode of the 1 KiB block at the
-address (most of the image is Thumb; A32 regions such as 0x5D5C00..0x610800 decode as ``arm``) and
-``xrefs`` scans Thumb.
+address (most of the image is Thumb; A32 regions such as 0x5D5C00..0x610800 decode as ``arm``),
+leaving out words that PC-relative loads mark as literal pools (F-263), and ``xrefs`` scans Thumb.
 
 Usage, from the repository root:
 
@@ -1157,9 +1157,43 @@ A32_AL_RATIO = 0.5    # measured on cpapp-b.bin: per 1 KiB block the share of wo
                       # "always" condition is below 0.2 in Thumb code and above 0.6 in A32 code
 
 
+def _literal_pool_words(block: bytes, arch: str) -> set[int]:
+    """Word indexes of ``block`` that a PC-relative load in ``arch`` points at (literal pools).
+
+    F-263: pool data can carry the A32 "always" condition nibble (or lack it), so it must not
+    sway the mode guess. Both modes are decoded: the real loads mark the pool, and a false
+    match in the wrong mode can only drop a word from the ratio."""
+    n = len(block) // 4
+    found: set[int] = set()
+    if not n:
+        return found
+    md = _capstone(arch)
+    pc_reg = capstone.arm_const.ARM_REG_PC
+    for addr, insn in _iter_insns(md, block, 0, _CS_MODES[arch][2]):
+        if insn is None:
+            continue
+        for op in insn.operands:
+            if op.type != capstone.CS_OP_MEM or op.mem.base != pc_reg or op.mem.index != 0:
+                continue
+            if arch == "thumb":
+                target = ((addr + 4) & ~3) + op.mem.disp
+            else:
+                target = addr + 8 + op.mem.disp
+            if target % 4:
+                continue
+            index = target // 4
+            if 0 <= index < n:
+                found.add(index)
+    return found
+
+
 def region_arch(data: bytes, offset: int) -> tuple[str, float]:
     """``arm`` or ``thumb`` for the aligned 1 KiB block holding ``offset`` (A32 words carry
-    condition 0xE; Thumb halfwords rarely form such words), with the measured ratio."""
+    condition 0xE; Thumb halfwords rarely form such words), with the measured ratio.
+
+    Words a PC-relative load references as literal pools are left out of the ratio (F-263), so
+    a data block with the A32 nibble or an A32 block with a non-A32 literal pool does not flip
+    the guess."""
     lo = max(0, (offset // REGION_BLOCK) * REGION_BLOCK)
     block = data[lo:lo + REGION_BLOCK]
     n = len(block) // 4
@@ -1168,7 +1202,11 @@ def region_arch(data: bytes, offset: int) -> tuple[str, float]:
     words = array("I", block[:n * 4])
     if sys.byteorder != "little":
         words.byteswap()
-    ratio = sum(1 for w in words if w >> 28 == 0xE) / n
+    pools = _literal_pool_words(block, "arm") | _literal_pool_words(block, "thumb")
+    kept = [w for i, w in enumerate(words) if i not in pools]
+    if not kept:
+        return "thumb", 0.0
+    ratio = sum(1 for w in kept if w >> 28 == 0xE) / len(kept)
     return ("arm" if ratio >= A32_AL_RATIO else "thumb"), round(ratio, 2)
 
 
@@ -1190,8 +1228,8 @@ DATA_COVERAGE = 0.6   # below this share of decodable bytes in the picked mode t
 def apply_cp_alias(args) -> None:
     """F-129: ``cp`` (file) or ``--cp`` fills the CP image and its options that are not given.
     The CP image mixes Thumb (most of it) and A32 regions: ``disasm`` without ``--arch`` picks
-    the mode of the block at ``--addr`` (``region_arch``, reported on stderr); ``xrefs`` scans
-    Thumb unless ``--arch arm`` is given."""
+    the mode of the block at ``--addr`` (``region_arch``, reported on stderr; literal-pool words
+    are ignored, F-263); ``xrefs`` scans Thumb unless ``--arch arm`` is given."""
     if not (args.cp or args.file == "cp"):
         return
     args.file = str(PROJECT_ROOT / amap.resolve("cpapp-b.bin").path)
