@@ -6,10 +6,11 @@
 area = "platform-multidevice"
 title = "CXD90045 multi-device platform"
 scope = """
-Thirteen official updaters, nine kernels, command tables, IPC and call graphs, update-chain integrity, firmware signatures, additional bodies (ILCE-7RM4A, ILCE-7M3, ILCE-7RM3A QEMU profile) and the project checkpoint inventory."""
+Thirteen official updaters, nine kernels, command tables, IPC and call graphs, update-chain integrity, firmware signatures, additional bodies (ILCE-7RM4A, ILCE-7M3, ILCE-7RM3A QEMU profile) and the project checkpoint inventory. A separate external ILCE-7RM2 (CXD90014) record covers the updater and QEMU boot inputs."""
 evidence_span = "see record index"
-reviewed = "2026-12-01"
+reviewed = "2026-12-31"
 records = [
+  "E2800002",
   "notes/README.md",
   "notes/a6100-picture-profiles.md",
   "notes/bm74-playback-capture-receipts.md",
@@ -42,6 +43,21 @@ records = [
   "external-ilce7c-usb-ids/*",
   "manifests/*",
 ]
+deep_reviewed = ["E2800002"]
+
+[[entity]]
+id = "platform.ilce7rm2-updater"
+kind = "device"
+name = "ILCE-7RM2 updater-only boot"
+aliases = ["sony-a7r2", "CXD90014", "CX79500_UC2", "ILCE-7RM2", "3.0.27_nl-rt106"]
+summary = "The external sony-a7r2 machine supplies board state and a synthetic NAND for the 4.01 guest."
+
+[[claim]]
+id = "C2800001"
+entities = ["platform.ilce7rm2-updater"]
+status = "verified-offline"
+text = "The ILCE-7RM2 4.01 Windows updater contains a 3.0.27_nl-rt106 kernel and the inputs used by the external CXD90014 boot model. All 42 offline tests passed with the release build. The pinned contributor report separately records UC2 boot, capture and playback after restart. No per-unit calibration or physical support level follows."
+evidence = ["E2800002"]
 
 [[entity]]
 id = "platform.bodies"

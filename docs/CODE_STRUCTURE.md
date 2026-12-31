@@ -200,7 +200,7 @@ the full record index. The **31** area pages at indexing time:
 | `mods` | Mod Loader and firmware mods |
 | `imaging-pipeline` | Color, RAW, RCRAW and recording paths |
 | `wifi-and-remote` | Wi-Fi and remote control |
-| `platform-multidevice` | `CXD90045` multi-device platform |
+| `platform-multidevice` | `CXD90045` multi-device platform plus [ILCE-7RM2 updater-only boot](evidence/2800002-ilce-7rm2-updater-boot.md) (CXD90014) |
 | `a6400a-acquisition` | ILCE-6400A qualification and firmware acquisition |
 | `firmware-dumps` | Captured dump sets and cross-body partition identity |
 | `bionz-xr` | BIONZ XR (`CXD90057`) ILCE-6700 offline firmware |

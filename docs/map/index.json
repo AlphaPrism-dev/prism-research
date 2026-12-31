@@ -112,7 +112,7 @@
     "platform-multidevice": {
       "title": "CXD90045 multi-device platform",
       "doc": "docs/map/platform-multidevice.md",
-      "reviewed": "2026-12-01",
+      "reviewed": "2026-12-31",
       "evidence_span": "see record index"
     },
     "qemu-a6400": {
@@ -7560,6 +7560,24 @@
         "C11",
         "C12",
         "C13"
+      ],
+      "inactive_claims": []
+    },
+    "platform.ilce7rm2-updater": {
+      "area": "platform-multidevice",
+      "name": "ILCE-7RM2 updater-only boot",
+      "kind": "device",
+      "address": null,
+      "aliases": [
+        "sony-a7r2",
+        "CXD90014",
+        "CX79500_UC2",
+        "ILCE-7RM2",
+        "3.0.27_nl-rt106"
+      ],
+      "anchor": "platform-multidevice.md#platform-ilce7rm2-updater",
+      "active_claims": [
+        "C2800001"
       ],
       "inactive_claims": []
     },
@@ -19807,6 +19825,7 @@
     "E2798": [{"area": "dmm-idt", "kind": "claim", "id": "DMM2798", "file": "2798-idtdmm-d2b-libmprctrl-unit-tables-message-replay.md", "status": "verified-offline"}],
     "E2799": [{"area": "dmm-idt", "kind": "claim", "id": "DMM2799", "file": "2799-idtdmm-d2b-libobj-libinframakescenario-dmmaccess-grants.md", "status": "verified-offline"}],
     "E2800": [{"area": "dmm-idt", "kind": "claim", "id": "DMM2800", "file": "2800-idtdmm-d2b-userspace-own-builder-grants.md", "status": "verified-offline"}],
+    "E2800002": [{"area": "platform-multidevice", "kind": "claim", "id": "C2800001", "file": "2800002-ilce-7rm2-updater-boot.md", "status": "verified-offline"}],
     "E2801": [{"area": "dmm-idt", "kind": "claim", "id": "DMM2801", "file": "2801-idtdmm-d2b-avcam-sync-allocnew-builders-0x63c16054-0x63c13d48.md", "status": "verified-offline"}],
     "E2802": [{"area": "dmm-idt", "kind": "claim", "id": "DMM2802", "file": "2802-idtdmm-d2b-avcam-direct-allocnewwait-grants.md", "status": "verified-offline"}],
     "E2803": [{"area": "dmm-idt", "kind": "claim", "id": "DMM2803", "file": "2803-idtdmm-d2b-avcam-rendezvous-grants.md", "status": "verified-offline"}],
@@ -26550,6 +26569,7 @@
     "2798-idtdmm-d2b-libmprctrl-unit-tables-message-replay.md": ["dmm-idt"],
     "2799-idtdmm-d2b-libobj-libinframakescenario-dmmaccess-grants.md": ["dmm-idt"],
     "2800-idtdmm-d2b-userspace-own-builder-grants.md": ["dmm-idt"],
+    "2800002-ilce-7rm2-updater-boot.md": ["platform-multidevice"],
     "2801-idtdmm-d2b-avcam-sync-allocnew-builders-0x63c16054-0x63c13d48.md": ["dmm-idt"],
     "2802-idtdmm-d2b-avcam-direct-allocnewwait-grants.md": ["dmm-idt"],
     "2803-idtdmm-d2b-avcam-rendezvous-grants.md": ["dmm-idt"],
