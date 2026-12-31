@@ -17,7 +17,7 @@ E3600031 traces the two INIT endpoints, service binding and channel-zero routing
 E3600033 compares the two register paths and seven ARM consumers.
 E3600034 follows late error results through both CPU consumers.
 E3600035 checks captured HLE records and return operands in the original writer.
-E3600036 compares a separate ILCE-7RM2 external Beaune path and Zoom NR replay."""
+E3600036 covers ILCE-7RM2 Beaune recording, streaming playback, mailbox timing and a separate Zoom NR replay."""
 not_covered = """
 Any shard/function map of the 5,445,340-byte image, the IMOLA decoder playback path, the ARM
 side of the encoder start message beyond the shared format values, the QEMU IMOLA model
@@ -102,15 +102,15 @@ deep_reviewed = [
 [[entity]]
 id = "vcdcodec.ilce7rm2-beaune"
 kind = "module"
-name = "ILCE-7RM2 Beaune recording and SA3 restart"
-aliases = ["ILCE-7RM2", "CXD90014", "Beaune", "Zoom NR", "0x5de00c6a"]
-summary = "External PCIe codec on ILCE-7RM2 4.01 and a separate scalar replay of the audio stop response."
+name = "ILCE-7RM2 Beaune recording, playback and SA3 restart"
+aliases = ["ILCE-7RM2", "CXD90014", "Beaune", "Zoom NR", "0x5de00c6a", "0x8000c898", "0x5c004020", "0x5c00400c", "0x29cc90", "0x29cdbc", "0x29ce48"]
+summary = "External PCIe codec on ILCE-7RM2 4.01, DMA refill, mailbox timing, first-speed playback controls and a separate scalar replay of the audio stop response."
 
 [[claim]]
 id = "C3600046"
 entities = ["vcdcodec.ilce7rm2-beaune"]
 status = "verified-offline"
-text = "The external ILCE-7RM2 4.01 model recorded two 36-frame UHD 25p clips with moving bars and silent LPCM in one boot. Three offline Zoom NR replays changed share +0x1f8 from 2 to 3 at 0x5de00c6a. Separate runs verified a 24 s recording and 36 ordered playback surfaces with a return to the gallery after 48 silent audio blocks. Repeat playback and sustained recording remain open."
+text = "The external ILCE-7RM2 4.01 model recorded five short UHD25 clips in one boot and a separate 24 s take. The Sony player delivered 192 ordered pictures with FFmpeg reconstruction and QMP pacing, drained 256 PCM blocks and acknowledged all 203 results. First-speed forward and rewind each closed and returned to live view on separate boots. A masked inbox replay produced one FREE on tick 9. Three offline Zoom NR replays changed share +0x1f8 from 2 to 3 at 0x5de00c6a. Sustained recording and real-time playback remain open."
 evidence = ["E3600036"]
 
 [[entity]]

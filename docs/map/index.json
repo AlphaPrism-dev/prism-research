@@ -12672,7 +12672,7 @@
     },
     "vcdcodec.ilce7rm2-beaune": {
       "area": "vcdcodec",
-      "name": "ILCE-7RM2 Beaune recording and SA3 restart",
+      "name": "ILCE-7RM2 Beaune recording, playback and SA3 restart",
       "kind": "module",
       "address": null,
       "aliases": [
@@ -12680,7 +12680,13 @@
         "CXD90014",
         "Beaune",
         "Zoom NR",
-        "0x5de00c6a"
+        "0x5de00c6a",
+        "0x8000c898",
+        "0x5c004020",
+        "0x5c00400c",
+        "0x29cc90",
+        "0x29cdbc",
+        "0x29ce48"
       ],
       "anchor": "vcdcodec.md#vcdcodec-ilce7rm2-beaune",
       "active_claims": [
