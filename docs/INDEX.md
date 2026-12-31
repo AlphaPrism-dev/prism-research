@@ -105,6 +105,7 @@ For subject lookups (an address, symbol, device, or "is E0xxx still valid?") use
 | ILCE-6000 look and shutter receipts: [3D LUT](evidence/external-a6000-lut/README.md), [gamma/matrix across a power cycle](evidence/external-a6000-picture-profiles/README.md), [silent shutter](evidence/external-a6000-silent-shutter/README.md) | External contributor results on physical ILCE-6000 3.21 (CXD90014), with hazards and limits; not an a6400 milestone |
 | [ILCE-7RM2 SIO4 and still capture](evidence/2000010-ilce-7rm2-sio-capture.md) | Stabilization replies, SIO3 packet sizes, event ordering and file-level checks |
 | [LIVE_CAMERA_EMULATOR_WORKFLOW.md](LIVE_CAMERA_EMULATOR_WORKFLOW.md) | Safe read-only live camera observation and emulator handoff workflow |
+| [ILCE-7RM2 IMX251 and Beaune](evidence/1300037-ilce-7rm2-imx251-beaune.md) | IMX251 gain calculation, Beaune codec identity and limits of the 4K observations |
 | [NATIVE_USB_DEBUGGER.md](NATIVE_USB_DEBUGGER.md) | Native USB debugger protocol, per-body qualification and safety rules |
 | [MOD_LOADER_V2_DESIGN.md](MOD_LOADER_V2_DESIGN.md) | Mod Loader v2 guard, `ML2Q` v2 ASLR relocations, `core.bin`, and `SMOD v2` runtime specification |
 | [MOD_MANAGER_GUI.md](MOD_MANAGER_GUI.md) | Desktop/Web Mod Manager GUI, 1-click USB / SD-Boot install flows, and ledger restore |

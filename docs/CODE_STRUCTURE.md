@@ -205,7 +205,7 @@ the full record index. The **31** area pages at indexing time:
 | `firmware-dumps` | Captured dump sets and cross-body partition identity |
 | `bionz-xr` | BIONZ XR (`CXD90057`) ILCE-6700 offline firmware |
 | `ghidra-a6700` | Shared Ghidra projects and the a6700 program manifest |
-| `avcam` | `av-cam.bin` (`ILCE-6400` 2.00 & `ILCE-7M3` 4.04 ORIL RTOS maps) |
+| `avcam` | `av-cam.bin` (`ILCE-6400` 2.00 & `ILCE-7M3` 4.04 ORIL RTOS maps) plus [ILCE-7RM2 IMX251 and Beaune](evidence/1300037-ilce-7rm2-imx251-beaune.md) |
 | `dfeout` | DFE output path (`Ofmt` / `Mwrap` / `RdcW0` / `IIF` / `MIF`) |
 | `vcdcodec` | `vcd_firmware.bin` IMOLA MIPS32LE VCD codec CPU firmware (`#vcdcodec`) |
 | `spica` | `SPICA` & `CCNR` imaging/display blocks at `0xF3810000`/`0xF3850000` (`#spica`) |

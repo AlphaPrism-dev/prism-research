@@ -22,7 +22,7 @@
     "avcam": {
       "title": "av-cam.bin (ORIL RTOS) static index, cross-build translation, and shard maturity",
       "doc": "docs/map/avcam.md",
-      "reviewed": "2026-12-27",
+      "reviewed": "2026-12-31",
       "evidence_span": "see record index"
     },
     "bionz-xr": {
@@ -563,6 +563,25 @@
         "CPM04",
         "CPM19",
         "CPM20"
+      ],
+      "inactive_claims": []
+    },
+    "avcam.ilce7rm2-imager-codec": {
+      "area": "avcam",
+      "name": "ILCE-7RM2 IMX251 and Beaune",
+      "kind": "module",
+      "address": null,
+      "aliases": [
+        "ILCE-7RM2",
+        "IMX251",
+        "0x43716384",
+        "Beaune",
+        "104d:9093",
+        "SW_VER_03_11_03"
+      ],
+      "anchor": "avcam.md#avcam-ilce7rm2-imager-codec",
+      "active_claims": [
+        "C1300049"
       ],
       "inactive_claims": []
     },
@@ -16470,6 +16489,7 @@
       {"area": "avcam", "kind": "claim", "id": "C1300044", "file": "1300033-avcam-imola-irq.md", "status": "verified-offline"},
       {"area": "avcam", "kind": "claim", "id": "C1300045", "file": "1300033-avcam-imola-irq.md", "status": "verified-offline"}
     ],
+    "E1300037": [{"area": "avcam", "kind": "claim", "id": "C1300049", "file": "1300037-ilce-7rm2-imx251-beaune.md", "status": "verified-offline"}],
     "E1500001": [
       {"area": "dfeout", "kind": "claim", "id": "C1500001", "file": "1500001-dfeout-ofsgc-diagnostics.md", "status": "verified-offline"},
       {"area": "dfeout", "kind": "claim", "id": "C1500002", "file": "1500001-dfeout-ofsgc-diagnostics.md", "status": "verified-offline"},
@@ -25544,6 +25564,7 @@
     "1300031-avcam-imola-cold-channel.md": ["avcam"],
     "1300032-avcam-aip-positions.md": ["avcam"],
     "1300033-avcam-imola-irq.md": ["avcam"],
+    "1300037-ilce-7rm2-imx251-beaune.md": ["avcam"],
     "1500001-dfeout-ofsgc-diagnostics.md": ["dfeout"],
     "1600001-dmm-f03-rule0-headroom-and-dynamic-pool-resizing.md": ["dmm-idt"],
     "1600002-idtdmm-d2b-mass-dmm-ko-grant-verification.md": ["dmm-idt"],
