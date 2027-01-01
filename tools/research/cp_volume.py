@@ -73,9 +73,12 @@ WINDOWS = (
     (0xFE800000, 0x00000000, 0xFE800000, 0x00000000, 0x00500000, 0x00000000),
 )
 
-# File-placement manifest: ten 0x90-byte records inside block 1.  The manifest is
-# anchored relative to its block (+0x692D8, i.e. file 0x14D2D8 when block 1 sits at
-# its stock offset 0xE4000, so it moves with a grown block 0).
+# File-placement manifest: 0x90-byte records inside block 1, anchored relative to
+# the block so they follow a grown block 0.  This parser's legacy start is +0x692D8
+# (file 0x14D2D8 when block 1 sits at its stock offset 0xE4000), which walks the 10
+# records from \bonobo.bin.  E9313 corrected the full manifest to 11 records starting
+# at block +0x69248 (file 0x14D248, first record \sabin\idt_cam.bin); this parser
+# still omits that first record (pre-existing, left unchanged here).
 STOCK_BLOCK1_OFFSET = 0xE4000
 PLACEMENT_BLOCK_OFFSET = 0x692D8
 PLACEMENT_TABLE_OFFSET = STOCK_BLOCK1_OFFSET + PLACEMENT_BLOCK_OFFSET
@@ -343,12 +346,15 @@ class Block:
     def placement_records(self) -> tuple[PlacementRecord, ...]:
         """Parse the file-placement manifest, if this block contains it.
 
-        The table is anchored relative to the block at +0x692D8 (file 0x14D2D8 for
-        the stock block 1 at 0xE4000) and only exists inside block 1.  A record is
-        accepted only when both 64-bit halves carry the same non-zero space word and
-        the name slot starts with a backslash; the walk stops at the first record
-        that does not, so a different layout yields fewer records rather than
-        invented ones.
+        The table is anchored relative to the block at this parser's legacy start
+        +0x692D8 (file 0x14D2D8 for the stock block 1 at 0xE4000) and only exists
+        inside block 1.  E9313 corrected the full manifest to 11 records starting at
+        block +0x69248 (file 0x14D248, first record ``\\sabin\\idt_cam.bin``); this
+        parser still starts at +0x692D8 and omits that first record (pre-existing).
+        A record is accepted only when both 64-bit halves carry the same non-zero
+        space word and the name slot starts with a backslash; the walk stops at the
+        first record that does not, so a different layout yields fewer records
+        rather than invented ones.
         """
         data = self.volume.data
         start = PLACEMENT_BLOCK_OFFSET
@@ -389,6 +395,7 @@ class Volume:
             raise VolumeError("file is shorter than one BK4 header")
         self.data = data
         self.blocks: list[Block] = []
+        self.explicit_offsets = offsets is not None
         if offsets is not None:
             self._load_offsets(offsets)
             return
@@ -627,6 +634,8 @@ def mount_plan(volume: Volume, slot: str = "a") -> MountPlan:
 
 
 def _block_label(volume: Volume, block: Block) -> str:
+    if volume.explicit_offsets:
+        return f"@{block.offset:#x}"
     return "a" if block is volume.blocks[0] else chr(ord("a") + volume.blocks.index(block))
 
 
@@ -640,7 +649,9 @@ def _cmd_summary(path: Path, block_offsets: list[int] | None = None) -> int:
           f"sha256 {sha256_file(path)}")
     for block in volume.blocks:
         header = block.header
-        print(f"  block {_block_label(volume, block)} @{block.offset:#08x}: "
+        label = _block_label(volume, block)
+        position = label if volume.explicit_offsets else f"{label} @{block.offset:#08x}"
+        print(f"  block {position}: "
               f"base {header.base:#010x} span {header.span:#08x} "
               f"count {header.count} records {block.record_count} "
               f"+08 {header.word08:#010x} +28 {header.word28} +2c {header.word2c:#x} "
@@ -701,6 +712,10 @@ def _cmd_lookup(path: Path, resource_id: int, block_label: str | None,
     volume = Volume.load(path, offsets=block_offsets)
     blocks = volume.blocks
     if block_label:
+        if volume.explicit_offsets:
+            raise VolumeError(
+                "--block a|b selects by chain position and cannot be combined with "
+                "--block-offset; select the offset itself instead")
         index = ord(block_label) - ord("a")
         if index < 0 or index >= len(blocks):
             raise VolumeError(f"no block {block_label!r} in this file")
@@ -708,14 +723,15 @@ def _cmd_lookup(path: Path, resource_id: int, block_label: str | None,
     status = 0
     for block in blocks:
         label = _block_label(volume, block)
+        prefix = f"block {label}" if volume.explicit_offsets else f"map {label}"
         result = block.lookup(resource_id)
         if not result.found:
-            print(f"  map {label}: id {resource_id:#08x} not present")
+            print(f"  {prefix}: id {resource_id:#08x} not present")
             status = 1
             continue
         rec = result.record
         assert rec is not None
-        text = (f"  map {label}: id {resource_id:#08x} module {result.module:#x} "
+        text = (f"  {prefix}: id {resource_id:#08x} module {result.module:#x} "
                 f"item {result.item:#x} dir[{result.module:#x}]=({result.directory.count},"
                 f"{result.directory.first_index}) slot {result.record_index} "
                 f"record {rec.offset:#08x} tag {rec.tag:#x} off {rec.data_offset:#x} "

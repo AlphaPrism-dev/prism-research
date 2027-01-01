@@ -35,7 +35,8 @@ from tools.research.cp_volume import (
     slot_padding,
 )
 
-# The manifest is block-relative: stock file 0x14D2D8 minus stock block 1 at 0xE4000.
+# The parser's legacy manifest anchor is block-relative: stock file 0x14D2D8 minus
+# stock block 1 at 0xE4000 (E9313 notes the full manifest starts one record earlier).
 PLACEMENT_BLOCK_OFFSET = PLACEMENT_TABLE_OFFSET - 0xE4000
 
 REPO = Path(__file__).resolve().parents[1]
@@ -309,7 +310,55 @@ class ConstructedVolumeTest(unittest.TestCase):
                 status = main(["lookup", str(path), "0x00FA0182", "--block-offset", "0x3000"])
         self.assertEqual(status, 0)
         self.assertIn("0x00000008_09a08e00", out.getvalue())
-        self.assertIn("map a", out.getvalue())
+        self.assertIn("block @0x3000", out.getvalue())
+        self.assertNotIn("map a", out.getvalue())
+
+    def test_cli_lookup_grown_block0_with_only_block_b_offset(self) -> None:
+        moved_offset = 0x3000
+        data = (fa_block(0x00000004_110C4000, span=moved_offset) +
+                fa_block(0x00000008_09A08E00))
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "overlay.bin"
+            path.write_bytes(data)
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                status = main(["lookup", str(path), "0x00FA0182",
+                               "--block-offset", f"{moved_offset:#x}"])
+        self.assertEqual(status, 0)
+        text = out.getvalue()
+        self.assertIn("block @0x3000", text)
+        self.assertIn("0x00000008_09a08e00", text)
+        self.assertNotIn("0x00000004_110c4000", text)
+        self.assertNotIn("map a", text)
+
+    def test_cli_lookup_rejects_block_choice_with_explicit_offsets(self) -> None:
+        data = b"\x00" * 0x3000 + fa_block(0x00000008_09A08E00)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "fragment.bin"
+            path.write_bytes(data)
+            out = io.StringIO()
+            err = io.StringIO()
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                status = main(["lookup", str(path), "0x00FA0182",
+                               "--block", "b", "--block-offset", "0x3000"])
+        self.assertEqual(status, 2)
+        self.assertEqual(out.getvalue(), "")
+        self.assertIn("--block-offset", err.getvalue())
+
+    def test_cli_summary_and_header_explicit_labels(self) -> None:
+        data = b"\x00" * 0x3000 + fa_block(0x00000008_09A08E00)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "fragment.bin"
+            path.write_bytes(data)
+            for command in ("summary", "header"):
+                out = io.StringIO()
+                with contextlib.redirect_stdout(out):
+                    status = main([command, str(path), "--block-offset", "0x3000"])
+                text = out.getvalue()
+                self.assertEqual(status, 0)
+                self.assertIn("@0x3000", text)
+                self.assertNotIn("block a", text)
+                self.assertNotIn("map a", text)
 
     def test_cli_placement_with_explicit_block_offset(self) -> None:
         span = 0x6A000
@@ -325,6 +374,7 @@ class ConstructedVolumeTest(unittest.TestCase):
                 status = main(["placement", str(path), "--block-offset", "0x1000"])
         self.assertEqual(status, 0)
         self.assertIn("\\test.bin", out.getvalue())
+        self.assertIn("block @0x1000", out.getvalue())
         self.assertIn(f"{0x1000 + PLACEMENT_BLOCK_OFFSET:#x}", out.getvalue())
 
 
