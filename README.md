@@ -124,7 +124,7 @@ In QEMU the [ILCE-6400 guest closed ten movies across four IMOLA groups (E640001
 
 The [2026-11-30 offline suite](docs/TOOLCHAIN.md) recorded 4616 tests, including 500 skips.
 
-![Research status: demonstrated results and remaining boundaries](docs/images/research-status.svg?v=be15161e5c01)
+![Research status: demonstrated results and remaining boundaries](docs/images/research-status.svg?v=4d829811c189)
 
 [Test suite growth over time](docs/images/test-growth.svg) · [av-cam.bin deep-analysis progress](docs/images/avcam-status.svg) · [DFE output-path progress](docs/DFEOUT_RESEARCH_MAP.md) · [Current technical state](docs/CURRENT_STATE.md) · [Knowledge map](docs/map/README.md)
 

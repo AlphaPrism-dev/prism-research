@@ -7725,7 +7725,8 @@
       "active_claims": [
         "C2800001",
         "C2800002",
-        "C2800003"
+        "C2800003",
+        "C2800004"
       ],
       "inactive_claims": []
     },
@@ -15872,6 +15873,7 @@
     ],
     "E0815": [
       {"area": "platform-multidevice", "kind": "claim", "id": "C2800003", "file": "0815-a6400-cxd90045-10bit-pre-imola-donor-audit.md", "status": "verified-offline"},
+      {"area": "platform-multidevice", "kind": "claim", "id": "C2800004", "file": "0815-a6400-cxd90045-10bit-pre-imola-donor-audit.md", "status": "verified-offline"},
       {"area": "qemu-a6400", "kind": "claim", "id": "C939", "file": "0815-qemu-imola-gop-fidelity-matches-a-real-xavc-s-stream.md", "status": "verified-offline"},
       {"area": "qemu-a6400", "kind": "claim", "id": "C6400010", "file": "0815-qemu-imola-gop-fidelity-matches-a-real-xavc-s-stream.md", "status": "verified-offline"},
       {"area": "vcdcodec", "kind": "claim", "id": "VCD01", "file": "0815-a6400-cxd90045-10bit-pre-imola-donor-audit.md", "status": "verified-offline"},
@@ -19844,6 +19846,7 @@
       {"area": "platform-multidevice", "kind": "claim", "id": "C2800002", "file": "2800001-dsc-zv1-offline-profile-and-usb-identity.md", "status": "verified-offline"}
     ],
     "E2800002": [{"area": "platform-multidevice", "kind": "claim", "id": "C2800003", "file": "2800002-dsc-zv1-imola-422-and-libmpr-tkhd-contracts.md", "status": "verified-offline"}],
+    "E2800003": [{"area": "platform-multidevice", "kind": "claim", "id": "C2800004", "file": "2800003-dsc-zv1-cine422-bitrate-ecgamma-and-imx373e-map.md", "status": "verified-offline"}],
     "E2801": [{"area": "dmm-idt", "kind": "claim", "id": "DMM2801", "file": "2801-idtdmm-d2b-avcam-sync-allocnew-builders-0x63c16054-0x63c13d48.md", "status": "verified-offline"}],
     "E2802": [{"area": "dmm-idt", "kind": "claim", "id": "DMM2802", "file": "2802-idtdmm-d2b-avcam-direct-allocnewwait-grants.md", "status": "verified-offline"}],
     "E2803": [{"area": "dmm-idt", "kind": "claim", "id": "DMM2803", "file": "2803-idtdmm-d2b-avcam-rendezvous-grants.md", "status": "verified-offline"}],
@@ -26589,6 +26592,7 @@
     "2800-idtdmm-d2b-userspace-own-builder-grants.md": ["dmm-idt"],
     "2800001-dsc-zv1-offline-profile-and-usb-identity.md": ["platform-multidevice"],
     "2800002-dsc-zv1-imola-422-and-libmpr-tkhd-contracts.md": ["platform-multidevice"],
+    "2800003-dsc-zv1-cine422-bitrate-ecgamma-and-imx373e-map.md": ["platform-multidevice"],
     "2801-idtdmm-d2b-avcam-sync-allocnew-builders-0x63c16054-0x63c13d48.md": ["dmm-idt"],
     "2802-idtdmm-d2b-avcam-direct-allocnewwait-grants.md": ["dmm-idt"],
     "2803-idtdmm-d2b-avcam-rendezvous-grants.md": ["dmm-idt"],
