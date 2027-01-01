@@ -236,6 +236,13 @@ Count occurrences per entry (a bullet that names several runs or tasks counts ea
 - Occurrences:
   - 2026-12-12 E9870: callers in ARM-mode code (for example of the console reader `0x625B80`) were missing until `--all` was passed.
 
+### F-263 `a6700_disasm` guesses the instruction mode at literal pools and needs `--arch arm|thumb`
+- Type: improvement
+- Category: tooling
+- Status: open
+- Occurrences:
+  - 2026-12-12 E9870: disassembly around literal pools in the Bnb path produced wrong instructions until `--arch` was given.
+
 ### F-264 `a6700-wsl.exe` takes a tool module name, not a command
 - Type: improvement
 - Category: tooling

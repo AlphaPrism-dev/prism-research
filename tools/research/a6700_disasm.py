@@ -41,7 +41,8 @@ defined in the module's own ``.text``, its ``target``. Section-relative relocati
 ``cp`` as the file (or ``--cp``) is ``cpapp-b.bin`` with ``--base 0x108000 --space ghidra`` unless
 those options are given. Without ``--arch``, ``disasm`` takes the mode of the 1 KiB block at the
 address (most of the image is Thumb; A32 regions such as 0x5D5C00..0x610800 decode as ``arm``),
-leaving out words that PC-relative loads mark as literal pools (F-263), and ``xrefs`` scans Thumb.
+leaving out words that PC-relative loads in the block mark as literal pools (F-263), and
+``xrefs`` scans Thumb.
 
 Usage, from the repository root:
 
@@ -1157,12 +1158,31 @@ A32_AL_RATIO = 0.5    # measured on cpapp-b.bin: per 1 KiB block the share of wo
                       # "always" condition is below 0.2 in Thumb code and above 0.6 in A32 code
 
 
-def _literal_pool_words(block: bytes, arch: str) -> set[int]:
-    """Word indexes of ``block`` that a PC-relative load in ``arch`` points at (literal pools).
+def _load_words(insn: capstone.CsInsn) -> int:
+    """Number of 32-bit words a PC-relative load writes (2 for LDRD and VLDR dN, else 1)."""
+    mnemonic = insn.mnemonic.split(".")[0]
+    if mnemonic.startswith("ldrd") or mnemonic.startswith("ldrexd"):
+        return 2
+    if mnemonic.startswith("vldr"):
+        dest = next((op for op in insn.operands if op.type == capstone.CS_OP_REG), None)
+        if dest is not None and insn.reg_name(dest.reg).startswith("d"):
+            return 2
+    return 1
 
-    F-263: pool data can carry the A32 "always" condition nibble (or lack it), so it must not
-    sway the mode guess. Both modes are decoded: the real loads mark the pool, and a false
-    match in the wrong mode can only drop a word from the ratio."""
+
+def _literal_pool_words(block: bytes, arch: str) -> set[int]:
+    """Word indexes of ``block`` that a PC-relative load decoded in ``arch`` points at.
+
+    F-263: pool data can carry the A32 "always" condition nibble (or lack it), so it is left
+    out of the mode ratio. A load is trusted only when the 32-bit word holding it has the A32
+    condition nibble expected for ``arch`` (0xE for ``arm``, not 0xE for ``thumb``). That
+    rejects wrong-mode decodes of real instructions: for example the A32 prologue
+    ``push {fp, lr}`` (0xE92D4800) has low halfword 0x4800, which Thumb decodes as
+    ``ldr r0, [pc, #0]``, and ``push {r4, fp, lr}`` (0xE92D4810) likewise decodes as a Thumb
+    literal load. Multi-word loads (``ldrd``, ``vldr dN``) mark every word they cover.
+    Pools referenced by a load in a word with the other mode's nibble (for example a
+    conditional A32 load, whose word nibble is not 0xE) are missed and stay in the ratio; a
+    wrong-mode decode whose source word carries that mode's nibble can still mark a word."""
     n = len(block) // 4
     found: set[int] = set()
     if not n:
@@ -1171,6 +1191,12 @@ def _literal_pool_words(block: bytes, arch: str) -> set[int]:
     pc_reg = capstone.arm_const.ARM_REG_PC
     for addr, insn in _iter_insns(md, block, 0, _CS_MODES[arch][2]):
         if insn is None:
+            continue
+        word_index = addr // 4
+        if word_index >= n:
+            continue
+        nibble = block[word_index * 4 + 3] >> 4
+        if (arch == "arm" and nibble != 0xE) or (arch == "thumb" and nibble == 0xE):
             continue
         for op in insn.operands:
             if op.type != capstone.CS_OP_MEM or op.mem.base != pc_reg or op.mem.index != 0:
@@ -1182,8 +1208,9 @@ def _literal_pool_words(block: bytes, arch: str) -> set[int]:
             if target % 4:
                 continue
             index = target // 4
-            if 0 <= index < n:
-                found.add(index)
+            for step in range(_load_words(insn)):
+                if 0 <= index + step < n:
+                    found.add(index + step)
     return found
 
 
@@ -1191,9 +1218,10 @@ def region_arch(data: bytes, offset: int) -> tuple[str, float]:
     """``arm`` or ``thumb`` for the aligned 1 KiB block holding ``offset`` (A32 words carry
     condition 0xE; Thumb halfwords rarely form such words), with the measured ratio.
 
-    Words a PC-relative load references as literal pools are left out of the ratio (F-263), so
-    a data block with the A32 nibble or an A32 block with a non-A32 literal pool does not flip
-    the guess."""
+    Words that a recognized PC-relative load inside the same block points at as a literal
+    pool are left out of the ratio (F-263). Pools loaded from another block, or by a load
+    not recognized in its mode, stay in the ratio; a data or pool-only block with no such
+    load is counted in full and can still return ``arm``."""
     lo = max(0, (offset // REGION_BLOCK) * REGION_BLOCK)
     block = data[lo:lo + REGION_BLOCK]
     n = len(block) // 4
@@ -1228,8 +1256,9 @@ DATA_COVERAGE = 0.6   # below this share of decodable bytes in the picked mode t
 def apply_cp_alias(args) -> None:
     """F-129: ``cp`` (file) or ``--cp`` fills the CP image and its options that are not given.
     The CP image mixes Thumb (most of it) and A32 regions: ``disasm`` without ``--arch`` picks
-    the mode of the block at ``--addr`` (``region_arch``, reported on stderr; literal-pool words
-    are ignored, F-263); ``xrefs`` scans Thumb unless ``--arch arm`` is given."""
+    the mode of the block at ``--addr`` (``region_arch``, reported on stderr; words a
+    recognized PC-relative load in the block marks as literal pools are left out, F-263);
+    ``xrefs`` scans Thumb unless ``--arch arm`` is given."""
     if not (args.cp or args.file == "cp"):
         return
     args.file = str(PROJECT_ROOT / amap.resolve("cpapp-b.bin").path)
