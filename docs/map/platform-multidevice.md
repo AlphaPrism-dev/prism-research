@@ -4,7 +4,7 @@
 
 - **Scope:** Thirteen official updaters, nine kernels, command tables, IPC and call graphs, update-chain integrity, firmware signatures, additional bodies (ILCE-7RM4A, ILCE-7M3, ILCE-7RM3A QEMU profile) and the project checkpoint inventory.
 - **Evidence span:** see record index; last reviewed 2026-12-01.
-- **Deep review:** 0 of 36 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 0 of 37 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -161,8 +161,9 @@ Current knowledge:
 
 - **C2800001** `OFFLINE` DSC-ZV1 2.01 (Update_DSCZV1V201.exe 6b32c867, model 0x91020014, crypterName CXD90045) unpacks vmlinux.bin (af6d4e97, 3.0.27_nl-rt106+ SMP preempt mod_unload ARMv7) with ten decoded kallsyms (usb_gadgetcore_ioctl 0x602BCA2C) and stock UVC chain hashes (usbg_video.ko fa9405dc, usbg_audio.ko 18e182ac, libInfraStreamingUsb.so bd883ca8, libInfraUsbCmn.so 159f5a89, devno.ko df6eecc5); host-side read-only lsusb on a physical ZV-1 running 2.01 observes Mass Storage 054C:0C1A, MTP 054C:0C1B, PC Remote 054C:0C44, and USB Streaming 054C:0DE4. ([E2800001](../evidence/2800001-dsc-zv1-offline-profile-and-usb-identity.md), [E0477](../evidence/0477-bionz-x-platform-map-13-updaters.md), [E0479](../evidence/0479-uvc-is-a-module-package-delta.md), [E0480](../evidence/0480-ten-bodies-gain-kernel-symbols-offline.md))
 - **C2800002** `OFFLINE` Offline Unicorn Thumb-2 execution on DSC-ZV1 2.01 av-cam.bin (48db9510, ORIL v4 at 0x635C6000, IMX373E imager) verifies the SyncRCCalc tbb[0] 16:9-to-3:2 crop redirect (VA 0x6396A2C2, U16 0x1B14 -> 0x1B0E) and both VphCalcPanelAutoAspectBars LCD/EVF 3:2 desqueeze branches (VA 0x63DD5FA4 0xD007 -> 0xD005 and VA 0x63DD5FBE 0xD003 -> 0xD005) while leaving 4:3 and photo 3:2 cases untouched. ([E2800001](../evidence/2800001-dsc-zv1-offline-profile-and-usb-identity.md), [E0863](../evidence/0863-spica-irq74-ccnr-isr-ycpin-and-4k-tap-runtime-trace.md))
+- **C2800003** `OFFLINE` Offline Unicorn Thumb-2 execution on DSC-ZV1 2.01 av-cam.bin (48db9510) verifies sfmc_enc_codec_video input_image_chroma=0->1 at VA 0x63691BE6 (00 23 -> 01 23) and create_imola_enc_start_param at VA 0x63A15928 (stock compress=1 selects InputFormat=3 1.00 B/px 4:2:2; patched 26-byte window doubles InputBufferWidth for compress=0 InputFormat=4/5/6 while leaving compress=1 unchanged); ZV-1 DmmConfig.bin (9e9e53a7) carries eight 8,294,400 B (0x7E9000) 4K 1.00 B/px pool entries, and libmpr.so (9560859c) places the identical 12-byte-prologue tkhd serializer at +0x00859EC8. ([E2800002](../evidence/2800002-dsc-zv1-imola-422-and-libmpr-tkhd-contracts.md), [E0815](../evidence/0815-a6400-cxd90045-10bit-pre-imola-donor-audit.md), [E0822](../evidence/0822-ilce-7m3-hd-comp0-422-1080p-port-three-missing-imola-patches.md), [E0893](../evidence/0893-a6400-opengate-a3-live-tkhd-qemu-and-smod-v2.md))
 
-## Record index (129 files)
+## Record index (130 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -196,6 +197,7 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E0813](../evidence/0813-ilce-7rm4a-rear-keys-menu-and-two-function-pcie-card-reader.md) | 2026-12-01 | ILCE-7RM4A 1.13 in QEMU `sony-a7rm4a`: the rear keys reach the shooting screen and drive the stock menu; this body's PCIe card reader is one two-function O2 Micro device, and a hot-inserted card is admitted as SLOT 1 |  |  |
 | [E0816](../evidence/0816-ilce-7rm4a-sd-slot-1-and-2-admitted-with-live-view-prerequisites.md) | 2026-12-01 | ILCE-7RM4A 1.13 in QEMU `sony-a7rm4a`: both PCIe SD slots work — the card stall was the capture pipeline, and slot 2's sub-micro presence bit is byte 2 bit 6 |  |  |
 | [E2800001](../evidence/2800001-dsc-zv1-offline-profile-and-usb-identity.md) | 2027-01-01 | DSC-ZV1 (ZV-1) 2.01: offline firmware profile, UVC module hashes, and host-observed USB identities |  |  |
+| [E2800002](../evidence/2800002-dsc-zv1-imola-422-and-libmpr-tkhd-contracts.md) | 2027-01-01 | DSC-ZV1 (ZV-1) 2.01: offline Unicorn-verified IMOLA 4:2:2 / 10-bit input contracts, `DmmConfig.bin` 4K pools, and `libmpr.so` `tkhd` DAR serializer |  |  |
 | [E9106](../evidence/9106-a6100-open-gate-hd-catch-all-identity-and-profile.md) | 2026-12-03 | ILCE-6100 1.00: Open Gate's HD sites are selector catch-alls, the a6100/a6400 header words that differ, and the a6100 profile re-sourced from the 1.00 dump |  | Superseded:** the ILCE-6100 profile values sourced from E0482 (they describe the ILCE-6100A 1.01). E0482 itself is correct for the ILCE-6100A and is unchanged. |
 | [aes-key-blocks.tsv](../evidence/cross_model/aes-key-blocks.tsv) |  | attachment |  |  |
 | [command-delta.tsv](../evidence/cross_model/command-delta.tsv) |  | attachment |  |  |
