@@ -43,7 +43,7 @@ DSC_ZV1 = TargetProfile(
             "pc_remote": UsbPid(0x0C44, PID_TIER_OBSERVED),
             "usb_streaming": UsbPid(0x0DE4, PID_TIER_OBSERVED),
         },
-        bcd_device=None,
+        bcd_device=0x0200,
     ),
     modules={
         "usbg_video.ko": ModuleComponent(
@@ -118,7 +118,7 @@ DSC_ZV1 = TargetProfile(
         "usb": (
             EvidenceRef(
                 E2800001,
-                "read-only host lsusb on physical DSC-ZV1 2.01: 054C:0C1A (Mass Storage), 0C1B (MTP), 0C44 (PC Remote), 0DE4 (USB Streaming)",
+                "read-only host lsusb -v on physical DSC-ZV1 2.01 (bcdDevice 0x0200): 054C:0C1A (Mass Storage), 0C1B (MTP), 0C44 (PC Remote), 0DE4 (USB Streaming UVC/UAC1)",
             ),
         ),
         "modules.usbg_video.ko": (
@@ -142,7 +142,7 @@ DSC_ZV1 = TargetProfile(
     boundaries=(
         "Offline packaged firmware plus host-side read-only lsusb only: no live /proc, /dev/mem, GetModelInfo, or flash capture has been run on this body.",
         "uipc_queues is empty until a live read-only /proc/osal/uipc capture or body-specific disassembly is recorded.",
-        "bcd_device and product_code remain unknown until a verbose lsusb / native GetModelInfo pass is recorded.",
+        "product_code remains unknown until a native GetModelInfo pass is recorded.",
     ),
     notes="Reference CXD90045 UVC-capable body (DSC-ZV1 2.01, model 0x91020014).",
 )

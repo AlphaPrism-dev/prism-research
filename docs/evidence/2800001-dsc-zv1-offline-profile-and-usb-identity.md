@@ -83,6 +83,34 @@ Captured via `lsusb` on NixOS with the camera switched manually through its stoc
 | Unlabelled initial connect | `Bus 001 Device 030: ID 054c:0c19 Sony Corp. ZV-1` | `054C:0C19` | `observed` (also in `config.yaml` `normalUsbDescriptors`; mode label not pinned) |
 | USB Bus-powered | `Bus 001 Device 029: ID 054c:0830 Sony Corp. USB Bus-powered Device` | `054C:0830` | `observed` |
 
+### 2.1 Verbose `lsusb -v` descriptor summary (`bcdDevice = 0x0200`)
+
+Both `054C:0C1A` (Mass Storage) and `054C:0DE4` (USB Streaming) report USB 2.00 High Speed
+(480 Mbps), `bcdDevice = 0x0200` (`2.00`), `iManufacturer = "Sony"`, `iProduct = "ZV-1"`,
+Bus Powered (`500 mA`), `bMaxPacketSize0 = 64` (device serial number omitted):
+
+- **Mass Storage (`054C:0C1A`):** 1 interface (`bInterfaceClass = 8` Mass Storage,
+  `bInterfaceSubClass = 6` SCSI, `bInterfaceProtocol = 80` Bulk-Only), `EP 0x81 IN` (Bulk, 512 B)
+  and `EP 0x02 OUT` (Bulk, 512 B).
+- **USB Streaming (`054C:0DE4`):** 4 interfaces across two IADs (`EF/02/01`):
+  - **UVC 1.00 (Interfaces 0–1):** 48 MHz clock, 1 format (`FORMAT_MJPEG`, fixed-size samples),
+    1 frame (`1280×720`, `dwFrameInterval = 333333` [30.00 fps], `dwMaxVideoFrameBufferSize = 14,745,600`),
+    BT.709 primaries/transfer + SMPTE 170M matrix, **Bulk** `EP 0x81 IN` (`512 B`).
+  - **UAC 1.00 (Interfaces 2–3):** Stereo 2-ch (`L+R`), 16-bit PCM @ `48,000 Hz`,
+    Isochronous Async `EP 0x82 IN` (`1024 B`, `bInterval = 4`).
+
+### 2.2 Stock 4K XAVC S reference clip baseline (`C0320.MP4` + `C0320M01.XML`)
+
+Recorded in-camera on the same physical ZV-1 (`2.01`) and inspected offline with `ffprobe`:
+
+| property | observed stock value (`C0320.MP4`, `180,363,492 B`, `sha256: 00481068…5353d`) |
+| --- | --- |
+| Container / brand | `XAVC` (`XAVCmp42iso2`), 3 tracks (`avc1`, `twos`, `rtmd`) |
+| Video stream (track 1) | `H.264 High@L5.1`, `3840×2160`, `SAR 1:1`, `DAR 16:9`, `yuv420p` (`8-bit`), `color_range = tv`, `bt2020nc` / `arib-std-b67` (HLG) / `bt2020`, `30000/1001` (`29.97p`), `97.98 Mbps`, `420` frames (`14.014 s`) |
+| Audio stream (track 2) | `pcm_s16be` (`twos`), `48,000 Hz`, 2 ch, 16-bit (`1.536 Mbps`) |
+| Timed metadata (track 3) | `rtmd` (`1.228 Mbps`, `420` frames; XML lists `ImagerControlInformation`, `LensControlInformation`, `DistortionCorrection`, `Gyroscope`, `Accelerometor`) |
+| Sidecar XML (`C0320M01.XML`) | `manufacturer="Sony"`, `modelName="ZV-1"`, `videoCodec="AVC_3840_2160_HP@L51"`, `pixel="3840"`, `numOfVerticalLine="2160"`, `aspectRatio="16:9"`, `rec2100-hlg` / `rec2020` / `rec2020ncl` |
+
 ## 3. Offline `av-cam.bin` Open Gate & IMOLA anchor survey (`48db9510…`)
 
 Static inspection of `DSC-ZV1 2.01` `av-cam.bin` (`17,410,440 B`, `ORIL v4` at `0x635C6000`,
@@ -110,7 +138,7 @@ patches, and physical camera recording remain open.
   `GetModelInfo`, or partition capture was performed on the camera.
 - **`uipc_queues` stays empty:** OSAL UIPC queue IDs require live `/proc/osal/uipc` or
   per-body disassembly confirmation and are not copied from `ILCE-6400`.
-- **`bcd_device` and `product_code` stay `None`:** Not captured in this `lsusb` pass.
+- **`product_code` stays `None`:** Not captured in this `lsusb` pass.
 - **No execution or mod-loader claim:** Registering `dsc_zv1` records verified offline and
   host-USB identities only; it does not claim QEMU boot, Unicorn L3 execution, or Mod Loader v2
   support on `DSC-ZV1`.

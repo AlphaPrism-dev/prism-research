@@ -456,6 +456,7 @@ class TestDscZv1Profile(unittest.TestCase):
         self.assertEqual(self.profile.kallsyms["usb_gadgetcore_ioctl"], 0x602BCA2C)
         self.assertIsNotNone(self.profile.usb)
         self.assertEqual(self.profile.usb.vid, 0x054C)
+        self.assertEqual(self.profile.usb.bcd_device, 0x0200)
         self.assertEqual(
             {name: (pid.value, pid.tier) for name, pid in self.profile.usb.pids.items()},
             {
