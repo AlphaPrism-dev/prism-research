@@ -62,7 +62,7 @@ class TestRegistryContents(unittest.TestCase):
     def test_registered_targets(self):
         self.assertEqual(
             profile_ids(),
-            ("ilce_6100", "ilce_6400", "ilce_6400a", "ilce_6600", "ilce_7c", "ilce_7m3", "ilce_7rm4a", "zv_e10"),
+            ("dsc_zv1", "ilce_6100", "ilce_6400", "ilce_6400a", "ilce_6600", "ilce_7c", "ilce_7m3", "ilce_7rm4a", "zv_e10"),
         )
 
     def test_every_profile_is_a_bionz_x_cxd90045_body(self):
@@ -94,7 +94,7 @@ class TestRegistryContents(unittest.TestCase):
         self.assertEqual(tuple(p.target_id for p in stubs), ())
         self.assertEqual(
             tuple(p.target_id for p in DEFAULT_REGISTRY.by_status(STATUS_REFERENCE)),
-            ("ilce_6100", "ilce_6400a", "ilce_6600", "ilce_7c", "ilce_7m3", "ilce_7rm4a", "zv_e10"),
+            ("dsc_zv1", "ilce_6100", "ilce_6400a", "ilce_6600", "ilce_7c", "ilce_7m3", "ilce_7rm4a", "zv_e10"),
         )
         self.assertEqual(
             sum(len(DEFAULT_REGISTRY.by_status(status))
@@ -441,6 +441,32 @@ class TestA7m3IspStudioProfiles(unittest.TestCase):
         self.assertEqual(p404["cc_out1_idx_pa"], 0x043AC9E4)
         self.assertEqual(p404["cc_out1_copy2_pa"], 0x043ACF12)
         self.assertEqual(p404["cc_buf_idx_pa"], 0x0468D498)
+
+
+class TestDscZv1Profile(unittest.TestCase):
+    """E2800001: offline 2.01 package symbols/modules and host-observed USB PIDs."""
+
+    def setUp(self):
+        self.profile = get_profile("dsc_zv1")
+
+    def test_usb_pids_and_kallsyms_are_sourced(self):
+        self.assertEqual(self.profile.status, STATUS_REFERENCE)
+        self.assertTrue(self.profile.soc_verified)
+        self.assertEqual(self.profile.firmware_version, "2.01")
+        self.assertEqual(self.profile.kallsyms["usb_gadgetcore_ioctl"], 0x602BCA2C)
+        self.assertIsNotNone(self.profile.usb)
+        self.assertEqual(self.profile.usb.vid, 0x054C)
+        self.assertEqual(
+            {name: (pid.value, pid.tier) for name, pid in self.profile.usb.pids.items()},
+            {
+                "mass_storage": (0x0C1A, PID_TIER_OBSERVED),
+                "mtp": (0x0C1B, PID_TIER_OBSERVED),
+                "pc_remote": (0x0C44, PID_TIER_OBSERVED),
+                "usb_streaming": (0x0DE4, PID_TIER_OBSERVED),
+            },
+        )
+        self.assertIn("usbg_video.ko", self.profile.modules)
+        self.assertEqual(self.profile.modules["usbg_video.ko"].size, 20680)
 
 
 if __name__ == "__main__":

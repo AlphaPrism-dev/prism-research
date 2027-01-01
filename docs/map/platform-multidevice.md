@@ -4,7 +4,7 @@
 
 - **Scope:** Thirteen official updaters, nine kernels, command tables, IPC and call graphs, update-chain integrity, firmware signatures, additional bodies (ILCE-7RM4A, ILCE-7M3, ILCE-7RM3A QEMU profile) and the project checkpoint inventory.
 - **Evidence span:** see record index; last reviewed 2026-12-01.
-- **Deep review:** 0 of 35 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 0 of 36 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -31,7 +31,7 @@ The evidence records are authoritative; follow the links before acting on a clai
 
 `platform.bodies` | process
 
-Thirteen official updaters, one SoC family, nine kernels; the TargetProfile registry in src/a6400/targets/ holds ilce_6400, ilce_6400a, zv_e10, ilce_6100, ilce_6600, ilce_7c, ilce_7m3, ilce_7rm4a.
+Thirteen official updaters, one SoC family, nine kernels; the TargetProfile registry in src/a6400/targets/ holds dsc_zv1, ilce_6400, ilce_6400a, zv_e10, ilce_6100, ilce_6600, ilce_7c, ilce_7m3, ilce_7rm4a.
 
 Aliases: `13 updaters`, `9 kernels`, `TargetProfile`
 
@@ -45,6 +45,7 @@ Current knowledge:
 - **C13** `OFFLINE` A research checkpoint and publication audit inventoried local evidence at E0110. ([E0110](../evidence/0110-research-checkpoint-and-github-publication.md), [0110-local-evidence-inventory](../evidence/manifests/0110-local-evidence-inventory.json))
 - **C14** `OFFLINE` The ILCE-6100 Ver.1.00 and ILCE-6400 captures are distinct builds of the same Sony CE Linux 8.2.6.0 release: version.txt reads 38115_03.2021040601 on the a6100 and 38111_06.2021081003 on the a6400, and the kernels were built on different hosts and dates. Their partition size map is identical (1,360,986,112 bytes over 18 partitions), but only nflasha16, nflasha23 and nflashaB1 are byte-identical; the other 15 differ. ([E0707](../evidence/0707-firmware-dump-sets-a6100-a6400.md), [E9101](../evidence/9101-a6100-picture-profile-gate.md), [E0415](../evidence/0415-nflasha-boot-decode-and-full-emulation-roadmap.md))
 - **C9106** `OFFLINE` The ILCE-6100 target profile is re-sourced from the ILCE-6100 Ver.1.00 dump (E0707): firmware 1.00, vermagic 3.0.27_nl-rt106+ SMP preempt mod_unload ARMv7 (Sony CE Linux 8.2.6.0), and seven USB gadget-core symbols decoded from its vmlinux.bin 3cbbac35 (usb_gadgetcore_ioctl 0x602B8844). It previously used E0482's ILCE-6100A 1.01 updater values (0x602BC864, 12 PID pairs, crypterName CXD90045), which describe a different model (E9102); the PID set and soc_verified are now unknown for this body. ([E9106](../evidence/9106-a6100-open-gate-hd-catch-all-identity-and-profile.md), [E0707](../evidence/0707-firmware-dump-sets-a6100-a6400.md), [E9102](../evidence/9102-a6100-picture-profile-camera-apply.md))
+- **C2800001** `OFFLINE` DSC-ZV1 2.01 (Update_DSCZV1V201.exe 6b32c867, model 0x91020014, crypterName CXD90045) unpacks vmlinux.bin (af6d4e97, 3.0.27_nl-rt106+ SMP preempt mod_unload ARMv7) with ten decoded kallsyms (usb_gadgetcore_ioctl 0x602BCA2C) and stock UVC chain hashes (usbg_video.ko fa9405dc, usbg_audio.ko 18e182ac, libInfraStreamingUsb.so bd883ca8, libInfraUsbCmn.so 159f5a89, devno.ko df6eecc5); host-side read-only lsusb on a physical ZV-1 running 2.01 observes Mass Storage 054C:0C1A, MTP 054C:0C1B, PC Remote 054C:0C44, and USB Streaming 054C:0DE4. ([E2800001](../evidence/2800001-dsc-zv1-offline-profile-and-usb-identity.md), [E0477](../evidence/0477-bionz-x-platform-map-13-updaters.md), [E0479](../evidence/0479-uvc-is-a-module-package-delta.md), [E0480](../evidence/0480-ten-bodies-gain-kernel-symbols-offline.md))
 
 Do not rely on:
 
@@ -148,7 +149,20 @@ Current knowledge:
 
 - **C21** `OFFLINE` Offline verification of ZVE10-Plugin (44d74f5b, GPL-3.0) across ZV-E10 2.03, ILCE-6400 2.00, and ILCE-6400A 1.01 confirms shared CXD90045 VPH 0xF3445300/0xF3445400 register counts (54 and 3), shared libObj.so GEN_CacheInsImg/sys_getInternalObject/onAnimate encodings, 32-byte avsystemsound .bin alignment, and EABI5 soft-float im.elf ABI, while proving body-specific VMAs, single-library viewUnified2.so menu layout on ILCE-6400/ILCE-6400A, and absence of isValidWifi5GHz on ILCE-6400/ILCE-6400A. ([E0812](../evidence/0812-zve10-plugin-cxd90045-cross-body-contract-verification.md))
 
-## Record index (128 files)
+### <a id="platform-dsczv1"></a>DSC-ZV1 (ZV-1) reference body
+
+`platform.dsczv1` | usb-identity
+
+Reference CXD90045 body on firmware 2.01 (model 0x91020014): ten offline kallsyms, UVC module hashes, and host-observed USB PIDs (Mass Storage 0C1A, MTP 0C1B, PC Remote 0C44, USB Streaming 0DE4).
+
+Aliases: `DSC-ZV1`, `ZV-1`, `dsc_zv1`, `054C:0C1A`, `054C:0C1B`, `054C:0C44`, `054C:0DE4`
+
+Current knowledge:
+
+- **C2800001** `OFFLINE` DSC-ZV1 2.01 (Update_DSCZV1V201.exe 6b32c867, model 0x91020014, crypterName CXD90045) unpacks vmlinux.bin (af6d4e97, 3.0.27_nl-rt106+ SMP preempt mod_unload ARMv7) with ten decoded kallsyms (usb_gadgetcore_ioctl 0x602BCA2C) and stock UVC chain hashes (usbg_video.ko fa9405dc, usbg_audio.ko 18e182ac, libInfraStreamingUsb.so bd883ca8, libInfraUsbCmn.so 159f5a89, devno.ko df6eecc5); host-side read-only lsusb on a physical ZV-1 running 2.01 observes Mass Storage 054C:0C1A, MTP 054C:0C1B, PC Remote 054C:0C44, and USB Streaming 054C:0DE4. ([E2800001](../evidence/2800001-dsc-zv1-offline-profile-and-usb-identity.md), [E0477](../evidence/0477-bionz-x-platform-map-13-updaters.md), [E0479](../evidence/0479-uvc-is-a-module-package-delta.md), [E0480](../evidence/0480-ten-bodies-gain-kernel-symbols-offline.md))
+- **C2800002** `OFFLINE` Offline Unicorn Thumb-2 execution on DSC-ZV1 2.01 av-cam.bin (48db9510, ORIL v4 at 0x635C6000, IMX373E imager) verifies the SyncRCCalc tbb[0] 16:9-to-3:2 crop redirect (VA 0x6396A2C2, U16 0x1B14 -> 0x1B0E) and both VphCalcPanelAutoAspectBars LCD/EVF 3:2 desqueeze branches (VA 0x63DD5FA4 0xD007 -> 0xD005 and VA 0x63DD5FBE 0xD003 -> 0xD005) while leaving 4:3 and photo 3:2 cases untouched. ([E2800001](../evidence/2800001-dsc-zv1-offline-profile-and-usb-identity.md), [E0863](../evidence/0863-spica-irq74-ccnr-isr-ycpin-and-4k-tap-runtime-trace.md))
+
+## Record index (129 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -181,6 +195,7 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [E0812](../evidence/0812-zve10-plugin-cxd90045-cross-body-contract-verification.md) | 2026-12-01 | `nolan2628/ZVE10-Plugin` (`44d74f5b`): offline cross-body verification across `ILCE-ZV-E10` 2.03, `ILCE-6400` 2.00, and `ILCE-6400A` 1.01 |  |  |
 | [E0813](../evidence/0813-ilce-7rm4a-rear-keys-menu-and-two-function-pcie-card-reader.md) | 2026-12-01 | ILCE-7RM4A 1.13 in QEMU `sony-a7rm4a`: the rear keys reach the shooting screen and drive the stock menu; this body's PCIe card reader is one two-function O2 Micro device, and a hot-inserted card is admitted as SLOT 1 |  |  |
 | [E0816](../evidence/0816-ilce-7rm4a-sd-slot-1-and-2-admitted-with-live-view-prerequisites.md) | 2026-12-01 | ILCE-7RM4A 1.13 in QEMU `sony-a7rm4a`: both PCIe SD slots work — the card stall was the capture pipeline, and slot 2's sub-micro presence bit is byte 2 bit 6 |  |  |
+| [E2800001](../evidence/2800001-dsc-zv1-offline-profile-and-usb-identity.md) | 2027-01-01 | DSC-ZV1 (ZV-1) 2.01: offline firmware profile, UVC module hashes, and host-observed USB identities |  |  |
 | [E9106](../evidence/9106-a6100-open-gate-hd-catch-all-identity-and-profile.md) | 2026-12-03 | ILCE-6100 1.00: Open Gate's HD sites are selector catch-alls, the a6100/a6400 header words that differ, and the a6100 profile re-sourced from the 1.00 dump |  | Superseded:** the ILCE-6100 profile values sourced from E0482 (they describe the ILCE-6100A 1.01). E0482 itself is correct for the ILCE-6100A and is unchanged. |
 | [aes-key-blocks.tsv](../evidence/cross_model/aes-key-blocks.tsv) |  | attachment |  |  |
 | [command-delta.tsv](../evidence/cross_model/command-delta.tsv) |  | attachment |  |  |

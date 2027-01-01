@@ -7582,7 +7582,8 @@
         "C11",
         "C13",
         "C14",
-        "C9106"
+        "C9106",
+        "C2800001"
       ],
       "inactive_claims": [
         "C01"
@@ -7703,6 +7704,27 @@
       "anchor": "platform-multidevice.md#platform-zve10-plugin-matrix",
       "active_claims": [
         "C21"
+      ],
+      "inactive_claims": []
+    },
+    "platform.dsczv1": {
+      "area": "platform-multidevice",
+      "name": "DSC-ZV1 (ZV-1) reference body",
+      "kind": "usb-identity",
+      "address": null,
+      "aliases": [
+        "DSC-ZV1",
+        "ZV-1",
+        "dsc_zv1",
+        "054C:0C1A",
+        "054C:0C1B",
+        "054C:0C44",
+        "054C:0DE4"
+      ],
+      "anchor": "platform-multidevice.md#platform-dsczv1",
+      "active_claims": [
+        "C2800001",
+        "C2800002"
       ],
       "inactive_claims": []
     },
@@ -14915,16 +14937,21 @@
       {"area": "firmware-dumps", "kind": "claim", "id": "FWD02", "file": "0477-bionz-x-platform-map-13-updaters.md", "status": "verified-offline"},
       {"area": "platform-multidevice", "kind": "claim", "id": "C01", "file": "0477-bionz-x-platform-map-13-updaters.md", "status": "retracted"},
       {"area": "platform-multidevice", "kind": "claim", "id": "C0477", "file": "0477-bionz-x-platform-map-13-updaters.md", "status": "verified-offline"},
+      {"area": "platform-multidevice", "kind": "claim", "id": "C2800001", "file": "0477-bionz-x-platform-map-13-updaters.md", "status": "verified-offline"},
       {"area": "platform-multidevice", "kind": "frontier", "id": "F01", "file": "0477-bionz-x-platform-map-13-updaters.md"}
     ],
     "E0478": [
       {"area": "platform-multidevice", "kind": "claim", "id": "C02", "file": "0478-movie-eye-af-stored-never-read-platform-wide.md", "status": "retracted"},
       {"area": "platform-multidevice", "kind": "claim", "id": "C0478", "file": "0478-movie-eye-af-stored-never-read-platform-wide.md", "status": "verified-offline"}
     ],
-    "E0479": [{"area": "platform-multidevice", "kind": "claim", "id": "C04", "file": "0479-uvc-is-a-module-package-delta.md", "status": "verified-offline"}],
+    "E0479": [
+      {"area": "platform-multidevice", "kind": "claim", "id": "C04", "file": "0479-uvc-is-a-module-package-delta.md", "status": "verified-offline"},
+      {"area": "platform-multidevice", "kind": "claim", "id": "C2800001", "file": "0479-uvc-is-a-module-package-delta.md", "status": "verified-offline"}
+    ],
     "E0480": [
       {"area": "platform-multidevice", "kind": "claim", "id": "C01", "file": "0480-ten-bodies-gain-kernel-symbols-offline.md", "status": "retracted"},
-      {"area": "platform-multidevice", "kind": "claim", "id": "C0477", "file": "0480-ten-bodies-gain-kernel-symbols-offline.md", "status": "verified-offline"}
+      {"area": "platform-multidevice", "kind": "claim", "id": "C0477", "file": "0480-ten-bodies-gain-kernel-symbols-offline.md", "status": "verified-offline"},
+      {"area": "platform-multidevice", "kind": "claim", "id": "C2800001", "file": "0480-ten-bodies-gain-kernel-symbols-offline.md", "status": "verified-offline"}
     ],
     "E0481": [{"area": "platform-multidevice", "kind": "claim", "id": "C05", "file": "0481-published-changelogs-as-diff-targets.md", "status": "verified-offline"}],
     "E0482": [
@@ -16081,6 +16108,7 @@
       {"area": "vcdcodec", "kind": "claim", "id": "VCD24", "file": "0862-vcdcodec-enc-start-hrd-units-sps-serializer-and-3240-check.md", "status": "verified-offline"}
     ],
     "E0863": [
+      {"area": "platform-multidevice", "kind": "claim", "id": "C2800002", "file": "0863-spica-irq74-ccnr-isr-ycpin-and-4k-tap-runtime-trace.md", "status": "verified-offline"},
       {"area": "spica", "kind": "claim", "id": "SPC22", "file": "0863-spica-irq74-ccnr-isr-ycpin-and-4k-tap-runtime-trace.md", "status": "verified-offline"},
       {"area": "spica", "kind": "claim", "id": "SPC23", "file": "0863-spica-irq74-ccnr-isr-ycpin-and-4k-tap-runtime-trace.md", "status": "verified-offline"},
       {"area": "spica", "kind": "claim", "id": "SPC24", "file": "0863-spica-irq74-ccnr-isr-ycpin-and-4k-tap-runtime-trace.md", "status": "verified-offline"},
@@ -19807,6 +19835,10 @@
     "E2798": [{"area": "dmm-idt", "kind": "claim", "id": "DMM2798", "file": "2798-idtdmm-d2b-libmprctrl-unit-tables-message-replay.md", "status": "verified-offline"}],
     "E2799": [{"area": "dmm-idt", "kind": "claim", "id": "DMM2799", "file": "2799-idtdmm-d2b-libobj-libinframakescenario-dmmaccess-grants.md", "status": "verified-offline"}],
     "E2800": [{"area": "dmm-idt", "kind": "claim", "id": "DMM2800", "file": "2800-idtdmm-d2b-userspace-own-builder-grants.md", "status": "verified-offline"}],
+    "E2800001": [
+      {"area": "platform-multidevice", "kind": "claim", "id": "C2800001", "file": "2800001-dsc-zv1-offline-profile-and-usb-identity.md", "status": "verified-offline"},
+      {"area": "platform-multidevice", "kind": "claim", "id": "C2800002", "file": "2800001-dsc-zv1-offline-profile-and-usb-identity.md", "status": "verified-offline"}
+    ],
     "E2801": [{"area": "dmm-idt", "kind": "claim", "id": "DMM2801", "file": "2801-idtdmm-d2b-avcam-sync-allocnew-builders-0x63c16054-0x63c13d48.md", "status": "verified-offline"}],
     "E2802": [{"area": "dmm-idt", "kind": "claim", "id": "DMM2802", "file": "2802-idtdmm-d2b-avcam-direct-allocnewwait-grants.md", "status": "verified-offline"}],
     "E2803": [{"area": "dmm-idt", "kind": "claim", "id": "DMM2803", "file": "2803-idtdmm-d2b-avcam-rendezvous-grants.md", "status": "verified-offline"}],
@@ -26550,6 +26582,7 @@
     "2798-idtdmm-d2b-libmprctrl-unit-tables-message-replay.md": ["dmm-idt"],
     "2799-idtdmm-d2b-libobj-libinframakescenario-dmmaccess-grants.md": ["dmm-idt"],
     "2800-idtdmm-d2b-userspace-own-builder-grants.md": ["dmm-idt"],
+    "2800001-dsc-zv1-offline-profile-and-usb-identity.md": ["platform-multidevice"],
     "2801-idtdmm-d2b-avcam-sync-allocnew-builders-0x63c16054-0x63c13d48.md": ["dmm-idt"],
     "2802-idtdmm-d2b-avcam-direct-allocnewwait-grants.md": ["dmm-idt"],
     "2803-idtdmm-d2b-avcam-rendezvous-grants.md": ["dmm-idt"],
