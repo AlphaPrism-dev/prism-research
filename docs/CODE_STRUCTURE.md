@@ -198,16 +198,16 @@ the full record index. The **31** area pages at indexing time:
 | `storage-sd-backup` | Storage, SD card and backup service |
 | `menu-touch-ui` | Menu model and touch UI |
 | `mods` | Mod Loader and firmware mods |
-| `imaging-pipeline` | Color, RAW, RCRAW and recording paths |
+| `imaging-pipeline` | Color, RAW, RCRAW and recording paths plus [ILCE-7RM2 SIO4 and still capture](evidence/2000010-ilce-7rm2-sio-capture.md) |
 | `wifi-and-remote` | Wi-Fi and remote control |
-| `platform-multidevice` | `CXD90045` multi-device platform |
+| `platform-multidevice` | `CXD90045` multi-device platform plus [ILCE-7RM2 updater-only boot](evidence/2800002-ilce-7rm2-updater-boot.md) (CXD90014) |
 | `a6400a-acquisition` | ILCE-6400A qualification and firmware acquisition |
 | `firmware-dumps` | Captured dump sets and cross-body partition identity |
 | `bionz-xr` | BIONZ XR (`CXD90057`) ILCE-6700 offline firmware |
 | `ghidra-a6700` | Shared Ghidra projects and the a6700 program manifest |
-| `avcam` | `av-cam.bin` (`ILCE-6400` 2.00 & `ILCE-7M3` 4.04 ORIL RTOS maps) |
+| `avcam` | `av-cam.bin` (`ILCE-6400` 2.00 & `ILCE-7M3` 4.04 ORIL RTOS maps) plus [ILCE-7RM2 IMX251 and Beaune](evidence/1300037-ilce-7rm2-imx251-beaune.md) |
 | `dfeout` | DFE output path (`Ofmt` / `Mwrap` / `RdcW0` / `IIF` / `MIF`) |
-| `vcdcodec` | `vcd_firmware.bin` IMOLA MIPS32LE VCD codec CPU firmware (`#vcdcodec`) |
+| `vcdcodec` | `vcd_firmware.bin` IMOLA MIPS32LE VCD codec CPU firmware (`#vcdcodec`) and [ILCE-7RM2 Beaune recording, playback and Zoom NR](evidence/3600036-ilce-7rm2-beaune-recording.md) |
 | `spica` | `SPICA` & `CCNR` imaging/display blocks at `0xF3810000`/`0xF3850000` (`#spica`) |
 | `dmm-idt` | `DMM` pools and `IDT_CAM`/`DMM` coupling (`#dmm-ko` + `#idtdmm`) |
 | `libmpr` | `libmpr.so` (`ILCE-6400` 2.00) media-processing library (`#libmpr`) |

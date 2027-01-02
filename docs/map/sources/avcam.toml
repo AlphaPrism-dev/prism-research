@@ -10,10 +10,11 @@ The Sony BIONZ X (CXD90045) av-cam.bin ORIL v4 flat RTOS image across ILCE-6400 
 dd8f8d0c... with cross-build translation, indirect call edges, and reverse-translated
 Open Gate findings), ILCE-6400 SYSV and movie start timing, and ILCE-7M3 4.04
 (e1b0f84e..., 322 commands, cc_buf_idx_pa and real-body mod validation, and S1C/S2A
-static decode reaching 64.50 % overall maturity)."""
+static decode reaching 64.50 % overall maturity). A separate ILCE-7RM2 4.01 (CXD90014) record maps IMX251 control and codec identity."""
 evidence_span = "see record index"
-reviewed = "2026-12-27"
+reviewed = "2026-12-31"
 records = [
+  "E1300037",
   "E0759",
   "E0765",
   "E0842",
@@ -64,6 +65,7 @@ records = [
   "E1300034",
 ]
 deep_reviewed = [
+  "E1300037",
   "E0759",
   "E0765",
   "E0842",
@@ -110,6 +112,20 @@ not_covered = """
 DMM kernel driver internals (dmm-idt area), per-mod FilmSimulations/SLog3Ext userland
 injection details (mods area), and live QEMU/physical-body av-cam boot loops (qemu-a6400
 and hardware-live areas)."""
+
+[[entity]]
+id = "avcam.ilce7rm2-imager-codec"
+kind = "module"
+name = "ILCE-7RM2 IMX251 and Beaune"
+aliases = ["ILCE-7RM2", "IMX251", "0x43716384", "Beaune", "104d:9093", "SW_VER_03_11_03"]
+summary = "IMX251 gain limits and Beaune codec identification in ILCE-7RM2 firmware 4.01."
+
+[[claim]]
+id = "C1300049"
+entities = ["avcam.ilce7rm2-imager-codec"]
+status = "verified-offline"
+text = "The ILCE-7RM2 4.01 IMX251 routine applies a lower limit of 0x220 to the computed gain code. An av-cam diagnostic names Beaune. The Linux module declares PCI 104d:9093 and both codec images carry SW_VER_03_11_03. These offline checks do not verify native recording."
+evidence = ["E1300037"]
 
 [[entity]]
 id = "avcam.a6400_map_build"
