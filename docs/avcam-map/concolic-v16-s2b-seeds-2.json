@@ -1,0 +1,144 @@
+{
+ "0x63769612": {
+  "why": "The table at [r1] must have no bit above bit 16 set, so the reported OR of all rows is zero.",
+  "inputs": [
+   {
+    "boot": 1,
+    "vpool": 1,
+    "r": [
+     "0x20010000",
+     "0x20020000",
+     "0x1",
+     "0x0"
+    ],
+    "mem": {
+     "0x20020000": "0x20030000"
+    }
+   }
+  ]
+ },
+ "0x63b29038": {
+  "why": "The byte at r0+0x3e must exceed the one at +0x3f, and +0x40 must exceed both, so that both conditional maxima are replaced. The zero word at 0x6455e734 keeps the log output within the step limit.",
+  "inputs": [
+   {
+    "boot": 1,
+    "vpool": 1,
+    "r": [
+     "0x20010000",
+     "0x20020000",
+     "0x20030000",
+     "0x20040000"
+    ],
+    "mem": {
+     "0x2001003c": "0x10000",
+     "0x20010040": "0x2",
+     "0x6455e734": "0x0"
+    }
+   }
+  ]
+ },
+ "0x63b3cd9c": {
+  "why": "Heights 0xffff and 0xfffd overflow the 16-bit store of the rounded-up multiple of 6.",
+  "inputs": [
+   {
+    "boot": 1,
+    "vpool": 1,
+    "r": [
+     "0x20010000",
+     "0x20020000",
+     "0x0",
+     "0x0"
+    ],
+    "mem": {
+     "0x20010018": "0x2800000",
+     "0x2001001c": "0x1001e0",
+     "0x20010020": "0x280ffff",
+     "0x20010024": "0x1e0",
+     "0x200100e0": "0x101",
+     "0x20020000": "0x101",
+     "0x20020004": "0x1e00280"
+    }
+   },
+   {
+    "boot": 1,
+    "vpool": 1,
+    "r": [
+     "0x20010000",
+     "0x20020000",
+     "0x0",
+     "0x0"
+    ],
+    "mem": {
+     "0x20010018": "0x2800000",
+     "0x2001001c": "0x1001e0",
+     "0x20010020": "0x280fffd",
+     "0x20010024": "0x1e0",
+     "0x200100e0": "0x101",
+     "0x20020000": "0x101",
+     "0x20020004": "0x1e00280"
+    }
+   }
+  ]
+ },
+ "0x63b3f418": {
+  "why": "The width and height are at least 30 times the divisor at r0+4; the solver cannot invert the division helper.",
+  "inputs": [
+   {
+    "boot": 1,
+    "vpool": 1,
+    "r": [
+     "0x20010000",
+     "0x20020000",
+     "0x100",
+     "0x0"
+    ],
+    "mem": {
+     "0x20010000": "0x10001",
+     "0x20010004": "0x10001",
+     "0x20010008": "0x1",
+     "0x2001000c": "0x640000",
+     "0x20010010": "0x64"
+    }
+   }
+  ]
+ },
+ "0x63b3f8a4": {
+  "why": "A crop inside the frame that is neither too small nor too large for either axis.",
+  "inputs": [
+   {
+    "boot": 1,
+    "vpool": 1,
+    "r": [
+     "0x20010000",
+     "0x0",
+     "0x0",
+     "0x0"
+    ],
+    "mem": {
+     "0x20010018": "0xfa003e8",
+     "0x2001001c": "0xcd70364",
+     "0x20010020": "0x1050010",
+     "0x20010024": "0x7ee0079",
+     "0x20010028": "0x398030b"
+    }
+   },
+   {
+    "boot": 1,
+    "vpool": 1,
+    "r": [
+     "0x20010000",
+     "0x0",
+     "0x0",
+     "0x0"
+    ],
+    "mem": {
+     "0x20010018": "0x32003e8",
+     "0x2001001c": "0x12c0190",
+     "0x20010020": "0x320032",
+     "0x20010024": "0x12c0190",
+     "0x20010028": "0x320032"
+    }
+   }
+  ]
+ }
+}

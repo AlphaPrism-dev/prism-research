@@ -59,6 +59,7 @@ records = [
   "E1300030",
   "E1300031",
   "E1300033",
+  "E1300034",
 ]
 deep_reviewed = [
   "E0759",
@@ -99,6 +100,7 @@ deep_reviewed = [
   "E1300030",
   "E1300031",
   "E1300033",
+  "E1300034",
 ]
 not_covered = """
 DMM kernel driver internals (dmm-idt area), per-mod FilmSimulations/SLog3Ext userland
@@ -405,6 +407,13 @@ text = "A second engine v16 pass with a larger search limit promotes 272 more sh
 evidence = ["E1300003"]
 
 [[claim]]
+id = "C1300046"
+entities = ["avcam.a6400_map_build"]
+status = "verified-offline"
+text = "Engine v16 with hand-derived start inputs (docs/avcam-map/concolic-v16-s2b-seeds-2.json) promotes five more shard 2B functions of av-cam.bin 90d515cf... from DECOMPILED to SPEC_READY: 0x63769612, 0x63b29038, 0x63b3cd9c, 0x63b3f418 and 0x63b3f8a4 (docs/avcam-map/concolic-v16-s2b-upgrades-2.jsonl, 0 differences in a fresh-process replay). A larger search limit without these inputs promoted none of the 48 searchable open rows. The supplied words are assumptions about the caller and globals."
+evidence = ["E1300034"]
+
+[[claim]]
 id = "AVC08"
 entities = ["avcam.a7m3_404"]
 status = "verified-offline"
@@ -702,8 +711,8 @@ id = "F02"
 title = "ILCE-6400 2.00 av-cam.bin functions still DECOMPILED"
 state = "in-progress"
 next = "Replay the open functions from genuine OSAL failure states (exhausted pools, full queues) instead of only supplied caller state."
-notes = "After E1300001 to E1300003, 7,947 shard 9R, 125 shard 1C and 49 shard 2B functions stay DECOMPILED. Most stop at a branch on a value returned by the OSAL or kernel layer. 23 [TAG] strings have no code reference, and 392 literal-pool words are counted as functions, so 100 % is not reachable under the current scoring."
-evidence = ["E1300004", "E1300002", "E1300003"]
+notes = "After E1300001 to E1300003 and E1300034, 7,947 shard 9R, 125 shard 1C and 44 shard 2B functions stay DECOMPILED. Most stop at a branch on a value returned by the OSAL or kernel layer. 23 [TAG] strings have no code reference, and 392 literal-pool words are counted as functions, so 100 % is not reachable under the current scoring."
+evidence = ["E1300004", "E1300002", "E1300003", "E1300034"]
 
 # ---------------------------------------------------------------- hazards
 
