@@ -14,7 +14,6 @@ static decode reaching 64.50 % overall maturity). A separate ILCE-7RM2 4.01 (CXD
 evidence_span = "see record index"
 reviewed = "2026-12-31"
 records = [
-  "E1300037",
   "E0759",
   "E0765",
   "E0842",
@@ -28,11 +27,9 @@ records = [
   "E1300004",
   "E1300002",
   "E1300003",
-  "E1300035",
   "E1300008",
   "E1300009",
   "E1300010",
-  "E1300036",
   "E1300018",
   "E1300011",
   "E1300012",
@@ -63,9 +60,12 @@ records = [
   "E1300031",
   "E1300033",
   "E1300034",
+  "E1300035",
+  "E1300036",
+  "E1300037",
+  "E1300005",
 ]
 deep_reviewed = [
-  "E1300037",
   "E0759",
   "E0765",
   "E0842",
@@ -78,11 +78,9 @@ deep_reviewed = [
   "E1300004",
   "E1300002",
   "E1300003",
-  "E1300035",
   "E1300008",
   "E1300009",
   "E1300010",
-  "E1300036",
   "E1300018",
   "E1300011",
   "E1300012",
@@ -107,25 +105,15 @@ deep_reviewed = [
   "E1300031",
   "E1300033",
   "E1300034",
+  "E1300035",
+  "E1300036",
+  "E1300037",
+  "E1300005",
 ]
 not_covered = """
 DMM kernel driver internals (dmm-idt area), per-mod FilmSimulations/SLog3Ext userland
 injection details (mods area), and live QEMU/physical-body av-cam boot loops (qemu-a6400
 and hardware-live areas)."""
-
-[[entity]]
-id = "avcam.ilce7rm2-imager-codec"
-kind = "module"
-name = "ILCE-7RM2 IMX251 and Beaune"
-aliases = ["ILCE-7RM2", "IMX251", "0x43716384", "Beaune", "104d:9093", "SW_VER_03_11_03"]
-summary = "IMX251 gain limits and Beaune codec identification in ILCE-7RM2 firmware 4.01."
-
-[[claim]]
-id = "C1300049"
-entities = ["avcam.ilce7rm2-imager-codec"]
-status = "verified-offline"
-text = "The ILCE-7RM2 4.01 IMX251 routine applies a lower limit of 0x220 to the computed gain code. An av-cam diagnostic names Beaune. The Linux module declares PCI 104d:9093 and both codec images carry SW_VER_03_11_03. These offline checks do not verify native recording."
-evidence = ["E1300037"]
 
 [[entity]]
 id = "avcam.a6400_map_build"
@@ -177,6 +165,8 @@ kind = "module"
 name = "ILCE-7M3 4.04 Shards S1C (DMM/DMA) and S2A (Mode Sequencer)"
 aliases = ["S1C_memory_dma.json", "S2A_mode_sequencer.json"]
 summary = "Shard 1C (8 functions, 3 tags, 5 MMIO pages; 58.75 %) and Shard 2A (27 functions, 25 tags; 53.56 %) in docs/avcam-map-a7m3/."
+
+# ---------------------------------------------------------------- claims
 
 [[entity]]
 id = "avcam.still-ee"
@@ -341,6 +331,13 @@ summary = "The original ARM interrupt handler reads the versioned boot word thro
 
 # ---------------------------------------------------------------- claims
 
+[[entity]]
+id = "avcam.ilce7rm2-imager-codec"
+kind = "module"
+name = "ILCE-7RM2 IMX251 and Beaune"
+aliases = ["ILCE-7RM2", "IMX251", "0x43716384", "Beaune", "104d:9093", "SW_VER_03_11_03"]
+summary = "IMX251 gain limits and Beaune codec identification in ILCE-7RM2 firmware 4.01."
+
 [[hazard]]
 id = "H01"
 title = "Cross-build VA mismatch between ILCE-6400 updater and physical camera"
@@ -420,25 +417,13 @@ text = "Engine v16 promotes 51 shard 1C and 39 shard 2B functions of av-cam.bin 
 evidence = ["E1300002"]
 
 [[claim]]
-id = "C1300047"
-entities = ["avcam.a6400_map_build"]
-status = "verified-offline"
-text = "Engine v16 promotes eight more shard 1C functions of av-cam.bin 90d515cf... from DECOMPILED to SPEC_READY: 0x638d29a8 and 0x63acd394 with a longer search, and 0x637a5f60, 0x63873f30, 0x639d3e04, 0x63a5a846, 0x63b3557c and 0x63b4d870 from hand-derived start inputs (docs/avcam-map/concolic-v16-s1c-upgrades-2.jsonl, 0 differences in a fresh-process replay). 117 shard 1C functions stay DECOMPILED. The supplied words are assumptions about the caller, globals and one register."
-evidence = ["E1300035"]
-
-[[claim]]
 id = "C1300004"
 entities = ["avcam.a6400_map_build"]
 status = "verified-offline"
 text = "A second engine v16 pass with a larger search limit promotes 272 more shard 9R functions of av-cam.bin 90d515cf... from DECOMPILED to SPEC_READY (docs/avcam-map/concolic-v16-s9r-upgrades-4.jsonl, 0 differences in three replays). Failing the OSAL send through the genuine osal_uipc.ko API was tried and is not reachable in the VM, so no OSAL failure state was supplied. The overall score rises from 97.37 % to 97.43 %."
 evidence = ["E1300003"]
 
-[[claim]]
-id = "C1300046"
-entities = ["avcam.a6400_map_build"]
-status = "verified-offline"
-text = "Engine v16 with hand-derived start inputs (docs/avcam-map/concolic-v16-s2b-seeds-2.json) promotes five more shard 2B functions of av-cam.bin 90d515cf... from DECOMPILED to SPEC_READY: 0x63769612, 0x63b29038, 0x63b3cd9c, 0x63b3f418 and 0x63b3f8a4 (docs/avcam-map/concolic-v16-s2b-upgrades-2.jsonl, 0 differences in a fresh-process replay). A larger search limit without these inputs promoted none of the 48 searchable open rows. The supplied words are assumptions about the caller and globals."
-evidence = ["E1300034"]
+# ---------------------------------------------------------------- frontier
 
 [[claim]]
 id = "AVC08"
@@ -453,13 +438,6 @@ entities = ["avcam.still-ee", "avcam.a6400_map_build"]
 status = "verified-offline"
 text = "The ILCE-6400 updater copies command 0x4033 to frame+0xac. In matched VD_Pre fixtures its two values select IMX284 keys 1 and 3, geometry fields 1996x570 and 1996x800, identical H/V fields 619/1940, and DFE drives 0x15 and 0x1e. Both rates preserve those fields. With policy 0 at 0x6442ec9e both resolutions select key 3. The heat branch can suppress the resolution load."
 evidence = ["E1300008"]
-
-[[claim]]
-id = "C1300048"
-entities = ["avcam.a6400_map_build"]
-status = "verified-offline"
-text = "Engine v16 with hand-derived start inputs promotes nine more shard 9R functions of av-cam.bin 90d515cf... from DECOMPILED to SPEC_READY: 0x63603068, 0x636a66a4, 0x63828214, 0x639d5ce0, 0x63cec33c, 0x63d06372, 0x63d6b1ba, 0x63d89bec and 0x63dbb980 (docs/avcam-map/concolic-v16-s9r-upgrades-5.jsonl, 0 differences in a fresh-process replay). 7,938 shard 9R functions stay DECOMPILED. The supplied words are assumptions about the caller and globals."
-evidence = ["E1300036"]
 
 [[claim]]
 id = "C1300009"
@@ -731,6 +709,34 @@ entities = ["avcam.imola-irq", "avcam.imola-static-luma", "avcam.imola-picture"]
 status = "verified-offline"
 text = "Seven runs with the result policy on paired the last type-2 result with STOP under one acknowledgement. The four matched 120-picture HD runs had identical command streams, result bodies, reports and video sample bytes across both policies. All 915 pictures across nine runs retained the static luma scene through the modeled encoder and MP4. Physical IRQ timing and native encoding remain open."
 evidence = ["E1300033", "E1300031", "E1300030"]
+
+[[claim]]
+id = "C1300046"
+entities = ["avcam.a6400_map_build"]
+status = "verified-offline"
+text = "Engine v16 with hand-derived start inputs (docs/avcam-map/concolic-v16-s2b-seeds-2.json) promotes five more shard 2B functions of av-cam.bin 90d515cf... from DECOMPILED to SPEC_READY: 0x63769612, 0x63b29038, 0x63b3cd9c, 0x63b3f418 and 0x63b3f8a4 (docs/avcam-map/concolic-v16-s2b-upgrades-2.jsonl, 0 differences in a fresh-process replay). A larger search limit without these inputs promoted none of the 48 searchable open rows. The supplied words are assumptions about the caller and globals."
+evidence = ["E1300034"]
+
+[[claim]]
+id = "C1300047"
+entities = ["avcam.a6400_map_build"]
+status = "verified-offline"
+text = "Engine v16 promotes eight more shard 1C functions of av-cam.bin 90d515cf... from DECOMPILED to SPEC_READY: 0x638d29a8 and 0x63acd394 with a longer search, and 0x637a5f60, 0x63873f30, 0x639d3e04, 0x63a5a846, 0x63b3557c and 0x63b4d870 from hand-derived start inputs (docs/avcam-map/concolic-v16-s1c-upgrades-2.jsonl, 0 differences in a fresh-process replay). 117 shard 1C functions stay DECOMPILED. The supplied words are assumptions about the caller, globals and one register."
+evidence = ["E1300035"]
+
+[[claim]]
+id = "C1300048"
+entities = ["avcam.a6400_map_build"]
+status = "verified-offline"
+text = "Engine v16 with hand-derived start inputs promotes nine more shard 9R functions of av-cam.bin 90d515cf... from DECOMPILED to SPEC_READY: 0x63603068, 0x636a66a4, 0x63828214, 0x639d5ce0, 0x63cec33c, 0x63d06372, 0x63d6b1ba, 0x63d89bec and 0x63dbb980 (docs/avcam-map/concolic-v16-s9r-upgrades-5.jsonl, 0 differences in a fresh-process replay). 7,938 shard 9R functions stay DECOMPILED. The supplied words are assumptions about the caller and globals."
+evidence = ["E1300036"]
+
+[[claim]]
+id = "C1300049"
+entities = ["avcam.ilce7rm2-imager-codec"]
+status = "verified-offline"
+text = "The ILCE-7RM2 4.01 IMX251 routine applies a lower limit of 0x220 to the computed gain code. An av-cam diagnostic names Beaune. The Linux module declares PCI 104d:9093 and both codec images carry SW_VER_03_11_03. These offline checks do not verify native recording."
+evidence = ["E1300037"]
 
 [[frontier]]
 id = "F01"

@@ -1,4 +1,4 @@
-# E2800002 — DSC-ZV1 (ZV-1) 2.01: offline Unicorn-verified IMOLA 4:2:2 / 10-bit input contracts, `DmmConfig.bin` 4K pools, and `libmpr.so` `tkhd` DAR serializer
+# E2800004 — DSC-ZV1 (ZV-1) 2.01: offline Unicorn-verified IMOLA 4:2:2 / 10-bit input contracts, `DmmConfig.bin` 4K pools, and `libmpr.so` `tkhd` DAR serializer
 
 Date: 2027-01-01. Scope: **offline only** (static Thumb-2 disassembly + Cortex-A5 Thumb-2
 Unicorn verification on unmodified `Update_DSCZV1V201.exe` extracted binaries). Zero

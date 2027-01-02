@@ -11,7 +11,7 @@ from src.a6400.targets.profile import (
     UsbPid,
 )
 
-E2800001 = "docs/evidence/2800001-dsc-zv1-offline-profile-and-usb-identity.md"
+E2800003 = "docs/evidence/2800003-dsc-zv1-offline-profile-and-usb-identity.md"
 E0479 = "docs/evidence/0479-uvc-is-a-module-package-delta.md"
 E0480 = "docs/evidence/0480-ten-bodies-gain-kernel-symbols-offline.md"
 
@@ -74,69 +74,69 @@ DSC_ZV1 = TargetProfile(
     },
     sources={
         "firmware_version": (
-            EvidenceRef(E2800001, "Update_DSCZV1V201.exe (6b32c867) config.yaml version 2.01, model 0x91020014"),
+            EvidenceRef(E2800003, "Update_DSCZV1V201.exe (6b32c867) config.yaml version 2.01, model 0x91020014"),
         ),
         "kernel_version": (
-            EvidenceRef(E2800001, "vermagic in vmlinux.bin af6d4e97"),
+            EvidenceRef(E2800003, "vermagic in vmlinux.bin af6d4e97"),
         ),
         "kallsyms.do_PrefetchAbort": (
-            EvidenceRef(E2800001, "decoded from vmlinux.bin af6d4e97"),
+            EvidenceRef(E2800003, "decoded from vmlinux.bin af6d4e97"),
         ),
         "kallsyms.do_page_fault": (
-            EvidenceRef(E2800001, "decoded from vmlinux.bin af6d4e97"),
+            EvidenceRef(E2800003, "decoded from vmlinux.bin af6d4e97"),
         ),
         "kallsyms.make_config_desc": (
-            EvidenceRef(E2800001, "decoded from vmlinux.bin af6d4e97"),
+            EvidenceRef(E2800003, "decoded from vmlinux.bin af6d4e97"),
             EvidenceRef(E0480, "offline ZV-1 8.2.6.0 kallsyms table: 0x602bff38"),
         ),
         "kallsyms.ret_to_user": (
-            EvidenceRef(E2800001, "decoded from vmlinux.bin af6d4e97"),
+            EvidenceRef(E2800003, "decoded from vmlinux.bin af6d4e97"),
         ),
         "kallsyms.setup_req": (
-            EvidenceRef(E2800001, "decoded from vmlinux.bin af6d4e97"),
+            EvidenceRef(E2800003, "decoded from vmlinux.bin af6d4e97"),
             EvidenceRef(E0480, "offline ZV-1 8.2.6.0 kallsyms table: 0x602bd70c"),
         ),
         "kallsyms.usb_gadgetcore_ioctl": (
-            EvidenceRef(E2800001, "decoded from vmlinux.bin af6d4e97"),
+            EvidenceRef(E2800003, "decoded from vmlinux.bin af6d4e97"),
             EvidenceRef(E0480, "offline ZV-1 8.2.6.0 kallsyms table: 0x602bca2c"),
         ),
         "kallsyms.usb_gadgetcore_register_driver": (
-            EvidenceRef(E2800001, "decoded from vmlinux.bin af6d4e97"),
+            EvidenceRef(E2800003, "decoded from vmlinux.bin af6d4e97"),
             EvidenceRef(E0480, "offline ZV-1 8.2.6.0 kallsyms table: 0x602bc7e0"),
         ),
         "kallsyms.usb_gadgetcore_unregister_driver": (
-            EvidenceRef(E2800001, "decoded from vmlinux.bin af6d4e97"),
+            EvidenceRef(E2800003, "decoded from vmlinux.bin af6d4e97"),
         ),
         "kallsyms.usb_gcw_start": (
-            EvidenceRef(E2800001, "decoded from vmlinux.bin af6d4e97"),
+            EvidenceRef(E2800003, "decoded from vmlinux.bin af6d4e97"),
             EvidenceRef(E0480, "offline ZV-1 8.2.6.0 kallsyms table: 0x602c1b80"),
         ),
         "kallsyms.usb_gcw_stop": (
-            EvidenceRef(E2800001, "decoded from vmlinux.bin af6d4e97"),
+            EvidenceRef(E2800003, "decoded from vmlinux.bin af6d4e97"),
             EvidenceRef(E0480, "offline ZV-1 8.2.6.0 kallsyms table: 0x602c1bbc"),
         ),
         "usb": (
             EvidenceRef(
-                E2800001,
+                E2800003,
                 "read-only host lsusb -v on physical DSC-ZV1 2.01 (bcdDevice 0x0200): 054C:0C1A (Mass Storage), 0C1B (MTP), 0C44 (PC Remote), 0DE4 (USB Streaming UVC/UAC1)",
             ),
         ),
         "modules.usbg_video.ko": (
-            EvidenceRef(E2800001, "extracted from Update_DSCZV1V201.exe nflasha15"),
+            EvidenceRef(E2800003, "extracted from Update_DSCZV1V201.exe nflasha15"),
             EvidenceRef(E0479, "ZV-1 usbg_video.ko 20,680 B fa9405dc"),
         ),
         "modules.usbg_audio.ko": (
-            EvidenceRef(E2800001, "extracted from Update_DSCZV1V201.exe nflasha15"),
+            EvidenceRef(E2800003, "extracted from Update_DSCZV1V201.exe nflasha15"),
             EvidenceRef(E0479, "ZV-1 usbg_audio.ko 20,468 B 18e182ac"),
         ),
         "modules.libInfraStreamingUsb.so": (
-            EvidenceRef(E2800001, "extracted from Update_DSCZV1V201.exe nflasha15"),
+            EvidenceRef(E2800003, "extracted from Update_DSCZV1V201.exe nflasha15"),
         ),
         "modules.libInfraUsbCmn.so": (
-            EvidenceRef(E2800001, "extracted from Update_DSCZV1V201.exe nflasha15"),
+            EvidenceRef(E2800003, "extracted from Update_DSCZV1V201.exe nflasha15"),
         ),
         "modules.devno.ko": (
-            EvidenceRef(E2800001, "extracted from Update_DSCZV1V201.exe nflasha7 / initrd.img"),
+            EvidenceRef(E2800003, "extracted from Update_DSCZV1V201.exe nflasha7 / initrd.img"),
         ),
     },
     boundaries=(

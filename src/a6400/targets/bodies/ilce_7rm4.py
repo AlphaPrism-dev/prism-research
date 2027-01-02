@@ -3,7 +3,7 @@
 The original a7R IV (updater model 0x91030010, firmware 1.20), not the a7R IVA
 (0x91030003, registered in ilce_7rm4a.py). Different kernel build; no value is
 shared between the two bodies. Every claim is decoded from this body's own
-packaged 1.20 image — see docs/evidence/9891-ilce-7rm4-offline-sourced-profile.md.
+packaged 1.20 image — see docs/evidence/2800006-ilce-7rm4-offline-sourced-profile.md.
 """
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ from src.a6400.targets.profile import (
 )
 
 # Provisional evidence id; renumber with the doc on merge.
-E9891 = "docs/evidence/9891-ilce-7rm4-offline-sourced-profile.md"
+E2800006 = "docs/evidence/2800006-ilce-7rm4-offline-sourced-profile.md"
 
 _IMG = "this body's own nflasha3/vmlinux.bin a2cf963b25e69a083d97324c381dec22f920ce6438ac3cdd189725f536304ca0 (build Sony CE Linux 8.2.6.0, jp10239@dic-build-scm-353, 2020-07-15)"
 
@@ -64,26 +64,26 @@ ILCE_7RM4 = TargetProfile(
     modules={},
     sources={
         "firmware_version": (
-            EvidenceRef(E9891, "packaged updater 1.20; config.yaml fdat.version '1.20', model 0x91030010"),
+            EvidenceRef(E2800006, "packaged updater 1.20; config.yaml fdat.version '1.20', model 0x91030010"),
         ),
-        "kernel_version": (EvidenceRef(E9891, f"vermagic banner in {_IMG}"),),
-        "kallsyms.usb_gadgetcore_ioctl": (EvidenceRef(E9891, f"decoded from {_IMG}"),),
-        "kallsyms.usb_gadgetcore_register_driver": (EvidenceRef(E9891, f"decoded from {_IMG}"),),
-        "kallsyms.usb_gadgetcore_unregister_driver": (EvidenceRef(E9891, f"decoded from {_IMG}"),),
-        "kallsyms.usb_gcw_start": (EvidenceRef(E9891, f"decoded from {_IMG}"),),
-        "kallsyms.usb_gcw_stop": (EvidenceRef(E9891, f"decoded from {_IMG}"),),
-        "kallsyms.setup_req": (EvidenceRef(E9891, f"decoded from {_IMG}"),),
-        "kallsyms.make_config_desc": (EvidenceRef(E9891, f"decoded from {_IMG}"),),
+        "kernel_version": (EvidenceRef(E2800006, f"vermagic banner in {_IMG}"),),
+        "kallsyms.usb_gadgetcore_ioctl": (EvidenceRef(E2800006, f"decoded from {_IMG}"),),
+        "kallsyms.usb_gadgetcore_register_driver": (EvidenceRef(E2800006, f"decoded from {_IMG}"),),
+        "kallsyms.usb_gadgetcore_unregister_driver": (EvidenceRef(E2800006, f"decoded from {_IMG}"),),
+        "kallsyms.usb_gcw_start": (EvidenceRef(E2800006, f"decoded from {_IMG}"),),
+        "kallsyms.usb_gcw_stop": (EvidenceRef(E2800006, f"decoded from {_IMG}"),),
+        "kallsyms.setup_req": (EvidenceRef(E2800006, f"decoded from {_IMG}"),),
+        "kallsyms.make_config_desc": (EvidenceRef(E2800006, f"decoded from {_IMG}"),),
         "usb": (
             EvidenceRef(
-                E9891,
+                E2800006,
                 "normalUsbDescriptors in this body's config.yaml "
                 "9c56e2ccce97413166a94aae8c7205df7b05ff8d1fb7066a1a38f0e3eace62e6; 17 pairs, vid 0x54C",
             ),
         ),
     },
     boundaries=(
-        "Offline packaged firmware only (E9891): no camera, USB, /proc, module or memory read was "
+        "Offline packaged firmware only (E2800006): no camera, USB, /proc, module or memory read was "
         "performed. The kernel, symbol and descriptor claims are exact for the packaged 1.20 image, "
         "not for an arbitrary boot.",
         "This is the original ILCE-7RM4 (fdat.model 0x91030010), a distinct kernel build from the "

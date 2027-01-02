@@ -1,4 +1,4 @@
-# E2800001 — DSC-ZV1 (ZV-1) 2.01: offline firmware profile, UVC module hashes, and host-observed USB identities
+# E2800003 — DSC-ZV1 (ZV-1) 2.01: offline firmware profile, UVC module hashes, and host-observed USB identities
 
 Date: 2027-01-01. Two halves:
 

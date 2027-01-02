@@ -1,4 +1,4 @@
-# E9891 — ILCE-7RM4 (a7R IV) gains a sourced reference profile
+# E2800006 — ILCE-7RM4 (a7R IV) gains a sourced reference profile
 
 > Provisional evidence id `9891` — renumber to the next free slot on merge.
 

@@ -1,4 +1,4 @@
-# E2800003 — DSC-ZV1 (ZV-1) 2.01: offline `config_start_param_avc`, `create_ch`, `Sequence_Movie` APL0 bypass, `EC_GAMMA`, DCV PSF tables, and `IMX373E` geometry map
+# E2800005 — DSC-ZV1 (ZV-1) 2.01: offline `config_start_param_avc`, `create_ch`, `Sequence_Movie` APL0 bypass, `EC_GAMMA`, DCV PSF tables, and `IMX373E` geometry map
 
 Date: 2027-01-01. Scope: **offline only** (static binary verification and Cortex-A5 Thumb-2
 Unicorn execution on unmodified `Update_DSCZV1V201.exe` extracted files). Zero physical
@@ -71,4 +71,4 @@ dimensions locates candidate mode/descriptor tables:
   - Runtime `YC` mode pool/comp words and `Movie NR` (`CamShadow` / `BK4`) addresses (for
     the optional 1080p APL0-bypass and Movie NR features of `Cine422`)
   - Full `IMX373E` sensor `reglist` / `FE` / `S-Ele` mapping (for vertical 3:2 Open Gate
-    beyond the 1-site `SyncRCCalc` crop in [E2800001](2800001-dsc-zv1-offline-profile-and-usb-identity.md))
+    beyond the 1-site `SyncRCCalc` crop in [E2800003](2800003-dsc-zv1-offline-profile-and-usb-identity.md))
