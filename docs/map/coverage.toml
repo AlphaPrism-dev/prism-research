@@ -24,8 +24,8 @@ map_area = "vcdcodec"
 backlog_area = "#vcdcodec"
 backlog_phrase = "10-bit/4:2:2/bitrate/VBV/GOP limits"
 verdict = "partial"
-evidence = ["E0815:pre-imola-donor-audit", "E9566:f01-bitrate-vbv-gop", "E0862", "E0868:vcdcodec", "E0873:vcdcodec", "E0877", "E0879", "E0881", "E0886", "E0887", "E3600025", "E3600024"]
-claims = ["VCD06", "VCD07", "VCD10", "VCD11", "VCD12", "VCD13", "VCD14", "VCD15", "VCD16", "VCD17", "VCD22", "VCD32", "VCD33", "VCD34", "VCD40", "VCD37", "VCD38", "VCD41", "C3600019", "C3600002", "C3600003", "C3600004", "C3600005", "C3600006", "C3600007", "C3600012", "C3600013"]
+evidence = ["E0815:pre-imola-donor-audit", "E9566:f01-bitrate-vbv-gop", "E0862", "E0868:vcdcodec", "E0873:vcdcodec", "E0877", "E0879", "E0881", "E0886", "E0887", "E3600025", "E3600024", "E3600017", "E3600018", "E3600019", "E3600020", "E3600021", "E3600022", "E3600023"]
+claims = ["VCD06", "VCD07", "VCD10", "VCD11", "VCD12", "VCD13", "VCD14", "VCD15", "VCD16", "VCD17", "VCD22", "VCD32", "VCD33", "VCD34", "VCD40", "VCD37", "VCD38", "VCD41", "C3600019", "C3600002", "C3600003", "C3600004", "C3600005", "C3600006", "C3600007", "C3600012", "C3600013", "VCD03", "VCD25", "VCD27", "VCD28", "VCD30", "VCD61", "VCD62", "VCD63", "VCD64", "VCD65", "VCD66", "C3600001"]
 frontiers = ["F01", "F02"]
 gap = "E3600025 traces staged YC profile selection, alignment and receive programming, leaving the active stock keys and buffers, physical packing and precision, and the shipped rate-selector range open."
 
@@ -38,7 +38,7 @@ verdict = "partial"
 evidence = ["E0850", "E0862", "E0868:vcdcodec", "E0873:vcdcodec", "E0877", "E0879", "E0881", "E0886", "E0887"]
 claims = ["VCD06", "VCD18", "VCD23", "VCD26", "VCD32", "VCD33", "VCD40", "VCD37", "VCD38", "VCD41"]
 frontiers = ["F03"]
-gap = "E0850, E0862, E0868, E0873, E0877, E0879, E0881, E0886, and E0887 prove start-param 0x80118c98 (3240x2160 stride 3240->0x3008 vs 3264->0x0) in Unicorn 2.1.4 MIPS32LE, 58/58 SABIN sub-image headers, and 2,614 SPEC_READY + 660 DECOMPILED fns (vcdcodec 60.21% strict-bar), leaving ARM stride on ILCE-6100 dump open (F03)."
+gap = "vcdcodec reaches 80.03% raw / 91.12% curated active with start-param 0x80118c98 (3240x2160 stride 3240->0x3008 vs 3264->0x0) proven in Unicorn 2.1.4 MIPS32LE, leaving ARM enc_start_param stride on an ILCE-6100 dump/hardware open (F03)."
 
 [[outcome]]
 id = "U-03"
@@ -46,8 +46,8 @@ map_area = "vcdcodec"
 backlog_area = "#vcdcodec"
 backlog_phrase = "non-stub video encoding"
 verdict = "partial"
-evidence = ["E0853", "E0862", "E0868:vcdcodec", "E0873:vcdcodec", "E0877", "E0879", "E0881", "E0886", "E0887", "E3600025", "E3600024", "E3600027", "E3600030", "E3600031", "E3600033", "E3600034", "E3600035"]
-claims = ["VCD20", "VCD21", "VCD24", "VCD29", "VCD31", "VCD32", "VCD33", "VCD34", "VCD40", "VCD37", "VCD38", "VCD41", "C3600002", "C3600003", "C3600004", "C3600005", "C3600006", "C3600007", "C3600010", "C3600011", "C3600012", "C3600013", "C3600014", "C3600015", "C3600016", "C3600017", "C3600018", "C3600020", "C3600021", "C3600022", "C3600023", "C3600033", "C3600034", "C3600035", "C3600036", "C3600037", "C3600038", "C3600039", "C3600041", "C3600042", "C3600043", "C3600044", "C3600045"]
+evidence = ["E0853", "E0862", "E0868:vcdcodec", "E0873:vcdcodec", "E0877", "E0879", "E0881", "E0886", "E0887", "E3600025", "E3600024", "E3600027", "E3600030", "E3600031", "E3600033", "E3600034", "E3600035", "E3600017", "E3600018", "E3600019", "E3600020", "E3600021", "E3600022", "E3600023"]
+claims = ["VCD20", "VCD21", "VCD24", "VCD29", "VCD31", "VCD32", "VCD33", "VCD34", "VCD40", "VCD37", "VCD38", "VCD41", "C3600002", "C3600003", "C3600004", "C3600005", "C3600006", "C3600007", "C3600010", "C3600011", "C3600012", "C3600013", "C3600014", "C3600015", "C3600016", "C3600017", "C3600018", "C3600020", "C3600021", "C3600022", "C3600023", "C3600033", "C3600034", "C3600035", "C3600036", "C3600037", "C3600038", "C3600039", "C3600041", "C3600042", "C3600043", "C3600044", "C3600045", "VCD25", "VCD27", "VCD28", "VCD30", "VCD61", "VCD62", "VCD63", "VCD64", "VCD65", "VCD66", "C3600001"]
 frontiers = ["F02", "F04"]
 gap = "E3600024 and E3600027 trace native headers, MBP length accounting and separately invoked sequencer callbacks. E3600030 adds mailbox receipt and independent VBB driver calls. E3600031 connects channel 0 to its ARM pool and separates the two IMG2 notices. E3600033 compares 1,104 immediate decisions and isolates the later state error. E3600034 checks the late diagnostic ring and return index before OS delivery. E3600035 reproduces the observed return schedule at the writer with HLE inputs. INIT still needs command-port readiness and delivery to task 21. Device counts, interrupts, pixel DMA, picture release, slice coding, output ownership and recording remain open."
 
