@@ -640,7 +640,10 @@
       "active_claims": [
         "AVC06",
         "AVC07",
-        "AVC08"
+        "AVC08",
+        "C1300050",
+        "C1300051",
+        "C1300052"
       ],
       "inactive_claims": []
     },
@@ -1336,6 +1339,23 @@
       "anchor": "avcam.md#avcam-ilce7rm2-imager-codec",
       "active_claims": [
         "C1300049"
+      ],
+      "inactive_claims": []
+    },
+    "avcam.a7c_203": {
+      "area": "avcam",
+      "name": "ILCE-7C FW 2.03 av-cam.bin",
+      "kind": "source",
+      "address": null,
+      "aliases": [
+        "0c77df57",
+        "0c77df5708ce672306a431ec26f4bce41765598b487402fe32eb887f3169c3b9"
+      ],
+      "anchor": "avcam.md#avcam-a7c-203",
+      "active_claims": [
+        "C1300050",
+        "C1300051",
+        "C1300052"
       ],
       "inactive_claims": []
     },
@@ -7072,7 +7092,18 @@
         "C9138",
         "C_MODS_A7C_AUTO_EVAL",
         "C2600001",
-        "C2600013"
+        "C2600013",
+        "C2600015",
+        "C2600016",
+        "C2600017",
+        "C2600018",
+        "C2600019",
+        "C2600020",
+        "C2600021",
+        "C2600022",
+        "C2600023",
+        "C2600024",
+        "C2600025"
       ],
       "inactive_claims": [
         "C17",
@@ -7197,7 +7228,8 @@
         "C9107",
         "C9108",
         "C9109",
-        "C9120"
+        "C9120",
+        "C2600025"
       ],
       "inactive_claims": [
         "C18"
@@ -16938,6 +16970,9 @@
     "E1300035": [{"area": "avcam", "kind": "claim", "id": "C1300047", "file": "1300035-avcam-concolic-v16-s1c-seeded.md", "status": "verified-offline"}],
     "E1300036": [{"area": "avcam", "kind": "claim", "id": "C1300048", "file": "1300036-avcam-concolic-v16-s9r-seeded.md", "status": "verified-offline"}],
     "E1300037": [{"area": "avcam", "kind": "claim", "id": "C1300049", "file": "1300037-ilce-7rm2-imx251-beaune.md", "status": "verified-offline"}],
+    "E1300038": [{"area": "avcam", "kind": "claim", "id": "C1300050", "file": "1300038-ilce-7c-203-opengate-tier-a-and-imx410-vtotal.md", "status": "verified-physical"}],
+    "E1300039": [{"area": "avcam", "kind": "claim", "id": "C1300051", "file": "1300039-ilce-7c-203-imx410-tier-c-6k-spec.md", "status": "verified-offline"}],
+    "E1300040": [{"area": "avcam", "kind": "claim", "id": "C1300052", "file": "1300040-ilce-7c-203-tierc-6k-opengate-physical.md", "status": "verified-physical"}],
     "E1500001": [
       {"area": "dfeout", "kind": "claim", "id": "C1500001", "file": "1500001-dfeout-ofsgc-diagnostics.md", "status": "verified-offline"},
       {"area": "dfeout", "kind": "claim", "id": "C1500002", "file": "1500001-dfeout-ofsgc-diagnostics.md", "status": "verified-offline"},
@@ -19803,6 +19838,17 @@
       {"area": "qemu-a6400", "kind": "claim", "id": "C2600", "file": "2600-avcam-eight-knot-photometric-exposure-correction.md", "status": "verified-offline"}
     ],
     "E2600001": [{"area": "mods", "kind": "claim", "id": "C2600001", "file": "2600001-ilce-7c-203-eshutter-speed-and-hybrid-auto.md", "status": "verified-physical"}],
+    "E2600002": [{"area": "mods", "kind": "claim", "id": "C2600015", "file": "2600002-prism-link-dev-backplane.md", "status": "verified-offline"}],
+    "E2600003": [{"area": "mods", "kind": "claim", "id": "C2600016", "file": "2600003-prism-link-physical-a7c-203.md", "status": "verified-physical"}],
+    "E2600004": [{"area": "mods", "kind": "claim", "id": "C2600017", "file": "2600004-prism-link-phase2-busv2-and-targets.md", "status": "verified-offline"}],
+    "E2600005": [{"area": "mods", "kind": "claim", "id": "C2600018", "file": "2600005-prism-link-phase2-physical-a7c-203.md", "status": "verified-physical"}],
+    "E2600006": [{"area": "mods", "kind": "claim", "id": "C2600019", "file": "2600006-prism-link-bidirectional-pcremote-and-align8.md", "status": "verified-physical"}],
+    "E2600007": [{"area": "mods", "kind": "claim", "id": "C2600020", "file": "2600007-prism-link-streamlining-live-usb-silent-ui-hud-and-debugd-a7c.md", "status": "verified-physical"}],
+    "E2600008": [{"area": "mods", "kind": "claim", "id": "C2600021", "file": "2600008-prism-link-audit-hardening-and-physical-a7c-verification.md", "status": "verified-physical"}],
+    "E2600009": [{"area": "mods", "kind": "claim", "id": "C2600022", "file": "2600009-ilce-7c-203-mrpw-remote-keypad.md", "status": "verified-physical"}],
+    "E2600010": [{"area": "mods", "kind": "claim", "id": "C2600023", "file": "2600010-ilce-7c-203-seven-mod-effect-verification.md", "status": "verified-physical"}],
+    "E2600011": [{"area": "mods", "kind": "claim", "id": "C2600024", "file": "2600011-ilce-7c-203-arrivederci-modsui-wifisync-physical.md", "status": "verified-physical"}],
+    "E2600012": [{"area": "mods", "kind": "claim", "id": "C2600025", "file": "2600012-ilce-7c-203-opengate-endurance-and-hd-50p-60p.md", "status": "verified-physical"}],
     "E2600013": [
       {"area": "l3-userspace", "kind": "claim", "id": "C2200001", "file": "2600013-a6400-display-quality-and-still-ee.md", "status": "verified-offline"},
       {"area": "mods", "kind": "claim", "id": "C2600013", "file": "2600013-a6400-display-quality-and-still-ee.md", "status": "verified-offline"}
@@ -26216,6 +26262,9 @@
     "1300035-avcam-concolic-v16-s1c-seeded.md": ["avcam"],
     "1300036-avcam-concolic-v16-s9r-seeded.md": ["avcam"],
     "1300037-ilce-7rm2-imx251-beaune.md": ["avcam"],
+    "1300038-ilce-7c-203-opengate-tier-a-and-imx410-vtotal.md": ["avcam"],
+    "1300039-ilce-7c-203-imx410-tier-c-6k-spec.md": ["avcam"],
+    "1300040-ilce-7c-203-tierc-6k-opengate-physical.md": ["avcam"],
     "1500001-dfeout-ofsgc-diagnostics.md": ["dfeout"],
     "1600001-dmm-f03-rule0-headroom-and-dynamic-pool-resizing.md": ["dmm-idt"],
     "1600002-idtdmm-d2b-mass-dmm-ko-grant-verification.md": ["dmm-idt"],
@@ -27122,6 +27171,17 @@
     "2599-avcam-photographic-color-projection-and-ordinate-normalization.md": ["imaging-pipeline", "qemu-a6400"],
     "2600-avcam-eight-knot-photometric-exposure-correction.md": ["imaging-pipeline", "qemu-a6400"],
     "2600001-ilce-7c-203-eshutter-speed-and-hybrid-auto.md": ["mods"],
+    "2600002-prism-link-dev-backplane.md": ["mods"],
+    "2600003-prism-link-physical-a7c-203.md": ["mods"],
+    "2600004-prism-link-phase2-busv2-and-targets.md": ["mods"],
+    "2600005-prism-link-phase2-physical-a7c-203.md": ["mods"],
+    "2600006-prism-link-bidirectional-pcremote-and-align8.md": ["mods"],
+    "2600007-prism-link-streamlining-live-usb-silent-ui-hud-and-debugd-a7c.md": ["mods"],
+    "2600008-prism-link-audit-hardening-and-physical-a7c-verification.md": ["mods"],
+    "2600009-ilce-7c-203-mrpw-remote-keypad.md": ["mods"],
+    "2600010-ilce-7c-203-seven-mod-effect-verification.md": ["mods"],
+    "2600011-ilce-7c-203-arrivederci-modsui-wifisync-physical.md": ["mods"],
+    "2600012-ilce-7c-203-opengate-endurance-and-hd-50p-60p.md": ["mods"],
     "2600013-a6400-display-quality-and-still-ee.md": ["l3-userspace", "mods"],
     "2601-avcam-photometric-correction-selection-and-publication.md": ["imaging-pipeline", "qemu-a6400"],
     "2602-avcam-packaged-still-image-size-pairs-and-lookup-records.md": ["imaging-pipeline", "qemu-a6400"],
