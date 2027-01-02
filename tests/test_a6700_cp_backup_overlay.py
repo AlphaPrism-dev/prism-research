@@ -380,3 +380,25 @@ class RunnerOverlayTests(_Fixture):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class LdrBkupBankTests(unittest.TestCase):
+    """E6700002: BKSB bank layout ([W] A7IV eSRAM 0x8800), constructed payloads only."""
+
+    def test_layout_alignment_and_zero_fill(self) -> None:
+        bank = ov.ldrbkup_bank([(0x51005C, b"\x02"), (0x10001, b"\xAA\xBB\xCC\xDD\xEE")])
+        self.assertEqual(len(bank), ov.LDRBKUP_SIZE)
+        self.assertEqual(bank[:8], b"BKSB" + struct.pack("<I", 2))
+        head = 8 + 12 * 2
+        self.assertEqual(struct.unpack_from("<III", bank, 8), (0x51005C, head, 1))
+        # the second slot starts at the next 4-byte boundary
+        self.assertEqual(struct.unpack_from("<III", bank, 20), (0x10001, head + 4, 5))
+        self.assertEqual(bank[head], 2)
+        self.assertEqual(bank[head + 4:head + 9], b"\xAA\xBB\xCC\xDD\xEE")
+        self.assertEqual(bank[head + 9:], bytes(ov.LDRBKUP_SIZE - head - 9))
+
+    def test_overflow_and_empty_payload_are_refused(self) -> None:
+        with self.assertRaises(ValueError):
+            ov.ldrbkup_bank([(1, bytes(0x800))])
+        with self.assertRaises(ValueError):
+            ov.ldrbkup_bank([(1, b"")])

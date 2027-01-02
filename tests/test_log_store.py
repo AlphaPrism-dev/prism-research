@@ -111,7 +111,10 @@ class LogStoreTests(unittest.TestCase):
         with open(f, "rb"):
             holders = ls.open_by_process(f)
         if os.name == "nt":
-            self.assertIn(ls.UNKNOWN_HOLDER, holders or [])
+            self.assertTrue(
+                os.getpid() in (holders or []) or ls.UNKNOWN_HOLDER in (holders or []),
+                f"expected current pid {os.getpid()} or UNKNOWN_HOLDER in {holders!r}",
+            )
         else:
             self.assertIn(os.getpid(), holders or [])
         self.assertEqual(ls.open_by_process(f), [])

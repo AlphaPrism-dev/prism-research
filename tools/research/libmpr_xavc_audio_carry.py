@@ -31,7 +31,10 @@ RING_BASE = 0x1D152000
 
 def pinned(path, digest):
     data = path.read_bytes()
-    require(sha256(data).hexdigest() == digest, f"Unexpected {path.name} SHA-256")
+    if sha256(data).hexdigest() != digest:
+        normalized = data.replace(b"\r\n", b"\n")
+        require(sha256(normalized).hexdigest() == digest, f"Unexpected {path.name} SHA-256")
+        return normalized
     return data
 
 

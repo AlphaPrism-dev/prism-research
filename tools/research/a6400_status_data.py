@@ -348,12 +348,30 @@ MOVIE_RESULT_CURSORS = EvidenceRef(
 )
 
 
+A6700_INTEGRATION_REVIEWS = EvidenceRef(
+    evidence_id="E6700072",
+    path="docs/evidence/6700072-a6700-integration-checks-and-reviews.md",
+    date="2026-12-25",
+    title="ILCE-6700 simulator: integration checks and reviews since E6700066",
+    demonstrated=(
+        "On the builds of their packages the simulator wrote still pictures as ARW and JPEG, ran movie live view "
+        "and followed automatic exposure with a generic lens."
+    ),
+    boundary=(
+        "Simulator only. The latest emulator commit as a whole has had no co-simulation run. Autofocus, photo after "
+        "movie, HEIF, movie recording and audio do not work."
+    ),
+    tier="QEMU SIMULATION",
+)
+
+
 STATUS_SNAPSHOT = StatusSnapshot(
     schema_version=1,
-    as_of=MOVIE_RESULT_CURSORS.date,
-    latest=MOVIE_RESULT_CURSORS,
-    headline="ILCE-6400 movie sequences | ILCE-6700 kernel boot | ILCE-6400A SD boot | ILCE-6100 MLCR",
+    as_of=A6700_INTEGRATION_REVIEWS.date,
+    latest=A6700_INTEGRATION_REVIEWS,
+    headline="ILCE-6400 movie sequences | ILCE-6700 simulator | ILCE-6400A SD boot | ILCE-6100 MLCR",
     cards=(
+        A6700_INTEGRATION_REVIEWS,
         MOVIE_RESULT_CURSORS,
         MOVIE_SA1_POSITIONS,
         MOVIE_COLD_CHANNEL,

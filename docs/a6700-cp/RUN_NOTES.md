@@ -93,3 +93,20 @@ Question: AP coverage difference with the state byte forced (F31-H16). Gate file
 acknowledging both link channels and wrote `uipc_stat_kernel.txt` at guest time 35.04 s. [I] A side effect of the forcing, not firmware
 behaviour: with the byte forced, `+0x008` bit 8 stays set and the INTID 69 level model storms once task 2
 re-enables the interrupt (see the INTID 69 open point in E9771 section 7); positive control: fired. Receipt: `~/a6700-runs/e9771-probe-ap.gate.json`. Next: none.
+
+### RN-2026-12-13-e6700001-r1
+Question: F31-H38 — does `sequence_display_setup::run()` complete after GO, and what is the AFTER mode
+word `[this+0x1d0]`? Gate file: `notes/e6700001/scripts/e6700001.ap_gates.txt` (25 AP gates: E9877 set
++ 13 new run() poll/branch gates), rung `e9883c-e32000`, binary `e9883-vout-ready-c5911a99`.
+ABORTED at AP epoch 51000/60000 before completion: the scanout tap never engaged — the deprecated
+`A6700_REBIND_AP_OPTS` env is consumed only on the binary-mismatch rebind path, and the exact-binary
+load skipped it (DEV_FRICTION F-306), so the AP `-M` carried no tap tokens. Partial receipt kept
+(run dir `gate-e6700001-h38-resume`). Verdict (partial, [O]): run() for object `0x10c1780`
+(DSETUP#2-equivalent) completed — all member-6/0xa/0xb polls returned 0 (MID1/MID2/MID3 x6=0,
+MEMBER_B x0=0, FINAL_POLL x6=0), step code 0x66 stored (STEP_LOG x0=0x66), `run_after_update_display_output`
+called with mode word `[0x10c1780+0x1d0]=0` (DEREF addr=0x10c1950 data=00000000) => the mode-0
+property-update path (0x334dc04 -> 0x35940c4) ran; `set_lcd_brightness` (mode 1) never reached
+(DSETUP_BRIGHT x0). POLL1/USLEEP_PATH/MEMBER_A/MID4/MID5/MEMBER_A2 zero hits: the first-query block
+was skipped because w22 = `[this+0x204]` != 0 (cbnz @0x334de64). The scanout-census question is
+unanswered by r1 — r2 (same gates + `--ap-opt` tap) carries it. Receipt:
+`~/a6700-runs/gate-e6700001-h38-resume/ap/pc_gates.log` (partial). Next: r2 census.

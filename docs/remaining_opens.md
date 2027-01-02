@@ -126,3 +126,14 @@ At the E0887 baseline, `knowledge_map todo` reported 16 fully reviewed areas and
 | **2. `QEMU-READY` Today (Zero QEMU C Edits)** | `U-13` non-16:9 `tkhd` patch verification on `-M sony-a6400`, `AspectGuides`/`LiveColorPad`/`CustomShutterSound`/`FilmRoll`/`ilce_6400a` QEMU UI/SD verification, `#uxcscn` & `#viewunified2` runtime rect/layout traces. |
 | **3. `QEMU-MODEL-GAP` (QEMU Device/Board C Work)** | `sony-a6700` co-sim (lens interface, F31-H18), `sony-a7c` `Camera Error` (`F1`), `sony-a6400` `AVCHD`/`CamPig1`/`RdcW0` (`qemu-a6400:F01`), `cxd90014_vph.c` CCM/LUT pixel output (`RearLcdColorCal`), `cxd90045_imola.c` vs MIPS32 VCD (`U-01`–`U-03`), `cxd90045_cam.c` DSP math (`U-05`/`U-06`). |
 | **4. `HW-ONLY` (Physical Camera + Explicit User GO)** | Mod hardware qualification (`ilce_6400`/`7c_203`/`7m3`), `usb-ep0:F01` Run B26, `hardware-live:F01`–`F03`, `qemu-a6700:F26`, `WiFiSync` suspend/resume, live `OpenGate`/`RCRAW` clips, physical `/proc/udm/dmm_extents` headroom. |
+
+## 6. ILCE-6700 Live-Camera Opens (2026-12-13 Wi-Fi Shell; SOURCE ONLY)
+
+Source: `artifacts/a6700-boot/analysis/notes/wifi-shell-20261213/` (`AP_FINDINGS.md` section 14, `CP_FINDINGS.md` section 11, `CP_DOC_CONTRADICTIONS.md` section E).
+
+- **CP-over-PCIe hang:** cause unresolved. Hypothesis: an OB0 retarget collides with PCIe traffic in flight.
+- **CP DRAM extent:** first GiB readable; live tables map WB RAM past `0x10000000`; `0x40000000` and above unconfirmed. The emulator default `cp.dram` is 256 MiB.
+- **Frame clock:** the live frame period (16.683 ms) matches 900,900 clocks at 54 MHz. Map entries that anchor the camera clock at 27 MHz remain in tension with this and need a source-level review.
+- **Endpoint:** BAR2 size and base unprobed (a BAR write is needed); LNKCAP and LNKSTA of the real endpoint differ from the model.
+- **CP core and firmware:** MIDR not read; the consumer of the second image at `0x01097000` and of the table at `0x13C58000` is unknown; the shell gate `console_enable=N` is set.
+- **Ownership:** the knowledge-map and emulator corrections (`docs/map/sources/*.toml`, `emulators/`) are not made here.

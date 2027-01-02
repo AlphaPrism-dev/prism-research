@@ -58,6 +58,7 @@ from project_paths import PROJECT_ROOT, host_config
 from tools.research import a6700_runctl_run as rcr
 from tools.research import a6700_snapshot as snapshots
 from tools.research import a6700_verdict as verdicts
+from tools.research import a6700_webui_hook
 from tools.research import log_store
 from tools.research.a6700_gates import COSIM_DEADLINES, GateWatch, cosim_gates
 
@@ -313,7 +314,7 @@ def build_qemu_cmd(rundir: Path, drive: Path, opts: str, unimp: bool, hmp: bool,
                    pc_gates: tuple[Path, Path] | None = None,
                    runctl_opts: str = "", start_paused: bool = False,
                    loop_watch: tuple[Path, list[str]] | None = None,
-                   trace_plugin: str | None = None) -> list[str]:
+                   trace_plugin: str | None = None, keys_live: Path | None = None) -> list[str]:
     if Path(drive).resolve() == EMMC_BASE.resolve() or Path(drive).suffix != ".qcow2":
         raise ValueError(f"refusing to boot the raw base image or a non-overlay drive: {drive}")
     machine = f"sony-a6700,{opts}{runctl_opts}"
@@ -324,6 +325,12 @@ def build_qemu_cmd(rundir: Path, drive: Path, opts: str, unimp: bool, hmp: bool,
         machine += ",cp-link=chl"
         chardev = ["-chardev",
                    f"socket,id=chl,path={cp_link},server=on,wait=off,telnet=off"]
+    if keys_live:  # E6700008 --webui-control: live ap-keys requests from the web UI (opt-in)
+        if "ap-keys-live=" in opts:
+            raise ValueError("--webui-control adds ap-keys-live; do not pass it in --machine-opts")
+        suffix, keys_chardev = a6700_webui_hook.keys_qemu_args(keys_live)
+        machine += suffix
+        chardev += keys_chardev
     cmd = [str(QBIN), "-M", machine, "-smp", "4", "-m", "4G", "-display", "none",
            "-no-reboot", "-rtc", rtc_spec(), "-serial", f"file:{rundir}/uart0.log",
            "-monitor", f"unix:{rundir}/hmp.sock,server,nowait" if hmp else "none",
@@ -817,12 +824,14 @@ def run(args: argparse.Namespace) -> dict:
             if sd_ov.exists():
                 sd_ov.unlink()
             subprocess.run(make_overlay_cmd(SD_CARD, sd_ov), check=True)
+    keys_sock = a6700_webui_hook.prepare_keys_socket(rundir) if getattr(args, "webui_control", False) else None
     cmd = build_qemu_cmd(rundir, overlay, machine_opts, args.unimp,
                          hmp=(tag is not None or bool(args.load_snapshot)) and not runctl_mode,
                          load_tag=args.load_snapshot, cp_link=args.cp_link,
                          qmp=qmp_path,
                          pc_gates=pc_gates, runctl_opts=runctl_opts, start_paused=snap_load,
-                         loop_watch=loop_watch, trace_plugin=check_trace_plugin(getattr(args, "trace_plugin", None)))
+                         loop_watch=loop_watch, trace_plugin=check_trace_plugin(getattr(args, "trace_plugin", None)),
+                         keys_live=keys_sock)
     qsha = hashlib.sha256(QBIN.read_bytes()).hexdigest()
     t0 = time.time()
     snap: dict = {}
@@ -840,6 +849,9 @@ def run(args: argparse.Namespace) -> dict:
     rules = StopRules(t0=t0, success=args.stop_on_uart, fail=tuple(args.fail_on_uart),
                       stall_after=args.stall_after, max_wall=args.max_wall)
     outcome = None
+    webui = a6700_webui_hook.start(rundir, side="ap", command=cmd, args=args,  # E6700008 web UI
+                                   keys_socket=keys_sock,
+                                   qmp=qmp_path, qmp_owner="harness" if (args.cp_link or getattr(args, "qmp_external", False)) else ("runner" if runctl_mode else None))
     with open(rundir / "run.out", "w") as out:
         proc = subprocess.Popen(cmd, stdout=out, stderr=subprocess.STDOUT, **_detach_kwargs())
         try:
@@ -941,6 +953,7 @@ def run(args: argparse.Namespace) -> dict:
         if args.scanout_png:
             info["scanout"]["png"] = a6700_scanout.write_pngs(scanout_dir, info["scanout"])
     summary = write_summary(rundir, info, args.keep_big_logs)
+    a6700_webui_hook.stop(webui)  # E6700008: after summary.json (atexit covers the error paths)
     # QEMU is gone and summary.json/verdict are final: only now compress the large logs.
     return log_store.finish_run(rundir, summary, getattr(args, "no_compress_logs", False))
 
@@ -995,6 +1008,35 @@ def resolve_legacy(args: argparse.Namespace, ap: argparse.ArgumentParser) -> boo
         print("a6700_run: --qmp/--cp-link/--snapshot flag given: v1 (legacy) monitor; pass --runctl to force "
               "the run controller", file=sys.stderr)
     return legacy
+
+
+def apply_owner_defaults(args) -> list:
+    """Owner decision 2026-12-13: scanout tap and web-UI camera control are on by default.
+
+    Both stay off in snapshot save/load runs and in co-sim AP children (--cp-link) (their options are not yet waived in the snapshot
+    identity), when --machine-opts already sets the option, or on --no-scanout / --no-webui-control /
+    --no-webui / A6700_WEBUI=0. Returns the names of the defaults applied (for the notice line)."""
+    applied = []
+    opts = getattr(args, "machine_opts", "") or ""
+    snap = bool(getattr(args, "snapshot_on", None) or getattr(args, "snapshot_at", None) is not None
+                or getattr(args, "load_snapshot", None) or getattr(args, "require_snapshot", False)
+                or getattr(args, "from_rung", None)
+                # co-sim AP child (the link harness passes --cp-link): pair rungs and their identity are
+                # managed by the harness, which gets its own defaults separately
+                or getattr(args, "cp_link", None))
+    if not args.scanout and not args.no_scanout and not snap \
+            and "display-scanout" not in opts and "scanout-" not in opts:
+        args.scanout = True
+        applied.append("scanout")
+    if not args.webui_control and not args.no_webui_control and not snap \
+            and "ap-keys-live" not in opts \
+            and not a6700_webui_hook.disabled_reason(args.no_webui):
+        args.webui_control = True
+        applied.append("webui-control")
+    if applied:
+        print(f"a6700_run: owner defaults on: {', '.join(applied)} "
+              "(--no-scanout / --no-webui-control to turn off)", file=sys.stderr)
+    return applied
 
 
 def main(argv=None) -> int:
@@ -1122,13 +1164,30 @@ def main(argv=None) -> int:
     ap.add_argument("--rtc-base", metavar="ISO", default=None,
                     help=f"guest RTC base date, -rtc base=ISO,clock=vm (default A6700_RTC_BASE or "
                          f"{RTC_BASE_DEFAULT}; part of the snapshot identity, E9463)")
+    ap.add_argument("--no-webui", action="store_true",
+                    help="E6700008: no per-run web UI (default: one starts, URL in <rundir>/webui.json; "
+                         "A6700_WEBUI=0 does the same)")
+    ap.add_argument("--webui-control", action="store_true",
+                    help="E6700008: camera control from the web UI: adds the opt-in ap-keys-live machine "
+                         "property on a unix-socket chardev; applied keys go to <rundir>/keys.live.jsonl "
+                         "(replay: the same lines as ap-keys). Blocks snapshots")
+    ap.add_argument("--no-scanout", action="store_true",
+                    help="owner decision 2026-12-13: the scanout tap is on by default; this turns it off")
+    ap.add_argument("--no-webui-control", action="store_true",
+                    help="owner decision 2026-12-13: web-UI camera control is on by default; this turns it off")
     ap.add_argument("--stall-kill", action="store_true",
                     help="head-freeze stop: end QEMU when a gate misses its guest-time deadline")
     args = ap.parse_args(argv)
     set_rtc_base(args.rtc_base)
+    apply_owner_defaults(args)
     if args.scanout_png and not args.scanout:
         ap.error("--scanout-png needs --scanout")
     args.legacy = resolve_legacy(args, ap)
+    if args.webui_control and (args.snapshot_on or args.snapshot_at is not None):
+        ap.error("--webui-control blocks snapshots (host-made input is outside the snapshot identity)")
+    if args.webui_control and a6700_webui_hook.disabled_reason(args.no_webui) \
+            and not a6700_webui_hook.parent_dir(Path(args.rundir)):
+        ap.error("--webui-control needs the web UI (drop --no-webui / A6700_WEBUI=0)")
     if args.cold and (args.load_snapshot or args.require_snapshot or args.from_rung):
         ap.error("--cold excludes --load-snapshot, --require-snapshot and --from-rung")
     if args.ladder is None:

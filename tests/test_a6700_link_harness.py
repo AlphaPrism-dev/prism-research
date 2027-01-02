@@ -264,6 +264,16 @@ class PlanTests(unittest.TestCase):
         self.assertFalse((d / "ap").exists(), "no run directory may be created")
         self.assertTrue((d / "harness.log").exists())
 
+    def test_cp_stage_sets(self):
+        # E6700002: the opt-in EXBL stage replaces the four loader-stage preloads with one image
+        # at the stage base; DmmCfg stays. The default keeps the pinned-rung preload list.
+        self.assertEqual([a for a, _ in h.CP_PRELOADS_EXBL], [0x09A08E00, 0xFE040000])
+        self.assertEqual(h.CP_PRELOADS_EXBL[1][1], h.CP_STAGE_IMAGE)
+        self.assertEqual([a for a, _ in h.CP_PRELOADS_FIXTURE],
+                         [0x09A08E00, 0xFE040050, 0xFE048800, 0xFE049000, 0xFE080000])
+        if os.environ.get("A6700_CP_STAGE", "fixture") != "exbl":
+            self.assertIs(h.CP_PRELOADS, h.CP_PRELOADS_FIXTURE)
+
 
 class SocketTests(unittest.TestCase):
     @unittest.skipUnless(UNIX_SOCKETS, "requires UNIX-domain sockets")

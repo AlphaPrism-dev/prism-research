@@ -1318,7 +1318,12 @@ class TestIlce6400aSupport(unittest.TestCase):
                 cam_zve10,
                 mlv2_6400,
             )
-            self.assertTrue(any("not qualified for ZV-E10" in e for e in mod_plan_zve10["blocking_errors"]))
+            self.assertTrue(
+                any(
+                    "not qualified for ZV-E10" in e or "does not match connected camera ZV-E10" in e
+                    for e in mod_plan_zve10["blocking_errors"]
+                )
+            )
 
             # ILCE-7C in MSC mode: PMCA tweaks succeed, runtime mods block cleanly.
             svc_7c = CameraService(
@@ -2849,10 +2854,13 @@ class TestIlce7m3Target(unittest.TestCase):
             self.assertEqual(len(called), 1)
             self.assertEqual(called[0]["target_id"], "ilce_7m3")
             self.assertTrue(called[0]["poll_receipt"])
+            expected_members = ["core.bin", "guard", "mlv2.req", str(avail_mod["filename"])]
+            if avail_mod["id"] == "film_simulations" and "menu_touch_full" in (avail_mod.get("requires_mods") or ()):
+                expected_members.append("MenuTouchFull.mod")
             with tarfile.open(called[0]["archive_path"], "r") as tf:
                 self.assertEqual(
                     sorted(tf.getnames()),
-                    sorted(["core.bin", "guard", "mlv2.req", str(avail_mod["filename"])]),
+                    sorted(expected_members),
                 )
 
 

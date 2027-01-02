@@ -2497,3 +2497,278 @@ addr = 0xBEF59A
 name = "bulk_register_write_service"
 comment = "Bulk register write service: counterpart of 0xBEF4D8 (same item format and helper table 0xE81B50); called from the class method 0xBE5A3A (vtable 0xE7F7E0 slot 8) and the register worker 0xBEF226 [O]"
 evidence = ["E9883"]
+
+[[function]]
+addr = 0x5F39E4
+name = "Shell::shell_add_cmd_list_specified"
+evidence = ["E6700016"]
+
+[[function]]
+addr = 0x5F39B0
+name = "Tomco::on_console_enable"
+evidence = ["E6700016"]
+
+[[label]]
+addr = 0x11C709C
+name = "g_shell_cmd_lists"
+data = true
+evidence = ["E6700016"]
+
+[[label]]
+addr = 0x19DBB64
+name = "g_console_enable"
+data = true
+evidence = ["E6700016"]
+
+[[label]]
+addr = 0x19DBB68
+name = "g_shell_initialised"
+data = true
+evidence = ["E6700016"]
+
+[[label]]
+addr = 0x19DBB6C
+name = "g_shell_cur_cmd_list"
+data = true
+evidence = ["E6700016"]
+
+[[label]]
+addr = 0x263BF50
+name = "g_shell"
+data = true
+evidence = ["E6700016"]
+
+[[label]]
+addr = 0xE0000
+name = "g_klog_ring"
+data = true
+evidence = ["E6700016"]
+
+[[label]]
+addr = 0x10AF9B8
+name = "g_cp_msg_fifo"
+data = true
+evidence = ["E6700015"]
+
+[[label]]
+addr = 0x10AF9C0
+name = "g_cp_msg_fifo_hdr"
+data = true
+evidence = ["E6700015"]
+
+[[label]]
+addr = 0x1AD4000
+name = "g_mmu_l1_main"
+data = true
+evidence = ["E6700014"]
+
+[[label]]
+addr = 0x10A3000
+name = "g_mmu_l1_image2"
+data = true
+evidence = ["E6700014"]
+
+[[label]]
+addr = 0x108F1C
+name = "g_ttbr0_word"
+data = true
+evidence = ["E6700014"]
+
+[[label]]
+addr = 0xD286BC
+name = "VEF_SystemCmdInit_desc"
+data = true
+comment = "VEF command class descriptor record (fused method run at +4; RTTI string 0xCB8510); serializer stub {0x2002, 0xF004} @0x6ED184"
+evidence = ["note:E9672"]
+
+[[label]]
+addr = 0xD28664
+name = "VEF_SystemCmdAsyncExec_desc"
+data = true
+comment = "VEF command class descriptor record (fused method run at +4; RTTI string 0xCB84D0); serializer stub {0x2002, 0xF00A} @0x6ED072"
+evidence = ["note:E9672"]
+
+[[label]]
+addr = 0xD28690
+name = "VEF_SystemCmdDebug_desc"
+data = true
+comment = "VEF command class descriptor record (fused method run at +4; RTTI string 0xCB84F0); serializer stub {0x2002, 0xF003} @0x6ED11C (+0x3A8, then 0x012530E0 call)"
+evidence = ["note:E9672"]
+
+[[label]]
+addr = 0xD288A0
+name = "VEF_SystemCmdSysv_desc"
+data = true
+comment = "VEF command class descriptor record (fused method run at +4; RTTI string 0xCB86A0); serializer stub {0xBBBB, 0xBBBB} sentinel @0x6EDC1E"
+evidence = ["note:E9672"]
+
+[[label]]
+addr = 0xD288CC
+name = "VEF_SystemCmdTrigger_desc"
+data = true
+comment = "VEF command class descriptor record (fused method run at +4; RTTI string 0xCB86C0); serializer stub {0x2002, 0xF002} @0x6EDC40"
+evidence = ["note:E9672"]
+
+[[label]]
+addr = 0xD288F8
+name = "VEF_SystemCmdYcNotifyOutputRequest_desc"
+data = true
+comment = "VEF command class descriptor record (fused method run at +4; RTTI string 0xCB86E0); serializer stub {0x2002, 0xF008} @0x6EDCBC"
+evidence = ["note:E9672"]
+
+[[label]]
+addr = 0xD286E8
+name = "VEF_SystemCmdPinConnect_desc"
+data = true
+comment = "VEF command class descriptor record (fused method run at +4; RTTI string 0xCB8530); serializer stub {0x1000, 0x0100} @0x6ED24C"
+evidence = ["note:E9672"]
+
+[[label]]
+addr = 0xD28714
+name = "VEF_SystemCmdPinConnectComp_desc"
+data = true
+comment = "VEF command class descriptor record (fused method run at +4; RTTI string 0xCB8550); serializer stub {0x1000, 0x8100} @0x6ED2B2"
+evidence = ["note:E9672"]
+
+[[label]]
+addr = 0xD28740
+name = "VEF_SystemCmdPinDisconnect_desc"
+data = true
+comment = "VEF command class descriptor record (fused method run at +4; RTTI string 0xCB8570); serializer stub {0x1000, 0x0101} @0x6ED2E4"
+evidence = ["note:E9672"]
+
+[[label]]
+addr = 0xD2876C
+name = "VEF_SystemCmdPinDisconnectComp_desc"
+data = true
+comment = "VEF command class descriptor record (fused method run at +4; RTTI string 0xCB8590); serializer stub {0x1000, 0x8101} @0x6ED338"
+evidence = ["note:E9672"]
+
+[[label]]
+addr = 0xD28798
+name = "VEF_SystemCmdPinGet_desc"
+data = true
+comment = "VEF command class descriptor record (fused method run at +4; RTTI string 0xCB85C0); serializer stub {0x1000, 0x0000} @0x6ED35E"
+evidence = ["note:E9672"]
+
+[[label]]
+addr = 0xD287C4
+name = "VEF_SystemCmdPinRequestConnect_desc"
+data = true
+comment = "VEF command class descriptor record (fused method run at +4; RTTI string 0xCB85E0); serializer stub {0x1000, 0x0001} @0x6ED38E"
+evidence = ["note:E9672"]
+
+[[label]]
+addr = 0xD287F0
+name = "VEF_SystemCmdPinRequestDisconnect_desc"
+data = true
+comment = "VEF command class descriptor record (fused method run at +4; RTTI string 0xCB8610); serializer stub {0x1000, 0x0002} @0x6ED3BE"
+evidence = ["note:E9672"]
+
+[[label]]
+addr = 0xD2881C
+name = "VEF_SystemCmdPinSend_desc"
+data = true
+comment = "VEF command class descriptor record (fused method run at +4; RTTI string 0xCB8640); serializer stub {0x1000, 0x0102} @0x6ED3D0 (+bl 0x6E7578, 0x11111111)"
+evidence = ["note:E9672"]
+
+[[label]]
+addr = 0xD28848
+name = "VEF_SystemCmdPinSendComp_desc"
+data = true
+comment = "VEF command class descriptor record (fused method run at +4; RTTI string 0xCB8660); serializer stub {0x1000, 0x8102} @0x6EDB3E (shared body)"
+evidence = ["note:E9672"]
+
+[[label]]
+addr = 0xD28874
+name = "VEF_SystemCmdPinSendNotify_desc"
+data = true
+comment = "VEF command class descriptor record (fused method run at +4; RTTI string 0xCB8680); serializer stub {0x1000, 0x0104} @0x6EDB7C"
+evidence = ["note:E9672"]
+
+[[label]]
+addr = 0xD23DC8
+name = "VEF_VefPathCmdSetPath_desc"
+data = true
+comment = "VEF command class descriptor record (fused method run at +4; RTTI string 0xCB8030); serializer stub {0x2002, 0x01} @0x6E6B92"
+evidence = ["note:E9672"]
+
+[[label]]
+addr = 0xD23D18
+name = "VEF_VefPathCmdSetInputInfo_desc"
+data = true
+comment = "VEF command class descriptor record (fused method run at +4; RTTI string 0xCB7FB0); serializer stub {0x2002, 0x09} @0x6E6630"
+evidence = ["note:E9672"]
+
+[[label]]
+addr = 0xD23D9C
+name = "VEF_VefPathCmdSetOutputInfo_desc"
+data = true
+comment = "VEF command class descriptor record (fused method run at +4; RTTI string 0xCB8010); serializer stub {0x2002, 0x06} @0x6E6B3A"
+evidence = ["note:E9672"]
+
+[[label]]
+addr = 0xD23D70
+name = "VEF_VefPathCmdSetLut_desc"
+data = true
+comment = "VEF command class descriptor record (fused method run at +4; RTTI string 0xCB7FF0); serializer stub {0x2002, 0x10} @0x6E6A3C"
+evidence = ["note:E9672"]
+
+[[label]]
+addr = 0x36114B8
+name = "F481_serial_ctrl"
+data = true
+comment = "byte-serial controller object driven by the 0xF4810000 script engine (vtable 0xE7F7E0, register base 0xF4810000 size 0x190, byte FIFO +0x180); notes e9884/f481-driver-2.md"
+evidence = ["note:E9884"]
+
+[[label]]
+addr = 0xE7F7E0
+name = "F481_serial_ctrl_vtbl"
+data = true
+comment = "vtable of the 0xF4810000 byte-serial controller object 0x036114B8"
+evidence = ["note:E9884"]
+
+[[label]]
+addr = 0x3611678
+name = "F481_script_engine0"
+data = true
+comment = "script engine 0 of the 0xF4810000 driver (state index +4, result +8, retry +0xC)"
+evidence = ["note:E9884"]
+
+[[label]]
+addr = 0x3611728
+name = "F481_script_engine1"
+data = true
+comment = "script engine 1 of the 0xF4810000 driver (state index +4, result +8, retry +0xC)"
+evidence = ["note:E9884"]
+
+[[label]]
+addr = 0x11A8810
+name = "F481_poll_item_reg60"
+data = true
+comment = "script item type 6: read one byte of register word 0x00010060 (reg 0x60, mask 1), callback 0xBE4228"
+evidence = ["note:E9884"]
+
+[[function]]
+addr = 0xBE4228
+name = "F481::poll_reg60_done"
+comment = "callback of item 0x011A8810: bit 0 clear runs script 0x11A8824 (conditional + delay) and re-reads; set runs 0x11A884C"
+evidence = ["note:E9884"]
+
+[[function]]
+addr = 0xBE6902
+name = "F481::item_write_buffer"
+comment = "script item type 0 handler (write buffer of (reg, value) pairs)"
+evidence = ["note:E9884"]
+
+[[function]]
+addr = 0xBE6D8A
+name = "F481::item_read"
+comment = "script item type 6 handler (read)"
+evidence = ["note:E9884"]
+
+[[function]]
+addr = 0xBE7144
+name = "F481::item_conditional"
+comment = "script item type 12 handler (conditional)"
+evidence = ["note:E9884"]

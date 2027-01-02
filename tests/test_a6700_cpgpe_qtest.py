@@ -119,6 +119,59 @@ class CpGpeQtest(unittest.TestCase):
         self.assertIn("word 0x12345678 is not a packet header, NOT executed", log)
         self.assertIn("1 packets NOT executed, 1 unknown words, 0 PE-unit syncs", log)
 
+    def test_cmf_ring_fill_blend_blit_and_refusal(self):
+        """sync: a kick runs one ring entry; fill16/blit16 write RAM; PE[0] <- 1 completes."""
+        ring, cmd, src, dst = 0x3A8D3000, 0x3A8D3800, 0x3A653100, 0x3AA20000
+
+        def regs(*pairs):
+            words = []
+            for reg, val in pairs:
+                words += [reg << 16 | 0xE000, val, 0xDECAFACE]
+            return words
+
+        def kick(q, entry, words):
+            at = cmd + entry * 0x200
+            for i, word in enumerate(words):
+                q.w32(at + 4 * i, word)
+            q.w32(ring + 8 * entry, 0x40000000 | (len(words) - 1))
+            q.w32(ring + 8 * entry + 4, at >> 2)
+            q.w32(UNIT0 + 0x78, 1)
+
+        # 2x2 rectangle in a 4-pixel wide surface: dst pad 2, src pad 2
+        geometry = ((0xB12, dst), (0xB13, 0x00010001), (0xB14, 0x00020002))
+        q = Qtest(cp.QBIN, self.machine(",cp-gpe=sync"), self.err)
+        try:
+            q.w32(UNIT0 + 0x80, 1)
+            q.w32(UNIT0 + 0x70, ring)
+            q.w32(UNIT0 + 0x74, 0x7F)
+            kick(q, 0, regs((0xB01, 0), (0xB10, 0xE1), (0xB07, 0x123F), *geometry,
+                            (0xB00, 1), (0, 0)))
+            self.assertEqual(q.r32(dst), 0x123F123F)
+            self.assertEqual(q.r32(dst + 4), 0)                  # outside the rectangle
+            self.assertEqual(q.r32(dst + 8), 0x123F123F)         # second row
+            self.assertEqual(q.r32(UNIT0 + 0x14), 0)             # fire-and-forget
+            self.assertEqual(q.r32(UNIT0 + 0x78), 0)
+            # source-over: opaque white replaces, alpha 0 keeps the destination
+            q.w32(src, 0x0000FFFF)
+            q.w32(src + 8, 0x0000FFFF)
+            kick(q, 1, regs((0xB01, 1), (0xB02, 0x05040501), (0xB10, 3), (0xB11, src),
+                            *geometry, (0xB00, 1), (0, 0)))
+            self.assertEqual(q.r32(dst), 0x123FFFFF)
+            self.assertEqual(q.r32(dst + 8), 0x123FFFFF)
+            kick(q, 2, regs((0, 1)))
+            self.assertEqual(q.r32(UNIT0 + 0x14), 0x01000000)
+            kick(q, 3, regs((0xB01, 0), (0xB10, 0x7F), *geometry, (0xB00, 1), (0, 0)))
+            self.assertEqual(q.r32(dst), 0x123FFFFF)             # unknown op writes nothing
+            # a refused draw in a command that asks for the PE-unit sync: no completion
+            q.w32(UNIT0 + 0x10, 0x01000000)
+            kick(q, 4, regs((0xB01, 0), (0xB10, 0x7F), *geometry, (0xB00, 1), (0, 1)))
+            self.assertEqual(q.r32(UNIT0 + 0x14), 0)
+        finally:
+            q.close()
+        log = self.err.read_text(errors="replace")
+        self.assertIn("CMF draw REFUSED", log)
+        self.assertIn("no completion", log)
+
     def test_off_window_is_unmapped(self):
         """cp-gpe is default sync since E9605; cp-gpe=off is the flag-off control."""
         q = Qtest(cp.QBIN, self.machine(",cp-gpe=off"), self.err)

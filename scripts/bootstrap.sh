@@ -4,6 +4,7 @@
 # updates venv/ but never deletes user data, artifacts or the host config.
 set -euo pipefail
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)/_common.sh"
+source "$REPO_ROOT/scripts/env.sh"
 
 cd "$REPO_ROOT"
 echo "host    $(host_os)/$(host_arch)"

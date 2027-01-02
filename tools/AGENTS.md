@@ -56,7 +56,9 @@ observed data flow goes to `a6700_trace` (`who-wrote`, `slice`).
 - No benchmark campaigns: at most one before/after number, plus a check that the Rust and
   fallback outputs are equal.
 - Run only the test files you touched. Do not run the full suite unless it is necessary.
-- Never weaken a fidelity guard to make a tool pass. Stand-ins and diagnostics stay opt-in.
+- Never weaken a fidelity guard to make a tool pass. Stand-ins and diagnostics stay opt-in, except
+  stand-ins in the ILCE-6700 emulator (default-on with an `=off` control; debug and trace options stay
+  off there too; policy: `emulators/qemu-a6700/AGENTS.md` section 10).
 
 ## After a change
 
