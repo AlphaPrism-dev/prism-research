@@ -173,13 +173,13 @@ def ensure_ready(tree: Path, data: Path, updater: Path, out: Path, traced: bool)
 
 
 def environment(tree: Path, data: Path, out: Path, sock: Path, mode: str):
-    require(re.fullmatch(r"[/A-Za-z0-9._+-]+", str(sock)), "Use a simple temporary socket path")
+    require(re.fullmatch(r"[/A-Za-z0-9._+-]+", sock.as_posix()), "Use a simple temporary socket path")
     full = wbi.build_wbi_env(
         run_dir=out / "qemu-run",
         sd_image=out / "sd.img",
         sd_sha256=CARD,
-        qmp_sock=sock,
-        ser_sock=sock,
+        qmp_sock=sock.as_posix(),
+        ser_sock=sock.as_posix(),
         ulogio=out / "ulogio.bin",
         qemu_dir=tree,
         data_dir=data,

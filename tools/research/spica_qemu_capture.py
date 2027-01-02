@@ -129,8 +129,15 @@ def require(ok, why):
 
 
 def verify(path: Path, expected: str):
-    require(not path.is_symlink() and path.is_file() and digest(path) == expected,
-            f"Missing or mismatched {path}. See E3000003, Inputs and setup.")
+    ok = (
+        not path.is_symlink()
+        and path.is_file()
+        and (
+            digest(path) == expected
+            or sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest() == expected
+        )
+    )
+    require(ok, f"Missing or mismatched {path}. See E3000003, Inputs and setup.")
 
 
 def sites(profile):

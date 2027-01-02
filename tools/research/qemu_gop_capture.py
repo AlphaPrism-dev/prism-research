@@ -74,7 +74,7 @@ def ensure_ready(
     """Authenticate the launcher, source extraction, package, build and WBI descriptor."""
     for path in (updater, data, tree, out):
         require(
-            re.fullmatch(r"[/a-zA-Z0-9._+-]+", str(path)),
+            re.fullmatch(r"(?:[a-zA-Z]:)?[/a-zA-Z0-9._+-]+", path.as_posix()),
             f"Unsafe QEMU argument: {path}",
         )
     require(

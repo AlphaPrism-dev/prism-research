@@ -143,7 +143,15 @@ def build_wbi_env(
     base_env: dict[str, str] | None = None,
 ) -> dict[str, str]:
     """Build opt-in QEMU environment for F01 WBI capture/playback/movie flows."""
-    qdir = qemu_dir or Path(os.environ.get('A6400_QEMU_DIR', str(Path.home() / 'sony-a6400-qemu-11.1.3')))
+    if qemu_dir is not None:
+        qdir = qemu_dir
+    elif 'A6400_QEMU_DIR' in os.environ:
+        qdir = Path(os.environ['A6400_QEMU_DIR'])
+    else:
+        try:
+            qdir = Path.home() / 'sony-a6400-qemu-11.1.3'
+        except RuntimeError:
+            qdir = Path('sony-a6400-qemu-11.1.3')
     ddir = _resolve_data_dir(data_dir)
     sm_path = submicro_frames or (ddir / 'submicro-frames-powered.bin')
     sm_sha = submicro_sha256 or (
