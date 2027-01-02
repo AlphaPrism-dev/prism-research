@@ -87,6 +87,7 @@ records = [
   "external-a6000-silent-shutter/*",
   "external-a6000-picture-profiles/*",
   "external-a6000-lut/*",
+  "external-a6000-lut-ram-only/*",
   "E2600013",
 ]
 
@@ -955,6 +956,13 @@ entities = ["mod.rear-lcd-60fps", "mod.loader-v2"]
 status = "verified-offline"
 text = "ILCE-6400 2.00 updater only. High rear LCD key 0x01071489 selects resolution (0x172, 0x4033), while 0x0107147d selects still EE frame-rate mode (0x28e, 0x40e1). The no-adapter reapply helper posts resolution alone. The E0740 consumer leaves byte 2 intact with the measured Backup_read result 1. Its zero-return fixture changes the byte to 1. Physical cadence, captured builds and other bodies remain open."
 evidence = ["E2600013", "E0740"]
+
+[[claim]]
+id = "C2600014"
+entities = ["mod.a6000-3dlut"]
+status = "verified-physical"
+text = "On one physical ILCE-6000 3.21, writing the 8 parity SRAM banks (0xF3217000..0xF3217880) under 0xF3215D40=1 plus an 8-byte movw/movt r3 pointer redirect at the single bl lut_3d_wr callsite (+0x2dc2f8, shift 2) to a 4K-aligned .rodata buffer (+0x6e4000) achieved Live View and 24MP Still Capture parity across 9 handheld RAW+JPEG shots (median CIEDE2000 2.14-2.56) without modifying REF0 or Backup.bin; battery pull restored stock. Static updater scans locate the matching callsite on 15 additional CXD90014 rows (untested on hardware)."
+evidence = ["doc:external-a6000-lut-ram-only/README.md"]
 
 [[frontier]]
 id = "F01"

@@ -7464,7 +7464,8 @@
       ],
       "anchor": "mods.md#mod-a6000-3dlut",
       "active_claims": [
-        "C2600002"
+        "C2600002",
+        "C2600014"
       ],
       "inactive_claims": []
     },
@@ -24484,6 +24485,7 @@
       {"area": "mods", "kind": "claim", "id": "C2600002", "file": "external-a6000-lut/README.md", "status": "verified-physical"},
       {"area": "mods", "kind": "claim", "id": "C2600003", "file": "external-a6000-picture-profiles/README.md", "status": "verified-physical"},
       {"area": "mods", "kind": "claim", "id": "C2600004", "file": "external-a6000-silent-shutter/README.md", "status": "verified-physical"},
+      {"area": "mods", "kind": "claim", "id": "C2600014", "file": "external-a6000-lut-ram-only/README.md", "status": "verified-physical"},
       {"area": "mods", "kind": "frontier", "id": "F03", "file": "external-ram-app-runtime-retail-200/README.md"},
       {"area": "mods", "kind": "hazard", "id": "H01", "file": "external-ram-app-runtime-retail-200/README.md"},
       {"area": "qemu-a6400", "kind": "claim", "id": "C25", "file": "external-a6000-emulator/README.md", "status": "verified-offline"},
@@ -27765,6 +27767,7 @@
     "external-a5100-kernel-bringup/proc_partitions.txt": ["a6000-emulator"],
     "external-a5100-kernel-bringup/proc_version.txt": ["a6000-emulator"],
     "external-a6000-emulator/README.md": ["a6000-emulator", "dmm-idt"],
+    "external-a6000-lut-ram-only/README.md": ["mods"],
     "external-a6000-lut/README.md": ["mods"],
     "external-a6000-mods/README.md": ["mods"],
     "external-a6000-picture-profiles/README.md": ["mods"],
