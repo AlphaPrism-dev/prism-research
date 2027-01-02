@@ -46,6 +46,7 @@ records = [
   "external-ilce7c-usb-ids/*",
   "external-ilce7rm4-120-jiritsu-ram/*",
   "manifests/*",
+  "E2800001",
 ]
 deep_reviewed = ["E2800002"]
 
