@@ -68,6 +68,8 @@ KNOWN_USB_PIDS: dict[int, dict[str, str]] = {
     0x0D2B: {"model": "ILCE-7C", "mode": "pc_remote"},
     0x0C01: {"model": "ILCE-7M3", "mode": "auto"},
     0x0C02: {"model": "ILCE-7M3", "mode": "mass_storage"},
+    0x0CCA: {"model": "ILCE-7RM4", "mode": "mass_storage"},
+    0x0CCC: {"model": "ILCE-7RM4", "mode": "pc_remote"},
     0x0D9D: {"model": "ILCE-7RM4A", "mode": "mass_storage"},
     0x0336: {"model": "Sony Service Mode", "mode": "senser_service"},
 }
@@ -83,6 +85,9 @@ TARGET_ID_ALIASES: dict[str, str] = {
     "a7m3": "ilce_7m3",
     "a7iii": "ilce_7m3",
     "ilce_7m3_404": "ilce_7m3",
+    "a7rm4": "ilce_7rm4",
+    "a7r4": "ilce_7rm4",
+    "ilce_7rm4_120": "ilce_7rm4",
     "a7rm4a": "ilce_7rm4a",
 }
 

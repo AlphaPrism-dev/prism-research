@@ -44,6 +44,7 @@ records = [
   "cross_model/prediction-scores.tsv",
   "cross_model/uvc-modules.tsv",
   "external-ilce7c-usb-ids/*",
+  "external-ilce7rm4-120-jiritsu-ram/*",
   "manifests/*",
 ]
 deep_reviewed = ["E2800002"]
