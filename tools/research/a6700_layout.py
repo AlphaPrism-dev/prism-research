@@ -54,6 +54,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -322,6 +323,33 @@ def _strip_needed(v):
     if isinstance(v, list):
         return [_strip_needed(x) for x in v]
     return v
+
+
+def drift_hints(reasons: Iterable[str]) -> list:
+    """Actionable advice for layout-drift refusal reasons, keyed by drift kind (F-241).
+
+    A changed or removed recorded struct definition is the layout-identity drift that bites machine
+    source fixes: the tool refuses every pinned rung, so say how to keep the fix layout-neutral
+    (reuse an existing counter/field) or how to treat a genuinely new field as layout-changing.
+    Reasons without struct drift return an empty list."""
+    structs = []
+    for reason in reasons or []:
+        # rung_rebind prefixes the side ("ap: struct X: ..."), compare_layout does not.
+        m = re.search(r"(?:^|: )struct ([^:]+): (?:definition changed|removed)$", str(reason))
+        if m:
+            structs.append(m.group(1).strip())
+    if not structs:
+        return []
+    names = ", ".join(sorted(set(structs)))
+    return [
+        f"struct definition drift ({names}): adding a field to a machine struct changes the rung "
+        "identity; keep the fix layout-neutral by reusing an existing counter/field (branch the "
+        "log message inside the existing refusal path).",
+        "If a new field is genuinely required, treat it as layout-changing: bump the rung/pair "
+        "snapshot or add a layout-rebind.json (the E9848 default-off pattern). Check the source "
+        "before building with `a6700-layout-src check-source` and confirm the build log has no "
+        "`struct <Name>: definition changed` line before launching a run.",
+    ]
 
 
 def compare_layout(recorded: dict, current: dict) -> list:
@@ -895,6 +923,8 @@ def check_build(qbin) -> int:
                   "identity:")
             for r in reasons[:30]:
                 print(f"  - {r}")
+            for hint in drift_hints(reasons):
+                print(f"  hint: {hint}")
     if unchecked:
         print(f"a6700-layout: {len(unchecked)} pinned rung(s) have no {RECORD} (saved before the layout "
               f"descriptor; only their own binary or a declared binary loads them, not checkable here): "
@@ -992,8 +1022,13 @@ def main(argv=None) -> int:
                 raise LayoutError(f"no {RECORD} in {args.rung}")
             bound, reasons = rung_rebind(args.rung, rec["rung_qemu_sha256"], args.qbin,
                                          strict=True if args.strict_identity else None)
-            print(f"{bound.via}: {bound.reason}" if bound else "REFUSED:\n  - " + "\n  - ".join(reasons))
-            return 0 if bound else 1
+            if bound:
+                print(f"{bound.via}: {bound.reason}")
+                return 0
+            print("REFUSED:\n  - " + "\n  - ".join(reasons))
+            for hint in drift_hints(reasons):
+                print(f"  hint: {hint}")
+            return 1
         if args.cmd == "declare":
             rec = declare_binary(args.rung, args.run, args.reason)
             print(f"declared in {Path(args.rung) / RECORD}: {len(rec['declared_binaries'])} binary(ies)")

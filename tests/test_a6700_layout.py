@@ -1,10 +1,12 @@
 """Layout identity and diagnostic-option waiver (P-004, F-054 follow-up).  No QEMU: dumps are faked."""
 
 import copy
+import io
 import json
 import os
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
 from unittest import mock
 
@@ -136,6 +138,44 @@ class CompareLayoutTests(unittest.TestCase):
         for label, over in cases.items():
             with self.subTest(label):
                 self.assertTrue(L.compare_layout(_layout(), _layout(**over)))
+
+
+class StructDriftHintTests(unittest.TestCase):
+    """F-241: a struct-definition drift refusal names the layout-neutral reuse path and the
+    layout-changing path (snapshot bump or layout-rebind.json)."""
+
+    def test_struct_drift_names_reuse_and_layout_rebind(self):
+        reasons = ["ap: struct A6700Scanout: definition changed",
+                   "cp: struct A6700Scanout: definition changed"]
+        hints = L.drift_hints(reasons)
+        self.assertEqual(len(hints), 2)
+        self.assertIn("A6700Scanout", hints[0])
+        self.assertIn("reusing an existing counter/field", hints[0])
+        self.assertIn("layout-rebind.json", hints[1])
+        self.assertIn("a6700-layout-src check-source", hints[1])
+        self.assertEqual(L.drift_hints(["ap: blob x/0: size 1 -> 2",
+                                        "ap: option y: removed"]), [])
+
+    def test_unprefixed_compare_layout_reasons_also_get_hints(self):
+        # compare_layout returns unprefixed reasons ("struct X: definition changed" / ": removed").
+        for reasons in (["struct A6700Scanout: definition changed"],
+                        ["struct A6700Scanout: removed"]):
+            hints = L.drift_hints(reasons)
+            self.assertEqual(len(hints), 2)
+            self.assertIn("A6700Scanout", hints[0])
+            self.assertIn("layout-rebind.json", hints[1])
+
+    def test_check_build_prints_the_struct_drift_hint(self):
+        with mock.patch.object(L, "pinned_tags", return_value=["e1"]), \
+                mock.patch.object(L, "_find_rung", return_value=Path("/r")), \
+                mock.patch.object(L, "read_record", return_value={"rung_qemu_sha256": OLD}), \
+                mock.patch.object(L, "rung_rebind",
+                                  return_value=(None, ["ap: struct A6700Scanout: definition changed"])), \
+                redirect_stdout(io.StringIO()) as out:
+            rc = L.check_build("qemu")
+        self.assertEqual(rc, 1)
+        self.assertIn("LAYOUT DRIFT", out.getvalue())
+        self.assertIn("hint: struct definition drift (A6700Scanout)", out.getvalue())
 
 
 class SubsectionAndOptionLineTests(unittest.TestCase):
