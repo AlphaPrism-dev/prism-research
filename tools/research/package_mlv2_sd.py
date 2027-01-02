@@ -20,15 +20,30 @@ def build_mlv2_sd_package(
     card_out: Path | None = None,
     script_out: Path | None = None,
 ) -> dict[str, object]:
+    norm_key = target.strip().lower().replace("-", "_")
     norm_target = {
         "a6100": "ilce_6100",
         "a7c": "ilce_7c",
         "a7c_203": "ilce_7c_203",
         "a7m3": "ilce_7m3",
         "a7rm3a": "ilce_7rm3a",
+        "a7rm4": "ilce_7rm4",
+        "a7r4": "ilce_7rm4",
+        "ilce_7rm4_120": "ilce_7rm4",
         "zve10": "zv_e10",
-    }.get(target, target)
-    if norm_target not in ("ilce_6400", "ilce_6400a", "ilce_6100", "ilce_7c", "ilce_7c_203", "ilce_7m3", "ilce_7rm3a", "ilce_7rm4a", "zv_e10"):
+    }.get(norm_key, norm_key)
+    if norm_target not in (
+        "ilce_6400",
+        "ilce_6400a",
+        "ilce_6100",
+        "ilce_7c",
+        "ilce_7c_203",
+        "ilce_7m3",
+        "ilce_7rm3a",
+        "ilce_7rm4",
+        "ilce_7rm4a",
+        "zv_e10",
+    ):
         raise ValueError(f"Unsupported SD package target: {target!r}")
 
     guard_path = build / "companion/mlv2_guard_compact.elf"
@@ -53,8 +68,10 @@ def build_mlv2_sd_package(
                     if item.name == "SubmenuTest.mod":
                         raise ValueError("Refusing to package Unicorn-only fixture SubmenuTest.mod for camera use (E0846)")
                     members[f"{dir_path.name}/{item.name}"] = item.read_bytes()
-    elif norm_target == "ilce_7rm4a":
-        # No released mods for this body yet (E0828): the build's three hookless demo mods.
+    elif norm_target in ("ilce_7rm4", "ilce_7rm4a"):
+        # No prebuilt .mod binaries are committed for these bodies (E0828/E0829);
+        # default non-slim packaging bundles the build's three hookless demo mods,
+        # while runtime installs pass explicit --mod files.
         for name in ("HelloA7M3.mod", "HelloAction.mod", "HelloOptions.mod"):
             members[name] = (build / name).read_bytes()
     elif norm_target in ("ilce_6400a", "ilce_6100", "ilce_7c", "ilce_7c_203", "ilce_7m3"):
@@ -101,7 +118,9 @@ def build_mlv2_sd_package(
     if len(payload) > 4 * 1024 * 1024:
         raise ValueError("SD archive exceeds the camera reader limit")
 
-    if norm_target == "ilce_7rm4a":
+    if norm_target == "ilce_7rm4":
+        sh_template = "tools/native_camera/mlv2/sd_boot_ilce7rm4.sh"
+    elif norm_target == "ilce_7rm4a":
         sh_template = "tools/native_camera/mlv2/sd_boot_ilce7rm4a.sh"
     elif norm_target == "ilce_7m3":
         sh_template = "tools/native_camera/mlv2/sd_boot_ilce7m3.sh"
@@ -139,7 +158,23 @@ def main(argv: list[str] | None = None):
     parser.add_argument("--build", type=Path, required=True)
     parser.add_argument(
         "--target",
-        choices=("ilce_6400", "ilce_6400a", "ilce_6100", "a6100", "ilce_7c", "a7c", "ilce_7c_203", "a7c_203", "ilce_7m3", "a7m3", "ilce_7rm4a"),
+        choices=(
+            "ilce_6400",
+            "ilce_6400a",
+            "ilce_6100",
+            "a6100",
+            "ilce_7c",
+            "a7c",
+            "ilce_7c_203",
+            "a7c_203",
+            "ilce_7m3",
+            "a7m3",
+            "ilce_7rm4",
+            "a7rm4",
+            "a7r4",
+            "ilce_7rm4_120",
+            "ilce_7rm4a",
+        ),
         default="ilce_6400",
     )
     parser.add_argument(

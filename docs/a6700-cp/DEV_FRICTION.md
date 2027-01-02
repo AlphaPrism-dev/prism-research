@@ -301,13 +301,6 @@ Count occurrences per entry (a bullet that names several runs or tasks counts ea
 - Occurrences:
   - 2026-12-12 E9872: given the run directory of `gate-e9871-cold` it printed the e9866 census values (accepted 9236), so no draw census was obtained for the run. Idea: read the run directory or promote the census to a project tool.
 
-### F-271 `cp_volume` lookup assumes the stock block-b offset
-- Type: improvement
-- Category: tooling
-- Status: open
-- Occurrences:
-  - 2026-12-12 E9871: a lookup in an overlay Backup whose block b sits at a different offset needed a hand-written script (`bk4_lookup.py`, offset `0xE5000` hardcoded). Idea: take the block offsets as options or detect them from the headers.
-
 ## Proposals
 
 ### F-173 Status-dashboard tests depend on the live `docs/map` state

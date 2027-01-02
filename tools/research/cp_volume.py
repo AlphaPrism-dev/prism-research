@@ -31,6 +31,12 @@ Commands::
   python -m tools.research.cp_volume mount     <Backup.bin> [--slot a|b]
   python -m tools.research.cp_volume slot      <Backup.bin> {a|b} [--out PATH]
 
+The read commands (``summary``, ``header``, ``placement``, ``lookup``) follow the
+BK4 chain from offset 0 by default.  Pass ``--block-offset OFFSET`` (repeatable,
+ascending) to read blocks at explicit file offsets instead, so an overlay whose
+block b moved to a different offset, or a single-block fragment, can be queried
+without a one-off script.
+
 Evidence: docs/evidence/9233-a6700-cp-backup-generation.md, E9218, E9219.
 """
 from __future__ import annotations
@@ -67,9 +73,15 @@ WINDOWS = (
     (0xFE800000, 0x00000000, 0xFE800000, 0x00000000, 0x00500000, 0x00000000),
 )
 
-# File-placement manifest: ten 0x90-byte records inside block 1 (the first record
-# is at 0x14D2D8, i.e. the \DmmCfg.bin record at 0x14D3F8 minus two strides).
-PLACEMENT_TABLE_OFFSET = 0x14D2D8
+# File-placement manifest: 0x90-byte records inside block 1, anchored relative to
+# the block so they follow a grown block 0.  This parser's legacy start is +0x692D8
+# (file 0x14D2D8 when block 1 sits at its stock offset 0xE4000), which walks the 10
+# records from \bonobo.bin.  E9313 corrected the full manifest to 11 records starting
+# at block +0x69248 (file 0x14D248, first record \sabin\idt_cam.bin); this parser
+# still omits that first record (pre-existing, left unchanged here).
+STOCK_BLOCK1_OFFSET = 0xE4000
+PLACEMENT_BLOCK_OFFSET = 0x692D8
+PLACEMENT_TABLE_OFFSET = STOCK_BLOCK1_OFFSET + PLACEMENT_BLOCK_OFFSET
 PLACEMENT_STRIDE = 0x90
 PLACEMENT_HEADER_SIZE = 0x18
 PLACEMENT_NAME_SIZE = 0x78
@@ -334,20 +346,25 @@ class Block:
     def placement_records(self) -> tuple[PlacementRecord, ...]:
         """Parse the file-placement manifest, if this block contains it.
 
-        The table is anchored at file 0x14D2D8 and only exists inside block 1.  A
-        record is accepted only when both 64-bit halves carry the same non-zero
+        The table is anchored relative to the block at this parser's legacy start
+        +0x692D8 (file 0x14D2D8 for the stock block 1 at 0xE4000) and only exists
+        inside block 1.  E9313 corrected the full manifest to 11 records starting at
+        block +0x69248 (file 0x14D248, first record ``\\sabin\\idt_cam.bin``); this
+        parser still starts at +0x692D8 and omits that first record (pre-existing).
+        A record is accepted only when both 64-bit halves carry the same non-zero
         space word and the name slot starts with a backslash; the walk stops at the
         first record that does not, so a different layout yields fewer records
         rather than invented ones.
         """
         data = self.volume.data
-        start = PLACEMENT_TABLE_OFFSET - self.offset
+        start = PLACEMENT_BLOCK_OFFSET
         if start < HEADER_SIZE or start >= self.header.span:
             return ()
+        block_end = self._block_end()
         records = []
         for index in range(PLACEMENT_LIMIT):
-            pos = PLACEMENT_TABLE_OFFSET + index * PLACEMENT_STRIDE
-            if pos + PLACEMENT_HEADER_SIZE > len(data):
+            pos = self.offset + PLACEMENT_BLOCK_OFFSET + index * PLACEMENT_STRIDE
+            if pos + PLACEMENT_STRIDE > block_end:
                 break
             addr_lo, addr_hi, limit_lo, limit_hi = struct.unpack_from("<IIII", data, pos)
             field10, byte14, byte15, byte16, byte17 = struct.unpack_from(
@@ -373,11 +390,15 @@ class Block:
 class Volume:
     """A captured backup file: one or more chained ``BK4`` blocks."""
 
-    def __init__(self, data: bytes) -> None:
+    def __init__(self, data: bytes, offsets: tuple[int, ...] | list[int] | None = None) -> None:
         if len(data) < HEADER_SIZE:
             raise VolumeError("file is shorter than one BK4 header")
         self.data = data
         self.blocks: list[Block] = []
+        self.explicit_offsets = offsets is not None
+        if offsets is not None:
+            self._load_offsets(offsets)
+            return
         chain_end = ""
         offset = 0
         while len(self.blocks) < MAX_BLOCKS:
@@ -402,9 +423,26 @@ class Volume:
             chain_end = f"stopped after {MAX_BLOCKS} blocks"
         self.chain_end = chain_end
 
+    def _load_offsets(self, offsets: tuple[int, ...] | list[int]) -> None:
+        """Parse blocks exactly at explicit file offsets (fail-closed)."""
+        values = list(offsets)
+        if not values:
+            raise VolumeError("at least one explicit block offset is required")
+        if len(values) > MAX_BLOCKS:
+            raise VolumeError(f"too many explicit block offsets ({len(values)} > {MAX_BLOCKS})")
+        for value in values:
+            if not isinstance(value, int) or isinstance(value, bool) or value < 0:
+                raise VolumeError(f"invalid block offset {value!r}")
+        if values != sorted(set(values)):
+            raise VolumeError("explicit block offsets must be unique and ascending")
+        for value in values:
+            self.blocks.append(Block(self, value))
+        self.chain_end = "blocks given explicitly at " + ", ".join(f"{v:#x}" for v in values)
+
     @classmethod
-    def load(cls, path: str | Path) -> "Volume":
-        return cls(Path(path).read_bytes())
+    def load(cls, path: str | Path,
+             offsets: tuple[int, ...] | list[int] | None = None) -> "Volume":
+        return cls(Path(path).read_bytes(), offsets=offsets)
 
     def placement_records(self) -> tuple[PlacementRecord, ...]:
         for block in self.blocks:
@@ -596,6 +634,8 @@ def mount_plan(volume: Volume, slot: str = "a") -> MountPlan:
 
 
 def _block_label(volume: Volume, block: Block) -> str:
+    if volume.explicit_offsets:
+        return f"@{block.offset:#x}"
     return "a" if block is volume.blocks[0] else chr(ord("a") + volume.blocks.index(block))
 
 
@@ -603,13 +643,15 @@ def _format64(value: int) -> str:
     return f"0x{value >> 32:08x}_{value & 0xFFFFFFFF:08x}"
 
 
-def _cmd_summary(path: Path) -> int:
-    volume = Volume.load(path)
+def _cmd_summary(path: Path, block_offsets: list[int] | None = None) -> int:
+    volume = Volume.load(path, offsets=block_offsets)
     print(f"{path.name}: {len(volume.data)} bytes, {len(volume.blocks)} BK4 blocks, "
           f"sha256 {sha256_file(path)}")
     for block in volume.blocks:
         header = block.header
-        print(f"  block {_block_label(volume, block)} @{block.offset:#08x}: "
+        label = _block_label(volume, block)
+        position = label if volume.explicit_offsets else f"{label} @{block.offset:#08x}"
+        print(f"  block {position}: "
               f"base {header.base:#010x} span {header.span:#08x} "
               f"count {header.count} records {block.record_count} "
               f"+08 {header.word08:#010x} +28 {header.word28} +2c {header.word2c:#x} "
@@ -618,8 +660,8 @@ def _cmd_summary(path: Path) -> int:
     return 0
 
 
-def _cmd_header(path: Path) -> int:
-    volume = Volume.load(path)
+def _cmd_header(path: Path, block_offsets: list[int] | None = None) -> int:
+    volume = Volume.load(path, offsets=block_offsets)
     fields = (
         ("+0x00 base", "base"), ("+0x04 word04", "word04"), ("+0x08 word08", "word08"),
         ("+0x10 count", "count"), ("+0x14 word14", "word14"), ("+0x18 size_lo", "size_lo"),
@@ -646,14 +688,16 @@ def _cmd_header(path: Path) -> int:
     return 0
 
 
-def _cmd_placement(path: Path) -> int:
-    volume = Volume.load(path)
+def _cmd_placement(path: Path, block_offsets: list[int] | None = None) -> int:
+    volume = Volume.load(path, offsets=block_offsets)
     records = volume.placement_records()
     if not records:
         print(f"{path.name}: no placement manifest")
         return 1
+    block = next(b for b in volume.blocks if b.placement_records())
     print(f"{path.name}: {len(records)} placement records from "
-          f"{PLACEMENT_TABLE_OFFSET:#x}, stride {PLACEMENT_STRIDE:#x}")
+          f"{records[0].offset:#x} (block {_block_label(volume, block)} "
+          f"+{PLACEMENT_BLOCK_OFFSET:#x}), stride {PLACEMENT_STRIDE:#x}")
     for rec in records:
         print(f"  [{rec.index}] {rec.name:16s} rec {rec.offset:#08x} "
               f"name {rec.offset + PLACEMENT_HEADER_SIZE:#08x} "
@@ -663,10 +707,15 @@ def _cmd_placement(path: Path) -> int:
     return 0
 
 
-def _cmd_lookup(path: Path, resource_id: int, block_label: str | None) -> int:
-    volume = Volume.load(path)
+def _cmd_lookup(path: Path, resource_id: int, block_label: str | None,
+                block_offsets: list[int] | None = None) -> int:
+    volume = Volume.load(path, offsets=block_offsets)
     blocks = volume.blocks
     if block_label:
+        if volume.explicit_offsets:
+            raise VolumeError(
+                "--block a|b selects by chain position and cannot be combined with "
+                "--block-offset; select the offset itself instead")
         index = ord(block_label) - ord("a")
         if index < 0 or index >= len(blocks):
             raise VolumeError(f"no block {block_label!r} in this file")
@@ -674,14 +723,15 @@ def _cmd_lookup(path: Path, resource_id: int, block_label: str | None) -> int:
     status = 0
     for block in blocks:
         label = _block_label(volume, block)
+        prefix = f"block {label}" if volume.explicit_offsets else f"map {label}"
         result = block.lookup(resource_id)
         if not result.found:
-            print(f"  map {label}: id {resource_id:#08x} not present")
+            print(f"  {prefix}: id {resource_id:#08x} not present")
             status = 1
             continue
         rec = result.record
         assert rec is not None
-        text = (f"  map {label}: id {resource_id:#08x} module {result.module:#x} "
+        text = (f"  {prefix}: id {resource_id:#08x} module {result.module:#x} "
                 f"item {result.item:#x} dir[{result.module:#x}]=({result.directory.count},"
                 f"{result.directory.first_index}) slot {result.record_index} "
                 f"record {rec.offset:#08x} tag {rec.tag:#x} off {rec.data_offset:#x} "
@@ -732,16 +782,31 @@ def _cmd_slot(path: Path, slot: str, out: Path | None) -> int:
     return 0
 
 
+def _add_block_offset_option(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument(
+        "--block-offset", type=lambda s: int(s, 0), action="append", dest="block_offsets",
+        metavar="OFFSET",
+        help="read BK4 blocks at these file offsets instead of following the block chain "
+             "(repeatable, ascending)")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="command", required=True)
-    sub.add_parser("summary").add_argument("path", type=Path)
-    sub.add_parser("header").add_argument("path", type=Path)
-    sub.add_parser("placement").add_argument("path", type=Path)
+    p = sub.add_parser("summary")
+    p.add_argument("path", type=Path)
+    _add_block_offset_option(p)
+    p = sub.add_parser("header")
+    p.add_argument("path", type=Path)
+    _add_block_offset_option(p)
+    p = sub.add_parser("placement")
+    p.add_argument("path", type=Path)
+    _add_block_offset_option(p)
     p = sub.add_parser("lookup")
     p.add_argument("path", type=Path)
     p.add_argument("resource_id", type=lambda s: int(s, 0))
     p.add_argument("--block", choices=("a", "b"))
+    _add_block_offset_option(p)
     p = sub.add_parser("mount")
     p.add_argument("path", type=Path)
     p.add_argument("--slot", choices=SLOTS, default="a")
@@ -752,13 +817,13 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         if args.command == "summary":
-            return _cmd_summary(args.path)
+            return _cmd_summary(args.path, args.block_offsets)
         if args.command == "header":
-            return _cmd_header(args.path)
+            return _cmd_header(args.path, args.block_offsets)
         if args.command == "placement":
-            return _cmd_placement(args.path)
+            return _cmd_placement(args.path, args.block_offsets)
         if args.command == "lookup":
-            return _cmd_lookup(args.path, args.resource_id, args.block)
+            return _cmd_lookup(args.path, args.resource_id, args.block, args.block_offsets)
         if args.command == "mount":
             return _cmd_mount(args.path, args.slot)
         return _cmd_slot(args.path, args.slot, args.out)

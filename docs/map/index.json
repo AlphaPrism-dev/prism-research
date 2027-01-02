@@ -22,7 +22,7 @@
     "avcam": {
       "title": "av-cam.bin (ORIL RTOS) static index, cross-build translation, and shard maturity",
       "doc": "docs/map/avcam.md",
-      "reviewed": "2026-12-27",
+      "reviewed": "2026-12-31",
       "evidence_span": "see record index"
     },
     "bionz-xr": {
@@ -64,7 +64,7 @@
     "imaging-pipeline": {
       "title": "Imaging pipeline: color, RAW, RCRAW and recording paths",
       "doc": "docs/map/imaging-pipeline.md",
-      "reviewed": "2026-12-27",
+      "reviewed": "2026-12-31",
       "evidence_span": "see record index"
     },
     "l2-kernel-boot": {
@@ -112,7 +112,7 @@
     "platform-multidevice": {
       "title": "CXD90045 multi-device platform",
       "doc": "docs/map/platform-multidevice.md",
-      "reviewed": "2026-12-01",
+      "reviewed": "2026-12-31",
       "evidence_span": "see record index"
     },
     "qemu-a6400": {
@@ -172,7 +172,7 @@
     "vcdcodec": {
       "title": "vcd_firmware.bin: IMOLA codec CPU firmware (MIPS32LE)",
       "doc": "docs/map/vcdcodec.md",
-      "reviewed": "2026-12-27",
+      "reviewed": "2026-12-31",
       "evidence_span": "see record index"
     },
     "viewunified2": {
@@ -604,7 +604,10 @@
         "C1300035",
         "C1300038",
         "C1300039",
-        "C1300040"
+        "C1300040",
+        "C1300046",
+        "C1300047",
+        "C1300048"
       ],
       "inactive_claims": []
     },
@@ -1314,6 +1317,25 @@
       "active_claims": [
         "C1300044",
         "C1300045"
+      ],
+      "inactive_claims": []
+    },
+    "avcam.ilce7rm2-imager-codec": {
+      "area": "avcam",
+      "name": "ILCE-7RM2 IMX251 and Beaune",
+      "kind": "module",
+      "address": null,
+      "aliases": [
+        "ILCE-7RM2",
+        "IMX251",
+        "0x43716384",
+        "Beaune",
+        "104d:9093",
+        "SW_VER_03_11_03"
+      ],
+      "anchor": "avcam.md#avcam-ilce7rm2-imager-codec",
+      "active_claims": [
+        "C1300049"
       ],
       "inactive_claims": []
     },
@@ -2853,6 +2875,26 @@
         "C63",
         "C64",
         "C66"
+      ],
+      "inactive_claims": []
+    },
+    "imaging.ilce7rm2-capture": {
+      "area": "imaging-pipeline",
+      "name": "ILCE-7RM2 SIO4 and still capture",
+      "kind": "module",
+      "address": null,
+      "aliases": [
+        "ILCE-7RM2",
+        "SIO4",
+        "CAIF",
+        "0x43730990",
+        "0xf2405800",
+        "0xf3121410",
+        "IBIS"
+      ],
+      "anchor": "imaging-pipeline.md#imaging-ilce7rm2-capture",
+      "active_claims": [
+        "C2000011"
       ],
       "inactive_claims": []
     },
@@ -6497,7 +6539,8 @@
         "C2400021",
         "C2400022",
         "C2400023",
-        "C2400024"
+        "C2400024",
+        "C2400025"
       ],
       "inactive_claims": [
         "OBJ14"
@@ -6557,7 +6600,8 @@
         "C2400020",
         "C2400021",
         "C2400022",
-        "C2400023"
+        "C2400023",
+        "C2400025"
       ],
       "inactive_claims": []
     },
@@ -7461,7 +7505,8 @@
       ],
       "anchor": "mods.md#mod-a6000-3dlut",
       "active_claims": [
-        "C2600002"
+        "C2600002",
+        "C2600014"
       ],
       "inactive_claims": []
     },
@@ -7582,7 +7627,8 @@
         "C11",
         "C13",
         "C14",
-        "C9106"
+        "C9106",
+        "C2800002"
       ],
       "inactive_claims": [
         "C01"
@@ -7703,6 +7749,47 @@
       "anchor": "platform-multidevice.md#platform-zve10-plugin-matrix",
       "active_claims": [
         "C21"
+      ],
+      "inactive_claims": []
+    },
+    "platform.ilce7rm2-updater": {
+      "area": "platform-multidevice",
+      "name": "ILCE-7RM2 updater-only boot",
+      "kind": "device",
+      "address": null,
+      "aliases": [
+        "sony-a7r2",
+        "CXD90014",
+        "CX79500_UC2",
+        "ILCE-7RM2",
+        "3.0.27_nl-rt106"
+      ],
+      "anchor": "platform-multidevice.md#platform-ilce7rm2-updater",
+      "active_claims": [
+        "C2800001"
+      ],
+      "inactive_claims": []
+    },
+    "platform.dsczv1": {
+      "area": "platform-multidevice",
+      "name": "DSC-ZV1 (ZV-1) reference body",
+      "kind": "usb-identity",
+      "address": null,
+      "aliases": [
+        "DSC-ZV1",
+        "ZV-1",
+        "dsc_zv1",
+        "054C:0C1A",
+        "054C:0C1B",
+        "054C:0C44",
+        "054C:0DE4"
+      ],
+      "anchor": "platform-multidevice.md#platform-dsczv1",
+      "active_claims": [
+        "C2800002",
+        "C2800003",
+        "C2800004",
+        "C2800005"
       ],
       "inactive_claims": []
     },
@@ -12613,6 +12700,30 @@
       ],
       "inactive_claims": []
     },
+    "vcdcodec.ilce7rm2-beaune": {
+      "area": "vcdcodec",
+      "name": "ILCE-7RM2 Beaune recording, playback and SA3 restart",
+      "kind": "module",
+      "address": null,
+      "aliases": [
+        "ILCE-7RM2",
+        "CXD90014",
+        "Beaune",
+        "Zoom NR",
+        "0x5de00c6a",
+        "0x8000c898",
+        "0x5c004020",
+        "0x5c00400c",
+        "0x29cc90",
+        "0x29cdbc",
+        "0x29ce48"
+      ],
+      "anchor": "vcdcodec.md#vcdcodec-ilce7rm2-beaune",
+      "active_claims": [
+        "C3600046"
+      ],
+      "inactive_claims": []
+    },
     "vcdcodec.bin": {
       "area": "vcdcodec",
       "name": "ILCE-6400 vcd_firmware.bin (codec partition)",
@@ -14915,16 +15026,21 @@
       {"area": "firmware-dumps", "kind": "claim", "id": "FWD02", "file": "0477-bionz-x-platform-map-13-updaters.md", "status": "verified-offline"},
       {"area": "platform-multidevice", "kind": "claim", "id": "C01", "file": "0477-bionz-x-platform-map-13-updaters.md", "status": "retracted"},
       {"area": "platform-multidevice", "kind": "claim", "id": "C0477", "file": "0477-bionz-x-platform-map-13-updaters.md", "status": "verified-offline"},
+      {"area": "platform-multidevice", "kind": "claim", "id": "C2800002", "file": "0477-bionz-x-platform-map-13-updaters.md", "status": "verified-offline"},
       {"area": "platform-multidevice", "kind": "frontier", "id": "F01", "file": "0477-bionz-x-platform-map-13-updaters.md"}
     ],
     "E0478": [
       {"area": "platform-multidevice", "kind": "claim", "id": "C02", "file": "0478-movie-eye-af-stored-never-read-platform-wide.md", "status": "retracted"},
       {"area": "platform-multidevice", "kind": "claim", "id": "C0478", "file": "0478-movie-eye-af-stored-never-read-platform-wide.md", "status": "verified-offline"}
     ],
-    "E0479": [{"area": "platform-multidevice", "kind": "claim", "id": "C04", "file": "0479-uvc-is-a-module-package-delta.md", "status": "verified-offline"}],
+    "E0479": [
+      {"area": "platform-multidevice", "kind": "claim", "id": "C04", "file": "0479-uvc-is-a-module-package-delta.md", "status": "verified-offline"},
+      {"area": "platform-multidevice", "kind": "claim", "id": "C2800002", "file": "0479-uvc-is-a-module-package-delta.md", "status": "verified-offline"}
+    ],
     "E0480": [
       {"area": "platform-multidevice", "kind": "claim", "id": "C01", "file": "0480-ten-bodies-gain-kernel-symbols-offline.md", "status": "retracted"},
-      {"area": "platform-multidevice", "kind": "claim", "id": "C0477", "file": "0480-ten-bodies-gain-kernel-symbols-offline.md", "status": "verified-offline"}
+      {"area": "platform-multidevice", "kind": "claim", "id": "C0477", "file": "0480-ten-bodies-gain-kernel-symbols-offline.md", "status": "verified-offline"},
+      {"area": "platform-multidevice", "kind": "claim", "id": "C2800002", "file": "0480-ten-bodies-gain-kernel-symbols-offline.md", "status": "verified-offline"}
     ],
     "E0481": [{"area": "platform-multidevice", "kind": "claim", "id": "C05", "file": "0481-published-changelogs-as-diff-targets.md", "status": "verified-offline"}],
     "E0482": [
@@ -15843,6 +15959,8 @@
       {"area": "libmpr", "kind": "frontier", "id": "F01", "file": "0814-a6400-opengate-longterm-hd32-10bit-and-tkhd-unicorn.md"}
     ],
     "E0815": [
+      {"area": "platform-multidevice", "kind": "claim", "id": "C2800004", "file": "0815-a6400-cxd90045-10bit-pre-imola-donor-audit.md", "status": "verified-offline"},
+      {"area": "platform-multidevice", "kind": "claim", "id": "C2800005", "file": "0815-a6400-cxd90045-10bit-pre-imola-donor-audit.md", "status": "verified-offline"},
       {"area": "qemu-a6400", "kind": "claim", "id": "C939", "file": "0815-qemu-imola-gop-fidelity-matches-a-real-xavc-s-stream.md", "status": "verified-offline"},
       {"area": "qemu-a6400", "kind": "claim", "id": "C6400010", "file": "0815-qemu-imola-gop-fidelity-matches-a-real-xavc-s-stream.md", "status": "verified-offline"},
       {"area": "vcdcodec", "kind": "claim", "id": "VCD01", "file": "0815-a6400-cxd90045-10bit-pre-imola-donor-audit.md", "status": "verified-offline"},
@@ -15899,6 +16017,7 @@
     "E0822": [
       {"area": "mods", "kind": "claim", "id": "C40", "file": "0822-a6400-8257-physical-hardware-filmsims-and-mlv2-post-menu-fix.md", "status": "verified-physical"},
       {"area": "mods", "kind": "claim", "id": "C46", "file": "0822-a6400-8257-physical-hardware-filmsims-and-mlv2-post-menu-fix.md", "status": "verified-offline"},
+      {"area": "platform-multidevice", "kind": "claim", "id": "C2800004", "file": "0822-ilce-7m3-hd-comp0-422-1080p-port-three-missing-imola-patches.md", "status": "verified-offline"},
       {"area": "qemu-a6400", "kind": "claim", "id": "C216", "file": "0822-ilce-7rm4a-ilce-6400-arw-strip-is-fe-aif-craw2-buffer.md", "status": "verified-offline"},
       {"area": "qemu-a6400", "kind": "claim", "id": "C8862", "file": "0822-ilce-7rm4a-ilce-6400-arw-strip-is-fe-aif-craw2-buffer.md", "status": "verified-offline"},
       {"area": "qemu-a6400", "kind": "frontier", "id": "F01", "file": "0822-ilce-7rm4a-ilce-6400-arw-strip-is-fe-aif-craw2-buffer.md"}
@@ -16081,6 +16200,7 @@
       {"area": "vcdcodec", "kind": "claim", "id": "VCD24", "file": "0862-vcdcodec-enc-start-hrd-units-sps-serializer-and-3240-check.md", "status": "verified-offline"}
     ],
     "E0863": [
+      {"area": "platform-multidevice", "kind": "claim", "id": "C2800003", "file": "0863-spica-irq74-ccnr-isr-ycpin-and-4k-tap-runtime-trace.md", "status": "verified-offline"},
       {"area": "spica", "kind": "claim", "id": "SPC22", "file": "0863-spica-irq74-ccnr-isr-ycpin-and-4k-tap-runtime-trace.md", "status": "verified-offline"},
       {"area": "spica", "kind": "claim", "id": "SPC23", "file": "0863-spica-irq74-ccnr-isr-ycpin-and-4k-tap-runtime-trace.md", "status": "verified-offline"},
       {"area": "spica", "kind": "claim", "id": "SPC24", "file": "0863-spica-irq74-ccnr-isr-ycpin-and-4k-tap-runtime-trace.md", "status": "verified-offline"},
@@ -16256,6 +16376,7 @@
       {"area": "libmpr", "kind": "claim", "id": "MPR139", "file": "0893-a6400-opengate-a3-live-tkhd-qemu-and-smod-v2.md", "status": "verified-offline"},
       {"area": "libmpr", "kind": "frontier", "id": "F02", "file": "0893-a6400-opengate-a3-live-tkhd-qemu-and-smod-v2.md"},
       {"area": "mods", "kind": "claim", "id": "C7R4A_01", "file": "0893-ilce-7rm4a-113-avcam-libobj-libmpr-mod-ports.md", "status": "verified-offline"},
+      {"area": "platform-multidevice", "kind": "claim", "id": "C2800004", "file": "0893-a6400-opengate-a3-live-tkhd-qemu-and-smod-v2.md", "status": "verified-offline"},
       {"area": "wifi-and-remote", "kind": "claim", "id": "C0893W", "file": "0893-busybox-shell-and-wifi-tools-on-ilce-6400-8260.md", "status": "verified-offline"}
     ],
     "E0894": [
@@ -16432,6 +16553,13 @@
       {"area": "avcam", "kind": "claim", "id": "C1300044", "file": "1300033-avcam-imola-irq.md", "status": "verified-offline"},
       {"area": "avcam", "kind": "claim", "id": "C1300045", "file": "1300033-avcam-imola-irq.md", "status": "verified-offline"}
     ],
+    "E1300034": [
+      {"area": "avcam", "kind": "claim", "id": "C1300046", "file": "1300034-avcam-concolic-v16-s2b-seeded.md", "status": "verified-offline"},
+      {"area": "avcam", "kind": "frontier", "id": "F02", "file": "1300034-avcam-concolic-v16-s2b-seeded.md"}
+    ],
+    "E1300035": [{"area": "avcam", "kind": "claim", "id": "C1300047", "file": "1300035-avcam-concolic-v16-s1c-seeded.md", "status": "verified-offline"}],
+    "E1300036": [{"area": "avcam", "kind": "claim", "id": "C1300048", "file": "1300036-avcam-concolic-v16-s9r-seeded.md", "status": "verified-offline"}],
+    "E1300037": [{"area": "avcam", "kind": "claim", "id": "C1300049", "file": "1300037-ilce-7rm2-imx251-beaune.md", "status": "verified-offline"}],
     "E1500001": [
       {"area": "dfeout", "kind": "claim", "id": "C1500001", "file": "1500001-dfeout-ofsgc-diagnostics.md", "status": "verified-offline"},
       {"area": "dfeout", "kind": "claim", "id": "C1500002", "file": "1500001-dfeout-ofsgc-diagnostics.md", "status": "verified-offline"},
@@ -17182,6 +17310,7 @@
     "E2000007": [{"area": "imaging-pipeline", "kind": "claim", "id": "C2000008", "file": "2000007-ilce6400-ec-gamma-publication.md", "status": "verified-offline"}],
     "E2000008": [{"area": "imaging-pipeline", "kind": "claim", "id": "C2000009", "file": "2000008-ilce6400-qemu-grid-stores.md", "status": "verified-offline"}],
     "E2000009": [{"area": "imaging-pipeline", "kind": "claim", "id": "C2000010", "file": "2000009-zve10-cinemadng-export-comparison.md", "status": "verified-offline"}],
+    "E2000010": [{"area": "imaging-pipeline", "kind": "claim", "id": "C2000011", "file": "2000010-ilce-7rm2-sio-capture.md", "status": "verified-offline"}],
     "E2001": [
       {"area": "imaging-pipeline", "kind": "claim", "id": "C114", "file": "2001-avcam-panorama-callback-registration-and-consumers.md", "status": "verified-offline"},
       {"area": "qemu-a6400", "kind": "claim", "id": "C232", "file": "2001-avcam-panorama-callback-registration-and-consumers.md", "status": "verified-offline"},
@@ -18597,6 +18726,7 @@
     "E2400025": [{"area": "libobj", "kind": "claim", "id": "C2400022", "file": "2400025-libobj-dial-service-replay.md", "status": "verified-offline"}],
     "E2400026": [{"area": "libobj", "kind": "claim", "id": "C2400023", "file": "2400026-libobj-sensor-service-replay.md", "status": "verified-offline"}],
     "E2400027": [{"area": "libobj", "kind": "claim", "id": "C2400024", "file": "2400027-movie-start-readiness.md", "status": "verified-offline"}],
+    "E2400028": [{"area": "libobj", "kind": "claim", "id": "C2400025", "file": "2400028-libobj-device-service-replay.md", "status": "verified-offline"}],
     "E2401": [
       {"area": "imaging-pipeline", "kind": "claim", "id": "C2401", "file": "2401-avcam-panorama-sweep-end-record-producer.md", "status": "verified-offline"},
       {"area": "qemu-a6400", "kind": "claim", "id": "C626", "file": "2401-avcam-panorama-sweep-end-record-producer.md", "status": "verified-offline"}
@@ -19807,6 +19937,13 @@
     "E2798": [{"area": "dmm-idt", "kind": "claim", "id": "DMM2798", "file": "2798-idtdmm-d2b-libmprctrl-unit-tables-message-replay.md", "status": "verified-offline"}],
     "E2799": [{"area": "dmm-idt", "kind": "claim", "id": "DMM2799", "file": "2799-idtdmm-d2b-libobj-libinframakescenario-dmmaccess-grants.md", "status": "verified-offline"}],
     "E2800": [{"area": "dmm-idt", "kind": "claim", "id": "DMM2800", "file": "2800-idtdmm-d2b-userspace-own-builder-grants.md", "status": "verified-offline"}],
+    "E2800002": [{"area": "platform-multidevice", "kind": "claim", "id": "C2800001", "file": "2800002-ilce-7rm2-updater-boot.md", "status": "verified-offline"}],
+    "E2800003": [
+      {"area": "platform-multidevice", "kind": "claim", "id": "C2800002", "file": "2800003-dsc-zv1-offline-profile-and-usb-identity.md", "status": "verified-offline"},
+      {"area": "platform-multidevice", "kind": "claim", "id": "C2800003", "file": "2800003-dsc-zv1-offline-profile-and-usb-identity.md", "status": "verified-offline"}
+    ],
+    "E2800004": [{"area": "platform-multidevice", "kind": "claim", "id": "C2800004", "file": "2800004-dsc-zv1-imola-422-and-libmpr-tkhd-contracts.md", "status": "verified-offline"}],
+    "E2800005": [{"area": "platform-multidevice", "kind": "claim", "id": "C2800005", "file": "2800005-dsc-zv1-cine422-bitrate-ecgamma-and-imx373e-map.md", "status": "verified-offline"}],
     "E2801": [{"area": "dmm-idt", "kind": "claim", "id": "DMM2801", "file": "2801-idtdmm-d2b-avcam-sync-allocnew-builders-0x63c16054-0x63c13d48.md", "status": "verified-offline"}],
     "E2802": [{"area": "dmm-idt", "kind": "claim", "id": "DMM2802", "file": "2802-idtdmm-d2b-avcam-direct-allocnewwait-grants.md", "status": "verified-offline"}],
     "E2803": [{"area": "dmm-idt", "kind": "claim", "id": "DMM2803", "file": "2803-idtdmm-d2b-avcam-rendezvous-grants.md", "status": "verified-offline"}],
@@ -20284,6 +20421,7 @@
       {"area": "vcdcodec", "kind": "claim", "id": "C3600045", "file": "3600035-vcdcodec-observed-ring.md", "status": "verified-offline"},
       {"area": "vcdcodec", "kind": "frontier", "id": "F04", "file": "3600035-vcdcodec-observed-ring.md"}
     ],
+    "E3600036": [{"area": "vcdcodec", "kind": "claim", "id": "C3600046", "file": "3600036-ilce-7rm2-beaune-recording.md", "status": "verified-offline"}],
     "E3700001": [{"area": "viewunified2", "kind": "claim", "id": "VWU08", "file": "3700001-viewunified2-live-snapshot-vtable-and-rec-dag-promotion.md", "status": "verified-offline"}],
     "E3700002": [{"area": "viewunified2", "kind": "claim", "id": "C3700001", "file": "3700002-viewunified2-orientation-af-getters-replay.md", "status": "verified-offline"}],
     "E3700003": [{"area": "viewunified2", "kind": "claim", "id": "C3700002", "file": "3700003-viewunified2-orientation-af-setters-and-resets-replay.md", "status": "verified-offline"}],
@@ -24476,6 +24614,7 @@
       {"area": "mods", "kind": "claim", "id": "C2600002", "file": "external-a6000-lut/README.md", "status": "verified-physical"},
       {"area": "mods", "kind": "claim", "id": "C2600003", "file": "external-a6000-picture-profiles/README.md", "status": "verified-physical"},
       {"area": "mods", "kind": "claim", "id": "C2600004", "file": "external-a6000-silent-shutter/README.md", "status": "verified-physical"},
+      {"area": "mods", "kind": "claim", "id": "C2600014", "file": "external-a6000-lut-ram-only/README.md", "status": "verified-physical"},
       {"area": "mods", "kind": "frontier", "id": "F03", "file": "external-ram-app-runtime-retail-200/README.md"},
       {"area": "mods", "kind": "hazard", "id": "H01", "file": "external-ram-app-runtime-retail-200/README.md"},
       {"area": "qemu-a6400", "kind": "claim", "id": "C25", "file": "external-a6000-emulator/README.md", "status": "verified-offline"},
@@ -25478,6 +25617,7 @@
     "1300002-avcam-concolic-v16-s1c-s2b-upgrades.md": ["avcam"],
     "1300003-avcam-concolic-v16-s9r-deep-pass.md": ["avcam"],
     "1300004-avcam-concolic-v16-s9r-upgrades.md": ["avcam"],
+    "1300005-ilce-7rm3-310-dmm-burst-and-4k-10bit-422.md": ["avcam"],
     "1300008-avcam-still-ee-profile-and-shutter-count.md": ["avcam"],
     "1300009-avcam-cs-command-rows.md": ["avcam"],
     "1300010-avcam-preview-shutter-floor.md": ["avcam"],
@@ -25504,6 +25644,10 @@
     "1300031-avcam-imola-cold-channel.md": ["avcam"],
     "1300032-avcam-aip-positions.md": ["avcam"],
     "1300033-avcam-imola-irq.md": ["avcam"],
+    "1300034-avcam-concolic-v16-s2b-seeded.md": ["avcam"],
+    "1300035-avcam-concolic-v16-s1c-seeded.md": ["avcam"],
+    "1300036-avcam-concolic-v16-s9r-seeded.md": ["avcam"],
+    "1300037-ilce-7rm2-imx251-beaune.md": ["avcam"],
     "1500001-dfeout-ofsgc-diagnostics.md": ["dfeout"],
     "1600001-dmm-f03-rule0-headroom-and-dynamic-pool-resizing.md": ["dmm-idt"],
     "1600002-idtdmm-d2b-mass-dmm-ko-grant-verification.md": ["dmm-idt"],
@@ -25764,6 +25908,7 @@
     "2000007-ilce6400-ec-gamma-publication.md": ["imaging-pipeline"],
     "2000008-ilce6400-qemu-grid-stores.md": ["imaging-pipeline"],
     "2000009-zve10-cinemadng-export-comparison.md": ["imaging-pipeline"],
+    "2000010-ilce-7rm2-sio-capture.md": ["imaging-pipeline"],
     "2001-avcam-panorama-callback-registration-and-consumers.md": ["imaging-pipeline", "qemu-a6400"],
     "2002-avcam-photo-geometry-selection-scaling-and-clipping.md": ["imaging-pipeline", "qemu-a6400"],
     "2003-avcam-panorama-row-overlap-and-allowance.md": ["imaging-pipeline", "qemu-a6400"],
@@ -26223,6 +26368,7 @@
     "2400025-libobj-dial-service-replay.md": ["libobj"],
     "2400026-libobj-sensor-service-replay.md": ["libobj"],
     "2400027-movie-start-readiness.md": ["libobj"],
+    "2400028-libobj-device-service-replay.md": ["libobj"],
     "2401-avcam-panorama-sweep-end-record-producer.md": ["imaging-pipeline", "qemu-a6400"],
     "2402-avcam-panorama-composition-geometry.md": ["imaging-pipeline", "qemu-a6400"],
     "2403-avcam-gamma-inverse-interpolation-scalar.md": ["imaging-pipeline", "qemu-a6400"],
@@ -26550,6 +26696,12 @@
     "2798-idtdmm-d2b-libmprctrl-unit-tables-message-replay.md": ["dmm-idt"],
     "2799-idtdmm-d2b-libobj-libinframakescenario-dmmaccess-grants.md": ["dmm-idt"],
     "2800-idtdmm-d2b-userspace-own-builder-grants.md": ["dmm-idt"],
+    "2800001-ilce-7rm3-310-laea5-screwdriver-af-port.md": ["platform-multidevice"],
+    "2800002-ilce-7rm2-updater-boot.md": ["platform-multidevice"],
+    "2800003-dsc-zv1-offline-profile-and-usb-identity.md": ["platform-multidevice"],
+    "2800004-dsc-zv1-imola-422-and-libmpr-tkhd-contracts.md": ["platform-multidevice"],
+    "2800005-dsc-zv1-cine422-bitrate-ecgamma-and-imx373e-map.md": ["platform-multidevice"],
+    "2800006-ilce-7rm4-offline-sourced-profile.md": ["platform-multidevice"],
     "2801-idtdmm-d2b-avcam-sync-allocnew-builders-0x63c16054-0x63c13d48.md": ["dmm-idt"],
     "2802-idtdmm-d2b-avcam-direct-allocnewwait-grants.md": ["dmm-idt"],
     "2803-idtdmm-d2b-avcam-rendezvous-grants.md": ["dmm-idt"],
@@ -26731,6 +26883,7 @@
     "3600033-vcdcodec-command-results.md": ["vcdcodec"],
     "3600034-vcdcodec-result-ring.md": ["vcdcodec"],
     "3600035-vcdcodec-observed-ring.md": ["vcdcodec"],
+    "3600036-ilce-7rm2-beaune-recording.md": ["vcdcodec"],
     "3700001-viewunified2-live-snapshot-vtable-and-rec-dag-promotion.md": ["viewunified2"],
     "3700002-viewunified2-orientation-af-getters-replay.md": ["viewunified2"],
     "3700003-viewunified2-orientation-af-setters-and-resets-replay.md": ["viewunified2"],
@@ -27755,6 +27908,7 @@
     "external-a5100-kernel-bringup/proc_partitions.txt": ["a6000-emulator"],
     "external-a5100-kernel-bringup/proc_version.txt": ["a6000-emulator"],
     "external-a6000-emulator/README.md": ["a6000-emulator", "dmm-idt"],
+    "external-a6000-lut-ram-only/README.md": ["mods"],
     "external-a6000-lut/README.md": ["mods"],
     "external-a6000-mods/README.md": ["mods"],
     "external-a6000-picture-profiles/README.md": ["mods"],
@@ -27766,6 +27920,7 @@
     "external-camera-ui-language-retail-200/README.md": ["menu-touch-ui"],
     "external-dcv-soft-retail-200/README.md": ["mods"],
     "external-ilce7c-usb-ids/README.md": ["platform-multidevice"],
+    "external-ilce7rm4-120-jiritsu-ram/README.md": ["platform-multidevice"],
     "external-movie-nr-retail-200/README.md": ["mods"],
     "external-open-gate-retail-200/README.md": ["mods"],
     "external-ram-app-runtime-retail-200/README.md": ["hardware-live", "mods"],

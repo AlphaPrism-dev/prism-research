@@ -6,9 +6,9 @@
 area = "platform-multidevice"
 title = "CXD90045 multi-device platform"
 scope = """
-Thirteen official updaters, nine kernels, command tables, IPC and call graphs, update-chain integrity, firmware signatures, additional bodies (ILCE-7RM4A, ILCE-7M3, ILCE-7RM3A QEMU profile) and the project checkpoint inventory."""
+Thirteen official updaters, nine kernels, command tables, IPC and call graphs, update-chain integrity, firmware signatures, additional bodies (ILCE-7RM4A, ILCE-7M3, ILCE-7RM3A QEMU profile) and the project checkpoint inventory. A separate external ILCE-7RM2 (CXD90014) record covers the updater and QEMU boot inputs."""
 evidence_span = "see record index"
-reviewed = "2026-12-01"
+reviewed = "2026-12-31"
 records = [
   "notes/README.md",
   "notes/a6100-picture-profiles.md",
@@ -41,6 +41,16 @@ records = [
   "cross_model/uvc-modules.tsv",
   "external-ilce7c-usb-ids/*",
   "manifests/*",
+  "E2800002",
+  "E2800003",
+  "E2800004",
+  "E2800005",
+  "external-ilce7rm4-120-jiritsu-ram/*",
+  "E2800001",
+  "E2800006",
+]
+deep_reviewed = [
+  "E2800002",
 ]
 
 [[entity]]
@@ -48,7 +58,7 @@ id = "platform.bodies"
 kind = "process"
 name = "CXD90045 bodies and kernels"
 aliases = ["13 updaters", "9 kernels", "TargetProfile"]
-summary = "Thirteen official updaters, one SoC family, nine kernels; the TargetProfile registry in src/a6400/targets/ holds ilce_6400, ilce_6400a, zv_e10, ilce_6100, ilce_6600, ilce_7c, ilce_7m3, ilce_7rm4a."
+summary = "Thirteen official updaters, one SoC family, nine kernels; the TargetProfile registry in src/a6400/targets/ holds dsc_zv1, ilce_6400, ilce_6400a, zv_e10, ilce_6100, ilce_6600, ilce_7c, ilce_7m3, ilce_7rm4a."
 
 [[entity]]
 id = "platform.command-table"
@@ -91,6 +101,48 @@ kind = "tool"
 name = "ILCE-7RM3A QEMU boot profile"
 aliases = ["ILCE-7RM3A", "a7R IIIA", "qemu-a7rm3a"]
 summary = "Profile that prepares an ILCE-7RM3A firmware capture from individual partition images and boots it on the related sony-a7c QEMU machine; the original partition table and model-specific peripheral fidelity remain open."
+
+[[entity]]
+id = "platform.zve10-plugin-matrix"
+kind = "source"
+name = "ZVE10-Plugin CXD90045 cross-body parity matrix"
+aliases = ["ZVE10-Plugin", "CXD90045 cross-body parity"]
+summary = "Offline cross-body verification of nolan2628/ZVE10-Plugin (44d74f5b) contracts across ZV-E10 2.03, ILCE-6400 2.00, and ILCE-6400A 1.01."
+
+[[entity]]
+id = "platform.ilce7rm2-updater"
+kind = "device"
+name = "ILCE-7RM2 updater-only boot"
+aliases = ["sony-a7r2", "CXD90014", "CX79500_UC2", "ILCE-7RM2", "3.0.27_nl-rt106"]
+summary = "The external sony-a7r2 machine supplies board state and a synthetic NAND for the 4.01 guest."
+
+[[entity]]
+id = "platform.dsczv1"
+kind = "usb-identity"
+name = "DSC-ZV1 (ZV-1) reference body"
+aliases = ["DSC-ZV1", "ZV-1", "dsc_zv1", "054C:0C1A", "054C:0C1B", "054C:0C44", "054C:0DE4"]
+summary = "Reference CXD90045 body on firmware 2.01 (model 0x91020014): ten offline kallsyms, UVC module hashes, and host-observed USB PIDs (Mass Storage 0C1A, MTP 0C1B, PC Remote 0C44, USB Streaming 0DE4)."
+
+[[hazard]]
+id = "H01"
+title = "macOS automounts a camera's SD LUNs read-write"
+effect = "On connection in Mass Storage or Auto, macOS mounted both ILCE-7M3 exFAT SD LUNs read-write before any command ran; only the read-only PMBP LUN was mounted read-only."
+rule = "For host-side read-only sessions remove the SD cards before connecting, or unmount their partitions first, and check partitions (diskN s1), not only whole disks."
+evidence = ["E0809"]
+
+[[hazard]]
+id = "H02"
+title = "The USB-debugger preload route does not apply to the ILCE-7M3"
+effect = "tools/setup_usb_debugger.py --check-only entered Senser on an ILCE-7M3 4.04, then readFile('/etc/ld.so.preload') failed with Senser file-control error 128; the camera answered the debugger's vendor SCSI command with sense 0x5/0x20/0x00 (no native debugger), and the body is not a qualified debugger target."
+rule = "Do not install a preload or debugger module on the ILCE-7M3; for in-camera reads use the Jiritsu SET_FILE2 RAM route of E0811 with per-command owner approval."
+evidence = ["E0811"]
+
+[[hazard]]
+id = "H03"
+title = "PrFILE2 drive-letter reversal (ZV-E10 B: SD vs ILCE-6400 B: internal flash)"
+effect = "ZVE10-Plugin targets B: as the physical SD card, whereas on ILCE-6400 (E0222) A:/dev/mmca is SD and B:/dev/nflasha23 is excluded internal flash; its camtool/Jiritsu staging, dmode=3p/preload, warm.mode=0, zvc_fl4.ko, /dev/mem writes, and LIRO code injection also violate local camera safety boundaries."
+rule = "Never transfer ZV-E10 B: drive paths or ZVE10-Plugin write-path/preload/LIRO-injection procedures to ILCE-6400."
+evidence = ["E0812:zve10", "E0222"]
 
 [[claim]]
 id = "C17"
@@ -259,41 +311,6 @@ evidence = ["E0483"]
 superseded_by = "C06"
 note = "E0663: the 29 'IPC call sites' were calls to other imports, mislabelled by a fixed-stride PLT map."
 
-[[hazard]]
-id = "H01"
-title = "macOS automounts a camera's SD LUNs read-write"
-effect = "On connection in Mass Storage or Auto, macOS mounted both ILCE-7M3 exFAT SD LUNs read-write before any command ran; only the read-only PMBP LUN was mounted read-only."
-rule = "For host-side read-only sessions remove the SD cards before connecting, or unmount their partitions first, and check partitions (diskN s1), not only whole disks."
-evidence = ["E0809"]
-
-[[hazard]]
-id = "H02"
-title = "The USB-debugger preload route does not apply to the ILCE-7M3"
-effect = "tools/setup_usb_debugger.py --check-only entered Senser on an ILCE-7M3 4.04, then readFile('/etc/ld.so.preload') failed with Senser file-control error 128; the camera answered the debugger's vendor SCSI command with sense 0x5/0x20/0x00 (no native debugger), and the body is not a qualified debugger target."
-rule = "Do not install a preload or debugger module on the ILCE-7M3; for in-camera reads use the Jiritsu SET_FILE2 RAM route of E0811 with per-command owner approval."
-evidence = ["E0811"]
-
-[[frontier]]
-id = "F01"
-title = "Universal target selection"
-state = "open"
-entities = ["platform.bodies"]
-evidence = ["E0477", "E0509", "E0646"]
-next = "Wire TargetProfile directly into UnicornMachine and InterpreterProbe so the same tools select any registered body."
-
-[[drift]]
-doc = "docs/PLATFORM_MODEL.md"
-section = "4. The update chain: what is checked, and what is not"
-observed = "Says whether a modified image is accepted is unknown and that none of the updater tree's files verifies a signature."
-current = "E0666 (physical) finds the camera-side sauu RSA-2048/SHA-256 FDAT signature check and a verified bypass procedure; section 4 should cite it."
-
-[[entity]]
-id = "platform.zve10-plugin-matrix"
-kind = "source"
-name = "ZVE10-Plugin CXD90045 cross-body parity matrix"
-aliases = ["ZVE10-Plugin", "CXD90045 cross-body parity"]
-summary = "Offline cross-body verification of nolan2628/ZVE10-Plugin (44d74f5b) contracts across ZV-E10 2.03, ILCE-6400 2.00, and ILCE-6400A 1.01."
-
 [[claim]]
 id = "C21"
 entities = ["platform.zve10-plugin-matrix"]
@@ -301,12 +318,6 @@ status = "verified-offline"
 text = "Offline verification of ZVE10-Plugin (44d74f5b, GPL-3.0) across ZV-E10 2.03, ILCE-6400 2.00, and ILCE-6400A 1.01 confirms shared CXD90045 VPH 0xF3445300/0xF3445400 register counts (54 and 3), shared libObj.so GEN_CacheInsImg/sys_getInternalObject/onAnimate encodings, 32-byte avsystemsound .bin alignment, and EABI5 soft-float im.elf ABI, while proving body-specific VMAs, single-library viewUnified2.so menu layout on ILCE-6400/ILCE-6400A, and absence of isValidWifi5GHz on ILCE-6400/ILCE-6400A."
 evidence = ["E0812:zve10"]
 
-[[hazard]]
-id = "H03"
-title = "PrFILE2 drive-letter reversal (ZV-E10 B: SD vs ILCE-6400 B: internal flash)"
-effect = "ZVE10-Plugin targets B: as the physical SD card, whereas on ILCE-6400 (E0222) A:/dev/mmca is SD and B:/dev/nflasha23 is excluded internal flash; its camtool/Jiritsu staging, dmode=3p/preload, warm.mode=0, zvc_fl4.ko, /dev/mem writes, and LIRO code injection also violate local camera safety boundaries."
-rule = "Never transfer ZV-E10 B: drive paths or ZVE10-Plugin write-path/preload/LIRO-injection procedures to ILCE-6400."
-evidence = ["E0812:zve10", "E0222"]
 [[claim]]
 id = "C815"
 entities = ["platform.ilce7rm4a"]
@@ -334,3 +345,53 @@ entities = ["platform.bodies"]
 status = "verified-offline"
 text = "The ILCE-6100 target profile is re-sourced from the ILCE-6100 Ver.1.00 dump (E0707): firmware 1.00, vermagic 3.0.27_nl-rt106+ SMP preempt mod_unload ARMv7 (Sony CE Linux 8.2.6.0), and seven USB gadget-core symbols decoded from its vmlinux.bin 3cbbac35 (usb_gadgetcore_ioctl 0x602B8844). It previously used E0482's ILCE-6100A 1.01 updater values (0x602BC864, 12 PID pairs, crypterName CXD90045), which describe a different model (E9102); the PID set and soc_verified are now unknown for this body."
 evidence = ["E9106", "E0707", "E9102"]
+
+[[claim]]
+id = "C2800001"
+entities = ["platform.ilce7rm2-updater"]
+status = "verified-offline"
+text = "The ILCE-7RM2 4.01 Windows updater contains a 3.0.27_nl-rt106 kernel and the inputs used by the external CXD90014 boot model. All 42 offline tests passed with the release build. The pinned contributor report separately records UC2 boot, capture and playback after restart. No per-unit calibration or physical support level follows."
+evidence = ["E2800002"]
+
+[[claim]]
+id = "C2800002"
+entities = ["platform.bodies", "platform.dsczv1"]
+status = "verified-offline"
+text = "DSC-ZV1 2.01 (Update_DSCZV1V201.exe 6b32c867, model 0x91020014, crypterName CXD90045) unpacks vmlinux.bin (af6d4e97, 3.0.27_nl-rt106+ SMP preempt mod_unload ARMv7) with ten decoded kallsyms (usb_gadgetcore_ioctl 0x602BCA2C) and stock UVC chain hashes (usbg_video.ko fa9405dc, usbg_audio.ko 18e182ac, libInfraStreamingUsb.so bd883ca8, libInfraUsbCmn.so 159f5a89, devno.ko df6eecc5); host-side read-only lsusb on a physical ZV-1 running 2.01 observes Mass Storage 054C:0C1A, MTP 054C:0C1B, PC Remote 054C:0C44, and USB Streaming 054C:0DE4."
+evidence = ["E2800003", "E0477", "E0479", "E0480"]
+
+[[claim]]
+id = "C2800003"
+entities = ["platform.dsczv1"]
+status = "verified-offline"
+text = "Offline Unicorn Thumb-2 execution on DSC-ZV1 2.01 av-cam.bin (48db9510, ORIL v4 at 0x635C6000, IMX373E imager) verifies the SyncRCCalc tbb[0] 16:9-to-3:2 crop redirect (VA 0x6396A2C2, U16 0x1B14 -> 0x1B0E) and both VphCalcPanelAutoAspectBars LCD/EVF 3:2 desqueeze branches (VA 0x63DD5FA4 0xD007 -> 0xD005 and VA 0x63DD5FBE 0xD003 -> 0xD005) while leaving 4:3 and photo 3:2 cases untouched."
+evidence = ["E2800003", "E0863"]
+
+[[claim]]
+id = "C2800004"
+entities = ["platform.dsczv1"]
+status = "verified-offline"
+text = "Offline Unicorn Thumb-2 execution on DSC-ZV1 2.01 av-cam.bin (48db9510) verifies sfmc_enc_codec_video input_image_chroma=0->1 at VA 0x63691BE6 (00 23 -> 01 23) and create_imola_enc_start_param at VA 0x63A15928 (stock compress=1 selects InputFormat=3 1.00 B/px 4:2:2; patched 26-byte window doubles InputBufferWidth for compress=0 InputFormat=4/5/6 while leaving compress=1 unchanged); ZV-1 DmmConfig.bin (9e9e53a7) carries eight 8,294,400 B (0x7E9000) 4K 1.00 B/px pool entries, and libmpr.so (9560859c) places the identical 12-byte-prologue tkhd serializer at +0x00859EC8."
+evidence = ["E2800004", "E0815:donor-audit", "E0822:imola", "E0893:opengate-a3"]
+
+[[claim]]
+id = "C2800005"
+entities = ["platform.dsczv1"]
+status = "verified-offline"
+text = "Offline inspection and Unicorn execution on DSC-ZV1 2.01 av-cam.bin (48db9510, ORIL data_va=0x6459C080, data_sz=0x000B9C5C) verify byte-exact Cine422/BitrateBoost parity across all 11 config_start_param_avc rows (base VA 0x63E9B4EC, stride 0x64; 23 stock prof=0x7A High 4:2:2 10-bit rows from row 43 at 0x63E9C5B8) and all 11 create_ch rows (4K 0x63E9FE8C, HD 0x63EA001C, stride 0x28), Unicorn-verify the Sequence_Movie APL0 bypass at VA 0x639419F2 (01 3b 04 2b 1a d8 e5 4b -> 00 2b 1b d0 01 23 17 e0), locate U32 EC_GAMMA at VA 0x63EB4B60, and hash-pin ZV-1 movie DCV PSF tables and IMX373E 5472x3648 / 5472x3080 geometry tables."
+evidence = ["E2800005", "E0815:donor-audit"]
+
+[[frontier]]
+id = "F01"
+title = "Universal target selection"
+state = "open"
+entities = ["platform.bodies"]
+evidence = ["E0477", "E0509", "E0646"]
+next = "Wire TargetProfile directly into UnicornMachine and InterpreterProbe so the same tools select any registered body."
+
+[[drift]]
+doc = "docs/PLATFORM_MODEL.md"
+section = "4. The update chain: what is checked, and what is not"
+observed = "Says whether a modified image is accepted is unknown and that none of the updater tree's files verifies a signature."
+current = "E0666 (physical) finds the camera-side sauu RSA-2048/SHA-256 FDAT signature check and a verified bypass procedure; section 4 should cite it."
+

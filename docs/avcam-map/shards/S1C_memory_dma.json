@@ -100,8 +100,8 @@
     "total": 336,
     "unmapped": 0,
     "located": 0,
-    "decompiled": 125,
-    "spec_ready": 211,
+    "decompiled": 117,
+    "spec_ready": 219,
     "entry_points": [
       "0x63be0f34",
       "0x63bdec24",
@@ -122,6 +122,7 @@
     "E4002 proves all 4 S1C hardware MMIO pages (0xf0102000, 0xf0103000, 0xf30a1000, 0xf30ad000) and 9 additional pure S1C leaf functions (0x6377d318, 0x637acadc, 0x63979b36, 0x63a10ae6, 0x63a53b08, 0x63ad3b6e, 0x63b868d2, 0x63bbe93e, 0x63bc0d8c; spec_ready=10) with 100% instruction coverage and zero synthesized callee returns in tests/test_avcam_s2_s1c_mmio_and_leaves.py.",
     "E4008 closes all 3/3 (100%) S1C diagnostic tags (MemAreaMSDebug_MiniRAW 0x638dd778, MemAreaMSDebug_RAW 0x638dd294, MemAreaMSDebug_YC 0x638dd51c -> SPEC_READY) via 6-binary DMM-linked Sony Unicorn replay (dmm.ko + DmmConfig.bin + utimer.ko + osal_uipc.ko + liro.ko + backup.ko, stub_hits == []), promotes 93 S1C functions to SPEC_READY (84 LinkedHarnessV2 incl. 0x63a5a124 and the 6 setting-functions.jsonl rows + 8 call-DAG + 0x638dd51c; spec_ready: 10 -> 103), and promotes 76 S1C functions to DECOMPILED (75 LinkedHarnessV2 incl. 0x63a5a846 + 0x63940ad0; decompiled: 7 -> 77, located: 6 -> 4, unmapped: 313 -> 152) in tests/test_avcam_s2_s1c_dmm_linked_tags_and_contracts.py.",
     "E4012 eliminates all remaining S1C UNMAPPED (121 -> 0) and LOCATED (4 -> 0) functions (0 + 0 + 176 + 160 == 336), promoting 57 S1C functions to SPEC_READY (103 -> 160: 46 LinkedHarnessV4 incl. all 12 E2845 single-object accessors + 7 paired static accessors 0x63667678, 0x6367b864, 0x6367b8f0, 0x63683268, 0x636832f4, 0x639cad1c, 0x639cada8 closing 19/19 E2850 accessors + all 4 LOCATED pbl_dmac 16-channel dumpers 0x63a5a218, 0x63a5a2ac, 0x63a5a38c, 0x63a5a46c) and 105 S1C functions to DECOMPILED (108 -> 176: 56 LinkedHarnessV4 replayed + 6 6-binary DMM replayed incl. 0x63be0f34 + 43 CFG/frame/field/callee decoded) in tests/test_avcam_s2_s1c_zero_unmapped_closure.py.",
-    "E1300002: engine v16 (tools/research/avcam_concolic_v16_specs.py) promotes 51 1C functions DECOMPILED -> SPEC_READY (docs/avcam-map/concolic-v16-s1c-upgrades-1.jsonl; decompiled 176 -> 125, spec_ready 160 -> 211). The open rows are the 176 functions of docs/avcam-map/function-owners.tsv that the E4008/E4009/E4011/E4012 test lists do not grade SPEC_READY. Every row records the inputs of its clean runs and replays from them in fresh processes with 0 differences, no stub hits, every local instruction and branch side, and no instruction left out by the emulator."
+    "E1300002: engine v16 (tools/research/avcam_concolic_v16_specs.py) promotes 51 1C functions DECOMPILED -> SPEC_READY (docs/avcam-map/concolic-v16-s1c-upgrades-1.jsonl; decompiled 176 -> 125, spec_ready 160 -> 211). The open rows are the 176 functions of docs/avcam-map/function-owners.tsv that the E4008/E4009/E4011/E4012 test lists do not grade SPEC_READY. Every row records the inputs of its clean runs and replays from them in fresh processes with 0 differences, no stub hits, every local instruction and branch side, and no instruction left out by the emulator.",
+    "E1300035: engine v16 with a longer search and hand-derived start inputs (docs/avcam-map/concolic-v16-s1c-seeds-2.json) promotes 8 more 1C functions DECOMPILED -> SPEC_READY (0x637a5f60, 0x63873f30, 0x638d29a8, 0x639d3e04, 0x63a5a846, 0x63acd394, 0x63b3557c, 0x63b4d870; docs/avcam-map/concolic-v16-s1c-upgrades-2.jsonl; decompiled 125 -> 117, spec_ready 211 -> 219). Original code only, no stub hits, every local instruction and branch side, 0 differences in a fresh-process replay of the recorded inputs."
   ]
 }

@@ -164,11 +164,48 @@ JIRITSU_RAM_TARGETS: dict[str, JiritsuRamTarget] = {
         # is still unproven until executed.
         get_file2_parent_traversal_verified=True,
     ),
+    "ilce_7rm4": JiritsuRamTarget(
+        target_id="ilce_7rm4",
+        model_name="ILCE-7RM4",
+        msc_pid=0x0CCA,    # BK4 unit 0x00E7002E (DID 0x00), config.yaml, and physical MSC enumeration
+        service_pid=0x0336,  # shared Senser service re-enumeration PID
+        default_chunk_bytes=16000,  # safe < 0x8000 Senser bulk buffer
+        max_single_packet_bytes=64 * 1024,
+        quiet_wait_s=5.0,
+        # Static disassembly of FW 1.20 libJiritsu.so (e25d58df...) confirms cmd_mask 0x4000
+        # at jit_thread 0x7580/0x7584 and the same command map (MOUNT 0x02, SET_FILE_PATH 0x0F,
+        # SET_FILE2 0x10 -> dlopen(/tmp/jiritsu/libJit.so), GET_FILE2 0x11, FILE_DELETE2 0x12).
+        cmd_mask=0x4000,
+        card_route=False,
+        ok_markers=TERMINAL_OK_MARKERS,
+        err_markers=TERMINAL_ERR_MARKERS,
+        # External receipt docs/evidence/external-ilce7rm4-120-jiritsu-ram/README.md:
+        # GET_FILE2 parent traversal (../../tmp_bt/mlv2/receipt) and USB-chunk RAM launch verified
+        # on a physical ILCE-7RM4 FW 1.20 (39110_04.2020071501) body.
+        get_file2_parent_traversal_verified=True,
+    ),
+    "ilce_7rm4_usb": JiritsuRamTarget(
+        target_id="ilce_7rm4_usb",
+        model_name="ILCE-7RM4",
+        msc_pid=0x0CCA,
+        service_pid=0x0336,
+        default_chunk_bytes=16000,
+        max_single_packet_bytes=64 * 1024,
+        quiet_wait_s=5.0,
+        cmd_mask=0x4000,
+        card_route=False,
+        ok_markers=TERMINAL_OK_MARKERS,
+        err_markers=TERMINAL_ERR_MARKERS,
+        get_file2_parent_traversal_verified=True,
+    ),
 }
 
 
 def get_jiritsu_target(target_id: str) -> JiritsuRamTarget:
     norm = {"a7c_203": "ilce_7c_203", "a7m3": "ilce_7m3", "a7iii": "ilce_7m3",
+            "a7rm4": "ilce_7rm4", "a7r4": "ilce_7rm4", "ilce_7rm4_120": "ilce_7rm4",
+            "a7rm4_usb": "ilce_7rm4_usb", "a7r4_usb": "ilce_7rm4_usb",
+            "ilce_7rm4_120_usb": "ilce_7rm4_usb",
             "a7rm4a": "ilce_7rm4a", "a7r4a": "ilce_7rm4a", "a7riv": "ilce_7rm4a",
             "ilce_7rm4a_113": "ilce_7rm4a",
             "a7rm4a_usb": "ilce_7rm4a_usb", "a7r4a_usb": "ilce_7rm4a_usb",
@@ -697,7 +734,7 @@ def _run_stage2_probe(spec: JiritsuRamTarget) -> dict[str, Any]:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--target", required=True, help="Target id (ilce_7c_203, ilce_7m3, ilce_7rm4a)")
+    ap.add_argument("--target", required=True, help="Target id (ilce_7c_203, ilce_7m3, ilce_7rm4, ilce_7rm4_usb, ilce_7rm4a)")
     ap.add_argument("--archive", type=Path, help="Path to MLV2.TAR (required unless --probe)")
     ap.add_argument("--libjit", type=Path, help="Path to ram_kit libJit.so (required unless --probe)")
     ap.add_argument("--chunk-bytes", type=int, default=None, help="Override SET_FILE2 chunk size (must be <= target cap)")

@@ -175,6 +175,48 @@ class KoRelocTests(unittest.TestCase):
         self.assertEqual(d.region_arch(blob, 0x10)[0], "thumb")
         self.assertEqual(d.region_arch(blob, 0x400 + 0x20), ("arm", 1.0))
 
+    def test_region_arch_ignores_literal_pool_words(self):   # F-263
+        # Thumb code loading a 130-word literal pool whose values all look like A32 "always"
+        # condition words. The raw ratio is above the A32 threshold, but the pool is data.
+        pool = 130
+        block = bytearray(1024)
+        for i in range(pool):
+            addr = 2 * i
+            target = 4 * (80 + i)
+            imm = target - ((addr + 4) & ~3)
+            block[addr:addr + 2] = struct.pack("<H", 0x4800 | (imm // 4))
+        for i in range(pool):
+            block[4 * (80 + i):4 * (80 + i) + 4] = struct.pack("<I", 0xE0000000 + i)
+        block = bytes(block)
+        raw = sum(1 for w in struct.unpack("<256I", block) if w >> 28 == 0xE) / 256
+        self.assertGreaterEqual(raw, d.A32_AL_RATIO)
+        self.assertEqual(d.region_arch(block, 0), ("thumb", 0.0))
+
+    def test_region_arch_keeps_a32_prologue_words(self):   # F-263
+        # push {fp, lr} (0xE92D4800) has low halfword 0x4800 = Thumb ldr r0, [pc, #0], and
+        # push {r4, fp, lr} (0xE92D4810) likewise looks like a Thumb literal load. They are
+        # A32 code and must stay in the ratio, not be dropped as pools.
+        pattern = [0xE92D4800, 0xE3A00001, 0x03A00001, 0x03A00001,
+                   0xE92D4810, 0x03A00001, 0xE3A00001, 0x03A00001]
+        words = pattern * 32
+        block = struct.pack("<256I", *words)
+        raw = sum(1 for w in words if w >> 28 == 0xE) / 256
+        self.assertEqual(raw, 0.5)
+        self.assertEqual(d.region_arch(block, 0), ("arm", 0.5))
+
+    def test_region_arch_a32_pool_and_multiword_loads(self):   # F-263
+        # A32 code with LDR, LDRD and VLDR dN literal loads (target = addr + 8 + disp).
+        # The 64-word non-E pool would pull the raw ratio to 0.5; the five words covered by
+        # the loads (1 + 2 + 2) are left out, giving 64 / 123 = 0.52 and arm mode.
+        code = [0xE1A00000] * 64
+        code[0] = 0xE59F00F8   # ldr r0, [pc, #0xf8]  -> word 64
+        code[1] = 0xE1CF0FDC   # ldrd r0, r1, [pc, #0xfc] -> words 66, 67
+        code[2] = 0xED9F0B40   # vldr d0, [pc, #0x100] -> words 68, 69
+        block = struct.pack("<128I", *(code + [0x12345678] * 64))
+        raw = sum(1 for w in struct.unpack("<128I", block) if w >> 28 == 0xE) / 128
+        self.assertEqual(raw, d.A32_AL_RATIO)
+        self.assertEqual(d.region_arch(block, 0), ("arm", 0.52))
+
 
 class _FixtureCase(unittest.TestCase):
     @classmethod

@@ -59,6 +59,12 @@ snapshot or its recorded test count.
   and a video. The firmware saves the table to Backup at power-off, so it survives a battery pull
   until the original is written back. Owners' tests on ILCE-6300, ILCE-7M2 and ILCE-6500; other
   bodies are static only. No CXD90045 claim.
+- [ILCE-6000 RAM-only 3D LUT pointer-redirect receipt, 2026-12-22/30](external-a6000-lut-ram-only/README.md):
+  direct 8-bank SRAM write (`0xF3217000..0xF3217880`) plus an 8-byte `movw/movt r3` pointer redirect
+  at the single `bl lut_3d_wr` callsite (`+0x2dc2f8`) to a 4K-aligned `.rodata` buffer (`+0x6e4000`),
+  verified on one physical `ILCE-6000 3.21` body across Live View and 9 handheld 24MP RAW+JPEG shots
+  without modifying `REF0` or `Backup.bin`. Includes static updater offsets for 15 other CXD90014
+  rows (untested on hardware). No CXD90045 claim.
 - [ILCE-6000 RAM-only silent shutter receipt, 2026-12-23](external-a6000-silent-shutter/README.md):
   a stock service message disables the shutter unit and a RAM hook times stills electronically on one
   physical 3.21 body; exposure judged by eye, fixed speed, bursts and movies not tried. A battery
@@ -128,6 +134,11 @@ snapshot or its recorded test count.
   The contributor reports all 46 pass there; that run is not reproduced. Checked here on the
   updater build only: every mapped address occurs in its record, and the script runs all 46
   replays unchanged under an identity map.
+- [ILCE-7RM4 FW 1.20 Jiritsu USB-chunk RAM launch receipt, 2026-12-30](external-ilce7rm4-120-jiritsu-ram/README.md):
+  offline FW 1.20 (`39110_04.2020071501`) binary hashes, BK4 USB DID-to-PID trace (`054C:0CCA`),
+  `libJiritsu.so` `cmd_mask 0x4000` disassembly, and contributor-reported physical USB-chunk RAM
+  launch (`GET_FILE2` receipt `A7M3_RAM_USB_DONE`, Mods tab live, `/setting` unchanged, battery-pull
+  cold-restart rollback to stock) on one ILCE-7RM4 body. Native persistent debugger stays fail-closed.
 
 ## Selected records
 

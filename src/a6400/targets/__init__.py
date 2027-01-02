@@ -20,6 +20,7 @@ from __future__ import annotations
 from src.a6400.targets.catalog import (
     CXD90014_REGISTRY,
     DEFAULT_REGISTRY,
+    DSC_ZV1,
     ILCE_5000,
     ILCE_6000,
     ILCE_6100,
@@ -53,6 +54,7 @@ from src.a6400.targets.profile import (
 __all__ = [
     "CXD90014_REGISTRY",
     "DEFAULT_REGISTRY",
+    "DSC_ZV1",
     "ILCE_5000",
     "ILCE_6000",
     "PID_TIER_OBSERVED",
