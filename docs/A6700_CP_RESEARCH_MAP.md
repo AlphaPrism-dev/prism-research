@@ -192,3 +192,9 @@ PCIe DMAC (opt-in), AIF/TDL port pages (opt-in).
   unresolved, so "not reached statically" is not "unreachable".
 - Denominators miss computed-base pages (about 33) and code outside Ghidra functions that the sweep and audit have
   not found; 40.90 % is a coverage figure of the census, not a measure of how much of the CP is understood.
+- The 2026-12-13 live CP readings are not in this census. They come from the working notes in
+  `artifacts/a6700-boot/analysis/notes/wifi-shell-20261213/` (`CP_FINDINGS.md`, `CP_DOC_CONTRADICTIONS.md`)
+  and are recorded in [E6700014](evidence/6700014-a6700-cp-live-mmu-map-second-image-0x01097000-and-dram-extent.md) and [E6700015](evidence/6700015-a6700-cp-timebase-2-mhz-frame-clock-and-hot-runtime-variables.md). Among them: the CP MMU is one short-descriptor L1 at
+  `0x01AD4000` (TTBCR 0); a second bare-metal image sits at `0x01097000..0x010B1FFF` (file offset `0xF8F000`);
+  the CP timebase is CNTPCT at 2 MHz; the first GiB of CP DRAM is readable, and live tables map WB RAM past
+  `0x10000000` (the emulator default is 256 MiB). Extent above 1 GiB is open.

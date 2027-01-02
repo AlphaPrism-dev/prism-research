@@ -15,7 +15,7 @@ pub struct Offsets {
     pub state: i64, pub stack: i64, pub tasks: i64, pub pid: i64, pub tgid: i64,
     pub thread_group: i64, pub comm: i64, pub mm: i64, pub cpu_ctx_pc: i64,
     // 4.9 source, checked on walked data
-    pub mm_mmap: i64, pub vm_start: i64, pub vm_end: i64, pub vm_next: i64, pub vm_mm: i64,
+    pub mm_mmap: i64, pub mm_pgd: i64, pub vm_start: i64, pub vm_end: i64, pub vm_next: i64, pub vm_mm: i64,
     pub vm_flags: i64, pub vm_file: i64, pub file_dentry: i64, pub d_parent: i64,
     pub d_name_name: i64, pub d_iname: i64,
     pub how: Vec<(String, String)>,
@@ -23,7 +23,7 @@ pub struct Offsets {
 impl Default for Offsets {
     fn default() -> Self {
         Offsets { state: -1, stack: -1, tasks: -1, pid: -1, tgid: -1, thread_group: -1, comm: -1, mm: -1,
-            cpu_ctx_pc: -1, mm_mmap: 0, vm_start: 0, vm_end: 8, vm_next: 16, vm_mm: 64, vm_flags: 80,
+            cpu_ctx_pc: -1, mm_mmap: 0, mm_pgd: 64, vm_start: 0, vm_end: 8, vm_next: 16, vm_mm: 64, vm_flags: 80,
             vm_file: 160, file_dentry: 24, d_parent: 24, d_name_name: 40, d_iname: 56, how: vec![] }
     }
 }
@@ -33,7 +33,7 @@ impl Offsets {
             "state" => &mut self.state, "stack" => &mut self.stack, "tasks" => &mut self.tasks,
             "pid" => &mut self.pid, "tgid" => &mut self.tgid, "thread_group" => &mut self.thread_group,
             "comm" => &mut self.comm, "mm" => &mut self.mm, "cpu_ctx_pc" => &mut self.cpu_ctx_pc,
-            "mm_mmap" => &mut self.mm_mmap, "vm_start" => &mut self.vm_start, "vm_end" => &mut self.vm_end,
+            "mm_mmap" => &mut self.mm_mmap, "mm_pgd" => &mut self.mm_pgd, "vm_start" => &mut self.vm_start, "vm_end" => &mut self.vm_end,
             "vm_next" => &mut self.vm_next, "vm_mm" => &mut self.vm_mm, "vm_flags" => &mut self.vm_flags,
             "vm_file" => &mut self.vm_file, "file_dentry" => &mut self.file_dentry, "d_parent" => &mut self.d_parent,
             "d_name_name" => &mut self.d_name_name, "d_iname" => &mut self.d_iname, _ => return None,
@@ -42,7 +42,7 @@ impl Offsets {
     pub fn pairs(&self) -> Vec<(&'static str, i64)> {
         vec![("state", self.state), ("stack", self.stack), ("tasks", self.tasks), ("pid", self.pid),
             ("tgid", self.tgid), ("thread_group", self.thread_group), ("comm", self.comm), ("mm", self.mm),
-            ("cpu_ctx_pc", self.cpu_ctx_pc), ("mm_mmap", self.mm_mmap), ("vm_start", self.vm_start),
+            ("cpu_ctx_pc", self.cpu_ctx_pc), ("mm_mmap", self.mm_mmap), ("mm_pgd", self.mm_pgd), ("vm_start", self.vm_start),
             ("vm_end", self.vm_end), ("vm_next", self.vm_next), ("vm_mm", self.vm_mm), ("vm_flags", self.vm_flags),
             ("vm_file", self.vm_file), ("file_dentry", self.file_dentry), ("d_parent", self.d_parent),
             ("d_name_name", self.d_name_name), ("d_iname", self.d_iname)]
@@ -67,25 +67,64 @@ type R<T> = Result<T, String>;
 
 fn printable(b: &[u8]) -> bool { !b.is_empty() && b.len() <= 15 && b.iter().all(|c| (0x20..0x7F).contains(c)) }
 
-pub fn walk_list(km: &mut KMem, head: u64) -> R<Vec<u64>> {
+/// `--lenient N` state: a RAM image captured live is not atomic, so a task list can show a stale
+/// back link or a half-written comm. With lenient on, up to `budget` anomalies become `[warn]`
+/// lines instead of exit 2; past the budget the run still fails closed. `budget` counts hard
+/// anomalies only (broken or unreadable list links); an unprintable comm warns and spends budget
+/// when some remains but never fails the run.
+pub struct Lenient { pub enabled: bool, pub budget: usize, pub warns: Vec<String> }
+impl Lenient {
+    pub fn new(enabled: bool, budget: usize) -> Self { Lenient { enabled, budget, warns: vec![] } }
+    /// Record one tolerated anomaly; `false` when lenient is off or the budget is spent.
+    fn hit(&mut self, msg: String) -> bool {
+        if !self.enabled || self.budget == 0 { return false; }
+        self.budget -= 1;
+        self.warns.push(msg);
+        true
+    }
+}
+
+/// Walk a circular `list_head`. Strict: any broken back link, unreadable link or non-return is an
+/// error. Lenient: up to `budget` broken/unreadable back links become warnings and the walk
+/// continues along `next`; a revisited node or a spent budget stops it. A visited set plus the
+/// node cap means no walk can loop forever.
+pub fn walk_list(km: &mut KMem, head: u64, len: &mut Lenient) -> R<Vec<u64>> {
     let (mut out, mut prev, mut cur) = (vec![], head, km.u64(head)?);
+    let mut seen: std::collections::HashSet<u64> = std::collections::HashSet::new();
     while cur != head {
         if out.len() >= MAX_NODES { return Err(format!("list at 0x{head:X} does not return to its head after {MAX_NODES} nodes")); }
-        if km.u64(cur + 8)? != prev { return Err(format!("list at 0x{head:X}: node 0x{cur:X} prev is not 0x{prev:X}")); }
+        if len.enabled && !seen.insert(cur) {
+            len.hit(format!("list at 0x{head:X}: node 0x{cur:X} visited twice; stopping at {} nodes", out.len()));
+            break;
+        }
+        match km.u64(cur + 8) {
+            Ok(p) if p == prev => {}
+            Ok(p) => { if !len.hit(format!("list at 0x{head:X}: node 0x{cur:X} prev is 0x{p:X}, not 0x{prev:X}")) { return Err(format!("list at 0x{head:X}: node 0x{cur:X} prev is not 0x{prev:X}")); } }
+            Err(e) => { if !len.hit(format!("list at 0x{head:X}: node 0x{cur:X} prev unreadable ({e})")) { return Err(format!("list at 0x{head:X}: node 0x{cur:X} prev unreadable: {e}")); } }
+        }
         out.push(cur);
         prev = cur;
-        cur = km.u64(cur)?;
+        match km.u64(cur) {
+            Ok(n) => cur = n,
+            Err(e) => { if !len.hit(format!("list at 0x{head:X}: node 0x{cur:X} next unreadable ({e}); stopping at {} nodes", out.len())) { return Err(format!("list at 0x{head:X}: node 0x{cur:X} next unreadable: {e}")); } break; }
+        }
     }
     Ok(out)
 }
 
 fn w64(b: &[u8], o: usize) -> u64 { u64::from_le_bytes(b[o..o + 8].try_into().unwrap()) }
 
-pub fn derive_offsets(km: &mut KMem, syms: &Symbols, ovr: &[(String, i64)]) -> R<(Offsets, u64)> {
+pub fn derive_offsets(km: &mut KMem, syms: &Symbols, ovr: &[(String, i64)], len: &mut Lenient) -> R<(Offsets, u64)> {
     let mut of = Offsets::default();
     let init = syms.need("init_task")?;
     km.image_end = syms.need("_end")?;
     if let Ok(pgd) = syms.need("swapper_pg_dir") { km.pgd_pa = Some(km.pa(pgd)?); }
+    if let Ok(ms) = syms.need("memstart_addr") {
+        // The linear-map arithmetic below assumes the kernel's DRAM base is the RAM base.
+        let v = km.u64(ms)?;
+        if v != crate::kmem::AP_RAM_BASE { return Err(format!("memstart_addr 0x{v:X} != RAM base 0x{:X}: the linear-map offset does not hold for this image", crate::kmem::AP_RAM_BASE)); }
+        of.note("memstart_addr", format!("[O] memstart_addr 0x{v:X} equals the RAM base, so linear map VA = PA - 0x{:X} + 0xffffffc000000000", crate::kmem::AP_RAM_BASE));
+    }
     if let Some(kv) = syms.by_name.get("kimage_voffset") {
         let v = km.u64(*kv)?;
         if v != km.image_voffset {
@@ -93,36 +132,69 @@ pub fn derive_offsets(km: &mut KMem, syms: &Symbols, ovr: &[(String, i64)]) -> R
         }
         of.note("image_voffset", "[O] kimage_voffset read from the kernel equals text_va - text_pa".into());
     }
+    // A field supplied with --offsets is used as-is: its in-snapshot detection check is skipped
+    // (a live, non-atomic image can fail a check that the supplied offset already answers).
+    let supplied = |k: &str| ovr.iter().find(|(n, _)| n == k).map(|(_, v)| *v);
     let blob = km.read(init, INIT_SCAN)?;
     // comm: init_task.comm == "swapper/0" (4.9 names the boot idle task "swapper/0"; older "swapper")
     let hits: Vec<usize> = (0..INIT_SCAN - 16).step_by(8)
         .filter(|&o| &blob[o..o + 7] == b"swapper" && (blob[o + 7] == 0 || blob[o + 7] == b'/')).collect();
-    if hits.len() != 1 {
-        return Err(format!("init_task.comm check: 'swapper' found at {:?} (need exactly one)", hits.iter().map(|h| format!("0x{h:X}")).collect::<Vec<_>>()));
+    match supplied("comm") {
+        Some(v) => { of.comm = v; of.note("comm", "[A] supplied with --offsets".into()); }
+        None => {
+            if hits.len() != 1 {
+                return Err(format!("init_task.comm check: 'swapper' found at {:?} (need exactly one)", hits.iter().map(|h| format!("0x{h:X}")).collect::<Vec<_>>()));
+            }
+            of.comm = hits[0] as i64;
+            of.note("comm", format!("[O] 'swapper' at init_task+0x{:X}", of.comm));
+        }
     }
-    of.comm = hits[0] as i64;
-    of.note("comm", format!("[O] 'swapper' at init_task+0x{:X}", of.comm));
     let comm = of.comm as u64;
-    // tasks: the lowest list_head before comm whose cycle (>=1 node) has printable comm in all members
-    let mut tasks_off = None;
-    for o in (0..comm).step_by(8) {
-        let (n, p) = (w64(&blob, o as usize), w64(&blob, o as usize + 8));
-        if !(is_linear(n) && is_linear(p)) { continue; }
-        let ok = (|| -> R<bool> {
-            let nodes = walk_list(km, init + o)?;
-            if nodes.is_empty() { return Ok(false); }
-            for nd in nodes { if !printable(&km.cstr(nd - o + comm, 16)?) { return Ok(false); } }
-            Ok(true)
-        })();
-        if ok == Ok(true) { tasks_off = Some(o); break; }
+    // tasks: the lowest list_head before comm whose cycle (>=1 node) has printable comm in all
+    // members (back links checked). Lenient fallback: when no candidate passes strictly, accept
+    // the candidate with the fewest anomalies (broken back links + unprintable comms), at most
+    // the --lenient budget; each reported anomaly spends budget like a walk anomaly.
+    let mut tasks_off = supplied("tasks").map(|v| { of.tasks = v; of.note("tasks", "[A] supplied with --offsets".into()); v as u64 });
+    if tasks_off.is_none() {
+        for o in (0..comm).step_by(8) {
+            let (n, p) = (w64(&blob, o as usize), w64(&blob, o as usize + 8));
+            if !(is_linear(n) && is_linear(p)) { continue; }
+            let ok = (|| -> R<bool> {
+                let nodes = walk_list(km, init + o, &mut Lenient::new(false, 0))?;
+                if nodes.is_empty() { return Ok(false); }
+                for nd in nodes { if !printable(&km.cstr(nd - o + comm, 16)?) { return Ok(false); } }
+                Ok(true)
+            })();
+            if ok == Ok(true) { tasks_off = Some(o); of.tasks = o as i64; of.note("tasks", format!("[O] lowest list_head cycle with printable comm members: init_task+0x{o:X}")); break; }
+        }
+        if tasks_off.is_none() && len.enabled {
+            let mut best: Option<(usize, u64, Vec<String>)> = None;
+            for o in (0..comm).step_by(8) {
+                let (n, p) = (w64(&blob, o as usize), w64(&blob, o as usize + 8));
+                if !(is_linear(n) && is_linear(p)) { continue; }
+                let mut probe = Lenient::new(true, usize::MAX);
+                let nodes = match walk_list(km, init + o, &mut probe) { Ok(v) if !v.is_empty() => v, _ => continue };
+                let mut warns = probe.warns.clone();
+                for nd in nodes { if !printable(&km.cstr(nd - o + comm, 16).unwrap_or_default()) { warns.push(format!("tasks list at init_task+0x{o:X}: node 0x{nd:X} comm is not printable")); } }
+                if warns.len() <= len.budget && best.as_ref().map_or(true, |(b, _, _)| warns.len() < *b) { best = Some((warns.len(), o, warns)); }
+            }
+            if let Some((bad, o, warns)) = best {
+                tasks_off = Some(o);
+                of.tasks = o as i64;
+                of.note("tasks", format!("[L] lowest candidate list_head with {bad} anomaly(ies) within the --lenient budget: init_task+0x{o:X}"));
+                for w in warns { if !len.hit(w) { break; } }
+            }
+        }
     }
-    let t = tasks_off.ok_or("tasks check: no list_head in init_task yields a cycle of tasks with printable comm")?;
-    of.tasks = t as i64;
-    of.note("tasks", format!("[O] lowest list_head cycle with printable comm members: init_task+0x{t:X}"));
+    let t = tasks_off.ok_or("tasks check: no list_head in init_task yields a cycle of tasks with printable comm (pass --offsets or --lenient N)")?;
     let mut tasks = vec![init];
-    for n in walk_list(km, init + t)? { tasks.push(n - t); }
+    for n in walk_list(km, init + t, len)? { tasks.push(n - t); }
     // stack: image VA in init_task, page-aligned linear/vmap VA in every other task. With
     // CONFIG_VMAP_STACK (this .config) the stack is a vmalloc address, so the walk needs swapper_pg_dir.
+    if let Some(v) = supplied("stack") {
+        of.stack = v;
+        of.note("stack", "[A] supplied with --offsets".into());
+    } else {
     let mut cand = vec![];
     for o in (8..t).step_by(8) {
         let iv = km.u64(init + o)?;
@@ -136,10 +208,20 @@ pub fn derive_offsets(km: &mut KMem, syms: &Symbols, ovr: &[(String, i64)]) -> R
     }
     if cand.is_empty() { return Err("stack check: no slot holds init_task's image-address stack and a page-aligned kernel stack in every other task".into()); }
     of.stack = cand[0] as i64;
-    of.state = of.stack - 8;
     of.note("stack", format!("[O] first slot with image VA in init_task and page-aligned kernel VA elsewhere: +0x{:X} ({} candidate(s))", of.stack, cand.len()));
-    of.note("state", "[I] 4.9 source: `state` is the member right before `stack` (checked per task: small value)".into());
+    }
+    match supplied("state") {
+        Some(v) => { of.state = v; of.note("state", "[A] supplied with --offsets".into()); }
+        None => {
+            of.state = of.stack - 8;
+            of.note("state", "[I] 4.9 source: `state` is the member right before `stack` (checked per task: small value)".into());
+        }
+    }
     // mm: 0 in init_task; == active_mm (nonzero, linear) in user tasks
+    if let Some(v) = supplied("mm") {
+        of.mm = v;
+        of.note("mm", "[A] supplied with --offsets".into());
+    } else {
     let mut cand = vec![];
     'mm: for o in ((t + 16)..comm).step_by(8) {
         let mut any = false;
@@ -155,7 +237,16 @@ pub fn derive_offsets(km: &mut KMem, syms: &Symbols, ovr: &[(String, i64)]) -> R
     if cand.is_empty() { return Err("mm check: no slot is 0 in init_task and equals its active_mm neighbour in a user task".into()); }
     of.mm = cand[0] as i64;
     of.note("mm", format!("[O] first slot 0 in init_task and == active_mm in user tasks: +0x{:X} ({} candidate(s))", of.mm, cand.len()));
+    }
     // pid / tgid
+    match supplied("pid") {
+        Some(v) => {
+            of.pid = v;
+            of.tgid = supplied("tgid").unwrap_or(v + 4);
+            of.note("pid", "[A] supplied with --offsets".into());
+            of.note("tgid", if supplied("tgid").is_some() { "[A] supplied with --offsets".into() } else { "[I] next word after pid (4.9 source)".into() });
+        }
+        None => {
     let mut cand = vec![];
     'pid: for o in ((t + 16)..comm).step_by(4) {
         let mut vals = vec![];
@@ -172,7 +263,13 @@ pub fn derive_offsets(km: &mut KMem, syms: &Symbols, ovr: &[(String, i64)]) -> R
     of.pid = cand[0] as i64;
     of.tgid = of.pid + 4;
     of.note("pid", format!("[O] lowest 4-aligned pair unique per leader, 0 for init_task, 1 for task 2: +0x{:X} ({} candidate(s)); tgid is the next word (4.9 source)", of.pid, cand.len()));
+        }
+    }
     // thread_group: every leader's next is itself or a task with the same tgid; one non-self at least
+    if let Some(v) = supplied("thread_group") {
+        of.thread_group = v;
+        of.note("thread_group", "[A] supplied with --offsets".into());
+    } else {
     let (pid_o, tgid_o) = (of.pid as u64, of.tgid as u64);
     let mut tg = None;
     'tg: for o in ((pid_o + 8)..comm).step_by(8) {
@@ -189,7 +286,12 @@ pub fn derive_offsets(km: &mut KMem, syms: &Symbols, ovr: &[(String, i64)]) -> R
         Some(o) => { of.thread_group = o as i64; of.note("thread_group", format!("[O] first list whose members share tgid: +0x{o:X}")); }
         None => of.note("thread_group", "[U] no multi-threaded leader in the snapshot: threads are not listed".into()),
     }
+    }
     // saved cpu_context.pc: the offset at which most sleepers hold a pc inside the scheduler
+    if let Some(v) = supplied("cpu_ctx_pc") {
+        of.cpu_ctx_pc = v;
+        of.note("cpu_ctx_pc", "[A] supplied with --offsets".into());
+    } else {
     let sleepers = &tasks[1..];
     let mut best: Option<(u64, usize, String)> = None;
     for o in ((comm + 16)..(INIT_SCAN as u64 + 0x400)).step_by(8) {
@@ -208,10 +310,13 @@ pub fn derive_offsets(km: &mut KMem, syms: &Symbols, ovr: &[(String, i64)]) -> R
         Some((o, c, n)) => { of.cpu_ctx_pc = o as i64; of.note("cpu_ctx_pc", format!("[I] +0x{o:X}: {c}/{} tasks save a pc in {n} (cpu_context order x19..x28, fp, sp, pc)", sleepers.len())); }
         None => of.note("cpu_ctx_pc", "[U] no offset where most tasks save a pc in the scheduler".into()),
     }
-    for k in ["mm_mmap", "vm_start", "vm_end", "vm_next", "vm_mm", "vm_flags", "vm_file", "file_dentry", "d_parent", "d_name_name", "d_iname"] {
+    }
+    for k in ["mm_mmap", "mm_pgd", "vm_start", "vm_end", "vm_next", "vm_mm", "vm_flags", "vm_file", "file_dentry", "d_parent", "d_name_name", "d_iname"] {
         of.note(k, "[I] Linux 4.9 source layout (64-bit), verified by the VMA/dentry checks on walked data".into());
     }
+    let consumed = ["comm", "tasks", "stack", "state", "mm", "pid", "tgid", "thread_group", "cpu_ctx_pc"];
     for (k, v) in ovr {
+        if consumed.contains(&k.as_str()) { continue; } // applied above, detection skipped
         *of.slot(k).ok_or(format!("unknown offset override {k}"))? = *v;
         of.note(k, "[A] supplied with --offsets".into());
     }
@@ -223,12 +328,12 @@ pub fn derive_offsets(km: &mut KMem, syms: &Symbols, ovr: &[(String, i64)]) -> R
 #[derive(Debug, Clone)]
 pub struct TaskRec {
     pub pid: u32, pub tid: u32, pub comm: String, pub state: String, pub mm: u64,
-    pub kernel_pc: Option<u64>, pub kernel_sym: Option<String>, pub wait: Option<String>, pub syscall: Option<String>, pub stack_frames: Vec<String>,
+    pub sc: Option<(u64, [u64; 3])>, pub kernel_pc: Option<u64>, pub kernel_sym: Option<String>, pub wait: Option<String>, pub syscall: Option<String>, pub stack_frames: Vec<String>,
 }
 #[derive(Debug, Clone)]
 pub struct Vma { pub start: u64, pub end: u64, pub flags: u64, pub perm: String, pub file: Option<String> }
 #[derive(Debug)]
-pub struct Listing { pub tasks: Vec<TaskRec>, pub vmas: Option<Vec<Vma>> }
+pub struct Listing { pub tasks: Vec<TaskRec>, pub vmas: Option<Vec<Vma>>, pub uipc: Vec<String> }
 pub struct Walker { pub init: u64, pub of: Offsets, pub thread_size: u64 }
 
 fn state_text(v: u64) -> String {
@@ -242,32 +347,39 @@ fn syscall_name(n: u64) -> String {
 }
 
 impl Walker {
-    fn leaders(&self, km: &mut KMem) -> R<Vec<u64>> {
+    fn leaders(&self, km: &mut KMem, len: &mut Lenient) -> R<Vec<u64>> {
         let mut v = vec![self.init];
-        for n in walk_list(km, self.init + self.of.tasks as u64)? { v.push(n - self.of.tasks as u64); }
+        for n in walk_list(km, self.init + self.of.tasks as u64, len)? { v.push(n - self.of.tasks as u64); }
         Ok(v)
     }
-    fn threads_of(&self, km: &mut KMem, lead: u64) -> R<Vec<u64>> {
+    fn threads_of(&self, km: &mut KMem, lead: u64, len: &mut Lenient) -> R<Vec<u64>> {
         if self.of.thread_group < 0 { return Ok(vec![lead]); }
         let o = self.of.thread_group as u64;
         let mut v = vec![lead];
-        for n in walk_list(km, lead + o)? { v.push(n - o); }
+        for n in walk_list(km, lead + o, len)? { v.push(n - o); }
         Ok(v)
     }
-    fn task(&self, km: &mut KMem, syms: &Symbols, t: u64) -> R<TaskRec> {
+    fn task(&self, km: &mut KMem, syms: &Symbols, t: u64, len: &mut Lenient) -> R<TaskRec> {
         let of = &self.of;
         let st = km.u64(t + of.state as u64)?;
         if st > 0x1000 { return Err(format!("task 0x{t:X}: state 0x{st:X} is not a task state (offset check)")); }
-        let comm = String::from_utf8_lossy(&km.cstr(t + of.comm as u64, 16)?).into_owned();
+        let cb = km.cstr(t + of.comm as u64, 16)?;
+        let comm = String::from_utf8_lossy(&cb).into_owned();
         let mut r = TaskRec { pid: km.u32(t + of.tgid as u64)?, tid: km.u32(t + of.pid as u64)?, comm, state: state_text(st),
-            mm: km.u64(t + of.mm as u64)?, kernel_pc: None, kernel_sym: None, wait: None, syscall: None, stack_frames: vec![] };
+            mm: km.u64(t + of.mm as u64)?, sc: None, kernel_pc: None, kernel_sym: None, wait: None, syscall: None, stack_frames: vec![] };
+        // A live image can catch a comm mid-rename: warn (spending budget when some remains),
+        // never fail the run over comm alone.
+        if len.enabled && !printable(&cb) {
+            if len.budget > 0 { len.budget -= 1; }
+            len.warns.push(format!("task 0x{t:X} (tgid {}): comm {:?} is not printable", r.pid, r.comm));
+        }
         if of.cpu_ctx_pc >= 0 && t != self.init {
             let pc = km.u64(t + of.cpu_ctx_pc as u64)?;
             r.kernel_pc = Some(pc);
             r.kernel_sym = syms.near(pc).map(|(n, d)| format!("{n}+0x{d:X}"));
         }
         if of.cpu_ctx_pc >= 0 && t != self.init { r.stack_frames = self.unwind(km, syms, t); }
-        if r.mm != 0 && st != 0 { if let Some((s, w)) = self.syscall_hint(km, t) { r.syscall = Some(s); r.wait = Some(w); } }
+        if r.mm != 0 && st != 0 { if let Some((s, w)) = self.syscall_hint(km, t) { r.syscall = Some(s); r.wait = Some(w); r.sc = self.last_sc(km, t); } }
         Ok(r)
     }
     /// [I] frame-pointer chain from the saved cpu_context (fp at pc-16): return addresses, symbolized.
@@ -297,6 +409,49 @@ impl Walker {
         let w = if nr == 98 { format!("futex uaddr=0x{:X} op=0x{:X} val=0x{:X}", x[0], x[1] & 0x7F, x[2]) }
             else { format!("{name}(0x{:X}, 0x{:X}, 0x{:X})", x[0], x[1], x[2]) };
         Some((name, w))
+    }
+    /// (syscall nr, x0..x2) from the saved pt_regs, same checks as `syscall_hint`.
+    fn last_sc(&self, km: &mut KMem, t: u64) -> Option<(u64, [u64; 3])> {
+        let stack = km.u64(t + self.of.stack as u64).ok()?;
+        let regs = stack + self.thread_size - PT_REGS_SIZE;
+        let nr = km.u64(regs + PT_SYSCALLNO).ok()?;
+        let b = km.read(regs, 48).ok()?;
+        Some((nr, [w64(&b, 0), w64(&b, 8), w64(&b, 16)]))
+    }
+    /// mm -> (pgd PA, VA bits). [I] `pgd` follows `task_size` in 4.9 `mm_struct` (+0x40 / +0x30);
+    /// `task_size` must be a page-aligned power of two <= 1<<48 (checked), else stop.
+    pub fn user_tables(&self, km: &mut KMem, mm: u64) -> R<(u64, u32)> {
+        if mm == 0 { return Err("task has no mm (kernel thread)".into()); }
+        let pgd = km.u64(mm + self.of.mm_pgd as u64)?;
+        let ts = km.u64(mm + self.of.mm_pgd as u64 - 16)?;
+        if !is_linear(pgd) || pgd % 0x1000 != 0 || ts == 0 || ts > 1 << 48 || ts & 0xFFF != 0 {
+            return Err(format!("mm 0x{mm:X}: pgd 0x{pgd:X} / task_size 0x{ts:X} fail the mm_pgd offset check (override with --offsets)"));
+        }
+        Ok((km.pa(pgd)?, if ts > 1 << 39 { 48 } else { crate::usermem::VA_BITS_DEFAULT }))
+    }
+    fn leader_mm(&self, km: &mut KMem, pid: u32, len: &mut Lenient) -> R<u64> {
+        for lead in self.leaders(km, len)? {
+            if km.u32(lead + self.of.tgid as u64)? == pid { return Ok(km.u64(lead + self.of.mm as u64)?); }
+        }
+        Err(format!("no process with pid {pid}"))
+    }
+    /// Bytes at user VA of process `pid` (its leader's mm).
+    pub fn read_user(&self, km: &mut KMem, pid: u32, va: u64, n: usize, len: &mut Lenient) -> R<Vec<u8>> {
+        let mm = self.leader_mm(km, pid, len)?;
+        let (pgd, bits) = self.user_tables(km, mm)?;
+        crate::usermem::read(km, pgd, bits, va, n)
+    }
+    /// `tid comm|-|nr a0 a1 a2|q=0x........ 16 bytes` for ioctl(fd, 0xffffffff80000007 | 0x80000001, arg2); leader's mm.
+    fn uipc_line(&self, km: &mut KMem, lead: u64, r: &TaskRec) -> R<Option<String>> {
+        let Some((nr, a)) = r.sc else { return Ok(None) };
+        if nr != 29 || (a[1] != 0xFFFF_FFFF_8000_0007 && a[1] != 0xFFFF_FFFF_8000_0001) { return Ok(None); }
+        let mm = km.u64(lead + self.of.mm as u64)?;
+        let head = format!("{} {}|-|{nr} 0x{:x} 0x{:x} 0x{:x}|", r.tid, r.comm, a[0], a[1], a[2]);
+        let got = self.user_tables(km, mm).and_then(|(pgd, bits)| crate::usermem::read(km, pgd, bits, a[2], 16));
+        Ok(Some(match got {
+            Ok(b) => format!("{head}q=0x{:08x}|{}", u32::from_le_bytes(b[..4].try_into().unwrap()), crate::usermem::hex(&b)),
+            Err(e) => format!("{head}unreadable: {e}"),
+        }))
     }
     fn path_of(&self, km: &mut KMem, file: u64) -> R<String> {
         let of = &self.of;
@@ -340,16 +495,21 @@ impl Walker {
     }
 }
 
-pub fn listing(km: &mut KMem, syms: &Symbols, w: &Walker, pid: Option<u32>, threads: bool) -> R<Listing> {
-    let (mut rows, mut vmas) = (vec![], None);
-    for lead in w.leaders(km)? {
-        let ts = if threads { w.threads_of(km, lead)? } else { vec![lead] };
+pub fn listing(km: &mut KMem, syms: &Symbols, w: &Walker, pid: Option<u32>, threads: bool, uipc: bool, len: &mut Lenient) -> R<Listing> {
+    let (mut rows, mut vmas, mut q) = (vec![], None, vec![]);
+    for lead in w.leaders(km, len)? {
+        let ts = if threads { w.threads_of(km, lead, len)? } else { vec![lead] };
         let before = rows.len();
-        for t in ts { let r = w.task(km, syms, t)?; if pid.map_or(true, |p| r.pid == p) { rows.push(r); } }
+        for t in ts {
+            let r = w.task(km, syms, t, len)?;
+            if !pid.map_or(true, |p| r.pid == p) { continue; }
+            if uipc { if let Some(l) = w.uipc_line(km, lead, &r)? { q.push(l); } }
+            rows.push(r);
+        }
         if pid.is_some() && rows.len() > before && vmas.is_none() { vmas = Some(w.vmas(km, lead)?); }
     }
     if let Some(p) = pid { if rows.is_empty() { return Err(format!("no process with pid {p}")); } }
-    Ok(Listing { tasks: rows, vmas })
+    Ok(Listing { tasks: rows, vmas, uipc: q })
 }
 
 pub fn to_text(l: &Listing, of: &Offsets, show: bool) -> String {
@@ -359,6 +519,10 @@ pub fn to_text(l: &Listing, of: &Offsets, show: bool) -> String {
         let chain: Vec<&str> = r.stack_frames.iter().map(|f| f.as_str()).filter(|f| !f.starts_with("__schedule") && !f.starts_with("schedule+")).take(3).collect();
         s.push(format!("{:5} {:5} {:<2} {:<16} {}{}{}", r.pid, r.tid, r.state, r.comm, wait, r.kernel_sym.clone().unwrap_or_default(),
             if chain.is_empty() { String::new() } else { format!("  < {}", chain.join(" < ")) }));
+    }
+    if !l.uipc.is_empty() {
+        s.push(String::new());
+        s.extend(l.uipc.iter().cloned());
     }
     if let Some(v) = &l.vmas {
         s.push(String::new());
@@ -465,22 +629,22 @@ mod tests {
         let (fx, ..) = build();
         let mut km = km_of(fx);
         let s = syms();
-        let (of, init) = derive_offsets(&mut km, &s, &[]).unwrap();
+        let (of, init) = derive_offsets(&mut km, &s, &[], &mut Lenient::new(false, 0)).unwrap();
         assert_eq!((of.comm, of.tasks, of.stack, of.state, of.mm, of.pid, of.thread_group, of.cpu_ctx_pc),
                    (T_COMM as i64, T_TASKS as i64, T_STACK as i64, T_STATE as i64, T_MM as i64, T_PID as i64, T_TG as i64, T_PC as i64));
         let w = Walker { init, of, thread_size: 0x4000 };
-        let l = listing(&mut km, &s, &w, None, true).unwrap();
+        let l = listing(&mut km, &s, &w, None, true, false, &mut Lenient::new(false, 0)).unwrap();
         let names: Vec<_> = l.tasks.iter().map(|t| (t.pid, t.tid, t.comm.as_str())).collect();
         assert_eq!(names, vec![(0, 0, "swapper/0"), (1, 1, "init"), (100, 100, "app"), (100, 101, "app-w")]);
         let th = &l.tasks[3];
         assert_eq!(th.wait.as_deref(), Some("futex uaddr=0x7F001000 op=0x0 val=0x5"));
         assert_eq!(th.kernel_sym.as_deref(), Some("__schedule+0x44"));
-        let l = listing(&mut km, &s, &w, Some(100), true).unwrap();
+        let l = listing(&mut km, &s, &w, Some(100), true, false, &mut Lenient::new(false, 0)).unwrap();
         assert_eq!(l.tasks.len(), 2);
         let v = l.vmas.unwrap();
         assert_eq!((v[0].start, v[0].perm.as_str(), v[0].file.clone()), (0x40_0000, "r-xp", None));
         assert_eq!((v[1].perm.as_str(), v[1].file.as_deref()), ("rw-p", Some("/bin/app")));
-        assert!(to_json(&listing(&mut km, &s, &w, Some(100), true).unwrap(), &w.of).contains("\"file\":\"/bin/app\""));
+        assert!(to_json(&listing(&mut km, &s, &w, Some(100), true, false, &mut Lenient::new(false, 0)).unwrap(), &w.of).contains("\"file\":\"/bin/app\""));
     }
 
     #[test]
@@ -488,11 +652,11 @@ mod tests {
         // wrong init comm
         let (mut fx, ..) = build();
         fx.wb(INIT_VA + T_COMM, b"idle\0");
-        assert!(derive_offsets(&mut km_of(fx), &syms(), &[]).unwrap_err().contains("init_task.comm"));
+        assert!(derive_offsets(&mut km_of(fx), &syms(), &[], &mut Lenient::new(false, 0)).unwrap_err().contains("init_task.comm"));
         // corrupt list back link
         let (mut fx, t1, ..) = build();
         fx.w64(t1 + T_TASKS + 8, 0x1234);
-        assert!(derive_offsets(&mut km_of(fx), &syms(), &[]).is_err());
+        assert!(derive_offsets(&mut km_of(fx), &syms(), &[], &mut Lenient::new(false, 0)).is_err());
         // absent page is an error, never zeros
         let (fx, ..) = build();
         let mut km = km_of(fx);
@@ -500,7 +664,7 @@ mod tests {
         // wrong text PA breaks the image translation instead of guessing
         let (fx, ..) = build();
         let mut k = KMem::new(Box::new(fx.m), DEFAULT_TEXT_PA + 0x1000);
-        assert!(derive_offsets(&mut k, &syms(), &[]).is_err());
+        assert!(derive_offsets(&mut k, &syms(), &[], &mut Lenient::new(false, 0)).is_err());
     }
 
     #[test]
@@ -511,11 +675,92 @@ mod tests {
         fx.w64(v1 + 64, 0xdead); // vm_mm mismatch
         let mut km = km_of(fx);
         let s = syms();
-        let (of, init) = derive_offsets(&mut km, &s, &[]).unwrap();
+        let (of, init) = derive_offsets(&mut km, &s, &[], &mut Lenient::new(false, 0)).unwrap();
         let w = Walker { init, of, thread_size: 0x4000 };
-        assert!(listing(&mut km, &s, &w, Some(100), true).unwrap_err().contains("vm_mm"));
+        assert!(listing(&mut km, &s, &w, Some(100), true, false, &mut Lenient::new(false, 0)).unwrap_err().contains("vm_mm"));
         assert_eq!(parse_overrides("# c\nmm = 0x1c0\n pid=512").unwrap(), vec![("mm".to_string(), 0x1c0), ("pid".to_string(), 512)]);
         let (fx, ..) = build();
-        assert!(derive_offsets(&mut km_of(fx), &s, &[("nope".into(), 1)]).unwrap_err().contains("unknown offset"));
+        assert!(derive_offsets(&mut km_of(fx), &s, &[("nope".into(), 1)], &mut Lenient::new(false, 0)).unwrap_err().contains("unknown offset"));
+    }
+
+    #[test]
+    fn supplied_offsets_skip_detection() {
+        // A comm caught mid-rename makes strict detection fail; supplied offsets are used as-is,
+        // without re-detecting or re-checking that field.
+        let (mut fx, _, t2, _) = build();
+        fx.wb(t2 + T_COMM, &[0x01, 0x02, 0x03]);
+        let s = syms();
+        assert!(derive_offsets(&mut km_of(fx), &s, &[], &mut Lenient::new(false, 0)).is_err());
+        let (mut fx, ..) = build();
+        fx.wb(t2 + T_COMM, &[0x01, 0x02, 0x03]);
+        let mut km = km_of(fx);
+        let ovr = vec![("comm".into(), T_COMM as i64), ("tasks".into(), T_TASKS as i64), ("stack".into(), T_STACK as i64),
+            ("state".into(), T_STATE as i64), ("mm".into(), T_MM as i64), ("pid".into(), T_PID as i64),
+            ("tgid".into(), T_PID as i64 + 4), ("thread_group".into(), T_TG as i64), ("cpu_ctx_pc".into(), T_PC as i64)];
+        let (of, init) = derive_offsets(&mut km, &s, &ovr, &mut Lenient::new(false, 0)).unwrap();
+        assert_eq!((of.comm, of.tasks, of.stack, of.state, of.mm, of.pid), (T_COMM as i64, T_TASKS as i64, T_STACK as i64, T_STATE as i64, T_MM as i64, T_PID as i64));
+        let w = Walker { init, of, thread_size: 0x4000 };
+        let l = listing(&mut km, &s, &w, None, true, false, &mut Lenient::new(false, 0)).unwrap();
+        assert_eq!(l.tasks.len(), 4); // the task with the garbage comm is still listed
+    }
+
+    #[test]
+    fn lenient_walk_tolerates_one_bad_prev_link() {
+        // One stale back link: the strict walk fails, the lenient walk warns and returns the cycle.
+        let (mut fx, t1, t2, _) = build();
+        fx.w64(t1 + T_TASKS + 8, 0x1234);
+        let mut km = km_of(fx);
+        assert!(walk_list(&mut km, INIT_VA + T_TASKS, &mut Lenient::new(false, 0)).is_err());
+        let (mut fx, t1, t2, _) = build();
+        fx.w64(t1 + T_TASKS + 8, 0x1234);
+        let mut km = km_of(fx);
+        let mut len = Lenient::new(true, 1);
+        let nodes = walk_list(&mut km, INIT_VA + T_TASKS, &mut len).unwrap();
+        assert_eq!(nodes, vec![t1 + T_TASKS, t2 + T_TASKS]);
+        assert_eq!(len.warns.len(), 1);
+        assert_eq!(len.budget, 0);
+        // A spent budget fails closed again.
+        let (mut fx, t1, ..) = build();
+        fx.w64(t1 + T_TASKS + 8, 0x1234);
+        let mut km = km_of(fx);
+        assert!(walk_list(&mut km, INIT_VA + T_TASKS, &mut Lenient::new(true, 0)).is_err());
+    }
+
+    #[test]
+    fn lenient_walk_stops_on_a_cycle_that_never_returns() {
+        // t2.next -> t1: the cycle never returns to the head; the visited set stops it with one
+        // warning instead of looping to the node cap.
+        let (mut fx, t1, t2, _) = build();
+        fx.w64(t2 + T_TASKS, t1 + T_TASKS);
+        let mut km = km_of(fx);
+        let mut len = Lenient::new(true, 4);
+        let nodes = walk_list(&mut km, INIT_VA + T_TASKS, &mut len).unwrap();
+        assert_eq!(nodes, vec![t1 + T_TASKS, t2 + T_TASKS]);
+        assert_eq!(len.warns.len(), 1);
+    }
+
+    #[test]
+    fn lenient_detection_and_walk_over_broken_back_link() {
+        // No --offsets, one stale back link: strict detection finds no candidate; with --lenient
+        // the fallback picks the lowest candidate within budget and the walk reports the rest.
+        let (mut fx, t1, ..) = build();
+        fx.w64(t1 + T_TASKS + 8, 0x1234);
+        assert!(derive_offsets(&mut km_of(fx), &syms(), &[], &mut Lenient::new(false, 0)).is_err());
+        let (mut fx, ..) = build();
+        fx.w64(t1 + T_TASKS + 8, 0x1234);
+        let mut km = km_of(fx);
+        let s = syms();
+        let mut len = Lenient::new(true, 4);
+        let (of, init) = derive_offsets(&mut km, &s, &[], &mut len).unwrap();
+        assert_eq!(of.tasks, T_TASKS as i64);
+        assert!(!len.warns.is_empty(), "detection anomalies are reported as warnings");
+        let w = Walker { init, of, thread_size: 0x4000 };
+        let l = listing(&mut km, &s, &w, None, true, false, &mut len).unwrap();
+        assert_eq!(l.tasks.len(), 4);
+        // Beyond the budget the run fails closed again.
+        let (mut fx, ..) = build();
+        fx.w64(t1 + T_TASKS + 8, 0x1234);
+        let mut km = km_of(fx);
+        assert!(derive_offsets(&mut km, &s, &[], &mut Lenient::new(true, 0)).is_err());
     }
 }

@@ -104,6 +104,7 @@ from tools.research import a6700_cp_run
 from tools.research import a6700_layout
 from tools.research import a6700_link as link
 from tools.research import a6700_run
+from tools.research import a6700_webui_hook
 from tools.research import a6700_timebase as tbase
 from tools.research import a6700_verdict as verdicts
 from tools.research import log_store
@@ -165,7 +166,7 @@ CP_IMAGE = PROJECT_ROOT / "artifacts" / "a6700-boot" / "cp-fw" / "cpapp-b.bin"
 CP_TOMCO = PROJECT_ROOT / "artifacts" / "a6700-boot" / "cp-fw" / "tomco.txt"
 CP_BACKUP = (PROJECT_ROOT / "artifacts" / "a6700-boot" / "analysis"
              / "cp-preload-smoke" / "Backup-mapB.bin")
-CP_PRELOADS = (
+CP_PRELOADS_FIXTURE = (
     (0x09A08E00, PROJECT_ROOT / "artifacts" / "a6700-boot" / "cp-fw" / "DmmCfg.bin"),
     (0xFE040050, PROJECT_ROOT / "artifacts" / "a6700-boot" / "analysis"
                   / "cp-loader-exec" / "rec-table.bin"),
@@ -174,6 +175,20 @@ CP_PRELOADS = (
     (0xFE049000, PROJECT_ROOT / "artifacts" / "a6700-boot" / "cp-fw" / "loader_spi.bin"),
     (0xFE080000, PROJECT_ROOT / "artifacts" / "a6700-boot" / "cp-fw" / "MIS.bin"),
 )
+#: E6700002: the whole EXBL loader stage as one image (A7IV ``boot0`` header shape, the real
+#: DGU and PCIe PHY patch at their record addresses, DDR training skipped as a declared step).
+#: Built by ``tools/native/a6700-cp-exbl``: ``a6700-cp-exbl stage --skip-ddr-training --fw
+#: artifacts/a6700-boot/cp-fw --out artifacts/a6700-boot/analysis/cp-exbl/stage-0xFE040000-skipddr.bin``.
+#: Opt-in through ``A6700_CP_STAGE=exbl`` for new cold pairs: the preload list is part of the
+#: pair identity, so the default keeps every pinned rung valid.
+CP_STAGE_IMAGE = (PROJECT_ROOT / "artifacts" / "a6700-boot" / "analysis" / "cp-exbl"
+                  / "stage-0xFE040000-skipddr.bin")
+CP_PRELOADS_EXBL = (
+    (0x09A08E00, PROJECT_ROOT / "artifacts" / "a6700-boot" / "cp-fw" / "DmmCfg.bin"),
+    (0xFE040000, CP_STAGE_IMAGE),
+)
+CP_PRELOADS = (CP_PRELOADS_EXBL if os.environ.get("A6700_CP_STAGE", "fixture") == "exbl"
+               else CP_PRELOADS_FIXTURE)
 #: CP runner flags of the E9254 command (besides --cp-link/--cp-dmac-model),
 #: extended with the measured AIF window set (E9228/E9245/E9257) and the
 #: measured CamCore windows (E9258 F348, E9261 ZPD, E9263 CamTdl) so the CP
@@ -448,7 +463,10 @@ def _check_cp_inputs() -> None:
             raise HarnessError(f"{label} not found: {path}")
     for _, path in CP_PRELOADS:
         if not path.is_file():
-            raise HarnessError(f"CP preload not found: {path}")
+            hint = ("; build it with tools/native/a6700-cp-exbl: a6700-cp-exbl stage "
+                    "--skip-ddr-training --fw artifacts/a6700-boot/cp-fw --out " + str(path)
+                    if path == CP_STAGE_IMAGE else "")
+            raise HarnessError(f"CP preload not found: {path}{hint}")
 
 
 def build_plan(harness_dir, side: str = "ap", peer_mode: str = "fake",
@@ -2597,6 +2615,7 @@ def run_harness(plan: HarnessPlan) -> dict:
         log(f"{label} runner exit: {receipt[f'{label}_exit']}")
 
     procs = ProcessSet()
+    webui = None   # E6700008: one web UI for the co-sim (both sides), started after the dry-run check
     peer_proc = None
     clock = cross = None   # P3: set by the --side both branch, read by the runctl verdict
     # Owner order (E9396, E9413): a lockstep co-sim starts from a matching pair rung when one
@@ -2629,6 +2648,7 @@ def run_harness(plan: HarnessPlan) -> dict:
             receipt["verdict"] = "dry-run"
             log("dry-run: no process started")
             return receipt
+        webui = a6700_webui_hook.start(plan.harness_dir, side="cosim")  # E6700008; children start none
         # E9413: -loadvm runs before QEMU's main loop, so the QMP greeting of a loaded pair waits
         # for the whole state load; the connect window grows by a bounded load allowance.
         connect_window = plan.connect_timeout + (PAIR_LOAD_CONNECT_S if pair.get("load") else 0.0)
@@ -2869,6 +2889,7 @@ def run_harness(plan: HarnessPlan) -> dict:
                        if row["status"] != "written" else f"layout sidecar written: rung {row['tag']}")
                 print("a6700-link-harness: " + msg, file=sys.stderr)
             write_receipt(plan.receipt_path, receipt)
+        a6700_webui_hook.stop(webui)  # E6700008: after harness.json
     return receipt
 
 
@@ -3092,8 +3113,13 @@ def main(argv=None) -> int:
                     help="P-004 R2: the typed run spec this run was launched with (a6700_runspec); the "
                          "harness refuses to start when its process environment or QEMU binary differs "
                          "from what the spec names, and records the spec hash in the receipt")
+    ap.add_argument("--no-webui", action="store_true",
+                    help="E6700008: no web UI for this co-sim (default: one server for both sides, URL in "
+                         "<harness-dir>/webui.json; A6700_WEBUI=0 does the same). Camera control: "
+                         "--ap-extra \"--webui-control\"")
     args = ap.parse_args(argv)
     a6700_run.set_rtc_base(args.rtc_base)
+    a6700_webui_hook.apply_opt_out(args.no_webui)  # E6700008: also for the AP/CP runners
     if args.run_spec:
         from tools.research import a6700_runspec
         try:

@@ -93,6 +93,10 @@ Result: `eMMC: 4096MiB ...`, then `partition table invalid` on an all-zero image
 then fails to mount `/dev/nflasha7` and init dies (expected: no partition table yet).
 Assumptions: the OTP key is zero, the engine status bits are the ready bits, EXT_CSD revision 8 and
 the card hand-off values are chosen from what the driver accepts, not read from the camera.
+
+Superseded label (E6700002, 2026-12-13): `0xFFFFB800..0xFFFFBBFF` is not an OTP/fuse window but the
+AP mask-ROM key-scramble pad; `cryptEmmc_setKeyCovertly` picks 64 pad bytes through two index tables in
+its `.rodata`. "The OTP key is zero" now reads "the zero-filled ROM window gives an all-zero key".
 Boundary: the sibling ILCE-7M4 research (an upstream lead, not verified for this body) also leaves the
 eMMC controller initialised by the boot ROM, which is consistent with step 5 but does not prove it.
 

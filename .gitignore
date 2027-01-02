@@ -140,3 +140,7 @@ capstone-5.0.9-py3-none-macosx_11_0_arm64.whl
 
 # Local workspace agent skills (kept out of the repo root allowlist)
 /.agents/
+
+# Agent working notes written at the repository root by mistake (the place is
+# artifacts/a6700-boot/analysis/notes/eNNNN/); never committed
+/notes/

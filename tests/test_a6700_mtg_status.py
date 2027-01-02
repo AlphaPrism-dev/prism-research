@@ -24,7 +24,8 @@ if emulators_location()[1] == "in-tree":
 
 ROOT = Path(__file__).resolve().parents[1]
 CP = (emulator_dir("qemu-a6700") / "hw/arm/sony-a6700-cp.c").read_text(encoding="utf-8")
-GATES = (ROOT / "artifacts/a6700-boot/gates/e9607_cp_gates.txt").read_text(encoding="utf-8")
+GATES_FILE = ROOT / "artifacts/a6700-boot/gates/e9607_cp_gates.txt"
+GATES = GATES_FILE.read_text(encoding="utf-8") if GATES_FILE.is_file() else None
 
 PIPE_STATUS = 0xF5410800
 PIPE_RECV_PERIOD = 0xF5410A30
@@ -65,6 +66,7 @@ class MtgStatusSourceTests(unittest.TestCase):
         self.assertNotIn("cp_mtg_status_derive", _body("static void cp_regs_write("))
         self.assertIn("cp_mtg_status_on = s->mtg_status;", CP)
 
+    @unittest.skipIf(GATES is None, f"git-ignored gate file missing: {GATES_FILE.name}")
     def test_gate_file_pins_the_continuation_gate(self):
         self.assertRegex(GATES, r"(?m)^E9607_CP_ISR_CONT_BC7332 abs bc7332 .*count=1")
         self.assertRegex(GATES, r"(?m)^E9606_CP_CC7AE_RET abs 1f592c")

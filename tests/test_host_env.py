@@ -14,6 +14,7 @@ from unittest.mock import patch
 
 from project_paths import (
     HOST_STATE_REL,
+    a6700_store,
     host_config,
     host_config_path,
     host_platform,
@@ -53,6 +54,38 @@ class HostConfigTests(unittest.TestCase):
         self.assertEqual(wsl["a6700_qemu_build"], str(Path("~/qemu-a6700-build").expanduser()))
         self.assertNotEqual(wsl["a6700_qemu_build"], wsl["qemu_build"])
         self.assertEqual(override["a6700_qemu_build"], os.path.normpath("/opt/q"))
+
+    def test_macos_defaults_resolve_inside_the_checkout(self):
+        with patch("project_paths.host_platform", lambda env=None: "macos"):
+            config = host_config(self.root, env={})
+            store = a6700_store(self.root, env={})
+        toolchains = self.root / "artifacts" / "toolchains"
+        self.assertEqual(config["tools_root"], str(toolchains / "a6400-rea-tools"))
+        self.assertEqual(config["ghidra_projects"], str(toolchains / "ghidra-projects"))
+        self.assertEqual(config["qemu_build"], str(toolchains / "qemu-a6700-build"))
+        self.assertEqual(config["a6700_qemu_build"], str(toolchains / "qemu-a6700-build"))
+        self.assertEqual(config["a6700_store"], str(self.root / "artifacts" / "a6700-store"))
+        self.assertEqual(store, self.root / "artifacts" / "a6700-store")
+        self.assertEqual(config["ghidra_home"], os.path.normpath("/opt/homebrew/opt/ghidra/libexec"))
+
+    def test_macos_environment_still_overrides_the_repo_defaults(self):
+        with patch("project_paths.host_platform", lambda env=None: "macos"):
+            config = host_config(self.root, env={"A6700_STORE": "/opt/store", "A6400_QEMU_BUILD": "/opt/q"})
+        self.assertEqual(config["a6700_store"], os.path.normpath("/opt/store"))
+        self.assertEqual(config["qemu_build"], os.path.normpath("/opt/q"))
+
+    def test_other_platform_defaults_keep_the_home_paths(self):
+        home = lambda text: str(Path(text).expanduser())  # noqa: E731
+        for host, qemu_build in (("linux", "~/sony-a6400-qemu-11.1.3"), ("wsl", "~/sony-a6400-qemu-11.1.3")):
+            with patch("project_paths.host_platform", lambda env=None, host=host: host):
+                config = host_config(self.root, env={})
+                store = a6700_store(self.root, env={})
+            self.assertEqual(config["ghidra_projects"], home("~/ghidra-projects"))
+            self.assertEqual(config["qemu_build"], home(qemu_build))
+            self.assertEqual(config["a6700_qemu_build"], home("~/qemu-a6700-build"))
+            self.assertEqual(config["tools_root"], home("~/a6400-rea-tools"))
+            self.assertEqual(config["a6700_store"], "")
+            self.assertEqual(store, Path(home("~/a6700-store")))
 
     def test_stored_config_is_read_and_environment_still_wins(self):
         path = host_config_path(self.root, host_platform({}))
@@ -99,6 +132,8 @@ class WriteConfigTests(unittest.TestCase):
             self.assertEqual(payload["schema_version"], 1)
             self.assertNotIn("platform", payload)
             self.assertIn("ghidra_projects", payload)
+            self.assertIn("a6700_qemu_build", payload)
+            self.assertIn("a6700_store", payload)
 
 
 class PortTests(unittest.TestCase):

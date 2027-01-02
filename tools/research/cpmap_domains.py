@@ -212,6 +212,7 @@ MODEL_WINDOWS: tuple[ModelWindow, ...] = (
     ModelWindow(0xF35A1000, 0xF35A2000, "partial", "cp-prc-ports", f"{_SRC}:5395 plain storage + busy-bit clear of +0x204/+0x284 (E9599 cp-prc-ports, default on)"),
     ModelWindow(0xF1246000, 0xF1248000, "partial", "cp-vout1/2", f"{_SRC}:7740 plain storage + ready bit +0x010 bit 0 (E9883 cp-vout-ready, default on)"),
     ModelWindow(0xF100F000, 0xF1011000, "partial", "cp-tpu4/5", f"{_SRC}:7750 store-and-read-back TPU counters, no interrupt, no pulse source (E9870 cp-tpu)"),
+    ModelWindow(0xF1001000, 0xF1004000, "partial", "cp-uart1..3", f"{_SRC}:8327 PL011 channels 1..3, IRQs unwired (E6700002 cp-uart, default on); cp-uart=off: 0xF1001000 plain storage cp-store-f1001 ({_SRC}:8399)"),
     ModelWindow(0xF1005000, 0xF100B000, "partial", "cp-sio-window", f"{_SRC}:7890 SIO channel registers (plain storage; transfer and peer models are separate options)"),
     ModelWindow(0xF4800000, 0xF4810000, "mapped", "cp-hs", f"{_SRC}:4505 plain storage (cp-hs)"),
     ModelWindow(0xF101D000, 0xF101E000, "partial", "gpio", f"{_SRC}:4733 GPIO model"),

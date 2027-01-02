@@ -1,0 +1,76 @@
+# Hypothesis table for frontier F33 (checker: python -m tools.research.frontier_check).
+# Opened by the docs round of 2026-12-24 after F31 and F32 were resolved.
+
+[frontier]
+id = "F33"
+title = "Functions beyond the shooting screen: the still picture file and the lens."
+statement = "Still files, a lens, exposure and movie live view work in part (E6700067 to E6700070). Open: the shutter after the movie position, autofocus, a steady exposure at F11, HEIF, and one co-simulation run of emulators fd47a9d (E6700072)."
+status = "open"
+updated = "2026-12-25"
+facts = ["E6700061", "E6700062", "E6700063", "E6700064", "E6700065", "E6700066", "E6700067", "E6700068", "E6700069", "E6700070", "E6700071", "E6700072"]
+
+[[hypothesis]]
+id = "F33-H1"
+statement = "After the raw frame the CP waits for the end of the FOPD, PRC and transfer jobs, which no model raises."
+status = "supported"
+evidence_for = ["E6700058"]
+
+[[hypothesis]]
+id = "F33-H5"
+statement = "After the capture sequence ends, a model gap makes the camera show its error screen: the Darwin shutter step reports an error."
+status = "supported"
+evidence_for = ["E6700062"]
+
+[[hypothesis]]
+id = "F33-H6"
+statement = "With revision 2 at 0x4002F000 the blade events come from the DMA completion, and a curtain model on that path lets the Darwin sequence pass state 7."
+status = "supported"
+evidence_for = ["E6700064"]
+
+[[hypothesis]]
+id = "F33-H2"
+statement = "The CP raises C2M_OFF (AP port 1 bit 3) when it has powered down, and that wire is not modelled."
+status = "supported"
+evidence_for = ["E6700060"]
+
+[[hypothesis]]
+id = "F33-H3"
+statement = "Playback turns the picture because an input (hinge or attitude) reads differently from the camera."
+status = "supported"
+evidence_for = ["E6700061"]
+
+[[hypothesis]]
+id = "F33-H4"
+statement = "Live view does not return from playback because a resize request that the CP side accepts is never executed."
+status = "refuted"
+reason = "The CP is not the receiver of the request; the AP runs the resize on its own engines."
+evidence_against = ["E6700065"]
+evidence_for = ["E6700061"]
+
+[[hypothesis]]
+id = "F33-H7"
+statement = "Live view does not return from playback because the AP has no model for the engines on which av-cam runs the VGA-cache resize."
+status = "supported"
+evidence_for = ["E6700065"]
+
+[[hypothesis]]
+id = "F33-H8"
+statement = "After the movie position the shutter stays disabled because the CP audio DSP core raises no completion, so zoom noise reduction never finishes its start."
+status = "open"
+evidence_for = ["E6700070"]
+
+[hypothesis.discriminator]
+kind = "trace-query"
+tool = "CP window trace of one movie-to-photo run on branch en-sacore (needs the run pause lifted)"
+text = "Does zoom noise reduction get its start reply and does the CP shutter enable word return to 1 after the lever?"
+
+[[hypothesis]]
+id = "F33-H9"
+statement = "Autofocus keeps no contrast peak because several focus records share one lens position."
+status = "open"
+evidence_for = ["E6700068"]
+
+[hypothesis.discriminator]
+kind = "trace-query"
+tool = "CP watch on the focus history entries in one AF run on branch fb-af7 (needs the run pause lifted)"
+text = "Does each focus record have its own lens position, and does the CP then show the focus mark?"

@@ -13,26 +13,42 @@ How to use it:
 3. Do that procedure to its end. Then do sections 4, 5 and 6 in that order.
 4. Start the cycle again with the new blockage. Do not skip a step because it "looks obvious".
 5. Section 13 lists every repository tool by task. Look there before you write a helper.
+6. Section 14 (added 2026-12-13) is the manual for the boot tracks: the AP ROM boot and the CP SPI0 push.
+   The cycle and sections 0 to 12 apply to them unchanged; section 14 holds their inputs, commands,
+   regression controls, stops and ranked next steps.
 
 Section numbers 1 to 6, 2b, 2c, 2d and 3a are stable: other files cite them.
+
+**Host note (2026-12-13).** This file was written on the Windows + WSL host. The macOS host now runs
+everything natively: `source scripts/env.sh` once per shell, interpreter `venv/bin/python`, build root
+`$A6700_QEMU_BUILD` = `artifacts/toolchains/qemu-a6700-build`, store `artifacts/a6700-store`
+([HOST_SWITCHING.md](../HOST_SWITCHING.md) section 4). Lines that name `wsl`, `a6700-wsl`, `/mnt/c` or
+`~/qemu-a6700-build` are the Windows + WSL form of the same step.
 
 **Goal.** The target is the first co-sim frame: firmware-drawn OSD content in a run with both real
 firmwares. The progress metric is the M0 gate list and the co-sim scanout draw count (FINDINGS section (c)),
 not the number of rows closed. A round that ends with no model change, no finding run and no moved gate is
 not progress, however many rows it closes. Pick the open row whose resolution is nearest to a draw. Do not
 spend a round on closing side rows (`not-reached`, refuted) while the frame path has an open row.
+*Status 2026-12-13:* the first co-sim frame is reached (E6700001: 25 firmware draws after the single OSD
+post and GO); the frame path continues on F31-H38 and F31-H37. **Second goal (boot tracks, section 14):**
+both chips boot the way the camera boots them, with no kernel trampoline and no CP preload. Its metric is
+the furthest loader step reached with real inputs. The coordinator says which goal a round serves; do not
+mix them in one run.
 
 ## Fixed rules (never break these; no exception is yours to make)
 
 | Rule | Reason |
 |---|---|
-| No camera, USB, SD or `/dev/mem` access | hardware safety; ask the owner with one justified question tied to a frontier row |
+| No camera, USB, SD or `/dev/mem` access | hardware safety; ask the owner with one justified question tied to a frontier row. Qualified 2026-12-13 (E6700009): one route exists, the read-only `a6700_jiritsu_dump --boot` / `--exec`, run from the owner's shell with a go-ahead per run and a battery power cycle before it (section 14.9). An agent may run only its `--dry-run` |
 | No host-written replies, no fabricated data in the default path, no weakened guard, no memory mapped only to stop a fault, no Backup edit only to silence a fault | the firmware must produce the behaviour |
+| No invented eFuse, DDR-training, Darwin, SPAcc or `SPI 1st` payload data, in any path | a boot-track stop stays fail-closed until a firmware-derived contract exists (E6700003, E6700004; section 14.7) |
+| An upstream A7 IV fact is a [W] lead, never an a6700 [O]; no [W]-only value in a default-on model | [RELATED_REPOSITORIES.md](../RELATED_REPOSITORIES.md); the owner's exception of 2026-12-13 covers six named options only (section 4) |
 | Never change RAM or CPU settings of the machines | owner rule |
 | Never change an existing saved struct in the machine source | every pinned rung would refuse (section 8) |
 | Never edit or overwrite firmware, Backup files, pinned rungs or old receipts; make a new named file | inputs are evidence |
 | Probes (`probe-*`, `--probe-poke`) are never evidence, never a model, never a rung | section 2 |
-| Every statement carries [O], [O-neg], [I], [A] or [U] | [O] = seen in a run or in bytes, [I] = follows from disassembly, [A] = chosen, [U] = unknown |
+| Every statement carries [O], [O-neg], [I], [A], [U] or [W] | [O] = seen in a run or in bytes, [I] = follows from disassembly, [A] = chosen, [U] = unknown, [W] = upstream lead (also when the decode of the upstream bytes is exact) |
 | English only in the repository; no machine-local paths or user names in tracked files | public repository |
 | Do not ask the owner a firmware-internal question (a layout, a register, a default) | derive it from code; if no code decides it, choose the best-supported option, label it [A], record it, continue |
 | Implement before you run: a run is only for finding the next blockage | section 5 |
@@ -62,9 +78,12 @@ Rules for the cycle:
 
 ## 0. Before anything else
 
-1. Run `python -m tools.research.a6700_preflight`. Read the newest frontier file in [frontier/](frontier/)
+1. Run `python -m tools.research.a6700_preflight` (macOS: `source scripts/env.sh` first, in every shell).
+   Read the newest frontier file in [frontier/](frontier/)
    whose `status` is not `resolved`, the open row nearest to a draw, and the last record it cites. Read
-   the top entry of [NEXT_SESSION.md](NEXT_SESSION.md).
+   [NEXT_SESSION.md](NEXT_SESSION.md) (current state and open items). For a boot-track round read its
+   "CP boot track" item instead (the track has no frontier file yet) and the INVENTORY rows A5, A12, A26, A29, C32, C33
+   and X1.
 2. Write down, in one sentence each: **what is stuck** (a function, a wait, a byte), **what would move
    it** (a message, an interrupt, a register value), and **who should produce that** (unknown is a valid
    answer).
@@ -80,6 +99,11 @@ Rules for the cycle:
    [DEV_FRICTION.md](DEV_FRICTION.md) the same hour, with a tool sketch. Do not build a private tool set.
 5. Look up every address and name you are about to study: `knowledge_map query 0x... --short`. Never act
    on a claim marked retracted, refuted or superseded.
+6. Before you build or run, see who else is working: `git -C <emulators checkout> worktree list` and
+   `git status` in both repositories. A stream worktree (`emulators-wt-<stream>`) and uncommitted changes
+   in the main checkouts belong to their owner (section 11). The preflight line "qemu binary vs sources"
+   tells whether the default `QBIN` knows the options you need; if not, pass the `QBIN` of the build that
+   does (section 14.1).
 
 ## A. Classify the blockage
 
@@ -103,9 +127,11 @@ monitor makes every later sign meaningless.
 | A13 | The transport between the machines loses, reorders or refuses something | bells, pulls or frames differ between the two sides' counters; `link REFUSE` lines in the AP `model.log`; `PCIeDMAC transfer fail` in the AP uart; harness verdict `no-dma-fail` | 7.8 |
 | A14 | None of the above fits | | 2 (let one gated run name the code), then classify again |
 | A15 | The run is slow | ms per epoch rises at some epoch; the CP uses its whole budget per epoch; harness wall time is far above the earlier runs | 7.9 |
+| A16 | A boot-track run stops in a ROM or a loader | the loader's fatal LED loop (error word on the stack; AP loader log buffer at `0xFE20C028`), the ROM's error LED loop, or a fail-closed `UNMAPPED read` with verdict `refused` | 14.7, then the class the stop names (A6 for a block, A8 for a chip, A9 for an input) |
 
 A blockage has exactly one class at a time. When a procedure ends in "new blocker row", classify the new
-row from the top.
+row from the top. In a boot-track run (section 14) check A1 and then A16 first: the `cpapp-b.bin` gates
+of A2 do not exist before the loaders have run.
 
 ## 1. Find the producer: the search set must be every image that runs
 
@@ -127,6 +153,13 @@ Data that is not code but decides behaviour: the Backup volume (two BK4 blocks, 
 that a loader places in CP RAM before `cpapp-b.bin` starts (`bonobo.bin`, `idt_cam`, `DmmCfg.bin`), and
 the eMMC and SD images.
 
+Code that runs before the kernel and before `cpapp-b.bin` (boot tracks, since 2026-12-13; paths and
+labels in section 14.2): the AP eMMC loader in boot0 ("eMMC Loader Ver.00.76", eSRAM `0xFE040800`, entry
+`0xFE049000`), the CP `loader_nor.bin`, `loader_spi.bin`, DGU and its MIS script inside `nor_ldr.img`,
+the Darwin firmware `darwin_core.bin` (Thumb-2, linked at `0x4200`), the updater body (`spicom.elf`,
+`ud_spicom_boot.elf`), the updater initrd (`sio.ko`), and the two mask ROMs, which exist only as A7 IV dumps [W]. A producer
+question about boot, reset, straps, SPI0, SIO or Darwin searches these too.
+
 Rules for the search:
 
 - A 32-bit constant can be built in several forms. Search all of them: a literal (any alignment), a
@@ -142,6 +175,13 @@ Rules for the search:
   data-ref slot), then the constructor that stores the vtable pointer, then the constructor's callers.
 - A name string next to a pointer in a data table is a registry (name to function). Dump the table
   (`a6700-binsearch table`) instead of searching each entry.
+- A text search inside an unpacked firmware tree uses `rg -uuu -a`. Plain `rg -a` applies ignore and
+  hidden-file filters there and returns false negatives (F-310, E6700007: two libraries were missed).
+- A raw image scan does not see inside a compressed container. Search the recursive unpack
+  (`fwtool.py unpack`, section 14.2), not the image: `spicom.elf` sat in a squashfs
+  (`udtrbody.bin`) inside `nflasha15` and every raw scan had reported "no such string" (F-310).
+- A step table of a loader (`{u64 fn, u64 flags, char name[16]}` records) is a registry too: dump it and
+  read the step names before disassembling single steps (E6700006 section 1, E6700004).
 
 ## 2. When the static search is empty: let one run name the code
 
@@ -186,9 +226,10 @@ A page served by `cp-reg-store` (plain storage) counts as modelled in `a6700_tra
 
 **(b) Look the driver family up.** Take the family name from the strings and symbols of the stuck code
 (`a6700_refs strings ADDR`, `a6700_refs find "REGEX"`). Then read every row marked **missing** or **stub**
-in [INVENTORY.md](INVENTORY.md) for that side and match by name, base and INTID; run
+in [INVENTORY.md](INVENTORY.md) for that side, open the model file of each (its Identity has the base and
+INTID; read only those files) and match by name, base and INTID; run
 `knowledge_map query <family>` and `knowledge_map query 0x<register or queue>`. A matching **missing** row
-is the blocker from this moment on, whatever its "Needed for" and "Next action" columns say. In the same
+is the blocker from this moment on, whatever its model file's Open section says. In the same
 pass, check whether a sibling machine already models that row (section 3a, candidate table).
 
 **(c) Name the three facts a model needs,** each with its tool:
@@ -359,6 +400,7 @@ ILCE-6700 firmware often already exists as a model for another body. Before a ne
 | The Unicorn machine of this repository | `src/a6400/devices/cxd90045_peripherals.py` and its evidence ids | the same contracts, checked against a live ILCE-6400 |
 | The Sony GPL kernel | `artifacts/sony-gpl/ilce-6700-v200/src/linux-kernel` (`drivers/udif/mach-cxd900xx/`, `include/mach/`, `drivers/misc/`) | vendor code: block bases, strides, IRQ numbers, GPIO-to-IRQ mapping, timer semantics |
 | Upstream projects | [RELATED_REPOSITORIES.md](../RELATED_REPOSITORIES.md) | leads, pinned to a commit |
+| DavidBuchanan314/ILCE-7M4-RE at `38edb6da` (standing research source, owner decision 2026-12-13) | `artifacts/upstream/ilce-7m4-re-38edb6da/` (git-ignored, never committed); survey in [PUBLIC_SOURCES_SURVEY.md](PUBLIC_SOURCES_SURVEY.md) section 8 | A7 IV Mira and Cetus ROM dumps, A7 IV boot0 and eSRAM loader, payload headers (`scu.h`, `spacc.h`, `darwin.h`, `cetus/`): [W] leads only. Check each against the a6700 bytes of section 14.2 before use |
 | Upstream QEMU | `hw/ssi`, `hw/char`, `hw/timer` of the build tree | structure for a device of the same shape, as a pattern only |
 
 Rules:
@@ -370,6 +412,12 @@ Rules:
 - Where the sibling and the ILCE-6700 firmware disagree, the firmware decode wins and the disagreement is
   recorded.
 - Shared guesses count once: if both models rest on the same constant, that is one inference, not two.
+- An exact decode of A7 IV bytes is still [W] for the a6700 ("[O on W input]"). It becomes [O] only when
+  the same contract is read from a6700 bytes. Since 2026-12-13 those bytes exist for the loaders, the
+  updater and Darwin (section 14.2): decode the a6700 file first and use the A7 IV decode as the map.
+  Worked case: the audit read the E6700002 stop `-310` as a REQ timeout from the A7 IV side; the a6700
+  `loader_nor` decode showed it is the `Init SPI` step's own error and that the timeout is `-407`
+  (E6700003).
 - Record what no source has (the survey's negative list), so the next session does not repeat it. Known
   negatives (E9867): the PCIe doorbell stage, the MTG block at `0x9A0` with its 54 MHz clock, the VPH
   scan-out ports, any AP-to-CP shared window, any Bonobo MCU model.
@@ -399,7 +447,7 @@ compared. "done" names the ILCE-6700 option that already exists.
 
 | Sibling model | INVENTORY rows it may serve | State |
 |---|---|---|
-| `hw/misc/cxd90014_sio.c` | C13 (CP SIO; same family, E9867), A12 (AP SIO ch0..2, same base and stride in the GPL platform table) | CP done: `cp-sio-xfer` (E9865); AP open |
+| `hw/misc/cxd90014_sio.c` | C13 (CP SIO; same family, E9867), A12 (AP SIO ch0..2, same base and stride in the GPL platform table) | CP done: `cp-sio-xfer` (E9865); AP open, and since E6700004 the blocker of the AP ROM boot (Darwin on ch0, section 14.8). Bit 29 of `+0x00`: the polled A7 IV loader needs it to clear itself at block end [W], the a6700 `sio.ko` ISR clears it itself [O], the `cp-sio-xfer` latch is [A] (E6700006 section 5); an AP SIO model clears it at block end |
 | `hw/misc/cxd90014_evsel.c` | the CP event-router units behind `cp-vph-sync` and `cp-camv-sync` (same register map, E9867) | done: `cp-vph-u2-compare`, `cp-vph-sync-frame` (E9866), `cp-evsel-u1` (E9870) |
 | `hw/misc/cxd90014_gpio.c` | CP GPIO C11 and the AP GPIO block (same IP as the GPL `gpio-sn.h`, E9867) | compared |
 | `hw/misc/cxd90014_adc.c` | C16 (CP PBL ADC, key and mode-dial ladder), the AP ADC behind A37 | CP done: `cp-adc` (E9870) |
@@ -431,6 +479,18 @@ the kernel `hwtimer.c` confirmed the compare semantics. The survey would have sa
 - A hardware model is default on with an `=off` switch (owner decision 2026-12-10). A stand-in, a peer
   model built from the firmware's parser, or a host-written reply is not a hardware model and stays
   opt-in.
+- A contract that rests only on upstream [W] evidence is opt-in until an a6700 observation backs it.
+  **Owner exception (2026-12-13, E6700005, [RELATED_REPOSITORIES.md](../RELATED_REPOSITORIES.md)):** the
+  E6700002 models stay default on although parts of them are [W] only. Each has an `=off` control: AP
+  `scu-decode`, `tca`, `timer-count-reset`, `usbphy-sram-bypass`; CP `cp-uart`, `cp-scu-straps`
+  (`xreset-req` is [O] GPL and needs `gpio-model=on`). The exception covers these options only and is not
+  a precedent.
+- A change of existing behaviour that has no switch gets one before it ships (E6700005 added
+  `timer-count-reset`, `usbphy-sram-bypass` and `cp-scu-straps` for unconditional E6700002 changes). A
+  record never says "defaults unchanged" without the control run of section 14.6 (E6700002 said it and
+  was wrong).
+- An option that is inert or wrong without another one refuses at init instead of running silently
+  (`xreset-req=on` with `gpio-model=off`; `cp-bootmode` or `cp-spi0-link` with `cp-scu-straps=off`).
 - The step-by-step build procedure is section 8.
 
 Which kind of thing you are building decides the default:
@@ -444,6 +504,9 @@ Which kind of thing you are building decides the default:
 | Peer chip protocol derived from the CP's own parser | `cp-sio-peer-bonobo` | opt-in | `cp-<bus>-peer-<chip>` |
 | Stand-in for software of the other processor | `standin-wake-cmd` | opt-in, own rung lineage | `standin-*` |
 | Boot-time input (Backup variant, preload) | `ms-lg-ring`, `bonobo.bin` at `0x09108000` | chosen by the preset | section 9 |
+| Boot-mode alternative (another way to start a machine) | `ap-rom-boot`, `emmc-rom-warm`, `cp-bootrom`, `cp-ospi-nor`, `cp-spi0-slave` | opt-in | section 14.1 |
+| Harness or host-input channel | `spi0-link`, `cp-spi0-link`, `ap-keys-live` | opt-in; blocks snapshots | section 14 |
+| Block whose guest contract is decoded but whose constants come from an A7 IV ROM or header (manifest group `stand-in`) | `crypt-emmc-xts` (needs `crypt-window-wait=on` and `ap-bootrom`), `spacc-id`, `usb-phy-cr` | opt-in | `<block>-<what>` |
 
 ## 5. One run forward, then stop reading
 
@@ -459,6 +522,12 @@ Which kind of thing you are building decides the default:
   single-stepping, or in a probe.
 - A control run with an option off is allowed only when a count dropped and static reading cannot say why
   (section 7.7). It is one run, named `ctl-*`.
+- Exception since 2026-12-13: a change to a machine source that the default path also compiles gets the
+  regression controls of section 14.6 once per binary (all new options off, fixed icount). They are
+  short, cold and observer-free, and they are what allows a record to say "default path unchanged".
+- Every runner now starts a per-run web UI and prints its URL (section 13.7). It tails the run's files
+  only, so the run stays observer-free. It is a way to watch, not an evidence source: cite the run's
+  files.
 
 ## 6. Persist before continuing
 
@@ -480,9 +549,13 @@ In this order, so an interruption loses little:
    `check`.
 6. Ledger names with `annotations add ... --evidence E#### [--no-apply]` for every function, field and
    slot you decoded with confidence. Uncertain names are not added.
-7. [INVENTORY.md](INVENTORY.md): the row's state, option name, "sibling model: file / none", E-id.
-8. [NEXT_SESSION.md](NEXT_SESSION.md): a new top entry with the state, the default changes, the local and
-   pushed commits, and the one next step.
+7. The row's model file under [models/](models/) (Identity, Status and options, Open, Records): state, option
+   name, "sibling model: file / none", E-id; the index row's Status changes only if the status does.
+8. [NEXT_SESSION.md](NEXT_SESSION.md) (coordinator only): update the current state, open items and next
+   steps in place (replace, do not append; keep it under about 150 lines), the regression heads when a
+   default changes, and unpushed commits. Move superseded text verbatim to
+   [docs/archives/next-session-history-2026-12.md](../archives/next-session-history-2026-12.md) (or a new
+   dated archive file). No one-off go-aheads or per-round plans; the details belong in the record.
 9. [DEV_FRICTION.md](DEV_FRICTION.md): one entry per tool problem (take the id from `Next free id`; if
    that id already exists, use the next unused one and fix the line). Count an existing entry up instead
    of duplicating it.
@@ -520,6 +593,15 @@ then keep the commits local and list them in NEXT_SESSION.
 | a tool needs `capstone` in WSL (`a6700_cp_waits`) | missing module in the WSL repository interpreter (`a6700_env` "repo interpreter") | `pip install capstone` into that interpreter (done 2026-12-12) and pass `--store` with the store root (`a6700_cp_waits --store ROOT --rung R --run RUN --all`); the Windows venv cannot read the symlinked store |
 | host or store runs out of space (`df` low, "No space left", the launcher prints `store retention ... removed`) | rungs, run overlays or build trees piled up; C: is the drive under the WSL disk | dry run `venv/bin/python -m tools.research.a6700_store_gc` (apparent sizes), then `--apply` (prints the real free-space delta), add `--trees` for old build trees; if `df /mnt/c` stays low, stop all runs and run `scripts/compact_wsl_disk.ps1` from an elevated PowerShell on Windows (section 3.2.1 of A6700_SESSION_SETUP.md) |
 | hung: no epoch progress for `--hung-after` seconds | one side spins without yielding | this **is** a guest finding: classify again (usually A2) |
+| macOS: a QEMU `unix:` socket or chardev fails to bind or connect | `sun_path` is 104 bytes; the default temp directory is too long | `source scripts/env.sh` (sets `TMPDIR` to the short `<repo>/tmp`); keep hand-made sockets under `tmp/` (S3.6) |
+| `FileNotFoundError` for the QEMU binary, or the ROM or NOR image is not found | a relative `QBIN`, `--cp-ospi-flash` or `--cp-bootrom` path; QEMU runs in the run directory | pass absolute, comma-free paths (failed receipts `cpctl-spi`, `e6700002-rom1`) |
+| QEMU exits 1 at start with a plugin API error | the runner took the flat legacy `plugins/libpc_gate_trace.*` for a private build | pass `--pc-gate-plugin artifacts/a6700-boot/plugins/<build tag>/libpc_gate_trace.dylib` (`.so` on Linux), the plugin built with that binary (failed receipt `base-def`, E6700005) |
+| QEMU refuses `-kernel`, `-initrd` or `-dtb` | `ap-rom-boot=on` under `a6700_run`, which always passes them | launch QEMU directly (section 14.4); friction, not a guest finding |
+| QEMU aborts (exit -6) in `sd_mode()` with `emmc-rom-warm` | QEMU 11.1.4 `sd.c` refuses every command but CMD0 in the Sleep state and asserts there (runs `b4-rom3`, `b4-rom4`) | a QEMU bug, not a guest stop; the option parks the card in Standby instead [A] (E6700004) |
+| build prints the F-060 note "6 core files differ from the canonical tree" | the build root's `qemu-11.1.4` tree carries core patches the canonical `q11.1.4` tree lacks | not an error, but icounts of this build are compared only with a baseline built the same way from the same tree (section 14.6), never with a det-ladder number |
+| a rung is refused after the E6700002 or E6700005 binary | new default-on models changed the device state or the `model_on` set | load through the rung's rebind (`A6700_REBIND_QEMU=<rung qemu sha256>`, plus `A6700_REBIND_DROPPED_OPTS` where recorded), then re-pin, or make a new cold pair rung (E6700005 section 4) |
+| `test_a6700_mtg_status` or `test_a6700_vph_sync` error on a missing gate file; `a6700_tests` aborts while loading with `FileNotFoundError` | `artifacts/a6700-boot/gates/e9607_cp_gates.txt` and `e9598_cp_gates.txt` did not arrive with the data sync on the macOS host | a known host data gap (2026-12-13), not a regression of your change; report it, do not recreate the files by hand. Until they arrive run the focused modules (`venv/bin/python -m unittest tests.<module> ...`) or `discover -p 'test_a6700_*.py'`, which reports the two as errors and runs the rest |
+| `ghidra_mcp start` fails on a project lock, or `status` shows a dead pid | a `<project>.lock` / `.lock~` left by a server that did not stop cleanly, or by a copied project folder | `ghidra_mcp stop --port N`, check with `ps` that no Ghidra process has the project open, remove only that project's stale `*.lock` and `*.lock~`, then `ghidra_mcp start --port N`. A lock next to a running server is normal: never remove it. In a session with parallel streams only the coordinator starts, stops or restarts the servers; report instead |
 
 3. Relaunch once the cause is fixed. A relaunch for a tooling failure does not count as a second run.
 
@@ -778,8 +860,15 @@ Machine code is in the `emulators` checkout (`emulators/qemu-a6700/hw/arm/sony-a
    a frozen binary does not depend on its tree. A new private tree is a 1.4 GB copy and needs a reason in the run
    note (a parallel build by another agent, an older machine base). `a6700_store_gc --trees` deletes old trees and keeps
    `bins/`, the base trees, the newest tree and the trees of the newest preset (A6700_SESSION_SETUP.md 3.2.1).
+   macOS (2026-12-13): the build root is inside the checkout, `$A6700_QEMU_BUILD` =
+   `artifacts/toolchains/qemu-a6700-build` (never `~`), and the plugins are `.dylib`. A parallel stream builds
+   from its own worktree into its own private directory and sets no `A6700_BIN_ID` unless told:
+   `sh <worktree>/emulators/qemu-a6700/build_qemu.sh $A6700_QEMU_BUILD/qemu-11.1.4 $A6700_QEMU_BUILD/wt-<stream>`;
+   `QBIN` is the path the script prints (section 11).
 8. **Classify the option** in `tests/test_a6700_default_on.py` (hardware on, or opt-in). An unclassified
-   option fails `a6700_tests --with-pins`.
+   option fails `a6700_tests --with-pins`. In a parallel-stream session `tests/` and the generated
+   `a6700_options.json` belong to the merge stream: report the classification and the manifest lines
+   instead of editing them (section 11).
 9. **Preset.** If the binary or an input is new for the lineage, add a preset in
    `tools/research/a6700_gate_run.py` (`--list-presets` shows the format). Old rungs load under a new
    default-on option through `A6700_REBIND_QEMU`.
@@ -800,6 +889,10 @@ sibling model had the answer.
   `cp-vph-pnl-frame cp-camv-sync cp-mtg-ref-tick cp-sio-window cp-sio-xfer cp-sio-peer-bonobo` (the preset
   carries them); `cp-disp-latch` and `cp-vout-ready` are default on. Read the top of
   NEXT_SESSION for the head of the day; this line goes stale.
+  2026-12-13: the frame-path head is unchanged (E6700001 resumed `e9883c-e32000` on that binary). The
+  emulators commit `fe65c70` (E6700002) and the E6700005 controls add default-on models, so that rung
+  loads on a newer binary only through its rebind (7.1). The boot tracks have no rungs: every run is
+  cold, and a run with a link or `--webui-control` attached cannot save one.
 - Anything that acts before the first rung (Backup, preload, reset level, an option the boot code reads)
   needs a **cold** run (`a6700_gate_run --cold REASON`) and new rungs. Loading an old rung after such a
   change tests nothing.
@@ -839,6 +932,8 @@ A run is launched only when sections 3 to 9 left nothing that could be decided w
    - A per-gate `max=` cap hides later hits of periodic functions: gate a rare call site instead, or use `a6700_trace callers`.
    - `set_flg` has two entry points: task context `0x5DD46C` and ISR context `iset_flg` `0x5DD6B4`; gate both.
    - A freshly built binary needs a preset (or `--qbin` plus the plugin override). When a default-on option is not inert for the pinned rungs, the old rungs do not load as a lineage: make a cold run and a new lineage.
+   - The runner prints `a6700-webui: http://127.0.0.1:<port>/ (run <rundir>)`; the URL is also in `<rundir>/webui.json` (one server per co-sim, in the harness directory). Opt out with `--no-webui` or `A6700_WEBUI=0`.
+   - Keys by hand: `a6700_run --webui-control` (co-sim: `a6700_link_harness --ap-extra "--webui-control"`). It is for exploring only: host-made input, no rung can be saved. The finding run is the replay: export `keys.live.jsonl` to an `ap-keys` schedule and run that as a normal input (S3.8; E6700008: live `wu-r1` and replay `wu-r2` give identical gate logs, draw logs and stop).
 4. **One run.** Relaunch only for a tooling failure (7.1).
 5. **Read the result in this order:** verdict and harness failures; health gates (if the monitor loop hit,
    everything after that epoch is void); the old blocker's gates; your predicted gates against the
@@ -848,7 +943,7 @@ A run is launched only when sections 3 to 9 left nothing that could be decided w
    Pin the healthy rung nearest before the new blockage: append one line `<rung>  # <epoch, run, binary,
    options, why>` to the file `PINNED` in the pair root (`~/a6700-store/cosim/PINNED`, written from WSL with a
    script file, for example `printf '<rung>  # ...\n' >> ~/a6700-store/cosim/PINNED`). `a6700_store_gc` keeps
-   every tag in that file (`--pin TAG` only protects for one call). Used for `e9874c-e20000` (E9877). Rungs saved after an abort are named in the run
+   every tag in that file (`--pin TAG` only protects for one call; on macOS the pair root is `artifacts/a6700-store/cosim`, which `scripts/env.sh` creates so that rungs do not land in the synced `artifacts/a6700-boot/snapshots/cosim`). Used for `e9874c-e20000` (E9877). Rungs saved after an abort are named in the run
    note as not pinnable and are never used as a start.
    Rungs always go to the store: a run resolves `A6700_PAIR_ROOT`, else `~/a6700-store/cosim` (cold runs without `--like`
    included) and refuses to save rungs under the repository on a Windows drive. Retention runs by itself: before every
@@ -880,6 +975,27 @@ Rules:
   disagree, the one with the trace or byte evidence wins and the record says which was superseded.
 - After every research helper, a persister runs section 6. Research helpers do not commit.
 - Do not start a helper for something that is three tool calls.
+
+**Parallel streams (pattern of 2026-12-13: streams SPI, BOOT, FIX, WEBUI, DOCS, DECRYPT, CAPTURE, MERGE).**
+When several agents change the machine in the same session:
+
+- One git worktree of the emulators repository per stream (`emulators-wt-<stream>`, branch
+  `<topic>/<stream>` off the same base commit), one private build directory per stream
+  (`$A6700_QEMU_BUILD/wt-<stream>`, section 8 step 7), one run folder and one scratch folder
+  (`tmp/<stream>/`) per stream. Nobody edits the emulators main checkout or another stream's worktree.
+- The coordinator reserves the E-id and C-id of every stream before the briefs go out; a stream does not
+  call `next-ids`. Emulator streams write their record draft as `record_<stream>.md` into the shared notes
+  folder; the docs stream or the coordinator files it.
+- Shared generated files (`a6700_options.json`, regenerated docs), shared runners, `tests/` and the
+  host files (`project_paths.py`, `host_check.py`, `scripts/env.sh`) have one owner. Everyone else reports
+  the needed change.
+- Every stream runs the regression controls of section 14.6 on its own binary and records them.
+- A merge stream applies the stream patches in a fixed order, resolves the conflicts, looks for semantic
+  clashes between streams (two options that touch the same register or pin), regenerates the manifest
+  once, classifies the new options in `tests/test_a6700_default_on.py`, builds, and repeats every stream's
+  control and finding run on the merged binary. A record states its integration status ("pending",
+  "merged, uncommitted", commit id) and is not read as merged without it.
+- Only the coordinator starts and stops the Ghidra servers. Kill only the QEMU you started.
 
 ## 12. Tools that produce leads only
 
@@ -931,6 +1047,30 @@ disassembly and has an evidence record.
 - Gating only one of two entry points of an OSAL service.
 - Asking the owner a firmware-internal question instead of deriving or choosing with an [A] label.
 
+Added 2026-12-13 (E6700002 to E6700009):
+
+- Recording "not found" from `rg` in an unpacked tree without `-uuu`, or from a raw scan of an image that
+  holds a compressed file system (F-310).
+- Recording "no such file under `artifacts/`" as if the device lacked it: boot0 was never captured because
+  the dump tool's allowlist came from `partinf.conf`, not because the node was missing (E6700009).
+- Writing an A7 IV decode as [O] for the a6700, or putting a [W]-only value into a default-on model.
+- Concluding "real hardware faults the same way" from a run whose input combination the camera never
+  uses (E6700002: an EXBL NOR boot with `0x51005C` = 2 and BOOTMODE bit 2 clear; superseded by E6700006).
+- Reading a loader error number without decoding the step that returns it (`-310` is not `-407`).
+- Writing "default path unchanged" without the icount controls, or comparing an icount with a baseline
+  that was built from another core tree (F-060 note).
+- Adding an unconditional behaviour change with no `=off` control.
+- Inventing an eFuse word, a DDR-training result, a Darwin reply, a SPAcc result or a `SPI 1st` payload
+  to get past a stop.
+- Reading an empty UART file as a stop: silence is not a stop (E6700003, all four CP UART files empty).
+- Treating a QEMU assertion (`sd.c` Sleep state) as guest behaviour.
+- Using the live web UI as the evidence run instead of its `ap-keys` replay.
+- Starting the dump helper a second time in the same camera boot (H27), or without `--dry-run` first.
+- Reading a missing gate file or a stale Ghidra lock on a freshly synced host as a regression.
+- Building in the shared tree or under `~` on macOS, or letting a socket path exceed 104 bytes.
+- Reading a record's option list as available in the default `QBIN` without checking its integration
+  status.
+
 ## When to stop and hand over
 
 Stop at a clean boundary, not in the middle of a hop: the last finding is in a record or a run note, the
@@ -947,17 +1087,27 @@ Stop and ask the owner only for: access to the real camera, a change of scope, a
 `AGENTS.md` requires, or a physical fact about the owner's device. For everything else, decide, label the
 decision [A], record it and continue.
 
+On the boot tracks three more stops go to the owner, because the rules forbid deciding them alone
+(section 14.8): the choice between a fail-closed eFuse plus DDR model and keeping DGU behind the
+`--skip-ddr-training` stand-in stage (E6700003); any new default-on model that rests on [W] evidence
+only; and every AP-side capture (the `SPI 1st` runtime fields, the strap value, the Backup map
+selection), as one justified question that names the read-only path and what each outcome decides.
+
 ## 13. Tool reference: every tool, by task
 
 This is the complete list of repository tools for a6700 work. The table in [AGENTS.md](AGENTS.md) stays the
 quick index; this section is the full list. Read it when you need a tool the quick index does not name.
 
 - Python tools: `python -m tools.research.<tool>` from the repository root, with the repository venv
-  (`./venv/Scripts/python.exe` on the Windows host). Subcommands below are the real ones from `--help`.
+  (`./venv/Scripts/python.exe` on the Windows host, `venv/bin/python` on macOS and Linux). Subcommands
+  below are the real ones from `--help`.
 - Rust tools: `tools/native/<crate>/target/release/<crate>` (`.exe` on Windows). Build with
-  `cargo build --release` in the crate folder. All crates are built except `a6700-linklog`.
-- QEMU runs, rung RAM and traces need WSL. From the Windows shell use
+  `cargo build --release` in the crate folder. All crates are built except `a6700-linklog` (Windows
+  host). On the macOS host only `a6700-ap-boot`, `a6700-binsearch`, `a6700-cp-exbl` and `a6700-emmc` were
+  built on 2026-12-13: build a crate before its first use there.
+- QEMU runs, rung RAM and traces need WSL on the Windows host. From the Windows shell use
   `a6700-wsl <tool> <args>` (it runs `python -m tools.research.<tool>` in the WSL venv and converts paths).
+  On macOS they run natively after `source scripts/env.sh`; `a6700-wsl` is not used.
 - Scripts go into files in the scratch folder. Never a heredoc into python.
 - A tool that is missing here, or lacks a flag you need, is a friction entry in `DEV_FRICTION.md`
   (and a minimal fix), not a reason to write a private helper.
@@ -973,8 +1123,9 @@ quick index; this section is the full list. Read it when you need a tool the qui
 | `a6700_setup` | runs every a6700 tool's `ensure_ready()` in order | `--list`, `--only`, `--skip`, `--verify` | called by bootstrap |
 | `a6700_inputs` | input identities from `a6700_inputs.toml`; checks local copies | `--verify` (SHA-256), `--json`, names | never refresh a hash silently |
 | `scripts/bootstrap.sh`, `scripts/bootstrap.ps1` | creates `venv/`, host config, builds maps | none needed | once per device (S0, S2.8) |
+| `scripts/env.sh` | macOS only (no-op elsewhere): `TMPDIR` = `<repo>/tmp` (short, for the 104-byte socket limit), `PIP_CACHE_DIR` under `artifacts/.cache`, creates `artifacts/a6700-store/cosim` | `source` it, do not run it | once per shell, before any tool; `bootstrap.sh` sources it. Coordinator's file: do not edit |
 | `scripts/compact_wsl_disk.ps1` | compacts the WSL disk image | | being added by the storage agent; check `ls scripts` |
-| `ghidra_mcp` | starts, stops and probes the shared headless Ghidra servers | `env`, `command`, `start [--all]`, `stop`, `status [--all]`, `headless-import` | S2; ports in 13.9 |
+| `ghidra_mcp` | starts, stops and probes the shared headless Ghidra servers | `env`, `command`, `start [--all]`, `stop`, `status [--all]`, `headless-import` | S2; ports in 13.9. Restart = `stop --port N`, then `start --port N`; pid and log files are per host in `artifacts/.host-state/<platform>/`; macOS projects in `artifacts/toolchains/ghidra-projects`; stale-lock recovery in 7.1 |
 | `a6700_ghidra_manifest` | read-only manifest of the programs in the shared projects | `--port`, `--offline`, `--stdout` | S2.9; never opens programs |
 | `mcp_config` | per-host MCP client config for the three Ghidra bridges | `show`, `write` | |
 | `mcp_workspace` | isolated, pinned analysis MCP launchers | `pyghidra`, `ghidra`, `reverify` | not needed for normal a6700 work |
@@ -1053,12 +1204,18 @@ quick index; this section is the full list. Read it when you need a tool the qui
 | `a6700_sd_fixture` | synthetic SD card fixture | `--out` | |
 | `a6700_dump_summary` | summary of an owner state dump | `dumps...`, `--top`, `--json` | offline |
 | `a6700_state_compare` | live `--state` snapshot against emulator text | `--live-state`, `--sim-*`, `--out` | offline; output below `artifacts/` |
-| `a6700_jiritsu_dump` | live camera partition acquisition | | camera tool: do not run (13.10) |
+| `a6700_jiritsu_dump` | live camera partition acquisition; since E6700009 also the eMMC boot areas and allowlisted read-only commands | `--dry-run`, `--boot`, `--boot-passes N`, `--exec CMD`, `--macos-detach-msc` (S3.5) | *Superseded 2026-12-13: "camera tool: do not run (13.10)".* An agent runs `--dry-run` only; a real run is the owner's, per section 14.9 |
+| `a6700-emmc` (Rust) | port of the upstream boot0 and partition parsers: key fingerprint, boot0 decrypt, SDM2 table, XTS | `key`, `boot0 --mira ROM --image BOOT0 --out FILE`, `sdm2`, `parts`, `xts` | prints fingerprints, never key bytes; the Mira pad is the A7 IV one [A] (E6700002, E6700004) |
+| `a6700-ap-boot` (Rust) | boot0 header and drive images for the AP ROM boot | `show FILE`, `plain-exbl --boot0 --esram --out`, `compose --boot0 [--boot1] --user --out-dir` | `plain-exbl` output is a constructed fixture [A]; `compose` writes a VMDK whose extents point at the inputs: run only through a fresh qcow2 overlay (S3.7, E6700004) |
+| `a6700-cp-exbl` (Rust) | CP NOR image and eSRAM stage with `EXBL` header and records | `nor --firmware-tar --fw --out [--ldrbkup]`, `stage [--skip-ddr-training]`, `show` | S3.4, E6700002 |
+| `a6700_cp_backup_overlay make-ldrbkup` | the `BKSB` LdrBkup bank from the stock Backup and `LdrBkupList.txt` | `--firmware-tar`, `--out` | values from map B [A]; `0x51005C` decides table A or B (section 14.3) |
+| `fwtool.py unpack` (upstream, `ma1co/fwtool.py` PR #52 head `a2f77d6e`) | decrypts and recursively unpacks `BODYDATA.DAT` | `unpack -f BODYDATA.DAT -o DIR` | git-ignored clone `artifacts/upstream/fwtool-a7iv-a2f77d6e/`; it holds the keys, nothing of it enters the repository; needs the owner's go-ahead for a new firmware file (E6700007) |
 | `build_emmc_image.py` | eMMC user-area image from partition images (emulators checkout) | | 13.6 |
 
 ### 13.6 Building the machines
 
-The emulators checkout is `emulators/qemu-a6700/`. Rules: its `AGENTS.md`. Build in WSL.
+The emulators checkout is `emulators/qemu-a6700/`. Rules: its `AGENTS.md`. Build in WSL on the Windows
+host; build natively on macOS (section 8 step 7).
 
 | Tool | Does | Notes |
 |---|---|---|
@@ -1071,7 +1228,8 @@ The emulators checkout is `emulators/qemu-a6700/`. Rules: its `AGENTS.md`. Build
 | `patch_*.py` (`patch_gdb_aa32_view`, `patch_gic_dbg`, `patch_icount_det`, `patch_pl330_dmaend`, `patch_pl330_log`, `patch_plugin_icount_ff`, `patch_plugin_runctl`, `patch_plugin_vcpu_index`, `patch_rr_cursor`, `patch_rr_rcu_det`, `patch_rr_resume`, `patch_sd_emmc`, `patch_sd_inserted_fast`, `patch_sdhci_adma_log`, `patch_sdhci_crypt_wait`, `patch_sdhci_v4_blkcnt`) | idempotent patches of the stock QEMU tree: determinism and lockstep (icount, round-robin cursor), plugin API gaps, DMA and SDHCI/eMMC fixes, debug prints | applied by the build; do not run by hand |
 | `build_emmc_image.py`, `scrub_dump.sh`, `run_first_boot.sh` | local eMMC image; privacy-scrubbed copies of a dump (root, WSL); first boot of the kernel on the machine | `run_first_boot.sh` is a boot, so it is a run (section 10) |
 | `tools/pc_gate_trace.c`, `window_trace.c`, `cp_log_trace.c`, `probe_poke.c`, `spin_ff.c`, `loop_watch.c` | plugins: PC gates; window trace (cov, edges, last writer, MMIO, IRQ, insn); CP log trace; fenced pokes (probe only); busy-loop fast-forward; spin finder | loaded by `a6700_gate_run`; `spin_ff` and `loop_watch` are opt-in |
-| `tools/a6700_panel.py` | browser panel: screen, run control, log tails | |
+| `tools/a6700_panel.py` | browser panel: screen, run control, log tails | multi-run mode (E9608) unchanged; `--run RUNDIR` is the per-run mode the runners start (13.7); `--export-keys RUNDIR/keys.live.jsonl` prints an `ap-keys` schedule (E6700008) |
+| `hw/misc/a6700-spi0.c` | PL022 with master and slave mode and a link chardev (AP `spi0-link`, CP `cp-spi0-slave`, `cp-spi0-link`) | exists only with those options; snapshots are blocked while a link is attached (E6700003) |
 | `a6700-layout-src` (Rust) | `check-source [--tree DIR] [--base REV]`: does a machine source change alter the snapshot layout | run before every build; exit 1 = layout-changing |
 | `a6700_layout` | layout identity of rungs | `dump`, `bind`, `declare`, `identity`, `check`, `check-build`, `record-bin` |
 | `qemu_snapshot`, `qemu_tcg_trace` | a6400-lineage snapshot and TCG trace workflow | `create`, `resume`, `save-live`, `load-live`; `build`, `run`, `symbolize` | method reference only (TCG_TRACE_WORKFLOW) |
@@ -1081,7 +1239,9 @@ The emulators checkout is `emulators/qemu-a6700/`. Rules: its `AGENTS.md`. Build
 | Tool | Does | Key flags | Notes |
 |---|---|---|---|
 | `a6700_gate_run` | the one finding-run launcher (S3.2) | start: `--rung`, `--cold REASON`, `--preset`, `--like RUN`, `--spec`, `--cp-backup`, `--detach`; gates: `--gates-cp`, `--gates-ap`, `--find`, `--new-gates`, `--rel-gate`, `--signature`, `--module-gate`, `--until-hit`, `--until-control`; trace: `--trace`, `--watch`, `--trace-insn`, `--window`, `--send`; options: `--cp-opt`, `--ap-opt`, `--find-option`, `--list-presets`; saves: `--save-tag`, `--save-from`, `--save-every`, `--save-keep`; probes: `--probe-poke`; status: `--status`, `--wait`, `--summarize`, `--values`, `--dry-run`, `--hung-after`, `--max-wall`, `--strict-identity` | section 10 is the recipe |
-| `a6700_run`, `a6700_cp_run` | single-machine runners (AP; CP) with run controller | `--until`, `--budget`, `--fault-on`, `--legacy` | not for pair runs |
+| `a6700_run`, `a6700_cp_run` | single-machine runners (AP; CP) with run controller | `--until`, `--budget`, `--fault-on`, `--legacy`; `--cold REASON`, `--stop-on-uart REGEX`, `--machine-opts`, `--pc-gate-plugin`; CP: `--loader`, `--loader-exec`, `--cp-dma330`, `--cp-ospi-flash`, `--cp-ospi-nor`, `--cp-bootrom`; both: `--no-webui`; AP: `--webui-control` | not for pair runs; the runners of the boot tracks and of the regression controls (section 14). `a6700_run` cannot launch `ap-rom-boot` |
+| `a6700_spi0_link` | the host as AP SPI0 master against a CP-only run | `listen SOCK --seconds N`, `monitor SOCK [--boot] status\|read\|write\|entry\|hash\|spicom-boot`, `handshake SOCK --cmd N --payload FILE` | S3.6, section 14.5; one JSON receipt line per command; exit 0 ok, 1 protocol failure or timeout, 2 usage; `handshake` has no default payload and refuses an invented one |
+| `a6700_webui_hook` | per-run web UI, started by `a6700_run`, `a6700_cp_run` and `a6700_link_harness` before QEMU and stopped after `summary.json` | library; `--no-webui`, `A6700_WEBUI=0`, `A6700_WEBUI_LINGER=S`; `a6700_run --webui-control` adds `ap-keys-live` on a unix socket and writes `keys.live.jsonl` | S3.8, E6700008; file tails only (observer-free), never evidence; live keys block snapshots and are replayed through `ap-keys` |
 | `a6700_runspec` | typed run spec launcher | `launch`, `from-env`, `show` | `a6700_cosim.sh` is a deprecated wrapper |
 | `a6700_link_harness` | two-machine harness | `--side`, `--peer`, `--timebase`, `--pair-save`, `--load-pair`, `--run-spec` | normally called by `a6700_gate_run` |
 | `a6700_cosim_snapshot` | pair rungs | `list`, `compare` | S3.2 |
@@ -1134,6 +1294,11 @@ procedures), `signature_scanner` (13-body signature scan), `a6700_cosim.sh` (dep
 Do not use: the camera-access tools at the top level of `tools/` (`camera_debugger.py`, `usb_*`, `deploy_*`, `setup_*`,
 `devmem_policy.py`, `native_camera/`), `a6700_jiritsu_dump`, `avcam_live_oracle`, `avcam_a7m3_*`, and the a6400, a6100 and a7*
 research tools. They touch a real camera or other bodies. The fixed rules forbid camera access for a6700 work.
+*Qualified 2026-12-13 (E6700009):* `a6700_jiritsu_dump --dry-run` is allowed (it contacts nothing); its real
+`--boot` / `--exec` run is the owner's route of section 14.9. Also out of scope, and not approved on any camera:
+the upstream `push_payload.py`, `tools/uart_boot*` and the fastboot payload (serial-boot, flash and restore
+procedures; PUBLIC_SOURCES_SURVEY section 8.7). Emulating the Mira ROM's serial path in QEMU is in scope
+(section 14.8).
 
 ### 13.11 Which tool first
 
@@ -1151,3 +1316,248 @@ research tools. They touch a real camera or other bodies. The fixed rules forbid
 | Which CP device block is this page? | `cpmap_query page:ADDR` |
 | What differs between two runs? | `a6700_trace diff`, `a6700-gatelog diff` |
 | Where do I record a name or finding? | `annotations add`, then section 6 |
+| Is a string or tool anywhere in the firmware? | `rg -uuu -a` over the `fwtool.py unpack` tree (not the raw image) |
+| What does a boot0 or a NOR image contain? | `a6700-ap-boot show`, `a6700-cp-exbl show`, `a6700-emmc boot0` |
+| Which value does a loader read from the Backup? | `cp_volume lookup` in both maps; the module function `a6700_cp_backup_overlay.ldrbkup_values` (no CLI of its own) |
+| Did my machine change move the default path? | the two controls of section 14.6 |
+| Where is the UI of my run? | `<rundir>/webui.json`, or the `a6700-webui:` line on stderr |
+
+## 14. Boot tracks: booting both chips the camera's way (added 2026-12-13, E6700002 to E6700009)
+
+The default co-sim starts the AP at the kernel through a trampoline and preloads the CP. The camera does
+neither. Two opt-in tracks now run the real boot chain up to a named stop. They have no frontier file yet;
+their state is the section "CP boot track" of [NEXT_SESSION.md](NEXT_SESSION.md). Exact syntax:
+[A6700_SESSION_SETUP.md](../A6700_SESSION_SETUP.md) sections 3.4 to 3.10.
+
+### 14.1 The tracks
+
+| Track | How it starts | Options (all opt-in) | Stop on 2026-12-13 | Record |
+|---|---|---|---|---|
+| K, kernel trampoline (default; the frame path) | AP: `-kernel` behind the loader hand-off stand-in; CP: stage preload | the presets of section 9 | first co-sim frame | E6700001 |
+| R, AP ROM boot | Mira ROM [W] at RVBAR `0xFFFF0000`, then the real a6700 boot0 from the eMMC boot partition, then the eSRAM loader | AP: `ap-rom-boot=on,ap-bootrom=<Mira ROM>,emmc-boot-size=4194304,emmc-rom-warm=on,spacc-id=on` | "eMMC Loader Ver.00.76" does GPIO, eMMC and SPI0 init, then **fatal -305 in step 5 `DwnCom:InitCom`**: its Darwin state read `0xFE053A78` over AP SIO ch0 `0xF1005000` gets all-zero data (about 1610 exchanges). Wake DDR and the CP push are not reached. *Update 2026-12-13 (E6700011):* with `darwin-link=<chardev>` and the Darwin machine `sony-a6700-darwin` (section 3.10 of the setup) the loader passes `DwnCom:InitCom` and `Setup PCIe` and **stops in step 8 "Wake DDR" polling the DDR PHY `0xF105E400`/`0xF105F400`**. *E6700010:* `spacc-engine=on` (warm) or `emmc-boot-op=on` (cold) boots the encrypted boot0 without the plaintext fixture | E6700004, E6700010, E6700011 |
+| S, CP SPI0 push | the host harness plays the AP: CP reset into the Cetus ROM [W] SPI monitor, download of `nor_ldr.img` and `loader_spi.bin`, ENTRY | CP: `cp-spi0-slave=on,cp-spi0-link=<chardev>` on a `--loader --loader-exec --cp-dma330 --cp-ospi-flash --cp-ospi-nor --cp-bootrom` run | the pushed DGU code **stops fail-closed at the eFuse block: `UNMAPPED read 0xF13B8003`**, PC `0xFE04411C`; the records after it program the DDR controller and PHY `0xF105E000..0xF1061FFF` | E6700003 |
+| N, CP NOR boot | Cetus ROM [W], EXBL NOR image, `loader_nor` ("NOR Loader Ver.00.68") | CP: `--cp-bootrom`, `--cp-ospi-nor` | table A waits in `SPI 1st` for the AP; table B faults in `PCIe 1st`. *Not a camera path with the stock bank (14.3); kept as the control of track S* | E6700002, qualified by E6700006 |
+
+On the camera R and S are one chain: the AP loader of track R is the SPI0 master of track S [I]. The host
+harness stands in for it until R gets past `DwnCom:InitCom` and Wake DDR.
+
+**Convergence (2026-12-13, E6700011 and E6700003).** Track R now stops in "Wake DDR" on the AP DDR PHY
+(`0xF105E400`, `0xF105F400`; slices `0xF105E000..0xF1061FFF` set up first), and track S stops at the CP
+eFuse block `0xF13B8000`, after which the pushed code programs the DDR controller and PHY
+`0xF105E000..0xF1061FFF`. Both tracks now converge on the DDR controller/PHY contract as the next
+boundary. Also new on track R: the ROM UART boot mode (`ap-uart-boot`, upstream `push_payload.py`
+unchanged) starts the upstream fastboot payload; its DWC3 fastboot session does not answer [U]
+(E6700010).
+
+**Integration status.** Records E6700003 to E6700008 say "integration pending" (code on the worktree
+branches `ilce7m4re/{spi,boot,fix,webui}` off emulators `fe65c70`). The merge stream has since put all
+four into the working tree of the emulators main checkout, uncommitted, and built
+`$A6700_QEMU_BUILD/merged/qemu-11.1.4/build/qemu-system-aarch64` (sha256 `513cd932…95de2`, plugins
+`artifacts/a6700-boot/plugins/merged/`; notes `ilce7m4re-audit-20261213/merge_report.md`). The default
+`QBIN` does not know the new options: pass the merged `QBIN` and its plugin directory, and read
+NEXT_SESSION for the commit once there is one. (All of it is committed since as emulators `c8fc8df`.)
+*Update 2026-12-13:* E6700003, E6700004, E6700005 and E6700008 are merged into the emulators working
+tree (uncommitted then; committed as emulators `c8fc8df`), `merge_report.md`; all controls reproduced on the merged binary (mg-ctl
+145,058,138; mg-fix 11,356,163,527; mg-cpctl; mg-wu; mg-spi2; mg-rom11; mg-xts2). E6700010 (branch
+`ilce7m4re/mira`) and E6700011 (`ilce7m4re/darwin`): integration pending (MERGE2).
+*Update 2026-12-13 (second):* E6700010 and E6700011 are merged into the emulators working tree (uncommitted then; committed as emulators `c8fc8df`), `ilce7m4re-audit-20261213/merge2_report.md`, build `254fe841…3ada`; runs m2-ctl 145,058,138; m2-rom11 = mg-rom11; m2-w-raw; m2-c-plain/m2-c-raw; m2-dw; m2-dw-raw (encrypted boot0 + SPAcc + Darwin reach Wake DDR).
+
+### 14.2 Where ground truth comes from
+
+Decode a6700 bytes first. Everything below is git-ignored and never committed; a record carries hashes,
+sizes and shapes only.
+
+| Input | Where | Gives | Label |
+|---|---|---|---|
+| `BODYDATA.DAT` 2.00, decrypted and unpacked (`fwtool.py unpack`) | `artifacts/firmware/a6700-2.00-decrypted/fwtool-unpack/`, list with hashes in `INVENTORY.tsv` | `firmware.tar` (`0750_nor_loader`, `0640_darwin/darwin_core.bin`, `0110_backup`), and the updater body `updater.img` (= `nflasha15:/bin/udtrbody.bin`): `spicom.elf` (ROM-monitor master), `ud_spicom_boot.elf` (AP SCU `+0xF1C`/`+0xF20` writer), `ud_init_spi_port_setting.elf`, `nor_loader_writer.sh`, `loader_writer.sh` | [O], E6700007 |
+| updater partition `nflasha1` | `.../a6700-2.00-decrypted/nflasha1-updater/` | updater kernel and initrd: `sio.ko` 2.02 (the AP SIO driver), `ud_read_lsi_type.elf` | [O], E6700006, E6700007 |
+| live `nor_ldr.img` (from `nflasha8`) | `.../a6700-2.00-decrypted/cp-data-live/nor_ldr.img` | the plaintext CP eSRAM image the AP pushes: DGU, LdrBkup (`BKSB`), `loader_nor.bin`, MIS with the device's DDR-training data, `pcie_phy_fw.bin` | [O], E6700007 |
+| live boot0 and boot1 | `artifacts/dumps/a6700-live-2026-12-13-boot/` | boot0: `EXBL`, encrypted AP loader; boot1: all zero. `a6700-emmc boot0` with the A7 IV Mira pad gives "eMMC Loader Ver.00.76" | bytes [O], pad [A]; E6700009, E6700004 |
+| `darwin_core.bin` | `firmware.tar` member, plain | Darwin's AP link (0x80-byte frames, CRC16 at `+0x7E`, commands `0x11/0x12/0x13/0x16`, replies `0x10/0x16`), watchdogs, peripheral bases | [O static], E6700006 section 4 |
+| `loader_nor.bin`, `loader_spi.bin`, `pformat_config.txt`, `LdrBkupList.txt` | `artifacts/tests/a6700-nor-image/`, `artifacts/a6700-boot/cp-fw/`, `firmware.tar` | step tables A and B, SPI slave setup, the handshake, the NOR layout | [O], E6700002, E6700003, E6700006 |
+| stock Backup | `artifacts/a6700-boot/run/fat/Backup.bin` | pin ids, `0x4B0003`, `0x51005C`, TYPEID and CHIPID | [O] |
+| A7 IV Mira and Cetus ROMs, boot0, eSRAM loader, payload headers | `artifacts/upstream/ilce-7m4-re-38edb6da/` | the map for every decode; the ROMs stand in for the a6700 ROMs, of which no dump exists [U] | [W]; the stand-in is [A] |
+
+The a6700 AP loader is now on the host (the decrypted boot0), so every "[O on W input]" statement about
+the A7 IV AP loader in E6700006 (step table, strap byte, SPI master, the Darwin primitive `0xFE04DD3C`)
+can be re-read on a6700 bytes; E6700003 and E6700004 did so for the pins, the CP push and `SPI 1st`.
+
+### 14.3 Corrected facts (do not repeat the old readings)
+
+- **Boot path.** `loader_nor` computes `SPI_BOOT_MODE = (LdrBkup 0x51005C == 2) || (CP BOOTMODE
+  0xF1388F10 bit 2)` [O]. Set: table B (`PCIe 1st`, no SPI, no NOR init), the path after a ROM-monitor
+  push. Clear: table A, the NOR cold boot, whose `SPI 1st` is the slave of the AP loader's GPIO REQ/ACK
+  "init com" handshake, not the ROM monitor. The a6700 CP is pushed by the AP through the ROM monitor at
+  every cold boot [I] (stock Backup `0x4B0003` = 2 `MP_EMMC_CP_NONE`, `0x51005C` = 2 in both maps,
+  `nor_ldr.img` in `nflasha8`). Claim C6700002 is retracted and superseded by C6700006: its "real hardware
+  faults the same way" does not follow.
+- **Which ROM has which door.** The serial backdoor (multi-connector pin 7) is in the AP (Mira) ROM. The
+  Cetus ROM has no serial backdoor; its door is the SPI monitor selected by BOOTMODE bit 2 (opcodes
+  `0x11` STATUS, `0x12` 32-bit byte-sum HASH, `0x13` ENTRY, `0x21` DOWNLOAD) [W, E6700006; `0x12` and the
+  framing are [O] on the a6700 `spicom.elf`, E6700007].
+- **Names.** "cetus" is observed on the a6700 (`loader_nor` strings) [O]. "Adam" is the a6700 AI unit on
+  the CP's OSPI bus; it is not named upstream and is not the boot NOR. Darwin is the power MCU
+  (`MB9AF004` class [W]); the AP loader reads it over AP SIO ch0 [O, E6700004].
+- **Backup ids.** `ADJUST_BOOTMODE` is `0x510058`. `0x51005C` is another id whose name is [U] (a stream
+  script mislabels it).
+- **Error numbers.** E6700002's `-310` is the `Init SPI` step's own error (empty pin bank); a REQ timeout
+  is `-407`.
+- **Defaults.** E6700002 did change the default path (`scu-decode`, `tca`, `xreset-req`, `cp-uart`
+  default on); its "defaults unchanged" is marked wrong in the record.
+- **Decryption.** fwtool PR #52 (head `a2f77d6e`) has no ILCE-6700 entry in `devices.yml`; the a6700
+  decrypt works with crypter `CXD90057_k8` and reproduces E9200 byte for byte (E6700007).
+- **boot0.** E6700007 section 7 ("no a6700 boot0 under `artifacts/`") is superseded by the capture of
+  E6700009.
+- **Where a Darwin model is needed.** The working note `darwin.md` says no wait needs one. Superseded
+  by E6700004: the AP loader's `DwnCom:InitCom` waits on it.
+
+### 14.4 Run track R (AP ROM boot)
+
+```sh
+source scripts/env.sh
+B=tools/native/a6700-ap-boot/target/release/a6700-ap-boot; D=artifacts/dumps/a6700-live-2026-12-13-boot
+tools/native/a6700-emmc/target/release/a6700-emmc boot0 --mira <Mira ROM> --image $D/nflashaB0.bin --out <esram.bin>
+$B plain-exbl --boot0 $D/nflashaB0.bin --esram <esram.bin> --out <boot0-plain.bin>
+$B compose --boot0 <boot0-plain.bin> --boot1 $D/nflashaB1.bin --user <user area> --out-dir <drive dir>
+qemu-img create -f qcow2 -b <drive dir>/emmc.vmdk -F vmdk <rundir>/emmc.qcow2
+$QBIN -M sony-a6700,ap-rom-boot=on,ap-bootrom=<Mira ROM>,emmc-boot-size=4194304,emmc-rom-warm=on,spacc-id=on,log-level=full \
+  -smp 4 -m 4G -display none -no-reboot -rtc base=2026-01-01T00:00:00,clock=vm \
+  -drive if=sd,format=qcow2,file=<rundir>/emmc.qcow2 -icount shift=1,sleep=off -d unimp,guest_errors -D <rundir>/unimp.log
+```
+
+- `a6700_run` cannot launch this mode. The E6700004 runs used the scratch launcher
+  `tmp/boot-stream/scripts/romrun.py QBIN <rundir> <drive dir>/emmc.vmdk "<opts>" <wall s> 4` (bounded wall
+  time, one HMP read after the window, then SIGTERM). It is device-local and git-ignored: a runner for
+  this mode is an open tooling item.
+- The ready drives of the round are in the notes folder `ilce7m4re-audit-20261213/boot-inputs/`
+  (`drive-a6700-plain`, `drive-a6700-raw`).
+- Always a fresh qcow2 overlay: the VMDK extents point at the live dump, which is never written.
+- The stop claim needs a window with no observer before the end: no `-trace`, one HMP read after it
+  (run `b4-rom11`).
+- Three inputs, three stops. Plain-marker boot0 [A] with the warm path: the loader, -305. Raw boot0 with
+  the warm path: the ROM's SPAcc probe fails (`0x55AA00FF` written to SRC_PTR must read `0x55AA00F8`).
+  Raw boot0 without `emmc-rom-warm`: the eMMC boot operation (CMD0 `0xFFFFFFFA`) gets no data from QEMU.
+- Read the loader's state from the log buffer at `0xFE20C028` and the error word on the stack; UART0
+  stays empty.
+
+`crypt-emmc-xts=on` (with `crypt-window-wait=on` and `ap-bootrom`) is separate from track R: it lets the
+stock kernel of track K boot from an XTS-encrypted eMMC image with a UART log identical to the plain
+control (E6700004).
+
+### 14.5 Run track S (CP SPI0 push)
+
+```sh
+source scripts/env.sh; S=$PWD/tmp/spi/s.sock        # short path: 104-byte limit
+QBIN=<abs merged or wt-spi binary> venv/bin/python -m tools.research.a6700_cp_run <rundir> \
+  --loader --loader-exec --cp-dma330 --rr-slice-ns 1000000 \
+  --cp-ospi-flash <abs NOR image> --cp-ospi-nor --cp-bootrom <abs Cetus ROM> \
+  --qemu-arg=-chardev --qemu-arg=socket,id=spi0,path=$S,server=on,wait=off \
+  --qemu-arg=-machine --qemu-arg=cp-spi0-slave=on,cp-spi0-link=spi0 --budget 400 --max-wall 7000 &
+venv/bin/python -m tools.research.a6700_spi0_link listen $S --seconds 120 --timeout 60
+venv/bin/python -m tools.research.a6700_spi0_link monitor $S --boot --timeout 300 spicom-boot <nor_ldr.img> <loader_spi.bin>
+venv/bin/python -m tools.research.a6700_spi0_link listen $S --seconds 120 --timeout 60
+```
+
+- `--boot` sends the AP SCU frames `CP_RESET <- 0`, `CP_BOOTMODE <- 1`, `CP_RESET <- 1` (the order of
+  `ud_spicom_boot.elf` [O]); `spicom-boot` is the updater sequence: STATUS, DOWNLOAD `nor_ldr.img` at
+  `0xFE040000` (102 chunks), DOWNLOAD the loader at `0xFE049000` (10 chunks), ENTRY.
+- Put the launch into a script file and run it in the background (the round's scripts are `run1.sh`,
+  `run2.sh`, `cpctl.sh`, `regress.sh` in the notes folder `scripts/`). Stop the runner with SIGTERM when
+  the harness is done.
+- Paths absolute and comma-free. On the merged binary (merge notes, not yet in a record): `cp-spi0-link`
+  needs `cp-scu-straps=on` (the default; with `models=none` add it); on the AP side `spi0-link` forwards
+  CP_RESET only with `scu-decode=on`; a key on the `spi0-ack` pin would overwrite the CP's level.
+- The stop is reproducible in kind (the first eFuse read), not in icount: link timing follows the host
+  scheduler. About 32 RX-overrun lines are normal.
+- `handshake --cmd 1` (table A `SPI 1st`) has no default payload and refuses a wrong length or non-zero
+  always-zero fields. To reach table A at all, the NOR image needs an LdrBkup with `0x51005C` = 0 [A]
+  (`nor-LdrBkup-mapB-51005C0.bin`); the stock bank takes table B.
+
+### 14.6 Regression controls (once per binary, all new options off)
+
+Values as of E6700003-E6700008 (2026-12-13). Since the 2026-12-14 default-on models the `boot-uart`
+head differs between the default and the `scu-seed=off` control: current values only in
+[NEXT_SESSION "Regression heads"](NEXT_SESSION.md#regression-heads-the-one-place-for-these-numbers).
+
+| Control | Command | Must equal |
+|---|---|---|
+| `boot-uart` | `a6700_run <rundir> --cold "<reason>" --stop-on-uart 'Brought up 4 CPUs' --budget 60 --max-wall 600` | verdict reached, **icount 145,058,138**, guest 595,720,400 ns, PC `0xffffff80082f4ad4` (E6700003, E6700004, E6700008) |
+| h28 `G1_frame_loop` | `a6700_run <rundir> --cold "<reason>" --machine-opts "$(cat artifacts/a6700-boot/h28-base-opts.txt)" --gates artifacts/a6700-boot/gates/e9401_appfw_gates.txt --until G1_frame_loop --budget 60 --max-wall 1200` | verdict reached, **icount 11,356,163,527**, guest 23,183,091,436 ns, PC `0x7f57fbfa5c`, `uart0.log` byte-identical, 267 lines (E6700005) |
+| CP default | `a6700_cp_run <rundir> --budget 15 --max-wall 600` | budget at icount 7,500,000,000, PC `0x5fb438`, empty `cp-uart.log` (E6700005) |
+| CP ROM NOR boot (track N) | `a6700_cp_run <rundir> --loader --loader-exec --cp-dma330 --cp-ospi-flash <abs nor-LdrBkup-mapB.bin> --cp-ospi-nor --cp-bootrom <abs Cetus ROM> --budget 8` | budget at icount 4,000,000,000, PC `0xfe056ab4` (E6700003) |
+
+- These numbers hold for builds from the build root's `qemu-11.1.4` tree, which prints the F-060 note
+  (7.1). When your tree differs, build the base commit the same way and compare with that
+  (E6700005: an `fe65c70` baseline next to the change).
+- Pass the plugin of your build (`--pc-gate-plugin`, 7.1). Add the option-off control of every new
+  `=off` switch (for example `hwtimer-irq=off` with and without `timer-count-reset=off`: icount
+  10,750,704,717 both ways, E6700005).
+- A control that differs is a finding about your change, not noise: stop and read the diff.
+
+### 14.7 Reading a boot-track stop, and what is never faked
+
+1. Name the stop from the firmware's own words: the step table entry, the error word, the log buffer;
+   for an `UNMAPPED` refusal the PC, the image that PC lies in (DGU `0xFE040800 +`, loader `0xFE049000 +`)
+   and the script or table that drove the access.
+2. Decode the read contract of the block from that code: which offsets and bits it reads, what it
+   compares, what it writes next (E6700003: seven eFuse reads, no writes, no polls, then the DDR
+   records).
+3. Decide by section 4. A controller (AP SIO) is a hardware model with a firmware-derived contract. A
+   chip behind it (Darwin) is an opt-in peer model built from the chip's own firmware (`darwin_core.bin`)
+   and the loader's parser (section 7.5); its CPU is not emulated.
+4. Never invented, in any option: eFuse words (the saved signature is known by fingerprint only, and
+   the SCU `0xF1388F41` source has two candidates), DDR-training results, Darwin replies beyond the
+   decoded protocol, a SPAcc result without a job engine, the `SPI 1st` 0xC0-byte payload (9 AP globals,
+   the date word and 0x80 bytes of PMIC register data are AP runtime state [U]). A stop that needs one
+   of these stays fail-closed and goes into the record as the boundary.
+5. The plaintext-marker boot0, the `--skip-ddr-training` stage and the Standby warm path are constructed
+   stand-ins [A]. Name them in every record that uses them; a claim about the camera's boot cannot rest
+   on them alone.
+
+### 14.8 Ranked next steps (2026-12-13; the coordinator schedules them, NEXT_SESSION is current)
+
+*Update 2026-12-13 (E6700010, E6700011):* steps 1 and 2 below are done. Darwin is an opt-in peer
+machine running `darwin_core.bin` (E6700011; the AP SIO model clears bit 29 when the exchange
+completes), and step 5 passes; the encrypted boot0 boots through `spacc-engine` (warm) and
+`emmc-boot-op` (cold), and the ROM UART boot mode works with upstream `push_payload.py` (E6700010).
+New first step: **the DDR controller/PHY contract `0xF105E000..0xF1061FFF`**, where both tracks now
+stop (R: "Wake DDR" polls `0xF105E400`/`0xF105F400`; S: after eFuse `0xF13B8000`). Derive it from the
+AP loader's Wake DDR step and the CP DDR records, fail-closed, never invented training results (14.7);
+step 3 below becomes the CP half of it. Then the fastboot DWC3 session (E6700010 next boundary: one
+read of DCTL/DEVTEN/GEVNTADR in `dwc3_event_poll`). The list below is kept as written.
+
+1. **Darwin on AP SIO ch0** (unblocks -305, and with it Wake DDR and the AP loader's own CP push). First
+   re-read the Darwin primitive and the state read `0xFE053A78` in the a6700 loader (14.2). Contract:
+   E6700006 sections 4 and 5; the SIO block clears `+0x00` bit 29 at block end, or the polled loader
+   hangs. Target: step 5 passes and the run names step 6 or its next stop.
+2. **Raw boot0 without the plaintext fixture:** a Mira serial-bootrom backdoor emulation, a SPAcc DDT
+   job engine (the ROM decrypts the loader itself on the warm path) and the eMMC boot operation (cold
+   path; needs a QEMU `sd.c` patch). ROM contracts: E6700004 section 2 [O on W input].
+3. **CP eFuse `0xF13B8000` together with the DDR controller and PHY `0xF105E000..0xF1061FFF`,** both
+   from firmware-derived contracts and fail-closed, or DGU stays behind the stand-in stage. This is an
+   owner decision (E6700003 section 7); the eFuse block alone only moves the stop into DDR training.
+4. **AP-side facts that only the device or an emulated AP loader can give:** the `SPI 1st` runtime
+   fields, the AP strap value (`SPI_BOOT_MODE` pin, Backup `0xF90AC6/C7`: P17.2 in map A, absent in map
+   B) and which Backup map the AP loader selects [U]. Prefer step 1: a loader that runs past
+   `DwnCom:InitCom` produces the fields without a capture. A capture needs the owner's go-ahead (14.9).
+
+Static questions that need no run: the reader of the CP SIO callback status `[ctx+1]` (decides whether a
+self-clearing bit 29 is safe for `cp-sio-xfer`), where `loader_nor` logs (UART channel word
+`0xFE20C018`), whether `PCIe 1st` faults on the real pushed path, and whether the AP loader runs
+`SPI 1st` on the push path.
+
+### 14.9 Real-camera reads (owner only)
+
+- The only route is `a6700_jiritsu_dump`, read-only: `--boot` (the two eMMC boot areas, two passes that
+  must agree) and `--exec` (allowlisted `busybox` reads; anything else is refused before USB). It is not
+  a pure read: the helper writes two files to `nflasha6` for the session and removes them at stop
+  (E6700009 section 0).
+- Per run: one justified question, the owner's go-ahead, a battery power cycle first, `--dry-run` read
+  once, then **one helper launch per boot (H27)**. Cleanup is confirmed only by the pre-upload check of
+  the next run after a power cycle. Never retry in the same boot after the loader was uploaded.
+- macOS: the owner runs it with `sudo` and `--macos-detach-msc`, camera volumes unmounted (not ejected),
+  apps that hold the device closed; the agent session has no root. Guide:
+  [A6700_DUMPING_GUIDE.md](../A6700_DUMPING_GUIDE.md) step 5; the run is recorded in E6700009 section 7.
+- Abort and report on: a pre-existing helper file, a boot-area exposure that differs, a USB drop, a
+  camera reboot, an eMMC error in `dmesg`, a non-monotonic uptime.
+- Outputs stay under `artifacts/dumps/`; the record carries hashes, sizes and shape.

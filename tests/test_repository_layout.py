@@ -181,7 +181,7 @@ class TestPosixLaunchers(unittest.TestCase):
 
     def test_posix_launchers_resolve_the_repository_root(self):
         for path in sorted((ROOT / "scripts").glob("*.sh")):
-            if path.name in ("_common.sh", "setup_arm_toolchain.sh"):
+            if path.name in ("_common.sh", "env.sh", "setup_arm_toolchain.sh"):  # sourced helpers
                 continue
             text = _read(path)
             self.assertTrue(text.startswith("#!/usr/bin/env bash\n"), path.name)

@@ -181,7 +181,8 @@ def venv_python(venv_dir: Path) -> Path:
 def analysis_python(exists: Callable[[Path], bool] | None = None) -> str:
     """Interpreter to re-run this check with: the QEMU build venv, else the repo venv, else ''."""
     test = exists or Path.is_file
-    for candidate in (venv_python(Path.home() / "qemu-a6700-build" / "venv"),
+    build = host_config().get("a6700_qemu_build") or str(Path.home() / "qemu-a6700-build")
+    for candidate in (venv_python(Path(build) / "venv"),
                       venv_python(PROJECT_ROOT / "venv")):
         if test(candidate):
             return str(candidate)

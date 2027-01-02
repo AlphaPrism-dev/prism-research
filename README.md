@@ -67,7 +67,7 @@ More mods, formats and per-build notes: [mods/README.md](mods/README.md).
 | `ILCE-7M3` | `FilmSimulations` (`LCC1` stills) verified on camera via Jiritsu RAM launch ([notes](docs/evidence/notes/2026-12-08-multibody-liro-cc-and-zerotouch-learnings.md)); `FilmPost` offline |
 | `ILCE-7RM4A` | Volatile USB-chunk MLv2 install, `ModsTabLook`, and `FilmSimulations` (`13` looks) verified on camera ([E0900](docs/evidence/0900-ilce-7rm4a-113-physical-run-probe-ok-card-read-eio.md)–[E0904](docs/evidence/0904-ilce-7rm4a-113-filmsimulations-on-hardware.md)); `sony-a7rm4a` QEMU |
 | `ILCE-6600` | Reference profile: symbols and USB IDs mapped offline, waiting for testers |
-| `ILCE-6700` (BIONZ XR) | Research only: AP boots kernel through userspace & first GPE draw; standalone CP AArch64 EL3 loader + `tsk_init` + co-sim link, first OSD post and GO in co-sim (`E9230`–`E9883`). Details: [CP reports](docs/a6700-cp/README.md), [qemu-a6700 map](docs/map/qemu-a6700.md), [milestones](docs/a6700-cp/MILESTONES.md) |
+| `ILCE-6700` (BIONZ XR) | Research only, simulator not complete: the power-on reaches the shooting screen with test-pattern live view, inputs, upright card playback and power-off and return to live view; still files, a generic lens, automatic exposure and movie live view work in part (`E6700052`–`E6700072`); autofocus, photo after movie, audio and movie recording do not work, and the latest emulator commit has had no co-simulation run. Details: [CP reports](docs/a6700-cp/README.md), [qemu-a6700 map](docs/map/qemu-a6700.md), [milestones](docs/a6700-cp/MILESTONES.md) |
 
 Another Sony body? See [Adding a BIONZ X camera](docs/ADDING_A_BIONZX_CAMERA.md).
 
@@ -120,7 +120,7 @@ pip install -r requirements.txt
 python -m unittest discover -s tests -q
 ```
 
-In QEMU the [ILCE-6400 guest closed ten movies across four IMOLA groups (E6400014)](docs/evidence/6400014-imola-result-cuts.md). The final ring snapshots held 2,075 current results. The verifier matched all 1,320 pictures and 1,369,368 stereo frames to synthetic guest inputs. See [SA1 audio positions](docs/evidence/6400013-sa1-position-checks.md), [channel reuse](docs/evidence/6400012-cold-channel-series.md), [static luma](docs/evidence/6400011-static-luma-series.md), [audio release](docs/evidence/6400010-sa1-movie-series.md), [encoder restart](docs/evidence/6400007-movie-channel-sequence.md) and [4K24 return to preview](docs/evidence/6400009-vph-24p-series.md). Physical INIT completion, motion and camera recording support remain open.
+In QEMU the [ILCE-6400 guest closed ten movies across four IMOLA groups (E6400014)](docs/evidence/6400014-imola-result-cuts.md). The final ring snapshots held 2,075 current results. The verifier matched all 1,320 pictures and 1,369,368 stereo frames to synthetic guest inputs. See [SA1 audio positions](docs/evidence/6400013-sa1-position-checks.md), [channel reuse](docs/evidence/6400012-cold-channel-series.md), [static luma](docs/evidence/6400011-static-luma-series.md), [audio release](docs/evidence/6400010-sa1-movie-series.md), [encoder restart](docs/evidence/6400007-movie-channel-sequence.md) and [4K24 return to preview](docs/evidence/6400009-vph-24p-series.md). Physical INIT completion, motion and camera recording support remain open. Latest ILCE-6700 simulator milestone: [`E6700072`](docs/evidence/6700072-a6700-integration-checks-and-reviews.md).
 
 The [2026-11-30 offline suite](docs/TOOLCHAIN.md) recorded 4616 tests, including 500 skips.
 

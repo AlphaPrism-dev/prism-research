@@ -854,6 +854,86 @@ def _cmd_repin_mapb(args: argparse.Namespace) -> int:
     return 0
 
 
+# E6700002: the loader's backup bank LdrBkup.bin (NOR sectors 0x44..0x47, eSRAM 0xFE048800).
+# [O] the a6700 update's 0750_nor_loader/loader_nor.tar lists its 66 ids (LdrBkupList.txt, in
+# that order); [W] the A7IV eSRAM dump (DavidBuchanan314/ILCE-7M4-RE 38edb6da,
+# esram_0xfe040000.bin + 0x8800) shows the layout: "BKSB", u32 count, count x {u32 id, u32 data
+# offset from the bank start, u32 size}, the data from 8 + 12*count with each slot rounded up to
+# 4 bytes, zero to the end of the 0x800-byte bank, no checksum.
+NOR_TAR_MEMBER = "0750_nor_loader/loader_nor.tar"
+NOR_TAR_SHA256 = "1edaab7c63196e84a941f5f2ad9595705e20d3e934735d9bcb20279b57f86d8a"
+LDRBKUP_SIZE = 0x800
+
+
+def ldrbkup_bank(entries: list[tuple[int, bytes]]) -> bytes:
+    """BKSB bank from (id, payload) pairs, in the given order. Fail-closed on overflow."""
+    head = 8 + 12 * len(entries)
+    out = bytearray(LDRBKUP_SIZE)
+    out[0:8] = b"BKSB" + struct.pack("<I", len(entries))
+    off = head
+    for i, (rid, val) in enumerate(entries):
+        if not val:
+            raise ValueError(f"id {rid:#x}: empty payload")
+        end = off + len(val)
+        if end > LDRBKUP_SIZE:
+            raise ValueError("LdrBkup bank overflows 0x800 bytes")
+        struct.pack_into("<III", out, 8 + 12 * i, rid, off, len(val))
+        out[off:end] = val
+        off = (end + 3) & ~3
+    return bytes(out)
+
+
+def ldrbkup_list(firmware_tar: Path) -> list[int]:
+    """The ordered id list from the update package's NOR loader tar (hash-pinned)."""
+    import io
+    import tarfile
+    with tarfile.open(firmware_tar, "r:") as outer:
+        nor = outer.extractfile(NOR_TAR_MEMBER).read()
+    if sha256(nor) != NOR_TAR_SHA256:
+        raise SystemExit("loader_nor.tar sha256 is not the pinned value")
+    with tarfile.open(fileobj=io.BytesIO(nor), mode="r:") as inner:
+        text = inner.extractfile("LdrBkupList.txt").read().decode("ascii")
+    return [int(t, 16) for t in text.replace("\n", "").split(",") if t.strip()]
+
+
+def ldrbkup_values(data: bytes, ids: list[int], prefer: int = 1) -> tuple[list[tuple[int, bytes]], list[str]]:
+    """Payload of each id from block `prefer` (map B = 1 by default), else the other block.
+    [A] map B is preferred: it is the complete chained copy (map A holds all-ones sentinels for
+    ids the loader reads). An id absent from both blocks is refused."""
+    from tools.research.cp_volume import Volume
+    vol = Volume(data)
+    order = (vol.blocks[prefer], vol.blocks[1 - prefer])
+    out, notes = [], []
+    for rid in ids:
+        mod, item = rid >> 16, rid & 0xFFFF
+        for k, blk in enumerate(order):
+            rec, w = _rec_word(data, blk, mod, item)
+            if rec is not None and w != _ABSENT:
+                out.append((rid, _payload(data, blk, rec)))
+                if k:
+                    notes.append(f"{rid:#x}: from block {1 - prefer}")
+                break
+        else:
+            raise SystemExit(f"id {rid:#x} is in neither Backup block")
+    return out, notes
+
+
+def _cmd_make_ldrbkup(args: argparse.Namespace) -> int:
+    base = Path(args.base).resolve().read_bytes()
+    out = Path(args.out)
+    if out.exists():
+        raise SystemExit(f"{out} exists; refusing to overwrite")
+    ids = ldrbkup_list(Path(args.firmware_tar))
+    entries, notes = ldrbkup_values(base, ids, prefer=1 if args.map == "b" else 0)
+    bank = ldrbkup_bank(entries)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_bytes(bank)
+    print(f"wrote {out}: {len(entries)} ids, base sha256 {sha256(base)}, bank sha256 {sha256(bank)}")
+    for n in notes:
+        print("  " + n)
+    return 0
+
+
 def _cmd_check(args: argparse.Namespace) -> int:
     name = args.item
     spec = _item_spec(name)
@@ -915,6 +995,15 @@ def main(argv: list[str] | None = None) -> int:
                     help="hex bytes map A must hold now, e.g. 0000000005000000")
     rp.add_argument("--out", required=True, help="new output file (never overwritten)")
     rp.set_defaults(func=_cmd_repin_mapb)
+    lb = sub.add_parser("make-ldrbkup", help="E6700002: the loader's LdrBkup.bin bank (BKSB) from "
+                                             "the update's LdrBkupList.txt and a Backup")
+    lb.add_argument("--base", default=str(STOCK_BACKUP), help="measured Backup (default stock)")
+    lb.add_argument("--firmware-tar", default=str(PROJECT_ROOT / "artifacts" / "firmware"
+                                                   / "a6700-2.00" / "firmware.tar"))
+    lb.add_argument("--map", choices=("a", "b"), default="b",
+                    help="preferred Backup block (default b, the complete chained copy [A])")
+    lb.add_argument("--out", required=True, help="new output file (never overwritten)")
+    lb.set_defaults(func=_cmd_make_ldrbkup)
     c = sub.add_parser("check", help="static window check of item 0xFA/0x6C or 0xFA/0x7B")
     c.add_argument("backup")
     c.add_argument("--item", choices=sorted(OVERLAY_ITEMS), default="6c")

@@ -1,0 +1,47 @@
+# C40 CP OPD unit and sensor exposure
+
+Status: model
+Audit: not audited
+
+Index: [INVENTORY.md](../INVENTORY.md), section 2. Added 2026-12-25 (E6700069).
+
+## Identity
+
+- Side: CP (Cetus, AArch32).
+- Block: OPD statistics unit and the exposure of the test scene.
+- Base / IRQ: OPD `0xF3590000`, APB page `0xF3591000` [O].
+- Clocks, resets and nets: [U].
+
+## Status and options
+
+- **model**, default on. Shares the page with C25 (`cp-idt-sa`, off by default).
+- Options (`=off` controls): `cp-opd`
+
+## Sources audited
+
+- None (not audited).
+
+## Function coverage
+
+| Function | Evidence | Used by | Modelled | Label |
+| --- | --- | --- | --- | --- |
+
+## Code
+
+- hw/arm/sony-a6700-cp.c (`cp_opd_job`).
+
+## Contract
+
+- Job kick: write 1 to `+0x310`; result buffers from the work area base word; status 0x1000 [O code].
+- 99 zones of 12 bytes: count and two sums; the second sum is the brightness [O].
+- Exposure = shutter position x sensor gain / N^2 of the lens aperture; gain = 4095 / (4095 - code) [O code]; unit count per frame fitted [A].
+
+## Open
+
+- F11 does not settle; F11 photo clipped.
+- Digital gain (branch `fc-dgain`) unproven.
+- Movie metering source [U].
+
+## Records
+
+- E6700069
