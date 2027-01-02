@@ -12,23 +12,32 @@ No QEMU, camera, USB, SD or /dev/mem access.
 """
 from __future__ import annotations
 
+import contextlib
 import hashlib
+import io
 import struct
+import tempfile
 import unittest
 from pathlib import Path
 
 from tools.research.cp_volume import (
     BK4_MAGIC,
     CP_BACKUP_BASE,
+    PLACEMENT_STRIDE,
     PLACEMENT_TABLE_OFFSET,
     Volume,
     VolumeError,
+    main,
     mount_plan,
     resolve_value,
     round4k,
     slot_bytes,
     slot_padding,
 )
+
+# The parser's legacy manifest anchor is block-relative: stock file 0x14D2D8 minus
+# stock block 1 at 0xE4000 (E9313 notes the full manifest starts one record earlier).
+PLACEMENT_BLOCK_OFFSET = PLACEMENT_TABLE_OFFSET - 0xE4000
 
 REPO = Path(__file__).resolve().parents[1]
 FAT = REPO / "artifacts/a6700-boot/run/fat"
@@ -86,7 +95,7 @@ def build_block(
     return image.ljust(block_span, b"\x00")
 
 
-def fa_block(value: int, payload: bytes = b"") -> bytes:
+def fa_block(value: int, payload: bytes = b"", span: int | None = None) -> bytes:
     """A block with a 0xFA page and a type-8 record for id 0x00FA0182.
 
     The directory entry must declare at least ``item + 1`` records because
@@ -103,7 +112,18 @@ def fa_block(value: int, payload: bytes = b"") -> bytes:
     records = [(0, scratch_offset, 1)] * item
     records.append((0, value_offset, 8))
     data = struct.pack("<II", value & 0xFFFFFFFF, value >> 32) + b"\x00" + payload
-    return build_block(dirs=dirs, records=records, payload=data)
+    return build_block(dirs=dirs, records=records, payload=data, span=span)
+
+
+def placement_record(name: str, address: int, limit: int) -> bytes:
+    """One 0x90-byte placement-manifest record with the same space word in both halves."""
+    record = bytearray(PLACEMENT_STRIDE)
+    struct.pack_into("<IIII", record, 0, address & 0xFFFFFFFF, address >> 32,
+                     limit & 0xFFFFFFFF, limit >> 32)
+    struct.pack_into("<IBBBB", record, 0x10, 8, 0, 0, 0, 0x05)
+    raw = name.encode("ascii")
+    record[0x18:0x18 + len(raw)] = raw
+    return bytes(record)
 
 
 def two_block_volume(first: int, second: int) -> bytes:
@@ -237,6 +257,125 @@ class ConstructedVolumeTest(unittest.TestCase):
         self.assertEqual(resolve_value(0x00000000_FE030000), 0xFE030000)
         self.assertIsNone(resolve_value(0x00000004_110C4000))
         self.assertIsNone(resolve_value(0x00000009_00000000))
+
+    def test_placement_manifest_follows_a_moved_block_b(self) -> None:
+        # Block 0 grown to 0x3000 moves block 1; its placement table is block-relative.
+        moved_offset = 0x3000
+        span = 0x6A000
+        block1 = bytearray(fa_block(0x00000008_09A08E00, span=span))
+        record = placement_record("\\test.bin", 0x00000008_09A08E00, 0x00000008_09A21DFF)
+        block1[PLACEMENT_BLOCK_OFFSET:PLACEMENT_BLOCK_OFFSET + PLACEMENT_STRIDE] = record
+        volume = Volume(fa_block(0x00000004_110C4000, span=moved_offset) + bytes(block1))
+        self.assertEqual(volume.blocks[1].offset, moved_offset)
+        self.assertEqual(volume.blocks[1].lookup(0x00FA0182).value, 0x00000008_09A08E00)
+        records = volume.placement_records()
+        self.assertEqual(len(records), 1)
+        self.assertEqual(records[0].name, "\\test.bin")
+        self.assertEqual(records[0].offset, moved_offset + PLACEMENT_BLOCK_OFFSET)
+
+    def test_explicit_block_offsets_parse_a_fragment(self) -> None:
+        # A single BK4 block stored at 0x3000 in a larger file is not reachable from
+        # offset 0; explicit offsets parse only the blocks named.
+        data = b"\x00" * 0x3000 + fa_block(0x00000008_09A08E00)
+        with self.assertRaises(VolumeError):
+            Volume(data)
+        volume = Volume(data, offsets=(0x3000,))
+        self.assertEqual(len(volume.blocks), 1)
+        self.assertEqual(volume.blocks[0].offset, 0x3000)
+        self.assertEqual(volume.blocks[0].lookup(0x00FA0182).value, 0x00000008_09A08E00)
+        self.assertIn("explicit", volume.chain_end)
+
+    def test_explicit_block_offsets_reject_bad_lists(self) -> None:
+        data = fa_block(0)
+        with self.assertRaises(VolumeError):
+            Volume(data, offsets=())
+        with self.assertRaises(VolumeError):
+            Volume(data, offsets=(-1,))
+        with self.assertRaises(VolumeError):
+            Volume(data, offsets=(0x1000, 0x0))
+        with self.assertRaises(VolumeError):
+            Volume(data, offsets=(0, 0))
+        with self.assertRaises(VolumeError):
+            Volume(data, offsets=(0x100000,))
+        with self.assertRaises(VolumeError):
+            Volume(data, offsets=[0] * 17)
+
+    def test_cli_lookup_with_explicit_block_offset(self) -> None:
+        data = b"\x00" * 0x3000 + fa_block(0x00000008_09A08E00)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "fragment.bin"
+            path.write_bytes(data)
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                status = main(["lookup", str(path), "0x00FA0182", "--block-offset", "0x3000"])
+        self.assertEqual(status, 0)
+        self.assertIn("0x00000008_09a08e00", out.getvalue())
+        self.assertIn("block @0x3000", out.getvalue())
+        self.assertNotIn("map a", out.getvalue())
+
+    def test_cli_lookup_grown_block0_with_only_block_b_offset(self) -> None:
+        moved_offset = 0x3000
+        data = (fa_block(0x00000004_110C4000, span=moved_offset) +
+                fa_block(0x00000008_09A08E00))
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "overlay.bin"
+            path.write_bytes(data)
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                status = main(["lookup", str(path), "0x00FA0182",
+                               "--block-offset", f"{moved_offset:#x}"])
+        self.assertEqual(status, 0)
+        text = out.getvalue()
+        self.assertIn("block @0x3000", text)
+        self.assertIn("0x00000008_09a08e00", text)
+        self.assertNotIn("0x00000004_110c4000", text)
+        self.assertNotIn("map a", text)
+
+    def test_cli_lookup_rejects_block_choice_with_explicit_offsets(self) -> None:
+        data = b"\x00" * 0x3000 + fa_block(0x00000008_09A08E00)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "fragment.bin"
+            path.write_bytes(data)
+            out = io.StringIO()
+            err = io.StringIO()
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                status = main(["lookup", str(path), "0x00FA0182",
+                               "--block", "b", "--block-offset", "0x3000"])
+        self.assertEqual(status, 2)
+        self.assertEqual(out.getvalue(), "")
+        self.assertIn("--block-offset", err.getvalue())
+
+    def test_cli_summary_and_header_explicit_labels(self) -> None:
+        data = b"\x00" * 0x3000 + fa_block(0x00000008_09A08E00)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "fragment.bin"
+            path.write_bytes(data)
+            for command in ("summary", "header"):
+                out = io.StringIO()
+                with contextlib.redirect_stdout(out):
+                    status = main([command, str(path), "--block-offset", "0x3000"])
+                text = out.getvalue()
+                self.assertEqual(status, 0)
+                self.assertIn("@0x3000", text)
+                self.assertNotIn("block a", text)
+                self.assertNotIn("map a", text)
+
+    def test_cli_placement_with_explicit_block_offset(self) -> None:
+        span = 0x6A000
+        block = bytearray(fa_block(0x00000008_09A08E00, span=span))
+        block[PLACEMENT_BLOCK_OFFSET:PLACEMENT_BLOCK_OFFSET + PLACEMENT_STRIDE] = (
+            placement_record("\\test.bin", 0x00000008_09A08E00, 0x00000008_09A21DFF))
+        data = b"\x00" * 0x1000 + bytes(block)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "fragment.bin"
+            path.write_bytes(data)
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                status = main(["placement", str(path), "--block-offset", "0x1000"])
+        self.assertEqual(status, 0)
+        self.assertIn("\\test.bin", out.getvalue())
+        self.assertIn("block @0x1000", out.getvalue())
+        self.assertIn(f"{0x1000 + PLACEMENT_BLOCK_OFFSET:#x}", out.getvalue())
 
 
 # ------------------------------------------------------------------- real files
