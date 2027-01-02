@@ -49,6 +49,7 @@ For subject lookups (an address, symbol, device, or "is E0xxx still valid?") use
 | [ILCE-6400 XAVC S 4K start timing](evidence/1300024-avcam-4k-start-timing.md) | Why the guest misses the first 24p picture in the observed QEMU runs, with 30p controls and an original-code replay (`E1300024`). See [the field and parity controls](evidence/1300025-sysv-field-and-parity.md). |
 | [ILCE-6400 VPH handoff](evidence/1300026-avcam-vph-register-sequence.md) | Reproduce the five status reads, pending commands and ordered stores for 4K 24p and the return to preview |
 | [ILCE-6400 picture submission](evidence/1300028-avcam-imola-picture.md) | Original ARM OPA allocation and release, 357 command and report comparisons and byte identity with the MP4 video samples. |
+| [av-cam.bin shard 1C seeded replays (E1300035)](evidence/1300035-avcam-concolic-v16-s1c-seeded.md) | Eight more memory and DMA shard functions at `SPEC_READY`, with the start inputs that reach their last open branches |
 | [ILCE-6400 CCNR movie planes](evidence/1300029-avcam-ccnr-movie-stripes.md) | Two 4K output banks, six paired extents, HD controls and four more ARM comparisons. |
 | [ILCE-6400 decoded movie luma](evidence/1300030-avcam-imola-static-luma.md) | Picture commands, ARM returns and all decoded samples in 330 static test frames across four modes. |
 | [ILCE-6400 cold encoder and result slots](evidence/1300031-avcam-imola-cold-channel.md) | Group-zero and group-one controls, 1,104 ARM response reads and 1,092 translated result slots. |

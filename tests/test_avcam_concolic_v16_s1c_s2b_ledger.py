@@ -15,6 +15,8 @@ except ImportError as exc:
 
 ROOT = Path(__file__).resolve().parents[1]
 MAP_DIR = ROOT / "docs" / "avcam-map"
+#: Rows that a later record promoted in the same shard (E1300035).
+PROMOTED_LATER = {"1C": 8}
 # shard -> (ledger, shard file, promoted, DECOMPILED before, SPEC_READY before)
 CASES = {
     "1C": ("concolic-v16-s1c-upgrades-1.jsonl", "S1C_memory_dma.json", 51, 176, 160),
@@ -95,7 +97,8 @@ class ConcolicV16S1cS2bLedgerTest(unittest.TestCase):
             data = json.loads((MAP_DIR / "shards" / name).read_text(encoding="utf-8"))
             fn = data["functions"]
             with self.subTest(shard):
-                self.assertEqual((fn["decompiled"], fn["spec_ready"]), (dec_before - promoted, sr_before + promoted))
+                moved = promoted + PROMOTED_LATER.get(shard, 0)
+                self.assertEqual((fn["decompiled"], fn["spec_ready"]), (dec_before - moved, sr_before + moved))
                 self.assertEqual(fn["unmapped"] + fn["located"] + fn["decompiled"] + fn["spec_ready"], fn["total"])
                 self.assertTrue(any(n.startswith("E1300002") for n in data["notes"]))
 

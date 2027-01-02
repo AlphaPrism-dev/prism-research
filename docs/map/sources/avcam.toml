@@ -27,6 +27,7 @@ records = [
   "E1300004",
   "E1300002",
   "E1300003",
+  "E1300035",
   "E1300008",
   "E1300009",
   "E1300010",
@@ -74,6 +75,7 @@ deep_reviewed = [
   "E1300004",
   "E1300002",
   "E1300003",
+  "E1300035",
   "E1300008",
   "E1300009",
   "E1300010",
@@ -398,6 +400,13 @@ entities = ["avcam.a6400_map_build"]
 status = "verified-offline"
 text = "Engine v16 promotes 51 shard 1C and 39 shard 2B functions of av-cam.bin 90d515cf... from DECOMPILED to SPEC_READY (docs/avcam-map/concolic-v16-s1c-upgrades-1.jsonl, concolic-v16-s2b-upgrades-1.jsonl). The open rows are the owned functions that the E4008-E4012 test lists do not grade SPEC_READY; both counts equal the shard counters. The recorded inputs replay with 0 differences and the overall score rises from 97.35 % to 97.37 %."
 evidence = ["E1300002"]
+
+[[claim]]
+id = "C1300047"
+entities = ["avcam.a6400_map_build"]
+status = "verified-offline"
+text = "Engine v16 promotes eight more shard 1C functions of av-cam.bin 90d515cf... from DECOMPILED to SPEC_READY: 0x638d29a8 and 0x63acd394 with a longer search, and 0x637a5f60, 0x63873f30, 0x639d3e04, 0x63a5a846, 0x63b3557c and 0x63b4d870 from hand-derived start inputs (docs/avcam-map/concolic-v16-s1c-upgrades-2.jsonl, 0 differences in a fresh-process replay). 117 shard 1C functions stay DECOMPILED. The supplied words are assumptions about the caller, globals and one register."
+evidence = ["E1300035"]
 
 [[claim]]
 id = "C1300004"
