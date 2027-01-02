@@ -77,7 +77,13 @@ class HostContractParityTests(unittest.TestCase):
     @doc_pin
     def test_all_registered_targets_have_qemu_machine_definitions(self):
         registered_ids = set(DEFAULT_REGISTRY.ids())
-        self.assertEqual(registered_ids, set(EXPECTED_BODY_MAP.keys()))
+        # emulators/qemu-a6400/ is frozen post-split (new QEMU machines live in
+        # AlphaPrism-dev/emulators), so newly added STATUS_REFERENCE profiles
+        # (e.g. dsc_zv1, ilce_7rm4) are not expected in the frozen C overlay.
+        self.assertTrue(
+            set(EXPECTED_BODY_MAP.keys()).issubset(registered_ids),
+            f"Missing modeled bodies from DEFAULT_REGISTRY: {set(EXPECTED_BODY_MAP.keys()) - registered_ids}",
+        )
 
         c_src = (PROJECT_ROOT / "emulators/qemu-a6400/qemu-overlay/hw/arm/sony_a6400.c").read_text(
             encoding="utf-8"
