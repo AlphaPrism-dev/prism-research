@@ -390,7 +390,7 @@ The Python package that tools and tests import. Package responsibilities
 
 | Path | Contract |
 | --- | --- |
-| `targets/` | Per-body `TargetProfile` (`bodies/`: `ilce_6000`, `ilce_6100`, `ilce_6400`, `ilce_6400a`, `ilce_6600`, `ilce_7c`, `ilce_7m3`, `ilce_7rm4a`, `zv_e10`), fail-closed `EvidenceRef` validation, catalog/registry, `process_input_manifests/`. |
+| `targets/` | Per-body `TargetProfile` (`bodies/`: `dsc_zv1`, `ilce_6000`, `ilce_6100`, `ilce_6400`, `ilce_6400a`, `ilce_6600`, `ilce_7c`, `ilce_7m3`, `ilce_7rm4a`, `zv_e10`), fail-closed `EvidenceRef` validation, catalog/registry, `process_input_manifests/`. |
 | `machine/` | `CXD90045` SoC memory/MMIO layout, `UpdaterBootContract`, ATAGS/`kemco`, `EXBL`, `MachineDescriptor`. |
 | `devices/` | Guest-visible hardware and kernel contracts (PL011 UART0, GICv1, CXD Timer, CRCDC, OSAL/UIPC, DWC3/USB, GPES/GRM, VFAT/eMMC). |
 | `execution/` | L2 full-system kernel runner (`unicorn_machine.py`) and L3 user-space runner (`interpreter_probe.py`), checkpointing, and the opt-in guest contracts (`guest_*.py`), plus `mwf_objmsg.py`, `dmp_p3d.py`, `dmp_rasterizer.py`, `sugilite_gpu.py`, `backup_service.py`, `lz77.py`, A5KU DWC3 host-bridge modules. Every contract fails closed at its evidence boundary. |

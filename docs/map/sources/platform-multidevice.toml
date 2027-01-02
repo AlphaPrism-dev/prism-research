@@ -33,6 +33,9 @@ records = [
   "E0816",
   "E0663",
   "E0666",
+  "E2800001",
+  "E2800002",
+  "E2800003",
   "cross_model/aes-key-blocks.tsv",
   "cross_model/command-delta.tsv",
   "cross_model/ipc-*",
@@ -64,7 +67,7 @@ id = "platform.bodies"
 kind = "process"
 name = "CXD90045 bodies and kernels"
 aliases = ["13 updaters", "9 kernels", "TargetProfile"]
-summary = "Thirteen official updaters, one SoC family, nine kernels; the TargetProfile registry in src/a6400/targets/ holds ilce_6400, ilce_6400a, zv_e10, ilce_6100, ilce_6600, ilce_7c, ilce_7m3, ilce_7rm4a."
+summary = "Thirteen official updaters, one SoC family, nine kernels; the TargetProfile registry in src/a6400/targets/ holds dsc_zv1, ilce_6400, ilce_6400a, zv_e10, ilce_6100, ilce_6600, ilce_7c, ilce_7m3, ilce_7rm4a."
 
 [[entity]]
 id = "platform.command-table"
@@ -350,3 +353,38 @@ entities = ["platform.bodies"]
 status = "verified-offline"
 text = "The ILCE-6100 target profile is re-sourced from the ILCE-6100 Ver.1.00 dump (E0707): firmware 1.00, vermagic 3.0.27_nl-rt106+ SMP preempt mod_unload ARMv7 (Sony CE Linux 8.2.6.0), and seven USB gadget-core symbols decoded from its vmlinux.bin 3cbbac35 (usb_gadgetcore_ioctl 0x602B8844). It previously used E0482's ILCE-6100A 1.01 updater values (0x602BC864, 12 PID pairs, crypterName CXD90045), which describe a different model (E9102); the PID set and soc_verified are now unknown for this body."
 evidence = ["E9106", "E0707", "E9102"]
+
+[[entity]]
+id = "platform.dsczv1"
+kind = "usb-identity"
+name = "DSC-ZV1 (ZV-1) reference body"
+aliases = ["DSC-ZV1", "ZV-1", "dsc_zv1", "054C:0C1A", "054C:0C1B", "054C:0C44", "054C:0DE4"]
+summary = "Reference CXD90045 body on firmware 2.01 (model 0x91020014): ten offline kallsyms, UVC module hashes, and host-observed USB PIDs (Mass Storage 0C1A, MTP 0C1B, PC Remote 0C44, USB Streaming 0DE4)."
+
+[[claim]]
+id = "C2800001"
+entities = ["platform.bodies", "platform.dsczv1"]
+status = "verified-offline"
+text = "DSC-ZV1 2.01 (Update_DSCZV1V201.exe 6b32c867, model 0x91020014, crypterName CXD90045) unpacks vmlinux.bin (af6d4e97, 3.0.27_nl-rt106+ SMP preempt mod_unload ARMv7) with ten decoded kallsyms (usb_gadgetcore_ioctl 0x602BCA2C) and stock UVC chain hashes (usbg_video.ko fa9405dc, usbg_audio.ko 18e182ac, libInfraStreamingUsb.so bd883ca8, libInfraUsbCmn.so 159f5a89, devno.ko df6eecc5); host-side read-only lsusb on a physical ZV-1 running 2.01 observes Mass Storage 054C:0C1A, MTP 054C:0C1B, PC Remote 054C:0C44, and USB Streaming 054C:0DE4."
+evidence = ["E2800001", "E0477", "E0479", "E0480"]
+
+[[claim]]
+id = "C2800002"
+entities = ["platform.dsczv1"]
+status = "verified-offline"
+text = "Offline Unicorn Thumb-2 execution on DSC-ZV1 2.01 av-cam.bin (48db9510, ORIL v4 at 0x635C6000, IMX373E imager) verifies the SyncRCCalc tbb[0] 16:9-to-3:2 crop redirect (VA 0x6396A2C2, U16 0x1B14 -> 0x1B0E) and both VphCalcPanelAutoAspectBars LCD/EVF 3:2 desqueeze branches (VA 0x63DD5FA4 0xD007 -> 0xD005 and VA 0x63DD5FBE 0xD003 -> 0xD005) while leaving 4:3 and photo 3:2 cases untouched."
+evidence = ["E2800001", "E0863"]
+
+[[claim]]
+id = "C2800003"
+entities = ["platform.dsczv1"]
+status = "verified-offline"
+text = "Offline Unicorn Thumb-2 execution on DSC-ZV1 2.01 av-cam.bin (48db9510) verifies sfmc_enc_codec_video input_image_chroma=0->1 at VA 0x63691BE6 (00 23 -> 01 23) and create_imola_enc_start_param at VA 0x63A15928 (stock compress=1 selects InputFormat=3 1.00 B/px 4:2:2; patched 26-byte window doubles InputBufferWidth for compress=0 InputFormat=4/5/6 while leaving compress=1 unchanged); ZV-1 DmmConfig.bin (9e9e53a7) carries eight 8,294,400 B (0x7E9000) 4K 1.00 B/px pool entries, and libmpr.so (9560859c) places the identical 12-byte-prologue tkhd serializer at +0x00859EC8."
+evidence = ["E2800002", "E0815:donor-audit", "E0822:imola", "E0893:opengate-a3"]
+
+[[claim]]
+id = "C2800004"
+entities = ["platform.dsczv1"]
+status = "verified-offline"
+text = "Offline inspection and Unicorn execution on DSC-ZV1 2.01 av-cam.bin (48db9510, ORIL data_va=0x6459C080, data_sz=0x000B9C5C) verify byte-exact Cine422/BitrateBoost parity across all 11 config_start_param_avc rows (base VA 0x63E9B4EC, stride 0x64; 23 stock prof=0x7A High 4:2:2 10-bit rows from row 43 at 0x63E9C5B8) and all 11 create_ch rows (4K 0x63E9FE8C, HD 0x63EA001C, stride 0x28), Unicorn-verify the Sequence_Movie APL0 bypass at VA 0x639419F2 (01 3b 04 2b 1a d8 e5 4b -> 00 2b 1b d0 01 23 17 e0), locate U32 EC_GAMMA at VA 0x63EB4B60, and hash-pin ZV-1 movie DCV PSF tables and IMX373E 5472x3648 / 5472x3080 geometry tables."
+evidence = ["E2800003", "E0815:donor-audit"]
