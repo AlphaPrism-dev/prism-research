@@ -27766,6 +27766,7 @@
     "external-camera-ui-language-retail-200/README.md": ["menu-touch-ui"],
     "external-dcv-soft-retail-200/README.md": ["mods"],
     "external-ilce7c-usb-ids/README.md": ["platform-multidevice"],
+    "external-ilce7rm4-120-jiritsu-ram/README.md": ["platform-multidevice"],
     "external-movie-nr-retail-200/README.md": ["mods"],
     "external-open-gate-retail-200/README.md": ["mods"],
     "external-ram-app-runtime-retail-200/README.md": ["hardware-live", "mods"],

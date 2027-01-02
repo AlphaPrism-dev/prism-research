@@ -388,6 +388,14 @@ class PreflightReportTests(unittest.TestCase):
         snap_bad = collect_snapshot(cam, target_id="unknown_body_xyz")
         self.assertTrue(any("unknown target_id" in w for w in snap_bad["warnings"]))
 
+        from tools import camera_telemetry as ct
+
+        self.assertEqual(ct.KNOWN_USB_PIDS[0x0CCA], {"model": "ILCE-7RM4", "mode": "mass_storage"})
+        self.assertEqual(ct.KNOWN_USB_PIDS[0x0CCC], {"model": "ILCE-7RM4", "mode": "pc_remote"})
+        for alias in ("ilce_7rm4", "ILCE-7RM4", "a7rm4", "a7r4", "ilce_7rm4_120"):
+            self.assertEqual(ct._normalize_target_id(alias), "ilce_7rm4", alias)
+        self.assertNotEqual(ct._normalize_target_id("a7riv"), "ilce_7rm4")
+
     def test_watch_camera_creates_missing_log_parent_and_disables_dmesg_after_enosys(self):
         cam = SimulatedTelemetryCamera(v2_supported=True)
         dmesg_calls = {"n": 0}

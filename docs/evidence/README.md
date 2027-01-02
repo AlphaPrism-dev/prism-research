@@ -128,6 +128,11 @@ snapshot or its recorded test count.
   The contributor reports all 46 pass there; that run is not reproduced. Checked here on the
   updater build only: every mapped address occurs in its record, and the script runs all 46
   replays unchanged under an identity map.
+- [ILCE-7RM4 FW 1.20 Jiritsu USB-chunk RAM launch receipt, 2026-12-30](external-ilce7rm4-120-jiritsu-ram/README.md):
+  offline FW 1.20 (`39110_04.2020071501`) binary hashes, BK4 USB DID-to-PID trace (`054C:0CCA`),
+  `libJiritsu.so` `cmd_mask 0x4000` disassembly, and contributor-reported physical USB-chunk RAM
+  launch (`GET_FILE2` receipt `A7M3_RAM_USB_DONE`, Mods tab live, `/setting` unchanged, battery-pull
+  cold-restart rollback to stock) on one ILCE-7RM4 body. Native persistent debugger stays fail-closed.
 
 ## Selected records
 

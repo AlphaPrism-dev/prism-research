@@ -4,7 +4,7 @@
 
 - **Scope:** Thirteen official updaters, nine kernels, command tables, IPC and call graphs, update-chain integrity, firmware signatures, additional bodies (ILCE-7RM4A, ILCE-7M3, ILCE-7RM3A QEMU profile) and the project checkpoint inventory.
 - **Evidence span:** see record index; last reviewed 2026-12-01.
-- **Deep review:** 0 of 35 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
+- **Deep review:** 0 of 36 records read in full and checked claim by claim ([curation plan](CURATION_PLAN.md)); the rest are curated from titles, lead paragraphs and consolidated documents.
 - **Status legend:** PHYSICAL = observed on the camera/host; OFFLINE = disassembly, Unicorn or static proof; INFERENCE = argued from evidence, not observed directly; RETRACTED/REFUTED = do not rely on, kept to prevent re-derivation.
 
 The evidence records are authoritative; follow the links before acting on a claim.
@@ -148,7 +148,7 @@ Current knowledge:
 
 - **C21** `OFFLINE` Offline verification of ZVE10-Plugin (44d74f5b, GPL-3.0) across ZV-E10 2.03, ILCE-6400 2.00, and ILCE-6400A 1.01 confirms shared CXD90045 VPH 0xF3445300/0xF3445400 register counts (54 and 3), shared libObj.so GEN_CacheInsImg/sys_getInternalObject/onAnimate encodings, 32-byte avsystemsound .bin alignment, and EABI5 soft-float im.elf ABI, while proving body-specific VMAs, single-library viewUnified2.so menu layout on ILCE-6400/ILCE-6400A, and absence of isValidWifi5GHz on ILCE-6400/ILCE-6400A. ([E0812](../evidence/0812-zve10-plugin-cxd90045-cross-body-contract-verification.md))
 
-## Record index (128 files)
+## Record index (129 files)
 
 Extracted from the files themselves: title, first date, and up to two lines that mention a correction, retraction or supersession. Every file under `docs/evidence/` belongs to at least one area.
 
@@ -193,6 +193,7 @@ Extracted from the files themselves: title, first date, and up to two lines that
 | [prediction-scores.tsv](../evidence/cross_model/prediction-scores.tsv) |  | attachment |  |  |
 | [uvc-modules.tsv](../evidence/cross_model/uvc-modules.tsv) |  | attachment |  |  |
 | [README.md](../evidence/external-ilce7c-usb-ids/README.md) | 2026-11-21 | External ILCE-7C USB identity receipt (Issue #60) |  |  |
+| [README.md](../evidence/external-ilce7rm4-120-jiritsu-ram/README.md) | 2026-12-30 | External receipt: ILCE-7RM4 FW 1.20 Jiritsu USB-chunk RAM launch and Mod Loader v2 verification |  |  |
 | [0110-local-evidence-inventory.json](../evidence/manifests/0110-local-evidence-inventory.json) |  | attachment |  |  |
 | [1300016-ec-next-frame.csv](../evidence/manifests/1300016-ec-next-frame.csv) |  | attachment |  |  |
 | [1300016-ec-observers.toml](../evidence/manifests/1300016-ec-observers.toml) |  | attachment |  |  |

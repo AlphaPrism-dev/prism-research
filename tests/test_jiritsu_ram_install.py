@@ -17,6 +17,7 @@ from tools.research import jiritsu_ram_install as jri
 from tools.research.jiritsu_ram_install import (
     JIRITSU_GET_FILE,
     JIRITSU_GET_FILE2,
+    JIRITSU_RAM_TARGETS,
     JIRITSU_SET_FILE_PATH,
     _get_file2,
     build_preflight_plan,
@@ -25,6 +26,7 @@ from tools.research.jiritsu_ram_install import (
     plan_usb_chunks,
     poll_receipt_via_get_file2,
 )
+from tools.research import package_mlv2_sd
 from tools.research.package_mlv2_sd import build_mlv2_sd_package
 
 USB_LAUNCHER = PROJECT_ROOT / "tools/native_camera/mlv2/ram_launch_ilce7m3_usb.sh"
@@ -167,6 +169,114 @@ class JiritsuRamInstallTests(unittest.TestCase):
         chunks = plan_usb_chunks(data, target_id="ilce_7rm4a_usb")
         self.assertEqual(sum(c["bytes"] for c in chunks), len(data))
         self.assertEqual(chunks[0]["remote_path"], "../../tmp_bt/mlv2/p000")
+
+    def test_ilce_7rm4_target_spec_aliases_and_no_a7riv_collision(self):
+        self.assertIn("ilce_7rm4", JIRITSU_RAM_TARGETS)
+        self.assertIn("ilce_7rm4_usb", JIRITSU_RAM_TARGETS)
+        spec = get_jiritsu_target("ilce_7rm4")
+        self.assertEqual(spec.target_id, "ilce_7rm4")
+        self.assertEqual(spec.model_name, "ILCE-7RM4")
+        self.assertEqual(spec.msc_pid, 0x0CCA)
+        self.assertEqual(spec.service_pid, 0x0336)
+        self.assertEqual(spec.cmd_mask, 0x4000)
+        self.assertEqual(spec.default_chunk_bytes, 16000)
+        self.assertEqual(spec.max_single_packet_bytes, 64 * 1024)
+        self.assertFalse(spec.card_route)
+        self.assertTrue(spec.get_file2_parent_traversal_verified)
+        self.assertEqual(spec.ok_markers, ("A7M3_RAM_USB_DONE",))
+        self.assertEqual(spec.stage_prefix, "../../tmp_bt/mlv2")
+        self.assertEqual(spec.receipt_path, "../../tmp_bt/mlv2/receipt")
+
+        for alias in ("ilce_7rm4", "ILCE-7RM4", "a7rm4", "A7RM4", "a7r4", "ilce_7rm4_120"):
+            self.assertEqual(get_jiritsu_target(alias).target_id, "ilce_7rm4", alias)
+        for alias in ("ilce_7rm4_usb", "ilce-7rm4-usb", "a7rm4_usb", "a7r4_usb", "ilce_7rm4_120_usb"):
+            self.assertEqual(get_jiritsu_target(alias).target_id, "ilce_7rm4_usb", alias)
+
+        # Alias non-collision guard: a7riv / a7riv_usb must stay owned by ilce_7rm4a*, NEVER ilce_7rm4*.
+        self.assertEqual(get_jiritsu_target("a7riv").target_id, "ilce_7rm4a")
+        self.assertNotEqual(get_jiritsu_target("a7riv").target_id, "ilce_7rm4")
+        self.assertEqual(get_jiritsu_target("a7riv_usb").target_id, "ilce_7rm4a_usb")
+        self.assertNotEqual(get_jiritsu_target("a7riv_usb").target_id, "ilce_7rm4_usb")
+
+        data = b"MLV2" + b"\x00" * 40000
+        with tempfile.TemporaryDirectory() as d:
+            arc = Path(d) / "MLV2.TAR"
+            arc.write_bytes(data)
+            jit = Path(d) / "libJit.so"
+            jit.write_bytes(b"\x7fELF" + b"\x00" * 17000)
+            for tid in ("ilce_7rm4", "ilce_7rm4_usb"):
+                plan = build_preflight_plan(target_id=tid, archive_path=arc, libjit_path=jit, poll_receipt=True)
+                self.assertEqual(plan["target_id"], tid)
+                self.assertEqual(plan["route"], "usb-chunk")
+                self.assertEqual(plan["msc_pid"], "0xcca")
+                self.assertEqual(plan["service_pid"], "0x336")
+                self.assertEqual(plan["cmd_mask"], "0x4000")
+                self.assertGreater(plan["chunk_count"], 0)
+                self.assertTrue(plan["archive"]["uploaded_over_usb"])
+                self.assertEqual(plan["ok_markers"], ["A7M3_RAM_USB_DONE"])
+                self.assertEqual(plan["warnings"], [])
+
+    def test_package_mlv2_sd_supports_ilce_7rm4_and_rejects_a7riv(self):
+        worker = PROJECT_ROOT / "tools/native_camera/mlv2/sd_boot_ilce7rm4.sh"
+        self.assertTrue(worker.is_file())
+        if shutil.which("sh"):
+            subprocess.run(["sh", "-n", str(worker)], check=True)
+        worker_text = worker.read_text(encoding="ascii")
+        self.assertNotIn("A7M3_", worker_text)
+        self.assertNotIn("A7RM4A_", worker_text)
+        self.assertIn("A7RM4_SD_INSTALLED", worker_text)
+        self.assertIn("sha256sum -c -", worker_text)
+        m3_worker = (PROJECT_ROOT / "tools/native_camera/mlv2/sd_boot_ilce7m3.sh").read_text(encoding="ascii")
+
+        def _strip_comments(text: str) -> str:
+            return "\n".join(ln for ln in text.splitlines() if not ln.lstrip().startswith("#"))
+
+        self.assertEqual(_strip_comments(worker_text.replace("A7RM4_SD_", "A7M3_SD_")), _strip_comments(m3_worker))
+
+        with tempfile.TemporaryDirectory() as tmp:
+            bdir = Path(tmp) / "build"
+            bdir.mkdir()
+            for name, data in (
+                ("mlv2_guard_arm", b"GUARD"),
+                ("mlv2.req", b"REQ"),
+                ("core.bin", b"CORE"),
+                ("HelloA7M3.mod", b"H1"),
+                ("HelloAction.mod", b"H2"),
+                ("HelloOptions.mod", b"H3"),
+            ):
+                (bdir / name).write_bytes(data)
+
+            # Default non-slim packaging for canonical id and all owned aliases.
+            for alias in ("ilce_7rm4", "a7rm4", "a7r4", "ilce_7rm4_120", "ILCE-7RM4"):
+                res = build_mlv2_sd_package(bdir, target=alias)
+                self.assertEqual(
+                    res["members"],
+                    ["guard", "mlv2.req", "core.bin", "HelloA7M3.mod", "HelloAction.mod", "HelloOptions.mod"],
+                    alias,
+                )
+                script = Path(str(res["script_path"])).read_text(encoding="ascii")
+                self.assertIn("A7RM4_SD_INSTALLED", script, alias)
+                self.assertEqual(script.splitlines()[1], f"set -- {res['tar_sha256']}", alias)
+
+            # Slim and explicit-mod packaging (as used by prism-manager Jiritsu RAM install & SD sync).
+            mod_ok = Path(tmp) / "MenuTouchFull.mod"
+            mod_ok.write_bytes(b"MTF")
+            res_slim = build_mlv2_sd_package(bdir, target="ilce_7rm4", slim=True, mods=[mod_ok])
+            with tarfile.open(str(res_slim["tar_path"]), "r") as tf:
+                self.assertEqual(sorted(tf.getnames()), ["MenuTouchFull.mod", "core.bin", "guard", "mlv2.req"])
+
+            mod_bad = Path(tmp) / "SubmenuTest.mod"
+            mod_bad.write_bytes(b"BAD")
+            with self.assertRaisesRegex(ValueError, "SubmenuTest.mod"):
+                build_mlv2_sd_package(bdir, target="ilce_7rm4", slim=True, mods=[mod_bad])
+
+            # CLI entrypoint accepts ilce_7rm4 and its owned aliases.
+            with contextlib.redirect_stdout(io.StringIO()):
+                package_mlv2_sd.main(["--build", str(bdir), "--target", "ilce_7rm4_120", "--slim"])
+
+            # Alias non-collision: a7riv must NOT resolve to ilce_7rm4.
+            with self.assertRaisesRegex(ValueError, "Unsupported SD package target"):
+                build_mlv2_sd_package(bdir, target="a7riv")
 
     def test_make_ram_kit_no_reader_usb_variant(self):
         from tools.native_camera.mlv2 import make_ram_kit as mrk
