@@ -753,6 +753,50 @@ def ledger_names(root: Path = PROJECT_ROOT) -> dict[str, dict[int, str]]:
     return out
 
 
+def ledger_entries(root: Path = PROJECT_ROOT) -> dict[str, dict[int, list[dict]]]:
+    """{qualified program: {addr: [entry, ...]}} over every ledger that validates, from the
+    same export as ``annotations export`` (functions, vtable slots, vtables, labels and
+    comments). An entry carries ``kind`` and a ``name`` or ``text``, plus its ``evidence``
+    when present in the ledger; keys have the Thumb bit cleared. A ledger with errors is
+    left out."""
+    cat = Catalog.load(root)
+    out: dict[str, dict[int, list[dict]]] = {}
+    for ledger in ledger_programs(root):
+        try:
+            data = load_ledger(ledger_path(root, ledger))
+        except (OSError, tomllib.TOMLDecodeError):
+            continue
+        if validate(data, cat, ledger).errors:
+            continue
+        for qname, pdata in programs_in(data, ledger):
+            ex = export(pdata)
+            entries = out.setdefault(qname, {})
+
+            def add(addr: int, entry: dict) -> None:
+                entries.setdefault(addr & ~1, []).append(entry)
+
+            for vt, raw_vt in zip(ex["vtables"], pdata.get("vtable", [])):
+                add(vt["addr"], {"kind": "vtable", "name": f"{vt['class']}::vtable",
+                                 "comment": vt["comment"], "evidence": vt["evidence"]})
+                for sl, raw_sl in zip(vt["slot"], raw_vt.get("slot", [])):
+                    if sl["impl"] is not None:
+                        add(sl["impl"], {"kind": "vtable slot", "name": f"{vt['class']}::{sl['name']}",
+                                         "slot": f"{vt['class']}+{sl['offset']:#x}",
+                                         "comment": sl["comment"],
+                                         "evidence": raw_sl.get("evidence", [])})
+            for fn in ex["functions"]:
+                add(fn["addr"], {"kind": "function", "name": fn["name"],
+                                 "comment": fn["comment"], "evidence": fn["evidence"]})
+            for lb, raw_lb in zip(ex["labels"], pdata.get("label", [])):
+                add(lb["addr"], {"kind": "label", "name": lb["name"],
+                                 "data": lb["data"], "comment": lb["comment"],
+                                 "evidence": raw_lb.get("evidence", [])})
+            for cm in ex["comments"]:
+                add(cm["addr"], {"kind": "comment", "text": cm["text"],
+                                 "comment_kind": cm["kind"], "evidence": cm["evidence"]})
+    return out
+
+
 def name_lookup(program: str = "cp", root: Path = PROJECT_ROOT):
     """A callable addr -> ledger name or None for one program (Thumb bit ignored); cached."""
     names = _NAME_CACHE.get((root, program))

@@ -684,6 +684,31 @@ class AddressQueryTest(unittest.TestCase):   # F-043
         self.assertIn("[cp-map RES]", hits[0])
         self.assertEqual(km.address_hits(0x1234, root), [])
 
+    def test_address_term_finds_ledger_name_and_comment(self):   # F-177
+        root = Path(tempfile.mkdtemp(prefix="kmap-"))
+        self.addCleanup(shutil.rmtree, root)
+        (root / "docs" / "evidence").mkdir(parents=True)
+        (root / "docs" / "evidence" / "0001-fixture.md").write_text("# x\n", encoding="utf-8")
+        ann = root / "docs" / "map" / "annotations"
+        ann.mkdir(parents=True)
+        (ann / "cp.toml").write_text(
+            'schema = 1\nprogram = "cp"\nimage = "missing.bin"\nbase = 0x0\n'
+            'language = "ARM:LE:32:v7"\narch = "arm32"\n'
+            '[[function]]\naddr = 0x1BE66C\n'
+            'name = "InfraBB::Function::ExecModeHandler::executeEvent"\nevidence = ["E0001"]\n'
+            '[[comment]]\naddr = 0x68EE1E\ntext = "flag byte"\nevidence = ["E0001"]\n',
+            encoding="utf-8")
+        hits = km.address_hits(0x1BE66C, root)
+        self.assertTrue(any("[ledger cp]" in h and "ExecModeHandler::executeEvent" in h for h in hits))
+        hits = km.address_hits(0x68EE1E, root)
+        self.assertTrue(any("[ledger cp]" in h and "comment: flag byte" in h for h in hits))
+        text = km.query("0x1BE66C", root=root)
+        self.assertIn("[ledger cp]", text)
+        self.assertNotIn("No map entry", text)
+        text = km.query("0x1D3CF4", root=root)
+        self.assertIn("No map entry", text)
+        self.assertIn("see docs/map/annotations/cp.toml", text)
+
 
 if __name__ == "__main__":
     unittest.main()
